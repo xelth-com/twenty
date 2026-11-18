@@ -80,8 +80,8 @@ audiences:
 | The WMS database is embedded in the WMS process; its list of synchronised tables is fixed at compile time; a table must be defined before use | WMS code, surveyed 2026-11-18 | Another process cannot open that database, and user-defined objects cannot each get a table (D2, D10). |
 | On a row received from another node, every date-time except the synchronisation stamp arrives as a string | WMS code | CRM date-times are stored as fixed-width UTC strings (section 8). |
 | Twenty has an application model - a manifest of objects, fields, views, logic functions and sandboxed front components, an MIT SDK, marketplace installation, 14 public apps in its repository | `upstream/03` section 1 | A channel into stock installations exists today. |
-| In production, logic functions are **disabled** unless the operator sets a driver | `upstream/03` section 1; `config-variables.ts:811` | An application that depends on them does not run on a default self-hosted installation. |
-| A front component may fetch only allow-listed origins - Twenty's own | `twenty-front-component-renderer/src/host/fetch/utils/createHostFetchEnforcingPolicy.ts:24` (read 2026-11-18) | An application's screen cannot call our WMS directly. |
+| In production, logic functions are **disabled** unless the operator sets a driver. An HTTP route answers a generic 403; an event trigger does nothing, silently; installing says nothing about it | observed on a stock v2.59.3, `upstream/07` | An application's server-side code does not run on a default self-hosted installation. |
+| A front component reaches Twenty's own origins through the host page, with the user's session; **any other origin through the browser's own `fetch`**, with `Origin: null` and no credentials, subject to CORS | observed, `upstream/07`. (An earlier version of this document said a front component could reach only Twenty's origins. That came from reading the host half of the mechanism and not the worker half, and the experiment refuted it.) | An application's screen **can** read our warehouse directly, if we answer with the CORS header. What it cannot do by itself is tell us who is asking. |
 | Object metadata has an `isRemote` flag, and creating a remote object is refused with "Remote objects are not supported yet" | `metadata-modules/object-metadata/dtos/create-object.input.ts:77`, `utils/assert-mutation-not-on-remote-object.util.ts` (read 2026-11-18) | Upstream has a placeholder for objects whose records live elsewhere, and no implementation. It is the one place where an outside engine could become part of Twenty itself. |
 | A release's git tag is published before its Docker image | observed 2026-11-18: tag `twenty/v2.60.0` existed, image `v2.60.0` did not | A release is adoptable when its image exists, not when its tag does. |
 
@@ -478,23 +478,38 @@ A user of stock Twenty runs upstream's server on Postgres. Nothing in
 sections 3-11 touches them. Three ways do, in order of how soon they exist.
 
 **1. An application in Twenty's own format.** Installed into a stock Twenty
-like any of the 14 applications in upstream's repository: it declares the
-warehouse objects, their views and their place in the navigation, and its
-screens are front components. Two facts, verified in upstream's source,
-limit what it can do today:
+like any of the 14 applications in upstream's repository. What it can do on
+a default production installation was established by running one
+(`upstream/07`), not by reading:
 
-- its screens cannot call our WMS: a front component may fetch only
-  allow-listed origins, which are Twenty's own;
-- its server-side code - logic functions, the one sanctioned way out to
-  another system - is disabled on a production installation unless the
-  operator enables a driver.
+- **It installs with an API key**, and its objects, fields, relations to
+  standard objects, views, navigation entries and screens all appear and
+  work.
+- **Its screens can read our warehouse directly.** A front component's
+  `fetch` to an outside origin goes out through the browser, and succeeds
+  when that origin answers with the right CORS header. This is the important
+  result: a screen inside stock Twenty can show live warehouse data **with
+  no copy in their Postgres at all**.
+- **Those calls are anonymous** - no Twenty credentials, `Origin: null`. Our
+  engine must learn who is asking some other way. A front component can read
+  Twenty's own API as the signed-in user; whether it can hand our engine
+  something Twenty has signed, which we could verify, is the next thing to
+  establish.
+- **Its server-side code does not run.** Logic functions are disabled unless
+  the operator enables a driver; a route answers a generic 403, an event
+  trigger does nothing, and nothing warns at install time. An application
+  must not depend on them.
 
-So on a default installation the warehouse data has to reach Twenty some
-other way: a worker of ours writing warehouse records into their Twenty
-through its public API, with companies and people staying in their store.
-That is a copy in their Postgres, which our own engine never makes - the
-price of running on someone else's backend. What must not be copied there is
-decided per field; personal data stays out.
+So the shape of the application is a **thin shell**: warehouse screens that
+read our engine live - a page in the navigation, a panel on a company's
+record - while the records stay in our store. What flows the other way,
+Twenty telling us that a company changed, uses Twenty's outbound webhooks,
+which are part of its core and do not need logic functions.
+
+What the thin shell does not give is warehouse *objects* in Twenty's own
+tables, filters and relations. That needs either a copy written into their
+Postgres through the public API - which we would rather not make - or
+remote objects, below.
 
 **2. Remote objects, upstream.** Twenty's metadata already has the flag for
 an object whose records live elsewhere, and refuses to create one. An
@@ -523,13 +538,13 @@ whether Twenty's users want a warehouse at all, stay unknown while we build.
 What keeps that risk small is that the engine has a user regardless - our
 own warehouse - and that the test below costs days.
 
-**The cheapest decisive test** - agreed by all four reviewers, and runnable
-on the reference stack as it stands: on stock Twenty in production
-configuration, install a minimal application with one warehouse object
-related to a company, one screen and one logic function, the data living
-only in a stub of our WMS. Record exactly what runs. If nothing does, the
-application route is not distribution, and that is worth knowing in the
-first week rather than the sixth month.
+**The decisive test was run on the first day** (step R1, `upstream/07`): a
+minimal application on stock Twenty in production configuration - one
+warehouse object related to a company, one screen, two logic functions. Its
+result is the list under point 1 above, and it changed this section: two
+reviewers and this document had concluded from the source that a screen
+could not reach an outside service. It can. The application route is open,
+in the thin-shell form, on an installation whose operator changes nothing.
 
 ## 13. Phases
 
@@ -553,8 +568,8 @@ reviewers gave in nearly the same order.
 
 | Step | Content | Done when |
 |---|---|---|
-| R1 | The decisive test of section 12 | A written record of what an application can and cannot do on a default production installation |
-| R2 | The warehouse objects declared in Twenty's application format | One declaration loads into stock Twenty and into our engine |
+| R1 | The decisive test of section 12 | **Done 2026-11-18**: `upstream/07` |
+| R2 | The thin shell: a warehouse panel on a company's record and a warehouse page, reading a stand-in for our engine live, with the caller identified | A signed-in user of stock Twenty sees a company's devices, nothing was copied into Twenty's Postgres, and the stand-in knows which user and workspace asked |
 | R3 | Something to show (section 12): the engine with warehouse objects and search, or warehouse objects inside a stock Twenty | It runs, and can be demonstrated to someone who has never seen it |
 | R4 | The conversation with upstream - after R3, not before | An answer on listing an application and on remote objects |
 

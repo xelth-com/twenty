@@ -143,6 +143,11 @@ change a name that is not already plain camel case (`a1b` becomes `a1B`,
 
 ### 3. Model (`model.rs`)
 
+Every struct and enum below derives `Debug, Clone, PartialEq, Eq`. (The first
+version of this package did not say so, and the code written from it did not
+compile: `OperationLookup` holds a reference to `ObjectMetadata` and is
+compared in tests.)
+
 ```rust
 pub struct WorkspaceMetadata { /* private fields */ }
 

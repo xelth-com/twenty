@@ -47,6 +47,11 @@ both:
   least 32,000 output tokens, keep that line, have every file returned in
   full under a `=== FILE: <path> ===` header, and read an empty answer as an
   exhausted budget, not as a failed package.
+  Measured again on WP-010, a package with many rules: the first answer was
+  empty even at 48,000 tokens. What fixed it was telling the worker, word
+  for word, "Do not deliberate and do not check the test rows by hand before
+  writing. Start writing the files immediately." Put that line in every
+  call, and do not count an empty answer as a correction round.
 - **Agentic** (a GLM session with file and shell tools): the worker does the
   apply-run-fix loop itself.
 
@@ -121,17 +126,17 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 |---|---|---|---|---|
 | WP-001 | Cargo workspace skeleton | - | code worker | done 2026-11-18 (`7e9260b07d`) |
 | WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | code worker | ready |
-| WP-003 | Reference stack | - | supervisor (it runs on a server) | part done 2026-11-18: the stack runs (`eck/stack/`); creating the reference workspace reproducibly is open |
-| WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | blocked on the reference workspace |
+| WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
+| WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
 | WP-005 | Request recorder | 002 | code worker | ready after 002 |
 | WP-006 | Differential tester | 001 | code worker | ready |
-| WP-007 | Record the first corpus | 003, 005 | driver | blocked on the reference workspace |
+| WP-007 | Record the first corpus | 003, 005 | driver | ready after 005 |
 
 ### Phase 1 - the store
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | ready (verified against upstream source 2026-11-18) |
+| WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
 | WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | drafting |
 | WP-031 | Stored-document shape: a record to and from `data`, per field type | 010 | code worker | drafting |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
@@ -191,14 +196,13 @@ repository.
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| R1 | The decisive test: a minimal application on stock Twenty in production configuration - one warehouse object related to a company, one screen, one logic function, data only in a stub - and a written record of what runs | 003 | stronger worker | ready once a workspace exists on the reference stack |
-| R2 | The warehouse objects declared in Twenty's application format | R1 | stronger worker | drafting |
+| R1 | The decisive test: a minimal application on stock Twenty in production configuration | 003 | stronger worker | done 2026-11-18: `eck/docs/upstream/07`. Logic functions never run; a screen CAN reach an outside origin (anonymously, through CORS) - which overturned what the source reading had suggested |
+| R2 | The thin shell: a warehouse panel on a company's record and a warehouse page, reading a stand-in for our engine live. Three things to establish first: how the caller is identified to an outside service; whether a front component can sit on a record page; building the application on Linux (the CLI fails on Windows) | R1 | stronger worker | drafting |
 | R3 | Something to show: the engine with warehouse objects and search in it, or warehouse objects inside a stock Twenty | R1, phase 2 | - | not cut |
 | R4 | The conversation with upstream: listing an application; remote objects | R3 | **the owner** | deferred by the owner on 2026-11-18 until R3 exists - "talk when something is ready" |
 
 **What can start today:** in parallel WP-002, WP-006, WP-010 and WP-021, then
-WP-005 and WP-020 - pure code with unit tests as their oracle. R1 as soon as
-the reference stack has a workspace.
+WP-005 and WP-020 - pure code with unit tests as their oracle.
 
 Package numbers 011 to 017 and 022 to 028 of the earlier plans are retired:
 with no Node in production, our service no longer reads Node's Postgres or
