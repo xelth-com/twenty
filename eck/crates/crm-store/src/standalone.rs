@@ -140,21 +140,33 @@ impl Store for StandaloneStore {
         query: &str,
         bindings: Bindings,
     ) -> Result<Vec<serde_json::Value>, StoreError> {
-        // WP-045: whether a session of the embedded engine can be made
-        // read-only by the database itself is that package's experiment. Its
-        // result belongs HERE (for example: run the statements in a read-only
-        // transaction or session). Until then `read` executes what it is given;
-        // it does not inspect the statement text, because a text check is not
-        // a boundary.
+        // WP-045: `read` runs in a READ-ONLY TRANSACTION on its own clone of
+        // the session. The database refuses every write there - `CREATE`,
+        // `UPDATE`, `DELETE`, `DEFINE`, a write in a later statement, in a
+        // subquery, in a function body - as an error of that statement, and
+        // the transaction never commits. The store does not inspect the
+        // statement text, because a text check is not a boundary; what is
+        // known of the mechanism is in the observations file, section
+        // "Sessions and confinement", and in `tests/confinement.rs`.
         let vars = serde_json::Value::Object(bindings).into_value();
+        let tx = self
+            .db
+            .clone()
+            .begin()
+            .read_only()
+            .await
+            .map_err(db_error)?;
         // The timeout is kept by the client: the engine's own query timeout
         // is one setting for the whole datastore and bounds every request,
         // including opening and `apply` (see the observations file). What
         // happens to the abandoned statement inside the engine is recorded
-        // there too.
-        let query = self.db.query(query).bind(vars);
-        let mut results = match tokio::time::timeout(self.options.query_timeout, query).await {
-            Err(_) => return Err(StoreError::Timeout),
+        // there too. The transaction is ended explicitly on every path.
+        let attempt = {
+            let query = tx.query(query).bind(vars);
+            tokio::time::timeout(self.options.query_timeout, query).await
+        };
+        let mut results = match attempt {
+            Err(_) => return finish_read(tx, Err(StoreError::Timeout)).await,
             Ok(Ok(results)) => results,
             // A syntax error refuses the whole call before any statement
             // runs, as a validation error without details; the SDK does not
@@ -163,27 +175,35 @@ impl Store for StandaloneStore {
             // reported against the first statement (see the observations
             // file).
             Ok(Err(e)) if e.is_validation() => {
-                return Err(StoreError::Statement {
-                    index: 0,
-                    message: e.to_string(),
-                })
+                return finish_read(
+                    tx,
+                    Err(StoreError::Statement {
+                        index: 0,
+                        message: e.to_string(),
+                    }),
+                )
+                .await
             }
-            Ok(Err(e)) => return Err(db_error(e)),
+            Ok(Err(e)) => return finish_read(tx, Err(db_error(e))).await,
         };
         let mut out = Vec::with_capacity(results.num_statements());
         for index in 0..results.num_statements() {
             match results.take::<Value>(index) {
                 Ok(value) => out.push(value.into_json_value()),
-                Err(e) if is_timeout(&e) => return Err(StoreError::Timeout),
+                Err(e) if is_timeout(&e) => return finish_read(tx, Err(StoreError::Timeout)).await,
                 Err(e) => {
-                    return Err(StoreError::Statement {
-                        index,
-                        message: e.to_string(),
-                    })
+                    return finish_read(
+                        tx,
+                        Err(StoreError::Statement {
+                            index,
+                            message: e.to_string(),
+                        }),
+                    )
+                    .await
                 }
             }
         }
-        Ok(out)
+        finish_read(tx, Ok(out)).await
     }
 
     async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
@@ -703,6 +723,18 @@ fn db_error(e: surrealdb::Error) -> StoreError {
 
 fn unavailable(e: surrealdb::Error) -> StoreError {
     StoreError::Unavailable(e.to_string())
+}
+
+/// Ends the read-only transaction of `read` - it never commits - and returns
+/// what `read` found.
+async fn finish_read<T>(
+    tx: surrealdb::method::Transaction<Db>,
+    result: Result<T, StoreError>,
+) -> Result<T, StoreError> {
+    if let Err(e) = tx.cancel().await {
+        tracing::warn!("ending a read-only transaction failed: {e}");
+    }
+    result
 }
 
 /// Ends a transaction that must not commit and returns `error`.

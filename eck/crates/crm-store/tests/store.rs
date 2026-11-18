@@ -14,6 +14,8 @@ use crm_store::{
     KEY_PROJECTION,
 };
 use serde_json::{json, Value};
+use surrealdb::engine::local::{Db, Mem, SurrealKv};
+use surrealdb::Surreal;
 use uuid::Uuid;
 
 /// The SDK asks for runtime threads with a large stack (its docs say 10 MiB;
@@ -97,6 +99,15 @@ fn replace(k: RecordKey, d: Value, expect: u64, kind: ReplaceKind) -> Change {
         expect,
         kind,
     }
+}
+
+/// A second, raw handle on a SurrealKV directory the store has closed: since
+/// WP-045 `read` is confined to reads, a test that has to PLANT something in
+/// the database goes around the store.
+async fn raw_kv(path: &std::path::Path) -> Surreal<Db> {
+    let db = Surreal::new::<SurrealKv>(path.to_path_buf()).await.unwrap();
+    db.use_ns("eck").use_db("crm").await.unwrap();
+    db
 }
 
 async fn store() -> StandaloneStore {
@@ -707,39 +718,86 @@ async fn timeout() {
 
     // Observed: abandoning the call at the timeout also abandons what was
     // left of it - the write after the SLEEP never becomes visible. The
-    // control (same text, no timeout) shows the text does write. (A write
-    // through `read` is for this test only.)
+    // control (same text, no timeout) shows the text does write. `read` is
+    // confined to reads since WP-045, so this is shown on the SDK directly,
+    // with the same client-side timeout.
+    let raw = Surreal::new::<Mem>(()).await.unwrap();
+    raw.use_ns("eck").use_db("crm").await.unwrap();
+    raw.query("DEFINE TABLE crm_record SCHEMALESS")
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    let text = "SLEEP 300ms; CREATE type::record('crm_record', $id) CONTENT { rev: 1 }";
     let k = key(1, 2, 3);
-    let text = "SLEEP 300ms; CREATE type::record('crm_record', $id) CONTENT                 { workspace: '', object: '', rid: '', data: {}, rev: 1 }";
-    let id = || bindings(json!({ "id": k.to_id() }));
-    let err = s.read(text, id()).await.unwrap_err();
-    assert_eq!(err, StoreError::Timeout);
+    let abandoned = tokio::time::timeout(
+        Duration::from_millis(100),
+        raw.query(text).bind(("id", k.to_id())),
+    )
+    .await;
+    assert!(abandoned.is_err(), "the call is abandoned at the timeout");
     tokio::time::sleep(Duration::from_millis(1000)).await;
+    let rows = |db: Surreal<Db>| async move {
+        let mut r = db.query("SELECT * FROM crm_record").await.unwrap();
+        let rows: Vec<surrealdb::types::Value> = r.take(0).unwrap();
+        rows.len()
+    };
     assert_eq!(
-        row(&s, &k).await,
-        None,
+        rows(raw.clone()).await,
+        0,
         "not written, a second after the timeout"
     );
-    let control = store().await;
-    control.read(text, id()).await.unwrap();
-    assert!(row(&control, &k).await.is_some(), "the control writes");
+    let control = Surreal::new::<Mem>(()).await.unwrap();
+    control.use_ns("eck").use_db("crm").await.unwrap();
+    control
+        .query("DEFINE TABLE crm_record SCHEMALESS")
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    control
+        .query(text)
+        .bind(("id", k.to_id()))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    assert_eq!(rows(control).await, 1, "the control writes");
 }
 
 // 6 (the package's apply rule 6): a failure of the database in mid-batch
 // leaves neither rows nor events. The failure is staged by planting the id
 // of the batch's second event before the batch runs.
 async fn database_failure_mid_batch() {
-    let s = store().await;
-    apply(&s, vec![create(key(1, 2, 1), json!({}))]).await;
-    let planted = format!("{}/{:020}", s.origin(), 3);
-    s.read(
-        "CREATE type::record('crm_event', $id) CONTENT { origin: 'planted', seq: 0, batch: '', \
-         workspace: '', object: '', rid: '', kind: 'created', before: null, after: null, \
-         actor: null, at: '' }",
-        bindings(json!({ "id": planted })),
-    )
-    .await
-    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store");
+    let origin = {
+        let s = StandaloneStore::open(&path, Options::default())
+            .await
+            .unwrap();
+        apply(&s, vec![create(key(1, 2, 1), json!({}))]).await;
+        s.origin().to_string()
+    };
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    {
+        // Planted around the store: `read` cannot write.
+        let planted = format!("{origin}/{:020}", 3);
+        let raw = raw_kv(&path).await;
+        raw.query(
+            "CREATE type::record('crm_event', $id) CONTENT { origin: 'planted', seq: 0, batch: '', \
+             workspace: '', object: '', rid: '', kind: 'created', before: null, after: null, \
+             actor: null, at: '' }",
+        )
+        .bind(("id", planted))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    }
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let s = StandaloneStore::open(&path, Options::default())
+        .await
+        .unwrap();
     let err = s
         .apply(batch(vec![
             create(key(1, 2, 2), json!({})),
@@ -757,6 +815,80 @@ async fn database_failure_mid_batch() {
         "the first event and the planted one"
     );
     assert_eq!(meta_seq(&s).await, 1);
+}
+
+// WP-045: `read` runs in a read-only transaction. A write - alone, or hidden
+// in a later statement - is refused by the database as that statement's
+// error, and nothing is written.
+async fn read_refuses_writes() {
+    let s = store().await;
+    let k = key(1, 2, 3);
+    apply(&s, vec![create(k, json!({ "n": 1 }))]).await;
+    let events_before = event_count(&s).await;
+
+    let err = s
+        .read(
+            "CREATE type::record('crm_record', $id) CONTENT { workspace: '', object: '', rid: '', data: {}, rev: 1 }",
+            bindings(json!({ "id": key(1, 2, 4).to_id() })),
+        )
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(err, StoreError::Statement { index: 0, .. }),
+        "{err:?}"
+    );
+    assert_eq!(row_count(&s).await, 1, "no row was created");
+
+    let err = s
+        .read(
+            "SELECT * FROM crm_record; DELETE type::record('crm_record', $id)",
+            bindings(json!({ "id": k.to_id() })),
+        )
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(err, StoreError::Statement { index: 1, .. }),
+        "{err:?}"
+    );
+    assert!(row(&s, &k).await.is_some(), "the delete did not happen");
+    assert_eq!(row(&s, &k).await.unwrap()["rev"], json!(1));
+
+    // DDL too, and a write in a subquery; then the store still reads and
+    // writes.
+    for q in [
+        "DEFINE TABLE t2",
+        "SELECT *, (DELETE crm_record) AS gone FROM crm_record",
+    ] {
+        let err = s.read(q, Bindings::new()).await.unwrap_err();
+        assert!(matches!(err, StoreError::Statement { .. }), "{q}: {err:?}");
+    }
+    assert_eq!(row_count(&s).await, 1);
+    assert_eq!(event_count(&s).await, events_before);
+    apply(&s, vec![create(key(1, 2, 5), json!({}))]).await;
+    assert_eq!(row_count(&s).await, 2);
+}
+
+// WP-045: every read opens its own read-only transaction on its own session;
+// reads and write batches running at the same time see committed state.
+async fn read_sees_committed_writes_and_concurrent_reads() {
+    let s = Arc::new(store().await);
+    let mut tasks = Vec::new();
+    for n in 0..8u64 {
+        let s = Arc::clone(&s);
+        tasks.push(tokio::spawn(async move {
+            apply(
+                s.as_ref(),
+                vec![create(key(1, 2, n + 1), json!({ "n": n }))],
+            )
+            .await;
+            // The writer's own commit is visible to the next read.
+            assert!(row_count(s.as_ref()).await >= 1);
+        }));
+    }
+    for t in tasks {
+        t.await.unwrap();
+    }
+    assert_eq!(row_count(s.as_ref()).await, 8);
 }
 
 // ---- 18: observations 1-7. Each asserts what SurrealDB 4.0.0 was SEEN to
@@ -1034,11 +1166,18 @@ async fn newer_schema_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("store");
     {
-        let s = StandaloneStore::open(&path, Options::default())
+        StandaloneStore::open(&path, Options::default())
             .await
             .unwrap();
-        s.read("UPDATE crm_meta:store SET schema = 2", Bindings::new())
+    }
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    {
+        // Around the store: `read` cannot write.
+        let raw = raw_kv(&path).await;
+        raw.query("UPDATE crm_meta:store SET schema = 2")
             .await
+            .unwrap()
+            .check()
             .unwrap();
     }
     tokio::time::sleep(Duration::from_millis(200)).await;
@@ -1066,6 +1205,8 @@ tests!(
     range,
     timeout,
     database_failure_mid_batch,
+    read_refuses_writes,
+    read_sees_committed_writes_and_concurrent_reads,
     newer_schema_is_refused,
     observed_null_and_absent,
     observed_key_order,

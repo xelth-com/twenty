@@ -118,7 +118,7 @@ any of it. Layers above `crm-store` are written from it.
   but the commit is then refused (the SDK's own test
   `transaction_failed_statement`; ours: `database_failure_mid_batch`, where a
   planted event id makes the batch's event `INSERT` fail and nothing of the
-  batch remains). `Begin::read_only()` exists - relevant to WP-045, not used.
+  batch remains). `Begin::read_only()` exists and, since WP-045, is what `StandaloneStore::read` runs in (see "Sessions and confinement").
 - A statement has a large fixed cost in this (debug) build: 100 separate
   `CREATE $r CONTENT $c` statements in one query took 1.1-2.9 s, the same 100
   rows as one `INSERT INTO t $rows` took 30-50 ms, and one `FOR $x IN $rows {
@@ -137,3 +137,183 @@ any of it. Layers above `crm-store` are written from it.
 - A SurrealKV store dropped and opened again from the same directory keeps
   rows, events, origin and sequence (`reopen`, `kv-surrealkv`). The store's
   path is a directory, not a single file.
+
+## Sessions and confinement (WP-045)
+
+All of it was run, in `eck/crates/crm-store/tests/confinement.rs`, against the
+embedded engine (`kv-mem`; `kv-surrealkv` where noted), debug build. The
+verdict of a write attempt is never "an error came back" but "the unconfined
+session sees the same datastore as before": a fingerprint of every table of the
+CRM database, the definitions of the database / its tables / the namespace /
+the root, and a second database and a second namespace, compared after every
+attempt. Every attempt also has a control (the unconfined session, fresh
+datastore, changes the fingerprint with it:
+`control_every_attempt_writes_for_the_unconfined_session`). The attempts:
+`CREATE`, `UPDATE`, `UPSERT`, `DELETE`, `INSERT`, `INSERT RELATION`, `RELATE`,
+`DEFINE` (table, field, index, event, function, param, user, access, database,
+namespace), `ALTER`, `REMOVE` (table, function, user, database, namespace); a
+write in a second statement, after a `SELECT`, in a subquery, behind a
+function call in a `WHERE`, in a `LET`, in a `RETURN`, in an `IF`, in a
+`FOR`, in a function body (called alone and per row), inside `BEGIN ...
+COMMIT`, after `COMMIT` / `CANCEL`, after a `USE` of another database or
+namespace; `LIVE SELECT`. (A write written literally in a `WHERE` is refused
+by the parser itself, even for root: "a write is not allowed in a WHERE
+clause".)
+
+### 1. A session the database refuses every write from: YES - a read-only transaction
+
+- **Set up**: `db.clone().begin().read_only().await` and run the statements on
+  the transaction, then `cancel()`. Needs nothing else: not authentication, not
+  a user. A clone is an independent session on the same datastore (it keeps
+  the authentication of the session it was cloned from).
+- **Test**: `read_only_transaction_refuses_every_write` (authentication off and
+  on), `read_only_transaction_on_surrealkv` (the engine the service runs on),
+  `viewer_inside_a_read_only_transaction`.
+- **What it looks like**: EVERY attempt comes back as an error of its own
+  statement and the datastore is unchanged: `Invalid statement: Cannot run
+  CREATE on a read only transaction` (also UPDATE, UPSERT, DELETE, INSERT,
+  RELATE), `Couldn't write to a read only transaction` (DEFINE, REMOVE, ALTER,
+  LIVE SELECT - refused at the storage layer). A write hidden in a later
+  statement, a subquery, a `LET`, an `IF`, a `FOR` or a function body is refused
+  the same way; `BEGIN` inside a transaction is "Cannot BEGIN a transaction
+  within a transaction", `COMMIT` / `CANCEL` "without starting a transaction".
+  Statements before the refused one in the same call do run and return their
+  rows (`SELECT ...; DELETE ...` returns the rows and then the error).
+- **Still works**: reads, including a stored function that only reads. The
+  unconfined session keeps writing, and a new read-only transaction sees what
+  it wrote (it reads the current state).
+- **Cost** (`cost_of_a_read_only_transaction`, debug build, `kv-mem`, median of
+  200 reads of one row): plain session query 1.80 ms; clone + begin read-only +
+  query + cancel + drop 2.18 ms (+0.38 ms).
+- **Does not confine**: the database (the root session in a read-only
+  transaction still crosses into another database with `USE` and reads it,
+  `one_database_only`), what is read, how long or how much - see 4.
+- **A computed field that writes** cannot be defined: "The COMPUTED clause
+  must not have effects: it calls `fn::writes`, in whose body `CREATE` writes
+  data" (`read_only_transaction_and_a_computed_field_that_writes`).
+- **Tried and PARTLY**:
+  - A database user with the viewer role, authentication ON
+    (`viewer_role_session_leaves_the_datastore_unchanged`): nothing is changed,
+    but DML is refused SILENTLY - `CREATE`, `UPDATE`, `UPSERT`, `DELETE`,
+    `INSERT`, `RELATE` return `[]` with no error, a function that writes
+    returns its value (`RETURN fn::writes()` is `1`) and writes nothing; only
+    DDL is an error ("IAM error: Not enough permissions"). `LIVE SELECT` IS
+    accepted (a live query is state in the datastore). A store could not
+    report a write as `StoreError::Statement` from this alone. Both together
+    (viewer inside a read-only transaction) give errors for everything.
+  - A record-access session with `FOR select FULL, FOR create, update, delete
+    NONE` on the tables (`record_session_with_select_only_permissions`): rows
+    never change, refusal silent (`[]`) like the viewer, and ONE write gets
+    through: a `CREATE` of a table that does not exist yet DEFINES that table
+    (empty, permissions NONE) in the session's own database. Control: the same
+    session with `FULL` permissions writes.
+- **Tried and NO**: a capability (`no_capability_makes_a_session_read_only`):
+  the SDK's `Capabilities` switch functions, network targets, scripting, guest
+  access, live-query notifications, MCP tools and experimental features; none
+  makes a session read-only - with every function denied, or `none()`, the
+  unconfined session still `CREATE`s and `DEFINE`s.
+- **Authentication OFF, a viewer signs in**
+  (`without_authentication_a_viewer_role_is_not_enforced`): the signin works
+  and the ROLE is ignored: on a table with `PERMISSIONS FULL` the "viewer"
+  writes. Only table permissions are consulted (a table with default
+  permissions: silent `[]`). Roles mean something only when the datastore was
+  opened with a root user.
+- **Trap**: a clone of the ROOT session whose `signin` as another user FAILS
+  stays root (`failed_signin_on_a_clone_of_root`: the `CREATE` that follows
+  writes). Confined sessions must be made from a session cloned BEFORE the
+  root signed in (anonymous), never from the root's.
+
+### 2. One database only: YES, for a database-level user of an authenticated datastore
+
+- **Set up**: `Surreal::new::<Mem>(Config::new().user(Root{..}))`, root signs
+  in, `DEFINE USER viewer ON DATABASE PASSWORD ... ROLES VIEWER`, a session
+  cloned before the root signed in signs in with `opt::auth::Database`.
+- **Test**: `one_database_only`. Refused (errors): the SDK's `use_db` /
+  `use_ns` ("You don't have permission to change to the other database"), `USE
+  NS .. DB ..` in a statement, `INFO FOR ROOT`, `INFO FOR NS` ("IAM error: Not
+  enough permissions"). After a refused `USE` the next statement runs in the
+  session's own database, so `SELECT * FROM secret` is "the table does not
+  exist". SurrealQL has no fully qualified table reference: `SELECT * FROM
+  eck.other.secret` and `... IN other` return nothing of the other database.
+  The session still reports `["eck","crm"]`.
+- **Tried and NO**: a NAMESPACE-level user (`opt::auth::Namespace`) is not
+  confined to one database: it `use_db`s another one in its namespace and
+  reads it (only `INFO FOR ROOT` and another namespace are refused). A
+  read-only transaction on the root session does not confine the database.
+- **Leaks to know**: `INFO FOR DB` is allowed to a viewer of that database
+  and returns the database's users (with password hashes), access methods,
+  tables, functions.
+
+### 3. Does enabling authentication change the unconfined session: YES, in one way
+
+- **Test**: `enabling_authentication`. With a root configured every query of
+  an anonymous session is refused ("Anonymous access not allowed"); the
+  writer must `signin(Root{..})` first. After that a representative workload
+  (schema, set-based `INSERT`, `FOR .. UPDATE`, `DELETE`, a client
+  transaction that commits, one whose commit is refused, ordered reads) gives
+  exactly the same answers as without authentication.
+- **Persistence**: the root user is written only when the datastore has none.
+  A SurrealKV directory reopened with a different root password keeps the old
+  one; the new one does not sign in (checked). An authenticated embedded store
+  therefore has to keep its root secret with the data, or sign in with the
+  secret that was written first.
+
+### 4. Reads that are not harmless (from the confined sessions)
+
+Tests: `reads_that_are_not_harmless`,
+`switches_for_the_reads_that_are_not_harmless`,
+`unbounded_select_over_a_large_table`.
+
+- **`sleep()`** the function runs (viewer, and in a read-only transaction). The
+  `SLEEP` statement is refused to the viewer ("Not enough permissions") but
+  runs in a read-only transaction of the root. The database does not bound
+  either: the store's client-side timeout is what does. Capabilities can deny
+  the function (`with_function_denied("sleep")` -> "Function 'sleep' is not
+  allowed to be executed") but NOT the `SLEEP` statement.
+- **`http::*`**: in this build the functions do not exist at all - the
+  workspace compiles `surrealdb` without the `http` feature, and the answer
+  is "Remote HTTP request functions are not enabled" even with
+  `Capabilities::all()`. Were the feature enabled, `with_function_denied
+  ("http::*")` and the network-target capability are the switches (denial of
+  functions verified for `sleep`; the network path itself was not run).
+- **Environment / file system**: no function reads the host's environment
+  (`sys::hostname()` does not parse; `$env` is `NONE`). `file::*` needs a
+  bucket, and `DEFINE BUCKET` is DDL, refused to the viewer and in a read-only
+  transaction; `file::exists(f'mem:/x')` is "The bucket 'mem' does not exist".
+  A bucket defined by an owner beforehand was NOT tried.
+- **Output size**: `string::repeat('a', 100000000)` and `array::range(0,
+  100000000)` are refused ("Output must not exceed 1048576 bytes").
+- **No `LIMIT` over a large table**: NOT bounded - `SELECT * FROM big` over
+  10,000 rows returns all of them, also under the datastore option
+  `query_memory_max=256KiB` (about six times the ceiling in returned rows,
+  sorted or not). That option did refuse a single 5,000-row `INSERT` of bound
+  values at 64KiB ("memory threshold being reached"), i.e. it bounds what a
+  query holds when written, not what a read returns. The row bound has to come
+  from the caller (a `LIMIT` the layer above adds - which is text) or from the
+  client-side timeout and a size check on the answer.
+- Capabilities are per datastore (the writer too): `Capabilities::none()`
+  denies every built-in function, even `math::sqrt`.
+
+### 5. Table-level confinement inside one database: YES, with a record-access session
+
+- **Set up**: `DEFINE ACCESS crm ON DATABASE TYPE RECORD SIGNUP (CREATE
+  principal SET name = $name) SIGNIN (...)`, `DEFINE TABLE crm_record /
+  crm_event / crm_meta SCHEMALESS PERMISSIONS FULL`, every other table with
+  the default permissions (NONE for record users); the session signs up with
+  `opt::auth::Record`.
+- **Test**: `table_level_confinement`. The three tables read and write (also
+  through a stored function that writes `crm_record`). Every other table is
+  invisible and untouchable but SILENTLY: `SELECT * FROM other_t` is `[]`,
+  `CREATE/UPDATE/DELETE other_t...` are `[]` and change nothing (verified from
+  the unconfined session), `SELECT link.v FROM crm_record:lnk` where the link
+  points into `other_t` gives no value, a table that does not exist reads as
+  `[]` too (so an unlisted table and a missing one cannot be told apart).
+  `DEFINE`, `INFO FOR DB`, `INFO FOR TABLE`, `INFO FOR ROOT`, `USE` of
+  another database are errors.
+- **Not nothing**: a `CREATE` of a table that does not exist yet DEFINES it
+  (empty, permissions NONE) - a schema change from a session that is otherwise
+  refused. Seen in the same test and in
+  `record_session_with_select_only_permissions`.
+- **Tried and NO**: the database's own roles. A viewer of the database reads
+  every table (`other_t` in the test); roles are owner / editor / viewer and
+  carry no table list.
