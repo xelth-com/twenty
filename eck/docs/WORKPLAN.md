@@ -34,6 +34,13 @@ both:
   it sees only what the package names. The driver applies the result and runs
   the acceptance command; on failure it sends the compiler or test output
   back, at most three rounds.
+  Measured on WP-001: with an output limit of 16,000 tokens the answer came
+  back **empty** - the whole budget went before any file was written. With
+  32,000 and one added line ("the files are small, start writing them
+  promptly") the first answer passed acceptance unchanged. So: ask for at
+  least 32,000 output tokens, keep that line, have every file returned in
+  full under a `=== FILE: <path> ===` header, and read an empty answer as an
+  exhausted budget, not as a failed package.
 - **Agentic** (a GLM session with file and shell tools): the worker does the
   apply-run-fix loop itself.
 
@@ -80,7 +87,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-001 | Cargo workspace skeleton | - | code worker | ready |
+| WP-001 | Cargo workspace skeleton | - | code worker | done 2026-11-18 (`7e9260b07d`) |
 | WP-002 | Transparent reverse proxy | 001 | code worker | ready |
 | WP-003 | Reference stack | - | driver | blocked: needs a host with a container runtime (ARCHITECTURE 12, question 1) |
 | WP-004 | Contract snapshot script | 003 | driver | blocked on 003 |
@@ -120,9 +127,9 @@ The phase 2 specifications are derived from
 `eck/docs/upstream/02-record-query-path.md`. A package stays `drafting` until
 that file answers every question its specification raises.
 
-**What can start today, without the reference stack:** WP-001, then in
-parallel WP-002, WP-006, WP-010 and WP-021, then WP-005 and WP-020. These are
-pure code with unit tests as their oracle. Everything that must be compared
+**What can start today, without the reference stack:** in parallel WP-002,
+WP-006, WP-010 and WP-021, then WP-005 and WP-020. These are pure code with
+unit tests as their oracle. Everything that must be compared
 with Node waits for WP-003.
 
 ### Phase 3 and later

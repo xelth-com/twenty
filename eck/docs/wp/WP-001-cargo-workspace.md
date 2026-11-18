@@ -68,7 +68,7 @@ on; do not add edges):
 | `crm-pg` | lib | `crm-core`, `sqlx`, `tokio`, `serde_json`, `thiserror`, `tracing`, `uuid` |
 | `crm-auth` | lib | `crm-core`, `crm-pg`, `thiserror`, `tracing`, `uuid` |
 | `crm-gateway` | bin `eck-crm` | all three libraries, `axum`, `tokio`, `reqwest`, `serde`, `serde_json`, `anyhow`, `tracing`, `tracing-subscriber` |
-| `crm-difftest` | bin `crm-difftest` | `crm-core`, `tokio`, `reqwest`, `serde`, `serde_json`, `anyhow`, `graphql-parser`, `regex`, `toml` |
+| `crm-difftest` | bin `crm-difftest` | `crm-core`, `tokio`, `reqwest`, `serde`, `serde_json`, `anyhow`, `tracing`, `tracing-subscriber`, `graphql-parser`, `regex`, `toml` |
 
 **Contents.** Each library's `lib.rs` has a crate-level doc comment of two or
 three sentences taken from the crate's responsibility in ARCHITECTURE

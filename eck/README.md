@@ -10,7 +10,9 @@ stable ones - record queries - natively against the same Postgres database.
 When our code is behind an upstream release, the gateway forwards and
 upstream's code does the work. Upstream's frontend is used as shipped.
 
-**State (2026-11-18):** design and work plan written; no Rust code yet.
+**State (2026-11-18):** design and work plan written; the Rust workspace
+exists as an empty skeleton (WP-001). No behaviour yet - `docs/WORKPLAN.md`
+has the current status of every package.
 
 ## Where to start
 
