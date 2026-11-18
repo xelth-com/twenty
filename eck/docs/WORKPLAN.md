@@ -193,7 +193,8 @@ repository.
 |---|---|---|---|---|
 | R1 | The decisive test: a minimal application on stock Twenty in production configuration - one warehouse object related to a company, one screen, one logic function, data only in a stub - and a written record of what runs | 003 | stronger worker | ready once a workspace exists on the reference stack |
 | R2 | The warehouse objects declared in Twenty's application format | R1 | stronger worker | drafting |
-| R3 | The conversation with upstream: listing an application; remote objects | - | **the owner** | open |
+| R3 | Something to show: the engine with warehouse objects and search in it, or warehouse objects inside a stock Twenty | R1, phase 2 | - | not cut |
+| R4 | The conversation with upstream: listing an application; remote objects | R3 | **the owner** | deferred by the owner on 2026-11-18 until R3 exists - "talk when something is ready" |
 
 **What can start today:** in parallel WP-002, WP-006, WP-010 and WP-021, then
 WP-005 and WP-020 - pure code with unit tests as their oracle. R1 as soon as

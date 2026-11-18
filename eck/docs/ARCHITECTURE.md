@@ -510,12 +510,18 @@ upstream's agreement before it needs code.
 database, the brain throughout - runs our edition instead of upstream's
 server. The importer brings their existing workspace across.
 
-**What decides whether the reach works is not code.** Three things only the
-owner can do: ask Twenty's maintainers what an application must show to be
-listed and whether remote objects are wanted; find five teams already using
-Twenty who would try a warehouse in it; and decide what "official" should
-mean before either answer comes back. Every reviewer put the first of these
-before further months of engine work.
+**Upstream is approached with something that works, not with a plan.** The
+reviewers of this design all advised asking Twenty's maintainers first -
+what an application must show to be listed, whether remote objects are
+wanted. The owner decided otherwise on 2026-11-18, and for a reason: a
+conversation with nothing to show is talk. So the order is: build, then
+show. What is worth showing is one of two things, whichever is ready first -
+the stock frontend running on our engine with warehouse objects and the
+brain's search in it; or warehouse objects appearing inside a stock Twenty.
+The risk this accepts is stated in section 15: upstream's answer, and
+whether Twenty's users want a warehouse at all, stay unknown while we build.
+What keeps that risk small is that the engine has a user regardless - our
+own warehouse - and that the test below costs days.
 
 **The cheapest decisive test** - agreed by all four reviewers, and runnable
 on the reference stack as it stands: on stock Twenty in production
@@ -549,8 +555,8 @@ reviewers gave in nearly the same order.
 |---|---|---|
 | R1 | The decisive test of section 12 | A written record of what an application can and cannot do on a default production installation |
 | R2 | The warehouse objects declared in Twenty's application format | One declaration loads into stock Twenty and into our engine |
-| R3 | The conversation with upstream | An answer on listing an application and on remote objects |
-| R4 | Depending on R1 and R3: the application, or a remote-objects proposal | - |
+| R3 | Something to show (section 12): the engine with warehouse objects and search, or warehouse objects inside a stock Twenty | It runs, and can be demonstrated to someone who has never seen it |
+| R4 | The conversation with upstream - after R3, not before | An answer on listing an application and on remote objects |
 
 **With the WMS** (work in the WMS repository, needed for phase 5): the
 storage endpoint; `crm_record` and the event log as synchronised tables; the
@@ -581,8 +587,10 @@ engine.
 
 **Still open**
 
-1. **What upstream wants** (section 12). Until asked, "official" is a hope.
-2. **Whether Twenty's users want a warehouse.** Untested.
+1. **What upstream wants** (section 12). Deliberately not asked until there
+   is something working to show (the owner, 2026-11-18); until then
+   "official" is a goal, not a plan.
+2. **Whether Twenty's users want a warehouse.** Untested, for the same reason.
 3. **How the WMS confines and synchronises the CRM's tables** (section 9).
 4. **Whether upstream's integration suite can be run against our service**
    (D5).
