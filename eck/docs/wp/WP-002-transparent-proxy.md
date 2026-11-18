@@ -121,6 +121,24 @@ least:
 Test 5 is the one that proves live updates will work; a proxy that buffers
 passes every other test.
 
+## As built (2026-11-18)
+
+Two rules are met less than exactly, both because of the HTTP client:
+
+- "No normalisation": the client's URL type resolves dot segments, so
+  `/a/../b` reaches the Node server as `/b`. Percent-encodings and the raw
+  query string are kept.
+- A request that carries no `Accept` header reaches the Node server with
+  `Accept: */*`. Browsers always send one.
+
+Choices the package had left open: `X-Forwarded-For` receives the client's IP
+without the port; any HTTP answer to the probe, an error status included,
+counts as "reachable"; only `GET` (and `HEAD`) on `/eck/healthz` is the
+gateway's - every other method and every other `/eck/*` path is forwarded;
+the debug event logs the path without its query string, which can carry
+tokens. Not yet tried: a real Twenty server behind it, an upstream that fails
+in mid-response, `Expect: 100-continue`.
+
 ## Out of scope
 
 No GraphQL parsing, no authentication, no native handlers, no recording, no
