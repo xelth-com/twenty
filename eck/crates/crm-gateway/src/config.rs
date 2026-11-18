@@ -5,6 +5,7 @@
 //! function, so they never touch process environment variables.
 
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{bail, Context};
@@ -16,6 +17,12 @@ pub const ENV_UPSTREAM: &str = "ECK_CRM_UPSTREAM";
 /// TCP connect timeout to the Node server, in milliseconds.
 pub const ENV_CONNECT_TIMEOUT_MS: &str = "ECK_CRM_CONNECT_TIMEOUT_MS";
 
+/// Directory the request recorder writes to; recording is on only when set.
+pub const ENV_RECORD_DIR: &str = "ECK_CRM_RECORD_DIR";
+/// Label for who drives the session, written into every record.
+pub const ENV_RECORD_PRINCIPAL: &str = "ECK_CRM_RECORD_PRINCIPAL";
+
+const DEFAULT_RECORD_PRINCIPAL: &str = "unknown";
 const DEFAULT_LISTEN: &str = "127.0.0.1:3400";
 const DEFAULT_UPSTREAM: &str = "http://127.0.0.1:3000";
 const DEFAULT_CONNECT_TIMEOUT_MS: u64 = 5000;
@@ -83,6 +90,54 @@ impl Config {
     }
 }
 
+/// Configuration of the request recorder (WP-005). Kept apart from [`Config`]
+/// so that recording is an opt-in layer: no value of this type, no recording.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordConfig {
+    /// Directory the recording files are written to.
+    pub dir: PathBuf,
+    /// Label written into every record.
+    pub principal: String,
+}
+
+impl RecordConfig {
+    /// Reads the recorder configuration from the process environment:
+    /// `None` when `ECK_CRM_RECORD_DIR` is unset.
+    pub fn from_env() -> anyhow::Result<Option<Self>> {
+        let mut non_unicode = None;
+        let config = Self::from_lookup(|name| match std::env::var(name) {
+            Ok(value) => Some(value),
+            Err(std::env::VarError::NotPresent) => None,
+            Err(std::env::VarError::NotUnicode(_)) => {
+                non_unicode.get_or_insert(name.to_owned());
+                None
+            }
+        });
+        if let Some(name) = non_unicode {
+            bail!("{name}: value is not valid UTF-8");
+        }
+        Ok(config)
+    }
+
+    /// Builds the recorder configuration from an arbitrary variable lookup.
+    /// An unset, empty or whitespace-only directory means recording is off.
+    pub fn from_lookup(mut lookup: impl FnMut(&str) -> Option<String>) -> Option<Self> {
+        let dir = lookup(ENV_RECORD_DIR)?;
+        let dir = dir.trim();
+        if dir.is_empty() {
+            return None;
+        }
+        let principal = lookup(ENV_RECORD_PRINCIPAL)
+            .map(|raw| raw.trim().to_owned())
+            .filter(|raw| !raw.is_empty())
+            .unwrap_or_else(|| DEFAULT_RECORD_PRINCIPAL.to_owned());
+        Some(Self {
+            dir: PathBuf::from(dir),
+            principal,
+        })
+    }
+}
+
 /// Validates the upstream base URL: `http` or `https`, a host, no query, no
 /// fragment. Trailing slashes are removed, because the original request path
 /// (which always starts with `/`) is appended to it verbatim.
@@ -134,6 +189,31 @@ mod tests {
         assert_eq!(config.listen, "0.0.0.0:8080".parse().unwrap());
         assert_eq!(config.upstream, "http://node.internal:3000");
         assert_eq!(config.connect_timeout, Duration::from_millis(250));
+    }
+
+    #[test]
+    fn record_config_is_off_unless_the_directory_is_set() {
+        let lookup = |vars: &'static [(&'static str, &'static str)]| {
+            RecordConfig::from_lookup(move |name| {
+                vars.iter()
+                    .find(|(k, _)| *k == name)
+                    .map(|(_, v)| (*v).to_owned())
+            })
+        };
+        assert_eq!(lookup(&[]), None);
+        assert_eq!(lookup(&[(ENV_RECORD_PRINCIPAL, "x")]), None);
+        assert_eq!(lookup(&[(ENV_RECORD_DIR, "  ")]), None);
+        let config = lookup(&[(ENV_RECORD_DIR, "/tmp/rec")]).unwrap();
+        assert_eq!(config.dir, PathBuf::from("/tmp/rec"));
+        assert_eq!(config.principal, "unknown");
+        let config = lookup(&[
+            (ENV_RECORD_DIR, "rec"),
+            (ENV_RECORD_PRINCIPAL, " demo-admin "),
+        ])
+        .unwrap();
+        assert_eq!(config.principal, "demo-admin");
+        let config = lookup(&[(ENV_RECORD_DIR, "rec"), (ENV_RECORD_PRINCIPAL, " ")]).unwrap();
+        assert_eq!(config.principal, "unknown");
     }
 
     #[test]

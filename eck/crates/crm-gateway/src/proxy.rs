@@ -64,6 +64,19 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     let method = parts.method;
     let path = parts.uri.path().to_owned();
 
+    // Recording (WP-005): with no recorder nothing below is added to the
+    // request. The session copies only allow-listed headers, and it is taken
+    // before the request headers are consumed.
+    let session = state.recorder.as_ref().and_then(|recorder| {
+        recorder.begin(
+            method.as_str(),
+            &path,
+            parts.uri.query().unwrap_or(""),
+            &parts.headers,
+            !body.is_end_stream(),
+        )
+    });
+
     // Rule 1: the upstream base plus the path and query exactly as received.
     let path_and_query = parts
         .uri
@@ -93,7 +106,11 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     let upstream_body = if body.is_end_stream() {
         None
     } else {
-        Some(reqwest::Body::wrap_stream(body.into_data_stream()))
+        let stream = body.into_data_stream();
+        Some(match &session {
+            Some(session) => reqwest::Body::wrap_stream(session.tee_request(stream)),
+            None => reqwest::Body::wrap_stream(stream),
+        })
     };
 
     let mut upstream_req = reqwest::Request::new(method.clone(), url);
@@ -134,7 +151,13 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     // away, this body is dropped and with it the upstream response, which
     // closes that upstream connection. An upstream error mid-body ends the
     // client's response.
-    let mut response = Response::new(Body::from_stream(upstream_resp.bytes_stream()));
+    let body = match session {
+        Some(session) if session.wants_response(&resp_headers) => Body::from_stream(
+            session.tee_response(status.as_u16(), &resp_headers, upstream_resp.bytes_stream()),
+        ),
+        _ => Body::from_stream(upstream_resp.bytes_stream()),
+    };
+    let mut response = Response::new(body);
     *response.status_mut() = status;
     *response.headers_mut() = resp_headers;
     response
