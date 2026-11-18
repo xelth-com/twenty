@@ -10,7 +10,8 @@ operation names exactly as upstream does.
 
 ## Read first
 
-- `eck/docs/ARCHITECTURE.md` - decision D4 ("proxy on doubt").
+- `eck/docs/ARCHITECTURE.md` - decisions D2 and D4 (records live only in our
+  store; a record request is served or refused, never forwarded).
 - `eck/crates/crm-core/Cargo.toml`, `eck/crates/crm-core/src/lib.rs`.
 
 Everything else needed is in this file. The rules below were read from
@@ -152,6 +153,10 @@ pub struct ObjectMetadata {
     pub is_active: bool,
     pub is_system: bool,
     pub is_standard_app: bool,
+    /// True when the Node server keeps this object's records itself
+    /// (ARCHITECTURE section 5a). Set by whoever builds the model, from a
+    /// configured list of object names; this module only carries the flag.
+    pub node_owned: bool,
     pub fields: Vec<FieldMetadata>,
 }
 
@@ -195,30 +200,50 @@ pub struct ColumnShape {
 - `workspace_id()`, `schema_name()`, `objects()`.
 - `object_by_id(Uuid)`, `object_by_name_singular(&str)`,
   `object_by_name_plural(&str)` return `Option<&ObjectMetadata>`.
-- `resolve_operation(&str) -> Option<(&ObjectMetadata, ResolverMethod)>`
-  looks an operation name up in a map built once in `new`. Upstream's own
-  map (`direct-execution/utils/build-resolver-name-map.util.ts`) contains
+- `lookup_operation(&str) -> OperationLookup<'_>` classifies an operation
+  name:
+
+  ```rust
+  pub enum OperationLookup<'a> {
+      /// A record operation we serve.
+      Found(&'a ObjectMetadata, ResolverMethod),
+      /// A record operation, or possibly one, that we do not serve.
+      Refused,
+      /// Certainly not a record operation of this workspace.
+      NotARecordOperation,
+  }
+  ```
+
+  The distinction between the last two matters because records live in our
+  store and nowhere else (ARCHITECTURE D2): a name that is `Refused` must end
+  in an error, while one that is `NotARecordOperation` may safely be handed
+  to the Node server. `Found` is returned for Node-owned objects too; the
+  caller reads `node_owned` from the object. Upstream's own map
+  (`direct-execution/utils/build-resolver-name-map.util.ts`) contains
   **every** object - inactive and system ones too - with all fifteen methods,
-  and on a name clash its last entry wins. Ours is deliberately narrower, and
-  must never point at a different object than upstream's would. Build it in
-  three steps:
+  and on a name clash its last entry wins. Build ours in three steps, once,
+  in `new`:
   1. **Whole-workspace guard.** If any object's singular or plural name
-     contains a non-ASCII character, the map is empty: we cannot predict what
-     lodash makes of such a name.
-  2. **Find clashes across all objects**, active or not, plain camel case or
+     contains a non-ASCII character, the workspace is unsupported: we cannot
+     predict what lodash makes of such a name. `is_supported()` returns
+     false and `lookup_operation` returns `Refused` for every name.
+  2. **Clash keys across all objects**, active or not, plain camel case or
      not. For every object and every method, compose the name as in the
      table above but from the raw names, then reduce it to a *clash key*:
      keep only ASCII letters and digits, lower-cased. (lodash `camelCase` on
      an ASCII name only changes letter case and drops other characters, so
      two operation names that upstream could ever make equal have equal
-     clash keys.) A clash key produced by more than one (object, method)
-     pair is poisoned.
-  3. **Register** an entry only if the object is active, `resolver_name`
+     clash keys.) Record every clash key, and mark as poisoned each one
+     produced by more than one (object, method) pair.
+  3. **Register** an exact name only if the object is active, `resolver_name`
      returns `Some` for it, and its clash key is not poisoned.
 
-  Callers treat a missing name as "not ours" and forward the request, which
-  is always correct. Leaving inactive objects out is our choice, not
-  upstream behaviour: upstream would run the operation; we let it.
+  Then, for a looked-up name: an exact registered name is `Found`; otherwise,
+  if the name's own clash key is among the recorded ones, it is `Refused`
+  (this covers inactive objects, names that are not plain camel case,
+  poisoned names, and a registered name spelled with different letter case);
+  otherwise it is `NotARecordOperation`. Leaving inactive objects out is our
+  choice, not upstream behaviour.
 - `ObjectMetadata::table_name()` uses `naming::table_name`.
 - `ObjectMetadata::field_by_name(&str) -> Option<&FieldMetadata>`.
 - `ObjectMetadata::columns() -> Vec<ColumnShape>` mirrors upstream's
@@ -273,20 +298,27 @@ The tests must include these exact vectors:
 
 And these behaviours:
 
-- `resolve_operation("people")` finds the person object with `FindMany`; an
-  inactive object is not found (our choice, see above).
-- Two active objects that would both produce the same operation name:
-  neither is found under that name.
+- With the active objects `person` / `people` and `company` / `companies`:
+  `lookup_operation("people")` is `Found(person, FindMany)`;
+  `lookup_operation("search")` and `lookup_operation("__typename")` are
+  `NotARecordOperation`; `lookup_operation("People")` (wrong letter case) is
+  `Refused`.
+- An active object built with `node_owned: true`: its operation names are
+  `Found` like any other, and the returned object reports `node_owned`.
+- An inactive object: each of its fifteen operation names is `Refused`, not
+  `NotARecordOperation` (our choice to leave it out, see above).
+- Two active objects that would both produce the same operation name: that
+  name is `Refused`.
 - An **inactive** object named `PEOPLE` / `PEOPLES` next to the active
   `person` / `people`: its find-one name has the clash key `people`, the same
-  as person's find-many, so `resolve_operation("people")` finds nothing,
-  while `resolve_operation("person")` still finds person.
+  as person's find-many, so `lookup_operation("people")` is `Refused`, while
+  `lookup_operation("person")` is still `Found`.
 - An active object named `my_thing` / `my_things` (not plain camel case)
-  contributes no entries; next to an active object `mything` / `mythings`,
-  `resolve_operation("mything")` and `resolve_operation("mythings")` find
-  nothing either (same clash keys).
+  next to an active object `mything` / `mythings`: `mything`, `mythings` and
+  `my_thing` are all `Refused` (same clash keys).
 - One object with a non-ASCII name anywhere in the workspace:
-  `resolve_operation` finds nothing at all, not even `people`.
+  `is_supported()` is false and every lookup, `people` and `search`
+  included, is `Refused`.
 - A MORPH_RELATION field whose `morph_id` equals its `universal_identifier`
   and whose `relation_type` is `Some(ManyToOne)` yields no column; the same
   field with a different `morph_id` yields `<name>Id`.

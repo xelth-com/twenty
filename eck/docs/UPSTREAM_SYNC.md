@@ -22,7 +22,9 @@ conflicts, and nothing we built silently breaks when it does.**
    it. The image already contains the built frontend
    (`eck/docs/upstream/04-inventory-license-ops.md`, "Runtime footprint").
    This stops being true only for a package we have had to patch, and patching
-   is what invariant 1 forbids.
+   is what invariant 1 forbids. In stage A the image serves the frontend and
+   every surface that does not touch records; in every stage it is the
+   reference our record API is tested against (ARCHITECTURE D3, D11).
 4. **Files marked `/* @license Enterprise */` are off limits**: not copied,
    not ported, not used as the reference for Rust code. See
    `eck/docs/ARCHITECTURE.md`, "Licensing".
@@ -66,27 +68,46 @@ Run from the repository root on a clean tree. `NEW` is the tag being adopted.
    diff touches. Their header says which release they describe; a fact file
    describing an older release than `eck/UPSTREAM_VERSION` is a known gap, not
    a reference.
+   **`06-what-node-needs-from-records.md` is re-derived for every release,
+   whatever the diff says**, and the two lists made from it are updated:
+   `eck/compat/node-owned-objects.toml` and
+   `eck/compat/record-derived-fields.toml`. A release that starts using
+   another object inside Node, or adds a static field computed from records,
+   breaks nothing visibly - the symptom is an empty answer - so this cannot
+   be left to the tests.
 7. Start the reference stack on the new image. The image upgrades the database
    itself at start-up; upstream supports jumping across versions, so no
    intermediate releases are needed.
-8. Run the differential suite (`eck/docs/ARCHITECTURE.md`, "Differential
-   testing") against the new stack.
-9. For every capability that no longer matches Node: fix it, or set it to
-   `proxy` for this version in the compatibility manifest. **Shipping a
-   release never waits for a Rust fix** - the Node code serves the request in
-   the meantime.
-10. Add the version to the manifest's supported list, merge `eck-sync/...`
-    into `eck`, delete the sync branch.
+8. Copy the reference workspace's records into our store with `crm-import`,
+   then run the differential suite (`eck/docs/ARCHITECTURE.md`, D5) - our
+   service against the reference, on the same data.
+9. For every record capability that no longer matches: fix it. **A release is
+   not adopted while a capability that is switched on fails on it.** Records
+   live only in our store (ARCHITECTURE D2), so there is no upstream code to
+   fall back on for them. Until the suite passes, production stays on the
+   previous release - `eck` keeps its `UPSTREAM_VERSION` and its image tag -
+   and the sync branch waits.
+10. Add the version to the capability manifest, merge `eck-sync/...` into
+    `eck`, delete the sync branch.
 
-### Why step 9 is always available
+### What adopting a release waits for
 
-The gateway decides per request whether Rust or Node answers it, and Node is
-the default. On start-up it compares the version of the Node server it fronts
-with the versions its native code was verified against. An unverified version
-puts every capability in `proxy` mode: the deployment behaves exactly like
-stock Twenty, only through one more hop. This is the mechanism behind "if our
-version lags, their modules do the work", and it is why adopting a release is
-never blocked on us.
+In stage A the frontend, the metadata API, sign-in and settings all come from
+the official image and need nothing from us: they update the moment the tag
+changes. What must be re-verified is the record API - the part of upstream
+that changes least (`eck/docs/upstream/03`, section 6) - and the few Postgres
+tables our service reads to identify the caller and load object definitions.
+The contract snapshot shows before any test is run whether either moved. A
+release that touched neither is adopted as soon as the suite confirms it,
+which for most releases should be the same day.
+
+A release that did change the record API is adopted when our record layer
+passes on it, not before. That is the price of owning the records, and it is
+stated in ARCHITECTURE section 13.
+
+In stage B the same holds for the metadata API and sign-in, which change far
+more often. Stage B should not be entered without accepting that adoption
+will then regularly wait for us.
 
 ## The contract snapshot
 
@@ -95,14 +116,16 @@ are three interfaces that we can dump and diff mechanically:
 
 | File in `eck/contract/<version>/` | Source | Breaks |
 |---|---|---|
-| `graphql-records.sdl`, `graphql-metadata.sdl` | introspection of the two GraphQL endpoints on a seeded workspace | request classification, result shaping |
-| `core-schema.sql`, `workspace-schema.sql` | `pg_dump --schema-only` of the `core` schema and one seeded workspace schema | metadata loader, SQL generation |
+| `graphql-records.sdl` | introspection of `/graphql` on a seeded workspace | the record API: request classification, input validation, result shaping |
+| `graphql-metadata.sdl` | introspection of `/metadata` | nothing in stage A; the whole of stage B |
+| `core-schema.sql` | `pg_dump --schema-only` of the `core` schema | stage A: the metadata loader, and the reading of sessions, signing keys, roles and permissions |
+| `workspace-schema.sql` | `pg_dump --schema-only` of one seeded workspace schema | the importer, which reads records out of a Twenty Postgres |
 | `shared-exports.txt` | exported names of the `twenty-shared` modules we bundle | TypeScript-in-WASM modules |
 
 A release whose snapshot is identical to the previous one in the parts a
 capability reads cannot have broken that capability's inputs; the differential
 suite then confirms behaviour. A release that changed them tells us exactly
-which capability to re-verify before trusting it.
+what to re-verify before adopting it.
 
 ## What we do not do
 

@@ -3,14 +3,16 @@
 Phase: 0    Depends on: none    Executor: driver
 
 Status: **blocked** until a host with a container runtime is named
-(ARCHITECTURE section 12, question 1). Everything below can be prepared, but
+(ARCHITECTURE section 14, question 1). Everything below can be prepared, but
 not accepted, without one.
 
 ## Objective
 
 Provide a repeatable way to start stock Twenty, at exactly the release in
-`eck/UPSTREAM_VERSION`, with a seeded workspace - the reference that every
-differential test compares against.
+`eck/UPSTREAM_VERSION`, with a seeded workspace. It has two uses
+(ARCHITECTURE D3): the reference that every differential test compares
+against, and - with the same compose file - the Node, Postgres and Redis that
+serve the non-record surfaces in stage A.
 
 ## Read first
 

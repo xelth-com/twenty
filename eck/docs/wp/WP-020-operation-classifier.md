@@ -4,16 +4,15 @@ Phase: 2    Depends on: WP-010    Executor: code worker
 
 ## Objective
 
-Decide, for one GraphQL request to `/graphql`, whether every root field is a
-workspace record operation the gateway could consider answering - and if not,
-say why it must be forwarded. Pure code in `crm-core`.
+Decide, for one GraphQL request to `/graphql`, which of three things it is:
+record operations we serve, something the Node server can answer, or
+something that must be refused. Pure code in `crm-core`.
 
 ## Read first
 
-- `eck/docs/ARCHITECTURE.md` - decision D4 and section 5 ("Classifying
-  `POST /graphql`").
+- `eck/docs/ARCHITECTURE.md` - decisions D2 and D4, and section 5.
 - `eck/docs/wp/WP-010-metadata-model.md` - section 3, the
-  `WorkspaceMetadata::resolve_operation` contract.
+  `WorkspaceMetadata::lookup_operation` contract.
 - `eck/crates/crm-core/src/metadata/model.rs`,
   `eck/crates/crm-core/src/metadata/naming.rs`.
 
@@ -26,30 +25,53 @@ eck/crates/crm-core/src/classify.rs
 
 ## Specification
 
-This module answers one question and makes no other decision. It does not
-look at arguments, selections below the root, permissions or capability
-modes. Its bias is fixed: **whenever something is unusual, forward.**
-Forwarding is always correct; a wrong `Records` verdict is a bug.
+### Why three outcomes
+
+Records exist only in our store. The Node server behind us has the same
+record API, pointed at tables that are empty. So for a request that touches
+records there are exactly two honest answers: ours, or an error. Sending it
+to Node would produce a well-formed, plausible, **wrong** answer - an empty
+list. Node may only receive requests that cannot touch records.
+
+That makes the dangerous mistake of this module very specific: returning
+`Forward` for a request that upstream would treat as a record operation.
+Every rule below is shaped to make that impossible, and where the request is
+merely unusual the answer is `Refuse`, never `Forward`.
+
+This module looks only at the root of the document. Arguments, nested
+selections, permissions and capability modes are other modules' business.
 
 ### Types
 
 ```rust
 pub type Document = graphql_parser::query::Document<'static, String>;
 
-pub fn parse(query: &str) -> Result<Document, ForwardReason>;   // Err(ParseError)
-
 pub const DEFAULT_MAX_ROOT_FIELDS: usize = 20;
+
+pub fn parse(query: &str) -> Result<Document, RefuseReason>;   // Err(ParseError)
+
+pub struct ClassifyOptions<'a> {
+    pub max_root_fields: usize,
+    /// Names of upstream's STATIC root fields whose answers are computed from
+    /// records (for example `search`). Node would answer them from empty
+    /// tables, so they must never be forwarded.
+    pub record_derived_static_fields: &'a [&'a str],
+}
 
 pub fn classify(
     document: &Document,
     operation_name: Option<&str>,
     metadata: &WorkspaceMetadata,
-    max_root_fields: usize,
+    options: &ClassifyOptions<'_>,
 ) -> Classification;
 
 pub enum Classification {
+    /// Every root field is a record operation we serve.
     Records(RecordRequest),
-    Forward(ForwardReason),
+    /// No root field can be a record operation. Safe to hand to Node.
+    Forward,
+    /// Involves record operations in a form we do not serve. Answer with an error.
+    Refuse(RefuseReason),
 }
 
 pub struct RecordRequest {
@@ -69,7 +91,7 @@ pub struct RecordOperation {
 pub enum OperationKind { Query, Mutation }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ForwardReason {
+pub enum RefuseReason {
     ParseError,
     NoOperation,
     AmbiguousOperation,
@@ -79,63 +101,101 @@ pub enum ForwardReason {
     RootFragment,
     RootDirective,
     TooManyRootFields,
-    UnknownRootField(String),
+    MixedRootFields(String),        // the first root field that is not a record operation
+    MixedOwnership(String),         // the first root field on a Node-owned object, next to ours
+    UnsupportedOperation(String),   // the first root field whose lookup is Refused
+    RecordDerivedStaticField(String),   // a static field listed in the options
     MethodKindMismatch(String),
     DuplicateRootField(String),
     DuplicateResponseKey(String),
 }
 ```
 
-`ForwardReason` also gets `pub fn label(&self) -> &'static str` returning a
-short stable snake_case name without the payload (`"unknown_root_field"`),
-for use as a metric label later.
+`RefuseReason` also gets `pub fn label(&self) -> &'static str` returning a
+short stable snake_case name without the payload (`"mixed_root_fields"`), for
+use as a metric label and in the error body later.
 
 `parse` uses `graphql_parser::parse_query::<String>` and converts the result
-to the `'static` form.
+to the `'static` form. A document that does not parse is refused, not
+forwarded: we cannot show that it touches no records.
+
+### "Record-ish"
+
+Some objects are **Node-owned** (ARCHITECTURE section 5a): the Node server
+keeps their records itself, in its own database, so a request for them is
+correctly answered by Node. `ObjectMetadata::node_owned` carries the flag.
+
+A root field name is **record-ish** - it touches, or may touch, records that
+only we hold - when one of these is true:
+
+- `metadata.lookup_operation(name)` is `Found` for an object that is **not**
+  Node-owned;
+- the lookup is `Refused`;
+- the name is listed in `options.record_derived_static_fields`.
+
+A name whose lookup is `Found` for a Node-owned object is a **Node record
+field**: not record-ish, safe to forward.
+The list is supplied by the caller; which of upstream's static fields belong
+on it is established in `eck/docs/upstream/06-what-node-needs-from-records.md`
+and is not this module's knowledge.
+
+The **root field names** of an operation are collected by walking its root
+selection set and following fragment spreads and inline fragments
+recursively (a fragment may contain further fragments; guard against cycles
+with a visited set of fragment names; an unknown fragment name contributes
+nothing). Directives are ignored for this collection. Upstream flattens
+fragments at the root, so a record operation can hide inside one.
 
 ### Rules, applied in this order
 
 1. **Choose the operation.** Consider the document's operation definitions
    (queries, mutations, subscriptions, and the bare `{ ... }` shorthand,
    which is a query). Fragment definitions are not operations.
-   - `operation_name` given: the operation with that name, else
-     `OperationNotFound`. An empty string is a name like any other and so
-     ends in `OperationNotFound` (upstream treats it as absent; forwarding
-     lets upstream do that).
-   - not given: the document must contain exactly one operation; none is
-     `NoOperation`, more than one is `AmbiguousOperation`.
-2. A subscription is `Subscription`.
-3. An operation that carries directives is `OperationDirective`.
-4. A root selection set with more than `max_root_fields` items is
-   `TooManyRootFields`. (Upstream refuses such a request; its limit is the
-   configuration variable `GRAPHQL_MAX_ROOT_RESOLVERS`, default 20.)
-5. Walk the root selection set in order. For each item:
-   - a fragment spread or an inline fragment is `RootFragment`;
-   - a field with one or more directives is `RootDirective`;
-   - look the field's **name** (not its alias) up with
-     `metadata.resolve_operation`. No match is `UnknownRootField(name)`. This
-     is the common case: `__typename`, introspection fields and upstream's
-     own static fields such as `search` all end here;
-   - the method must fit the operation kind: a read method
-     (`ResolverMethod::is_read`) in a query, any other method in a mutation.
-     Otherwise `MethodKindMismatch(name)`;
-   - the field **name** must not repeat one already seen in this root
-     selection set, even under a different alias, else
-     `DuplicateRootField(name)`. (Upstream refuses
-     `{ a: people {..} b: people {..} }` with "Duplicate root resolver".)
-   - the response key (alias or name) must not repeat one already seen,
-     else `DuplicateResponseKey(key)`. Check the name first: for
-     `{ people {..} people {..} }` the reason is `DuplicateRootField`.
-6. If every root field passed, return `Records`.
+   - `operation_name` given: the operation with that name. An empty string
+     is a name like any other.
+   - not given: the document must contain exactly one operation.
 
-The first rule that fails decides the reason; do not collect several.
+   If no operation can be chosen, look at **all** operations in the
+   document: if any of them has a record-ish root field name, the result is
+   `Refuse` with `OperationNotFound` (a name was given), `AmbiguousOperation`
+   (several operations, no name) or `NoOperation` (none). Otherwise the
+   result is `Forward`.
+2. Collect the chosen operation's root field names. **If none is record-ish,
+   the result is `Forward`** - whatever else is unusual about the request.
+   This is the path of every request for upstream's static fields.
+3. From here on at least one root field is record-ish, and the request must
+   be plain to be served. The first rule that fails decides the reason:
+   1. a subscription is `Subscription`;
+   2. an operation that carries directives is `OperationDirective`;
+   3. a root selection that is a fragment spread or an inline fragment is
+      `RootFragment`;
+   4. more than `max_root_fields` root fields is `TooManyRootFields`
+      (upstream's limit is `GRAPHQL_MAX_ROOT_RESOLVERS`, default 20);
+   5. then, for each root field in order:
+      - a field with one or more directives is `RootDirective`;
+      - lookup `NotARecordOperation` and the name is listed in
+        `record_derived_static_fields`: `RecordDerivedStaticField(name)`;
+      - lookup `NotARecordOperation` otherwise: `MixedRootFields(name)`
+        (upstream refuses to mix its static fields with record operations);
+      - lookup `Found` for a Node-owned object: `MixedOwnership(name)` - one
+        request would need both stores;
+      - lookup `Refused` is `UnsupportedOperation(name)`;
+      - the method must fit the operation kind: a read method
+        (`ResolverMethod::is_read`) in a query, any other method in a
+        mutation; otherwise `MethodKindMismatch(name)`;
+      - the field **name** must not repeat one already seen, even under a
+        different alias, else `DuplicateRootField(name)` (upstream refuses
+        `{ a: people {..} b: people {..} }`);
+      - the response key (alias or name) must not repeat one already seen,
+        else `DuplicateResponseKey(key)`.
+4. Every root field passed: return `Records`.
 
-Two things upstream does that this module deliberately does not copy, both
-resolved by forwarding: upstream does not care whether a read operation
-stands in a `query` or a `mutation`, and it flattens fragments at the root.
-One thing this module cannot see: a document that `graphql-parser` accepts
-and upstream's parser (graphql-js) rejects. The differential tester covers
-that; do not try to pre-empt it here.
+Two things upstream does that this module deliberately does not copy:
+upstream does not care whether a read operation stands in a `query` or a
+`mutation`, and it executes record operations found inside root fragments.
+We refuse both. One thing this module cannot see: a document that
+`graphql-parser` accepts and upstream's parser (graphql-js) rejects. The
+differential tester covers that; do not try to pre-empt it here.
 
 ## Acceptance
 
@@ -143,8 +203,11 @@ that; do not try to pre-empt it here.
 `cargo tree` check of WP-001 and `check-fork-diff.sh`.
 
 Tests use a `WorkspaceMetadata` fixture with two active objects, `person` /
-`people` and `company` / `companies`, each with an `id` field, and pass
-`DEFAULT_MAX_ROOT_FIELDS` unless the row says otherwise.
+`people` and `company` / `companies`, one **inactive** object `rocket` /
+`rockets`, and one active **Node-owned** object `workspaceMember` /
+`workspaceMembers`, each with an `id` field. Unless the row says otherwise the options
+are `max_root_fields = DEFAULT_MAX_ROOT_FIELDS` and
+`record_derived_static_fields = ["search"]`.
 
 | # | Document (operation name) | Expected |
 |---|---|---|
@@ -153,35 +216,56 @@ Tests use a `WorkspaceMetadata` fixture with two active objects, `person` /
 | 3 | `{ list: people { edges { node { id } } } }` | response key `list`, field name `people` |
 | 4 | `mutation { createPerson(data: {}) { id } }` | `Records`, kind Mutation, CreateOne |
 | 5 | `{ peopleGroupBy(groupBy: []) { __typename } }` | `Records`, GroupBy |
-| 6 | `{ people { edges { node { id } } } search(searchInput: "a") { edges { node { recordId } } } }` | `Forward(UnknownRootField("search"))` |
-| 7 | `{ __typename }` | `Forward(UnknownRootField("__typename"))` |
-| 8 | `subscription { people { id } }` | `Forward(Subscription)` |
-| 9 | `query A { people { id } } query B { companies { id } }`, no name | `Forward(AmbiguousOperation)` |
-| 10 | same document, name `B` | `Records`, FindMany on company, definition index 1 |
-| 11 | same document, name `C` | `Forward(OperationNotFound)` |
-| 12 | `{ ...F } fragment F on Query { people { id } }` | `Forward(RootFragment)` |
-| 13 | `{ people @include(if: true) { id } }` | `Forward(RootDirective)` |
-| 14 | `query @live { people { id } }` | `Forward(OperationDirective)` |
-| 15 | `query { createPerson(data: {}) { id } }` | `Forward(MethodKindMismatch("createPerson"))` |
-| 16 | `mutation { people { id } }` | `Forward(MethodKindMismatch("people"))` |
-| 17 | `{ a: people { id } a: companies { id } }` | `Forward(DuplicateResponseKey("a"))` |
-| 17a | `{ a: people { id } b: people { id } }` | `Forward(DuplicateRootField("people"))` |
-| 17b | `{ people { id } people { id } }` | `Forward(DuplicateRootField("people"))` |
-| 17c | a query with 21 root fields `f1: people { id }` ... (use distinct aliases), limit 20 | `Forward(TooManyRootFields)` - the limit is checked before the fields are examined |
-| 17d | the same document, limit 21 | `Forward(DuplicateRootField("people"))` |
-| 17e | document 10, name `""` | `Forward(OperationNotFound)` |
-| 18 | `{ people { ` (truncated) | `parse` returns `Err(ParseError)` |
-| 19 | `fragment F on Person { id }` only | `Forward(NoOperation)` |
+| 6 | `{ search(searchInput: "a") { edges { node { recordId } } } }` | `Refuse(RecordDerivedStaticField("search"))` |
+| 6a | the same document, `record_derived_static_fields = []` | `Forward` |
+| 6b | `{ currentUser { id } }` | `Forward` |
+| 7 | `{ __typename }` | `Forward` |
+| 8 | `{ ...F } fragment F on Query { currentUser { id } }` | `Forward` (fragments are followed; nothing record-ish) |
+| 9 | `{ currentUser @include(if: true) { id } }` | `Forward` |
+| 10 | `subscription { onEvent { id } }` | `Forward` |
+| 11 | `query A { currentUser { id } } query B { clientConfig { id } }`, no name | `Forward` (cannot choose, nothing record-ish anywhere) |
+| 12 | `{ people { id } currentUser { id } }` | `Refuse(MixedRootFields("currentUser"))` |
+| 12a | `{ people { id } search(searchInput: "a") { edges { node { recordId } } } }` | `Refuse(RecordDerivedStaticField("search"))` |
+| 12b | `{ ...F } fragment F on Query { search(searchInput: "a") { edges { node { recordId } } } }` | `Refuse(RootFragment)` (a listed static field is record-ish, also inside a fragment) |
+| 12c | `{ workspaceMembers { edges { node { id } } } }` | `Forward` (Node holds these records) |
+| 12d | `mutation { updateWorkspaceMember(id: "x", data: {}) { id } }` | `Forward` |
+| 12e | `{ workspaceMembers { id } currentUser { id } }` | `Forward` (nothing record-ish; Node applies its own rule about mixing) |
+| 12f | `{ people { id } workspaceMembers { id } }` | `Refuse(MixedOwnership("workspaceMembers"))` |
+| 12g | `{ workspaceMembers { id } people { id } }` | `Refuse(MixedOwnership("workspaceMembers"))` |
+| 12h | `{ ...F } fragment F on Query { workspaceMembers { id } }` | `Forward` |
+| 13 | `{ rockets { id } }` | `Refuse(UnsupportedOperation("rockets"))` |
+| 14 | `{ People { id } }` | `Refuse(UnsupportedOperation("People"))` |
+| 15 | `subscription { people { id } }` | `Refuse(Subscription)` |
+| 16 | `query A { people { id } } query B { companies { id } }`, no name | `Refuse(AmbiguousOperation)` |
+| 17 | same document, name `B` | `Records`, FindMany on company, definition index 1 |
+| 18 | same document, name `C` | `Refuse(OperationNotFound)` |
+| 19 | same document, name `""` | `Refuse(OperationNotFound)` |
+| 20 | `query A { currentUser { id } } query B { people { id } }`, no name | `Refuse(AmbiguousOperation)` (record-ish in another operation) |
+| 21 | `{ ...F } fragment F on Query { people { id } }` | `Refuse(RootFragment)` |
+| 22 | `{ ... on Query { ...F } } fragment F on Query { people { id } }` | `Refuse(RootFragment)` (nested fragments are followed) |
+| 23 | `{ ...A } fragment A on Query { ...B } fragment B on Query { ...A }` | `Forward`, and the test terminates (cycle guard) |
+| 24 | `{ people @include(if: true) { id } }` | `Refuse(RootDirective)` |
+| 25 | `query @live { people { id } }` | `Refuse(OperationDirective)` |
+| 26 | `query { createPerson(data: {}) { id } }` | `Refuse(MethodKindMismatch("createPerson"))` |
+| 27 | `mutation { people { id } }` | `Refuse(MethodKindMismatch("people"))` |
+| 28 | `{ a: people { id } a: companies { id } }` | `Refuse(DuplicateResponseKey("a"))` |
+| 29 | `{ a: people { id } b: people { id } }` | `Refuse(DuplicateRootField("people"))` |
+| 30 | `{ people { id } people { id } }` | `Refuse(DuplicateRootField("people"))` |
+| 31 | 21 root fields `f1: people { id }` ... `f21: people { id }`, limit 20 | `Refuse(TooManyRootFields)` - the limit is checked before the fields are examined |
+| 32 | the same document, limit 21 | `Refuse(DuplicateRootField("people"))` |
+| 33 | `{ people { ` (truncated) | `parse` returns `Err(ParseError)` |
+| 34 | `fragment F on Person { id }` only | `Forward` (no operation, nothing record-ish) |
+| 35 | `fragment F on Query { people { id } }` only | `Forward` - a fragment that no operation uses is not a root field of any operation |
 
-Also test that every `ForwardReason` variant has a distinct, non-empty
+Also test that every `RefuseReason` variant has a distinct, non-empty
 `label()`.
 
 ## Out of scope
 
 Arguments, variables, nested selections, fragments below the root - the
-planners (WP-022 to WP-024) read those from the same parsed document using
-`definition_index` and `root_index`. HTTP, JSON bodies, batching. Capability
-modes and permissions.
+planners read those from the same parsed document using `definition_index`
+and `root_index`. HTTP, JSON bodies, batching, the shape of the error sent to
+the client. Capability modes and permissions.
 
 A note for those later packages, recorded here so it is not lost: upstream
 executes all root fields of one request **in parallel**, mutations included,

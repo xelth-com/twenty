@@ -4,11 +4,13 @@ This repository is a fork of [Twenty](https://github.com/twentyhq/twenty).
 Everything outside this directory is upstream's, unmodified, at the release
 named in `UPSTREAM_VERSION`. Everything inside it is ours.
 
-**What we are building:** a Rust gateway that sits in front of the unmodified
-Twenty server. It forwards every request by default and answers the heavy,
-stable ones - record queries - natively against the same Postgres database.
-When our code is behind an upstream release, the gateway forwards and
-upstream's code does the work. Upstream's frontend is used as shipped.
+**What we are building:** Twenty with its records in SurrealDB. A Rust
+service answers every request that touches a record, from SurrealDB; the
+unmodified Twenty server stays behind it for what does not - the metadata
+API, signing in, settings - until that is ours too. Upstream's frontend is
+used as shipped. Standalone, the service has its own embedded database; next
+to our warehouse system it stores the records in that system's database,
+where they synchronise between nodes.
 
 **State (2026-11-18):** design and work plan written; the Rust workspace
 exists as an empty skeleton (WP-001). No behaviour yet - `docs/WORKPLAN.md`
@@ -41,7 +43,9 @@ wms-app/, ts-modules/    later phases
 1. **Change nothing outside `eck/`.** `scripts/check-fork-diff.sh` checks it.
 2. **Do not read files marked `/* @license Enterprise */` as a reference**
    for code here.
-3. **When unsure what the Node server would do, forward the request.**
+3. **A request that touches records is answered by us or refused with an
+   explicit error - never forwarded.** The Twenty server behind us has the
+   same record API over empty tables and would answer, wrongly, with nothing.
 
 ## Licence
 
