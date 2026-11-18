@@ -1,0 +1,96 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "NUMERIC",
+            "name": "fNumeric",
+            "label": "fNumeric",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "errors": [
+      {
+        "message": "Multiple validation errors occurred while creating fields",
+        "extensions": {
+          "code": "METADATA_VALIDATION_FAILED",
+          "errors": {
+            "fieldMetadata": [
+              {
+                "status": "fail",
+                "errors": [
+                  {
+                    "code": "INVALID_FIELD_INPUT",
+                    "message": "Field type NUMERIC is not supported for field creation. Use NUMBER instead.",
+                    "value": "NUMERIC",
+                    "userFriendlyMessage": "Field type NUMERIC is not supported. Use Number instead."
+                  }
+                ],
+                "flatEntityMinimalInformation": {
+                  "universalIdentifier": "f8244118-3221-4f54-83e2-5ac6b8d2f87e",
+                  "name": "fNumeric",
+                  "objectMetadataUniversalIdentifier": "e4ede32d-001b-4043-8039-5930e0d8287a"
+                },
+                "metadataName": "fieldMetadata",
+                "type": "create"
+              }
+            ],
+            "viewField": [
+              {
+                "status": "fail",
+                "errors": [
+                  {
+                    "code": "INVALID_VIEW_DATA",
+                    "message": "Field metadata not found",
+                    "userFriendlyMessage": "Field metadata not found"
+                  }
+                ],
+                "flatEntityMinimalInformation": {
+                  "universalIdentifier": "8f9e6fcd-1bd3-57ec-9557-627bb83e2079",
+                  "viewUniversalIdentifier": "9798eff9-33b7-53d2-8a67-56c974db3143",
+                  "fieldMetadataUniversalIdentifier": "f8244118-3221-4f54-83e2-5ac6b8d2f87e"
+                },
+                "metadataName": "viewField",
+                "type": "create"
+              },
+              {
+                "status": "fail",
+                "errors": [
+                  {
+                    "code": "INVALID_VIEW_DATA",
+                    "message": "Field metadata not found",
+                    "userFriendlyMessage": "Field metadata not found"
+                  }
+                ],
+                "flatEntityMinimalInformation": {
+                  "universalIdentifier": "a0a31fb6-c12f-5a0f-9f79-57c181a9902c",
+                  "viewUniversalIdentifier": "475cb55c-c4b6-599e-846a-4619fa58c6eb",
+                  "fieldMetadataUniversalIdentifier": "f8244118-3221-4f54-83e2-5ac6b8d2f87e"
+                },
+                "metadataName": "viewField",
+                "type": "create"
+              }
+            ]
+          },
+          "summary": {
+            "totalErrors": 3,
+            "fieldMetadata": 1,
+            "viewField": 2
+          },
+          "userFriendlyMessage": "Many validation errors",
+          "message": "Validation failed for 1 fieldMetadata, 2 viewFields"
+        }
+      }
+    ],
+    "data": null
+  }
+}

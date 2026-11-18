@@ -1,0 +1,49 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "MORPH_RELATION",
+            "name": "fMorphRelation",
+            "label": "fMorphRelation",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+            "morphRelationsCreationPayload": [
+              {
+                "targetObjectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+                "targetFieldLabel": "eckProbesMorphCompany",
+                "targetFieldIcon": "IconFlask",
+                "type": "MANY_TO_ONE"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "850d2359-3197-46ec-97ac-d810c24d6139",
+        "name": "fMorphRelation",
+        "label": "fMorphRelation",
+        "type": "MORPH_RELATION",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": null,
+        "settings": {
+          "onDelete": "SET_NULL",
+          "relationType": "MANY_TO_ONE"
+        },
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

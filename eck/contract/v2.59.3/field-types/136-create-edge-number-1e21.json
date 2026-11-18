@@ -1,0 +1,100 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "bodyRaw": "{\"query\":\"mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\\n fCurrency { amountMicros currencyCode }\\n fEmails { primaryEmail additionalEmails }\\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\\n fFullName { firstName lastName }\\n fRichText { markdown tiptap }\\n fFiles { fileId label extension url }\\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }\",\"variables\":{\"data\":{\"name\":\"edge-number-1e21\",\"fNumber\":1e21}}}"
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "c9d08def-20c3-48f5-9b91-baeab0a97d01",
+        "name": "edge-number-1e21",
+        "createdAt": "2026-11-18T20:11:39.295Z",
+        "updatedAt": "2026-11-18T20:11:39.295Z",
+        "deletedAt": null,
+        "position": -68,
+        "createdBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "updatedBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "fText": "",
+        "fNumber": 1e+21,
+        "fBoolean": null,
+        "fDate": null,
+        "fDateTime": null,
+        "fSelect": null,
+        "fMultiSelect": [],
+        "fRating": null,
+        "fUuid": null,
+        "fArray": [],
+        "fRawJson": null,
+        "searchVector": "'1e21':4 'edge':2 'edge-number-1e21':1 'number':3",
+        "fCurrency": {
+          "amountMicros": null,
+          "currencyCode": null
+        },
+        "fEmails": {
+          "primaryEmail": "",
+          "additionalEmails": []
+        },
+        "fPhones": {
+          "primaryPhoneNumber": "",
+          "primaryPhoneCountryCode": "",
+          "primaryPhoneCallingCode": "",
+          "additionalPhones": []
+        },
+        "fLinks": {
+          "primaryLinkLabel": "",
+          "primaryLinkUrl": "",
+          "secondaryLinks": []
+        },
+        "fAddress": {
+          "addressStreet1": "",
+          "addressStreet2": "",
+          "addressCity": "",
+          "addressPostcode": "",
+          "addressState": "",
+          "addressCountry": "",
+          "addressLat": null,
+          "addressLng": null
+        },
+        "fFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fRichText": {
+          "markdown": "",
+          "tiptap": null
+        },
+        "fFiles": null,
+        "fActor": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+        },
+        "fRelationId": null,
+        "fMorphRelationCompanyId": null,
+        "fRelation": null,
+        "fMorphRelationCompany": null
+      }
+    }
+  }
+}
