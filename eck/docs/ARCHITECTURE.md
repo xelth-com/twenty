@@ -566,6 +566,40 @@ reviewers and this document had concluded from the source that a screen
 could not reach an outside service. It can. The application route is open,
 in the thin-shell form, on an installation whose operator changes nothing.
 
+### What R2 established (2026-11-18, `eck/docs/upstream/09`)
+
+The thin shell exists: `eck/wms-app/` installs into an unmodified Twenty
+with an API key and puts a **Warehouse tab on the company page** - devices
+read from Twenty beside the live answer of an outside service - and a
+Warehouse page in the navigation. Uninstalling leaves the workspace as it
+was.
+
+- **The tab** is declared with `definePageLayoutTab` on the standard company
+  layout. Declaring a whole `RECORD_PAGE` layout instead *replaces* the
+  company page - the obvious call is the wrong one.
+- **Who is asking.** A component cannot reach the member's session. What it
+  has is an application token (`TWENTY_APP_ACCESS_TOKEN`): signed by the
+  server, naming the application, the workspace and the viewing member, valid
+  for thirty minutes, and limited to the application's role. There is no
+  public key to check it with; an outside service verifies it by calling the
+  Twenty server back (`currentUser` on `/metadata`). Twenty also offers OAuth
+  with PKCE to any client that registers itself, ending in a token for member
+  and workspace with a sixty-day refresh token.
+- **Decided for the first version:** the panel sends the application token;
+  our service verifies it by a call back to the Twenty server *registered for
+  that workspace* (never to an address the caller supplies), and caches the
+  verdict until the token expires. The application's role grants our own
+  objects only. What our service holds if it is broken into is then
+  thirty-minute tokens with that role - not a member's session and not a
+  refresh token. OAuth is kept for the other lane - writing warehouse records
+  into Twenty without asking the operator for an API key - and is not built
+  yet.
+- **To be looked at before anything is published:** with a role granting
+  only our object, the application token was still answered on
+  `workspaceMembers` and `messages`. Whether that is by design is not known;
+  the reference has a single, administrator member, so the member's side of
+  the permission was not seen.
+
 ## 13. Phases
 
 **The engine**
