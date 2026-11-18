@@ -163,7 +163,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
 | WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | in work |
 | WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | stronger worker | ready after 030 |
-| WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | in work |
+| WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | done 2026-11-18 (`7589edd6e3`; 100 unit tests in the crate and 3 fixture tests against the recorded answers; GLM's first answer passed its 20 tests with four mechanical repairs) |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
 | WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | stronger worker | ready after 030 |
 
