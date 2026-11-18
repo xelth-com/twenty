@@ -31,13 +31,14 @@ type FragmentMap<'d> = HashMap<&'d str, &'d FragmentDefinition<'static, String>>
 /// document that does not parse is refused, not forwarded: we cannot show
 /// that it touches no records.
 ///
-/// With the `String` text type the parsed document holds no borrows, but
-/// its lifetime parameter is still tied to the input string, so leaking a
-/// copy of the query is the safe way to the `'static` form.
+/// With the `String` text type the parsed document owns all its text; its
+/// lifetime parameter is tied to the input only nominally, and
+/// `Document::into_static` drops that tie. Nothing is kept from `query`
+/// after this function returns - it is called once per request.
 pub fn parse(query: &str) -> Result<Document, RefuseReason> {
-    let leaked: &'static str = Box::leak(query.to_owned().into_boxed_str());
-    let parsed: Result<Document, _> = graphql_parser::query::parse_query(leaked);
-    parsed.map_err(|_| RefuseReason::ParseError)
+    graphql_parser::query::parse_query::<String>(query)
+        .map(|document| document.into_static())
+        .map_err(|_| RefuseReason::ParseError)
 }
 
 /// An operation's name, or `None` for the bare `{ ... }` shorthand, which
