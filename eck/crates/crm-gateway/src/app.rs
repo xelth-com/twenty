@@ -8,6 +8,7 @@ use axum::Router;
 
 use crate::config::Config;
 use crate::proxy;
+use crate::record::Recorder;
 
 /// State shared by every handler.
 #[derive(Clone)]
@@ -16,6 +17,9 @@ pub struct AppState {
     pub client: reqwest::Client,
     /// Base URL of the Node server, without a trailing slash.
     pub upstream: Arc<str>,
+    /// The request recorder; `None` (the default) means recording is off and
+    /// the handler takes its plain path.
+    pub recorder: Option<Recorder>,
 }
 
 /// Builds the HTTP client used to talk to the Node server: connection
@@ -38,9 +42,15 @@ pub fn build_client(config: &Config) -> anyhow::Result<reqwest::Client> {
 /// Serve it with `into_make_service_with_connect_info::<SocketAddr>()` so the
 /// client's address can be appended to `X-Forwarded-For`.
 pub fn router(config: &Config) -> anyhow::Result<Router> {
+    router_with_recorder(config, None)
+}
+
+/// Like [`router`], with the request recorder switched on when one is given.
+pub fn router_with_recorder(config: &Config, recorder: Option<Recorder>) -> anyhow::Result<Router> {
     let state = AppState {
         client: build_client(config)?,
         upstream: Arc::from(config.upstream.as_str()),
+        recorder,
     };
     Ok(Router::new()
         .route("/eck/healthz", get(proxy::healthz).fallback(proxy::forward))
