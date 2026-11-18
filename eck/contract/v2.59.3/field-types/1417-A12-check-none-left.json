@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "query($t: String) { agentChatThreads(first: 5, filter: { title: { eq: $t } }) { totalCount } }",
+      "variables": {
+        "t": "eckProbe NUMERIC probe"
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "agentChatThreads": {
+        "totalCount": 0
+      }
+    }
+  }
+}

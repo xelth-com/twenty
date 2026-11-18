@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "{ companies(first: 2) { edges { node { id name } } } }"
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "companies": {
+        "edges": [
+          {
+            "node": {
+              "id": "20202020-a000-4485-94de-70c2a98daef2",
+              "name": "Housecall Pro"
+            }
+          },
+          {
+            "node": {
+              "id": "20202020-a018-492d-89de-f9cd4ee80437",
+              "name": "Odessa"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

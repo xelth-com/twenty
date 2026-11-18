@@ -1,0 +1,41 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($f: EckProbeFilterInput!) { destroyEckProbes(filter: $f) { id } }",
+      "variables": {
+        "f": {
+          "and": [
+            {
+              "name": {
+                "like": "w2-%"
+              }
+            },
+            {
+              "deletedAt": {
+                "is": "NOT_NULL"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "destroyEckProbes": [
+        {
+          "id": "02eab443-839f-4ef7-8ca7-32dcb17d211b"
+        },
+        {
+          "id": "256dd9f3-2cc5-490a-80ba-5c8e4a95d8db"
+        },
+        {
+          "id": "6adbc638-96c4-4f0d-b05e-bff56131930c"
+        }
+      ]
+    }
+  }
+}

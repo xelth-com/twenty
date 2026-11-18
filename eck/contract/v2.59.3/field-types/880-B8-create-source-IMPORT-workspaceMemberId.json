@@ -1,0 +1,111 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-B8-source-IMPORT-workspaceMemberId",
+          "fActor": {
+            "source": "IMPORT",
+            "workspaceMemberId": "20202020-a000-4485-94de-70c2a98daef2"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "acef1719-2584-4795-a733-e569272f69f1",
+        "name": "w2-B8-source-IMPORT-workspaceMemberId",
+        "createdAt": "2026-11-18T23:04:37.131Z",
+        "updatedAt": "2026-11-18T23:04:37.131Z",
+        "deletedAt": null,
+        "position": -183,
+        "createdBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "updatedBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "fText": "",
+        "fNumber": null,
+        "fBoolean": null,
+        "fDate": null,
+        "fDateTime": null,
+        "fSelect": null,
+        "fMultiSelect": [],
+        "fRating": null,
+        "fUuid": null,
+        "fArray": [],
+        "fRawJson": null,
+        "searchVector": "'b8':3 'import':5 'source':4 'w2':2 'w2-b8-source-import-workspacememberid':1 'workspacememberid':6",
+        "fCurrency": {
+          "amountMicros": null,
+          "currencyCode": null
+        },
+        "fEmails": {
+          "primaryEmail": "",
+          "additionalEmails": []
+        },
+        "fPhones": {
+          "primaryPhoneNumber": "",
+          "primaryPhoneCountryCode": "",
+          "primaryPhoneCallingCode": "",
+          "additionalPhones": []
+        },
+        "fLinks": {
+          "primaryLinkLabel": "",
+          "primaryLinkUrl": "",
+          "secondaryLinks": []
+        },
+        "fAddress": {
+          "addressStreet1": "",
+          "addressStreet2": "",
+          "addressCity": "",
+          "addressPostcode": "",
+          "addressState": "",
+          "addressCountry": "",
+          "addressLat": null,
+          "addressLng": null
+        },
+        "fFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fRichText": {
+          "markdown": "",
+          "tiptap": null
+        },
+        "fFiles": null,
+        "fActor": {
+          "source": "IMPORT",
+          "workspaceMemberId": "20202020-a000-4485-94de-70c2a98daef2",
+          "name": "System",
+          "context": null
+        },
+        "fRelationId": null,
+        "fMorphRelationCompanyId": null,
+        "fRelation": null,
+        "fMorphRelationCompany": null
+      }
+    }
+  }
+}

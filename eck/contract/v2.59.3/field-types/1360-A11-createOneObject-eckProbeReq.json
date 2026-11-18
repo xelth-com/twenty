@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneObjectInput!) { createOneObject(input: $input) { id nameSingular namePlural labelSingular labelPlural isSystem isActive labelIdentifierFieldMetadataId } }",
+      "variables": {
+        "input": {
+          "object": {
+            "nameSingular": "eckProbeReq",
+            "namePlural": "eckProbeReqs",
+            "labelSingular": "Eck probe req",
+            "labelPlural": "Eck probe reqs",
+            "icon": "IconFlask",
+            "description": "WP-009 non-nullable probe (empty table)"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneObject": {
+        "id": "80607767-c56f-436c-af7d-1a2296a896f0",
+        "nameSingular": "eckProbeReq",
+        "namePlural": "eckProbeReqs",
+        "labelSingular": "Eck probe req",
+        "labelPlural": "Eck probe reqs",
+        "isSystem": false,
+        "isActive": true,
+        "labelIdentifierFieldMetadataId": "cd536446-af91-45e8-861d-23bfe56ebd47"
+      }
+    }
+  }
+}

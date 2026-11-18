@@ -1,0 +1,68 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "name": "fReqSelect",
+            "label": "fReqSelect",
+            "objectMetadataId": "80607767-c56f-436c-af7d-1a2296a896f0",
+            "type": "SELECT",
+            "isNullable": false,
+            "options": [
+              {
+                "value": "ONE",
+                "label": "one",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "value": "TWO",
+                "label": "two",
+                "position": 1,
+                "color": "blue"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "b58989ee-3da0-4917-b632-c1272cb842a1",
+        "name": "fReqSelect",
+        "label": "fReqSelect",
+        "type": "SELECT",
+        "isNullable": false,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": [
+          {
+            "id": "a04b62ab-b54c-40c7-b569-7df3f7184081",
+            "value": "ONE",
+            "label": "one",
+            "position": 0,
+            "color": "green"
+          },
+          {
+            "id": "3957d52f-5565-4083-92a4-3fe9635e34ff",
+            "value": "TWO",
+            "label": "two",
+            "position": 1,
+            "color": "blue"
+          }
+        ],
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "80607767-c56f-436c-af7d-1a2296a896f0"
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeReqCreateInput!) { createEckProbeReq(data: $data) { id name fReqText fReqNumber fReqSelect fReqBoolean fReqFullName { firstName lastName } fReqDefText } }",
+      "variables": {
+        "data": {
+          "name": "w2-A11-fReqText-emptystring",
+          "fReqText": "",
+          "fReqNumber": 1,
+          "fReqSelect": "ONE",
+          "fReqBoolean": false,
+          "fReqFullName": {
+            "firstName": "A",
+            "lastName": "B"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbeReq": null
+    },
+    "errors": [
+      {
+        "message": "null value in column \"fReqText\" of relation \"_eckProbeReq\" violates not-null constraint",
+        "extensions": {
+          "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "name": "fReqDefText",
+            "label": "fReqDefText",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+            "type": "TEXT",
+            "isNullable": false,
+            "defaultValue": "'rd'"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "0b95d1ca-8e2f-4e33-a304-883a06b057a3",
+        "name": "fReqDefText",
+        "label": "fReqDefText",
+        "type": "TEXT",
+        "isNullable": false,
+        "isUnique": false,
+        "defaultValue": "'rd'",
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

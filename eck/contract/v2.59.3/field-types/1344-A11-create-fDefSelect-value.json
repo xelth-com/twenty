@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fDefText fDefNumber fDefSelect fReqDefText fReqDefNumber } }",
+      "variables": {
+        "data": {
+          "name": "w2-A11-fDefSelect-value",
+          "fDefSelect": "THREE"
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "8bf375ad-2d44-49f5-9780-97015fd95914",
+        "name": "w2-A11-fDefSelect-value",
+        "fDefText": "dflt",
+        "fDefNumber": 7,
+        "fDefSelect": "THREE",
+        "fReqDefText": "rd",
+        "fReqDefNumber": 7
+      }
+    }
+  }
+}

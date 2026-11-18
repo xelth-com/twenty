@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "name": "fReqNumber",
+            "label": "fReqNumber",
+            "objectMetadataId": "80607767-c56f-436c-af7d-1a2296a896f0",
+            "type": "NUMBER",
+            "isNullable": false
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "fff602ff-b8f7-488f-96de-bf3b90ca461d",
+        "name": "fReqNumber",
+        "label": "fReqNumber",
+        "type": "NUMBER",
+        "isNullable": false,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "80607767-c56f-436c-af7d-1a2296a896f0"
+      }
+    }
+  }
+}
