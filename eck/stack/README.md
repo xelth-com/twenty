@@ -30,6 +30,32 @@ through an SSH tunnel, for example
 `ssh -L 3410:127.0.0.1:3410 <host>`, and open `http://localhost:3410` - which
 is why `SERVER_URL` in `.env` is that address.
 
+## Seed it
+
+```sh
+./seed.sh                 # on an empty stack; about two minutes
+```
+
+This runs upstream's own development seed, `workspace:seed:dev`, which the
+production image contains. It is the data set upstream runs its integration
+tests against, so their test fixtures and ours describe the same records.
+
+| What it creates (measured on v2.59.3) | |
+|---|---|
+| Workspaces | `Apple` (`20202020-1c25-4d02-bf25-6aeccf7ea419`) and `YCombinator` (`3b8e6458-5fc1-4e63-8563-008ccddaa6db`) |
+| In `Apple` | 1,200 people, 599 companies, 150 opportunities, 1,800 notes, 1,800 tasks, 1,005 workspace members; 86 objects defined |
+| Sign-in | the demo account from upstream's own documentation: `tim@apple.dev`, password `tim@apple.dev` |
+
+With multi-workspace mode off, as here, the server resolves every request to
+the `Apple` workspace.
+
+Not yet established: whether two seeds of two fresh stacks produce identical
+records - part of the seed generates users at random. Until that is checked,
+treat a recorded corpus as valid for the stack it was recorded on.
+
+An API key for a workspace, for tools that cannot sign in:
+`docker compose exec -T server yarn command:prod workspace:generate-api-key --help`.
+
 ## Everyday commands
 
 ```sh
@@ -50,6 +76,5 @@ versions.
 
 ## Not done yet
 
-- **Seeding.** A fresh stack has no workspace. Creating the reference
-  workspace reproducibly is the rest of `eck/docs/wp/WP-003`.
+- Whether seeding is reproducible record for record (above).
 - The gateway is not part of this compose file.
