@@ -84,6 +84,26 @@ Nobody is watching the session; what counts is what is committed and what
    files, log `skipped: could not make tests pass` with the last error, and
    go on to the next item. Do not stay on one item.
 
+## Decided for this session
+
+- **Order.** Do Q-001 first, then **Q-056** (`error_mapping`), then the rest
+  from Q-002 in the order of the queue.
+- **Metadata the functions read.** `crm-core`'s model does not carry
+  everything upstream's functions look at (field settings, select options,
+  defaults, the label identifier, unique indexes, sub-field flags), and you
+  may not edit `crm-core`. So `crm-port` has its **own narrow view**: a module
+  `port_metadata` with plain structs holding exactly the attributes the
+  ported functions read, each attribute added when the first item needs it
+  and named as upstream names it. Do not skip an item for lack of metadata;
+  add the attribute to the view. (The queue's "Conventions", point 4, offers
+  two routes - this is the one to take.)
+- **Outside libraries** (a phone-number library, a Markdown lexer, a date
+  parser, a schema validator, URL parsing): the call goes behind a small
+  trait defined in the module, as the queue's notes say, and the tests use a
+  test implementation that returns what upstream's test expects for the
+  inputs of that test. Do not reimplement the library and do not add a crate
+  for it.
+
 ## What good looks like
 
 A reviewer will compare each module with its upstream file and run the
