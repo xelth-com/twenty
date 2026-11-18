@@ -74,7 +74,10 @@ pub fn leaf_value<'a>(decoded: &'a serde_json::Map<String, serde_json::Value>, p
    has no "undefined", so build the tree in a private node type with three
    states - undefined, a JSON value, an ordered object of nodes - and convert
    it at the end, skipping undefined entries (an object left with no entries
-   is still written, as `{}`). `Some(Value::Null)` is an ordinary value and
+   is still written, as `{}`). Keep the ordered object as a
+   `Vec<(String, Node)>`: `serde_json::Map` is not generic over its value
+   type and cannot hold the private node type (the first code written from
+   this package assumed it could, and did not compile). `Some(Value::Null)` is an ordinary value and
    is written as `null`. A leaf with an empty `path` is ignored.
 4. Insert `"id": <id as a JSON string>` last. If a leaf already put an `id`
    key at the top level, the key keeps its earlier position and takes this

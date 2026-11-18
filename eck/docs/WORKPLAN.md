@@ -150,7 +150,7 @@ changes, and it is cheaper to learn that before phase 2 is built on it.
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-020 | GraphQL operation classifier: serve, hand on, or refuse | 010 | code worker | ready after 010 (verified 2026-11-18; re-cut for three outcomes the same day) |
-| WP-021 | Cursor codec | 001 | code worker | ready (verified 2026-11-18; vectors produced by running upstream's loop) |
+| WP-021 | Cursor codec | 001 | code worker | done 2026-11-18 (`95aa25f389`; 10 tests, vectors produced by running upstream's loop) |
 | WP-032 | Filter compiler to SurrealQL, one package per operator family | 031 | code worker; executed tests | drafting |
 | WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
 | WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
