@@ -185,6 +185,14 @@ So the `""` an answer shows for an unset TEXT, the `[]` for an unset list,
 and the `""` parts of an unset composite are made when the answer is shaped;
 the `name` column of the row is `NULL` while the API answers `""`.
 
+**Null and empty are stored the same as unset.** The rows of `nulls-all`
+(every field sent as `null`) and `empties-all` (every field sent in its
+empty form: `""`, `[]`, `{}`, composites with empty parts) are in
+`postgres/rows.txt` beside `unset`: all three hold `NULL` in exactly the same
+columns. So an empty text, an empty list and an empty composite part are not
+stored as empty values - nothing is stored, and the empty form is made when
+the answer is shaped. (A filter can therefore not tell them apart either.)
+
 **Columns per type**, as created by the metadata API:
 
 | Type | Columns |
