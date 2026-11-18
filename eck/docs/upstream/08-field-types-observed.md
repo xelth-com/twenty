@@ -142,6 +142,77 @@ The record whose `fDateTime` was given as `2024-05-01T14:00:00.123456+02:00` (`e
 - A client-supplied `createdAt` of `2024-05-01T12:00:00.123456Z` is kept, cut to `.123Z` (`131`).
 - A DATE field given `2024-05-01T12:00:00Z` answers `"2024-05-01"`; given a date-time with a `+02:00` offset it is refused (`127`).
 
+## 6a. What Postgres holds for the same records
+
+Read by the supervisor from the reference's database on 2026-11-18, for the
+records this probe left in place. The column list is in
+`eck/contract/v2.59.3/field-types/postgres/columns.txt`, seven whole rows in
+`postgres/rows.txt`.
+
+**Time. The sentence above, "the value the API holds equals the millisecond
+value exactly", is an inference and it is wrong about storage.** The columns
+are `timestamptz` and hold microseconds:
+
+| Record | Given | In Postgres | In every API answer |
+|---|---|---|---|
+| `edge-dt-micro` | `2024-05-01T14:00:00.123456+02:00` | `2024-05-01 12:00:00.123456+00` | `2024-05-01T12:00:00.123Z` |
+| `edge-dt-rounding` | `...12:00:00.123999Z` | `2024-05-01 12:00:00.123999+00` | `...12:00:00.123Z` |
+| `edge-createdAt-supplied` (`createdAt`) | `...12:00:00.123456Z` | `2024-05-01 12:00:00.123456+00` | `...12:00:00.123Z` |
+| `unset` (`createdAt`, from the column default `now()`) | - | `2026-11-18 20:10:37.440096+00` | `...20:10:37.440Z` |
+
+So: the microseconds a client sends are **stored**; an answer **cuts** them;
+and a filter compares at millisecond precision even though the column has
+more - `eq ...123Z` matches a column holding `.123456`, and `gt ...123Z` does
+not, which a plain comparison of the column would get the other way round.
+How upstream does that (it is in the filter's SQL, not read here) does not
+matter to us; the behaviour to reproduce is: **store what was given, to the
+microsecond; show and filter at the millisecond, cut not rounded.** Ordering
+was not probed here; a cursor carries the column's raw text, microseconds
+included (`eck/docs/upstream/02`).
+
+All 1,200 seeded people share one `createdAt`
+(`2026-11-18 17:06:26.453582+00` - one transaction's `now()`), as do the two
+records of one `createEckProbes` call. Any ordering by `createdAt` over seeded
+data is therefore decided entirely by its tie-breaker.
+
+**Unset is NULL in the column, whatever the answer shows.** The `unset` row
+has `NULL` in every column the request did not name, except those with a
+column default: `id`, `createdAt`, `updatedAt`, `position` (`0`),
+`createdBySource` / `updatedBySource` (filled by the server: `API`),
+`createdByName` (the API key's name), `createdByContext` (`{}`),
+`fActorSource` (`MANUAL`), `fActorName` (`System`), `_isPrivate` (`false`).
+So the `""` an answer shows for an unset TEXT, the `[]` for an unset list,
+and the `""` parts of an unset composite are made when the answer is shaped;
+the `name` column of the row is `NULL` while the API answers `""`.
+
+**Columns per type**, as created by the metadata API:
+
+| Type | Columns |
+|---|---|
+| TEXT | `text` |
+| NUMBER | `double precision` |
+| BOOLEAN | `boolean` |
+| DATE | `date` |
+| DATE_TIME | `timestamptz` |
+| SELECT, RATING | one enum type per field |
+| MULTI_SELECT | an array of the field's enum |
+| ARRAY | `text[]` |
+| UUID | `uuid` |
+| RAW_JSON, FILES | `jsonb` (FILES: `[{label, fileId, extension}]`) |
+| CURRENCY | `...AmountMicros numeric`, `...CurrencyCode text` |
+| EMAILS | `...PrimaryEmail text`, `...AdditionalEmails jsonb` |
+| PHONES | three `text` columns, `...AdditionalPhones jsonb` |
+| LINKS | two `text` columns, `...SecondaryLinks jsonb` |
+| ADDRESS | six `text` columns, `...AddressLat numeric`, `...AddressLng numeric` |
+| FULL_NAME | two `text` columns |
+| RICH_TEXT | **three** `text` columns: `...Blocknote`, `...Markdown`, `...Tiptap` (GraphQL shows two parts, REST three) |
+| ACTOR | `...Source` enum, `...WorkspaceMemberId uuid`, `...Name text`, `...Context jsonb` |
+| RELATION (many-to-one) | `<name>Id uuid` |
+| MORPH_RELATION | `<name><Target>Id uuid` per target |
+
+Two columns exist that no API answer shows: `_accessGroupIds int4[]` and
+`_isPrivate boolean`. And `searchVector tsvector`.
+
 ## 7. Soft delete, restore, destroy
 
 Record `lifecycle` (`285`-`299`), then `lifecycle-direct-destroy` (`301`-`302`) and `lifecycle-soft-deleted-left` (`304`, left in place).

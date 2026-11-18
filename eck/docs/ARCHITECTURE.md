@@ -367,9 +367,13 @@ survive, as they do in upstream's SQL.
 
 - a composite field is a nested object: `name: { firstName, lastName }`;
 - a relation is the related record's id under the join name: `companyId`;
-- a date-time is a **fixed-width UTC string**, `2026-11-18T09:30:00.000Z`,
-  and a date is `2026-11-18`: strings of one fixed format sort and compare
-  correctly, and they survive the mesh, which carries JSON;
+- a date-time is a **fixed-width UTC string with microseconds**,
+  `2026-11-18T09:30:00.000000Z`, and a date is `2026-11-18`: strings of one
+  fixed format sort and compare correctly, and they survive the mesh, which
+  carries JSON. Microseconds, because the reference stores them: it keeps
+  what a client sends to the microsecond, shows it cut to the millisecond,
+  and filters at the millisecond (`eck/docs/upstream/08`, section 6a). We
+  store the same and cut in the same two places;
 - **every field of the object is always present**, an empty value as an
   explicit `null`. SurrealDB distinguishes a missing field from a null one,
   the mesh's change detection hashes them differently, and "is empty" must
