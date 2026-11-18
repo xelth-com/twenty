@@ -23,21 +23,18 @@ changed="$(git diff --name-only "${base}" HEAD)"
 # Allow-list: one path per line, '#' starts a comment.
 allowed="$(sed -e 's/#.*$//' -e 's/[[:space:]]*$//' -e '/^$/d' eck/fork-allowlist.txt)"
 
-violations=""
-while IFS= read -r path; do
-  [ -z "${path}" ] && continue
-  case "${path}" in
-    eck/*) continue ;;
-  esac
-  if printf '%s\n' "${allowed}" | grep -qxF -- "${path}"; then
-    continue
-  fi
-  violations="${violations}${path}"$'\n'
-done <<< "${changed}"
+# Everything outside eck/ that is not allow-listed. Done with two filters
+# instead of a per-path loop: a comparison against the wrong ref lists
+# thousands of paths, and one process per path takes minutes on Windows.
+# With an empty allow-list the pattern is a single empty line, which under
+# -x matches only empty lines, so -v keeps every real path.
+violations="$(printf '%s\n' "${changed}" \
+  | grep -v -e '^eck/' -e '^$' \
+  | grep -vxFf <(printf '%s\n' "${allowed}") || true)"
 
 if [ -n "${violations}" ]; then
   echo "check-fork-diff: FAIL - upstream-owned paths changed relative to ${base}:" >&2
-  printf '%s' "${violations}" | sed 's/^/  /' >&2
+  printf '%s\n' "${violations}" | sed 's/^/  /' >&2
   echo "Move the change under eck/, or add the path to eck/fork-allowlist.txt with a reason." >&2
   exit 1
 fi
