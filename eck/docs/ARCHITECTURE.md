@@ -232,11 +232,34 @@ no mixed case to design for.
 
 The gateway identifies the caller the way Node does (`upstream/01` section 3):
 
-- **Session cookie.** `sha256` of the cookie value is looked up in Redis
-  (namespace `engine:auth-session`) and, on a miss, in `core.userSession`.
-  For unsafe methods the request's `Origin` must pass the same check Node
-  applies; a request that fails it is forwarded so that Node produces the
-  refusal.
+- **Session cookie.** Node reads the cookie only when the request carries
+  the header `x-twenty-session-cookie` (or is a navigation) and no
+  `Authorization` header; a bearer token always takes priority. The cookie is
+  `__Host-twenty-session` (plain `twenty-session` only on a deployment that
+  is not secure) and its value starts with `sess_`. The `sha256` hex of the
+  whole value is the key of the row in `core."userSession"`.
+
+  The gateway reads that row from Postgres on every request and keeps **no
+  session cache of its own**: one indexed lookup is cheap, and a cache is a
+  window in which a revoked session still works. (Node also keeps a
+  60-second copy in Redis, which it deletes on revocation; the gateway does
+  not use it.)
+
+  The session qualifies for native use only if the row exists, is not
+  revoked, not expired and not idle past the configured timeout; names a
+  workspace and a user-workspace; is not an impersonation session; the
+  workspace exists and is neither suspended nor inactive; the user, the
+  user-workspace (in that workspace) and the workspace member exist; and,
+  for methods other than GET / HEAD / OPTIONS, the request's `Origin` passes
+  the CSRF rule Node applies. In every other case the request is forwarded
+  and Node produces the refusal. The full list of upstream's conditions,
+  with file references, is in `upstream/05`.
+
+  **The gateway does not write to upstream's tables.** Node moves a
+  session's `lastActiveAt` forward when the session is used and the last
+  touch is older than a few minutes. A gateway that answered every request
+  itself would let an active user's session reach the idle limit. So when
+  that touch is due, the gateway forwards the request and Node performs it.
 - **Bearer JWT.** ES256, verified with the public key named by the `kid`
   header, read from `core.signingKey`. Tokens without a `kid` use the legacy
   shared-secret scheme and are forwarded; the gateway holds no signing secret.
@@ -271,11 +294,17 @@ their format is internal, some are never written to Redis at all, and the
 tables are the source of truth.
 
 Node signals that its caches changed by writing a fresh random value to a
-Redis key per cache entry, `engine:workspace:<keyName>:<workspaceId>:hash`
-(`upstream/01` section 5). The gateway reads the hashes of the entries it
-depends on at most once per 100 ms per workspace - the same interval Node's
-own local cache uses - and reloads from Postgres when one changed. While a
-reload is pending, requests for that workspace are forwarded.
+Redis key per cache entry,
+`[<REDIS_CACHE_PREFIX>:]engine:workspace:<keyName>:<workspaceId>:hash`
+(`upstream/01` section 5, `upstream/05`). The gateway reads the hashes of the
+entries it depends on at most once per 100 ms per workspace - the same
+interval Node's own local cache uses - and reloads from Postgres when one
+changed. Three details matter: the value is compared byte for byte (it is a
+JSON-quoted string) and never interpreted; a **missing** key counts as a
+change, as it does for Node, because the keys expire; and derived caches
+such as the resolver-name map have no key of their own and follow their
+source entry. While a reload is pending, requests for that workspace are
+forwarded.
 
 ## 8. Fitting the WMS
 

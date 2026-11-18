@@ -112,7 +112,11 @@ change a name that is not already plain camel case (`a1b` becomes `a1B`,
 
 - `is_plain_camel_case(name) -> bool` is true when the whole name matches
   `^[a-z]+([0-9]*[A-Z][a-z]+)*[0-9]*$`. For such names lodash `camelCase` is
-  the identity. Implement the check by hand; do not add a regex dependency to
+  the identity. (Checked against `lodash.camelcase` 4.3.0: all 10,922 strings
+  of up to seven characters over `a b A B 1 2` that the pattern accepts come
+  back unchanged. The pattern also rejects some names lodash would leave
+  alone, such as `aB` and `fooB`; that only means their requests are
+  forwarded.) Implement the check by hand; do not add a regex dependency to
   `crm-core`.
 - `resolver_name(name_singular, name_plural, method) -> Option<String>`
   returns `None` unless **both** names are plain camel case. Otherwise
@@ -153,6 +157,7 @@ pub struct ObjectMetadata {
 
 pub struct FieldMetadata {
     pub id: Uuid,
+    pub universal_identifier: String,   // column "universalIdentifier"
     pub name: String,
     pub field_type: FieldType,
     pub is_nullable: bool,
@@ -161,10 +166,17 @@ pub struct FieldMetadata {
 }
 
 pub struct RelationInfo {
-    pub relation_type: Option<RelationType>,   // None when settings carry no relationType
-    pub target_object_id: Option<Uuid>,
-    pub target_field_id: Option<Uuid>,
-    pub morph_id: Option<Uuid>,
+    pub relation_type: Option<RelationType>,   // from settings.relationType; None when absent
+    pub target_object_id: Option<Uuid>,        // column "relationTargetObjectMetadataId"
+    pub target_field_id: Option<Uuid>,         // column "relationTargetFieldMetadataId"
+    pub morph_id: Option<String>,              // column "morphId"
+}
+
+impl FieldMetadata {
+    /// A morph-relation "head": type MORPH_RELATION and morph_id equal (exact
+    /// string comparison) to universal_identifier. Upstream:
+    /// twenty-shared/src/utils/fieldMetadata/isMorphRelationHead.ts
+    pub fn is_morph_head(&self) -> bool;
 }
 
 pub enum RelationType { ManyToOne, OneToMany }
@@ -184,17 +196,36 @@ pub struct ColumnShape {
 - `object_by_id(Uuid)`, `object_by_name_singular(&str)`,
   `object_by_name_plural(&str)` return `Option<&ObjectMetadata>`.
 - `resolve_operation(&str) -> Option<(&ObjectMetadata, ResolverMethod)>`
-  looks an operation name up in a map built from every **active** object and
-  every method. Two rules make the map safe:
-  - an object for which `resolver_name` returns `None` contributes nothing;
-  - a name produced by more than one (object, method) pair is **removed from
-    the map entirely**. Callers treat a missing name as "not ours" and
-    forward the request, which is always correct.
+  looks an operation name up in a map built once in `new`. Upstream's own
+  map (`direct-execution/utils/build-resolver-name-map.util.ts`) contains
+  **every** object - inactive and system ones too - with all fifteen methods,
+  and on a name clash its last entry wins. Ours is deliberately narrower, and
+  must never point at a different object than upstream's would. Build it in
+  three steps:
+  1. **Whole-workspace guard.** If any object's singular or plural name
+     contains a non-ASCII character, the map is empty: we cannot predict what
+     lodash makes of such a name.
+  2. **Find clashes across all objects**, active or not, plain camel case or
+     not. For every object and every method, compose the name as in the
+     table above but from the raw names, then reduce it to a *clash key*:
+     keep only ASCII letters and digits, lower-cased. (lodash `camelCase` on
+     an ASCII name only changes letter case and drops other characters, so
+     two operation names that upstream could ever make equal have equal
+     clash keys.) A clash key produced by more than one (object, method)
+     pair is poisoned.
+  3. **Register** an entry only if the object is active, `resolver_name`
+     returns `Some` for it, and its clash key is not poisoned.
+
+  Callers treat a missing name as "not ours" and forward the request, which
+  is always correct. Leaving inactive objects out is our choice, not
+  upstream behaviour: upstream would run the operation; we let it.
 - `ObjectMetadata::table_name()` uses `naming::table_name`.
 - `ObjectMetadata::field_by_name(&str) -> Option<&FieldMetadata>`.
 - `ObjectMetadata::columns() -> Vec<ColumnShape>` mirrors upstream's
-  `build-workspace-table-shape.util.ts`, field by field in order:
-  - relation or morph-relation field: if `relation_type` is
+  `build-workspace-table-shape.util.ts`, field by field in the order of
+  `fields` (the loader decides that order; this module preserves it):
+  - a morph head (`is_morph_head()`): no column, whatever its relation type;
+  - any other relation or morph-relation field: if `relation_type` is
     `Some(ManyToOne)`, one column `join_column_name(name)` of kind `Uuid`;
     otherwise no column;
   - composite field: one column per sub-field,
@@ -202,6 +233,11 @@ pub struct ColumnShape {
     `composite_parent = Some(name)`;
   - any other field with a `column_kind`: one column named after the field;
   - a field of `Unknown` type: no column.
+
+  If two fields produce the same column name, the result holds that name
+  once, at the position of its first occurrence, described by the **last**
+  field that produced it (upstream collects columns in an object keyed by
+  column name).
 - `ObjectMetadata::has_deleted_at() -> bool`: a column named `deletedAt`
   exists.
 
@@ -238,9 +274,24 @@ The tests must include these exact vectors:
 And these behaviours:
 
 - `resolve_operation("people")` finds the person object with `FindMany`; an
-  inactive object is not found.
-- Two objects that would both produce the same operation name: neither is
-  found under that name.
+  inactive object is not found (our choice, see above).
+- Two active objects that would both produce the same operation name:
+  neither is found under that name.
+- An **inactive** object named `PEOPLE` / `PEOPLES` next to the active
+  `person` / `people`: its find-one name has the clash key `people`, the same
+  as person's find-many, so `resolve_operation("people")` finds nothing,
+  while `resolve_operation("person")` still finds person.
+- An active object named `my_thing` / `my_things` (not plain camel case)
+  contributes no entries; next to an active object `mything` / `mythings`,
+  `resolve_operation("mything")` and `resolve_operation("mythings")` find
+  nothing either (same clash keys).
+- One object with a non-ASCII name anywhere in the workspace:
+  `resolve_operation` finds nothing at all, not even `people`.
+- A MORPH_RELATION field whose `morph_id` equals its `universal_identifier`
+  and whose `relation_type` is `Some(ManyToOne)` yields no column; the same
+  field with a different `morph_id` yields `<name>Id`.
+- Two fields producing the same column name: one column, at the first
+  field's position, with the second field's `field_id`.
 - `columns()` of an object with fields `id` (UUID), `name` (FULL_NAME),
   `company` (RELATION, many-to-one), `tasks` (RELATION, one-to-many),
   `mystery` (`Unknown("HOLOGRAM")`), `deletedAt` (DATE_TIME) yields exactly

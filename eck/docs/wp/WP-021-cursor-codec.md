@@ -40,13 +40,13 @@ record's value for that leaf, **nested by the leaf's path**.
 ```rust
 /// One order-by leaf: where the value sits, and the value.
 pub struct CursorLeaf {
-    pub path: Vec<String>,          // ["createdAt"] or ["name", "firstName"]
-    pub value: serde_json::Value,   // exactly the JSON value to embed
+    pub path: Vec<String>,                  // ["createdAt"] or ["name", "firstName"]
+    pub value: Option<serde_json::Value>,   // Some: the JSON value to embed. None: see rule 3.
 }
 
-pub enum CursorError { Empty, NotBase64, NotJson, NotAnObject, PathConflict }
+pub enum CursorError { Empty, NotBase64, NotJson, NotAnObject }
 
-pub fn encode_cursor(leaves: &[CursorLeaf], id: &str) -> Result<String, CursorError>;
+pub fn encode_cursor(leaves: &[CursorLeaf], id: &str) -> String;
 pub fn decode_cursor(cursor: &str) -> Result<serde_json::Map<String, serde_json::Value>, CursorError>;
 pub fn leaf_value<'a>(decoded: &'a serde_json::Map<String, serde_json::Value>, path: &[String]) -> Option<&'a serde_json::Value>;
 ```
@@ -56,15 +56,29 @@ pub fn leaf_value<'a>(decoded: &'a serde_json::Map<String, serde_json::Value>, p
 1. Start with an empty JSON object whose key order is insertion order
    (`serde_json` is built with `preserve_order` in this workspace - rely on
    it, and assert it in a test).
-2. For each leaf in order, insert `value` at `path`, creating intermediate
-   objects as needed. Inserting under a key that already exists keeps that
-   key's **original position** (this is how a JavaScript object spread
-   behaves) and, for the final path segment, replaces the value.
-3. Insert `"id": <id as a JSON string>` last. If a leaf already put an `id`
+2. For each leaf in order, walk `path`. Encoding never fails; upstream's
+   code overwrites instead:
+   - for every segment but the last: if the key is missing, insert an empty
+     object; if it holds something that is not an object, **replace that
+     value with an empty object, keeping the key's position**; then descend;
+   - for the last segment: set the key to the value, replacing whatever was
+     there (an object included). A key that already exists keeps its
+     **original position** - this is how assignment to an existing property
+     of a JavaScript object behaves.
+3. A leaf whose `value` is `None` stands for a JavaScript `undefined`, and
+   upstream **assigns** it like any other value: the key is created or
+   overwritten, and takes or keeps its position. Only at the end, when the
+   object is serialised, are keys holding `undefined` left out. So
+   `a` = `1` followed by `a` = `None` removes `a` from the result, and
+   `a` = `None`, `b` = `1`, `a` = `2` yields `a` before `b`. `serde_json`
+   has no "undefined", so build the tree in a private node type with three
+   states - undefined, a JSON value, an ordered object of nodes - and convert
+   it at the end, skipping undefined entries (an object left with no entries
+   is still written, as `{}`). `Some(Value::Null)` is an ordinary value and
+   is written as `null`. A leaf with an empty `path` is ignored.
+4. Insert `"id": <id as a JSON string>` last. If a leaf already put an `id`
    key at the top level, the key keeps its earlier position and takes this
    value.
-4. If a path needs an intermediate object where a non-object value already
-   sits, or the reverse, return `CursorError::PathConflict`.
 5. Serialise compactly (no whitespace) with `serde_json::to_string`, then
    encode the UTF-8 bytes as base64 with the URL-safe alphabet (`-` and `_`)
    and **no padding**.
@@ -84,6 +98,16 @@ the caller's job.
    object (`NotAnObject`).
 4. Return the object, key order preserved.
 
+This decoder is **stricter than upstream's on purpose**. Upstream runs
+`JSON.parse(Buffer.from(cursor, 'base64').toString())`: Node's decoder skips
+characters that are not base64, invalid UTF-8 is replaced rather than
+rejected, and the parsed value may be anything (a falsy one means "no
+cursor"). We do not imitate that leniency. The contract with the caller
+(WP-023) is instead: an **empty** `after` / `before` argument is treated as
+absent, exactly as upstream does, and **any `CursorError` means the request
+is forwarded** - the gateway never answers a cursor it could not decode with
+an error of its own. Strictness here can only cause forwarding.
+
 `leaf_value` walks `path` through nested objects and returns the value, or
 `None` if any segment is missing or a non-object is in the way.
 
@@ -102,7 +126,7 @@ and must match exactly. `ID` stands for `20202020-0000-4000-8000-000000000001`.
 | `name.firstName` = `"Ann"`, `name.lastName` = `"Lee"`, `position` = `2.5`; `ID` | `eyJuYW1lIjp7ImZpcnN0TmFtZSI6IkFubiIsImxhc3ROYW1lIjoiTGVlIn0sInBvc2l0aW9uIjoyLjUsImlkIjoiMjAyMDIwMjAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0` |
 | `id` = `"ignored"`, `position` = `-1`; `ID` | `eyJpZCI6IjIwMjAyMDIwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSIsInBvc2l0aW9uIjotMX0` |
 
-The fourth vector checks rule 3: `id` stays first and carries the real id.
+The fourth vector checks rule 4: `id` stays first and carries the real id.
 
 A fifth vector checks string escaping. The single leaf `a` has the six-
 character string value: `é` (U+00E9), U+2028, `"`, `/`, line feed (U+000A),
@@ -127,13 +151,35 @@ Further required tests:
   URL-safe one (build one in the test from JSON containing `?` and `>`
   characters so that `/` or `+` appears) decodes;
 - `""`, `"@@@"`, base64 of `not json`, and base64 of `[1,2]` give `Empty`,
-  `NotBase64`, `NotJson`, `NotAnObject` respectively;
-- leaves `a` = `1` then `a.b` = `2` give `PathConflict`.
+  `NotBase64`, `NotJson`, `NotAnObject` respectively; base64 of `null` gives
+  `NotAnObject`;
+- overwriting and `None`. These expectations were produced by running the
+  loop copied from upstream's `encodeCursor` in Node, with id `"x"`; assert
+  on the JSON text obtained by base64-decoding the result:
+
+  | Leaves, in order | JSON text |
+  |---|---|
+  | `a` = `1`; `a.b` = `2` | `{"a":{"b":2},"id":"x"}` |
+  | `a.b` = `2`; `a` = `1` | `{"a":1,"id":"x"}` |
+  | `z` = `0`; `a` = `1`; `z` = `9` | `{"z":9,"a":1,"id":"x"}` |
+  | `name.firstName` = `None` | `{"name":{},"id":"x"}` |
+  | `a` = `1`; `a` = `None` | `{"id":"x"}` |
+  | `a` = `None`; `b` = `1`; `a` = `2` | `{"a":2,"b":1,"id":"x"}` |
+  | `id` = `None`; `b` = `1` | `{"id":"x","b":1}` |
+  | `a.b` = `1`; `a` = `None` | `{"id":"x"}` |
+  | `a` = `Some(null)` | `{"a":null,"id":"x"}` |
+
+- a leaf with an empty path changes nothing.
 
 ## Out of scope
 
 Deciding which values go into a cursor, formatting timestamps, and building
-the keyset filter from a decoded cursor - all of that is WP-023. Number
+the keyset filter from a decoded cursor - all of that is WP-023. Two facts
+for that package, recorded here so they are not lost: upstream leaves a
+relation leaf out of the cursor entirely when its value is undefined (the
+caller simply does not pass such a leaf); and when a request gives both
+`after` and `before`, upstream takes the cursor from `after` but pages
+**backward** - odd, and to be reproduced, not corrected. Number
 formatting beyond what `serde_json` does: a known open point (JavaScript and
 `serde_json` print some extreme floats differently) that the differential
 tester will settle; do not work around it here.

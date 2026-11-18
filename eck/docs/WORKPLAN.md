@@ -50,6 +50,20 @@ report attached, to a stronger worker. If the stronger worker also fails, the
 package is wrong - it hides a design decision - and returns to the
 supervisor.
 
+**Stronger workers are available and meant to be used** (owner, 2026-11-18:
+anything important may be fixed with our Opus and Sonnet workers). GLM does
+the bulk; a stronger worker takes a package when GLM has failed it, when the
+package is marked for one, and for two jobs GLM is never given: checking a
+specification against upstream source before it is handed out, and anything
+in `crm-auth` or the precondition logic.
+
+**A specification is verified before it is implemented.** The code worker's
+tests come from the package text, so a wrong rule in the text yields wrong
+code that passes. Before a package derived from upstream behaviour becomes
+`ready`, a stronger worker that did not write it checks each rule against
+upstream source, and each literal test vector is produced by running
+upstream's own code or library, not by reasoning about it.
+
 **Rules that hold for every package**
 
 1. Create and change files only under `eck/`. Run
@@ -102,7 +116,7 @@ replaying the corpus through the gateway and directly gives zero differences.
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | ready |
+| WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | ready (verified against upstream source 2026-11-18) |
 | WP-011 | Metadata loader from Postgres | 010, 004 | code worker | drafting |
 | WP-012 | Staleness watcher (Redis hash keys) | 011 | code worker | drafting |
 | WP-013 | Caller identification: session cookie, ES256 bearer | 001, 004 | stronger worker, supervisor review | drafting |
@@ -113,8 +127,8 @@ replaying the corpus through the gateway and directly gives zero differences.
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-020 | GraphQL operation classifier | 010 | code worker | ready after 010 |
-| WP-021 | Cursor codec | 001 | code worker | ready |
+| WP-020 | GraphQL operation classifier | 010 | code worker | ready after 010 (verified 2026-11-18) |
+| WP-021 | Cursor codec | 001 | code worker | ready (verified 2026-11-18; vectors produced by running upstream's loop) |
 | WP-022 | Filter compiler | 010 | code worker, several packages by operator family | drafting |
 | WP-023 | Ordering and pagination planner | 021, 022 | code worker | drafting |
 | WP-024 | Selection planner and result shaper: scalar and composite fields | 010 | code worker | drafting |

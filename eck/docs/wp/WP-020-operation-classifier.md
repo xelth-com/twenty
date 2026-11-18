@@ -38,10 +38,13 @@ pub type Document = graphql_parser::query::Document<'static, String>;
 
 pub fn parse(query: &str) -> Result<Document, ForwardReason>;   // Err(ParseError)
 
+pub const DEFAULT_MAX_ROOT_FIELDS: usize = 20;
+
 pub fn classify(
     document: &Document,
     operation_name: Option<&str>,
     metadata: &WorkspaceMetadata,
+    max_root_fields: usize,
 ) -> Classification;
 
 pub enum Classification {
@@ -75,8 +78,10 @@ pub enum ForwardReason {
     OperationDirective,
     RootFragment,
     RootDirective,
+    TooManyRootFields,
     UnknownRootField(String),
     MethodKindMismatch(String),
+    DuplicateRootField(String),
     DuplicateResponseKey(String),
 }
 ```
@@ -94,12 +99,17 @@ to the `'static` form.
    (queries, mutations, subscriptions, and the bare `{ ... }` shorthand,
    which is a query). Fragment definitions are not operations.
    - `operation_name` given: the operation with that name, else
-     `OperationNotFound`.
+     `OperationNotFound`. An empty string is a name like any other and so
+     ends in `OperationNotFound` (upstream treats it as absent; forwarding
+     lets upstream do that).
    - not given: the document must contain exactly one operation; none is
      `NoOperation`, more than one is `AmbiguousOperation`.
 2. A subscription is `Subscription`.
 3. An operation that carries directives is `OperationDirective`.
-4. Walk the root selection set in order. For each item:
+4. A root selection set with more than `max_root_fields` items is
+   `TooManyRootFields`. (Upstream refuses such a request; its limit is the
+   configuration variable `GRAPHQL_MAX_ROOT_RESOLVERS`, default 20.)
+5. Walk the root selection set in order. For each item:
    - a fragment spread or an inline fragment is `RootFragment`;
    - a field with one or more directives is `RootDirective`;
    - look the field's **name** (not its alias) up with
@@ -109,11 +119,23 @@ to the `'static` form.
    - the method must fit the operation kind: a read method
      (`ResolverMethod::is_read`) in a query, any other method in a mutation.
      Otherwise `MethodKindMismatch(name)`;
-   - the response key (alias or name) must not repeat one already seen in
-     this root selection set, else `DuplicateResponseKey(key)`.
-5. If every root field passed, return `Records`.
+   - the field **name** must not repeat one already seen in this root
+     selection set, even under a different alias, else
+     `DuplicateRootField(name)`. (Upstream refuses
+     `{ a: people {..} b: people {..} }` with "Duplicate root resolver".)
+   - the response key (alias or name) must not repeat one already seen,
+     else `DuplicateResponseKey(key)`. Check the name first: for
+     `{ people {..} people {..} }` the reason is `DuplicateRootField`.
+6. If every root field passed, return `Records`.
 
 The first rule that fails decides the reason; do not collect several.
+
+Two things upstream does that this module deliberately does not copy, both
+resolved by forwarding: upstream does not care whether a read operation
+stands in a `query` or a `mutation`, and it flattens fragments at the root.
+One thing this module cannot see: a document that `graphql-parser` accepts
+and upstream's parser (graphql-js) rejects. The differential tester covers
+that; do not try to pre-empt it here.
 
 ## Acceptance
 
@@ -121,7 +143,8 @@ The first rule that fails decides the reason; do not collect several.
 `cargo tree` check of WP-001 and `check-fork-diff.sh`.
 
 Tests use a `WorkspaceMetadata` fixture with two active objects, `person` /
-`people` and `company` / `companies`, each with an `id` field.
+`people` and `company` / `companies`, each with an `id` field, and pass
+`DEFAULT_MAX_ROOT_FIELDS` unless the row says otherwise.
 
 | # | Document (operation name) | Expected |
 |---|---|---|
@@ -142,6 +165,11 @@ Tests use a `WorkspaceMetadata` fixture with two active objects, `person` /
 | 15 | `query { createPerson(data: {}) { id } }` | `Forward(MethodKindMismatch("createPerson"))` |
 | 16 | `mutation { people { id } }` | `Forward(MethodKindMismatch("people"))` |
 | 17 | `{ a: people { id } a: companies { id } }` | `Forward(DuplicateResponseKey("a"))` |
+| 17a | `{ a: people { id } b: people { id } }` | `Forward(DuplicateRootField("people"))` |
+| 17b | `{ people { id } people { id } }` | `Forward(DuplicateRootField("people"))` |
+| 17c | a query with 21 root fields `f1: people { id }` ... (use distinct aliases), limit 20 | `Forward(TooManyRootFields)` - the limit is checked before the fields are examined |
+| 17d | the same document, limit 21 | `Forward(DuplicateRootField("people"))` |
+| 17e | document 10, name `""` | `Forward(OperationNotFound)` |
 | 18 | `{ people { ` (truncated) | `parse` returns `Err(ParseError)` |
 | 19 | `fragment F on Person { id }` only | `Forward(NoOperation)` |
 
@@ -154,3 +182,8 @@ Arguments, variables, nested selections, fragments below the root - the
 planners (WP-022 to WP-024) read those from the same parsed document using
 `definition_index` and `root_index`. HTTP, JSON bodies, batching. Capability
 modes and permissions.
+
+A note for those later packages, recorded here so it is not lost: upstream
+executes all root fields of one request **in parallel**, mutations included,
+and assembles the result by response key. Nothing downstream may assume the
+GraphQL rule that mutations run one after another.
