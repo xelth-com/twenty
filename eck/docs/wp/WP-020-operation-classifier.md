@@ -124,9 +124,25 @@ pub enum RefuseReason {
 short stable snake_case name without the payload (`"mixed_root_fields"`), for
 use as a metric label and in the error body later.
 
-`parse` uses `graphql_parser::parse_query::<String>` and converts the result
-to the `'static` form. A document that does not parse is refused, not
-forwarded: we cannot show that it touches no records.
+`parse` uses `graphql_parser::query::parse_query::<String>` and converts the
+result to the `'static` form with the parser's own `Document::into_static`.
+It must not keep or leak the request text - it runs once per request. (The
+first code written from this package leaked a copy of every query to obtain
+the `'static` lifetime; the worker could not see that the parser offers the
+conversion.) A document that does not parse is refused, not forwarded: we
+cannot show that it touches no records.
+
+The parser's syntax tree, for a worker that cannot open the crate
+(`graphql-parser` 0.4, module `query`): `Document { definitions }`;
+`Definition::Operation(OperationDefinition)` or
+`Definition::Fragment(FragmentDefinition)`; `OperationDefinition` is an enum
+of `SelectionSet(SelectionSet)`, `Query(Query)`, `Mutation(Mutation)`,
+`Subscription(Subscription)`, where the last three carry `name:
+Option<String>`, `directives`, `selection_set`; `SelectionSet { items }`;
+`Selection::Field(Field)`, `Selection::FragmentSpread(FragmentSpread)`,
+`Selection::InlineFragment(InlineFragment)`; `Field { alias, name,
+arguments, directives, selection_set }`; `FragmentSpread { fragment_name,
+directives }`; `FragmentDefinition { name, selection_set, .. }`.
 
 ### "Record-ish"
 
