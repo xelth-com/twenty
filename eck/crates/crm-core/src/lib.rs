@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod cursor;
+
 #[cfg(test)]
 mod tests {
     #[test]
