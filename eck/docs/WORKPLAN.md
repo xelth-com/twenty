@@ -142,7 +142,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | stronger worker (escalated 2026-11-18: the code worker's service returned nothing in six calls) | done 2026-11-18 (`a90ef04310`; 14 integration and 5 unit tests; a deliberately buffering build fails the two streaming tests) |
 | WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
 | WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
-| WP-005 | Request recorder | 002 | code worker | ready |
+| WP-005 | Request recorder | 002 | code worker | in work |
 | WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | in work |
 | WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
 | WP-007 | Record the first corpus | 003, 005 | driver | ready after 005 |
@@ -152,11 +152,11 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
-| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | ready |
+| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | in work |
 | WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | stronger worker | ready after 030 |
 | WP-031 | Stored-document shape: a record to and from `data`, per field type | 010, 008 | code worker | drafting - written from WP-008's observations |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
-| WP-043 | Measure one table: find-many with filters and sorts at 100,000 and 1,000,000 records | 030, 031 | stronger worker | drafting |
+| WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | stronger worker | ready after 030 |
 
 WP-043 is early on purpose: if one table does not perform, ARCHITECTURE D2
 changes, and it is cheaper to learn that before phase 2 is built on it.
