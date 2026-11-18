@@ -136,7 +136,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
 | WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
 | WP-005 | Request recorder | 002 | code worker | ready after 002 |
-| WP-006 | Differential tester | 001 | code worker | ready |
+| WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
 | WP-007 | Record the first corpus | 003, 005 | driver | ready after 005 |
 
 ### Phase 1 - the store
