@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation { createEckProbe(data: { name: \"edge-number-big-inline\", fNumber: 9007199254740993 }) { id fNumber } }"
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "b5df6499-91c8-4dbf-8a1b-3929aa82da40",
+        "fNumber": 9007199254740992
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "DATE_TIME",
+            "name": "fDateTime",
+            "label": "fDateTime",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "ff2f6b3a-cbd0-40c3-a440-120cd9e569ff",
+        "name": "fDateTime",
+        "label": "fDateTime",
+        "type": "DATE_TIME",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

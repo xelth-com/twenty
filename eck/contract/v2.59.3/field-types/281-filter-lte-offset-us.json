@@ -1,0 +1,41 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "query($f: EckProbeFilterInput) { eckProbes(first: 200, filter: $f) { totalCount edges { node { id name deletedAt } } } }",
+      "variables": {
+        "f": {
+          "and": [
+            {
+              "id": {
+                "eq": "b637f1d1-8dc2-4c03-962b-75166f14fe3a"
+              }
+            },
+            {
+              "fDateTime": {
+                "lte": "2024-05-01T14:00:00.123456+02:00"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "eckProbes": null
+    },
+    "errors": [
+      {
+        "message": "Invalid value '2024-05-01T14:00:00.123456+02:00' for date-time field \"fDateTime\". Expected format: 'YYYY-MM-DDTHH:mm:ssZ'",
+        "extensions": {
+          "subCode": "INVALID_ARGS_FILTER",
+          "userFriendlyMessage": "Invalid value for date-time: \"'2024-05-01T14:00:00.123456+02:00'\". Expected format: 'YYYY-MM-DDTHH:mm:ssZ'",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

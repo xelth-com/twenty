@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($id: UUID!) { restoreEckProbe(id: $id) { id deletedAt } }",
+      "variables": {
+        "id": "004954ab-f9a0-4454-b359-b8e9f52a9baa"
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "restoreEckProbe": {
+        "id": "004954ab-f9a0-4454-b359-b8e9f52a9baa",
+        "deletedAt": null
+      }
+    }
+  }
+}
