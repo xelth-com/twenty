@@ -213,7 +213,7 @@ repository.
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | R1 | The decisive test: a minimal application on stock Twenty in production configuration | 003 | stronger worker | done 2026-11-18: `eck/docs/upstream/07`. Logic functions never run; a screen CAN reach an outside origin (anonymously, through CORS) - which overturned what the source reading had suggested |
-| R2 | The thin shell: a warehouse panel on a company's record and a warehouse page, reading a stand-in for our engine live. Three things to establish first: how the caller is identified to an outside service; whether a front component can sit on a record page; building the application on Linux (the CLI fails on Windows) | R1 | stronger worker | drafting |
+| R2 | The thin shell: a warehouse panel on a company's record and a warehouse page, reading a stand-in for our engine live. Three things to establish first: how the caller is identified to an outside service; whether a front component can sit on a record page; building the application on Linux (the CLI fails on Windows) | R1 | stronger worker | ready (`eck/docs/wp/R2-thin-shell.md`); starts when WP-008 has left the stack |
 | R3 | Something to show: the engine with warehouse objects and search in it, or warehouse objects inside a stock Twenty | R1, phase 2 | - | not cut |
 | R4 | The conversation with upstream: listing an application; remote objects | R3 | **the owner** | deferred by the owner on 2026-11-18 until R3 exists - "talk when something is ready" |
 
