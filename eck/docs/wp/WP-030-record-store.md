@@ -76,7 +76,7 @@ pub type Data = serde_json::Map<String, serde_json::Value>;
 pub struct RecordKey { pub workspace: Uuid, pub object: Uuid, pub id: Uuid }
 
 pub struct WriteBatch {
-    pub at: String,                 // the instant of the change, "2026-11-18T09:30:00.000Z"
+    pub at: String,                 // the instant of the change, "2026-11-18T09:30:00.000000Z"
     pub actor: serde_json::Value,   // who did it; opaque to the store, copied into each event
     pub changes: Vec<Change>,
 }
@@ -176,7 +176,8 @@ the code knows is `StoreError::Unavailable`.
 ### `apply`
 
 1. Validate before touching the database, `StoreError::Invalid` otherwise:
-   `at` is exactly 24 characters of the form `YYYY-MM-DDTHH:MM:SS.sssZ`; no
+   `at` is exactly 27 characters of the form `YYYY-MM-DDTHH:MM:SS.ffffffZ`
+   (UTC, six fractional digits - Postgres keeps microseconds, and so do we); no
    key occurs twice in the batch; `expect` is at least 1.
 2. An empty batch succeeds, writes nothing, and returns `first_seq` and
    `last_seq` of 0.
