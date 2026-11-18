@@ -59,6 +59,13 @@ both:
   crate, put the relevant source file from the cargo registry, or a short
   description of the types and functions to use, among the files the worker
   receives.
+  And on WP-002: the worker's service can be unavailable. One driver made six
+  calls in over two hours and received no file - a rate-limit refusal (four
+  drivers shared one key), three calls that hung for thirty minutes each with
+  no progress signal, an empty answer, a connection error. A hung call cannot
+  be told from a slow one. So: after two calls that fail for a reason other
+  than an empty answer, the driver stops and reports; the package goes to a
+  stronger worker instead of waiting for the service.
 - **Agentic** (a GLM session with file and shell tools): the worker does the
   apply-run-fix loop itself.
 
@@ -132,7 +139,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-001 | Cargo workspace skeleton | - | code worker | done 2026-11-18 (`7e9260b07d`) |
-| WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | code worker | ready |
+| WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | stronger worker (escalated 2026-11-18: the code worker's service returned nothing in six calls) | in work |
 | WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
 | WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
 | WP-005 | Request recorder | 002 | code worker | ready after 002 |

@@ -19,12 +19,18 @@ itself.
 ## Deliverable
 
 ```
-eck/crates/crm-gateway/src/main.rs        start-up only
+eck/crates/crm-gateway/Cargo.toml         a [lib] target next to the binary
+eck/crates/crm-gateway/src/lib.rs         pub mod app; pub mod config; pub mod proxy;
+eck/crates/crm-gateway/src/main.rs        start-up only; uses the library
 eck/crates/crm-gateway/src/config.rs      configuration from environment
 eck/crates/crm-gateway/src/proxy.rs       the forwarding handler
 eck/crates/crm-gateway/src/app.rs         router construction (testable without a socket)
 eck/crates/crm-gateway/tests/proxy.rs     integration tests
 ```
+
+The library target is there because integration tests in `tests/` cannot
+import from a binary-only crate. (The first version of this package did not
+foresee it.)
 
 ## Specification
 
