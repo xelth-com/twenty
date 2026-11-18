@@ -1,0 +1,41 @@
+import {
+  definePageLayout,
+  PageLayoutTabLayoutMode,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+import {
+  COMPANY_PANEL_TAB_UNIVERSAL_IDENTIFIER,
+  COMPANY_PANEL_WIDGET_UNIVERSAL_IDENTIFIER,
+  COMPANY_RECORD_LAYOUT_UNIVERSAL_IDENTIFIER,
+  PANEL_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
+export default definePageLayout({
+  universalIdentifier: COMPANY_RECORD_LAYOUT_UNIVERSAL_IDENTIFIER,
+  name: 'Warehouse on company',
+  type: 'RECORD_PAGE',
+  objectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+  tabs: [
+    {
+      universalIdentifier: COMPANY_PANEL_TAB_UNIVERSAL_IDENTIFIER,
+      title: 'Warehouse',
+      position: 80,
+      icon: 'IconBuildingWarehouse',
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      widgets: [
+        {
+          universalIdentifier: COMPANY_PANEL_WIDGET_UNIVERSAL_IDENTIFIER,
+          title: 'Warehouse',
+          type: 'FRONT_COMPONENT',
+          configuration: {
+            configurationType: 'FRONT_COMPONENT',
+            frontComponentUniversalIdentifier:
+              PANEL_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+          },
+        },
+      ],
+    },
+  ],
+});
