@@ -5,6 +5,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod metadata;
+
 #[cfg(test)]
 mod tests {
     #[test]
