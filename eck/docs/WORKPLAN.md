@@ -75,6 +75,15 @@ report attached, to a stronger worker. If the stronger worker also fails, the
 package is wrong - it hides a design decision - and returns to the
 supervisor.
 
+**Cheapest worker first** (owner, 2026-11-18, later the same day: use GLM and
+Sonnet to the maximum; tokens are to be saved). Code is written by GLM-5.3
+through a Sonnet driver. What GLM cannot do - experiments, measurements,
+browser work, a driver's own fallback code - is a Sonnet worker's. An Opus
+worker is the escalation after a Sonnet attempt has failed, not a first
+choice; "stronger worker" in a package's header now means Sonnet first. The
+supervisor reviews the diff of anything on the security boundary instead of
+assigning it to a dearer worker.
+
 **Stronger workers are available and meant to be used** (owner, 2026-11-18:
 anything important may be fixed with our Opus and Sonnet workers). GLM does
 the bulk; a stronger worker takes a package when GLM has failed it, when the
@@ -143,7 +152,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
 | WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
 | WP-005 | Request recorder | 002 | code worker | in work |
-| WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | in work |
+| WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | done 2026-11-18 (`4efac9c8b6`; 306 recorded requests; `eck/docs/upstream/08`, with the Postgres side added by the supervisor) |
 | WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
 | WP-007 | Record the first corpus | 003, 005 | driver | ready after 005 |
 
@@ -154,7 +163,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
 | WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | in work |
 | WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | stronger worker | ready after 030 |
-| WP-031 | Stored-document shape: a record to and from `data`, per field type | 010, 008 | code worker | drafting - written from WP-008's observations |
+| WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | in work |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
 | WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | stronger worker | ready after 030 |
 
