@@ -66,6 +66,13 @@ both:
   be told from a slow one. So: after two calls that fail for a reason other
   than an empty answer, the driver stops and reports; the package goes to a
   stronger worker instead of waiting for the service.
+  And on WP-005, the same again: three calls, thirty minutes each, nothing
+  returned - an hour and a half lost before the driver wrote the package
+  itself in a quarter of that. The rule is therefore tightened: **one** hung
+  call (no answer within ten minutes, if the driver can cut it off; otherwise
+  the tool's own limit) and the driver writes the code itself. On the same
+  evening a call for WP-031 answered at once and its code passed twenty
+  tests unchanged, so the service is worth one try, never three.
 - **Agentic** (a GLM session with file and shell tools): the worker does the
   apply-run-fix loop itself.
 
@@ -151,10 +158,10 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | stronger worker (escalated 2026-11-18: the code worker's service returned nothing in six calls) | done 2026-11-18 (`a90ef04310`; 14 integration and 5 unit tests; a deliberately buffering build fails the two streaming tests) |
 | WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
 | WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
-| WP-005 | Request recorder | 002 | code worker | in work |
+| WP-005 | Request recorder | 002 | code worker | done 2026-11-18 (`e1cf66c39b`; 10 recorder tests beside the 14 proxy tests). Written by the Sonnet driver: three GLM calls each hung for thirty minutes. Recording has its own `RecordConfig` and `router_with_recorder`, so the proxy's tests stay untouched |
 | WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | done 2026-11-18 (`4efac9c8b6`; 306 recorded requests; `eck/docs/upstream/08`, with the Postgres side added by the supervisor) |
 | WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
-| WP-007 | Record the first corpus | 003, 005 | driver | ready after 005 |
+| WP-007 | Record the first corpus | 003, 005 | driver | ready; starts when the browser is free (R2 uses it) |
 
 ### Phase 1 - the store
 
