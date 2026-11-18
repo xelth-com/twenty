@@ -4,17 +4,22 @@ This repository is a fork of [Twenty](https://github.com/twentyhq/twenty).
 Everything outside this directory is upstream's, unmodified, at the release
 named in `UPSTREAM_VERSION`. Everything inside it is ours.
 
-**What we are building:** Twenty with its records in SurrealDB. A Rust
-service answers every request that touches a record, from SurrealDB; the
-unmodified Twenty server stays behind it for what does not - the metadata
-API, signing in, settings - until that is ours too. Upstream's frontend is
-used as shipped. Standalone, the service has its own embedded database; next
-to our warehouse system it stores the records in that system's database,
-where they synchronise between nodes.
+**What we are building:** a warehouse-management engine for Twenty.
+
+- *The engine:* Twenty's frontend, as shipped, on our own backend - Rust and
+  SurrealDB, nothing else in production. Records, sign-in and definitions
+  are ours; an AI retrieval layer works on the same database. Standalone, the
+  service has its own embedded database; next to our warehouse system it
+  stores the records in that system's database, where they synchronise
+  between nodes.
+- *The reach:* a way for a stock Twenty installation, on upstream's own
+  server, to use our warehouse - an application in Twenty's format, and a
+  proposal for remote objects upstream.
 
 **State (2026-11-18):** design and work plan written; the Rust workspace
-exists as an empty skeleton (WP-001). No behaviour yet - `docs/WORKPLAN.md`
-has the current status of every package.
+exists as an empty skeleton (WP-001); the reference stack - stock Twenty to
+compare against - runs (`stack/`). No behaviour yet. `docs/WORKPLAN.md` has
+the current status of every package.
 
 ## Where to start
 
@@ -44,8 +49,9 @@ wms-app/, ts-modules/    later phases
 2. **Do not read files marked `/* @license Enterprise */` as a reference**
    for code here.
 3. **A request that touches records is answered by us or refused with an
-   explicit error - never forwarded.** The Twenty server behind us has the
-   same record API over empty tables and would answer, wrongly, with nothing.
+   explicit error - never forwarded.** In development mode a Twenty server
+   stands behind our service; it has the same record API over empty tables
+   and would answer, wrongly, with nothing.
 
 ## Licence
 

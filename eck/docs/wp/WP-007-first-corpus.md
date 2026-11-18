@@ -12,7 +12,7 @@ zero differences.
 
 ## Read first
 
-- `eck/docs/ARCHITECTURE.md` - section 11, phase 0.
+- `eck/docs/ARCHITECTURE.md` - section 13, phase 0.
 - `eck/stack/README.md`, `eck/corpus/FORMAT.md`.
 - `eck/docs/wp/WP-006-differential-tester.md` - command line.
 

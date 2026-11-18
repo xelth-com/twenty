@@ -17,14 +17,18 @@ conflicts, and nothing we built silently breaks when it does.**
    `twenty/vX.Y.Z` (older releases used `vX.Y.Z`; that family stopped at
    `v2.9.0`). A release tag matches a published Docker image
    `twentycrm/twenty:vX.Y.Z`; an arbitrary commit of `main` matches nothing.
+   **The image is published after the tag** - on 2026-11-18 the tag
+   `twenty/v2.60.0` existed and the image did not. A release can be adopted
+   when its image exists.
 3. **The Node server and the frontend run from the official image** of the
    release in `eck/UPSTREAM_VERSION`. We read upstream source; we do not build
    it. The image already contains the built frontend
    (`eck/docs/upstream/04-inventory-license-ops.md`, "Runtime footprint").
    This stops being true only for a package we have had to patch, and patching
-   is what invariant 1 forbids. In stage A the image serves the frontend and
-   every surface that does not touch records; in every stage it is the
-   reference our record API is tested against (ARCHITECTURE D3, D11).
+   is what invariant 1 forbids. The image is the **test reference** and the
+   back end of development mode; it is never part of a deployment
+   (ARCHITECTURE D3, D11). The built frontend inside it is what our service
+   serves in production.
 4. **Files marked `/* @license Enterprise */` are off limits**: not copied,
    not ported, not used as the reference for Rust code. See
    `eck/docs/ARCHITECTURE.md`, "Licensing".
@@ -71,10 +75,11 @@ Run from the repository root on a clean tree. `NEW` is the tag being adopted.
    **`06-what-node-needs-from-records.md` is re-derived for every release,
    whatever the diff says**, and the two lists made from it are updated:
    `eck/compat/node-owned-objects.toml` and
-   `eck/compat/record-derived-fields.toml`. A release that starts using
-   another object inside Node, or adds a static field computed from records,
-   breaks nothing visibly - the symptom is an empty answer - so this cannot
-   be left to the tests.
+   `eck/compat/record-derived-fields.toml`. They govern development mode,
+   where a Node server with empty record tables stands behind our service: a
+   release that starts using another object inside Node, or adds a static
+   field computed from records, breaks nothing visibly there - the symptom is
+   an empty answer - so this cannot be left to the tests.
 7. Start the reference stack on the new image. The image upgrades the database
    itself at start-up; upstream supports jumping across versions, so no
    intermediate releases are needed.
@@ -92,22 +97,25 @@ Run from the repository root on a clean tree. `NEW` is the tag being adopted.
 
 ### What adopting a release waits for
 
-In stage A the frontend, the metadata API, sign-in and settings all come from
-the official image and need nothing from us: they update the moment the tag
-changes. What must be re-verified is the record API - the part of upstream
-that changes least (`eck/docs/upstream/03`, section 6) - and the few Postgres
-tables our service reads to identify the caller and load object definitions.
-The contract snapshot shows before any test is run whether either moved. A
-release that touched neither is adopted as soon as the suite confirms it,
-which for most releases should be the same day.
+A new release means a new frontend, and a frontend talks to our backend, not
+to upstream's (ARCHITECTURE D11). So a release is adopted when everything
+the new frontend asks of the backend, and that we have switched on, passes
+against the new reference.
 
-A release that did change the record API is adopted when our record layer
-passes on it, not before. That is the price of owning the records, and it is
-stated in ARCHITECTURE section 13.
+How long that takes depends on where the release changed things. The record
+API is the part of upstream that changes least
+(`eck/docs/upstream/03`, section 6): a release that touched only other areas
+re-verifies in a day. Sign-in and the metadata API change most; from the
+moment those are ours, a release that changes them waits until we have
+followed. That is a permanent cost of owning the whole backend, stated in
+ARCHITECTURE sections 15 and 16, and it is the reason the contract snapshot
+and the recorded corpus are built before the capabilities are: they say
+*what* moved before anyone has to find out the hard way.
 
-In stage B the same holds for the metadata API and sign-in, which change far
-more often. Stage B should not be entered without accepting that adoption
-will then regularly wait for us.
+Two things make it bearable. The standard objects are taken from each
+release as data, not ported (ARCHITECTURE section 7). And upstream's pure
+shared logic is rebuilt from their source at each release (ARCHITECTURE
+section 11), so that part cannot fall behind.
 
 ## The contract snapshot
 
@@ -117,9 +125,10 @@ are three interfaces that we can dump and diff mechanically:
 | File in `eck/contract/<version>/` | Source | Breaks |
 |---|---|---|
 | `graphql-records.sdl` | introspection of `/graphql` on a seeded workspace | the record API: request classification, input validation, result shaping |
-| `graphql-metadata.sdl` | introspection of `/metadata` | nothing in stage A; the whole of stage B |
-| `core-schema.sql` | `pg_dump --schema-only` of the `core` schema | stage A: the metadata loader, and the reading of sessions, signing keys, roles and permissions |
+| `graphql-metadata.sdl` | introspection of `/metadata` | sign-in and the metadata API, once they are ours |
+| `core-schema.sql` | `pg_dump --schema-only` of the `core` schema | the importer, which reads definitions, users and roles out of a Twenty Postgres |
 | `workspace-schema.sql` | `pg_dump --schema-only` of one seeded workspace schema | the importer, which reads records out of a Twenty Postgres |
+| `standard-objects.json` | the object, field and view definitions of a freshly created workspace, exported as data | our own definitions: the difference between two releases' exports is the migration |
 | `shared-exports.txt` | exported names of the `twenty-shared` modules we bundle | TypeScript-in-WASM modules |
 
 A release whose snapshot is identical to the previous one in the parts a

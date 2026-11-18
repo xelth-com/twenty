@@ -25,6 +25,15 @@ eck/crates/crm-core/src/classify.rs
 
 ## Specification
 
+### Where this runs
+
+In production there is no Node server: `Forward` then simply means "not a
+record operation", and the request goes to our own handlers for static
+fields. In **development mode** (ARCHITECTURE D11, section 5a) a Node server
+with empty record tables stands behind our service, `Forward` means "send it
+there", and that is the case the rules below are written to keep safe. The
+module is the same in both.
+
 ### Why three outcomes
 
 Records exist only in our store. The Node server behind us has the same

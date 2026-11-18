@@ -3,8 +3,10 @@
 The design is in `eck/docs/ARCHITECTURE.md`; read it before any work package.
 This file says how work is cut, who does which part, and what is open.
 
-The plan was re-cut on 2026-11-18 after the decision that records live in
-SurrealDB (ARCHITECTURE D2). Phases 0 and 1 are unchanged; phase 2 is new.
+The plan was re-cut twice on 2026-11-18, following ARCHITECTURE versions 2
+and 3: records in SurrealDB, then no Node, Postgres or Redis in production
+and a separate track for reaching stock Twenty's users. The phases below are
+those of ARCHITECTURE section 13.
 
 ## How work is cut
 
@@ -118,78 +120,88 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-001 | Cargo workspace skeleton | - | code worker | done 2026-11-18 (`7e9260b07d`) |
-| WP-002 | Transparent reverse proxy | 001 | code worker | ready |
-| WP-003 | Reference stack | - | driver | blocked: needs a host with a container runtime (ARCHITECTURE 14, question 1) |
-| WP-004 | Contract snapshot script | 003 | driver | blocked on 003 |
+| WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | code worker | ready |
+| WP-003 | Reference stack | - | supervisor (it runs on a server) | part done 2026-11-18: the stack runs (`eck/stack/`); creating the reference workspace reproducibly is open |
+| WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | blocked on the reference workspace |
 | WP-005 | Request recorder | 002 | code worker | ready after 002 |
 | WP-006 | Differential tester | 001 | code worker | ready |
-| WP-007 | Record the first corpus | 003, 005 | driver | blocked on 003 |
+| WP-007 | Record the first corpus | 003, 005 | driver | blocked on the reference workspace |
 
-Phase 0 is done when the stock frontend works through our service with
-everything forwarded.
-
-### Phase 1 - identity and metadata (stage A reads Node's Postgres)
+### Phase 1 - the store
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | ready (verified against upstream source 2026-11-18) |
-| WP-011 | Metadata loader from Postgres | 010, 004 | code worker | drafting |
-| WP-012 | Staleness watcher (Redis hash keys) | 011 | code worker | drafting |
-| WP-013 | Caller identification: session cookie, ES256 bearer, keeping the session alive through Node | 001, 004 | stronger worker, supervisor review | drafting |
-| WP-014 | Role and permission verdict | 011, 013 | stronger worker, supervisor review | drafting |
-| WP-015 | Capability switches and the `eck_unsupported` error contract | 002 | code worker | drafting |
-| WP-016 | The stage A boundary as data: `node-owned-objects.toml`, `record-derived-fields.toml`, their loader, and the gate on `/metadata` and `/mcp` | 015, 020 | stronger worker, supervisor review | drafting |
-| WP-017 | Workspace members read from Node's Postgres (the one cross-store relation) | 010, 011 | code worker | drafting |
+| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | drafting |
+| WP-031 | Stored-document shape: a record to and from `data`, per field type | 010 | code worker | drafting |
+| WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
+| WP-043 | Measure one table: find-many with filters and sorts at 100,000 and 1,000,000 records | 030, 031 | stronger worker | drafting |
 
-### Phase 2 - records on SurrealDB (standalone store)
+WP-043 is early on purpose: if one table does not perform, ARCHITECTURE D2
+changes, and it is cheaper to learn that before phase 2 is built on it.
+
+### Phase 2 - records
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-020 | GraphQL operation classifier: serve, forward or refuse | 010 | code worker | ready after 010 (verified 2026-11-18; re-cut for three outcomes the same day) |
+| WP-020 | GraphQL operation classifier: serve, hand on, or refuse | 010 | code worker | ready after 010 (verified 2026-11-18; re-cut for three outcomes the same day) |
 | WP-021 | Cursor codec | 001 | code worker | ready (verified 2026-11-18; vectors produced by running upstream's loop) |
-| WP-030 | Storage interface, the standalone implementation, the `crm_record` table | 001 | stronger worker | drafting |
-| WP-031 | Stored-document shape: a record to and from `data`, per field type | 010 | code worker | drafting |
 | WP-032 | Filter compiler to SurrealQL, one package per operator family | 031 | code worker; executed tests | drafting |
 | WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
 | WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
 | WP-035 | Write input: validation and normalisation per field type, position, actor | 031 | code worker | drafting |
-| WP-036 | Executor: find one, find many | 014, 020, 030, 032-034 | stronger worker | drafting |
-| WP-037 | Executor: create, update, delete, restore, destroy - one and many | 035, 036 | stronger worker | drafting |
-| WP-038 | Relations: nested selections, one query per level; relations across the stage A boundary | 017, 036 | stronger worker | drafting |
+| WP-036 | Executor: find one, find many | 020, 030, 032-034 | stronger worker | drafting |
+| WP-037 | Executor: create, update, delete, restore, destroy - one and many - each with its event | 035, 036 | stronger worker | drafting |
+| WP-038 | Relations: nested selections, one query per level | 036 | stronger worker | drafting |
 | WP-039 | Aggregates and group-by | 036 | code worker; executed tests | drafting |
-| WP-040 | Search | 036 | code worker; executed tests | drafting |
-| WP-041 | Importer: a Twenty Postgres workspace into the record store; adopting the demo records Node inserts when a workspace is activated | 030, 031, 004 | code worker | drafting |
-| WP-042 | First full comparison against the reference | 007, 036-041 | driver | drafting |
+| WP-042 | First full comparison against the reference | 007, 036-039 | driver | drafting |
+| WP-044 | Development mode: fixed identity, forwarding, the two boundary lists | 002, 020 | stronger worker, supervisor review | drafting |
 
-Package numbers 022 to 028 of the first plan are retired; their content is in
-030 to 040.
+About WP-020: its `Forward` outcome means "not a record operation". In
+development mode that request goes to the reference server; in production it
+goes to our own handlers for static fields. Node-owned objects exist only in
+development mode.
 
-About WP-021: with our own store the *content* of a cursor is ours and the
-frontend treats it as opaque, so matching upstream byte for byte is no longer
-required. The codec keeps upstream's format anyway - it is the natural one
-and already specified - and the differential tester ignores cursor values by
-rule.
+About WP-021: the *content* of a cursor is ours and the frontend treats it as
+opaque, so matching upstream byte for byte is not required. The codec keeps
+upstream's format anyway, and the differential tester ignores cursor values
+by rule.
 
-The phase 2 specifications draw on `eck/docs/upstream/02-record-query-path.md`
-and `05-...` for what the API must do, and on executed SurrealQL for how our
-store does it. A package stays `drafting` until both are settled for it.
+### Phase 3 - sign-in and members
 
-**What can start today, without the reference stack:** in parallel WP-002,
-WP-006, WP-010 and WP-021, then WP-005 and WP-020. These are pure code with
-unit tests as their oracle.
+Users, workspaces, members, sessions, the sign-in exchange, roles and
+permissions, natively (ARCHITECTURE section 6). All of it is security code:
+stronger workers, supervisor review. Not yet cut into packages; its
+specification comes from the recorded corpus and
+`eck/docs/upstream/01` section 3 and `05` section 5.
 
-### Phase 3 - with the WMS
+### Phase 4 - definitions
 
-Fork side: an implementation of the storage interface that talks to the WMS;
-the adapter definitions for WMS tables; the single sign-on hand-over. Not yet
-cut into packages; each depends on work in the WMS repository (the storage
-endpoint, synchronising `crm_record`, the sign-on assertion), which is
-tracked there because it touches private code.
+The metadata API the frontend uses, and the settings screens' operations
+(ARCHITECTURE section 7). Not yet cut; its order of work comes from the
+recorded corpus.
 
-### Phase 4 - stage B
+### Phase 5 - search, files, live updates: the first release
 
-The metadata API and sign-in, natively. Not cut. Its order of work comes from
-the recorded corpus: what the frontend actually asks of `/metadata`.
+Search through the brain; attachments and avatars; live updates filtered by
+permission, fed by the event log. Not yet cut. Depends on work in the WMS
+repository.
+
+### The reach (ARCHITECTURE section 12) - small, and in parallel
+
+| Id | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| R1 | The decisive test: a minimal application on stock Twenty in production configuration - one warehouse object related to a company, one screen, one logic function, data only in a stub - and a written record of what runs | 003 | stronger worker | ready once a workspace exists on the reference stack |
+| R2 | The warehouse objects declared in Twenty's application format | R1 | stronger worker | drafting |
+| R3 | The conversation with upstream: listing an application; remote objects | - | **the owner** | open |
+
+**What can start today:** in parallel WP-002, WP-006, WP-010 and WP-021, then
+WP-005 and WP-020 - pure code with unit tests as their oracle. R1 as soon as
+the reference stack has a workspace.
+
+Package numbers 011 to 017 and 022 to 028 of the earlier plans are retired:
+with no Node in production, our service no longer reads Node's Postgres or
+Redis at run time, and what remains of that is WP-044.
 
 ## Open branches
 

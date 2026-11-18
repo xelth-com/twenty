@@ -1,18 +1,27 @@
 # WP-003  Reference stack
 
-Phase: 0    Depends on: none    Executor: driver
+Phase: 0    Depends on: none    Executor: supervisor for anything on the server; driver for the rest
 
-Status: **blocked** until a host with a container runtime is named
-(ARCHITECTURE section 14, question 1). Everything below can be prepared, but
-not accepted, without one.
+Status: **part done, 2026-11-18.** The stack exists and runs on a server:
+`eck/stack/docker-compose.yml`, `.env.example`, `up.sh`, `README.md`. What
+differs from the specification below, and why:
+
+- ports are 3410 / 5442 / 6389, not the defaults - the host is shared;
+- `SERVER_URL` is the stack's own address (`http://localhost:3410` through an
+  SSH tunnel), because no gateway exists yet;
+- it runs **v2.59.3**: upstream had published the git tag of v2.60.0 but not
+  its image. `TAG` is set in the server's `.env` until the image exists.
+
+**Still open:** `seed.sh` - creating the reference workspace reproducibly -
+and acceptance points 2 and 3.
 
 ## Objective
 
 Provide a repeatable way to start stock Twenty, at exactly the release in
-`eck/UPSTREAM_VERSION`, with a seeded workspace. It has two uses
-(ARCHITECTURE D3): the reference that every differential test compares
-against, and - with the same compose file - the Node, Postgres and Redis that
-serve the non-record surfaces in stage A.
+`eck/UPSTREAM_VERSION`, with a seeded workspace. It has three uses
+(ARCHITECTURE D3, D11, section 12): the reference that every differential
+test compares against; the back end of development mode; and the stock
+installation on which an application for Twenty is tried.
 
 ## Read first
 
