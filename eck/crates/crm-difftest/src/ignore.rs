@@ -3,8 +3,6 @@
 //! Pure: parsing the TOML rule file, matching difference paths, and applying
 //! normalisers to JSON values before comparison. No I/O.
 
-#![allow(dead_code)] // wired together by main.rs in the remaining step of WP-006
-
 use anyhow::{bail, Context, Result};
 use regex::Regex;
 use serde::Deserialize;
@@ -40,11 +38,6 @@ pub struct IgnoreRule {
 }
 
 impl IgnoreRule {
-    /// The pattern as written, e.g. `/data/*/pageInfo/startCursor`.
-    pub fn pattern(&self) -> String {
-        self.segments.join("/")
-    }
-
     /// `*` matches exactly one (non-empty) path segment, never more.
     pub fn matches(&self, path: &str) -> bool {
         let segments: Vec<&str> = path.split('/').collect();
@@ -63,6 +56,13 @@ pub struct Normalizer {
     regex: Regex,
     replace: String,
     pub reason: String,
+}
+
+impl Normalizer {
+    /// The regular expression as written in the rule file.
+    pub fn pattern(&self) -> &str {
+        self.regex.as_str()
+    }
 }
 
 /// A parsed ignore file.
@@ -144,6 +144,11 @@ impl Rules {
                 .into_owned();
         }
         out
+    }
+
+    /// The compiled normalisers, so a report can say what was normalised and why.
+    pub fn normalizers(&self) -> &[Normalizer] {
+        &self.normalizers
     }
 
     pub fn warnings(&self) -> &[String] {
@@ -245,7 +250,7 @@ replace = 'y'
     #[test]
     fn ignore_without_reason_warns() {
         let r = rules("[[ignore]]\npath = \"/x\"\n");
-        assert_eq!(r.match_ignore("/x").unwrap().pattern(), "/x");
+        assert!(r.match_ignore("/x").unwrap().reason.is_none());
         assert_eq!(r.warnings().len(), 1);
     }
 

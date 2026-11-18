@@ -4,8 +4,6 @@
 //! such as `/data/people/edges/3/node/name`. No I/O, no globals: everything
 //! here is unit-testable in isolation.
 
-#![allow(dead_code)] // wired together by main.rs in the remaining step of WP-006
-
 use serde_json::{Map, Value};
 use std::fmt;
 
@@ -42,13 +40,6 @@ pub enum Side {
 }
 
 impl Side {
-    pub fn present(&self) -> Option<&Value> {
-        match self {
-            Side::Present(v) => Some(v),
-            Side::Missing => None,
-        }
-    }
-
     /// Rendering for reports, truncated to `max` characters.
     pub fn render(&self, max: usize) -> String {
         let full = self.to_string();

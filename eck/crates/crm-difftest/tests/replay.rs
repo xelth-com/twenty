@@ -311,3 +311,81 @@ async fn a_501_eck_unsupported_answer_is_classed_unsupported() {
     std::fs::remove_file(&corpus_path).ok();
     std::fs::remove_file(&report_path).ok();
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ignore_and_normaliser_reasons_reach_the_report() {
+    let (a_url, _mock_a) = spawn_mock(vec![(
+        200,
+        r#"{"data":{"x":1,"url":"/file/f1?token=AAA","cursor":"c1"}}"#.to_owned(),
+    )])
+    .await;
+    let (b_url, _mock_b) = spawn_mock(vec![(
+        200,
+        r#"{"data":{"x":1,"url":"/file/f1?token=BBB","cursor":"c2"}}"#.to_owned(),
+    )])
+    .await;
+
+    let corpus_path = write_temp(
+        "t3-corpus.jsonl",
+        &format!("{}\n", line(1, "query X { x }", None)),
+    );
+    let rules_path = write_temp(
+        "t3-rules.toml",
+        r#"
+[[ignore]]
+path = "/data/cursor"
+reason = "cursors are opaque"
+
+[[normalize]]
+pattern = '(/file/[^?"]+)\?token=[A-Za-z0-9._-]+'
+replace = '$1?token=T'
+reason = "signed file URLs carry a token that expires"
+"#,
+    );
+    let report_path = temp_path("t3-report.json");
+    std::fs::remove_file(&report_path).ok();
+
+    let output = run(&[
+        "--corpus",
+        corpus_path.to_str().expect("utf-8 path"),
+        "--a",
+        a_url.as_str(),
+        "--b",
+        b_url.as_str(),
+        "--ignore-file",
+        rules_path.to_str().expect("utf-8 path"),
+        "--report",
+        report_path.to_str().expect("utf-8 path"),
+    ])
+    .await;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert_eq!(output.status.code(), Some(0), "stdout:\n{stdout}");
+    assert!(
+        stdout.contains(
+            "replayed 1   equal 1   key_order 0   unsupported 0   different 0   errors 0"
+        ),
+        "summary: {stdout}"
+    );
+    assert!(
+        stdout.contains("ignored differences: 1"),
+        "ignored counted: {stdout}"
+    );
+
+    let report: Value =
+        serde_json::from_str(&std::fs::read_to_string(&report_path).expect("report written"))
+            .expect("report is JSON");
+    assert_eq!(
+        report["normalizers"][0]["reason"],
+        "signed file URLs carry a token that expires"
+    );
+    assert_eq!(report["summary"]["ignored"], 1);
+    let diff = &report["pairs"][0]["differences"][0];
+    assert_eq!(diff["path"], "/data/cursor");
+    assert_eq!(diff["ignored"], true);
+    assert_eq!(diff["ignore_reason"], "cursors are opaque");
+
+    std::fs::remove_file(&corpus_path).ok();
+    std::fs::remove_file(&rules_path).ok();
+    std::fs::remove_file(&report_path).ok();
+}

@@ -7,6 +7,7 @@
 
 use crate::compare::{Difference, Side};
 use crate::corpus::Entry;
+use crate::ignore::{IgnoreRule, Normalizer};
 use anyhow::{Context, Result};
 use serde::Serialize;
 use serde_json::Value;
@@ -48,10 +49,13 @@ pub struct Diff {
     pub a_missing: bool,
     pub b_missing: bool,
     pub ignored: bool,
+    /// The `reason` of the ignore rule that matched, when there is one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ignore_reason: Option<String>,
 }
 
 impl Diff {
-    pub fn from_difference(difference: &Difference, ignored: bool) -> Diff {
+    pub fn from_difference(difference: &Difference, ignore: Option<&IgnoreRule>) -> Diff {
         Diff {
             class: difference.class.as_str().to_owned(),
             path: difference.path.clone(),
@@ -59,7 +63,8 @@ impl Diff {
             a_missing: difference.a == Side::Missing,
             b: value_of(&difference.b),
             b_missing: difference.b == Side::Missing,
-            ignored,
+            ignored: ignore.is_some(),
+            ignore_reason: ignore.and_then(|rule| rule.reason.clone()),
         }
     }
 
@@ -87,14 +92,15 @@ fn value_of(side: &Side) -> Value {
     }
 }
 
-/// One replayed pair that was not `equal`.
+/// One replayed pair that was not plainly `equal`.
 #[derive(Debug, Serialize)]
 pub struct Pair {
     pub file: String,
     pub seq: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operation: Option<String>,
-    /// `different`, `key_order`, `unsupported` or `error`.
+    /// `different`, `key_order`, `unsupported`, `error`, or `equal` (only when
+    /// it carries ignored differences).
     pub outcome: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<Status>,
@@ -156,11 +162,28 @@ impl Pair {
     }
 }
 
+/// A normaliser that was in force during the run, with its reason.
+#[derive(Debug, Serialize)]
+pub struct NormalizerInfo {
+    pub pattern: String,
+    pub reason: String,
+}
+
+impl NormalizerInfo {
+    pub fn from_normalizer(normalizer: &Normalizer) -> NormalizerInfo {
+        NormalizerInfo {
+            pattern: normalizer.pattern().to_owned(),
+            reason: normalizer.reason.clone(),
+        }
+    }
+}
+
 /// Everything a run found; this is what `--report` serialises.
 #[derive(Debug, Serialize)]
 pub struct Report {
     pub a: String,
     pub b: String,
+    pub normalizers: Vec<NormalizerInfo>,
     pub summary: Summary,
     pub unsupported_reasons: BTreeMap<String, u64>,
     pub pairs: Vec<Pair>,
@@ -171,6 +194,7 @@ impl Report {
         Report {
             a: a.to_owned(),
             b: b.to_owned(),
+            normalizers: Vec::new(),
             summary: Summary::default(),
             unsupported_reasons: BTreeMap::new(),
             pairs: Vec::new(),
@@ -230,7 +254,11 @@ fn print_pair(pair: &Pair) {
         println!("    error: {error}");
     }
     for diff in &pair.differences {
-        let ignored = if diff.ignored { "  (ignored)" } else { "" };
+        let ignored = match (diff.ignored, &diff.ignore_reason) {
+            (true, Some(reason)) => format!("  (ignored: {reason})"),
+            (true, None) => "  (ignored)".to_owned(),
+            (false, _) => String::new(),
+        };
         println!("    {} {}{}", diff.class, diff.path, ignored);
         println!("      a: {}", diff.a_side().render(PRINT_TRUNCATE));
         println!("      b: {}", diff.b_side().render(PRINT_TRUNCATE));
