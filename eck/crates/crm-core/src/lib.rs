@@ -7,6 +7,7 @@
 
 pub mod classify;
 pub mod cursor;
+pub mod document;
 pub mod metadata;
 
 #[cfg(test)]
