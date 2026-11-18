@@ -341,11 +341,27 @@ nodes serve the CRM.
 
 | Field | Content |
 |---|---|
-| `id` | the record's UUID, as Twenty knows it |
+| key | the string `<workspace>/<object>/<id>` - three UUIDs |
 | `workspace` | the workspace id |
 | `object` | the object's metadata id - stable when the object is renamed |
-| `data` | the record as Twenty sees it |
+| `rid` | the record's UUID, as Twenty knows it |
+| `data` | the record as Twenty sees it, its `id` included |
+| `rev` | a revision number, raised by the store at every change |
 | synchronisation fields | owned by the store: a modification stamp, a vector clock, the home node. Our service never sets them |
+
+The key carries the workspace and the object because Twenty's ids are unique
+only within one object's table, and a client may supply the id of a record
+it creates. It is a string because the mesh addresses a row by table and
+string id. And it is ordered: the records of one object are one contiguous
+range of keys, which a query can scan without an index.
+
+**Writing.** The layers above never send the store a write statement. They
+send a list of changes - create, replace at an expected revision, remove at
+an expected revision - and the store applies all of them or none, writing
+each change's event itself (`eck/docs/wp/WP-030`). An update is therefore
+read, compute, replace; a replace that finds another revision is refused and
+the caller repeats. Two edits of different fields of one record both
+survive, as they do in upstream's SQL.
 
 **The shape of `data`.** A record is stored the way the API presents it:
 

@@ -151,7 +151,8 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
 | WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
-| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | drafting |
+| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | ready |
+| WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | stronger worker | ready after 030 |
 | WP-031 | Stored-document shape: a record to and from `data`, per field type | 010 | code worker | drafting |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
 | WP-043 | Measure one table: find-many with filters and sorts at 100,000 and 1,000,000 records | 030, 031 | stronger worker | drafting |
