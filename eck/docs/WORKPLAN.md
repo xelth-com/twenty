@@ -52,6 +52,13 @@ both:
   for word, "Do not deliberate and do not check the test rows by hand before
   writing. Start writing the files immediately." Put that line in every
   call, and do not count an empty answer as a correction round.
+  And on WP-020: the worker cannot see a dependency's source, so it guesses
+  its API - it invented the GraphQL parser's syntax-tree types, and it did
+  not know the parser has a function for the conversion the package asked
+  for, so it leaked memory instead. When a package builds on a third-party
+  crate, put the relevant source file from the cargo registry, or a short
+  description of the types and functions to use, among the files the worker
+  receives.
 - **Agentic** (a GLM session with file and shell tools): the worker does the
   apply-run-fix loop itself.
 
@@ -149,7 +156,7 @@ changes, and it is cheaper to learn that before phase 2 is built on it.
 
 | Id | Title | Depends on | Executor | Status |
 |---|---|---|---|---|
-| WP-020 | GraphQL operation classifier: serve, hand on, or refuse | 010 | code worker | ready after 010 (verified 2026-11-18; re-cut for three outcomes the same day) |
+| WP-020 | GraphQL operation classifier: serve, hand on, or refuse | 010 | code worker | done 2026-11-18 (`9773f57e41` + `771102d798`; 46 tests, one per table row) |
 | WP-021 | Cursor codec | 001 | code worker | done 2026-11-18 (`95aa25f389`; 10 tests, vectors produced by running upstream's loop) |
 | WP-032 | Filter compiler to SurrealQL, one package per operator family | 031 | code worker; executed tests | drafting |
 | WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
