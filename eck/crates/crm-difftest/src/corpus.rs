@@ -3,8 +3,6 @@
 //! One JSON object per line; blank lines are skipped. Only the format is
 //! known here - which requests may be replayed is decided by the caller.
 
-#![allow(dead_code)] // wired together by main.rs in the remaining step of WP-006
-
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use serde_json::Value;
@@ -16,11 +14,15 @@ use std::path::{Path, PathBuf};
 pub struct Record {
     /// Counts from 1 per file.
     pub seq: u64,
+    // Part of the recorded file format; read but deliberately not used by replay.
     #[serde(default)]
+    #[allow(dead_code)]
     pub principal: String,
     pub request: RecordedRequest,
-    /// Present in files written by the recorder; never used for comparison.
+    /// Present in files written by the recorder; never used for comparison
+    /// (A's live answer is the reference), so it is parsed but not read.
     #[serde(default)]
+    #[allow(dead_code)]
     pub response: Option<RecordedResponse>,
 }
 
@@ -41,8 +43,11 @@ pub struct RecordedRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct RecordedResponse {
+    // Recorded-file-format fields; parsed so the format is checked, never compared.
+    #[allow(dead_code)]
     pub status: u16,
     #[serde(default)]
+    #[allow(dead_code)]
     pub body: Value,
 }
 
@@ -51,13 +56,6 @@ pub struct RecordedResponse {
 pub struct Entry {
     pub file: PathBuf,
     pub record: Record,
-}
-
-impl Entry {
-    /// Where the entry came from, for reports: `<file>#<seq>`.
-    pub fn origin(&self) -> String {
-        format!("{}#{}", self.file.display(), self.record.seq)
-    }
 }
 
 impl RecordedRequest {
@@ -177,7 +175,7 @@ mod tests {
         std::fs::remove_file(&path).ok();
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].record.seq, 1);
-        assert_eq!(entries[1].origin(), format!("{}#1", path.display()));
+        assert_eq!(entries[1].file, path);
     }
 
     #[test]

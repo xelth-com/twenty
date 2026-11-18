@@ -89,6 +89,11 @@ async fn run(args: Args) -> Result<ExitCode> {
     };
 
     let mut rep = Report::new(&args.a, &args.b);
+    rep.normalizers = rules
+        .normalizers()
+        .iter()
+        .map(report::NormalizerInfo::from_normalizer)
+        .collect();
     for entry in &entries {
         match decide(entry, args.include_mutations) {
             Decision::Replay => {
@@ -279,7 +284,8 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
     let mut ignored = 0u64;
     let mut pair_diffs = Vec::with_capacity(differences.len());
     for difference in &differences {
-        let is_ignored = rules.match_ignore(&difference.path).is_some();
+        let matched = rules.match_ignore(&difference.path);
+        let is_ignored = matched.is_some();
         if is_ignored {
             ignored += 1;
         }
@@ -288,7 +294,7 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
             compare::Class::KeyOrder if !is_ignored => key_order_diffs += 1,
             _ => {}
         }
-        pair_diffs.push(Diff::from_difference(difference, is_ignored));
+        pair_diffs.push(Diff::from_difference(difference, matched));
     }
     rep.summary.ignored += ignored;
 
@@ -304,7 +310,9 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
         "key_order" => rep.summary.key_order += 1,
         _ => rep.summary.equal += 1,
     }
-    if outcome != "equal" {
+    // An equal pair still goes into the report when it carries ignored
+    // differences, so a reader sees what was ignored and why.
+    if outcome != "equal" || !pair_diffs.is_empty() {
         rep.pairs.push(Pair::compared(
             entry,
             outcome,
