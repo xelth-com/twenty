@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($i: String!) { completeFileUpload(fileId: $i) { id path size createdAt url } }",
+      "variables": {
+        "i": "d5a9ea4a-b1d0-410a-b98a-fab527648248"
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "completeFileUpload": {
+        "id": "d5a9ea4a-b1d0-410a-b98a-fab527648248",
+        "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/d5a9ea4a-b1d0-410a-b98a-fab527648248.txt",
+        "size": 5,
+        "createdAt": "2026-11-18T23:04:42.806Z",
+        "url": "http://localhost:3410/file/files-field/d5a9ea4a-b1d0-410a-b98a-fab527648248?token=<jwt redacted>"
+      }
+    }
+  }
+}

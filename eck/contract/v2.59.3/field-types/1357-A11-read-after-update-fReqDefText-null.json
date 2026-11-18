@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "query($id: UUID!) { eckProbe(filter: { id: { eq: $id } }) { id name fDefText fDefNumber fDefSelect fReqDefText fReqDefNumber } }",
+      "variables": {
+        "id": "7aee720e-d7ee-4bec-89ab-8833b77b9465"
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "eckProbe": {
+        "id": "7aee720e-d7ee-4bec-89ab-8833b77b9465",
+        "name": "w2-A11-upd-base",
+        "fDefText": "",
+        "fDefNumber": null,
+        "fDefSelect": null,
+        "fReqDefText": "rd",
+        "fReqDefNumber": 7
+      }
+    }
+  }
+}

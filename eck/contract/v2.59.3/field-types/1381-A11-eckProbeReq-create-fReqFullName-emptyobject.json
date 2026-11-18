@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeReqCreateInput!) { createEckProbeReq(data: $data) { id name fReqText fReqNumber fReqSelect fReqBoolean fReqFullName { firstName lastName } fReqDefText } }",
+      "variables": {
+        "data": {
+          "name": "w2-A11-fReqFullName-emptyobject",
+          "fReqText": "a",
+          "fReqNumber": 1,
+          "fReqSelect": "ONE",
+          "fReqBoolean": false,
+          "fReqFullName": {}
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbeReq": {
+        "id": "9256883e-8774-44b0-8b0a-628d659b0efb",
+        "name": "w2-A11-fReqFullName-emptyobject",
+        "fReqText": "a",
+        "fReqNumber": 1,
+        "fReqSelect": "ONE",
+        "fReqBoolean": false,
+        "fReqFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fReqDefText": "rd"
+      }
+    }
+  }
+}

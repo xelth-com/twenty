@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-B9-six-items-max-5",
+          "fFiles": [
+            {
+              "fileId": "6c8b64db-3549-4648-9b72-4c1471fcefe6",
+              "label": "f1.txt"
+            },
+            {
+              "fileId": "124f7054-5773-4bf7-a2aa-c06dc71c9c7e",
+              "label": "f2.txt"
+            },
+            {
+              "fileId": "a0863168-933b-4865-9a61-6317fb65dde2",
+              "label": "f3.txt"
+            },
+            {
+              "fileId": "554ec3a1-93fa-48d3-af2c-9085d4da4701",
+              "label": "f4.txt"
+            },
+            {
+              "fileId": "44b03bb6-ce10-488f-b360-7f3c5f176788",
+              "label": "f5.txt"
+            },
+            {
+              "fileId": "6a9ddbc4-b5f7-40b1-a504-4fa4995b9d33",
+              "label": "f6.txt"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": null
+    },
+    "errors": [
+      {
+        "message": "Max number of files is 5 for field \"fFiles\"",
+        "extensions": {
+          "subCode": "INVALID_ARGS_DATA",
+          "userFriendlyMessage": "Max number of files is 5 for field \"fFiles\"",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

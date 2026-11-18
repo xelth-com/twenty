@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($id: UUID!, $data: EckProbeUpdateInput!) { updateEckProbe(id: $id, data: $data) { id name fDefText fDefNumber fDefSelect fReqDefText fReqDefNumber } }",
+      "variables": {
+        "id": "7aee720e-d7ee-4bec-89ab-8833b77b9465",
+        "data": {
+          "fReqDefText": null
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "updateEckProbe": null
+    },
+    "errors": [
+      {
+        "message": "null value in column \"fReqDefText\" of relation \"_eckProbe\" violates not-null constraint",
+        "extensions": {
+          "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

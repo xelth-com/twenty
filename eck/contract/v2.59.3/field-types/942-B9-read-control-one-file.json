@@ -1,0 +1,112 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "query($id: UUID!) { eckProbe(filter: { id: { eq: $id } }) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "id": "2a292bcc-cb6f-4e07-b5eb-98be83c6e403"
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "eckProbe": {
+        "id": "2a292bcc-cb6f-4e07-b5eb-98be83c6e403",
+        "name": "w2-B9-control-one-file",
+        "createdAt": "2026-11-18T23:04:42.962Z",
+        "updatedAt": "2026-11-18T23:04:42.962Z",
+        "deletedAt": null,
+        "position": -196,
+        "createdBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "updatedBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "fText": "",
+        "fNumber": null,
+        "fBoolean": null,
+        "fDate": null,
+        "fDateTime": null,
+        "fSelect": null,
+        "fMultiSelect": [],
+        "fRating": null,
+        "fUuid": null,
+        "fArray": [],
+        "fRawJson": null,
+        "searchVector": "'b9':3 'control':4 'file':6 'one':5 'w2':2 'w2-b9-control-one-file':1",
+        "fCurrency": {
+          "amountMicros": null,
+          "currencyCode": null
+        },
+        "fEmails": {
+          "primaryEmail": "",
+          "additionalEmails": []
+        },
+        "fPhones": {
+          "primaryPhoneNumber": "",
+          "primaryPhoneCountryCode": "",
+          "primaryPhoneCallingCode": "",
+          "additionalPhones": []
+        },
+        "fLinks": {
+          "primaryLinkLabel": "",
+          "primaryLinkUrl": "",
+          "secondaryLinks": []
+        },
+        "fAddress": {
+          "addressStreet1": "",
+          "addressStreet2": "",
+          "addressCity": "",
+          "addressPostcode": "",
+          "addressState": "",
+          "addressCountry": "",
+          "addressLat": null,
+          "addressLng": null
+        },
+        "fFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fRichText": {
+          "markdown": "",
+          "tiptap": null
+        },
+        "fFiles": [
+          {
+            "label": "probe.txt",
+            "fileId": "d5a9ea4a-b1d0-410a-b98a-fab527648248",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/d5a9ea4a-b1d0-410a-b98a-fab527648248?token=<jwt redacted>"
+          }
+        ],
+        "fActor": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+        },
+        "fRelationId": null,
+        "fMorphRelationCompanyId": null,
+        "fRelation": null,
+        "fMorphRelationCompany": null
+      }
+    }
+  }
+}
