@@ -148,6 +148,21 @@ machine when the development machine is short of memory.
    code on the strength of their reports and a green build - against the
    owner's instruction on cost, and unreviewed. The brief had not forbidden
    it; every brief now does.)
+7. A worker removes only what it created in its own session and can name.
+   Anything else that looks stray - a directory, a file, a process - is
+   reported, not deleted. (2026-11-19: a worker deleted `C:\c`, taking it for
+   its own misplaced output; it held another session's index and cannot be
+   restored.)
+8. Two workers that build the same crates do not share a target directory.
+   (2026-11-19: with one shared directory, one worker's build replaced the
+   other's `eck-crm.exe` and reused stale artifacts of `crm-core`; the oracle
+   then ran against the wrong binary until the worker noticed.) A package on
+   a crate of its own gets its own small target directory; of two packages
+   that need the database engine built, one waits for the other.
+9. An oracle run is compared with an import taken **after** the last write to
+   the reference. Twin writes and probes move it (people, workflow runs,
+   timeline entries); a replay against an older import shows drift that
+   looks like differences.
 
 ## Package template
 
@@ -208,8 +223,9 @@ changes, and it is cheaper to learn that before phase 2 is built on it.
 | WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
 | WP-035 | Write input: validation and normalisation per field type, position, actor | 031 | code worker | drafting |
 | WP-036 | The first native reads: the People and Companies lists, counts and single records from our store, proved on the corpus (`eck/docs/wp/WP-036-first-native-reads.md`) | 020, 031, 041, 047, 007 | Sonnet worker, supervisor review | done 2026-11-19 (`93171b0f4b`; `eck/docs/notes/first-native-reads.md`). **Of the corpus's 354 requests for these six operations, 314 are answered from our store and equal the reference, 40 are refused by name, none differs**; 527 further crafted questions: 435 equal, 92 refused, none different. Twenty's own People table is served by Rust and SurrealDB. Refused: ordering or comparing text (Postgres sorts by the glibc collation `en_US.utf8`, our database by code points), to-many relations in a selection, cursors. Debug build, no index: a page 758 ms against the reference's 130 ms; **release build, still no index: 40 to 60 ms** for the same page (60 rows with their company and the total of 1,200), the reference through the tunnel 90 to 220 ms |
-| WP-048 | Text order: reproduce the reference's collation (`en_US.utf8`, glibc) - a stored sort key per text field - and prove it on every text value of the import | 036 | Sonnet worker | drafting |
-| WP-049 | To-many relations in a selection, and the record page's queries | 036, 051 | Sonnet worker | in work |
+| WP-048 | Text order: the reference's collation (glibc 2.41, `en_US.utf8`) as a sort key - a pure crate `crm-collate`, proved on golden orderings asked of the reference's Postgres (`eck/docs/wp/WP-048-text-collation.md`). Using the keys in the executor is a later package | - | Sonnet worker | in work |
+| WP-049 | To-many relations in a selection, ordering by a related record, the record page's queries (`eck/docs/notes/to-many-relations.md`): corpus 380 equal / 99 refused; the 5 differences are agent chat threads (WP-052) and drift of the reference | 036, 051 | Sonnet worker | done |
+| WP-052 | Objects whose records depend on who asks are found by asking and refused by name; acceptance on a fresh import (`eck/docs/wp/WP-052-viewer-scoped-objects.md`) | 049, 050, 037 | Sonnet worker | ready, after 037 |
 | WP-050 | Native serving refuses a store that is not the import of its definitions | 036, 041 | Sonnet worker | done 2026-11-19 (`e7fd864258`). The importer leaves a mark (workspace, source, time, per object its record count and the fields the key was not shown); the gateway opens a store only if it exists and refuses to start without a matching mark. A missing directory, an empty one, one level too high, a foreign database - each refused, nothing created |
 | WP-051 | Native reads for every imported object | 036, 050 | Sonnet worker | done 2026-11-19 (`adaf789d4d`; `eck/docs/notes/native-reads-all-objects.md`). **All 39 objects are served. Of the corpus's 484 record reads, 360 are answered from our store and equal, 124 refused by name, none differs; every one of the 40,215 records read back through the gateway equals the reference; 1,827 crafted questions: 1,567 equal, 260 refused, none different.** Found and fixed in general: JSON keys in Postgres's order, fields the import key is shown only a placeholder for (now withheld and refused), one float a unit off, the reference's UUID check. Still refused: to-many relations in a selection (92), text ordering (18), files with a signed URL (6), ordering by a related record's field (6) |
 | WP-037 | Native writes: create, update, delete, restore, destroy - one and many - each with its event, proved by sending the same write to the reference and to us (`eck/docs/wp/WP-037-native-writes.md`) | 036, 047, 051, the porting queue | Sonnet worker, supervisor review | in work |

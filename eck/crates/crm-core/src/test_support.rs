@@ -23,12 +23,17 @@ pub(crate) fn field(name: &str, field_type: FieldType) -> FieldMetadata {
     }
 }
 
+/// The id of `person.company` and of `company.people`: each points at the other.
+pub(crate) const PERSON_COMPANY_FIELD: u128 = 0xC0;
+pub(crate) const COMPANY_PEOPLE_FIELD: u128 = 0xA0;
+
 fn many_to_one(name: &str, target: u128) -> FieldMetadata {
     let mut f = field(name, FieldType::Relation);
+    f.id = Uuid::from_u128(PERSON_COMPANY_FIELD);
     f.relation = Some(RelationInfo {
         relation_type: Some(RelationType::ManyToOne),
         target_object_id: Some(Uuid::from_u128(target)),
-        target_field_id: None,
+        target_field_id: Some(Uuid::from_u128(COMPANY_PEOPLE_FIELD)),
         morph_id: None,
     });
     f
@@ -36,10 +41,11 @@ fn many_to_one(name: &str, target: u128) -> FieldMetadata {
 
 fn one_to_many(name: &str, target: u128) -> FieldMetadata {
     let mut f = field(name, FieldType::Relation);
+    f.id = Uuid::from_u128(COMPANY_PEOPLE_FIELD);
     f.relation = Some(RelationInfo {
         relation_type: Some(RelationType::OneToMany),
         target_object_id: Some(Uuid::from_u128(target)),
-        target_field_id: None,
+        target_field_id: Some(Uuid::from_u128(PERSON_COMPANY_FIELD)),
         morph_id: None,
     });
     f

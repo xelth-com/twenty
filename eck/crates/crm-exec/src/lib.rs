@@ -3,10 +3,12 @@
 //!
 //! The pure parts live in `crm-core` (`filter`, `order`, `select`); this
 //! crate puts them together: it reads the arguments, compiles the statements,
-//! runs them through [`Store::read`], loads the many-to-one relations of a
-//! page with one further read per target object, and shapes the answer. It
-//! never writes, and never forwards: what it cannot answer exactly it refuses
-//! by name with [`ExecError::Unsupported`] (ARCHITECTURE D4).
+//! runs them through [`Store::read`], loads the relations of a page level by
+//! level (one read per level, one statement per relation, never one per
+//! parent: the targets of the to-one relations, the records of the to-many
+//! relations, WP-049), and shapes the answer. It never writes, and never
+//! forwards: what it cannot answer exactly it refuses by name with
+//! [`ExecError::Unsupported`] (ARCHITECTURE D4).
 //!
 //! Every statement it sends has a `LIMIT`; every value is a binding; the table
 //! name is bound by [`crm_store::object_source`]; the only names written into
@@ -30,12 +32,13 @@ use crm_core::document::{datetime_to_shown, Data};
 use crm_core::filter;
 use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
+use crm_core::relation::Children;
 use crm_core::select::{
     plan_connection, plan_node, relation_ids, shape_connection, shape_node, NodeItem, NodePlan,
-    PageData, PageRow, Related,
+    PageData, PageRow, Place, Related, ToManyPlan,
 };
 use crm_core::{Binds, Rejection, Unsupported};
-use crm_store::{object_source, Bindings, Store, StoreError};
+use crm_store::{object_source, table_of, Bindings, Store, StoreError};
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{Map, Value};
 use uuid::Uuid;
@@ -56,6 +59,54 @@ enum Slot {
     Distinct(usize),
     /// `min` / `max` of the aggregate at that index.
     Extreme(usize),
+}
+
+/// What a statement of [`Executor::load_around`] answers.
+enum Load {
+    /// The target records of a to-one relation, by id.
+    ToOne(Uuid),
+    /// The records of the to-many relation at that index.
+    Rows(usize),
+    /// The counts of the to-many relation at that index, per parent.
+    Counts(usize),
+}
+
+/// The statements of one read of related records. Each has its own names
+/// for the table and the values (`crm_t<n>`, `crm_ids<n>`, `crm_n<n>`), so
+/// that several run in one call: the table name and every value are
+/// bindings, and the only text written into a statement is a stored key that
+/// was checked against the object's layout.
+#[derive(Default)]
+struct Batch {
+    text: String,
+    bindings: Bindings,
+    count: usize,
+}
+
+impl Batch {
+    /// `SELECT <columns> FROM <table of object> WHERE data.<key> IN <ids>
+    /// <tail> LIMIT <limit>`.
+    fn add(
+        &mut self,
+        object: Uuid,
+        key: &str,
+        ids: Vec<String>,
+        limit: u64,
+        columns: &str,
+        tail: &str,
+    ) {
+        let n = self.count;
+        self.count += 1;
+        self.bindings
+            .insert(format!("crm_t{n}"), Value::from(table_of(object)));
+        self.bindings
+            .insert(format!("crm_ids{n}"), Value::from(ids));
+        self.bindings
+            .insert(format!("crm_n{n}"), Value::from(limit));
+        self.text.push_str(&format!(
+            "SELECT {columns} FROM type::table($crm_t{n}) WHERE data.{key} IN $crm_ids{n}{tail} LIMIT $crm_n{n};\n"
+        ));
+    }
 }
 
 /// What the executor serves.
@@ -313,13 +364,33 @@ impl Executor<'_> {
         }
         let mut binds = Binds::new();
         let (filtered, rejection) = compile_filter(object, arguments.get("filter"), &mut binds)?;
-        let terms = order::compile(
+        let terms = order::compile_in(
+            self.workspace,
             object,
             arguments.get("orderBy"),
             &OrderOptions {
                 text: self.options.text_order,
             },
         )?;
+        for term in &terms {
+            if let Some(via) = &term.via {
+                // an ordering by a related record reads its table: it must be
+                // served, and neither it nor the join column may be withheld
+                self.guard_key(object, &via.join_key)?;
+                let Some(target) = self.workspace.object_by_id(via.target) else {
+                    return unsupported("an object that is not in the workspace's definitions");
+                };
+                if !self.options.served.contains(&target.id) {
+                    return unsupported(format!(
+                        "`orderBy` on `{}`: records of `{}` are not served natively",
+                        term.leaf.display, target.name_singular
+                    ));
+                }
+                if let Some(first) = term.leaf.path.first() {
+                    self.guard_key(target, first)?;
+                }
+            }
+        }
         let ordering = order::to_sql(&terms);
         if let Some(rejection) = rejection {
             return Ok(Root::Rejected(rejection));
@@ -328,6 +399,9 @@ impl Executor<'_> {
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
+        for (name, object_id) in &ordering.bindings {
+            bindings.insert(name.clone(), Value::from(table_of(*object_id)));
+        }
 
         // The statements of the read, in the order of `slots`.
         let aggregates = plan.aggregates();
@@ -489,8 +563,7 @@ impl Executor<'_> {
         let mut related = Related::new();
         if let Some(node) = plan.node_plan() {
             let refs: Vec<&Data> = stored_rows.iter().collect();
-            self.load_related(&relation_ids(node, &refs), &mut related)
-                .await?;
+            self.load_around(node, &refs, &mut related).await?;
         }
 
         let mut rows = Vec::with_capacity(stored_rows.len());
@@ -505,12 +578,7 @@ impl Executor<'_> {
             has_next_page,
             has_previous_page: false,
         };
-        Ok(Root::Value(shape_connection(
-            self.workspace,
-            &plan,
-            &page,
-            &related,
-        )?))
+        shaped(shape_connection(self.workspace, &plan, &page, &related))
     }
 
     async fn find_one(
@@ -536,7 +604,7 @@ impl Executor<'_> {
                 ))
             }
         };
-        let plan = plan_node(self.workspace, object, &field.selection_set, 0)?;
+        let plan = plan_node(self.workspace, object, &field.selection_set, &Place::root())?;
         self.guard_node(&plan)?;
         self.guard_arguments(object, &filter_value)?;
         let mut binds = Binds::new();
@@ -559,14 +627,8 @@ impl Executor<'_> {
             1 => {
                 let stored = data_of(&rows[0])?;
                 let mut related = Related::new();
-                self.load_related(&relation_ids(&plan, &[&stored]), &mut related)
-                    .await?;
-                Ok(Root::Value(shape_node(
-                    self.workspace,
-                    &plan,
-                    &stored,
-                    &related,
-                )?))
+                self.load_around(&plan, &[&stored], &mut related).await?;
+                shaped(shape_node(self.workspace, &plan, &stored, &related))
             }
             _ => unsupported(format!(
                 "the filter of `{}` matches several records (which one the reference answers is not stated)",
@@ -643,37 +705,252 @@ impl Executor<'_> {
                     }
                     self.guard_node(target)?;
                 }
+                NodeItem::ToMany(many) => {
+                    let Some(target) = self.workspace.object_by_id(many.target) else {
+                        return unsupported("an object that is not in the workspace's definitions");
+                    };
+                    if !self.options.served.contains(&target.id) {
+                        return unsupported(format!(
+                            "the relation `{}` selected in `{}`: records of `{}` are not served natively",
+                            many.field, object.name_singular, target.name_singular
+                        ));
+                    }
+                    self.guard_key(target, &many.join_key)?;
+                    if let Some(node) = many.connection.node_plan() {
+                        self.guard_node(node)?;
+                    }
+                }
                 NodeItem::Typename { .. } => {}
             }
         }
         Ok(())
     }
 
-    /// One read per target object: the records with those ids, deleted ones
-    /// too (the reference loads a to-one relation `withDeleted`).
-    async fn load_related(
+    /// Loads what the records of a page need beyond themselves, level by
+    /// level: for each level one read, with one statement per relation (never
+    /// one per parent), holding the targets of the to-one relations and the
+    /// records of the to-many relations. A level below a relation is loaded
+    /// only where the answer will show it: below a to-many relation, and
+    /// below a to-one relation whose selection names `deletedAt` (see
+    /// `crm_core::select::shape_node`).
+    async fn load_around(
         &self,
-        wanted: &[(Uuid, Vec<String>)],
+        plan: &NodePlan,
+        parents: &[&Data],
         related: &mut Related,
     ) -> Result<(), ExecError> {
-        for (object_id, ids) in wanted {
-            if ids.is_empty() {
-                continue;
-            }
-            let (source, mut bindings) = object_source(*object_id);
-            bindings.insert("crm_ids".into(), Value::from(ids.clone()));
-            bindings.insert("crm_n".into(), Value::from(ids.len() as u64));
-            let statement =
-                format!("SELECT data FROM {source} WHERE data.id IN $crm_ids LIMIT $crm_n;");
-            let results = self.store.read(&statement, bindings).await?;
-            for row in rows_of(&results, 0)? {
-                let data = data_of(row)?;
-                if let Some(Value::String(id)) = data.get("id") {
-                    related.insert(*object_id, id.clone(), data.clone());
+        let mut queue: Vec<(&NodePlan, Vec<Data>)> =
+            vec![(plan, parents.iter().map(|row| (*row).clone()).collect())];
+        while let Some((plan, rows)) = queue.pop() {
+            let parents: Vec<&Data> = rows.iter().collect();
+            self.load_level(plan, &parents, related, &mut queue).await?;
+        }
+        Ok(())
+    }
+
+    /// One level of [`Executor::load_around`]: one read for the relations of
+    /// `plan` over `parents`, and the levels below that the answer shows,
+    /// pushed on `queue`.
+    async fn load_level<'p>(
+        &self,
+        plan: &'p NodePlan,
+        parents: &[&Data],
+        related: &mut Related,
+        queue: &mut Vec<(&'p NodePlan, Vec<Data>)>,
+    ) -> Result<(), ExecError> {
+        let to_one = relation_ids(plan, parents);
+        let to_many = plan.to_many();
+        let mut parent_ids: Vec<String> = Vec::new();
+        for parent in parents {
+            if let Some(Value::String(id)) = parent.get("id") {
+                if !parent_ids.contains(id) {
+                    parent_ids.push(id.clone());
                 }
             }
         }
+
+        let mut batch = Batch::default();
+        let mut loads: Vec<Load> = Vec::new();
+        for (object, ids) in &to_one {
+            if !ids.is_empty() {
+                batch.add(*object, "id", ids.clone(), ids.len() as u64, "data", "");
+                loads.push(Load::ToOne(*object));
+            }
+        }
+        if !parent_ids.is_empty() {
+            for (index, many) in to_many.iter().enumerate() {
+                let Some(target) = self.workspace.object_by_id(many.target) else {
+                    return unsupported("an object that is not in the workspace's definitions");
+                };
+                // `join_key` is a key of the target's stored layout, checked
+                // to be an identifier when the plan was made.
+                let key = many.join_key.as_str();
+                let parents_n = parent_ids.len() as u64;
+                if many.connection.wants_rows() {
+                    // One more than there are parents: more rows than parents
+                    // means some parent holds several, which is refused.
+                    batch.add(
+                        many.target,
+                        key,
+                        parent_ids.clone(),
+                        parents_n + 1,
+                        "data",
+                        "",
+                    );
+                    loads.push(Load::Rows(index));
+                } else {
+                    let mut columns = format!("data.{key} AS k, count() AS n");
+                    if target.has_deleted_at() {
+                        columns.push_str(
+                            ", count(data.deletedAt != NONE AND data.deletedAt != NULL) AS d",
+                        );
+                    }
+                    batch.add(
+                        many.target,
+                        key,
+                        parent_ids.clone(),
+                        parents_n,
+                        &columns,
+                        " GROUP BY k",
+                    );
+                    loads.push(Load::Counts(index));
+                }
+            }
+        }
+        if loads.is_empty() {
+            return Ok(());
+        }
+        let results = self.store.read(&batch.text, batch.bindings).await?;
+
+        let mut with_rows: Vec<&ToManyPlan> = Vec::new();
+        for (slot, load) in loads.iter().enumerate() {
+            match load {
+                Load::ToOne(object) => {
+                    for row in rows_of(&results, slot)? {
+                        let data = data_of(row)?;
+                        if let Some(Value::String(id)) = data.get("id") {
+                            related.insert(*object, id.clone(), data.clone());
+                        }
+                    }
+                }
+                Load::Rows(index) => {
+                    let many = to_many[*index];
+                    let target = self.workspace.object_by_id(many.target).ok_or_else(|| {
+                        ExecError::Unsupported(
+                            "an object that is not in the workspace's definitions".into(),
+                        )
+                    })?;
+                    let mut rows = Vec::new();
+                    for row in rows_of(&results, slot)? {
+                        rows.push(data_of(row)?);
+                    }
+                    let deleted_key = target.has_deleted_at().then_some("deletedAt");
+                    related.insert_children(
+                        &many.path,
+                        Children::from_rows(&many.join_key, deleted_key, rows),
+                    );
+                    with_rows.push(many);
+                }
+                Load::Counts(index) => {
+                    let many = to_many[*index];
+                    let mut counts: Vec<(String, u64, u64)> = Vec::new();
+                    for row in rows_of(&results, slot)? {
+                        let parent = row.get("k").and_then(Value::as_str).ok_or_else(|| {
+                            ExecError::Store(StoreError::Unavailable(
+                                "a count of related records without its parent".into(),
+                            ))
+                        })?;
+                        let deleted = match row.get("d") {
+                            Some(_) => number_of(row, "d")?,
+                            None => 0,
+                        };
+                        counts.push((parent.to_string(), number_of(row, "n")?, deleted));
+                    }
+                    related.insert_children(
+                        &many.path,
+                        Children::counted(counts.iter().map(|(p, n, d)| (p.as_str(), *n, *d))),
+                    );
+                }
+            }
+        }
+
+        // What shaping would refuse is refused before the levels below are read.
+        let parent_object = self
+            .workspace
+            .object_by_id(plan.object_id)
+            .map_or("?", |object| object.name_singular.as_str());
+        for many in &with_rows {
+            let children = related.children(&many.path).ok_or_else(|| {
+                ExecError::Unsupported(format!("`{}` was not loaded", many.field))
+            })?;
+            for parent in &parent_ids {
+                if let Err(why) = children.decide(parent, true) {
+                    return unsupported(why.describe(&many.field, parent_object));
+                }
+            }
+        }
+
+        // The levels below that the answer shows: the nodes of the to-many
+        // relations, and the targets of to-one relations that show
+        // `deletedAt`. A level with no relation of its own is not queued.
+        for many in &with_rows {
+            let (Some(node), Some(children)) =
+                (many.connection.node_plan(), related.children(&many.path))
+            else {
+                continue;
+            };
+            let rows: Vec<Data> = children.all_rows().into_iter().cloned().collect();
+            if rows.is_empty() || !node.has_relations() {
+                continue;
+            }
+            // nodes are original records: their relations are in the answer
+            queue.push((node, rows));
+        }
+        for item in &plan.items {
+            let NodeItem::Relation {
+                join_key,
+                target,
+                shows_deleted: true,
+                ..
+            } = item
+            else {
+                continue;
+            };
+            if !target.has_relations() {
+                continue;
+            }
+            let mut rows: Vec<Data> = Vec::new();
+            let mut seen: Vec<&str> = Vec::new();
+            for parent in parents {
+                let Some(Value::String(id)) = parent.get(join_key) else {
+                    continue;
+                };
+                if seen.contains(&id.as_str()) {
+                    continue;
+                }
+                seen.push(id.as_str());
+                if let Some(data) = related.get(target.object_id, id) {
+                    if !data.get("deletedAt").is_some_and(|value| !value.is_null()) {
+                        rows.push(data.clone());
+                    }
+                }
+            }
+            if !rows.is_empty() {
+                queue.push((target.as_ref(), rows));
+            }
+        }
         Ok(())
+    }
+}
+
+/// What shaping came to: the answer; the reference's own error where shaping
+/// found it to be that (a record deeper than the reference allows); or a
+/// refusal.
+fn shaped(result: Result<Value, Unsupported>) -> Result<Root, ExecError> {
+    match result {
+        Ok(value) => Ok(Root::Value(value)),
+        Err(Unsupported(_, Some(rejection))) => Ok(Root::Rejected(rejection)),
+        Err(other) => Err(other.into()),
     }
 }
 
@@ -715,8 +992,11 @@ fn cursor_of(terms: &[Term], stored: &Data) -> Result<String, ExecError> {
             )))
         }
     };
+    // (a term through a relation holds a value of another record: the cursor
+    // does not carry it)
     let leaves: Vec<CursorLeaf> = terms
         .iter()
+        .filter(|term| term.via.is_none())
         .map(|term| {
             let mut value = stored.get(&term.leaf.path[0]);
             for segment in &term.leaf.path[1..] {

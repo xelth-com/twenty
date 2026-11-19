@@ -106,8 +106,9 @@ The package's documents did not say these; each was asked of the reference with 
 - **`edges` without `node`** (`{ people { edges { cursor } } }`) is an `INTERNAL_SERVER_ERROR` on the
   reference ("Cannot read properties of undefined (reading 'id')"); refused here.
 - **Aliases.** Below the root they collapse onto the field name in the reference; refused here, not guessed.
-- **A to-one relation's target** is loaded `withDeleted` in upstream's code; no seeded company is deleted,
-  so this is from the code and a test of ours, not from a live comparison.
+- **A to-one relation's target** is loaded `withDeleted` in upstream's code, and then answered `null` - with the join column `null`
+  too - when it is soft-deleted. (WP-049 asked the reference: a timeline activity of a deleted `eckProbe` has `targetEckProbe: null` and
+  `targetEckProbeId: null`. This note said the deleted target was answered, and so did the executor; `to-many-relations.md`, rule 6.)
 - **Aggregate fields.** `countNotEmpty` and friends read a fixed list of a composite's parts
   (`getSubfieldsForAggregateOperation`), a row is empty when `NULLIF(CONCAT(parts), '')` is null, no row at all
   gives `null`, a percentage is a number without a fraction when whole (`0`, not `0.0`), `minCreatedAt` is the
