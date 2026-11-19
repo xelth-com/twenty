@@ -189,7 +189,9 @@ changes, and it is cheaper to learn that before phase 2 is built on it.
 | WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
 | WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
 | WP-035 | Write input: validation and normalisation per field type, position, actor | 031 | code worker | drafting |
-| WP-036 | The first native reads: the People and Companies lists, counts and single records from our store, proved on the corpus (`eck/docs/wp/WP-036-first-native-reads.md`) | 020, 031, 041, 047, 007 | Sonnet worker, supervisor review | in work |
+| WP-036 | The first native reads: the People and Companies lists, counts and single records from our store, proved on the corpus (`eck/docs/wp/WP-036-first-native-reads.md`) | 020, 031, 041, 047, 007 | Sonnet worker, supervisor review | done 2026-11-19 (`93171b0f4b`; `eck/docs/notes/first-native-reads.md`). **Of the corpus's 354 requests for these six operations, 314 are answered from our store and equal the reference, 40 are refused by name, none differs**; 527 further crafted questions: 435 equal, 92 refused, none different. Twenty's own People table is served by Rust and SurrealDB. Refused: ordering or comparing text (Postgres sorts by the glibc collation `en_US.utf8`, our database by code points), to-many relations in a selection, cursors. Debug build, no index: a page 758 ms against the reference's 130 ms - to be measured again in release with indexes |
+| WP-048 | Text order: reproduce the reference's collation (`en_US.utf8`, glibc) - a stored sort key per text field - and prove it on every text value of the import | 036 | Sonnet worker | drafting |
+| WP-049 | To-many relations in a selection, and the record page's queries | 036 | Sonnet worker | drafting |
 | WP-037 | Executor: create, update, delete, restore, destroy - one and many - each with its event | 035, 036 | stronger worker | drafting |
 | WP-038 | Relations: nested selections, one query per level | 036 | stronger worker | drafting |
 | WP-039 | Aggregates and group-by | 036 | code worker; executed tests | drafting |
