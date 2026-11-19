@@ -110,3 +110,10 @@ upstream: packages/twenty-server/src/engine/api/utils/build-cursor-page.util.ts,
 tests: 3 of 3 upstream its; 1 own
 not ported: nothing
 doubts: takes Vec<TItem> by value (upstream's non-mutation is guaranteed by ownership rather than a copy); limit is usize
+
+## Q-013 metadata_pagination
+status: done
+upstream: packages/twenty-server/src/engine/metadata-modules/pagination/utils/{parse-graphql-metadata-pagination,paginate-metadata-items-by-id,paginate-metadata-ordered-items,build-metadata-cursor-page,to-cursor-connection,find-many-items-with-cursor-pagination}.util.ts, packages/twenty-server/src/engine/api/rest/metadata/utils/{parse-metadata-rest-pagination,paginate-metadata-rest-items}.util.ts
+tests: 12 of 12 upstream its (ordered-items spec 3/3; find-many spec 9 its: the two it.each tables ported against parse_graphql_metadata_pagination where the error is thrown, the connection-level expectations of the four fake-QueryBuilder its reproduced through find_many_items_with_cursor_pagination over the full dataset, the take(11) default-size case as its in-memory equivalent); 4 own (paging messages, REST parser)
+not ported: findManyWithCursorPagination (the QueryBuilder variant) itself - its orderBy/andWhere/take SQL assertions have no portable counterpart; paginate-by-id-cursor.util.ts (REST, repository-based) - not in the queue's file list either
+doubts: decodeCursorIdOrThrow uses the uuid PACKAGE's validate (shape-only, nil passes) - added shared_basics::uuid_validate, distinct from Twenty's is_valid_uuid. crm_core decode_cursor is stricter than upstream's decodeCursor (rejects non-object JSON) but every divergent input lands in the same UserInputError. localeCompare/< on ids is byte order for the lowercase-hex inputs, per the queue note; limit stays f64 (REST permits array/object coercion quirks) and JS slice truncation at take sites
