@@ -138,3 +138,10 @@ upstream: packages/twenty-server/src/engine/api/utils/{build-cursor-keyset-condi
 tests: 24 of 24 upstream its (the whole compute-cursor-arg-filter.utils.spec.ts, one ported test per it)
 not ported: nothing
 doubts: the gtStrict/lt asymmetry ported as written (queue note). PortFieldMetadata gained is_nullable (`isNullable !== false`: only explicit false blocks the NULL branch). The default null check derives isStrictly NULL/NOT_NULL from the leaf condition as upstream's default parameter does. Outputs are serde_json Values and compared byte-for-byte against the spec's expectations
+
+## Q-017 order_by_columns_to_select
+status: done
+upstream: packages/twenty-server/src/engine/api/utils/compute-order-by-leaf-column.util.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/utils/{build-order-by-columns-to-select,build-columns-to-select}.ts, packages/twenty-server/src/engine/metadata-modules/field-metadata/utils/compute-column-name.util.ts (computeCompositeColumnName)
+tests: 11 of 11 upstream its (build-order-by-columns 6/6, build-columns 5/5); 1 own for computeOrderByLeafColumn (no spec)
+not ported: computeColumnName's non-composite/foreign-key half (not read by these files); build-columns-to-return.ts and get-all-selectable-column-names.util.ts (see the queue's duplicate_detection note)
+doubts: flat column names reuse crm_core::composite_column_name / join_column_name (pascalCase of an already-camelCase sub-field name == upper_first). Outputs are serde_json objects of `true` keyed by column, insertion order preserved (id last in build_columns_to_select). A field id without metadata would throw upstream's FlatEntityMapsException - skipped here, fixtures never miss
