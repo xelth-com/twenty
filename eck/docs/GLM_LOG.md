@@ -75,3 +75,10 @@ upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/filte
 tests: 13 of 13 upstream its (parse-base-filter 5/5, format-field-values 2/2, parse-filter 6/6); 6 own
 not ported: nothing
 doubts: FieldValue is its own enum (Text/Number/Bool/Array/Object(Vec<(String,FieldValue)>)) because serde_json::Value cannot carry the NaN of parseFloat('a') - the queue said "use serde_json::Value" for the unopened FieldValue type, but its own note to keep NaN as f64 forces this; to_json() maps NaN to null and canonicalises integral f64 to JSON integers (JS prints 1, not 1.0). js.rs now exists with js_parse_int/js_parse_float (numeric-prefix, hex for parseInt, Infinity for parseFloat). parse_filter_rest_request takes Option<&str>: upstream returns {} for any non-string query value, which only None can express here
+
+## Q-008 rest_path_parser
+status: done
+upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts
+tests: 13 of 13 upstream its (12 + the 4-method it.each as one ported test); 1 own
+not ported: nothing
+doubts: method is Option<&str> (None = spec requests without a method, never PATCH). The ^/rest strip uses strip_prefix, which like upstream's anchored replace also eats the prefix of /restful/... paths; split('/').filter(Boolean) drops empty segments as upstream does
