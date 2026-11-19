@@ -391,7 +391,35 @@ fn present_scalar(field_type: &FieldType, value: &Value) -> Value {
             Value::String(text) => Value::String(datetime_to_shown(text)),
             other => other.clone(),
         },
+        FieldType::RawJson => jsonb_key_order(value),
         _ => value.clone(),
+    }
+}
+
+/// A JSON value with the keys of every object in the order Postgres'
+/// `jsonb` keeps them: **shorter keys first, keys of one length bytewise**
+/// (the reference answers a RAW_JSON column from `jsonb`; this store keeps
+/// keys sorted bytewise, which differs as soon as keys differ in length:
+/// `id, text, subject, receivedAt` in the reference, `id, receivedAt,
+/// subject, text` here). Arrays keep their order.
+fn jsonb_key_order(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut entries: Vec<(&String, &Value)> = map.iter().collect();
+            entries.sort_by(|(a, _), (b, _)| {
+                a.len()
+                    .cmp(&b.len())
+                    .then_with(|| a.as_bytes().cmp(b.as_bytes()))
+            });
+            Value::Object(
+                entries
+                    .into_iter()
+                    .map(|(key, inner)| (key.clone(), jsonb_key_order(inner)))
+                    .collect(),
+            )
+        }
+        Value::Array(items) => Value::Array(items.iter().map(jsonb_key_order).collect()),
+        other => other.clone(),
     }
 }
 

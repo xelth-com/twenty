@@ -95,6 +95,11 @@ async fn run(args: Args) -> Result<ExitCode> {
         .map(report::NormalizerInfo::from_normalizer)
         .collect();
     for entry in &entries {
+        if let Some(only) = &args.only_path {
+            if entry.record.request.path != *only {
+                continue;
+            }
+        }
         if let Some(wanted) = &args.operations {
             let name = entry.record.request.operation_name().unwrap_or("");
             if !wanted.iter().any(|w| w == name) {
@@ -405,6 +410,9 @@ struct Args {
     max_diffs: usize,
     /// Replay only requests with one of these operation names.
     operations: Option<Vec<String>>,
+    /// Replay only requests to this path (`/graphql`): an operation name may
+    /// exist on two endpoints.
+    only_path: Option<String>,
 }
 
 impl Args {
@@ -423,6 +431,7 @@ impl Args {
             report: None,
             max_diffs: DEFAULT_MAX_DIFFS,
             operations: None,
+            only_path: None,
         };
         let mut i = 0;
         while i < argv.len() {
@@ -473,6 +482,7 @@ impl Args {
                             .collect(),
                     );
                 }
+                "--only-path" => args.only_path = Some(take_value(&argv, &mut i, flag)?),
                 "--include-mutations" => args.include_mutations = true,
                 other => bail!("unknown argument `{other}`"),
             }

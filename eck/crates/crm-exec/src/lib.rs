@@ -578,7 +578,9 @@ impl Executor<'_> {
             .is_some_and(|keys| keys.contains(key));
         if withheld {
             return unsupported(format!(
-                "`{key}` of `{}`: the key that imported it was shown the reference's placeholder                  (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store                  does not hold this field's true values",
+                "`{key}` of `{}`: the key that imported it was shown the reference's placeholder \
+                 (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store \
+                 does not hold this field's true values",
                 object.name_singular
             ));
         }

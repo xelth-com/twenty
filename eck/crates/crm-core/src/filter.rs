@@ -405,7 +405,9 @@ fn leaf_condition(
             values.push(scalar(leaf, item, &named)?);
         }
         if leaf.kind == LeafKind::DateTime || leaf.kind == LeafKind::Boolean {
-            return Err(named("only a UUID, a text or a number list is served"));
+            return Err(named(
+                "only a UUID, a text, a select or a number list is served",
+            ));
         }
         let bound = ctx.binds.bind(Value::Array(values));
         return Ok(Tri {
@@ -453,6 +455,20 @@ fn leaf_condition(
             let value = scalar(leaf, operand, &named)?;
             let bound = ctx.binds.bind(value);
             Ok(cmp(&nn, &p, "=", &bound))
+        }
+        LeafKind::Select => {
+            if !matches!(operator, "eq" | "neq") {
+                return Err(named(
+                    "a select is compared with eq, neq, in and is; Postgres orders an enum by its declaration, not by its text",
+                ));
+            }
+            let value = scalar(leaf, operand, &named)?;
+            let bound = ctx.binds.bind(value);
+            if operator == "eq" {
+                Ok(cmp(&nn, &p, "=", &bound))
+            } else {
+                Ok(Tri::two_valued(format!("({isnull} OR {p} != {bound})")))
+            }
         }
         LeafKind::Text => {
             if !matches!(operator, "eq" | "neq") {
@@ -530,6 +546,18 @@ fn scalar(
             })
         }
         (LeafKind::Text, Value::String(_)) => Ok(value.clone()),
+        // a value that is no option is an error of the database, whose text
+        // names the workspace's schema (`invalid input value for enum
+        // workspace_...opportunity_stage_enum: "NOPE"`): refused, not guessed
+        (LeafKind::Select, Value::String(text)) => {
+            if leaf.options.iter().any(|option| option == text) {
+                Ok(value.clone())
+            } else {
+                Err(named(&format!(
+                    "{text:?} is not one of the options (the reference answers with a database error)"
+                )))
+            }
+        }
         (LeafKind::Number, Value::Number(_)) => Ok(value.clone()),
         (LeafKind::Boolean, Value::Bool(_)) => Ok(value.clone()),
         (LeafKind::DateTime, Value::String(_)) => Ok(value.clone()),
@@ -630,6 +658,42 @@ mod tests {
 
     fn refused(filter: Value) -> String {
         compiled(filter).expect_err("must be refused").0
+    }
+
+    #[test]
+    fn a_select_is_compared_for_equality_against_its_options_and_nothing_else() {
+        let object = crate::test_support::person_with_stage();
+        let compile_one = |filter: Value| {
+            let mut binds = Binds::new();
+            compile(&object, Some(&filter), &mut binds).map(|c| (c.condition, binds.into_map()))
+        };
+        let (condition, binds) = compile_one(json!({"stage": {"eq": "NEW"}})).unwrap();
+        assert!(condition.contains("data.stage"), "{condition}");
+        assert_eq!(binds["crm_f0"], json!("NEW"));
+        for filter in [
+            json!({"stage": {"neq": "NEW"}}),
+            json!({"stage": {"in": ["NEW", "MEETING"]}}),
+            json!({"stage": {"is": "NULL"}}),
+            json!({"stage": {"is": "NOT_NULL"}}),
+            json!({"not": {"stage": {"eq": "MEETING"}}}),
+        ] {
+            assert!(compile_one(filter.clone()).is_ok(), "{filter}");
+        }
+        // a value that is no option is a database error on the reference (its text
+        // names the workspace schema): refused, never answered with nothing
+        for filter in [
+            json!({"stage": {"eq": "NOPE"}}),
+            json!({"stage": {"in": ["NEW", "new"]}}),
+            json!({"stage": {"eq": ""}}),
+            json!({"stage": {"gt": "NEW"}}),
+            json!({"stage": {"ilike": "%N%"}}),
+        ] {
+            assert!(compile_one(filter.clone()).is_err(), "{filter}");
+        }
+        let message = compile_one(json!({"stage": {"eq": "NOPE"}})).unwrap_err().0;
+        assert!(message.contains("not one of the options"), "{message}");
+        // a select with no options in its definition is not filtered
+        refused(json!({"city": {"in": ["A"]}}));
     }
 
     #[test]

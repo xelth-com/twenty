@@ -1,47 +1,891 @@
 # Capabilities of native record serving (ARCHITECTURE D5: a capability is `on` only after the differential
 # tester shows our answers equal the reference's on the whole corpus, apart from differences that are ours by
-# design). Written by WP-036; the numbers are from two runs of `node eck/corpus/tools/native-replay.mjs` against
-# the imported store (identical), see eck/docs/notes/first-native-reads.md for the result per operation name.
+# design). Written by WP-036, extended to every imported object by WP-051 from two consecutive runs of
+# `node eck/corpus/tools/native-replay.mjs` over ALL record reads of the corpus (equal in both, `different 0`),
+# plus the generated probe of opportunity, note and task (`probe-native.mjs --extra`); see
+# eck/docs/notes/native-reads-all-objects.md.
 #
-# `state = "on"` means: every corpus request of that kind is answered natively and equal, or refused by name
-# (`eck_unsupported`); a request that is not equal would be a defect. Each refusal named below is a thing the
-# capability does not do, not a failure. Everything else - writes, other objects - is `off`.
+# `state = "on"`: every corpus request (or probe case) of that kind is answered natively and equal, or refused by
+# name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
+# (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
+# mark, so set ECK_CRM_NATIVE_OBJECTS to the verified objects to serve only them), or the object was not imported
+# (the key could not read it: it is never served). Writes and group-by are `off` for every object.
 
-[person.find_many]
-state = "on"
-corpus = "FindManyPeople: 60 requests, 56 answered natively and equal (the seeded view, its scrolled windows, filters, sorts by number and date, keyset neighbours, relation lists), 4 refused (orderBy a text field), 0 different"
-refuses = ["orderBy on a text field (collation)", "after / before / last", "ilike patterns with _ or \\ or an inner %, or non-ASCII text", "startsWith, endsWith, text gt / lt", "filters on selects, multi-selects, lists, JSON", "a to-many relation in the selection"]
+[accessGroup.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
 
-[person.find_one]
-state = "on"
-corpus = "FindOnePerson: 34 requests, 20 answered natively and equal (name, emails, company), 14 refused (the record page's selection of to-many relations), 0 different"
-refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
+[accessGroup.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
 
-[person.aggregate]
-state = "on"
-corpus = "AggregatePeople: 175 requests, all 175 answered natively and equal (totalCount, countUniqueValuesEmails, percentageEmptyPhones, minCreatedAt), 0 different"
-refuses = ["sum / avg / numeric min / max / countTrue / countFalse", "countUniqueValues of a field of several columns", "list and JSON fields"]
+[accessGroup.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentChatThread.find_many]
+state = "off"
+corpus = "FindManyAgentChatThreads: 5 requests, 0 answered natively and equal, 5 refused, 0 different (second run: 5 / 0 / 5 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[agentChatThread.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentChatThread.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentChatThreadParticipant.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+
+[agentChatThreadParticipant.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentChatThreadParticipant.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentChatThreadTarget.find_many]
+state = "off"
+corpus = "FindManyAgentChatThreadTargets: 6 requests, 0 answered natively and equal, 6 refused, 0 different (second run: 6 / 0 / 6 / 0)"
+refuses = ["orderBy a field of a related record"]
+
+[agentChatThreadTarget.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentChatThreadTarget.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[agentMessage.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessage.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessage.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessagePart.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessagePart.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessagePart.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessageReaction.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessageReaction.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentMessageReaction.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentTurn.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentTurn.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[agentTurn.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[attachment.find_many]
+state = "off"
+corpus = "FindManyAttachments: 6 requests, 0 answered natively and equal, 6 refused, 0 different (second run: 6 / 0 / 6 / 0)"
+refuses = ["a files field that holds a value (its url is signed per call)"]
+
+[attachment.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[attachment.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[blocklist.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+
+[blocklist.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[blocklist.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarChannelEventAssociation.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 800 records equal (once, after the final code), otherwise unverified"
+
+[calendarChannelEventAssociation.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarChannelEventAssociation.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEvent.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 800 records equal (once, after the final code; fields left out: description, title), otherwise unverified"
+
+[calendarEvent.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEvent.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEventParticipant.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 2059 records equal (once, after the final code), otherwise unverified"
+
+[calendarEventParticipant.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEventParticipant.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEventTarget.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1776 records equal (once, after the final code), otherwise unverified"
+
+[calendarEventTarget.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[calendarEventTarget.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[callRecording.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+
+[callRecording.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[callRecording.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[campaignDelivery.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[campaignDelivery.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[campaignDelivery.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
 
 [company.find_many]
 state = "on"
-corpus = "FindManyCompanies: 49 requests, 35 answered natively and equal, 14 refused (orderBy a text field), 0 different"
-refuses = ["orderBy on a text field (collation)", "after / before / last", "a to-many relation in the selection"]
+corpus = "FindManyCompanies: 49 requests, 35 answered natively and equal, 14 refused, 0 different (second run: 49 / 35 / 14 / 0)"
+refuses = ["orderBy on a text field (collation)"]
 
 [company.find_one]
 state = "on"
-corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused (the record page's selection of to-many relations), 0 different"
-refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
+corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused, 0 different (second run: 11 / 3 / 8 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
 
 [company.aggregate]
 state = "on"
-corpus = "AggregateCompanies: 25 requests, all 25 answered natively and equal (totalCount, countNotEmptyAddress), 0 different"
-refuses = ["sum / avg / numeric min / max", "countUniqueValues of a field of several columns", "list and JSON fields"]
+corpus = "AggregateCompanies: 25 requests, 25 answered natively and equal, 0 refused, 0 different (second run: 25 / 25 / 0 / 0)"
+
+[dashboard.find_many]
+state = "on"
+corpus = "FindManyDashboards: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[dashboard.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[dashboard.aggregate]
+state = "on"
+corpus = "AggregateDashboards: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[device.find_many]
+state = "on"
+corpus = "FindManyDevices: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[device.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[device.aggregate]
+state = "on"
+corpus = "AggregateDevices: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[eckProbe.find_many]
+state = "on"
+corpus = "FindManyEckProbes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[eckProbe.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[eckProbe.aggregate]
+state = "on"
+corpus = "AggregateEckProbes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[eckProbeReq.find_many]
+state = "on"
+corpus = "FindManyEckProbeReqs: 2 requests, 2 answered natively and equal, 0 refused, 0 different (second run: 2 / 2 / 0 / 0)"
+
+[eckProbeReq.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[eckProbeReq.aggregate]
+state = "on"
+corpus = "AggregateEckProbeReqs: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[employmentHistory.find_many]
+state = "on"
+corpus = "FindManyEmploymentHistories: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[employmentHistory.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[employmentHistory.aggregate]
+state = "on"
+corpus = "AggregateEmploymentHistories: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[message.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 600 records equal (once, after the final code), otherwise unverified"
+
+[message.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[message.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageCampaign.find_many]
+state = "off"
+corpus = "FindManyMessageCampaigns: 1 requests, 0 answered natively and equal, 1 refused, 0 different (second run: 1 / 0 / 1 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[messageCampaign.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageCampaign.aggregate]
+state = "on"
+corpus = "AggregateMessageCampaigns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[messageChannelMessageAssociation.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 600 records equal (once, after the final code), otherwise unverified"
+
+[messageChannelMessageAssociation.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageChannelMessageAssociation.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageChannelMessageAssociationMessageFolder.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+
+[messageChannelMessageAssociationMessageFolder.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageChannelMessageAssociationMessageFolder.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageList.find_many]
+state = "off"
+corpus = "FindManyMessageLists: 1 requests, 0 answered natively and equal, 1 refused, 0 different (second run: 1 / 0 / 1 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[messageList.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageList.aggregate]
+state = "on"
+corpus = "AggregateMessageLists: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[messageListMember.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 182 records equal (once, after the final code), otherwise unverified"
+
+[messageListMember.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageListMember.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageParticipant.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1831 records equal (once, after the final code), otherwise unverified"
+
+[messageParticipant.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageParticipant.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageSuppression.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[messageSuppression.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[messageSuppression.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[messageThread.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 300 records equal (once, after the final code), otherwise unverified"
+
+[messageThread.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageThread.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageThreadTarget.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 3647 records equal (once, after the final code), otherwise unverified"
+
+[messageThreadTarget.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[messageThreadTarget.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[note.find_many]
+state = "off"
+corpus = "FindManyNotes: 1 requests, 0 answered natively and equal, 1 refused, 0 different (second run: 1 / 0 / 1 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[note.find_one]
+state = "on"
+corpus = "no corpus request of this name; the generated probe of note (all kinds together, last run): 266 equal, 63 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
+
+[note.aggregate]
+state = "on"
+corpus = "AggregateNotes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[noteTarget.find_many]
+state = "off"
+corpus = "FindManyNoteTargets: 6 requests, 0 answered natively and equal, 6 refused, 0 different (second run: 6 / 0 / 6 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[noteTarget.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[noteTarget.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[opportunity.find_many]
+state = "on"
+corpus = "no corpus request of this name; the generated probe of opportunity (all kinds together, last run): 483 equal, 57 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 150 records equal"
+
+[opportunity.find_one]
+state = "off"
+corpus = "FindOneOpportunity: 9 requests, 0 answered natively and equal, 9 refused, 0 different (second run: 9 / 0 / 9 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[opportunity.aggregate]
+state = "on"
+corpus = "AggregateOpportunities: 12 requests, 12 answered natively and equal, 0 refused, 0 different (second run: 12 / 12 / 0 / 0)"
+
+[person.find_many]
+state = "on"
+corpus = "FindManyPeople: 60 requests, 56 answered natively and equal, 4 refused, 0 different (second run: 60 / 56 / 4 / 0)"
+refuses = ["orderBy on a text field (collation)"]
+
+[person.find_one]
+state = "on"
+corpus = "FindOnePerson: 34 requests, 20 answered natively and equal, 14 refused, 0 different (second run: 34 / 20 / 14 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[person.aggregate]
+state = "on"
+corpus = "AggregatePeople: 175 requests, 175 answered natively and equal, 0 refused, 0 different (second run: 175 / 175 / 0 / 0)"
+
+[pet.find_many]
+state = "on"
+corpus = "FindManyPets: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[pet.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[pet.aggregate]
+state = "on"
+corpus = "AggregatePets: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[petCareAgreement.find_many]
+state = "on"
+corpus = "FindManyPetCareAgreements: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[petCareAgreement.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[petCareAgreement.aggregate]
+state = "on"
+corpus = "AggregatePetCareAgreements: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[recordShare.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[recordShare.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[recordShare.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[rocket.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 3 records equal (once, after the final code), otherwise unverified"
+
+[rocket.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[rocket.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[shortLink.find_many]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[shortLink.find_one]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[shortLink.aggregate]
+state = "off"
+corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+
+[surveyResult.find_many]
+state = "on"
+corpus = "FindManySurveyResults: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[surveyResult.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[surveyResult.aggregate]
+state = "on"
+corpus = "AggregateSurveyResults: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[task.find_many]
+state = "on"
+corpus = "no corpus request of this name; the generated probe of task (all kinds together, last run): 358 equal, 73 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
+
+[task.find_one]
+state = "on"
+corpus = "no corpus request of this name; the generated probe of task (all kinds together, last run): 358 equal, 73 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
+
+[task.aggregate]
+state = "on"
+corpus = "AggregateTasks: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[taskTarget.find_many]
+state = "off"
+corpus = "FindManyTaskTargets: 6 requests, 0 answered natively and equal, 6 refused, 0 different (second run: 6 / 0 / 6 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[taskTarget.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[taskTarget.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[timelineActivity.find_many]
+state = "on"
+corpus = "FindManyTimelineActivities: 6 requests, 6 answered natively and equal, 0 refused, 0 different (second run: 6 / 6 / 0 / 0)"
+
+[timelineActivity.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[timelineActivity.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[workflowRun.find_many]
+state = "on"
+corpus = "FindManyWorkflowRuns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[workflowRun.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[workflowRun.aggregate]
+state = "on"
+corpus = "AggregateWorkflowRuns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
+
+[workflowVersion.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+
+[workflowVersion.find_one]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[workflowVersion.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[workspaceMember.find_many]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1005 records equal (once, after the final code), otherwise unverified"
+
+[workspaceMember.find_one]
+state = "off"
+corpus = "FindOneWorkspaceMember: 41 requests, 0 answered natively and equal, 41 refused, 0 different (second run: 41 / 0 / 41 / 0)"
+refuses = ["a to-many or morph relation in the selection (the reference gives its rows in no stated order)"]
+
+[workspaceMember.aggregate]
+state = "off"
+corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+
+[accessGroup.group_by]
+state = "off"
+
+[accessGroup.writes]
+state = "off"
+
+[agentChatThread.group_by]
+state = "off"
+
+[agentChatThread.writes]
+state = "off"
+
+[agentChatThreadParticipant.group_by]
+state = "off"
+
+[agentChatThreadParticipant.writes]
+state = "off"
+
+[agentChatThreadTarget.group_by]
+state = "off"
+
+[agentChatThreadTarget.writes]
+state = "off"
+
+[agentMessage.group_by]
+state = "off"
+
+[agentMessage.writes]
+state = "off"
+
+[agentMessagePart.group_by]
+state = "off"
+
+[agentMessagePart.writes]
+state = "off"
+
+[agentMessageReaction.group_by]
+state = "off"
+
+[agentMessageReaction.writes]
+state = "off"
+
+[agentTurn.group_by]
+state = "off"
+
+[agentTurn.writes]
+state = "off"
+
+[attachment.group_by]
+state = "off"
+
+[attachment.writes]
+state = "off"
+
+[blocklist.group_by]
+state = "off"
+
+[blocklist.writes]
+state = "off"
+
+[calendarChannelEventAssociation.group_by]
+state = "off"
+
+[calendarChannelEventAssociation.writes]
+state = "off"
+
+[calendarEvent.group_by]
+state = "off"
+
+[calendarEvent.writes]
+state = "off"
+
+[calendarEventParticipant.group_by]
+state = "off"
+
+[calendarEventParticipant.writes]
+state = "off"
+
+[calendarEventTarget.group_by]
+state = "off"
+
+[calendarEventTarget.writes]
+state = "off"
+
+[callRecording.group_by]
+state = "off"
+
+[callRecording.writes]
+state = "off"
+
+[campaignDelivery.group_by]
+state = "off"
+
+[campaignDelivery.writes]
+state = "off"
+
+[company.group_by]
+state = "off"
+
+[company.writes]
+state = "off"
+
+[dashboard.group_by]
+state = "off"
+
+[dashboard.writes]
+state = "off"
+
+[device.group_by]
+state = "off"
+
+[device.writes]
+state = "off"
+
+[eckProbe.group_by]
+state = "off"
+
+[eckProbe.writes]
+state = "off"
+
+[eckProbeReq.group_by]
+state = "off"
+
+[eckProbeReq.writes]
+state = "off"
+
+[employmentHistory.group_by]
+state = "off"
+
+[employmentHistory.writes]
+state = "off"
+
+[message.group_by]
+state = "off"
+
+[message.writes]
+state = "off"
+
+[messageCampaign.group_by]
+state = "off"
+
+[messageCampaign.writes]
+state = "off"
+
+[messageChannelMessageAssociation.group_by]
+state = "off"
+
+[messageChannelMessageAssociation.writes]
+state = "off"
+
+[messageChannelMessageAssociationMessageFolder.group_by]
+state = "off"
+
+[messageChannelMessageAssociationMessageFolder.writes]
+state = "off"
+
+[messageList.group_by]
+state = "off"
+
+[messageList.writes]
+state = "off"
+
+[messageListMember.group_by]
+state = "off"
+
+[messageListMember.writes]
+state = "off"
+
+[messageParticipant.group_by]
+state = "off"
+
+[messageParticipant.writes]
+state = "off"
+
+[messageSuppression.group_by]
+state = "off"
+
+[messageSuppression.writes]
+state = "off"
+
+[messageThread.group_by]
+state = "off"
+
+[messageThread.writes]
+state = "off"
+
+[messageThreadTarget.group_by]
+state = "off"
+
+[messageThreadTarget.writes]
+state = "off"
+
+[note.group_by]
+state = "off"
+
+[note.writes]
+state = "off"
+
+[noteTarget.group_by]
+state = "off"
+
+[noteTarget.writes]
+state = "off"
+
+[opportunity.group_by]
+state = "off"
+
+[opportunity.writes]
+state = "off"
 
 [person.group_by]
 state = "off"
-[company.group_by]
-state = "off"
+
 [person.writes]
 state = "off"
-[company.writes]
+
+[pet.group_by]
 state = "off"
+
+[pet.writes]
+state = "off"
+
+[petCareAgreement.group_by]
+state = "off"
+
+[petCareAgreement.writes]
+state = "off"
+
+[recordShare.group_by]
+state = "off"
+
+[recordShare.writes]
+state = "off"
+
+[rocket.group_by]
+state = "off"
+
+[rocket.writes]
+state = "off"
+
+[shortLink.group_by]
+state = "off"
+
+[shortLink.writes]
+state = "off"
+
+[surveyResult.group_by]
+state = "off"
+
+[surveyResult.writes]
+state = "off"
+
+[task.group_by]
+state = "off"
+
+[task.writes]
+state = "off"
+
+[taskTarget.group_by]
+state = "off"
+
+[taskTarget.writes]
+state = "off"
+
+[timelineActivity.group_by]
+state = "off"
+
+[timelineActivity.writes]
+state = "off"
+
+[workflowRun.group_by]
+state = "off"
+
+[workflowRun.writes]
+state = "off"
+
+[workflowVersion.group_by]
+state = "off"
+
+[workflowVersion.writes]
+state = "off"
+
+[workspaceMember.group_by]
+state = "off"
+
+[workspaceMember.writes]
+state = "off"
+

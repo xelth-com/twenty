@@ -839,9 +839,33 @@ test!(an_aggregate_reads_one_count_and_no_rows, |f| {
     .await
     .unwrap();
     assert_eq!(data["people"]["totalCount"], 0);
-    // another aggregate is refused by its name
-    match answer(&f, "query A { people { sumPosition } }", json!({})).await {
-        Err(ExecError::Unsupported(m)) => assert!(m.contains("sumPosition"), "{m}"),
+    // a name the reference's schema does not have is answered `null`, as the
+    // reference does (asked: `people { fooBar sumPosition countEmptyCompany }`)
+    let data = answer(
+        &f,
+        "query A { people { totalCount fooBar sumPosition countEmptyCompany __typename } }",
+        json!({}),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        data["people"],
+        json!({"totalCount": 5, "fooBar": null, "sumPosition": null, "countEmptyCompany": null, "__typename": "PersonConnection"})
+    );
+    // but not with a selection below it: what the reference does with that is not known
+    match answer(&f, "query A { people { fooBar { x } } }", json!({})).await {
+        Err(ExecError::Unsupported(m)) => assert!(m.contains("fooBar"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    // a name that is in the reference's schema but not served here is refused by name
+    match answer(
+        &f,
+        "query A { people { countUniqueValuesName } }",
+        json!({}),
+    )
+    .await
+    {
+        Err(ExecError::Unsupported(m)) => assert!(m.contains("countUniqueValuesName"), "{m}"),
         other => panic!("{other:?}"),
     }
 });
@@ -1101,12 +1125,7 @@ test!(
             }
         }
         // what is not served is refused by name
-        for (field, needle) in [
-            ("sumPosition", "sumPosition"),
-            ("minPosition", "date-time"),
-            ("countUniqueValuesName", "several columns"),
-            ("countNotEmptyNope", "countNotEmptyNope"),
-        ] {
+        for (field, needle) in [("countUniqueValuesName", "several columns")] {
             let q = format!("query A {{ people {{ {field} }} }}");
             match answer(&f, &q, json!({})).await {
                 Err(ExecError::Unsupported(m)) => assert!(m.contains(needle), "{field}: {m}"),

@@ -3,6 +3,8 @@
 //
 //   node eck/corpus/tools/probe-native.mjs --key-file <api key file> --store <store dir> [--definitions <file>]
 //        [--group filters|orders|paging|selection|aggregates|all] [--only <substring of a case name>] [--show-equal]
+//        [--port 3410] [--extra opportunity,note,task]   (WP-051: the generated cases of other objects, below)
+//        [--skip-people-companies]   (with --extra: only the generated cases)
 //
 // The API key (a single line in the file, never printed) is for the reference only; at most one request a
 // second goes to it. The gateway is started here, native serving on, `ECK_CRM_UNSERVED=refuse`: a case is
@@ -22,7 +24,9 @@ const group = opt('group', 'all');
 const only = opt('only', '');
 const showEqual = args.includes('--show-equal');
 const REF = 'http://127.0.0.1:3411';
-const GW = 'http://127.0.0.1:3410';
+const PORT = opt('port', '3410');
+const GW = `http://127.0.0.1:${PORT}`;
+const extra = opt('extra', '').split(',').map((x) => x.trim()).filter(Boolean);
 
 let lastRef = 0;
 const ask = async (base, query, variables, auth) => {
@@ -287,35 +291,174 @@ const COMPANY_AGG = ['countNotEmptyAddress', 'countEmptyAddress', 'percentageEmp
 for (const field of COMPANY_AGG) for (const [name, filter] of [['no filter', {}], ['no rows', { name: { eq: 'nobody' } }], ['ilike', { name: { ilike: '%a%' } }]]) add('aggregates', `companies ${field} (${name})`, `query Q($filter: CompanyFilterInput) { companies(filter: $filter) { ${field} totalCount } }`, { filter });
 add('aggregates', 'aggregates beside rows', 'query Q { people(first: 2, orderBy: [{position: AscNullsFirst}]) { edges { node { id } } countNotEmptyJobTitle totalCount } }', {});
 
+// ---- WP-051: generated questions about other objects ------------------------------------------------------------------
+// For each object named in --extra: the leaves of its fields (kind and path), sample values read from the reference, and
+// the same families of questions the hand-written cases above ask of people and companies - null handling, every
+// operator the kind allows, `not`, `and`/`or`, the four orderings, the aggregate family, a whole-record selection.
+// A case is `equal`, `refused` (named) or `DIFFERENT`, as above.
+const GENERATED = {
+  opportunity: {
+    singular: 'opportunity', plural: 'opportunities', type: 'Opportunity',
+    leaves: [
+      ['name', ['name'], 'text'], ['stage', ['stage'], 'select'], ['amount.amountMicros', ['amount', 'amountMicros'], 'number'],
+      ['amount.currencyCode', ['amount', 'currencyCode'], 'select'], ['closeDate', ['closeDate'], 'datetime'], ['position', ['position'], 'number'],
+      ['companyId', ['companyId'], 'uuid'], ['pointOfContactId', ['pointOfContactId'], 'uuid'], ['ownerId', ['ownerId'], 'uuid'],
+      ['createdAt', ['createdAt'], 'datetime'], ['updatedAt', ['updatedAt'], 'datetime'],
+      ['createdBy.source', ['createdBy', 'source'], 'select'], ['createdBy.workspaceMemberId', ['createdBy', 'workspaceMemberId'], 'uuid'], ['createdBy.name', ['createdBy', 'name'], 'text'],
+    ],
+    node: 'id name stage amount { amountMicros currencyCode __typename } closeDate position companyId pointOfContactId ownerId createdAt updatedAt deletedAt createdBy { source workspaceMemberId name context { provider __typename } __typename } updatedBy { source workspaceMemberId name __typename } company { id name domainName { primaryLinkUrl } } pointOfContact { id name { firstName lastName } } owner { id userEmail name { firstName lastName } }',
+    aggregates: ['Name', 'Stage', 'Amount', 'CloseDate', 'Position', 'CompanyId', 'PointOfContactId', 'OwnerId', 'CreatedAt', 'UpdatedAt', 'DeletedAt', 'CreatedBy'],
+  },
+  note: {
+    singular: 'note', plural: 'notes', type: 'Note',
+    leaves: [
+      ['title', ['title'], 'text'], ['bodyV2.markdown', ['bodyV2', 'markdown'], 'text'], ['position', ['position'], 'number'],
+      ['createdAt', ['createdAt'], 'datetime'], ['updatedAt', ['updatedAt'], 'datetime'],
+      ['createdBy.source', ['createdBy', 'source'], 'select'], ['createdBy.workspaceMemberId', ['createdBy', 'workspaceMemberId'], 'uuid'], ['createdBy.name', ['createdBy', 'name'], 'text'],
+    ],
+    node: 'id title bodyV2 { blocknote markdown __typename } position createdAt updatedAt deletedAt createdBy { source workspaceMemberId name context { provider __typename } __typename } updatedBy { source workspaceMemberId name __typename }',
+    aggregates: ['Title', 'BodyV2', 'Position', 'CreatedAt', 'UpdatedAt', 'DeletedAt', 'CreatedBy'],
+  },
+  task: {
+    singular: 'task', plural: 'tasks', type: 'Task',
+    leaves: [
+      ['title', ['title'], 'text'], ['status', ['status'], 'select'], ['dueAt', ['dueAt'], 'datetime'], ['assigneeId', ['assigneeId'], 'uuid'],
+      ['bodyV2.markdown', ['bodyV2', 'markdown'], 'text'], ['position', ['position'], 'number'],
+      ['createdAt', ['createdAt'], 'datetime'], ['updatedAt', ['updatedAt'], 'datetime'],
+      ['createdBy.source', ['createdBy', 'source'], 'select'], ['createdBy.name', ['createdBy', 'name'], 'text'],
+    ],
+    node: 'id title status dueAt assigneeId bodyV2 { blocknote markdown __typename } position createdAt updatedAt deletedAt createdBy { source workspaceMemberId name context { provider __typename } __typename } updatedBy { source workspaceMemberId name __typename } assignee { id userEmail name { firstName lastName } }',
+    aggregates: ['Title', 'Status', 'DueAt', 'AssigneeId', 'BodyV2', 'Position', 'CreatedAt', 'UpdatedAt', 'DeletedAt', 'CreatedBy'],
+  },
+};
+const nest = (path, cond) => path.reduceRight((inner, key) => ({ [key]: inner }), cond);
+const at = (record, path) => path.reduce((v, k) => (v == null ? v : v[k]), record);
+const ORDER_DIRS = ['AscNullsFirst', 'AscNullsLast', 'DescNullsFirst', 'DescNullsLast'];
+const generate = async (name) => {
+  const spec = GENERATED[name];
+  if (!spec) throw new Error(`--extra: no generated cases for ${name} (have ${Object.keys(GENERATED).join(', ')})`);
+  const g = `gen:${name}`;
+  const { singular, plural, type } = spec;
+  const list = (sel, limit = 30) => `query Q($filter: ${type}FilterInput, $orderBy: [${type}OrderByInput], $limit: Int, $offset: Int) { ${plural}(filter: $filter, orderBy: $orderBy, first: $limit, offset: $offset) { edges { node { ${sel} } cursor } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }`;
+  // the reference's own records: sample values
+  const sampleQuery = `{ ${plural}(first: 200, orderBy: [{ position: AscNullsFirst }]) { totalCount edges { node { ${spec.node} } } } }`;
+  const sampled = await ask(REF, sampleQuery, {}, true);
+  const records = (sampled.body?.data?.[plural]?.edges ?? []).map((e) => e.node);
+  console.log(`${name}: ${sampled.body?.data?.[plural]?.totalCount} records at the reference, ${records.length} sampled`);
+  const out = [];
+  const addc = (n, query, variables) => out.push({ g, name: `${name} ${n}`, query, variables });
+  const sel = spec.node;
+  const L = (n, filter, extra = {}) => addc(n, list(sel), { limit: 30, orderBy: [{ position: 'AscNullsFirst' }], filter, ...extra });
+  for (const [label, path, kind] of spec.leaves) {
+    const distinct = [...new Set(records.map((r) => at(r, path)).filter((v) => v !== null && v !== undefined && v !== ''))];
+    const s0 = distinct[0]; const s1 = distinct[1] ?? distinct[0];
+    const sorted = [...distinct].sort((a, b) => (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))));
+    L(`${label} is NULL`, nest(path, { is: 'NULL' }));
+    L(`${label} is NOT_NULL`, nest(path, { is: 'NOT_NULL' }));
+    L(`not ${label} is NULL`, { not: nest(path, { is: 'NULL' }) });
+    if (s0 !== undefined) {
+      L(`${label} eq`, nest(path, { eq: s0 }));
+      L(`${label} neq`, nest(path, { neq: s0 }));
+      L(`not ${label} eq`, { not: nest(path, { eq: s0 }) });
+      L(`${label} in`, nest(path, { in: [s0, s1] }));
+      L(`not ${label} in`, { not: nest(path, { in: [s0] }) });
+      L(`${label} or two`, { or: [nest(path, { eq: s0 }), nest(path, { is: 'NULL' })] });
+      L(`${label} and not`, { and: [nest(path, { neq: s0 }), nest(path, { is: 'NOT_NULL' })] });
+      if (kind === 'number' || kind === 'datetime') {
+        const mid = sorted[Math.floor(sorted.length / 2)];
+        for (const op of ['gt', 'gte', 'lt', 'lte']) L(`${label} ${op}`, nest(path, { [op]: mid }));
+        L(`not ${label} lt`, { not: nest(path, { lt: mid }) });
+        L(`${label} range`, { and: [nest(path, { gte: sorted[0] }), nest(path, { lt: mid })] });
+      }
+      if (kind === 'text') {
+        const piece = String(s0).replace(/[%_\\]/g, '').slice(1, 4);
+        if (piece) { L(`${label} ilike %piece%`, nest(path, { ilike: `%${piece}%` })); L(`not ${label} ilike`, { not: nest(path, { ilike: `%${piece}%` }) }); }
+        L(`${label} like exact`, nest(path, { like: String(s0) }));
+        L(`${label} ilike prefix`, nest(path, { ilike: `${String(s0).slice(0, 2)}%` }));
+        L(`${label} eq empty`, nest(path, { eq: '' }));
+        L(`${label} neq empty`, nest(path, { neq: '' }));
+        L(`${label} ilike %`, nest(path, { ilike: '%' }));
+        L(`${label} gt text`, nest(path, { gt: String(s0) }));
+      }
+      if (kind === 'select') {
+        L(`${label} ilike (select)`, nest(path, { ilike: `%${String(s0).slice(0, 2)}%` }));
+        L(`${label} gt (select)`, nest(path, { gt: s0 }));
+        L(`${label} containsAny`, nest(path, { containsAny: [s0] }));
+      }
+      if (kind === 'uuid') {
+        L(`${label} eq upper-case`, nest(path, { eq: String(s0).toUpperCase() }));
+        L(`${label} gt (uuid)`, nest(path, { gt: s0 }));
+      }
+    }
+    for (const dir of ORDER_DIRS) {
+      addc(`order ${label} ${dir}`, list(sel), { limit: 30, orderBy: [nest(path, dir), { position: 'AscNullsFirst' }] });
+    }
+    addc(`order ${label} desc without tie-break`, list(sel), { limit: 30, orderBy: [nest(path, 'DescNullsLast')] });
+  }
+  // whole-record selections, paging
+  L('no filter', {});
+  addc('offset 100', list(sel), { limit: 30, offset: 100, orderBy: [{ position: 'AscNullsFirst' }] });
+  addc('default order', list('id position'), { limit: 200 });
+  addc('limit 201', list('id'), { limit: 201 });
+  addc('deleted too', list('id deletedAt'), { limit: 200, filter: { or: [{ deletedAt: { is: 'NULL' } }, { deletedAt: { is: 'NOT_NULL' } }] } });
+  addc('deleted only', list('id deletedAt'), { limit: 200, filter: { deletedAt: { is: 'NOT_NULL' } } });
+  addc('typenames', `query Q { ${plural}(first: 2) { __typename edges { __typename cursor node { __typename id } } pageInfo { __typename hasNextPage } } }`, {});
+  if (records[0]) {
+    const id = records[0].id;
+    addc('find one', `query Q { ${singular}(filter: {id: {eq: "${id}"}}) { ${sel} } }`, {});
+    addc('find one missing', `query Q { ${singular}(filter: {id: {eq: "20202020-0000-4000-8000-000000000000"}}) { id } }`, {});
+    addc('find one malformed id', `query Q { ${singular}(filter: {id: {eq: "nope"}}) { id } }`, {});
+    addc('malformed id in list', `query Q { ${plural}(filter: {id: {in: ["${id}", "20202020-0000-0000-0000-000000000000"]}}) { totalCount } }`, {});
+    addc('find one deleted-inclusive', `query Q { ${singular}(filter: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}], id: {eq: "${id}"}}) { id deletedAt } }`, {});
+  }
+  // the aggregate family, over no filter, a half, and no rows
+  const positions = records.map((r) => r.position).filter((v) => typeof v === 'number').sort((a, b) => a - b);
+  const half = positions.length ? { position: { gt: positions[Math.floor(positions.length / 2)] } } : {};
+  for (const [fname, filter] of [['no filter', {}], ['half', half], ['no rows', { id: { eq: '20202020-0000-4000-8000-000000000000' } }]]) {
+    for (const field of spec.aggregates) {
+      for (const op of ['countEmpty', 'countNotEmpty', 'countUniqueValues', 'percentageEmpty', 'percentageNotEmpty', 'min', 'max']) {
+        addc(`${op}${field} (${fname})`, `query Q($filter: ${type}FilterInput) { ${plural}(filter: $filter) { ${op}${field} totalCount } }`, { filter });
+      }
+    }
+    addc(`totalCount (${fname})`, `query Q($filter: ${type}FilterInput) { ${plural}(filter: $filter) { totalCount __typename } }`, { filter });
+  }
+  return out;
+};
+if (args.includes('--skip-people-companies')) cases.length = 0;
+for (const name of extra) cases.push(...(await generate(name)));
+
 // ---- run -------------------------------------------------------------------------------------------------------------
 const nativeEnv = { ECK_CRM_NATIVE_STORE: path.resolve(store), ECK_CRM_NATIVE_DEFINITIONS: path.resolve(opt('definitions', path.join(path.dirname(path.resolve(store)), 'definitions.json'))), ECK_CRM_UNSERVED: 'refuse' };
 const logFile = path.resolve(opt('log', path.join(path.dirname(path.resolve(store)), 'probe-gateway.log')));
-const gateway = await startGateway({ recordDir: '', listen: '127.0.0.1:3410', logFile, noRecord: true, env: nativeEnv });
+const gateway = await startGateway({ recordDir: '', listen: `127.0.0.1:${PORT}`, logFile, noRecord: true, env: nativeEnv });
 const tally = { equal: 0, refused: 0, different: 0 };
+const byGroup = new Map(); // group -> { equal, refused, different }
+const tick = (g, outcome) => { const t = byGroup.get(g) ?? { equal: 0, refused: 0, different: 0 }; t[outcome]++; byGroup.set(g, t); };
 const refusedBy = new Map();
 try {
   for (const c of cases) {
-    if (group !== 'all' && c.g !== group) continue;
+    if (group !== 'all' && c.g !== group && !(group === 'gen' && c.g.startsWith('gen:'))) continue;
     if (only && !c.name.includes(only)) continue;
     const a = await ask(REF, c.query, c.variables, true);
     const b = await ask(GW, c.query, c.variables, false);
     const code = b.body?.errors?.[0]?.extensions?.code;
     if (code === 'eck_unsupported') {
-      tally.refused++;
+      tally.refused++; tick(c.g, 'refused');
       const why = b.body.errors[0].message.replace(/^not served natively: /, '');
       refusedBy.set(why, (refusedBy.get(why) ?? []).concat(c.name));
       console.log(`refused    ${c.name}: ${why}`);
       continue;
     }
     const d = firstDiff(dropCursors(a.body), dropCursors(b.body));
-    if (!d && b.served !== 'native') { tally.different++; console.log(`DIFFERENT  ${c.name}: not served natively and not refused (status ${b.status})`); continue; }
-    if (!d) { tally.equal++; if (showEqual) console.log(`equal      ${c.name}`); continue; }
-    tally.different++;
+    if (!d && b.served !== 'native') { tally.different++; tick(c.g, 'different'); console.log(`DIFFERENT  ${c.name}: not served natively and not refused (status ${b.status})`); continue; }
+    if (!d) { tally.equal++; tick(c.g, 'equal'); if (showEqual) console.log(`equal      ${c.name}`); continue; }
+    tally.different++; tick(c.g, 'different');
     console.log(`DIFFERENT  ${c.name}\n    at ${d.path}\n    reference: ${d.a}\n    native:    ${d.b}`);
     console.log(`    request: ${JSON.stringify(c.variables)}`);
   }
 } finally {
   await gateway.stop();
 }
+for (const [g, t] of byGroup) console.log(`group ${g}: equal ${t.equal}, refused ${t.refused}, different ${t.different}`);
 console.log(`\nprobe: equal ${tally.equal}, refused ${tally.refused}, different ${tally.different}`);
 process.exit(tally.different ? 1 : 0);

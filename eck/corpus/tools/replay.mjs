@@ -2,12 +2,13 @@
 //
 //   node eck/corpus/tools/replay.mjs [--corpus eck/corpus/v2.59.3] [--rec-dir <dir>] [--report <file.json>] [--max-diffs 20]
 //        [--operations FindManyPeople,AggregatePeople] [--native-store <dir> --native-definitions <file> [--native-objects person,company] [--unserved refuse|forward] [--text-order refuse|code-point]]
+//        [--port 3410] [--only-path /graphql]   (the gateway's port; the Host sent to both servers is always the reference's)
 //   With --native-store the gateway answers the record requests it can from that store (WP-036);
 //   --operations replays only those operation names and prints a table per operation.
 //
 // - signs in as the demo user through the API, the way the frontend does (cookie session), and keeps the
 //   cookie in <rec-dir>/session-cookie.txt - outside the repository; the value is never printed;
-// - starts the gateway (no recording) on 127.0.0.1:3410 in front of 127.0.0.1:3411;
+// - starts the gateway (no recording) on 127.0.0.1:<port> (default 3410) in front of 127.0.0.1:3411;
 // - runs crm-difftest with --a http://127.0.0.1:3411 --b http://127.0.0.1:3410 (Host and Origin as the server expects);
 // - prints crm-difftest's output and exits with its exit code.
 import fs from 'node:fs';
@@ -22,7 +23,8 @@ const CORPUS = path.resolve(opt('corpus', path.join(ECK, 'corpus', 'v2.59.3')));
 const REC_DIR = path.resolve(opt('rec-dir', path.join(ECK, '..', '..', 'rec')));
 const IGNORE = path.resolve(opt('ignore', path.join(ECK, 'corpus', 'ignore.toml')));
 const A = 'http://127.0.0.1:3411';
-const B = 'http://127.0.0.1:3410';
+const PORT = opt('port', '3410'); // the gateway's own port; the Host the servers see does not depend on it
+const B = `http://127.0.0.1:${PORT}`;
 const ORIGIN = 'http://localhost:3410'; // the address the server was told is its own (sign-in)
 // The server refuses a cookie-authenticated request whose Origin is not the one derived from its Host header
 // (403 CSRF_ORIGIN_MISMATCH). Both servers must therefore see the same Host: A is reached by it naturally;
@@ -86,14 +88,14 @@ if (opt('native-store', '')) {
 }
 if (opt('unserved', '')) nativeEnv.ECK_CRM_UNSERVED = opt('unserved', '');
 if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
-if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
-const gateway = await startGateway({ recordDir: '', listen: '127.0.0.1:3410', logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
+const gateway = await startGateway({ recordDir: '', listen: `127.0.0.1:${PORT}`, logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
 let code = 1;
 try {
   const exe = path.join(targetDir(), 'debug', process.platform === 'win32' ? 'crm-difftest.exe' : 'crm-difftest');
   const cliArgs = ['--corpus', ...files, '--a', A, '--b', B, '--cookie-file', cookieFile, '--origin', REPLAY_ORIGIN, '--b-header', `host=${REPLAY_HOST}`, '--max-diffs', opt('max-diffs', '20')];
   if (fs.existsSync(IGNORE)) cliArgs.push('--ignore-file', IGNORE);
   if (opt('operations', '')) cliArgs.push('--operations', opt('operations', ''));
+  if (opt('only-path', '')) cliArgs.push('--only-path', opt('only-path', ''));
   const report = opt('report', '');
   if (report) cliArgs.push('--report', path.resolve(report));
   const run = spawnSync(exe, cliArgs, { stdio: 'inherit', env: { ...process.env, RUST_LOG: 'warn' } });
