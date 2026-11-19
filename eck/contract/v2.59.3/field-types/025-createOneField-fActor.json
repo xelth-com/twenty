@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "ACTOR",
+            "name": "fActor",
+            "label": "fActor",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "9b7ad67b-5a1f-4275-8a62-359f85189f34",
+        "name": "fActor",
+        "label": "fActor",
+        "type": "ACTOR",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": {
+          "name": "'System'",
+          "source": "'MANUAL'",
+          "context": null,
+          "workspaceMemberId": null
+        },
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

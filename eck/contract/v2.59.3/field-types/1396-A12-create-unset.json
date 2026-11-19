@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: AgentChatThreadCreateInput!, $s: [ShareWithInput!]) { createAgentChatThread(data: $data, shareWith: $s) { id title totalInputCredits totalOutputCredits totalCacheReadTokens totalCacheCreationTokens } }",
+      "variables": {
+        "data": {
+          "title": "eckProbe NUMERIC probe"
+        },
+        "s": [
+          {
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "accessLevel": "FULL"
+          }
+        ]
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createAgentChatThread": {
+        "id": "05ae0046-6dbd-45cb-b751-9854d76587fe",
+        "title": "eckProbe NUMERIC probe",
+        "totalInputCredits": "0",
+        "totalOutputCredits": "0",
+        "totalCacheReadTokens": "0",
+        "totalCacheCreationTokens": "0"
+      }
+    }
+  }
+}

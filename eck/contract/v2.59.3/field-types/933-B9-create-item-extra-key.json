@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-B9-item-extra-key",
+          "fFiles": [
+            {
+              "fileId": "fade1df5-17e5-426e-aa62-33a5b6810b62",
+              "label": "w.txt",
+              "bogus": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": null
+    },
+    "errors": [
+      {
+        "message": "Invalid value \"[\n  {\n    fileId: 'fade1df5-17e5-426e-aa62-33a5b6810b62',\n    label: 'w.txt',\n    bogus: 1\n  }\n]\" for FILES field \"fFiles\" - 0: Unrecognized key: \"bogus\"",
+        "extensions": {
+          "subCode": "INVALID_ARGS_DATA",
+          "userFriendlyMessage": "Invalid value for FILES field \"fFiles\" - 0: Unrecognized key: \"bogus\"",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

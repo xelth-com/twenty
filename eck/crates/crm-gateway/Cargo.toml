@@ -1,0 +1,28 @@
+[package]
+name = "crm-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "eck-crm"
+path = "src/main.rs"
+
+[dependencies]
+crm-core = { path = "../crm-core" }
+crm-pg = { path = "../crm-pg" }
+crm-auth = { path = "../crm-auth" }
+axum.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+bytes = "1"
+futures-util = "0.3"

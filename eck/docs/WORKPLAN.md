@@ -1,0 +1,255 @@
+# Work plan
+
+The design is in `eck/docs/ARCHITECTURE.md`; read it before any work package.
+This file says how work is cut, who does which part, and what is open.
+
+The plan was re-cut twice on 2026-11-18, following ARCHITECTURE versions 2
+and 3: records in SurrealDB, then no Node, Postgres or Redis in production
+and a separate track for reaching stock Twenty's users. The phases below are
+those of ARCHITECTURE section 13.
+
+## How work is cut
+
+Work is cut into **work packages**, one file each under `eck/docs/wp/`. A
+package has one objective, names every file its executor needs to read, and
+ends in a command whose output decides whether it is done. Most of the code
+is written by low-cost model workers (GLM-5.3), so a package is sized for
+them:
+
+- **one module per package**, roughly 400 lines of code plus its tests;
+- **the design is in the package**, as signatures and rules. A package that
+  needs a design decision is not ready to be handed out;
+- **the oracle is a command**, not a judgement: `cargo test` for pure code,
+  executed queries for anything that emits SurrealQL, the differential tester
+  for anything that must match the reference.
+
+## Who does what
+
+| Role | Does | Does not |
+|---|---|---|
+| **Supervisor** (the flagship session) | Architecture; writing and sizing packages; reviewing `crm-auth`, the classifier's refuse-or-forward rules and the storage boundary; switching a capability on in `eck/compat/capabilities.toml`; anything touching licensing | Write module code that a package could specify |
+| **Driver** (a tool-using worker session) | Takes one package: gets the code written, applies it, runs the acceptance command, feeds failures back, reports | Change a package's specification, the architecture, or a capability's switch |
+| **Code worker** (GLM-5.3) | Writes the module and its tests from the package and the files it names | Decide design; touch files the package does not list |
+
+Two ways of running a code worker are in use, and a package must work with
+both:
+
+- **One-shot** (`glm_zai_backend`): the worker has no tools. It receives the
+  package text as its instruction and the package's "Read first" files as
+  context, and returns file contents. It cannot run or look up anything, so
+  it sees only what the package names. The driver applies the result and runs
+  the acceptance command; on failure it sends the compiler or test output
+  back, at most three rounds.
+  Measured on WP-001: with an output limit of 16,000 tokens the answer came
+  back **empty** - the whole budget went before any file was written. With
+  32,000 and one added line ("the files are small, start writing them
+  promptly") the first answer passed acceptance unchanged. So: ask for at
+  least 32,000 output tokens, keep that line, have every file returned in
+  full under a `=== FILE: <path> ===` header, and read an empty answer as an
+  exhausted budget, not as a failed package.
+  Measured again on WP-010, a package with many rules: the first answer was
+  empty even at 48,000 tokens. What fixed it was telling the worker, word
+  for word, "Do not deliberate and do not check the test rows by hand before
+  writing. Start writing the files immediately." Put that line in every
+  call, and do not count an empty answer as a correction round.
+  And on WP-020: the worker cannot see a dependency's source, so it guesses
+  its API - it invented the GraphQL parser's syntax-tree types, and it did
+  not know the parser has a function for the conversion the package asked
+  for, so it leaked memory instead. When a package builds on a third-party
+  crate, put the relevant source file from the cargo registry, or a short
+  description of the types and functions to use, among the files the worker
+  receives.
+  And on WP-002: the worker's service can be unavailable. One driver made six
+  calls in over two hours and received no file - a rate-limit refusal (four
+  drivers shared one key), three calls that hung for thirty minutes each with
+  no progress signal, an empty answer, a connection error. A hung call cannot
+  be told from a slow one. So: after two calls that fail for a reason other
+  than an empty answer, the driver stops and reports; the package goes to a
+  stronger worker instead of waiting for the service.
+  And on WP-005, the same again: three calls, thirty minutes each, nothing
+  returned - an hour and a half lost before the driver wrote the package
+  itself in a quarter of that. The rule is therefore tightened: **one** hung
+  call (no answer within ten minutes, if the driver can cut it off; otherwise
+  the tool's own limit) and the driver writes the code itself. On the same
+  evening a call for WP-031 answered at once and its code passed twenty
+  tests unchanged, so the service is worth one try, never three.
+- **Agentic** (a GLM session with file and shell tools): the worker does the
+  apply-run-fix loop itself.
+
+**Escalation.** If three rounds do not pass acceptance, the driver stops and
+reports the last failure. The package then goes, unchanged and with that
+report attached, to a stronger worker. If the stronger worker also fails, the
+package is wrong - it hides a design decision - and returns to the
+supervisor.
+
+**Cheapest worker first** (owner, 2026-11-18, later the same day: use GLM and
+Sonnet to the maximum; tokens are to be saved). Code is written by GLM-5.3
+through a Sonnet driver. What GLM cannot do - experiments, measurements,
+browser work, a driver's own fallback code - is a Sonnet worker's. An Opus
+worker is the escalation after a Sonnet attempt has failed, not a first
+choice; "stronger worker" in a package's header now means Sonnet first. The
+supervisor reviews the diff of anything on the security boundary instead of
+assigning it to a dearer worker.
+
+**Stronger workers are available and meant to be used** (owner, 2026-11-18:
+anything important may be fixed with our Opus and Sonnet workers). GLM does
+the bulk; a stronger worker takes a package when GLM has failed it, when the
+package is marked for one, and for jobs GLM is never given: checking a
+specification against upstream source before it is handed out, and anything
+in `crm-auth`, the classifier's refuse-or-forward rules, or the storage
+boundary.
+
+**A specification is verified before it is implemented.** The code worker's
+tests come from the package text, so a wrong rule in the text yields wrong
+code that passes. Before a package derived from upstream behaviour becomes
+`ready`, a stronger worker that did not write it checks each rule against
+upstream source, and each literal test vector is produced by running
+upstream's own code or library, not by reasoning about it. (The first such
+check, on three packages, found five real errors.)
+
+**SurrealQL is verified by running it.** A package that emits SurrealQL has
+tests that execute the statements against a real in-memory SurrealDB and
+compare results; comparing query strings proves nothing about what the
+database does with them. `crm-core` never links the database crate - it
+produces statements as text and bindings - so its own tests stay fast. The
+executed tests live in `crm-store`. That crate takes minutes and several
+gigabytes to compile: run it with `CARGO_BUILD_JOBS=2`, and on the build
+machine when the development machine is short of memory.
+
+**Rules that hold for every package**
+
+1. Create and change files only under `eck/`. Run
+   `eck/scripts/check-fork-diff.sh` before reporting.
+2. Never open a file marked `/* @license Enterprise */` as a reference. If
+   the behaviour you need is only there, report that and stop.
+3. "I do not know what upstream does here" is answered by returning an
+   explicit `Unsupported` outcome (ARCHITECTURE D4), never by a guess and
+   never by forwarding a record request to Node.
+4. One package, one branch `eck-wp/<id>-<slug>`, cut from `eck`. Commit there.
+   Do not merge and do not push.
+5. Report in this shape: files changed; the acceptance command and its actual
+   output; what you could not do; anything in the package that turned out to
+   be wrong.
+
+## Package template
+
+```
+# WP-NNN  <title>
+Phase: <n>    Depends on: <ids or none>    Executor: <code worker | driver | stronger worker | supervisor>
+
+## Objective        one sentence
+## Read first       every file the executor needs, nothing else
+## Deliverable      files to create or change
+## Specification    signatures, rules, edge cases
+## Acceptance       command(s) and the expected result
+## Out of scope     what a keen worker would add and must not
+```
+
+## Packages
+
+Status values: `ready` (can be handed out), `blocked` (says on what),
+`drafting` (specification not complete), `done`.
+
+### Phase 0 - foundation
+
+| Id | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| WP-001 | Cargo workspace skeleton | - | code worker | done 2026-11-18 (`7e9260b07d`) |
+| WP-002 | Transparent reverse proxy (development mode's forwarding) | 001 | stronger worker (escalated 2026-11-18: the code worker's service returned nothing in six calls) | done 2026-11-18 (`a90ef04310`; 14 integration and 5 unit tests; a deliberately buffering build fails the two streaming tests) |
+| WP-003 | Reference stack | - | supervisor (it runs on a server) | done 2026-11-18: runs and is seeded (`eck/stack/`). Open: whether two seeds give identical records; switching to v2.60.0 when its image is published |
+| WP-004 | Contract snapshot script, including the export of standard objects as data | 003 | driver | ready (needs the SSH tunnel to the stack) |
+| WP-005 | Request recorder | 002 | code worker | done 2026-11-18 (`e1cf66c39b`; 10 recorder tests beside the 14 proxy tests). Written by the Sonnet driver: three GLM calls each hung for thirty minutes. Recording has its own `RecordConfig` and `router_with_recorder`, so the proxy's tests stay untouched |
+| WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | done 2026-11-18 (`4efac9c8b6`; 306 recorded requests; `eck/docs/upstream/08`, with the Postgres side added by the supervisor) |
+| WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
+| WP-007 | Record the first corpus | 003, 005 | driver | ready; starts when the browser is free (R2 uses it) |
+
+### Phase 1 - the store
+
+| Id | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| WP-010 | Metadata model and naming rules (no I/O) | 001 | code worker | done 2026-11-18 (`96885d6d61`; 28 tests) |
+| WP-030 | Storage interface, the standalone implementation, `crm_record` and the event log | 001 | stronger worker | done 2026-11-18 (`21b3557d34`; 27 executed tests and one ignored: a syntax error fails the whole call, so no statement index can be given). What the database was seen to do is in `eck/docs/notes/surrealdb-4-observed.md` - every package of phase 2 reads it first |
+| WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | Sonnet worker | done 2026-11-19 (`045107595d`; 18 experiments kept as tests). `read` now runs in a read-only transaction, which refuses every write tried; it costs about 0.4 ms. A database-level user of an authenticated datastore cannot leave its database; a record-access session with table permissions can be held to three tables. Not bounded by the database: the size of a `SELECT` without a limit, and `SLEEP` - the compiler always limits, the store always times out |
+| WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | done 2026-11-18 (`7589edd6e3`; 100 unit tests in the crate and 3 fixture tests against the recorded answers; GLM's first answer passed its 20 tests with four mechanical repairs) |
+| WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
+| WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | stronger worker | in work |
+
+WP-043 is early on purpose: if one table does not perform, ARCHITECTURE D2
+changes, and it is cheaper to learn that before phase 2 is built on it.
+
+### Phase 2 - records
+
+| Id | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| WP-020 | GraphQL operation classifier: serve, hand on, or refuse | 010 | code worker | done 2026-11-18 (`9773f57e41` + `771102d798`; 46 tests, one per table row) |
+| WP-021 | Cursor codec | 001 | code worker | done 2026-11-18 (`95aa25f389`; 10 tests, vectors produced by running upstream's loop) |
+| WP-032 | Filter compiler to SurrealQL, one package per operator family | 031 | code worker; executed tests | drafting |
+| WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
+| WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
+| WP-035 | Write input: validation and normalisation per field type, position, actor | 031 | code worker | drafting |
+| WP-036 | Executor: find one, find many | 020, 030, 032-034 | stronger worker | drafting |
+| WP-037 | Executor: create, update, delete, restore, destroy - one and many - each with its event | 035, 036 | stronger worker | drafting |
+| WP-038 | Relations: nested selections, one query per level | 036 | stronger worker | drafting |
+| WP-039 | Aggregates and group-by | 036 | code worker; executed tests | drafting |
+| WP-042 | First full comparison against the reference | 007, 036-039 | driver | drafting |
+| WP-044 | Development mode: fixed identity, forwarding, the two boundary lists | 002, 020 | stronger worker, supervisor review | drafting |
+
+Four things the store's tests showed that every package below must be
+written from (`eck/docs/notes/surrealdb-4-observed.md`): a comparison such as
+`data.f < $x` also returns the rows where `f` is null or absent, so every
+compiled filter guards against null explicitly; ascending order puts absent,
+then null, then values, and descending is the exact reverse, so upstream's
+four null-placement variants need an explicit sort key; objects come back
+with their keys sorted, so the order of keys in an answer is made when the
+answer is shaped; and the engine needs worker threads with a 10 MiB stack -
+the service's runtime is built with that.
+
+About WP-020: its `Forward` outcome means "not a record operation". In
+development mode that request goes to the reference server; in production it
+goes to our own handlers for static fields. Node-owned objects exist only in
+development mode.
+
+About WP-021: the *content* of a cursor is ours and the frontend treats it as
+opaque, so matching upstream byte for byte is not required. The codec keeps
+upstream's format anyway, and the differential tester ignores cursor values
+by rule.
+
+### Phase 3 - sign-in and members
+
+Users, workspaces, members, sessions, the sign-in exchange, roles and
+permissions, natively (ARCHITECTURE section 6). All of it is security code:
+stronger workers, supervisor review. Not yet cut into packages; its
+specification comes from the recorded corpus and
+`eck/docs/upstream/01` section 3 and `05` section 5.
+
+### Phase 4 - definitions
+
+The metadata API the frontend uses, and the settings screens' operations
+(ARCHITECTURE section 7). Not yet cut; its order of work comes from the
+recorded corpus.
+
+### Phase 5 - search, files, live updates: the first release
+
+Search through the brain; attachments and avatars; live updates filtered by
+permission, fed by the event log. Not yet cut. Depends on work in the WMS
+repository.
+
+### The reach (ARCHITECTURE section 12) - small, and in parallel
+
+| Id | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| R1 | The decisive test: a minimal application on stock Twenty in production configuration | 003 | stronger worker | done 2026-11-18: `eck/docs/upstream/07`. Logic functions never run; a screen CAN reach an outside origin (anonymously, through CORS) - which overturned what the source reading had suggested |
+| R2 | The thin shell: a warehouse panel on a company's record and a warehouse page, reading a stand-in for our engine live | R1 | Sonnet worker | done 2026-11-18 (`466f82ba8f`; `eck/wms-app/`, `eck/docs/upstream/09`). The panel is installed on the reference stack. Before anything is published: the demonstration data carries a real manufacturer's model names - replace them; look into the application token being answered on `workspaceMembers` and `messages` under a role that grants neither |
+| R3 | Something to show: the engine with warehouse objects and search in it, or warehouse objects inside a stock Twenty | R1, phase 2 | - | not cut |
+| R4 | The conversation with upstream: listing an application; remote objects | R3 | **the owner** | deferred by the owner on 2026-11-18 until R3 exists - "talk when something is ready" |
+
+**What can start today:** in parallel WP-002, WP-006, WP-010 and WP-021, then
+WP-005 and WP-020 - pure code with unit tests as their oracle.
+
+Package numbers 011 to 017 and 022 to 028 of the earlier plans are retired:
+with no Node in production, our service no longer reads Node's Postgres or
+Redis at run time, and what remains of that is WP-044.
+
+## Open branches
+
+None.

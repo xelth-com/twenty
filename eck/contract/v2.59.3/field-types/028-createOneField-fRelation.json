@@ -1,0 +1,48 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "RELATION",
+            "name": "fRelation",
+            "label": "fRelation",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+            "relationCreationPayload": {
+              "targetObjectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+              "targetFieldLabel": "eckProbes",
+              "targetFieldIcon": "IconFlask",
+              "type": "MANY_TO_ONE"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+        "name": "fRelation",
+        "label": "fRelation",
+        "type": "RELATION",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": null,
+        "settings": {
+          "onDelete": "SET_NULL",
+          "relationType": "MANY_TO_ONE",
+          "joinColumnName": "fRelationId"
+        },
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

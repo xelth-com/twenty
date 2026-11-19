@@ -1,0 +1,52 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-D1-fUuid-long5000",
+          "fUuid": {
+            "__longString": {
+              "length": 5000,
+              "sha256": "3c45db29c8ef328025296a2b8b1db1afe7229eedd84a62f5290a1f60c47c6ee6",
+              "head": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+            }
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": null
+    },
+    "errors": [
+      {
+        "message": {
+          "__longString": {
+            "length": 5039,
+            "sha256": "843b3dbc0058207d4224824d125aa7e19014a440a0d7fcca4e7d334f1c3cc206",
+            "head": "Invalid UUID value 'yyyyyyyyyyyyyyyyyyyy"
+          }
+        },
+        "extensions": {
+          "subCode": "INVALID_ARGS_DATA",
+          "userFriendlyMessage": {
+            "__longString": {
+              "length": 5028,
+              "sha256": "816a23a1a8de8e35747ac3d87b18798d4f0d7378c060255bcc3566345028f29f",
+              "head": "Invalid value for UUID: \"'yyyyyyyyyyyyyy"
+            }
+          },
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  },
+  "errorMessageLengths": [
+    5039
+  ]
+}

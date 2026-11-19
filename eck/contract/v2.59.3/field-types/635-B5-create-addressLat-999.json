@@ -1,0 +1,110 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-B5-addressLat-999",
+          "fAddress": {
+            "addressLat": 999
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "697a7f58-631f-4b52-8604-681f843139eb",
+        "name": "w2-B5-addressLat-999",
+        "createdAt": "2026-11-18T22:57:36.359Z",
+        "updatedAt": "2026-11-18T22:57:36.359Z",
+        "deletedAt": null,
+        "position": -147,
+        "createdBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "updatedBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "fText": "",
+        "fNumber": null,
+        "fBoolean": null,
+        "fDate": null,
+        "fDateTime": null,
+        "fSelect": null,
+        "fMultiSelect": [],
+        "fRating": null,
+        "fUuid": null,
+        "fArray": [],
+        "fRawJson": null,
+        "searchVector": "'999':5 'addresslat':4 'b5':3 'w2':2 'w2-b5-addresslat':1",
+        "fCurrency": {
+          "amountMicros": null,
+          "currencyCode": null
+        },
+        "fEmails": {
+          "primaryEmail": "",
+          "additionalEmails": []
+        },
+        "fPhones": {
+          "primaryPhoneNumber": "",
+          "primaryPhoneCountryCode": "",
+          "primaryPhoneCallingCode": "",
+          "additionalPhones": []
+        },
+        "fLinks": {
+          "primaryLinkLabel": "",
+          "primaryLinkUrl": "",
+          "secondaryLinks": []
+        },
+        "fAddress": {
+          "addressStreet1": "",
+          "addressStreet2": "",
+          "addressCity": "",
+          "addressPostcode": "",
+          "addressState": "",
+          "addressCountry": "",
+          "addressLat": 999,
+          "addressLng": null
+        },
+        "fFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fRichText": {
+          "markdown": "",
+          "tiptap": null
+        },
+        "fFiles": null,
+        "fActor": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+        },
+        "fRelationId": null,
+        "fMorphRelationCompanyId": null,
+        "fRelation": null,
+        "fMorphRelationCompany": null
+      }
+    }
+  }
+}

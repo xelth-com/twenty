@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($id: UUID!, $data: AgentChatThreadUpdateInput!) { updateAgentChatThread(id: $id, data: $data) { id title totalInputCredits totalOutputCredits totalCacheReadTokens totalCacheCreationTokens } }",
+      "variables": {
+        "id": "05ae0046-6dbd-45cb-b751-9854d76587fe",
+        "data": {
+          "totalInputCredits": null
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "updateAgentChatThread": null
+    },
+    "errors": [
+      {
+        "message": "Entity performing the request does not have permission: no permission to write field \"totalInputCredits\" on \"agentChatThread\"",
+        "extensions": {
+          "userFriendlyMessage": "User does not have permission.",
+          "subCode": "PERMISSION_DENIED",
+          "code": "FORBIDDEN"
+        }
+      }
+    ]
+  }
+}

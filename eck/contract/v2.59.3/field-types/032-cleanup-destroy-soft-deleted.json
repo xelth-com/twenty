@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($f: EckProbeFilterInput!) { destroyEckProbes(filter: $f) { id } }",
+      "variables": {
+        "f": {
+          "deletedAt": {
+            "is": "NOT_NULL"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "destroyEckProbes": [
+        {
+          "id": "21f5991d-dda8-4730-bec9-fae1d4512c7c"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation { createEckProbe(data: { name: \"w2-D2-mn-inline\", fFullName: { middleName: \"x\" } }) { id } }"
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": null
+    },
+    "errors": [
+      {
+        "message": "Invalid subfield middleName for full name field \"fFullName\"",
+        "extensions": {
+          "subCode": "INVALID_ARGS_DATA",
+          "userFriendlyMessage": "Invalid value for full name.",
+          "code": "BAD_USER_INPUT"
+        }
+      }
+    ]
+  }
+}

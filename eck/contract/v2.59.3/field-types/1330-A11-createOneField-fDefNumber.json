@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "name": "fDefNumber",
+            "label": "fDefNumber",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+            "type": "NUMBER",
+            "defaultValue": 7
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "cd17fe64-8ccc-4fc2-b09c-ffa9171de41d",
+        "name": "fDefNumber",
+        "label": "fDefNumber",
+        "type": "NUMBER",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": 7,
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}

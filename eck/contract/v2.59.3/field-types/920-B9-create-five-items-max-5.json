@@ -1,0 +1,160 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: EckProbeCreateInput!, $upsert: Boolean) { createEckProbe(data: $data, upsert: $upsert) { id name createdAt updatedAt deletedAt position\n createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } }\n fText fNumber fBoolean fDate fDateTime fSelect fMultiSelect fRating fUuid fArray fRawJson searchVector\n fCurrency { amountMicros currencyCode }\n fEmails { primaryEmail additionalEmails }\n fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } }\n fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } }\n fAddress { addressStreet1 addressStreet2 addressCity addressPostcode addressState addressCountry addressLat addressLng }\n fFullName { firstName lastName }\n fRichText { markdown tiptap }\n fFiles { fileId label extension url }\n fActor { source workspaceMemberId name context { provider applicationId workflowId } }\n fRelationId fMorphRelationCompanyId fRelation { id } fMorphRelationCompany { id } } }",
+      "variables": {
+        "data": {
+          "name": "w2-B9-five-items-max-5",
+          "fFiles": [
+            {
+              "fileId": "6c8b64db-3549-4648-9b72-4c1471fcefe6",
+              "label": "f1.txt"
+            },
+            {
+              "fileId": "124f7054-5773-4bf7-a2aa-c06dc71c9c7e",
+              "label": "f2.txt"
+            },
+            {
+              "fileId": "a0863168-933b-4865-9a61-6317fb65dde2",
+              "label": "f3.txt"
+            },
+            {
+              "fileId": "554ec3a1-93fa-48d3-af2c-9085d4da4701",
+              "label": "f4.txt"
+            },
+            {
+              "fileId": "44b03bb6-ce10-488f-b360-7f3c5f176788",
+              "label": "f5.txt"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createEckProbe": {
+        "id": "5efe492c-0c62-4824-ac6e-6e6d9ea62f94",
+        "name": "w2-B9-five-items-max-5",
+        "createdAt": "2026-11-18T23:05:39.442Z",
+        "updatedAt": "2026-11-18T23:05:39.442Z",
+        "deletedAt": null,
+        "position": -197,
+        "createdBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "updatedBy": {
+          "source": "API",
+          "workspaceMemberId": null,
+          "name": "eck-r1-test",
+          "context": {
+            "provider": null,
+            "applicationId": null,
+            "workflowId": null
+          }
+        },
+        "fText": "",
+        "fNumber": null,
+        "fBoolean": null,
+        "fDate": null,
+        "fDateTime": null,
+        "fSelect": null,
+        "fMultiSelect": [],
+        "fRating": null,
+        "fUuid": null,
+        "fArray": [],
+        "fRawJson": null,
+        "searchVector": "'5':7 'b9':3 'five':4 'items':5 'max':6 'w2':2 'w2-b9-five-items-max':1",
+        "fCurrency": {
+          "amountMicros": null,
+          "currencyCode": null
+        },
+        "fEmails": {
+          "primaryEmail": "",
+          "additionalEmails": []
+        },
+        "fPhones": {
+          "primaryPhoneNumber": "",
+          "primaryPhoneCountryCode": "",
+          "primaryPhoneCallingCode": "",
+          "additionalPhones": []
+        },
+        "fLinks": {
+          "primaryLinkLabel": "",
+          "primaryLinkUrl": "",
+          "secondaryLinks": []
+        },
+        "fAddress": {
+          "addressStreet1": "",
+          "addressStreet2": "",
+          "addressCity": "",
+          "addressPostcode": "",
+          "addressState": "",
+          "addressCountry": "",
+          "addressLat": null,
+          "addressLng": null
+        },
+        "fFullName": {
+          "firstName": "",
+          "lastName": ""
+        },
+        "fRichText": {
+          "markdown": "",
+          "tiptap": null
+        },
+        "fFiles": [
+          {
+            "label": "f1.txt",
+            "fileId": "6c8b64db-3549-4648-9b72-4c1471fcefe6",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/6c8b64db-3549-4648-9b72-4c1471fcefe6?token=<jwt redacted>"
+          },
+          {
+            "label": "f2.txt",
+            "fileId": "124f7054-5773-4bf7-a2aa-c06dc71c9c7e",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/124f7054-5773-4bf7-a2aa-c06dc71c9c7e?token=<jwt redacted>"
+          },
+          {
+            "label": "f3.txt",
+            "fileId": "a0863168-933b-4865-9a61-6317fb65dde2",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/a0863168-933b-4865-9a61-6317fb65dde2?token=<jwt redacted>"
+          },
+          {
+            "label": "f4.txt",
+            "fileId": "554ec3a1-93fa-48d3-af2c-9085d4da4701",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/554ec3a1-93fa-48d3-af2c-9085d4da4701?token=<jwt redacted>"
+          },
+          {
+            "label": "f5.txt",
+            "fileId": "44b03bb6-ce10-488f-b360-7f3c5f176788",
+            "extension": ".txt",
+            "url": "http://localhost:3410/file/files-field/44b03bb6-ce10-488f-b360-7f3c5f176788?token=<jwt redacted>"
+          }
+        ],
+        "fActor": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+        },
+        "fRelationId": null,
+        "fMorphRelationCompanyId": null,
+        "fRelation": null,
+        "fMorphRelationCompany": null
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "query($f: EckProbeFilterInput) { eckProbes(first: 200, filter: $f) { totalCount edges { node { id name deletedAt } } } }",
+      "variables": {
+        "f": {
+          "id": {
+            "eq": "2e320c5e-268f-4e12-a6f9-f0172ec41896"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "eckProbes": {
+        "totalCount": 0,
+        "edges": []
+      }
+    }
+  }
+}

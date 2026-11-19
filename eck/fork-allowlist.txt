@@ -1,0 +1,8 @@
+# Upstream-owned paths that this fork is allowed to modify.
+# One path per line, followed by a comment that says WHY the change cannot
+# live under eck/. Every entry is a recurring merge conflict - keep this empty
+# unless there is no other way. Checked by eck/scripts/check-fork-diff.sh.
+
+# The fork's own tooling (eck-snapshot) appends its ignore line for the .eck/
+# metadata directory to the root .gitignore; an ignore rule cannot live under eck/.
+.gitignore

@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/graphql",
+    "body": {
+      "query": "mutation($data: AgentChatThreadCreateInput!, $s: [ShareWithInput!]) { createAgentChatThread(data: $data, shareWith: $s) { id title totalInputCredits totalOutputCredits totalCacheReadTokens totalCacheCreationTokens } }",
+      "variables": {
+        "data": {
+          "title": "eckProbe NUMERIC probe",
+          "totalInputCredits": ""
+        },
+        "s": [
+          {
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "accessLevel": "FULL"
+          }
+        ]
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createAgentChatThread": null
+    },
+    "errors": [
+      {
+        "message": "Entity performing the request does not have permission: no permission to write field \"totalInputCredits\" on \"agentChatThread\"",
+        "extensions": {
+          "userFriendlyMessage": "User does not have permission.",
+          "subCode": "PERMISSION_DENIED",
+          "code": "FORBIDDEN"
+        }
+      }
+    ]
+  }
+}

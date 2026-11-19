@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "POST",
+    "endpoint": "/metadata",
+    "body": {
+      "query": "mutation($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id name label type isNullable isUnique defaultValue options settings isActive isSystem objectMetadataId } }",
+      "variables": {
+        "input": {
+          "field": {
+            "type": "ARRAY",
+            "name": "fArray",
+            "label": "fArray",
+            "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+          }
+        }
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "createOneField": {
+        "id": "0fd29115-84e4-4278-b75d-8ee70280a236",
+        "name": "fArray",
+        "label": "fArray",
+        "type": "ARRAY",
+        "isNullable": true,
+        "isUnique": false,
+        "defaultValue": null,
+        "options": null,
+        "settings": null,
+        "isActive": true,
+        "isSystem": false,
+        "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28"
+      }
+    }
+  }
+}
