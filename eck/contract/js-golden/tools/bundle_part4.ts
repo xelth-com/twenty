@@ -26,6 +26,7 @@ import { MAX_SELECTION_DEPTH } from 'src/engine/api/common/common-select-fields/
 import { checkIfFieldIsImageIdentifier, checkIfFieldIsLabelIdentifier, STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { GraphqlQuerySelectedFieldsParser } from 'src/engine/api/graphql/graphql-query-runner/graphql-query-parsers/graphql-query-selected-fields/graphql-selected-fields.parser';
 export {
   FilterArgProcessorService, validateAndTransformOperatorAndValue, validateAndTransformValueOrThrow, validateAndTransformValueByFieldType,
   validateFieldReferenceFilterValueOrThrow, parseBooleanFromStringValue,
@@ -35,4 +36,5 @@ export {
   isRelationTargetExcludedFromSelection, computeMaxFieldCountPerRecord, REST_API_DEFAULT_MAX_FIELDS, MAX_SELECTION_DEPTH, checkIfFieldIsImageIdentifier,
   checkIfFieldIsLabelIdentifier, STANDARD_OBJECTS, TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   findManyFlatEntityByIdInFlatEntityMapsOrThrow,
+  GraphqlQuerySelectedFieldsParser,
 };

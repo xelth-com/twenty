@@ -8,18 +8,30 @@
 //! - `graphql-selected-fields-relation.parser.ts` -> `parse_relation_field`, `resolve_query_args`
 //! - `graphql-selected-fields-aggregate.parser.ts` -> `parse_aggregates`
 //!
-//! Three collaborators are NOT ported by this item and are taken through [`SelectedFieldsHooks`] (one trait instead of
-//! three closures, same thing): `getAvailableAggregationsFromObjectFields` (Q-029), `extractNestedRelationQueryArgs`
-//! (Q-027, which itself calls `OrderByArgProcessorService`) and `FilterArgProcessorService.process` (Q-035). They are
-//! called in upstream's order: a relation's nested selection is parsed first, then its arguments are extracted and the
-//! filter processed (so a malformed nested argument fails while parsing, before any write).
+//! Three collaborators are taken through [`SelectedFieldsHooks`] (one trait instead of three closures):
+//! `getAvailableAggregationsFromObjectFields` (Q-029), `extractNestedRelationQueryArgs` (Q-027, which itself calls
+//! `OrderByArgProcessorService`) and `FilterArgProcessorService.process` (Q-035). [`RealHooks`] wires the three real
+//! ports (`available_aggregations`, `nested_relation_query_args`, `filter_arg_processor`); the first golden test
+//! replays the recorded calls of the real collaborators through a recording implementation (it pins the ORDER and the
+//! arguments of every call), the second replays the same rows through [`RealHooks`], the third replays rows made
+//! with the real classes only (`selected-fields-parser-real.json`). They are called in upstream's order: a relation's
+//! nested selection is parsed first, then its arguments are extracted and the filter processed (so a malformed nested
+//! argument fails while parsing, before any write).
 //!
 //! Metadata is the tail view (`tail_metadata.rs`). The selected-fields value is JSON, read with JS property semantics:
 //! reading a property of `undefined` / `null` is upstream's `TypeError` (reproduced with V8's message), reading one of
-//! any other non-object gives `undefined`; `Object.keys` of a string gives its UTF-16 indices. Not modelled: selected
-//! names that are `Object.prototype` members (upstream's plain `availableAggregations` object would answer
-//! `constructor` with a function) and array index / `length` lookups (no field is named so).
+//! any other non-object gives `undefined`; `Object.keys` of a string gives its UTF-16 indices. A selected name that is
+//! an `Object.prototype` member (`constructor`, `toString`, ...) is answered by upstream's plain `availableAggregations`
+//! object with a FUNCTION, which the aggregate parser stores (`__proto__` sets a prototype instead and leaves no
+//! key): [`function_value`] stands for that function in the JSON accumulator (`{"$js": "function"}`, the golden
+//! encoding). Not modelled: array index / `length` lookups (no field is named so).
 
+use crate::available_aggregations::{
+    get_available_aggregations_from_object_fields, AggregationField, AggregationInputField,
+};
+use crate::filter_arg_processor::{process_filter, FilterMaps};
+use crate::js::JsValue;
+use crate::nested_relation_query_args::extract_nested_relation_query_args;
 use serde_json::{Map, Value};
 
 use crate::composite_type_definitions::composite_type_definition;
@@ -94,6 +106,128 @@ pub trait SelectedFieldsHooks {
         object: &TailObject,
         metadata: &TailMetadata,
     ) -> Result<Option<Value>, GqlError>;
+}
+
+/// The members of `Object.prototype` that are functions: `availableAggregations[name]` answers one of them for a name
+/// that is not an own key (`__proto__` is an accessor answering an object, and assigning it sets a prototype).
+const OBJECT_PROTOTYPE_FUNCTIONS: [&str; 11] = [
+    "constructor",
+    "__defineGetter__",
+    "__defineSetter__",
+    "hasOwnProperty",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toString",
+    "valueOf",
+    "toLocaleString",
+];
+
+fn is_object_prototype_function(name: &str) -> bool {
+    OBJECT_PROTOTYPE_FUNCTIONS.contains(&name)
+}
+
+/// The golden / JSON encoding of a JS function value (`{"$js": "function"}`).
+pub fn function_value() -> Value {
+    let mut tag = Map::new();
+    tag.insert("$js".to_string(), Value::String("function".to_string()));
+    Value::Object(tag)
+}
+
+/// An `AggregationField` as the JSON the accumulator holds (`type` is the GraphQL scalar's name, members that are
+/// `undefined` upstream are left out; key order as upstream builds the object).
+pub fn aggregation_field_json(value: &AggregationField) -> Value {
+    let mut object = Map::new();
+    let sub_fields = value
+        .from_sub_fields
+        .as_ref()
+        .map(|sub_fields| Value::Array(sub_fields.iter().cloned().map(Value::String).collect()));
+    let from_field_type = Value::String(value.from_field_type.as_upstream().to_string());
+    object.insert(
+        "type".into(),
+        Value::String(value.scalar.graphql_name().to_string()),
+    );
+    object.insert(
+        "description".into(),
+        Value::String(value.description.clone()),
+    );
+    object.insert("fromField".into(), Value::String(value.from_field.clone()));
+    match &value.sub_field_for_numeric_operation {
+        // the composite min / max / sum / avg aggregates list `fromSubFields`, `subFieldForNumericOperation`, then
+        // `fromFieldType` (get-available-aggregations-from-object-fields.util.ts)
+        Some(sub_field) => {
+            object.extend(sub_fields.map(|sub_fields| ("fromSubFields".to_string(), sub_fields)));
+            object.insert(
+                "subFieldForNumericOperation".into(),
+                Value::String(sub_field.clone()),
+            );
+            object.insert("fromFieldType".into(), from_field_type);
+        }
+        // every other aggregate lists `fromFieldType` before `fromSubFields`
+        None => {
+            object.insert("fromFieldType".into(), from_field_type);
+            object.extend(sub_fields.map(|sub_fields| ("fromSubFields".to_string(), sub_fields)));
+        }
+    }
+    object.insert(
+        "aggregateOperation".into(),
+        Value::String(value.aggregate_operation.as_str().to_string()),
+    );
+    Value::Object(object)
+}
+
+/// The three real collaborators: Q-029 `getAvailableAggregationsFromObjectFields`, Q-027
+/// `extractNestedRelationQueryArgs` and Q-035 `FilterArgProcessorService.process`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct RealHooks;
+
+impl SelectedFieldsHooks for RealHooks {
+    fn available_aggregations(
+        &self,
+        _object: &TailObject,
+        fields: &[&TailField],
+    ) -> Map<String, Value> {
+        let input: Vec<AggregationInputField> = fields
+            .iter()
+            .map(|field| AggregationInputField {
+                name: field.name.clone(),
+                field_type: field.field_type.clone(),
+            })
+            .collect();
+        get_available_aggregations_from_object_fields(&input)
+            .entries()
+            .iter()
+            .map(|(key, value)| (key.clone(), aggregation_field_json(value)))
+            .collect()
+    }
+
+    fn extract_nested_relation_query_args(
+        &self,
+        arguments: &Map<String, Value>,
+    ) -> Result<ExtractedNestedRelationQueryArgs, GqlError> {
+        let pairs: Vec<(String, JsValue<'_>)> = arguments
+            .iter()
+            .map(|(name, value)| (name.clone(), JsValue::from(value)))
+            .collect();
+        let extracted = extract_nested_relation_query_args(&pairs)?;
+        Ok(ExtractedNestedRelationQueryArgs {
+            filter: extracted.filter,
+            order_by: extracted.order_by,
+            first: extracted
+                .first
+                .map(|first| JsValue::Number(first).to_json()),
+        })
+    }
+
+    fn process_filter(
+        &self,
+        filter: Option<&Value>,
+        object: &TailObject,
+        metadata: &TailMetadata,
+    ) -> Result<Option<Value>, GqlError> {
+        process_filter(filter, object, &FilterMaps::of(metadata))
+    }
 }
 
 /// `isCompositeFieldMetadataType` (field-metadata/utils/is-composite-field-metadata-type.util.ts): the eight types.
@@ -220,6 +354,9 @@ impl<'a, H: SelectedFieldsHooks> GraphqlQuerySelectedFieldsParser<'a, H> {
         for selected in js_object_keys(selected_fields) {
             if let Some(aggregation) = available.get(&selected) {
                 accumulator.aggregate.insert(selected, aggregation.clone());
+            } else if is_object_prototype_function(&selected) {
+                // `availableAggregations['toString']` is the inherited function: truthy, so it is stored
+                accumulator.aggregate.insert(selected, function_value());
             }
         }
     }
@@ -442,29 +579,6 @@ mod tests {
     use std::cell::RefCell;
     use std::collections::HashMap;
 
-    /// Hooks for the spec cases: no aggregations (the spec asserts none), no arguments in the inputs.
-    struct NoHooks;
-
-    impl SelectedFieldsHooks for NoHooks {
-        fn available_aggregations(&self, _: &TailObject, _: &[&TailField]) -> Map<String, Value> {
-            Map::new()
-        }
-        fn extract_nested_relation_query_args(
-            &self,
-            _: &Map<String, Value>,
-        ) -> Result<ExtractedNestedRelationQueryArgs, GqlError> {
-            unreachable!("the spec inputs have no arguments")
-        }
-        fn process_filter(
-            &self,
-            _: Option<&Value>,
-            _: &TailObject,
-            _: &TailMetadata,
-        ) -> Result<Option<Value>, GqlError> {
-            unreachable!("the spec inputs have no arguments")
-        }
-    }
-
     fn spec_metadata() -> TailMetadata {
         let field = |id: &str, name: &str, ty: &str| json!({"workspaceId": "workspace-id", "universalIdentifier": id, "label": name, "id": id, "name": name, "type": ty});
         let mut fund = field("fund-field", "fund", "RELATION");
@@ -487,7 +601,7 @@ mod tests {
     #[test]
     fn should_ignore_a_relation_selected_as_a_boolean() {
         let metadata = spec_metadata();
-        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &NoHooks);
+        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &RealHooks);
         let lead = metadata.object_or_none("investor-lead-object-id").unwrap();
         let result = parser
             .parse(&json!({"id": true, "fund": true}), lead, false)
@@ -500,7 +614,7 @@ mod tests {
     #[test]
     fn should_hydrate_a_relation_selected_as_a_nested_object() {
         let metadata = spec_metadata();
-        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &NoHooks);
+        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &RealHooks);
         let lead = metadata.object_or_none("investor-lead-object-id").unwrap();
         let result = parser
             .parse(
@@ -518,7 +632,7 @@ mod tests {
     #[test]
     fn reading_through_a_null_node_is_a_type_error() {
         let metadata = spec_metadata();
-        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &NoHooks);
+        let parser = GraphqlQuerySelectedFieldsParser::new(&metadata, &RealHooks);
         let lead = metadata.object_or_none("investor-lead-object-id").unwrap();
         assert_eq!(
             parser
@@ -709,6 +823,115 @@ mod tests {
             replayed += 1;
         });
         assert_eq!((rows.len(), replayed), (547, 547));
+    }
+
+    /// `expected` (graphql_ast_helpers::test_support) that also keeps the `function` tag: an `Object.prototype` member
+    /// selected by name is stored by upstream as the inherited function.
+    fn expected_with_functions(value: &Value) -> Option<Value> {
+        if golden::tag(value) == Some("function") {
+            return Some(value.clone());
+        }
+        match value {
+            Value::Array(items) => items
+                .iter()
+                .map(expected_with_functions)
+                .collect::<Option<Vec<_>>>()
+                .map(Value::Array),
+            Value::Object(map) if golden::tag(value).is_none() => {
+                let mut out = Map::new();
+                for (key, item) in map {
+                    if golden::is_undefined(item) {
+                        continue;
+                    }
+                    out.insert(key.clone(), expected_with_functions(item)?);
+                }
+                Some(Value::Object(out))
+            }
+            other => expected(other),
+        }
+    }
+
+    /// Replays every row of a parser golden file through [`RealHooks`] (no recorded collaborator): the three real ports
+    /// answer. Returns the number of rows replayed and how many of them hold a stored function.
+    fn replay_with_real_hooks(text: &str) -> (usize, usize) {
+        let doc: Value = serde_json::from_str(text).unwrap();
+        let mut fixtures: HashMap<String, TailMetadata> = HashMap::new();
+        for (name, fx) in doc["fixtures"].as_object().unwrap() {
+            fixtures.insert(
+                name.clone(),
+                TailMetadata::from_flat(
+                    fx["flatObjectMetadatas"].as_array().unwrap(),
+                    fx["flatFieldMetadatas"].as_array().unwrap(),
+                ),
+            );
+        }
+        let rows = golden::rows(text);
+        let mut with_functions = 0;
+        let replayed = replay(&rows, |i, row| {
+            let metadata = &fixtures[row["fixture"].as_str().unwrap()];
+            let input = &row["input"];
+            let parser = GraphqlQuerySelectedFieldsParser::new(metadata, &RealHooks);
+            let object = metadata
+                .object_or_none(input["objectId"].as_str().unwrap())
+                .unwrap();
+            let from = golden::get(input, "isFromOneToManyRelation")
+                .is_some_and(|v| v == &Value::Bool(true));
+            let selected = expected(&input["selectedFields"]).unwrap();
+            let actual = parser.parse(&selected, object, from);
+            if let Some(throws) = row.get("throws") {
+                let error = actual.expect_err("must throw");
+                assert_eq!(
+                    error.message(),
+                    throws["message"].as_str().unwrap(),
+                    "row {i}"
+                );
+                if let Some(code) = throws["code"].as_str() {
+                    assert_eq!(error.code(), Some(code), "row {i}");
+                }
+            } else {
+                let actual = actual
+                    .unwrap_or_else(|e| panic!("row {i} threw {e}"))
+                    .to_json();
+                let want = expected_with_functions(&row["output"]).unwrap();
+                assert!(same(&actual, &want), "row {i}: got {actual} want {want}");
+                assert_eq!(
+                    serde_json::to_string(&canonical(&actual)).unwrap(),
+                    serde_json::to_string(&canonical(&want)).unwrap(),
+                    "row {i} key order"
+                );
+            }
+        });
+        for row in &rows {
+            if row.to_string().contains("\"$js\":\"function\"") {
+                with_functions += 1;
+            }
+        }
+        (replayed, with_functions)
+    }
+
+    /// The 547 rows of `tail-selected-fields-parser.json` again, with the three real ports in place of the recorded
+    /// collaborators: Q-029 builds the aggregations, Q-027 extracts the nested arguments, Q-035 validates the filters.
+    #[test]
+    fn golden_tail_selected_fields_parser_with_the_real_ports() {
+        let (replayed, with_functions) = replay_with_real_hooks(include_str!(
+            "../../../contract/js-golden/tail-selected-fields-parser.json"
+        ));
+        assert_eq!((replayed, with_functions), (547, 0));
+    }
+
+    /// `selected-fields-parser-real.json`: rows made with the real classes only (no recording), over the same
+    /// fixtures, with filters of every operator / field type behind nested to-many relations, aggregates of every
+    /// type and the `Object.prototype` names selected as fields.
+    #[test]
+    fn golden_selected_fields_parser_real() {
+        let (replayed, with_functions) = replay_with_real_hooks(include_str!(
+            "../../../contract/js-golden/selected-fields-parser-real.json"
+        ));
+        assert_eq!(replayed, 1544);
+        assert!(
+            with_functions >= 30,
+            "{with_functions} rows store a function"
+        );
     }
 
     /// The upstream helpers this module calls, replayed through the functions it calls them with:
