@@ -1,5 +1,5 @@
 // Entry point bundled by build.sh: everything the golden generators call, straight from upstream.
-import { pascalCase, camelToSnakeCase, capitalize, isPlainObject, escapeForIlike, isDefined, isEmptyObject, isValidUuid, splitFilterArrayItems } from 'twenty-shared/utils';
+import { pascalCase, camelToSnakeCase, capitalize, isPlainObject, escapeForIlike, isDefined, isEmptyObject, isValidUuid, splitFilterArrayItems, isValidHostname, normalizeDomain, isValidDomain, ensureAbsoluteUrl, isAbsoluteUrl, absoluteUrlSchema, isValidUrl, normalizeUrlOrigin, normalizeUrl, getLinkUrlNormalizer, isSafeUrl, getUrlSafely, emailSchema } from 'twenty-shared/utils';
 import { addDefaultConjunctionIfMissing } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/add-default-conjunction.util';
 import { checkFilterQuery } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/check-filter-query.util';
 import { isWrappedInSingleRootConjunction } from 'src/engine/api/rest/input-request-parsers/filter-parser-utils/is-wrapped-in-single-root-conjunction.util';
@@ -61,4 +61,5 @@ export {
   validateIsEmptyArrayOperatorValueOrThrow, validateIsOperatorFilterValueOrThrow,
   validateTextFieldOrThrow, validateBooleanFieldOrThrow, validateNumberFieldOrThrow, validateNumericFieldOrThrow, validateUUIDFieldOrThrow, validateRawJsonFieldOrThrow,
   validateArrayFieldOrThrow, validateRatingAndSelectFieldOrThrow, validateMultiSelectFieldOrThrow, validateOverriddenPositionFieldOrThrow,
+  isValidHostname, normalizeDomain, isValidDomain, ensureAbsoluteUrl, isAbsoluteUrl, absoluteUrlSchema, isValidUrl, normalizeUrlOrigin, normalizeUrl, getLinkUrlNormalizer, isSafeUrl, getUrlSafely, emailSchema,
 };

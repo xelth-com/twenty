@@ -1,0 +1,24 @@
+[package]
+name = "crm-port"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+base64.workspace = true
+graphql-parser.workspace = true
+
+crm-core = { path = "../crm-core" }
+
+[dev-dependencies]
+# The golden files hold shortest round-trip doubles (serde_json without
+# float_roundtrip parses them one ulp off) and a few rows nested deeper than
+# serde_json's default recursion limit of 128 (unbounded_depth). Test builds
+# only; no new crate.
+serde_json = { workspace = true, features = ["float_roundtrip", "unbounded_depth"] }
