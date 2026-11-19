@@ -27,4 +27,29 @@ function E(v) {
   return v;
 }
 
-module.exports = { D, E };
+// FlatEntityMaps for getConflictingFields-style functions from a row spec {object: {fieldIds, indexMetadataIds},
+// fields: [{id, name, type, universalIdentifier?, morphId?, settings?, notInMaps?}], indexes: [{id, isUnique,
+// indexWhereClause, fields: [{fieldMetadataId, order, subFieldName}]}]}: the universal identifier of a field is
+// `universalIdentifier` when given, else its id; `notInMaps` leaves a field out of byUniversalIdentifier.
+function flatMapsOf(spec) {
+  const byUniversalIdentifier = {};
+  const universalIdentifierById = {};
+  for (const f of spec.fields) {
+    const uid = f.universalIdentifier ?? f.id;
+    universalIdentifierById[f.id] = uid;
+    if (!f.notInMaps) byUniversalIdentifier[uid] = { ...f, universalIdentifier: uid };
+  }
+  const indexBy = {};
+  const indexUid = {};
+  for (const ix of spec.indexes) {
+    indexUid[ix.id] = ix.id;
+    indexBy[ix.id] = { ...ix, flatIndexFieldMetadatas: ix.fields.map((f, k) => ({ id: ix.id + '-f' + k, ...f })) };
+  }
+  return {
+    flatObjectMetadata: { id: 'o', fieldIds: spec.object.fieldIds, indexMetadataIds: spec.object.indexMetadataIds },
+    flatFieldMetadataMaps: { byUniversalIdentifier, universalIdentifierById, universalIdentifiersByApplicationId: {} },
+    flatIndexMaps: { byUniversalIdentifier: indexBy, universalIdentifierById: indexUid, universalIdentifiersByApplicationId: {} },
+  };
+}
+
+module.exports = { D, E, flatMapsOf };

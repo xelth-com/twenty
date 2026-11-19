@@ -27,6 +27,7 @@ mod js_string_width_table;
 pub mod lodash_camel_case;
 mod lodash_deburr_table;
 pub mod merge_field_values;
+pub mod merge_many_helpers;
 pub mod metadata_filter_items;
 pub mod metadata_pagination;
 pub mod nested_relation_assign;

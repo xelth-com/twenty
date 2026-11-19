@@ -240,7 +240,7 @@ fn assign(condition: &mut WhereCondition, column: &str, operator: FindOperator) 
 
 /// `JSON.stringify` of a value that is not `undefined` / a function at the top level (those are `None`); inside an
 /// array they are `null`, inside an object the member is dropped; `NaN` and the infinities are `null`.
-fn json_stringify(value: &MergeValue) -> Option<String> {
+pub(crate) fn json_stringify(value: &MergeValue) -> Option<String> {
     Some(match value {
         MergeValue::Undefined | MergeValue::Function => return None,
         MergeValue::Null => "null".to_string(),

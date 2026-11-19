@@ -18,9 +18,14 @@ import { getMatchingRecordId } from 'src/engine/api/common/common-query-runners/
 import { categorizeRecords } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/categorize-records.util';
 import { buildWhereConditions } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-where-conditions.util';
 import { getConflictingFields } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-conflicting-fields.util';
+import { computeDuplicateKeys } from 'src/engine/api/common/common-query-runners/utils/compute-duplicate-keys.util';
+import { computeDuplicateKeyColumnGroupsForJoinColumn } from 'src/engine/api/common/common-query-runners/utils/compute-duplicate-key-column-groups-for-join-column.util';
+import { splitRelatedRecordIdsToMigrateAndSoftDelete } from 'src/engine/api/common/common-query-runners/utils/split-related-record-ids-to-migrate-and-soft-delete.util';
+import { findRecordKeysChangedByMerge } from 'src/engine/api/common/common-query-runners/utils/find-record-keys-changed-by-merge.util';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
   hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
   getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues,
   getValueFromPath, getMatchingRecordId, categorizeRecords, buildWhereConditions, getConflictingFields,
+  computeDuplicateKeys, computeDuplicateKeyColumnGroupsForJoinColumn, splitRelatedRecordIdsToMigrateAndSoftDelete, findRecordKeysChangedByMerge,
 };

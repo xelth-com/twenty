@@ -12,7 +12,7 @@
 // fieldIds / indexMetadataIds / an index field that no entity carries are the "missing from the maps" case.
 process.env.GOLDEN_DIR = process.env.GOLDEN_DIR || require('path').join(__dirname, '..');
 const { rng, row, writeGolden } = require('./lib.js');
-const { D, E } = require('./lib_part3.js');
+const { D, E, flatMapsOf } = require('./lib_part3.js');
 const U = require('./upstream_part3.cjs');
 
 const r = rng('part3-upsert-matching');
@@ -209,13 +209,8 @@ for (let i = 0; i < 240; i++) {
 const FIELD_TYPES = ['UUID', 'TEXT', 'NUMBER', 'EMAILS', 'PHONES', 'ADDRESS', 'LINKS', 'ACTOR', 'FULL_NAME', 'CURRENCY', 'RICH_TEXT', 'SELECT', 'DATE_TIME', 'BOOLEAN', 'RAW_JSON', 'UNKNOWN_TYPE'];
 const SUBS = [null, null, null, 'primaryEmail', 'primaryPhoneNumber', 'primaryPhoneCountryCode', 'primaryLinkUrl', 'amountMicros', 'firstName', 'addressStreet1', 'nope', '', 'source', 'markdown'];
 const addConflicting = (spec) => add('getConflictingFields', spec, (i) => {
-  const byUniversalIdentifier = {}; const universalIdentifierById = {};
-  for (const f of i.fields) { const uid = f.universalIdentifier ?? f.id; universalIdentifierById[f.id] = uid; if (!f.notInMaps) byUniversalIdentifier[uid] = { ...f, universalIdentifier: uid }; }
-  const fieldMaps = { byUniversalIdentifier, universalIdentifierById, universalIdentifiersByApplicationId: {} };
-  const indexBy = {}; const indexUid = {};
-  for (const ix of i.indexes) { indexUid[ix.id] = ix.id; indexBy[ix.id] = { ...ix, flatIndexFieldMetadatas: ix.fields.map((f, k) => ({ id: ix.id + '-f' + k, ...f })) }; }
-  const indexMaps = { byUniversalIdentifier: indexBy, universalIdentifierById: indexUid, universalIdentifiersByApplicationId: {} };
-  return U.getConflictingFields({ id: 'o', fieldIds: i.object.fieldIds, indexMetadataIds: i.object.indexMetadataIds }, fieldMaps, indexMaps);
+  const { flatObjectMetadata, flatFieldMetadataMaps, flatIndexMaps } = flatMapsOf(i);
+  return U.getConflictingFields(flatObjectMetadata, flatFieldMetadataMaps, flatIndexMaps);
 });
 const F = (id, name, type, extra = {}) => ({ id, name, type, ...extra });
 const M2O = { relationType: 'MANY_TO_ONE' };
