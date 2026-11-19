@@ -173,7 +173,8 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | done 2026-11-18 (`7589edd6e3`; 100 unit tests in the crate and 3 fixture tests against the recorded answers; GLM's first answer passed its 20 tests with four mechanical repairs) |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
 | WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | Sonnet worker | done 2026-11-19 (`eck/docs/notes/one-table-measured.md`). **Without an index the first page misses its bar 22 to 52 times over; with a composite index per ordering it takes 5 to 7 ms at both sizes.** Every index holds an entry for every row of every object. D2 is open until WP-046 |
-| WP-046 | One table against a table per object, with 7, 20 and 50 indexes | 043, 045 | Sonnet worker | in work |
+| WP-046 | One table against a table per object, with 7, 20 and 50 indexes | 043, 045 | Sonnet worker | done 2026-11-19 (`eck/docs/notes/table-per-object-measured.md`). Reads are alike; at 1,000,000 the one table misses the write bars from twenty indexes on, a table per object meets them at fifty. **D2 is changed to a table per object** |
+| WP-047 | The store moves to a table per object: keys, `apply`, definitions of tables and indexes | 046 | Sonnet worker, supervisor review | drafting |
 
 WP-043 is early on purpose: if one table does not perform, ARCHITECTURE D2
 changes, and it is cheaper to learn that before phase 2 is built on it.

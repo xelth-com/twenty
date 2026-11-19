@@ -96,10 +96,22 @@ Upstream TypeScript is not edited. The fork is an upstream release plus the
 
 Every row of every object - people, companies, opportunities, notes, tasks,
 attachments, custom objects, workspace members - is stored in SurrealDB by
-our service. All of them share **one table**, `crm_record`, with the object
-they belong to as a discriminator and the record itself as a nested document
-(section 8): a synchronised table has to be known when the WMS is compiled,
-while CRM objects are created by users at run time.
+our service, **each object in a table of its own**, the record itself a
+nested document (section 8).
+
+This was first decided the other way - one table for everything, because a
+synchronised table has to be known when the WMS is compiled while CRM objects
+are created at run time - and then measured (`eck/docs/notes/`, WP-043 and
+WP-046). A list's first page needs an index for its ordering in either
+layout: 5 to 8 ms with one, 1 to 12 seconds without, at 100,000 and
+1,000,000 records. In one shared table every index holds an entry for every
+row of every object, and at 1,000,000 records the write bars are missed from
+twenty indexes on - a batch of sixty creates takes 0.8 s where 0.3 s is the
+bar, and creating a record of an unrelated small object slows with every
+index added. With a table per object fifty indexes still meet the bars and
+other objects pay nothing. A CRM sorts and filters by any field of any
+object; that settles it. What gives way is the WMS's compile-time list of
+synchronised tables (section 9).
 
 ### D3. Upstream's server is the test reference, not a production component
 
@@ -332,28 +344,40 @@ nodes serve the CRM.
   definitions at start-up, and creating and changing objects, fields and
   views from the settings screens. The recorded corpus says which operations
   those are.
-- Because the store has no per-object tables (D2), creating an object or a
-  field changes definitions only. There is no schema migration to run.
+- Creating an object defines its (empty) table; creating or removing a field
+  changes definitions only - a record is a document, so there is no column
+  to add and no migration to run.
 
 ## 8. The record store
 
-**One table, `crm_record`.** A row is:
+**A table per object.** A row is:
 
 | Field | Content |
 |---|---|
-| key | the string `<workspace>/<object>/<id>` - three UUIDs |
-| `workspace` | the workspace id |
-| `object` | the object's metadata id - stable when the object is renamed |
-| `rid` | the record's UUID, as Twenty knows it |
+| table | `crm_r_<the object's metadata id, 32 hex digits>` - one per object; the id is stable when the object is renamed and unique across workspaces |
+| key | the record's UUID, as Twenty knows it |
+| `workspace` | the workspace id, kept in the row so that a reader and the mesh can check it |
 | `data` | the record as Twenty sees it, its `id` included |
 | `rev` | a revision number, raised by the store at every change |
 | synchronisation fields | owned by the store: a modification stamp, a vector clock, the home node. Our service never sets them |
 
-The key carries the workspace and the object because Twenty's ids are unique
-only within one object's table, and a client may supply the id of a record
-it creates. It is a string because the mesh addresses a row by table and
-string id. And it is ordered: the records of one object are one contiguous
-range of keys, which a query can scan without an index.
+Twenty's ids are unique only within one object's table, and a client may
+supply the id of a record it creates; a table per object keeps exactly that
+rule. The key is a string because the mesh addresses a row by table and
+string id.
+
+**Indexes.** An object of up to roughly 5,000 records needs none: scanning
+and sorting all of it stays inside the page bar (measured: 57 ms at 5,000,
+109 ms at 10,000). Above that, an ordering or a selective filter gets a
+composite index `(data.deletedAt, <key>, data.id)` on that object's table,
+defined when a view first needs it. Building one is not free - writes
+everywhere in the store are slow for minutes after a build - so indexes are
+built by a background task, never inside a request. A lookup by id is a
+lookup by key and needs no index. Two things no index of this kind serves,
+in either layout: a substring filter that matches little or nothing, and its
+count - they belong to full-text search (section 10); and an ordering whose
+tie-break runs against the index's direction, which the pagination compiler
+has to avoid.
 
 **Writing.** The layers above never send the store a write statement. They
 send a list of changes - create, replace at an expected revision, remove at
@@ -384,8 +408,8 @@ survive, as they do in upstream's SQL.
 **Deleting.** Soft delete sets `data.deletedAt`. Destroy removes the row;
 with the WMS the removal is propagated by the mesh.
 
-**The event log** (D6) is a second table, appended in the same transaction
-as every change to `crm_record`.
+**The event log** (D6) is one table for all objects, appended in the same
+transaction as every change to a record.
 
 **Queries.** Filters, ordering, pagination and aggregates are compiled to
 SurrealQL over `data`. Related records are loaded with one further query per
@@ -399,12 +423,22 @@ how SurrealDB orders missing values, compares strings with numbers, or
 treats `NONE` against `NULL`. Every package that emits SurrealQL has tests
 that execute it against a real in-memory database.
 
-**Performance is unproven.** One table with nested documents has not been
-measured at the size of a real CRM. Measuring find-many with filters and
-sorts at 100,000 and 1,000,000 records is an early package; if it fails, D2's
-"one table" is what changes, not the rest.
+**Performance was measured** at 100,000 and 1,000,000 records of one object
+(`eck/docs/notes/one-table-measured.md`, `table-per-object-measured.md`), and
+the measurement changed D2 from one table to a table per object. With its
+index a page takes 5 to 8 ms at either size; a create about 10 ms and a batch
+of sixty about 50 ms with seven indexes on the table, 25 ms and 240 ms with
+fifty. Not measured: a cold cache, readers and writers at once, a second node
+synchronising.
 
 ## 9. Fitting the WMS
+
+**Synchronised tables become a family.** The WMS lists the tables it
+synchronises when it is compiled. CRM objects are created at run time, each
+with its table (D2), so the WMS has to synchronise a *family* of tables -
+every `crm_r_*` - whose members appear as object definitions arrive, on each
+node. That is a change to the WMS, and by the owner's rule it is the WMS that
+changes.
 
 **Boundary.** Two processes, HTTP between them (D7). The WMS database cannot
 be opened by a second process, so with the WMS all storage goes through it
