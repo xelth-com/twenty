@@ -14,4 +14,5 @@ pub mod port_errors;
 pub mod query_constants;
 pub mod rest_filter_parser;
 pub mod rest_filter_tokenizer;
+pub mod rest_path_parser;
 pub mod shared_basics;
