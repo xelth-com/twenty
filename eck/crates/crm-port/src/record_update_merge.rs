@@ -35,7 +35,7 @@ fn type_error(message: &str) -> MergeError {
 }
 
 /// `Object.entries(value)`.
-fn own_entries(value: &MergeValue) -> Result<Vec<(String, MergeValue)>, MergeError> {
+pub(crate) fn own_entries(value: &MergeValue) -> Result<Vec<(String, MergeValue)>, MergeError> {
     match value {
         MergeValue::Undefined | MergeValue::Null => {
             Err(type_error("Cannot convert undefined or null to object"))

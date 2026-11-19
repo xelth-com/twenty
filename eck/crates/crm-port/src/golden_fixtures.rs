@@ -81,3 +81,99 @@ impl Fixture {
         }
     }
 }
+
+/// The `{object, fields, indexes}` spec of the part-3 golden files (`tools/lib_part3.js` `flatMapsOf`): the object
+/// with its field and index ids, the fields the maps can resolve (`notInMaps` ones are left out) by id, the
+/// indexes by id. `duplicate_criteria` of the object is returned as `None` (null / undefined / absent) or the
+/// column groups.
+#[allow(dead_code)] // shared test support: each golden test reads the parts it needs
+pub struct FlatSpec {
+    pub object: PortObjectMetadata,
+    pub index_metadata_ids: Vec<String>,
+    pub duplicate_criteria: Option<Vec<Vec<String>>>,
+    pub fields_by_id: HashMap<String, PortFieldMetadata>,
+    pub indexes_by_id: HashMap<String, crate::port_metadata::PortIndexMetadata>,
+}
+
+impl FlatSpec {
+    pub fn of(input: &Value) -> FlatSpec {
+        use crate::port_metadata::{PortIndexFieldMetadata, PortIndexMetadata};
+        let strings = |value: &Value| -> Vec<String> {
+            value
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|id| id.as_str().unwrap_or_default().to_string())
+                .collect()
+        };
+        let mut fields_by_id = HashMap::new();
+        for f in input["fields"].as_array().into_iter().flatten() {
+            if f.get("notInMaps").and_then(Value::as_bool) == Some(true) {
+                continue;
+            }
+            let id = f["id"].as_str().unwrap_or_default().to_string();
+            let relation_type = f
+                .get("settings")
+                .and_then(|settings| settings.get("relationType"))
+                .and_then(Value::as_str)
+                .and_then(RelationType::from_code);
+            fields_by_id.insert(
+                id.clone(),
+                PortFieldMetadata {
+                    id: id.clone(),
+                    universal_identifier: f
+                        .get("universalIdentifier")
+                        .and_then(Value::as_str)
+                        .unwrap_or(&id)
+                        .to_string(),
+                    name: f["name"].as_str().unwrap_or_default().to_string(),
+                    object_metadata_id: "o".to_string(),
+                    field_type: FieldType::from_upstream(f["type"].as_str().unwrap_or_default()),
+                    is_nullable: true,
+                    relation_target_object_metadata_id: None,
+                    morph_id: f.get("morphId").and_then(Value::as_str).map(String::from),
+                    settings: PortFieldSettings { relation_type },
+                },
+            );
+        }
+        let mut indexes_by_id = HashMap::new();
+        for ix in input["indexes"].as_array().into_iter().flatten() {
+            let id = ix["id"].as_str().unwrap_or_default().to_string();
+            indexes_by_id.insert(
+                id.clone(),
+                PortIndexMetadata {
+                    id,
+                    is_unique: ix["isUnique"].as_bool().unwrap_or(false),
+                    index_where_clause: ix["indexWhereClause"].as_str().map(String::from),
+                    flat_index_field_metadatas: ix["fields"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|f| PortIndexFieldMetadata {
+                            field_metadata_id: f["fieldMetadataId"]
+                                .as_str()
+                                .unwrap_or_default()
+                                .to_string(),
+                            sub_field_name: f["subFieldName"].as_str().map(String::from),
+                            order: f["order"].as_f64().unwrap_or(f64::NAN),
+                        })
+                        .collect(),
+                },
+            );
+        }
+        let object = &input["object"];
+        FlatSpec {
+            object: PortObjectMetadata {
+                id: "o".to_string(),
+                name_singular: object["nameSingular"].as_str().unwrap_or("o").to_string(),
+                field_ids: strings(&object["fieldIds"]),
+            },
+            index_metadata_ids: strings(&object["indexMetadataIds"]),
+            duplicate_criteria: object["duplicateCriteria"]
+                .as_array()
+                .map(|groups| groups.iter().map(strings).collect()),
+            fields_by_id,
+            indexes_by_id,
+        }
+    }
+}

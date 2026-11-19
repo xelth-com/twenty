@@ -41,12 +41,12 @@ function flatMapsOf(spec) {
   }
   const indexBy = {};
   const indexUid = {};
-  for (const ix of spec.indexes) {
+  for (const ix of spec.indexes ?? []) {
     indexUid[ix.id] = ix.id;
     indexBy[ix.id] = { ...ix, flatIndexFieldMetadatas: ix.fields.map((f, k) => ({ id: ix.id + '-f' + k, ...f })) };
   }
   return {
-    flatObjectMetadata: { id: 'o', fieldIds: spec.object.fieldIds, indexMetadataIds: spec.object.indexMetadataIds },
+    flatObjectMetadata: { id: 'o', nameSingular: 'o', ...spec.object },
     flatFieldMetadataMaps: { byUniversalIdentifier, universalIdentifierById, universalIdentifiersByApplicationId: {} },
     flatIndexMaps: { byUniversalIdentifier: indexBy, universalIdentifierById: indexUid, universalIdentifiersByApplicationId: {} },
   };

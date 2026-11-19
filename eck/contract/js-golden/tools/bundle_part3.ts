@@ -22,10 +22,17 @@ import { computeDuplicateKeys } from 'src/engine/api/common/common-query-runners
 import { computeDuplicateKeyColumnGroupsForJoinColumn } from 'src/engine/api/common/common-query-runners/utils/compute-duplicate-key-column-groups-for-join-column.util';
 import { splitRelatedRecordIdsToMigrateAndSoftDelete } from 'src/engine/api/common/common-query-runners/utils/split-related-record-ids-to-migrate-and-soft-delete.util';
 import { findRecordKeysChangedByMerge } from 'src/engine/api/common/common-query-runners/utils/find-record-keys-changed-by-merge.util';
+import { buildDuplicateConditions } from 'src/engine/api/utils/build-duplicate-conditions.util';
+import { buildDuplicateSourceColumnsToSelect } from 'src/engine/api/common/common-query-runners/utils/build-duplicate-source-columns-to-select.util';
+import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
+import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
+import { getFieldMetadataIdToColumnNamesMap } from 'src/engine/twenty-orm/utils/get-field-metadata-id-to-column-names-map.util';
+import { getCompositeFieldMetadataMap } from 'src/engine/twenty-orm/utils/format-result.util';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
   hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
   getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues,
   getValueFromPath, getMatchingRecordId, categorizeRecords, buildWhereConditions, getConflictingFields,
+  buildDuplicateConditions, buildDuplicateSourceColumnsToSelect, getAllSelectableColumnNames, formatData, getFieldMetadataIdToColumnNamesMap, getCompositeFieldMetadataMap,
   computeDuplicateKeys, computeDuplicateKeyColumnGroupsForJoinColumn, splitRelatedRecordIdsToMigrateAndSoftDelete, findRecordKeysChangedByMerge,
 };
