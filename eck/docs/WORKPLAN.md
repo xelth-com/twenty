@@ -172,7 +172,8 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-045 | Experiment: can the database itself confine a session (read-only; one database; some tables) | 030 | Sonnet worker | done 2026-11-19 (`045107595d`; 18 experiments kept as tests). `read` now runs in a read-only transaction, which refuses every write tried; it costs about 0.4 ms. A database-level user of an authenticated datastore cannot leave its database; a record-access session with table permissions can be held to three tables. Not bounded by the database: the size of a `SELECT` without a limit, and `SLEEP` - the compiler always limits, the store always times out |
 | WP-031 | The stored document: canonical form of `data`, and what the API shows of it | 010, 008 | code worker | done 2026-11-18 (`7589edd6e3`; 100 unit tests in the crate and 3 fixture tests against the recorded answers; GLM's first answer passed its 20 tests with four mechanical repairs) |
 | WP-041 | Importer: a Twenty Postgres workspace - definitions and records - into our store | 030, 031, 004 | code worker | drafting |
-| WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | stronger worker | in work |
+| WP-043 | Measure one table: pages, filters, counts and writes at 100,000 and 1,000,000 records, against bars set beforehand | 030 | Sonnet worker | done 2026-11-19 (`eck/docs/notes/one-table-measured.md`). **Without an index the first page misses its bar 22 to 52 times over; with a composite index per ordering it takes 5 to 7 ms at both sizes.** Every index holds an entry for every row of every object. D2 is open until WP-046 |
+| WP-046 | One table against a table per object, with 7, 20 and 50 indexes | 043, 045 | Sonnet worker | in work |
 
 WP-043 is early on purpose: if one table does not perform, ARCHITECTURE D2
 changes, and it is cheaper to learn that before phase 2 is built on it.
