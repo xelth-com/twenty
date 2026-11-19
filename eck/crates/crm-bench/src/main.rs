@@ -4,7 +4,7 @@
 //! ```text
 //! crm-bench generate --people N --dir DIR      build and load the data set
 //! crm-bench run --dir DIR [--out FILE]         measure every query and variant
-//! crm-bench report FILE...                     the result tables, as Markdown
+//! crm-bench report [FILE...]                   the result tables, as Markdown
 //! crm-bench sql --dir DIR [--bind k=json]... "STATEMENT"
 //!                                              one statement, for exploring
 //! ```
@@ -43,7 +43,7 @@ fn main() {
 const USAGE: &str = "usage:
   crm-bench generate --people N --dir DIR
   crm-bench run --dir DIR [--out FILE] [--runs 200] [--warmup 20] [--resume]
-  crm-bench report FILE...
+  crm-bench report [FILE...]
   crm-bench sql --dir DIR [--bind name=json]... \"STATEMENT\"";
 
 /// The value after `--name`, if given.

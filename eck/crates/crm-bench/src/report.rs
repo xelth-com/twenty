@@ -76,12 +76,43 @@ fn result_text(v: &Value) -> String {
     }
 }
 
+/// The result files kept next to the notes, found from the repository root
+/// or from `eck/`.
+fn kept_results() -> Vec<String> {
+    for dir in ["eck/docs/notes", "docs/notes"] {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            continue;
+        };
+        let mut found: Vec<String> = entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with("one-table-results-") && n.ends_with(".json"))
+            })
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect();
+        found.sort();
+        if !found.is_empty() {
+            return found;
+        }
+    }
+    Vec::new()
+}
+
+/// `report [FILE...]`: with no file, the results kept next to the notes.
 pub fn cmd_report(args: &[String]) -> i32 {
+    let args: Vec<String> = if args.is_empty() {
+        kept_results()
+    } else {
+        args.to_vec()
+    };
     if args.is_empty() {
-        eprintln!("report needs one or more result files");
+        eprintln!("report needs one or more result files (none found in docs/notes)");
         return 2;
     }
-    for path in args {
+    for path in &args {
         let Some(doc) = std::fs::read_to_string(path)
             .ok()
             .and_then(|s| serde_json::from_str::<Value>(&s).ok())
