@@ -149,9 +149,10 @@ rules: regexes=none; js-runtime=none (isMorphRelationHead rule replayed through 
 ## Q-016 cursor_keyset_filter
 status: done
 upstream: packages/twenty-server/src/engine/api/utils/{build-cursor-keyset-condition,build-cursor-leaf-where-condition,compute-cursor-arg-filter}.util.ts
-tests: 24 of 24 upstream its (the whole compute-cursor-arg-filter.utils.spec.ts, one ported test per it)
+tests: 24 of 24 upstream its (grep -cE '^\s*(it|test)\(' compute-cursor-arg-filter.utils.spec.ts = 24; one ported test per it); golden compute-cursor-arg-filter.json 911 rows replayed (golden_compute_cursor_arg_filter); 1 own (the golden test)
 not ported: nothing
-doubts: the gtStrict/lt asymmetry ported as written (queue note). PortFieldMetadata gained is_nullable (`isNullable !== false`: only explicit false blocks the NULL branch). The default null check derives isStrictly NULL/NOT_NULL from the leaf condition as upstream's default parameter does. Outputs are serde_json Values and compared byte-for-byte against the spec's expectations
+doubts: the 176 rows that failed before all involved the morph-relation head and were fixed by FIX-12 (the field maps of port_metadata no longer hold heads); nothing else in this module changed. The gtStrict/lt asymmetry ported as written (queue note). PortFieldMetadata gained is_nullable (`isNullable !== false`: only explicit false blocks the NULL branch). The default null check derives isStrictly NULL/NOT_NULL from the leaf condition as upstream's default parameter does. Outputs are serde_json Values and compared structurally against the spec's expectations
+rules: regexes=none; js-runtime=none (compute-cursor-arg-filter.json replayed); fixes=none pending
 
 ## Q-017 order_by_columns_to_select
 status: done

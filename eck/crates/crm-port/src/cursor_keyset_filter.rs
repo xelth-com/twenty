@@ -791,4 +791,50 @@ mod tests {
             "Cursor is missing the value for orderBy field \"company.contactName.lastName\""
         ));
     }
+
+    // ---- golden replay (eck/contract/js-golden/compute-cursor-arg-filter.json)
+
+    #[test]
+    fn golden_compute_cursor_arg_filter() {
+        use crate::golden::{self, clean, clean_required, Outcome};
+        use crate::golden_fixtures::Fixture;
+        use crate::resolve_order_by_leaves::ResolveOrderByContext;
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/compute-cursor-arg-filter.json"
+        ));
+        let stats = golden::replay("compute-cursor-arg-filter", &golden, |row| {
+            let fixture = Fixture::of(&golden.fixtures, row.fixture.as_deref());
+            let Some(object) = fixture.objects.get(&fixture.root) else {
+                return Outcome::Unsupported("root object".into());
+            };
+            let context = ResolveOrderByContext {
+                object,
+                field_by_id: &fixture.fields,
+                object_by_id: Some(&fixture.objects),
+                assert_field_is_readable: None,
+            };
+            let cursor = match clean_required(&row.input["cursor"]) {
+                Ok(Value::Object(map)) => map,
+                Ok(_) => return Outcome::Unsupported("cursor is not an object".into()),
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            let order_by = match clean(&row.input["orderBy"]) {
+                Ok(value) => value
+                    .and_then(|v| v.as_array().cloned())
+                    .unwrap_or_default(),
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            let forward = row.input["isForwardPagination"].as_bool().unwrap_or(false);
+            match compute_cursor_arg_filter(&cursor, &order_by, &context, forward) {
+                Ok(filter) => Outcome::Output(Value::Array(filter)),
+                Err(error) => Outcome::Throws {
+                    message: error.message().to_string(),
+                    code: error.code().map(String::from),
+                    user_friendly_message: error.user_friendly_message().map(String::from),
+                },
+            }
+        });
+        assert_eq!(stats.replayed, 911);
+    }
 }
