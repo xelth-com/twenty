@@ -494,6 +494,12 @@ impl<'a> JsValue<'a> {
     }
 }
 
+impl<'a> From<&'a Value> for JsValue<'a> {
+    fn from(value: &'a Value) -> Self {
+        JsValue::from(Some(value))
+    }
+}
+
 impl<'a> From<Option<&'a Value>> for JsValue<'a> {
     fn from(value: Option<&'a Value>) -> Self {
         match value {

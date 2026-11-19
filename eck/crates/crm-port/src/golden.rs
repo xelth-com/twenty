@@ -425,6 +425,40 @@ where
     stats
 }
 
+/// A tagged golden value as the validators' [`crate::js::JsValue`]: the tags
+/// `undefined`, `NaN`, `Infinity`, `-Infinity` and `-0` map to
+/// `Undefined` / `Number`; any other value is borrowed from `holder`, the
+/// cleaned plain JSON of `value` (build it with [`clean`]). A tag nested in
+/// an array or object cannot be borrowed (`Err`).
+pub fn js_value_of<'a>(
+    value: &'a Value,
+    holder: &'a Option<Value>,
+) -> Result<crate::js::JsValue<'a>, String> {
+    use crate::js::JsValue;
+    match tag(value) {
+        Some("undefined") => Ok(JsValue::Undefined),
+        Some("NaN") => Ok(JsValue::Number(f64::NAN)),
+        Some("Infinity") => Ok(JsValue::Number(f64::INFINITY)),
+        Some("-Infinity") => Ok(JsValue::Number(f64::NEG_INFINITY)),
+        Some("-0") => Ok(JsValue::Number(-0.0)),
+        Some(other) => Err(format!("tagged {other}")),
+        None => match holder {
+            Some(cleaned) => Ok(JsValue::from(Some(cleaned))),
+            None => Err("nested tag".into()),
+        },
+    }
+}
+
+/// The tagged form of a [`crate::js::JsValue`] result.
+pub fn tagged_js_value(value: &crate::js::JsValue<'_>) -> Value {
+    use crate::js::JsValue;
+    match value {
+        JsValue::Undefined => undefined(),
+        JsValue::Number(number) => num(*number),
+        other => other.to_json(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

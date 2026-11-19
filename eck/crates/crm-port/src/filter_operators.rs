@@ -28,7 +28,7 @@
 //! - `packages/twenty-shared/src/utils/filter/utils/parseFieldReferenceFilterValue.ts`
 //!   -> [`parse_field_reference_filter_value`]
 
-use crate::js::js_parse_float;
+use crate::js::{js_parse_float, JsValue};
 use crate::port_errors::{CommonQueryRunnerException, CommonQueryRunnerExceptionCode};
 use crate::port_metadata::{PortFieldMetadata, RelationType};
 use crm_core::metadata::FieldType;
@@ -146,28 +146,27 @@ pub fn get_operators_for_field_type(field_type: &FieldType) -> &'static [FilterO
     }
 }
 
-/// `parseNumberValue`: strings go through `parseFloat` (JS prefix
-/// semantics; `'not-a-number'` gives NaN), other values pass through.
-pub fn parse_number_value(value: &Value, field_type: &FieldType) -> Value {
-    if let Value::String(text) = value {
+/// `parseNumberValue` (parse-number-value.util.ts): a string goes through
+/// `parseFloat` (JS prefix semantics: `'not-a-number'` is NaN,
+/// `'99999999999999999999'` is `1e20`), any other value passes through
+/// unchanged. The result is a [`JsValue`] so NaN and big numbers stay exact.
+/// Upstream's `default: assertUnreachable(fieldType)` for a field type other
+/// than NUMBER / NUMERIC / POSITION is a compile-time guard; here the string
+/// passes through for such a type.
+pub fn parse_number_value<'a>(
+    value: impl Into<JsValue<'a>>,
+    field_type: &FieldType,
+) -> JsValue<'a> {
+    let value = value.into();
+    if let JsValue::String(text) = value {
         if matches!(
             field_type,
             FieldType::Number | FieldType::Numeric | FieldType::Position
         ) {
-            let parsed = js_parse_float(text);
-            return if parsed.is_nan() {
-                // serde_json cannot carry NaN; upstream returns NaN here.
-                Value::Null
-            } else if parsed.fract() == 0.0 && parsed.abs() < 1e21 {
-                Value::from(parsed as i64)
-            } else {
-                serde_json::Number::from_f64(parsed)
-                    .map(Value::Number)
-                    .unwrap_or(Value::Null)
-            };
+            return JsValue::Number(js_parse_float(text));
         }
     }
-    value.clone()
+    value
 }
 
 fn invalid_args_filter(message: String, friendly: &str) -> CommonQueryRunnerException {
@@ -179,28 +178,34 @@ fn invalid_args_filter(message: String, friendly: &str) -> CommonQueryRunnerExce
 }
 
 /// `validateArrayOperatorValueOrThrow`.
-pub fn validate_array_operator_value_or_throw(
-    value: &Value,
+///
+/// The user-friendly text is lingui's interpolated
+/// `Invalid filter: "${operator}" operator requires an array`
+/// (validate-array-operator-value-or-throw.util.ts:19): the operator is
+/// filled in (`filter-operators.json` `userFriendlyMessage`).
+pub fn validate_array_operator_value_or_throw<'a>(
+    value: impl Into<JsValue<'a>>,
     operator: &str,
     field_name: &str,
 ) -> Result<(), CommonQueryRunnerException> {
-    if !value.is_array() {
+    if !matches!(value.into(), JsValue::Array(_)) {
         return Err(invalid_args_filter(
             format!(
                 "Filter operator \"{operator}\" requires an array value for field {field_name}"
             ),
-            "Invalid filter: \"{operator}\" operator requires an array",
+            &format!("Invalid filter: \"{operator}\" operator requires an array"),
         ));
     }
     Ok(())
 }
 
 /// `validateIsEmptyArrayOperatorValueOrThrow`.
-pub fn validate_is_empty_array_operator_value_or_throw(
-    value: &Value,
+pub fn validate_is_empty_array_operator_value_or_throw<'a>(
+    value: impl Into<JsValue<'a>>,
     field_name: &str,
 ) -> Result<(), CommonQueryRunnerException> {
-    if !value.is_boolean() {
+    // class-validator `isBoolean`
+    if !matches!(value.into(), JsValue::Bool(_)) {
         return Err(invalid_args_filter(
             format!(
                 "Filter operator \"isEmptyArray\" requires a boolean value for field {field_name}"
@@ -212,10 +217,10 @@ pub fn validate_is_empty_array_operator_value_or_throw(
 }
 
 /// `validateIsOperatorFilterValueOrThrow`: only `'NULL'` or `'NOT_NULL'`.
-pub fn validate_is_operator_filter_value_or_throw(
-    value: &Value,
+pub fn validate_is_operator_filter_value_or_throw<'a>(
+    value: impl Into<JsValue<'a>>,
 ) -> Result<(), CommonQueryRunnerException> {
-    if !matches!(value, Value::String(text) if text == "NULL" || text == "NOT_NULL") {
+    if !matches!(value.into(), JsValue::String("NULL" | "NOT_NULL")) {
         return Err(invalid_args_filter(
             "Invalid filter value for \"is\" operator. Expected \"NULL\" or \"NOT_NULL\""
                 .to_string(),
@@ -250,19 +255,21 @@ pub fn validate_operator_for_field_type_or_throw(
 }
 
 /// `validateStringOperatorValueOrThrow`. `got ${typeof value}`: the JS
-/// typeof of a JSON value.
-pub fn validate_string_operator_value_or_throw(
-    value: &Value,
+/// typeof of the value (`undefined`, `number` for NaN ...); the
+/// user-friendly text has the operator filled in, like the array validator's.
+pub fn validate_string_operator_value_or_throw<'a>(
+    value: impl Into<JsValue<'a>>,
     operator: &str,
     field_name: &str,
 ) -> Result<(), CommonQueryRunnerException> {
-    if !value.is_string() {
+    let value = value.into();
+    if !matches!(value, JsValue::String(_)) {
         return Err(invalid_args_filter(
             format!(
                 "Filter operator \"{operator}\" requires a string value for field \"{field_name}\", got {}",
-                js_typeof(value)
+                value.typeof_str()
             ),
-            "Invalid filter: \"{operator}\" operator requires a String",
+            &format!("Invalid filter: \"{operator}\" operator requires a String"),
         ));
     }
     Ok(())
@@ -394,7 +401,7 @@ mod tests {
     fn spec_parse_number_value_passes_non_strings_through() {
         assert_eq!(
             parse_number_value(&serde_json::json!(42), &FieldType::Number),
-            serde_json::json!(42)
+            JsValue::Number(42.0)
         );
     }
 
@@ -403,11 +410,11 @@ mod tests {
     fn spec_parse_number_value_parses_strings_for_number_and_numeric() {
         assert_eq!(
             parse_number_value(&serde_json::json!("42"), &FieldType::Number),
-            serde_json::json!(42)
+            JsValue::Number(42.0)
         );
         assert_eq!(
             parse_number_value(&serde_json::json!("-3.14"), &FieldType::Numeric),
-            serde_json::json!(-3.14)
+            JsValue::Number(-3.14)
         );
     }
 
@@ -415,18 +422,17 @@ mod tests {
     fn spec_parse_number_value_parses_strings_for_position() {
         assert_eq!(
             parse_number_value(&serde_json::json!("1.5"), &FieldType::Position),
-            serde_json::json!(1.5)
+            JsValue::Number(1.5)
         );
     }
 
     #[test]
     fn spec_parse_number_value_gives_nan_for_unparsable_strings() {
-        // NaN is not representable in JSON; Null is our marker and the
-        // behaviour is logged.
-        assert_eq!(
+        // the spec: `expect(result).toBeNaN()`
+        assert!(matches!(
             parse_number_value(&serde_json::json!("not-a-number"), &FieldType::Position),
-            serde_json::Value::Null
-        );
+            JsValue::Number(number) if number.is_nan()
+        ));
     }
 
     // validate-array-operator-value: 3 its.
@@ -664,5 +670,103 @@ mod tests {
             assert!(is_field_reference_filter_operator(operator));
         }
         assert!(!is_field_reference_filter_operator("gt"));
+    }
+
+    // ---- golden replay (eck/contract/js-golden/filter-operators.json)
+
+    #[test]
+    fn golden_filter_operators() {
+        use crate::golden::{self, clean, js_value_of, tagged_js_value, undefined, Outcome};
+        use crate::port_metadata::PortFieldSettings;
+        use serde_json::json;
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/filter-operators.json"
+        ));
+        let thrown = |error: &CommonQueryRunnerException| Outcome::Throws {
+            message: error.message().to_string(),
+            code: Some(error.code().as_str().to_string()),
+            user_friendly_message: Some(error.user_friendly_message().to_string()),
+        };
+        let stats = golden::replay("filter-operators", &golden, |row| {
+            let function = row.function.as_deref().unwrap_or_default();
+            let field_type =
+                |value: &Value| FieldType::from_upstream(value.as_str().unwrap_or_default());
+            let text = |key: &str| {
+                row.input
+                    .get(key)
+                    .and_then(|v| v.as_str())
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            match function {
+                "getOperatorsForFieldType" => Outcome::Output(json!(get_operators_for_field_type(
+                    &field_type(&row.input["fieldType"])
+                ))),
+                "validateOperatorForFieldTypeOrThrow" => {
+                    let field_metadata = PortFieldMetadata {
+                        id: "x".into(),
+                        universal_identifier: "x".into(),
+                        name: "n".into(),
+                        object_metadata_id: "o".into(),
+                        field_type: field_type(&row.input["fieldMetadata"]["type"]),
+                        is_nullable: true,
+                        relation_target_object_metadata_id: None,
+                        morph_id: None,
+                        settings: PortFieldSettings::default(),
+                    };
+                    match validate_operator_for_field_type_or_throw(
+                        &text("operator"),
+                        &field_metadata,
+                        &text("fieldName"),
+                    ) {
+                        Ok(()) => Outcome::Output(undefined()),
+                        Err(error) => thrown(&error),
+                    }
+                }
+                _ => {
+                    // the value may be `undefined`, NaN, ... (JsValue)
+                    let raw = row.input.get("value").cloned().unwrap_or_else(undefined);
+                    let holder = if golden::tag(&raw).is_some() {
+                        None
+                    } else {
+                        match clean(&raw) {
+                            Ok(cleaned) => cleaned,
+                            Err(why) => return Outcome::Unsupported(why),
+                        }
+                    };
+                    let value = match js_value_of(&raw, &holder) {
+                        Ok(value) => value,
+                        Err(why) => return Outcome::Unsupported(why),
+                    };
+                    let (operator, field_name) = (text("operator"), text("fieldName"));
+                    let result = match function {
+                        "parseNumberValue" => {
+                            let parsed =
+                                parse_number_value(value, &field_type(&row.input["fieldType"]));
+                            return Outcome::Output(tagged_js_value(&parsed));
+                        }
+                        "validateStringOperatorValueOrThrow" => {
+                            validate_string_operator_value_or_throw(value, &operator, &field_name)
+                        }
+                        "validateArrayOperatorValueOrThrow" => {
+                            validate_array_operator_value_or_throw(value, &operator, &field_name)
+                        }
+                        "validateIsEmptyArrayOperatorValueOrThrow" => {
+                            validate_is_empty_array_operator_value_or_throw(value, &field_name)
+                        }
+                        "validateIsOperatorFilterValueOrThrow" => {
+                            validate_is_operator_filter_value_or_throw(value)
+                        }
+                        other => return Outcome::Unsupported(format!("function {other:?}")),
+                    };
+                    match result {
+                        Ok(()) => Outcome::Output(undefined()),
+                        Err(error) => thrown(&error),
+                    }
+                }
+            }
+        });
+        assert_eq!(stats.replayed, 821);
     }
 }
