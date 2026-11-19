@@ -110,7 +110,7 @@ The root listing without the relation (not in the corpus) was a wrong answer for
 
 **2b. The reference is written to while this runs.** From about 20:40 on 2026-11-19 other work created records in the same reference (`eckProbe`s with supplied dates, `eckProbeReq`s, 8 then 24
 people named `eck-r1-test`, 800+ timeline activities): the store is a copy of an earlier moment. Runs of this package therefore drifted from each other and not because of the code:
-the second run on the same build was `375 / 99 / 10` (five more differences, all `eckProbe`/`eckProbeReq` listings and their aggregates), a third `362 / 117 / 5` with those two objects not served (twice, identical),
+the first run above was made on the build before the last refinement (the count of a relation with soft-deleted records, below); the run on the final build was `375 / 99 / 10` (five more differences, all `eckProbe`/`eckProbeReq` listings and their aggregates), a third `362 / 117 / 5` with those two objects not served (twice, identical),
 and with `agentChatThread` not served too `356 / 128 / 0` (the last column; its repeat was hit by the 8 new people: `AggregatePeople` 1208 against 1200). The last column also loses 12
 requests that are equal when `eckProbe` is served (the morph members `noteTarget.targetEckProbe` and `taskTarget.targetEckProbe` name it): not serving an object takes every relation to it too (WP-051 defect 6).
 The probe and the scan below leave `eckProbe` out for the same reason, and the scan reads `timelineActivity` with `--created-before 2026-11-19T00:00:00Z` (records of the seed, the store's moment).

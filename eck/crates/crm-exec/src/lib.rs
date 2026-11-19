@@ -3,10 +3,12 @@
 //!
 //! The pure parts live in `crm-core` (`filter`, `order`, `select`); this
 //! crate puts them together: it reads the arguments, compiles the statements,
-//! runs them through [`Store::read`], loads the many-to-one relations of a
-//! page with one further read per target object, and shapes the answer. It
-//! never writes, and never forwards: what it cannot answer exactly it refuses
-//! by name with [`ExecError::Unsupported`] (ARCHITECTURE D4).
+//! runs them through [`Store::read`], loads the relations of a page level by
+//! level (one read per level, one statement per relation, never one per
+//! parent: the targets of the to-one relations, the records of the to-many
+//! relations, WP-049), and shapes the answer. It never writes, and never
+//! forwards: what it cannot answer exactly it refuses by name with
+//! [`ExecError::Unsupported`] (ARCHITECTURE D4).
 //!
 //! Every statement it sends has a `LIMIT`; every value is a binding; the table
 //! name is bound by [`crm_store::object_source`]; the only names written into
