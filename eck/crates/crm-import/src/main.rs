@@ -8,10 +8,12 @@ use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
 use crm_import::import::{now, ImportContext, Rejects};
+use crm_import::mark::{describe_mark, write_mark};
 use crm_import::verify::Findings;
 use crm_import::{
-    beside, import_all, import_exit_code, load_workspace, objects_to_copy, parse_args, summary,
-    verify_all, verify_exit_code, verify_report, Config, USAGE,
+    beside, import_all, import_exit_code, imported_objects, load_workspace, objects_to_copy,
+    parse_args, summary, verified_objects, verify_all, verify_exit_code, verify_report, Config,
+    USAGE,
 };
 use crm_store::{Options, StandaloneStore};
 
@@ -54,9 +56,45 @@ fn main() -> ExitCode {
     }
 }
 
+/// `--mark-only`: the mark of a store that exists, from the store and the
+/// `definitions.json` beside it. Calls no API.
+async fn mark_only(config: &Config) -> Result<i32> {
+    let beside_dir = beside(&config.to);
+    let path = beside_dir.join("definitions.json");
+    let text = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
+    let document: serde_json::Value =
+        serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))?;
+    let workspace = crm_core::metadata::workspace_from_api_json(&document)
+        .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
+    let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
+    let store = StandaloneStore::open_existing(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let mark = write_mark(
+        &store,
+        workspace.workspace_id(),
+        &config.from,
+        &now(),
+        &objects,
+        true,
+    )
+    .await?;
+    eprintln!("{}", describe_mark(&mark));
+    Ok(0)
+}
+
 async fn run(config: Config) -> Result<i32> {
-    let key = Secret::from_file(&config.key_file)
-        .with_context(|| format!("reading the key file {}", config.key_file.display()))?;
+    if config.mark_only {
+        return mark_only(&config).await;
+    }
+    let key_file = config.key_file.as_ref().context("--key-file is required")?;
+    let key = Secret::from_file(key_file)
+        .with_context(|| format!("reading the key file {}", key_file.display()))?;
     if key.is_empty() {
         bail!("the key file is empty");
     }
@@ -95,7 +133,21 @@ async fn run(config: Config) -> Result<i32> {
         let mut findings = Findings::new(config.limit);
         let results = verify_all(&api, &store, &objects, config.page, &mut findings).await;
         print!("{}", verify_report(&results, &findings));
-        verify_exit_code(&results)
+        let code = verify_exit_code(&results);
+        if code == 0 {
+            let clean = verified_objects(&objects, &results);
+            let mark = write_mark(
+                &store,
+                workspace.workspace_id(),
+                &config.from,
+                &now(),
+                &clean,
+                false,
+            )
+            .await?;
+            eprintln!("{}", describe_mark(&mark));
+        }
+        code
     } else {
         let mut rejects = Rejects::create(&beside_dir.join("rejected.jsonl"))?;
         let ctx = ImportContext {
@@ -107,7 +159,21 @@ async fn run(config: Config) -> Result<i32> {
         };
         let reports = import_all(&ctx, &objects, &mut rejects).await;
         print!("{}", summary(&reports));
-        import_exit_code(&reports)
+        let code = import_exit_code(&reports);
+        if code == 0 {
+            let copied = imported_objects(&objects, &reports);
+            let mark = write_mark(
+                &store,
+                workspace.workspace_id(),
+                &config.from,
+                &now(),
+                &copied,
+                false,
+            )
+            .await?;
+            eprintln!("{}", describe_mark(&mark));
+        }
+        code
     };
     eprintln!(
         "{} requests, {:.1}s",

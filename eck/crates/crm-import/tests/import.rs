@@ -14,12 +14,13 @@ use crm_core::metadata::{
 use crm_import::api::{ApiError, Endpoint, HttpApi, RetryPolicy, Secret, TwentyApi};
 use crm_import::fetch::fetch_definitions;
 use crm_import::import::{ImportContext, Outcome, Rejects};
+use crm_import::mark::{describe_mark, write_mark, WITHHELD_MARKER};
 use crm_import::verify::Findings;
 use crm_import::{
-    import_all, import_exit_code, objects_to_copy, summary, verify_all, verify_exit_code,
-    verify_report,
+    import_all, import_exit_code, imported_objects, objects_to_copy, parse_args, summary,
+    verified_objects, verify_all, verify_exit_code, verify_report,
 };
-use crm_store::{Options, StandaloneStore, Store};
+use crm_store::{read_import_mark, Options, StandaloneStore, Store};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -483,7 +484,172 @@ tests!(
     object_names_are_checked,
     verify_compares_present_stored_with_the_api,
     http_client_paces_retries_and_sends_the_key,
+    the_import_mark_counts_the_store_and_lists_only_what_was_copied,
+    verified_objects_are_the_clean_ones,
 );
+
+/// The mark lists the objects that were copied (not the one the key could not
+/// read), counts the store's rows (the soft-deleted one too), finds the field
+/// that holds the reference's placeholder, keeps the other objects' entries
+/// when asked to, and is replaced when the store was marked for another
+/// workspace.
+async fn the_import_mark_counts_the_store_and_lists_only_what_was_copied() {
+    let mut records = notes(5);
+    records[1]["name"] = json!(WITHHELD_MARKER);
+    let api = MockTwenty::new(records);
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, None).unwrap();
+    assert_eq!(objects.len(), 2, "notes and secrets");
+    let mut rejects = Rejects::discard();
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    assert_eq!(import_exit_code(&reports), 0);
+    let copied = imported_objects(&objects, &reports);
+    assert_eq!(
+        copied.len(),
+        1,
+        "the object the key may not read is not copied"
+    );
+    let at = "2026-11-19T10:00:00.000000Z";
+    let workspace_id = workspace.workspace_id();
+    assert_eq!(read_import_mark(&store).await.unwrap(), None);
+
+    let mark = write_mark(
+        &store,
+        workspace_id,
+        "http://127.0.0.1:3411/some/path?x=1",
+        at,
+        &copied,
+        false,
+    )
+    .await
+    .unwrap();
+    assert_eq!(mark.workspace, workspace_id);
+    assert_eq!(mark.source, "http://127.0.0.1:3411");
+    assert_eq!(mark.at, at);
+    assert_eq!(mark.objects.len(), 1);
+    assert_eq!(mark.objects[0].id, copied[0].id);
+    assert_eq!(mark.objects[0].name, "note");
+    assert_eq!(mark.objects[0].records, 5, "the soft-deleted record counts");
+    assert_eq!(mark.objects[0].withheld, ["name"]);
+    assert_eq!(read_import_mark(&store).await.unwrap(), Some(mark.clone()));
+    assert!(describe_mark(&mark).contains("withheld"));
+
+    // an import of other objects keeps this one in the mark ...
+    let secrets: Vec<&crm_core::metadata::ObjectMetadata> = objects
+        .iter()
+        .copied()
+        .filter(|object| object.name_singular == "secret")
+        .collect();
+    assert_eq!(secrets.len(), 1);
+    let kept = write_mark(
+        &store,
+        workspace_id,
+        "http://127.0.0.1:3411",
+        at,
+        &secrets,
+        false,
+    )
+    .await
+    .unwrap();
+    assert_eq!(kept.objects.len(), 2);
+    assert_eq!(
+        kept.objects
+            .iter()
+            .find(|o| o.name == "secret")
+            .unwrap()
+            .records,
+        0
+    );
+    assert_eq!(
+        kept.objects
+            .iter()
+            .find(|o| o.name == "note")
+            .unwrap()
+            .records,
+        5
+    );
+    // ... unless the mark is to be exactly these
+    let replaced = write_mark(
+        &store,
+        workspace_id,
+        "http://127.0.0.1:3411",
+        at,
+        &secrets,
+        true,
+    )
+    .await
+    .unwrap();
+    assert_eq!(replaced.objects.len(), 1);
+    // a mark of another workspace is never merged
+    let other = Uuid::from_u128(77);
+    let other_mark = write_mark(&store, other, "http://127.0.0.1:3411", at, &copied, false)
+        .await
+        .unwrap();
+    assert_eq!(other_mark.objects.len(), 1);
+    assert_eq!(other_mark.workspace, other);
+}
+
+/// `--verify` marks the objects that were compared clean.
+async fn verified_objects_are_the_clean_ones() {
+    let api = MockTwenty::new(notes(4));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, None).unwrap();
+    let mut rejects = Rejects::discard();
+    import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 3, &mut findings).await;
+    assert_eq!(verify_exit_code(&results), 0);
+    let clean = verified_objects(&objects, &results);
+    assert_eq!(clean.len(), 1);
+    assert_eq!(clean[0].name_singular, "note");
+}
+
+fn args(list: &[&str]) -> Vec<String> {
+    list.iter().map(|s| s.to_string()).collect()
+}
+
+#[test]
+fn mark_only_needs_named_objects_and_no_key() {
+    let ok = parse_args(&args(&[
+        "--mark-only",
+        "--from",
+        "http://x:1",
+        "--to",
+        "/s/store",
+        "--objects",
+        "person,company",
+    ]))
+    .unwrap();
+    assert!(ok.mark_only && ok.key_file.is_none());
+    assert_eq!(ok.objects.unwrap(), ["person", "company"]);
+    // the store cannot tell an empty object from one the key could not read: the objects are named
+    let error = parse_args(&args(&[
+        "--mark-only",
+        "--from",
+        "http://x:1",
+        "--to",
+        "/s/store",
+    ]))
+    .unwrap_err();
+    assert!(error.contains("--objects"), "{error}");
+    let error = parse_args(&args(&[
+        "--mark-only",
+        "--verify",
+        "--from",
+        "http://x:1",
+        "--to",
+        "/s",
+        "--objects",
+        "a",
+    ]))
+    .unwrap_err();
+    assert!(error.contains("--verify"), "{error}");
+    // a normal run still needs the key
+    let error = parse_args(&args(&["--from", "http://x:1", "--to", "/s/store"])).unwrap_err();
+    assert!(error.contains("--key-file"), "{error}");
+}
 
 // ----------------------------------------------------------------------
 // The HTTP client

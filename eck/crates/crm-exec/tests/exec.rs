@@ -6,7 +6,7 @@
 //! behaviour (`eck/docs/upstream/02`, `08`) or, where a test says so, from a
 //! question put to it (`eck/docs/notes/first-native-reads.md`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use async_trait::async_trait;
@@ -265,6 +265,7 @@ async fn fixture_with(extra: Vec<Change>) -> Fixture {
     let options = Options {
         served: HashSet::from([Uuid::from_u128(PERSON), Uuid::from_u128(COMPANY)]),
         text_order: TextOrder::CodePoint,
+        withheld: Default::default(),
     };
     Fixture {
         store: Recording {
@@ -729,11 +730,15 @@ test!(ids_and_relation_ids_filter_by_the_key, |f| {
         filtered(&f, json!({"not": {"id": {"in": [uuid(1)]}}})).await,
         ["2", "3", "5", "6"]
     );
-    // a malformed UUID is refused, not answered with nothing
-    let message = refused(&f, json!({"filter": {"id": {"eq": "NEW"}}})).await;
-    assert!(
-        message.contains("id") && message.contains("UUID"),
-        "{message}"
+    // a malformed UUID is not answered with nothing: the reference rejects it with an error
+    // of its own (`Invalid UUID value 'NEW' for field "id"`), and so do we
+    let executed = answer_with_errors(&f, PAGE, json!({"filter": {"id": {"eq": "NEW"}}}))
+        .await
+        .unwrap();
+    assert_eq!(executed.data["people"], Value::Null);
+    assert_eq!(
+        executed.errors[0]["message"],
+        "Invalid UUID value 'NEW' for field \"id\""
     );
 });
 
@@ -1021,6 +1026,7 @@ test!(an_object_that_is_not_served_is_refused, |f| {
         options: Options {
             served: HashSet::from([Uuid::from_u128(PERSON)]),
             text_order: TextOrder::CodePoint,
+            withheld: Default::default(),
         },
         ..fixture().await
     };
@@ -1107,5 +1113,157 @@ test!(
                 other => panic!("{field}: {other:?}"),
             }
         }
+    }
+);
+
+test!(
+    a_field_the_import_key_could_not_see_truly_is_refused_wherever_it_is_used,
+    |f| {
+        // the import mark's `withheld`: `jobTitle` of person holds the reference's placeholder in some record
+        let withheld = Fixture {
+            options: Options {
+                withheld: HashMap::from([(
+                    Uuid::from_u128(PERSON),
+                    HashSet::from(["jobTitle".to_string()]),
+                )]),
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        for query in [
+            "query Q { people { edges { node { id jobTitle } } } }",
+            "query Q { people(filter: {jobTitle: {is: NULL}}) { totalCount } }",
+            "query Q { people(filter: {and: [{}, {or: [{jobTitle: {eq: \"x\"}}]}]}) { totalCount } }",
+            "query Q { people(orderBy: [{jobTitle: AscNullsLast}]) { totalCount } }",
+            "query Q { people { countNotEmptyJobTitle } }",
+            "query Q { people { percentageEmptyJobTitle } }",
+        ] {
+            match answer(&withheld, query, json!({})).await {
+                Err(ExecError::Unsupported(m)) => assert!(
+                    m.contains("jobTitle") && m.contains("FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"),
+                    "{query}: {m}"
+                ),
+                other => panic!("{query}: {other:?}"),
+            }
+        }
+        // the other fields of the object, and the same field of another object, are served
+        assert_eq!(
+            people(&withheld, json!({})).await,
+            ["1", "2", "3", "5", "6"]
+        );
+        assert!(
+            answer(&withheld, "query Q { companies { totalCount } }", json!({}))
+                .await
+                .is_ok()
+        );
+        // a relation's target is checked too
+        let on_company = Fixture {
+            options: Options {
+                withheld: HashMap::from([(
+                    Uuid::from_u128(COMPANY),
+                    HashSet::from(["name".to_string()]),
+                )]),
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        match answer(
+            &on_company,
+            "query Q { people { edges { node { id company { id name } } } } }",
+            json!({}),
+        )
+        .await
+        {
+            Err(ExecError::Unsupported(m)) => assert!(m.contains("`name` of `company`"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    }
+);
+
+test!(
+    a_relation_to_an_object_that_is_not_served_is_refused_not_answered_null,
+    |f| {
+        let only_people = Fixture {
+            options: Options {
+                served: HashSet::from([Uuid::from_u128(PERSON)]),
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        match answer(
+            &only_people,
+            "query Q { people { edges { node { id company { id } } } } }",
+            json!({}),
+        )
+        .await
+        {
+            Err(ExecError::Unsupported(m)) => assert!(
+                m.contains("`company`") && m.contains("not served natively"),
+                "{m}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        // without the relation selected, person is served
+        assert_eq!(
+            people(&only_people, json!({})).await,
+            ["1", "2", "3", "5", "6"]
+        );
+    }
+);
+
+test!(
+    a_malformed_uuid_in_a_filter_is_answered_with_the_references_own_error,
+    |f| {
+        for (value, shown) in [
+            ("nope", "'nope'"),
+            ("", "''"),
+            (
+                "20202020-0000-0000-0000-000000000000",
+                "'20202020-0000-0000-0000-000000000000'",
+            ),
+        ] {
+            let executed = answer_with_errors(
+                &f,
+                "query Q($f: PersonFilterInput) { people(filter: $f) { totalCount } companies { totalCount } }",
+                json!({"f": {"companyId": {"in": ["20202020-a305-41e7-8c72-ba44072a4c58", value]}}}),
+            )
+            .await
+            .unwrap();
+            // the failed root is null, the other root is answered, the error sits beside
+            assert_eq!(executed.data["people"], Value::Null);
+            assert_eq!(executed.data["companies"]["totalCount"], 2);
+            assert_eq!(
+                executed.errors,
+                [json!({
+                    "message": format!("Invalid UUID value {shown} for field \"companyId\""),
+                    "extensions": {
+                        "subCode": "INVALID_ARGS_FILTER",
+                        "userFriendlyMessage": format!("Invalid value for UUID: \"{shown}\""),
+                        "code": "BAD_USER_INPUT"
+                    }
+                })]
+            );
+        }
+        // a find-one answers the same way
+        let executed = answer_with_errors(
+            &f,
+            "query Q { person(filter: {id: {eq: \"nope\"}}) { id } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(executed.data["person"], Value::Null);
+        assert_eq!(executed.errors[0]["extensions"]["code"], "BAD_USER_INPUT");
+        // while another part of the request is not served, the request is refused, not rejected
+        let refusal = answer_with_errors(
+            &f,
+            "query Q { people(filter: {id: {eq: \"nope\"}}, orderBy: [{company: {name: AscNullsLast}}]) { totalCount } }",
+            json!({}),
+        )
+        .await;
+        assert!(
+            matches!(refusal, Err(ExecError::Unsupported(_))),
+            "{refusal:?}"
+        );
     }
 );

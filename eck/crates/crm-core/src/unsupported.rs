@@ -8,12 +8,49 @@ use serde_json::{Map, Value};
 /// A request, or a part of one, that is not served. The message names what
 /// was not supported (the operator, the argument, the selected field); the
 /// gateway puts it into the `eck_unsupported` answer (ARCHITECTURE D4).
+///
+/// The second member is set when the request is one the reference *rejects
+/// with an error of its own* and that error is known exactly (a malformed
+/// UUID in a filter): the executor answers it as the reference does - the
+/// root field `null` and the error beside it - once the rest of the request
+/// has been found servable, and refuses (the message) otherwise.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Unsupported(pub String);
+pub struct Unsupported(pub String, pub Option<Rejection>);
+
+/// An error the reference answers a request with: `message` and
+/// `extensions` `subCode`, `userFriendlyMessage`, `code`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rejection {
+    pub message: String,
+    pub sub_code: String,
+    pub user_friendly_message: String,
+    pub code: String,
+}
+
+impl Rejection {
+    /// The GraphQL error object, in the reference's key order.
+    pub fn to_json(&self) -> Value {
+        serde_json::json!({
+            "message": self.message,
+            "extensions": {
+                "subCode": self.sub_code,
+                "userFriendlyMessage": self.user_friendly_message,
+                "code": self.code,
+            }
+        })
+    }
+}
 
 impl Unsupported {
     pub fn new(message: impl Into<String>) -> Self {
-        Unsupported(message.into())
+        Unsupported(message.into(), None)
+    }
+
+    /// Not served, and the reference's own error is known: see the type.
+    /// `message` is what the refusal says when the request is refused
+    /// instead.
+    pub fn rejected(message: impl Into<String>, rejection: Rejection) -> Self {
+        Unsupported(message.into(), Some(rejection))
     }
 }
 

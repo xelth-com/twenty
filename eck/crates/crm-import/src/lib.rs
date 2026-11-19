@@ -10,6 +10,7 @@
 pub mod api;
 pub mod fetch;
 pub mod import;
+pub mod mark;
 pub mod selection;
 pub mod verify;
 
@@ -29,17 +30,22 @@ use crate::verify::{verify_object, Findings, ObjectVerify};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
     pub from: String,
-    pub key_file: PathBuf,
+    /// Required except for `--mark-only`, which never calls the API.
+    pub key_file: Option<PathBuf>,
     pub to: PathBuf,
     pub objects: Option<Vec<String>>,
     pub page: usize,
     pub rate: usize,
     pub verify: bool,
+    /// Compute the import mark of a store that was imported before there was
+    /// one, by counting; calls no API (WP-050).
+    pub mark_only: bool,
     /// How many differences `--verify` prints.
     pub limit: usize,
 }
 
-pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--verify [--limit 50]]";
+pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--verify [--limit 50]]
+       crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c   (no API call: the mark of an existing store, by counting)";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut from = None;
@@ -49,6 +55,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut page = 60usize;
     let mut rate = 60usize;
     let mut verify = false;
+    let mut mark_only = false;
     let mut limit = 50usize;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -86,20 +93,37 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                     .map_err(|_| "--limit is a number".to_string())?
             }
             "--verify" => verify = true,
+            "--mark-only" => mark_only = true,
             other => return Err(format!("unknown argument {other}")),
         }
     }
     if page == 0 || rate == 0 {
         return Err("--page and --rate are at least 1".into());
     }
+    if mark_only {
+        if verify {
+            return Err("--mark-only and --verify are two different runs".into());
+        }
+        // A store cannot tell an object that is empty from one the key was not
+        // allowed to read (both have an empty table), so the objects are named.
+        if objects.as_ref().is_none_or(Vec::is_empty) {
+            return Err(
+                "--mark-only needs --objects: the store cannot tell an empty object from one                  the key could not read, so name the objects that were imported"
+                    .into(),
+            );
+        }
+    } else if key_file.is_none() {
+        return Err("--key-file is required".into());
+    }
     Ok(Config {
         from: from.ok_or("--from is required")?,
-        key_file: key_file.ok_or("--key-file is required")?,
+        key_file,
         to: to.ok_or("--to is required")?,
         objects,
         page,
         rate,
         verify,
+        mark_only,
         limit,
     })
 }
@@ -233,6 +257,33 @@ pub fn import_exit_code(reports: &[ObjectReport]) -> i32 {
         .iter()
         .any(|r| r.rejected > 0 || matches!(r.outcome, Outcome::Failed(_)));
     i32::from(bad)
+}
+
+/// The objects an import copied (the ones the key could read and whose copy
+/// did not fail), in the order of `objects`, which `reports` follow.
+pub fn imported_objects<'a>(
+    objects: &[&'a ObjectMetadata],
+    reports: &[ObjectReport],
+) -> Vec<&'a ObjectMetadata> {
+    objects
+        .iter()
+        .zip(reports)
+        .filter(|(_, report)| report.outcome == Outcome::Done)
+        .map(|(object, _)| *object)
+        .collect()
+}
+
+/// The objects a verification found equal to the API, record by record.
+pub fn verified_objects<'a>(
+    objects: &[&'a ObjectMetadata],
+    results: &[ObjectVerify],
+) -> Vec<&'a ObjectMetadata> {
+    objects
+        .iter()
+        .zip(results)
+        .filter(|(_, result)| result.is_clean() && result.unread.is_none())
+        .map(|(object, _)| *object)
+        .collect()
 }
 
 /// Verifies the objects, one after the other.

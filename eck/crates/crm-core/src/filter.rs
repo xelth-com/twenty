@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use crate::leaf::{is_composite_key, resolve_leaf, Leaf, LeafKind};
 use crate::metadata::ObjectMetadata;
-use crate::{Binds, Unsupported};
+use crate::{Binds, Rejection, Unsupported};
 
 /// The deepest nesting of `and` / `or` / `not` served.
 const MAX_DEPTH: usize = 8;
@@ -273,7 +273,11 @@ fn field_condition(
     Ok(and_all(parts))
 }
 
-/// A UUID in the form Postgres prints it: 8-4-4-4-12 hex digits, lower-cased.
+/// A UUID as the reference's filter validation accepts it
+/// (`isValidUuid` of `twenty-shared`:
+/// `^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
+/// case-insensitive: a version 1-5 and a variant 8, 9, a or b - an all-zero id
+/// is an error on the reference), lower-cased.
 fn canonical_uuid(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     if bytes.len() != 36 {
@@ -282,6 +286,8 @@ fn canonical_uuid(text: &str) -> Option<String> {
     for (index, &byte) in bytes.iter().enumerate() {
         let ok = match index {
             8 | 13 | 18 | 23 => byte == b'-',
+            14 => (b'1'..=b'5').contains(&byte),
+            19 => matches!(byte.to_ascii_lowercase(), b'8' | b'9' | b'a' | b'b'),
             _ => byte.is_ascii_hexdigit(),
         };
         if !ok {
@@ -289,6 +295,15 @@ fn canonical_uuid(text: &str) -> Option<String> {
         }
     }
     Some(text.to_ascii_lowercase())
+}
+
+/// Node's `util.inspect` of a string, for the strings whose form is certain:
+/// printable ASCII with no quote, backslash or control character, in single
+/// quotes. Anything else is `None` (the caller refuses instead of guessing).
+fn inspect_plain(text: &str) -> Option<String> {
+    text.bytes()
+        .all(|b| (0x20..0x7f).contains(&b) && !matches!(b, b'\'' | b'"' | b'`' | b'\\'))
+        .then(|| format!("'{text}'"))
 }
 
 /// A date-time operand at the precision the reference accepts: seconds, or
@@ -495,7 +510,23 @@ fn scalar(
     match (leaf.kind, value) {
         (LeafKind::Uuid, Value::String(text)) => {
             canonical_uuid(text).map(Value::String).ok_or_else(|| {
-                named("not a UUID (the reference refuses the value with an error of its own)")
+                let refusal =
+                    named("not a UUID (the reference refuses the value with an error of its own)");
+                match inspect_plain(text) {
+                    Some(shown) => Unsupported::rejected(
+                        refusal.0,
+                        Rejection {
+                            message: format!(
+                                "Invalid UUID value {shown} for field \"{}\"",
+                                leaf.display
+                            ),
+                            sub_code: "INVALID_ARGS_FILTER".into(),
+                            user_friendly_message: format!("Invalid value for UUID: \"{shown}\""),
+                            code: "BAD_USER_INPUT".into(),
+                        },
+                    ),
+                    None => refusal,
+                }
             })
         }
         (LeafKind::Text, Value::String(_)) => Ok(value.clone()),
@@ -599,6 +630,53 @@ mod tests {
 
     fn refused(filter: Value) -> String {
         compiled(filter).expect_err("must be refused").0
+    }
+
+    #[test]
+    fn a_uuid_the_reference_rejects_is_a_rejection_with_its_exact_error() {
+        // `isValidUuid`: version 1-5, variant 8 / 9 / a / b
+        for value in [
+            "nope",
+            "",
+            "20202020-0000-0000-0000-000000000000",
+            "20202020-a305-61e7-8c72-ba44072a4c58",
+            "20202020-a305-41e7-cc72-ba44072a4c58",
+        ] {
+            for filter in [
+                json!({"id": {"eq": value}}),
+                json!({"and": [{}, {"id": {"in": ["20202020-a305-41e7-8c72-ba44072a4c58", value]}}]}),
+            ] {
+                let rejection = compiled(filter).unwrap_err().1.expect("a rejection");
+                assert_eq!(
+                    rejection.message,
+                    format!("Invalid UUID value '{value}' for field \"id\"")
+                );
+                assert_eq!(rejection.sub_code, "INVALID_ARGS_FILTER");
+                assert_eq!(rejection.code, "BAD_USER_INPUT");
+                assert_eq!(
+                    rejection.user_friendly_message,
+                    format!("Invalid value for UUID: \"'{value}'\"")
+                );
+                assert_eq!(
+                    rejection.to_json()["extensions"]["code"],
+                    json!("BAD_USER_INPUT")
+                );
+            }
+        }
+        // a string whose inspect form is not certain (a quote) is refused, not rejected
+        assert!(compiled(json!({"id": {"eq": "it's"}}))
+            .unwrap_err()
+            .1
+            .is_none());
+        // what the reference accepts: versions 1-5, the four variants, either case
+        for value in [
+            "20202020-A305-41E7-8C72-BA44072A4C58",
+            "20202020-a305-11e7-9c72-ba44072a4c58",
+            "20202020-a305-51e7-ac72-ba44072a4c58",
+            "20202020-a305-31e7-bc72-ba44072a4c58",
+        ] {
+            assert!(compiled(json!({"id": {"eq": value}})).is_ok(), "{value}");
+        }
     }
 
     #[test]

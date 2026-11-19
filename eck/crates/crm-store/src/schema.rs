@@ -40,6 +40,8 @@ DEFINE FIELD IF NOT EXISTS before ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS after ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS actor ON crm_event TYPE any;
 DEFINE FIELD IF NOT EXISTS at ON crm_event TYPE string;
+DEFINE TABLE IF NOT EXISTS crm_import_mark SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS data ON crm_import_mark TYPE object FLEXIBLE;
 ";
 
 /// The tables of objects, for every name in the binding `$tables` (an array

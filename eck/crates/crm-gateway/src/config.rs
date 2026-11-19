@@ -28,7 +28,9 @@ pub const ENV_RECORD_PRINCIPAL: &str = "ECK_CRM_RECORD_PRINCIPAL";
 pub const ENV_NATIVE_STORE: &str = "ECK_CRM_NATIVE_STORE";
 /// The `definitions.json` that sits beside that store.
 pub const ENV_NATIVE_DEFINITIONS: &str = "ECK_CRM_NATIVE_DEFINITIONS";
-/// Comma-separated names of the objects served natively.
+/// Comma-separated names of the objects served natively; unset: every object
+/// in the store's import mark. A name that is not in the mark is a start-up
+/// error (WP-050).
 pub const ENV_NATIVE_OBJECTS: &str = "ECK_CRM_NATIVE_OBJECTS";
 /// `refuse` (the default) or `forward`: what happens to a record request that
 /// is not served natively.
@@ -40,7 +42,6 @@ pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
 /// default refuses. `code-point` exists to measure that difference.
 pub const ENV_TEXT_ORDER: &str = "ECK_CRM_TEXT_ORDER";
 
-const DEFAULT_NATIVE_OBJECTS: &str = "person,company";
 const DEFAULT_RECORD_PRINCIPAL: &str = "unknown";
 const DEFAULT_LISTEN: &str = "127.0.0.1:3400";
 const DEFAULT_UPSTREAM: &str = "http://127.0.0.1:3000";
@@ -175,8 +176,9 @@ pub struct NativeConfig {
     pub store: PathBuf,
     /// The definitions file that belongs to it.
     pub definitions: PathBuf,
-    /// Objects served natively, by singular or plural name.
-    pub objects: Vec<String>,
+    /// Objects served natively, by singular or plural name; `None`: every
+    /// object in the store's import mark.
+    pub objects: Option<Vec<String>>,
     pub unserved: Unserved,
     pub text_order: TextOrder,
 }
@@ -217,15 +219,21 @@ impl NativeConfig {
         let Some(definitions) = non_empty(lookup(ENV_NATIVE_DEFINITIONS)) else {
             bail!("{ENV_NATIVE_DEFINITIONS}: required when {ENV_NATIVE_STORE} is set");
         };
-        let objects = non_empty(lookup(ENV_NATIVE_OBJECTS))
-            .unwrap_or_else(|| DEFAULT_NATIVE_OBJECTS.to_owned())
-            .split(',')
-            .map(|name| name.trim().to_owned())
-            .filter(|name| !name.is_empty())
-            .collect::<Vec<_>>();
-        if objects.is_empty() {
-            bail!("{ENV_NATIVE_OBJECTS}: names no object");
-        }
+        let objects = match lookup(ENV_NATIVE_OBJECTS) {
+            None => None,
+            Some(raw) if raw.trim().is_empty() => None,
+            Some(raw) => {
+                let names = raw
+                    .split(',')
+                    .map(|name| name.trim().to_owned())
+                    .filter(|name| !name.is_empty())
+                    .collect::<Vec<_>>();
+                if names.is_empty() {
+                    bail!("{ENV_NATIVE_OBJECTS}: names no object");
+                }
+                Some(names)
+            }
+        };
         let unserved = match non_empty(lookup(ENV_UNSERVED)).as_deref() {
             None | Some("refuse") => Unserved::Refuse,
             Some("forward") => Unserved::Forward,
@@ -345,7 +353,7 @@ mod tests {
     }
 
     #[test]
-    fn native_defaults_refuse_unserved_requests_and_serve_person_and_company() {
+    fn native_defaults_refuse_unserved_requests_and_serve_every_marked_object() {
         let config = native(&[
             (ENV_NATIVE_STORE, "/s"),
             (ENV_NATIVE_DEFINITIONS, "/d.json"),
@@ -354,7 +362,7 @@ mod tests {
         .unwrap();
         assert_eq!(config.unserved, Unserved::Refuse);
         assert_eq!(config.text_order, TextOrder::Refuse);
-        assert_eq!(config.objects, ["person", "company"]);
+        assert_eq!(config.objects, None);
         assert_eq!(config.store, PathBuf::from("/s"));
         assert_eq!(config.definitions, PathBuf::from("/d.json"));
         // an empty value of the switch is the default too
@@ -381,7 +389,10 @@ mod tests {
         .unwrap();
         assert_eq!(config.unserved, Unserved::Forward);
         assert_eq!(config.text_order, TextOrder::CodePoint);
-        assert_eq!(config.objects, ["person", "companies"]);
+        assert_eq!(
+            config.objects,
+            Some(vec!["person".to_owned(), "companies".to_owned()])
+        );
         for (vars, name) in [
             (vec![(ENV_NATIVE_STORE, "/s")], ENV_NATIVE_DEFINITIONS),
             (
