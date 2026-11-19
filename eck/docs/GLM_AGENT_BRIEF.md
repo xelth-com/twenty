@@ -201,6 +201,18 @@ the committed Rust fails 3,570 of them (`CURRENT_FAILURES.json`).
 order.** Each block ends in a test that replays a golden file completely.
 The queue continues (with Q-020) only when all of them pass.
 
+## Division of work (2026-11-19, afternoon)
+
+While this session was paused, other workers took over part of it:
+
+- **The fix list** (`eck/docs/GLM_FIXES.md`) is being worked through by
+  another worker, in this same branch. When you start, look at the log and
+  at `git log`: a fix that is committed is done - do not redo it. Do only the
+  blocks that are still open, then go on with the queue.
+- **Queue items Q-040 to Q-055** are being ported by another worker on
+  another branch. **Your part of the queue ends with Q-039.** When Q-039 has
+  its log entry, write `## QUEUE PART DONE` in the log and stop.
+
 ## What good looks like
 
 A reviewer will compare each module with its upstream file and run the
