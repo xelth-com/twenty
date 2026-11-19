@@ -650,6 +650,8 @@ pub fn process(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::phone_numbers::oracle::RecordedLibrary;
+    use crate::phone_numbers::{LibraryPhonesTransform, PhoneCountryTables};
     use crate::rich_text_field::TipTapMarkdownRenderer;
     use crate::rich_text_markdown_import::{
         HtmlEntityDecoder, MarkdownImportLibraries, MarkdownLexer,
@@ -681,51 +683,6 @@ mod tests {
     impl HtmlEntityDecoder for NoEntities {
         fn decode_html_strict(&self, _: &str) -> String {
             panic!("the entity decoder is not ported")
-        }
-    }
-
-    /// The phone answers the generator recorded from the real `transformPhonesValue`; an unrecorded value panics.
-    struct RecordedPhones(Vec<Value>);
-    impl PhonesTransform for RecordedPhones {
-        fn transform_phones_value(&self, input: &Value) -> Result<JsTree, DataArgError> {
-            let recorded = self
-                .0
-                .iter()
-                .find(|row| {
-                    crate::golden::tagged_eq(&row["input"], input)
-                        && row["input"].is_object() == input.is_object()
-                })
-                .unwrap_or_else(|| panic!("an unrecorded phones value: {input}"));
-            if let Some(throws) = recorded.get("throws") {
-                return Err(DataArgError {
-                    message: throws["message"].as_str().unwrap_or_default().to_string(),
-                    code: throws["code"].as_str().map(String::from),
-                    user_friendly_message: throws["userFriendlyMessage"].as_str().map(String::from),
-                });
-            }
-            Ok(tagged_to_tree(&recorded["output"]))
-        }
-    }
-
-    fn tagged_to_tree(value: &Value) -> JsTree {
-        match value {
-            Value::Object(map) if map.contains_key("$js") => match map["$js"].as_str() {
-                Some("undefined") => JsTree::Undefined,
-                Some("NaN") => JsTree::Number(f64::NAN),
-                Some("Infinity") => JsTree::Number(f64::INFINITY),
-                Some("-Infinity") => JsTree::Number(f64::NEG_INFINITY),
-                Some("-0") => JsTree::Number(-0.0),
-                other => panic!("tag {other:?}"),
-            },
-            Value::Object(map) => {
-                let entries = map
-                    .iter()
-                    .map(|(k, v)| (k.clone(), tagged_to_tree(v)))
-                    .collect();
-                order_keys(entries)
-            }
-            Value::Array(items) => JsTree::Array(items.iter().map(tagged_to_tree).collect()),
-            other => JsTree::from(other),
         }
     }
 
@@ -785,6 +742,13 @@ mod tests {
         }
     }
 
+    /// `countries` of the golden file: [[region code, calling code]] in `getCountries()` order.
+    fn countries() -> Vec<Value> {
+        let text = include_str!("../../../contract/js-golden/data-arg-processor.json");
+        let doc: Value = serde_json::from_str(text).unwrap();
+        doc["countries"].as_array().cloned().unwrap_or_default()
+    }
+
     fn fixture(fixtures: &Option<Value>) -> TailMetadata {
         let flat = &fixtures.as_ref().expect("fixtures")["dp"];
         TailMetadata::from_flat(
@@ -819,7 +783,7 @@ mod tests {
     fn run(
         metadata: &TailMetadata,
         options: &HashMap<String, Vec<String>>,
-        phones: &dyn PhonesTransform,
+        library: &RecordedLibrary,
         object: &str,
         records: Option<&[Value]>,
         workspace: bool,
@@ -838,7 +802,10 @@ mod tests {
             existing_min_position: min,
             existing_max_position: max,
             urls: &DefaultUrlParser,
-            phones,
+            phones: &LibraryPhonesTransform {
+                library,
+                tables: &PhoneCountryTables::from_library(library),
+            },
             rich_text: rich_text(&libraries),
         };
         process(&context, records)
@@ -865,16 +832,16 @@ mod tests {
         ));
         let metadata = fixture(&golden.fixtures);
         let options = options_by_field(&metadata);
-        let phones = RecordedPhones(Vec::new());
+        let library = RecordedLibrary::new(&countries(), &[]);
         assert!(
-            run(&metadata, &options, &phones, "company", None, true, true, None, None)
+            run(&metadata, &options, &library, "company", None, true, true, None, None)
                 .unwrap()
                 .is_empty()
         );
         assert!(run(
             &metadata,
             &options,
-            &phones,
+            &library,
             "company",
             Some(&[]),
             true,
@@ -887,7 +854,7 @@ mod tests {
         let error = run(
             &metadata,
             &options,
-            &phones,
+            &library,
             "company",
             Some(&[json!({})]),
             false,
@@ -899,7 +866,7 @@ mod tests {
         assert_eq!(error.message, "Workspace not found");
         // no workspace is checked after the missing inputs
         assert!(
-            run(&metadata, &options, &phones, "company", None, false, true, None, None)
+            run(&metadata, &options, &library, "company", None, false, true, None, None)
                 .unwrap()
                 .is_empty()
         );
@@ -912,7 +879,7 @@ mod tests {
         let text = include_str!("../../../contract/js-golden/data-arg-processor.json");
         let golden = golden::load(text);
         let extras: Value = serde_json::from_str(text).unwrap();
-        let phones = RecordedPhones(extras["phones"].as_array().cloned().unwrap_or_default());
+        let region_table = countries();
         let metadata = fixture(&golden.fixtures);
         let options = options_by_field(&metadata);
 
@@ -939,10 +906,15 @@ mod tests {
                 }
             };
             let backfill = !matches!(input.get("backfill"), Some(Value::Bool(false)));
+            let calls = extras["rows"][row.index]["hooks"]["library"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let library = RecordedLibrary::new(&region_table, &calls);
             let result = run(
                 &metadata,
                 &options,
-                &phones,
+                &library,
                 input["object"].as_str().unwrap_or_default(),
                 records.as_deref(),
                 input["workspace"] != json!(false),
@@ -950,6 +922,7 @@ mod tests {
                 number(&input["min"]),
                 number(&input["max"]),
             );
+            library.finish();
             match result {
                 Ok(records) => {
                     let got = Value::Array(records.iter().map(tree_to_tagged).collect());

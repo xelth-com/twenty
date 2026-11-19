@@ -5,9 +5,8 @@
 //   node gen_part4_data_arg.js        (needs tools/upstream_part4.cjs)
 // File written: ../data-arg-processor.json
 // Rows: {fixture, input: {object, workspace, records, backfill, min, max}, output | throws}; output = the processed
-// records. `phones` (top-level, next to `rows`): the real transformPhonesValue({input}) answer for every phone value
-// the rows can reach (Q-038 is ported last; the Rust test answers the phones arm from this table and panics on an
-// unrecorded value). RICH_TEXT inputs avoid `markdown` text without a tiptap / blocknote document, because the
+// records. `hooks.library` per row = the parsePhoneNumberWithError calls the row made (real libphonenumber-js 1.11.5); top-level
+// `countries` = [[code, calling code]] (the Rust test answers its phone-number library trait from them). RICH_TEXT inputs avoid `markdown` text without a tiptap / blocknote document, because the
 // Markdown lexer (marked) is not ported.
 const fs = require('fs');
 const path = require('path');
@@ -62,15 +61,8 @@ const mapsOf = (fx) => {
 };
 const M = mapsOf(FX.dp);
 
-// ---- the phones oracle ------------------------------------------------------------------------------------------
-const phones = [];
-const seenPhones = new Set();
-const registerPhones = (value) => {
-  const key = JSON.stringify(enc(value));
-  if (seenPhones.has(key)) return;
-  seenPhones.add(key);
-  phones.push(row(value, () => U.transformPhonesValue({ input: value }), {}));
-};
+// ---- phones: the library calls of each row are recorded (tools/stub_part4_libphonenumber.js) ------------------------------
+const registerPhones = () => {};
 
 // ---- value generators ---------------------------------------------------------------------------------------------
 const BLOCKS = JSON.stringify([{ type: 'paragraph', content: [{ type: 'text', text: 'hi' }] }]);
@@ -82,9 +74,6 @@ const PHONE_POOL = [
   { primaryPhoneNumber: '030123456', primaryPhoneCountryCode: 'DE', primaryPhoneCallingCode: '+49', additionalPhones: [{ number: '020712345', countryCode: 'GB', callingCode: '+44' }] },
   { primaryPhoneNumber: '030123456', primaryPhoneCountryCode: 'FR', primaryPhoneCallingCode: '+49' }, { primaryPhoneNumber: '030123456', additionalPhones: '[]' }, { primaryPhoneNumber: '030123456', additionalPhones: 5 },
 ];
-for (const p of PHONE_POOL) registerPhones(p);
-registerPhones({ primaryPhoneNumber: '030123456' });
-registerPhones(null);
 const SCALARS = {
   TEXT: ['hello', '', 'a'.repeat(5), 5, true, [], {}], NUMBER: [1, 2.5, 0, -3, 'x', '5', true, 1e21, null], NUMERIC: [1, '12.5', '', 'x', null, true, {}, '1e3'],
   DATE_TIME: ['2024-01-15T10:00:00Z', '2024-01-15T10:00:00.123+02:00', '2024-01-15', 'x', 5, null, ''], DATE: ['2024-01-15', '2024-1-5', 'x', 5, null, '2024-02-30', '15.01.2024'],
@@ -137,8 +126,8 @@ const genRecord = (objId, strict) => {
 };
 
 const rows = [];
-const pending = [];
-const later = (input, promise, extra) => pending.push(promise.then((v) => ({ v }), (e) => ({ e })).then((res) => rows.push(row(input, () => { if (res.e) throw res.e; return res.v; }, extra))));
+const queue = [];
+const later = (input, thunk, extra) => queue.push({ input, thunk, extra });
 const service = (min, max, withCache = true) => new U.DataArgProcessorService(
   new U.RecordPositionService({ executeInWorkspaceContext: async (fn) => fn(), getRepositoryWithoutPermissionChecks: () => ({ minimum: async () => min, maximum: async () => max }) }),
   { getOrRecompute: async () => ({ flatFieldMetadataOptionMaps: { byUniversalIdentifier: {}, universalIdentifierById: {}, universalIdentifiersByApplicationId: {} } }) },
@@ -146,7 +135,7 @@ const service = (min, max, withCache = true) => new U.DataArgProcessorService(
 const addCase = (objectId, records, { workspace = true, backfill, min = null, max = null } = {}) => {
   const input = { object: objectId, workspace, records, backfill, min, max };
   const copy = JSON.parse(JSON.stringify(records === undefined ? null : records, (k, v) => (v === undefined ? '__undef__' : v)), (k, v) => (v === '__undef__' ? undefined : v));
-  later(input, service(min, max).process({
+  later(input, () => service(min, max).process({
     partialRecordInputs: records === undefined ? undefined : copy, authContext: { workspace: workspace ? { id: 'w' } : undefined },
     flatObjectMetadata: M.obj(objectId), flatFieldMetadataMaps: M.fields, flatObjectMetadataMaps: M.objects, shouldBackfillPositionIfUndefined: backfill,
   }), { fixture: 'dp' });
@@ -179,10 +168,17 @@ for (let i = 0; i < 1700; i++) {
   addCase(objId, Array.from({ length: n }, () => genRecord(objId, strict)), { backfill: pick([undefined, true, false]), min: pick([null, 5, -3, undefined]), max: pick([null, 9, 100, undefined]) });
 }
 
-Promise.all(pending).then(() => {
+(async () => {
+  for (const { input, thunk, extra } of queue) {
+    globalThis.__phoneLog = [];
+    const res = await thunk().then((v) => ({ v }), (e) => ({ e }));
+    const made = row(input, () => { if (res.e) throw res.e; return res.v; }, extra);
+    made.hooks = { library: globalThis.__phoneLog.map((entry) => ({ ...entry })) };
+    rows.push(made);
+  }
   writeGolden('data-arg-processor', {
     source: 'packages/twenty-server/src/engine/api/common/common-args-processors/data-arg-processor/** (service, validator-utils, transformer-utils, utils/is-relation-nested-operation.util.ts) with record-position.service.ts, record-transformer utils, flat-field-metadata-option utils',
     function: 'DataArgProcessorService.process',
-    extra: { notes: 'rows: input {object, workspace (false = authContext.workspace undefined), records (undefined / null possible), backfill (shouldBackfillPositionIfUndefined, undefined = default true), min, max (the stub repository answers of RecordPositionService)}; output = the processed records. fixtures.dp = upstream flat metadata (objects carry applicationUniversalIdentifier; fields carry defaultValue, isNullable, settings, options = the resolved options because the workspace-cache stub returns empty option maps). `phones` = the real transformPhonesValue({input}) answer per reachable phone value (oracle for the Rust PhonesTransform hook). RICH_TEXT inputs avoid markdown-only content (the lexer is not ported). Real code, Node v24.13.0.', fixtures: FX, phones },
+    extra: { notes: 'rows: input {object, workspace (false = authContext.workspace undefined), records (undefined / null possible), backfill (shouldBackfillPositionIfUndefined, undefined = default true), min, max (the stub repository answers of RecordPositionService)}; output = the processed records. fixtures.dp = upstream flat metadata (objects carry applicationUniversalIdentifier; fields carry defaultValue, isNullable, settings, options = the resolved options because the workspace-cache stub returns empty option maps). `hooks.library` = every parsePhoneNumberWithError call the row made (recorded from the real libphonenumber-js 1.11.5), and top-level `countries` = [[code, calling code]] in getCountries() order: the Rust test answers the phone-number library trait from them. RICH_TEXT inputs avoid markdown-only content (the lexer is not ported). Real code, Node v24.13.0.', fixtures: FX, countries: U.getCountries().map((c) => [c, U.getCountryCallingCode(c)]) },
   }, rows);
-});
+})();
