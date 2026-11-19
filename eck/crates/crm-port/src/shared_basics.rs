@@ -45,6 +45,13 @@ pub fn is_plain_object(value: Option<&Value>) -> bool {
     matches!(value, Some(Value::Object(_)))
 }
 
+/// `isDefined` (`packages/twenty-shared/src/utils/validation/isDefined.ts:3-5`):
+/// `!isUndefined(value) && !isNull(value)`. `None` is `undefined`; a JSON
+/// `null` is NOT defined.
+pub fn is_defined(value: Option<&Value>) -> bool {
+    !matches!(value, None | Some(Value::Null))
+}
+
 /// `isValidUuid`: case-insensitive, version nibble 1-5, variant nibble
 /// 8/9/a/b. Deliberately NOT `uuid::Uuid::parse_str`, which accepts the nil
 /// UUID and versions 0 and 6-8.
@@ -413,5 +420,6 @@ mod tests {
         assert_eq!(stats.not_expressible, 4);
         // the 4 optional rows: NaN (2 rows) and an undefined property (2 rows)
         assert_eq!(stats.optional_skipped, 4);
+        assert_eq!(stats.optional_mismatched, 0);
     }
 }

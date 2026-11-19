@@ -39,7 +39,7 @@ pub enum JsTree {
 
 /// `true` for a canonical array index key ("0", "7", not "07", "-1" or
 /// "4294967295"): the keys JS orders first, ascending.
-fn array_index(key: &str) -> Option<u32> {
+pub(crate) fn array_index(key: &str) -> Option<u32> {
     if key.is_empty() || (key.len() > 1 && key.starts_with('0')) {
         return None;
     }
@@ -504,6 +504,7 @@ mod tests {
         // object: `JsTree` can hold them, so they are replayed too
         assert_eq!(stats.optional_replayed, 29);
         assert_eq!(stats.optional_skipped, 0);
+        assert_eq!(stats.optional_mismatched, 0);
     }
 
     #[test]

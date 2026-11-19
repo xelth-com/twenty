@@ -209,6 +209,17 @@ pub fn js_substring(text: &str, start: f64, end: f64) -> String {
     String::from_utf16_lossy(&units[from..to])
 }
 
+/// The own enumerable string keys of a JS object whose properties were
+/// assigned in `entries` order: canonical array-index keys come first in
+/// ascending numeric order, every other key keeps its insertion order (what
+/// `Object.keys` returns). Duplicate keys must already be merged.
+pub fn js_order_own_keys(mut entries: Vec<(String, Value)>) -> Map<String, Value> {
+    entries.sort_by_key(|(key, _)| {
+        crate::js_inspect::array_index(key).map_or((1u8, 0u32), |n| (0, n))
+    });
+    entries.into_iter().collect()
+}
+
 /// A digit predicate for one radix.
 type DigitCheck = fn(char) -> bool;
 
@@ -637,6 +648,7 @@ mod tests {
         });
         assert_eq!(stats.replayed, 899);
         assert_eq!(stats.optional_replayed + stats.optional_skipped, 1);
+        assert_eq!(stats.optional_mismatched, 0);
     }
 
     #[test]

@@ -21,16 +21,19 @@
 //! - `order-by-with-group-by-parser-utils/parse-order-by-with-group-by-rest-request.util.ts`
 //!   -> [`parse_order_by_with_group_by_rest_request`]
 //!
-//! Query values are `Option<&Value>` (`None` = parameter absent). Upstream
-//! `isDefined` is `!== undefined`: a JSON `null` IS defined, so the flag
-//! readers see it and answer `false` (only the exact string `'true'` is
-//! true).
+//! Query values are `Option<&Value>` (`None` = parameter absent).
+//! Upstream `isDefined` (`packages/twenty-shared/src/utils/validation/
+//! isDefined.ts:3-5`) is `!isUndefined(value) && !isNull(value)`: a JSON
+//! `null` is NOT defined. The flag readers answer `false` for it either way
+//! (only the exact string `'true'` is true); `fields` returns `undefined`
+//! and `aggregate` returns `{}` for it ([`crate::shared_basics::is_defined`]).
 
-use crate::js::js_to_string;
+use crate::js::{js_order_own_keys, js_to_string};
 use crate::port_errors::{
     PortError, RestInputRequestParserException, RestInputRequestParserExceptionCode,
     STANDARD_ERROR_MESSAGE,
 };
+use crate::shared_basics::is_defined;
 use serde_json::{Map, Value};
 
 /// `parseSoftDeleteRestRequest`.
@@ -68,7 +71,8 @@ pub fn parse_view_id_rest_request(view_id_query: Option<&Value>) -> Option<Strin
 pub fn parse_fields_rest_request(
     fields_query: Option<&Value>,
 ) -> Result<Option<Vec<String>>, RestInputRequestParserException> {
-    let Some(raw_fields) = fields_query else {
+    // `!isDefined(rawFields)`: absent and null both give `undefined`
+    let Some(raw_fields) = fields_query.filter(|value| is_defined(Some(value))) else {
         return Ok(None);
     };
 
@@ -91,7 +95,7 @@ pub fn parse_fields_rest_request(
     let mut field_names: Vec<String> = Vec::new();
     for raw_fields_value in raw_fields_values {
         let Value::String(text) = raw_fields_value else {
-            unreachable!("checked above");
+            continue; // not reachable: every value was checked to be a string
         };
         for field_name in text.split(',') {
             let field_name = crate::js::js_trim(field_name);
@@ -121,7 +125,9 @@ const INVALID_AGGREGATE_MESSAGE: &str = "Invalid aggregate query parameter - sho
 pub fn parse_aggregate_fields_rest_request(
     aggregate_query: Option<&Value>,
 ) -> Result<Value, RestInputRequestParserException> {
-    let Some(aggregate_fields_query) = aggregate_query else {
+    // `!isDefined(aggregateFieldsQuery)`: absent and null both give `{}`
+    let Some(aggregate_fields_query) = aggregate_query.filter(|value| is_defined(Some(value)))
+    else {
         return Ok(Value::Object(Map::new()));
     };
 
@@ -150,12 +156,18 @@ pub fn parse_aggregate_fields_rest_request(
         ));
     };
 
-    let mut result = Map::new();
+    // `acc[field] = true`: the key is the string form of the item; assigning
+    // to `__proto__` sets the prototype slot (ignored for `true`) and creates
+    // no key; integer-like keys come first in JS own-key order.
+    let mut entries: Vec<(String, Value)> = Vec::new();
     for field in aggregate_fields {
-        result.insert(js_to_string(&field), Value::Bool(true));
+        let key = js_to_string(&field);
+        if key != "__proto__" && !entries.iter().any(|(existing, _)| *existing == key) {
+            entries.push((key, Value::Bool(true)));
+        }
     }
 
-    Ok(Value::Object(result))
+    Ok(Value::Object(js_order_own_keys(entries)))
 }
 
 const INVALID_GROUP_BY_MESSAGE: &str = "Invalid group_by query parameter - should be a valid array of objects - ex: [{\"firstField\": true}, {\"secondField\": {\"subField\": true}}, {\"dateField\": {\"granularity\": 'DAY'}}]";
@@ -306,8 +318,6 @@ mod tests {
             parse_fields_rest_request(Some(&json!({"name": "true"}))).unwrap_err().message(),
             "'fields' parameter invalid. Expected a comma-separated list of field names, e.g. fields=id,name"
         );
-        // A null IS defined upstream and fails the string check.
-        assert!(parse_fields_rest_request(Some(&Value::Null)).is_err());
         assert!(parse_fields_rest_request(Some(&json!(["a", 5]))).is_err());
     }
 
@@ -462,5 +472,122 @@ mod tests {
         let error =
             parse_order_by_with_group_by_rest_request(Some(&json!("not-valid-json"))).unwrap_err();
         assert_eq!(error.message(), INVALID_ORDER_BY_WITH_GROUP_BY_MESSAGE);
+    }
+
+    // ---- null is not defined (isDefined.ts:3-5)
+
+    #[test]
+    fn fields_and_aggregate_treat_null_as_undefined() {
+        assert_eq!(parse_fields_rest_request(Some(&Value::Null)).unwrap(), None);
+        assert_eq!(
+            parse_aggregate_fields_rest_request(Some(&Value::Null)).unwrap(),
+            json!({})
+        );
+        // and the flag readers answer false for null, as for undefined
+        assert!(!parse_soft_delete_rest_request(Some(&Value::Null)));
+        assert!(!parse_upsert_rest_request(Some(&Value::Null)));
+        assert_eq!(parse_view_id_rest_request(Some(&Value::Null)), None);
+    }
+
+    #[test]
+    fn aggregate_keys_follow_js_own_key_order_and_skip_proto() {
+        // `acc[field] = true`: integer-like keys first, `__proto__` creates no key
+        let result =
+            parse_aggregate_fields_rest_request(Some(&json!(r#"["b", 7, "a", 2, "__proto__"]"#)))
+                .unwrap();
+        let keys: Vec<&String> = result.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["2", "7", "b", "a"]);
+    }
+
+    // ---- golden replay (eck/contract/js-golden/rest-flag-params.json)
+
+    #[test]
+    fn golden_rest_flag_params() {
+        use crate::golden::{self, clean, query_param, undefined, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/rest-flag-params.json"
+        ));
+        let thrown_rirpe = |error: &RestInputRequestParserException| Outcome::Throws {
+            message: error.message().to_string(),
+            code: Some(error.code().as_str().to_string()),
+            user_friendly_message: Some(error.user_friendly_message().to_string()),
+        };
+        let stats = golden::replay("rest-flag-params", &golden, |row| {
+            let function = row.function.as_deref().unwrap_or_default();
+            if function == "isDefined" {
+                // the rule of isDefined.ts:3-5 on a value (NaN / Infinity / -0
+                // cannot be held by a `Value`: the optional rows)
+                return match clean(&row.input) {
+                    Ok(value) => Outcome::Output(json!(is_defined(value.as_ref()))),
+                    Err(why) => Outcome::Unsupported(why),
+                };
+            }
+            let key = match function {
+                "parseSoftDeleteRestRequest" => "soft_delete",
+                "parseUpsertRestRequest" => "upsert",
+                "parseIncludeRecordsSampleRestRequest" => "include_records_sample",
+                "parseViewIdRestRequest" => "viewId",
+                "parseFieldsRestRequest" => "fields",
+                "parseAggregateFieldsRestRequest" => "aggregate",
+                "parseGroupByRestRequest" => "group_by",
+                "parseOrderByWithGroupByRestRequest" => "order_by",
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            };
+            let query = match query_param(&row.input, key) {
+                Ok(query) => query,
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            let query = query.as_ref();
+            let string_or_undefined =
+                |value: Option<String>| value.map(Value::String).unwrap_or_else(undefined);
+            match function {
+                "parseSoftDeleteRestRequest" => {
+                    Outcome::Output(json!(parse_soft_delete_rest_request(query)))
+                }
+                "parseUpsertRestRequest" => {
+                    Outcome::Output(json!(parse_upsert_rest_request(query)))
+                }
+                "parseIncludeRecordsSampleRestRequest" => {
+                    Outcome::Output(json!(parse_include_records_sample_rest_request(query)))
+                }
+                "parseViewIdRestRequest" => {
+                    Outcome::Output(string_or_undefined(parse_view_id_rest_request(query)))
+                }
+                "parseFieldsRestRequest" => match parse_fields_rest_request(query) {
+                    Ok(Some(names)) => Outcome::Output(json!({"$js": "Set", "values": names})),
+                    Ok(None) => Outcome::Output(undefined()),
+                    Err(error) => thrown_rirpe(&error),
+                },
+                "parseAggregateFieldsRestRequest" => {
+                    match parse_aggregate_fields_rest_request(query) {
+                        Ok(value) => Outcome::Output(value),
+                        Err(error) => thrown_rirpe(&error),
+                    }
+                }
+                "parseGroupByRestRequest" => match parse_group_by_rest_request(query) {
+                    Ok(value) => Outcome::Output(value),
+                    Err(error) => thrown_rirpe(&error),
+                },
+                _ => match parse_order_by_with_group_by_rest_request(query) {
+                    Ok(Some(value)) => Outcome::Output(value),
+                    Ok(None) => Outcome::Output(undefined()),
+                    Err(error) => Outcome::Throws {
+                        message: error.message().to_string(),
+                        code: error.code().map(String::from),
+                        user_friendly_message: error.user_friendly_message().map(String::from),
+                    },
+                },
+            }
+        });
+        assert_eq!(stats.replayed, 300);
+        // The 11 optional rows: 9 differ because `serde_json` is not
+        // `JSON.parse` (3 aggregate / group_by / order_by rows each for `1e999`,
+        // nesting over 128 and a lone surrogate escape: the classes declared
+        // in the header of js.rs, counted here, not hidden) and 2 cannot be
+        // given to the port at all (an `undefined` inside an array, a NaN
+        // isDefined input).
+        assert_eq!(stats.optional_mismatched, 9);
+        assert_eq!(stats.optional_skipped, 2);
     }
 }

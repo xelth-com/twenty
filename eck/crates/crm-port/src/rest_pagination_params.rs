@@ -307,5 +307,6 @@ mod tests {
         assert_eq!(stats.replayed, 298);
         // the 20 optional rows hold NaN / Infinity / -0 query values
         assert_eq!(stats.optional_skipped, 20);
+        assert_eq!(stats.optional_mismatched, 0);
     }
 }

@@ -55,9 +55,67 @@ pub enum Outcome {
     Unsupported(String),
 }
 
+/// JSON allows an unpaired surrogate escape (a backslash-u escape of
+/// D800..DFFF without its partner); a Rust `String` cannot hold one and
+/// `serde_json` refuses it. Such an escape is replaced by U+FFFD before
+/// parsing. It occurs only in rows that no Rust API can take (an object key
+/// or a string made of a lone surrogate, `optional` rows): the row still
+/// loads and counts, and its result is compared with the text as decoded
+/// here.
+fn replace_lone_surrogates(json_text: &str) -> String {
+    let bytes = json_text.as_bytes();
+    let hex4 = |at: usize| -> Option<u32> {
+        let digits = json_text.get(at..at + 4)?;
+        u32::from_str_radix(digits, 16).ok()
+    };
+    let mut out = String::with_capacity(json_text.len());
+    let mut i = 0;
+    let mut last = 0;
+    while i < bytes.len() {
+        if bytes[i] != b'\\' {
+            i += 1;
+            continue;
+        }
+        if bytes.get(i + 1) != Some(&b'u') {
+            i += 2; // any other escape, an escaped backslash included
+            continue;
+        }
+        match hex4(i + 2) {
+            Some(0xD800..=0xDBFF) => {
+                let paired = bytes.get(i + 6) == Some(&b'\\')
+                    && bytes.get(i + 7) == Some(&b'u')
+                    && matches!(hex4(i + 8), Some(0xDC00..=0xDFFF));
+                if paired {
+                    i += 12;
+                } else {
+                    out.push_str(&json_text[last..i]);
+                    out.push_str("\\ufffd");
+                    i += 6;
+                    last = i;
+                }
+            }
+            Some(0xDC00..=0xDFFF) => {
+                out.push_str(&json_text[last..i]);
+                out.push_str("\\ufffd");
+                i += 6;
+                last = i;
+            }
+            _ => i += 6,
+        }
+    }
+    out.push_str(&json_text[last..]);
+    out
+}
+
 /// Parse a golden file's text.
 pub fn load(json_text: &str) -> Golden {
-    let doc: Value = serde_json::from_str(json_text).expect("golden file is valid JSON");
+    // a few rows are nested deeper than serde_json's default limit of 128
+    // (the dev-dependency enables `unbounded_depth`)
+    let text = replace_lone_surrogates(json_text);
+    let mut deserializer = serde_json::Deserializer::from_str(&text);
+    deserializer.disable_recursion_limit();
+    let doc = <Value as serde::Deserialize>::deserialize(&mut deserializer)
+        .expect("golden file is valid JSON");
     let rows = doc["rows"]
         .as_array()
         .expect("golden file has rows")
@@ -198,6 +256,11 @@ pub fn query_param(input: &Value, key: &str) -> Result<Option<Value>, String> {
 /// properties (a property tagged `undefined` equals an absent one), numbers
 /// by `f64` value, everything else structurally.
 pub fn tagged_eq(a: &Value, b: &Value) -> bool {
+    // a negative zero that a JSON parser produced is the tagged `-0`
+    let negative_zero = |v: &Value| v.as_f64().is_some_and(|x| x == 0.0 && x.is_sign_negative());
+    if (negative_zero(a) && tag(b) == Some("-0")) || (negative_zero(b) && tag(a) == Some("-0")) {
+        return true;
+    }
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
         (Value::Array(x), Value::Array(y)) => {
@@ -231,6 +294,10 @@ pub struct Stats {
     pub optional_replayed: usize,
     /// Optional rows the port's API cannot take (counted, not hidden).
     pub optional_skipped: usize,
+    /// Optional rows replayed whose result differs from the golden one (a
+    /// declared difference, e.g. `JSON.parse` vs serde_json: counted, listed
+    /// in the log; a mismatch of a REQUIRED row panics).
+    pub optional_mismatched: usize,
     /// Rows with `expressible: false`.
     pub not_expressible: usize,
 }
@@ -305,7 +372,18 @@ where
         } else if !row.optional {
             stats.replayed += 1;
         }
-        if !matches(row, &outcome) {
+        if !matches(row, &outcome) && row.optional {
+            stats.optional_mismatched += 1;
+            if std::env::var("GOLDEN_SHOW_OPTIONAL").is_ok() {
+                eprintln!(
+                    "optional mismatch {name} row {} ({:?}): input {} -> {}",
+                    row.index,
+                    row.function,
+                    row.input.to_string().chars().take(100).collect::<String>(),
+                    describe(&outcome).chars().take(80).collect::<String>()
+                );
+            }
+        } else if !matches(row, &outcome) {
             failed += 1;
             let show: usize = std::env::var("GOLDEN_SHOW")
                 .ok()
