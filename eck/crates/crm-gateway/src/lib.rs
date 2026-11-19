@@ -5,5 +5,6 @@
 
 pub mod app;
 pub mod config;
+pub mod native;
 pub mod proxy;
 pub mod record;

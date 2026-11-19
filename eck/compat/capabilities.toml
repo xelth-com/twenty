@@ -1,0 +1,47 @@
+# Capabilities of native record serving (ARCHITECTURE D5: a capability is `on` only after the differential
+# tester shows our answers equal the reference's on the whole corpus, apart from differences that are ours by
+# design). Written by WP-036; the numbers are from two runs of `node eck/corpus/tools/native-replay.mjs` against
+# the imported store (identical), see eck/docs/notes/first-native-reads.md for the result per operation name.
+#
+# `state = "on"` means: every corpus request of that kind is answered natively and equal, or refused by name
+# (`eck_unsupported`); a request that is not equal would be a defect. Each refusal named below is a thing the
+# capability does not do, not a failure. Everything else - writes, other objects - is `off`.
+
+[person.find_many]
+state = "on"
+corpus = "FindManyPeople: 60 requests, 56 answered natively and equal (the seeded view, its scrolled windows, filters, sorts by number and date, keyset neighbours, relation lists), 4 refused (orderBy a text field), 0 different"
+refuses = ["orderBy on a text field (collation)", "after / before / last", "ilike patterns with _ or \\ or an inner %, or non-ASCII text", "startsWith, endsWith, text gt / lt", "filters on selects, multi-selects, lists, JSON", "a to-many relation in the selection"]
+
+[person.find_one]
+state = "on"
+corpus = "FindOnePerson: 34 requests, 20 answered natively and equal (name, emails, company), 14 refused (the record page's selection of to-many relations), 0 different"
+refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
+
+[person.aggregate]
+state = "on"
+corpus = "AggregatePeople: 175 requests, all 175 answered natively and equal (totalCount, countUniqueValuesEmails, percentageEmptyPhones, minCreatedAt), 0 different"
+refuses = ["sum / avg / numeric min / max / countTrue / countFalse", "countUniqueValues of a field of several columns", "list and JSON fields"]
+
+[company.find_many]
+state = "on"
+corpus = "FindManyCompanies: 49 requests, 35 answered natively and equal, 14 refused (orderBy a text field), 0 different"
+refuses = ["orderBy on a text field (collation)", "after / before / last", "a to-many relation in the selection"]
+
+[company.find_one]
+state = "on"
+corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused (the record page's selection of to-many relations), 0 different"
+refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
+
+[company.aggregate]
+state = "on"
+corpus = "AggregateCompanies: 25 requests, all 25 answered natively and equal (totalCount, countNotEmptyAddress), 0 different"
+refuses = ["sum / avg / numeric min / max", "countUniqueValues of a field of several columns", "list and JSON fields"]
+
+[person.group_by]
+state = "off"
+[company.group_by]
+state = "off"
+[person.writes]
+state = "off"
+[company.writes]
+state = "off"

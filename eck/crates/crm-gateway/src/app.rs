@@ -3,10 +3,11 @@
 
 use std::sync::Arc;
 
-use axum::routing::get;
+use axum::routing::{any, get};
 use axum::Router;
 
 use crate::config::Config;
+use crate::native::Native;
 use crate::proxy;
 use crate::record::Recorder;
 
@@ -20,6 +21,9 @@ pub struct AppState {
     /// The request recorder; `None` (the default) means recording is off and
     /// the handler takes its plain path.
     pub recorder: Option<Recorder>,
+    /// Native serving of record requests (WP-036); `None` (the default)
+    /// means the gateway is the plain proxy it was.
+    pub native: Option<Arc<Native>>,
 }
 
 /// Builds the HTTP client used to talk to the Node server: connection
@@ -47,13 +51,27 @@ pub fn router(config: &Config) -> anyhow::Result<Router> {
 
 /// Like [`router`], with the request recorder switched on when one is given.
 pub fn router_with_recorder(config: &Config, recorder: Option<Recorder>) -> anyhow::Result<Router> {
+    router_with(config, recorder, None)
+}
+
+/// Like [`router_with_recorder`], with native serving switched on when a
+/// [`Native`] is given: `POST /graphql` is then classified and the record
+/// requests it can serve are answered from the store.
+pub fn router_with(
+    config: &Config,
+    recorder: Option<Recorder>,
+    native: Option<Arc<Native>>,
+) -> anyhow::Result<Router> {
     let state = AppState {
         client: build_client(config)?,
         upstream: Arc::from(config.upstream.as_str()),
         recorder,
+        native,
     };
-    Ok(Router::new()
-        .route("/eck/healthz", get(proxy::healthz).fallback(proxy::forward))
-        .fallback(proxy::forward)
-        .with_state(state))
+    let mut router =
+        Router::new().route("/eck/healthz", get(proxy::healthz).fallback(proxy::forward));
+    if state.native.is_some() {
+        router = router.route("/graphql", any(proxy::graphql));
+    }
+    Ok(router.fallback(proxy::forward).with_state(state))
 }

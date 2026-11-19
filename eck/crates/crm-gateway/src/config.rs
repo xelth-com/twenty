@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::{bail, Context};
+use crm_core::order::TextOrder;
 
 /// Address the gateway listens on.
 pub const ENV_LISTEN: &str = "ECK_CRM_LISTEN";
@@ -22,6 +23,24 @@ pub const ENV_RECORD_DIR: &str = "ECK_CRM_RECORD_DIR";
 /// Label for who drives the session, written into every record.
 pub const ENV_RECORD_PRINCIPAL: &str = "ECK_CRM_RECORD_PRINCIPAL";
 
+/// Directory of the store that native serving reads; setting it turns native
+/// serving on (WP-036).
+pub const ENV_NATIVE_STORE: &str = "ECK_CRM_NATIVE_STORE";
+/// The `definitions.json` that sits beside that store.
+pub const ENV_NATIVE_DEFINITIONS: &str = "ECK_CRM_NATIVE_DEFINITIONS";
+/// Comma-separated names of the objects served natively.
+pub const ENV_NATIVE_OBJECTS: &str = "ECK_CRM_NATIVE_OBJECTS";
+/// `refuse` (the default) or `forward`: what happens to a record request that
+/// is not served natively.
+pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
+
+/// `refuse` (the default) or `code-point`: what an ordering by a text column
+/// does. Postgres orders text by collation, this store by code point and the
+/// two orders are not equal (eck/docs/notes/first-native-reads.md), so the
+/// default refuses. `code-point` exists to measure that difference.
+pub const ENV_TEXT_ORDER: &str = "ECK_CRM_TEXT_ORDER";
+
+const DEFAULT_NATIVE_OBJECTS: &str = "person,company";
 const DEFAULT_RECORD_PRINCIPAL: &str = "unknown";
 const DEFAULT_LISTEN: &str = "127.0.0.1:3400";
 const DEFAULT_UPSTREAM: &str = "http://127.0.0.1:3000";
@@ -138,6 +157,97 @@ impl RecordConfig {
     }
 }
 
+/// What happens to a record request the gateway does not serve natively.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unserved {
+    /// Answer with `eck_unsupported` (ARCHITECTURE D4). The default.
+    Refuse,
+    /// Hand it to the reference server. For comparison against a reference
+    /// that holds the same data, and for demonstrations.
+    Forward,
+}
+
+/// Configuration of native serving (WP-036). Kept apart from [`Config`] so
+/// that native serving is an opt-in layer: no value of this type, a plain proxy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NativeConfig {
+    /// The store directory.
+    pub store: PathBuf,
+    /// The definitions file that belongs to it.
+    pub definitions: PathBuf,
+    /// Objects served natively, by singular or plural name.
+    pub objects: Vec<String>,
+    pub unserved: Unserved,
+    pub text_order: TextOrder,
+}
+
+impl NativeConfig {
+    /// Reads the configuration of native serving from the process environment:
+    /// `None` when `ECK_CRM_NATIVE_STORE` is unset.
+    pub fn from_env() -> anyhow::Result<Option<Self>> {
+        let mut non_unicode = None;
+        let config = Self::from_lookup(|name| match std::env::var(name) {
+            Ok(value) => Some(value),
+            Err(std::env::VarError::NotPresent) => None,
+            Err(std::env::VarError::NotUnicode(_)) => {
+                non_unicode.get_or_insert(name.to_owned());
+                None
+            }
+        });
+        if let Some(name) = non_unicode {
+            bail!("{name}: value is not valid UTF-8");
+        }
+        config
+    }
+
+    /// Builds it from an arbitrary variable lookup. An unset, empty or
+    /// whitespace-only `ECK_CRM_NATIVE_STORE` means native serving is off;
+    /// when it is on, the definitions file is required.
+    pub fn from_lookup(
+        mut lookup: impl FnMut(&str) -> Option<String>,
+    ) -> anyhow::Result<Option<Self>> {
+        let non_empty = |value: Option<String>| {
+            value
+                .map(|raw| raw.trim().to_owned())
+                .filter(|raw| !raw.is_empty())
+        };
+        let Some(store) = non_empty(lookup(ENV_NATIVE_STORE)) else {
+            return Ok(None);
+        };
+        let Some(definitions) = non_empty(lookup(ENV_NATIVE_DEFINITIONS)) else {
+            bail!("{ENV_NATIVE_DEFINITIONS}: required when {ENV_NATIVE_STORE} is set");
+        };
+        let objects = non_empty(lookup(ENV_NATIVE_OBJECTS))
+            .unwrap_or_else(|| DEFAULT_NATIVE_OBJECTS.to_owned())
+            .split(',')
+            .map(|name| name.trim().to_owned())
+            .filter(|name| !name.is_empty())
+            .collect::<Vec<_>>();
+        if objects.is_empty() {
+            bail!("{ENV_NATIVE_OBJECTS}: names no object");
+        }
+        let unserved = match non_empty(lookup(ENV_UNSERVED)).as_deref() {
+            None | Some("refuse") => Unserved::Refuse,
+            Some("forward") => Unserved::Forward,
+            Some(other) => bail!("{ENV_UNSERVED}: must be `refuse` or `forward`, not {other:?}"),
+        };
+        let text_order = match non_empty(lookup(ENV_TEXT_ORDER)).as_deref() {
+            None | Some("refuse") => TextOrder::Refuse,
+            Some("code-point") => TextOrder::CodePoint,
+            Some(other) => {
+                bail!("{ENV_TEXT_ORDER}: must be `refuse` or `code-point`, not {other:?}")
+            }
+        };
+        Ok(Some(Self {
+            store: PathBuf::from(store),
+            definitions: PathBuf::from(definitions),
+            objects,
+            unserved,
+            text_order,
+        }))
+    }
+}
+
 /// Validates the upstream base URL: `http` or `https`, a host, no query, no
 /// fragment. Trailing slashes are removed, because the original request path
 /// (which always starts with `/`) is appended to it verbatim.
@@ -173,7 +283,10 @@ mod tests {
     #[test]
     fn defaults() {
         let config = from(&[]).unwrap();
-        assert_eq!(config.listen, "127.0.0.1:3400".parse().unwrap());
+        assert_eq!(
+            config.listen,
+            "127.0.0.1:3400".parse::<SocketAddr>().unwrap()
+        );
         assert_eq!(config.upstream, "http://127.0.0.1:3000");
         assert_eq!(config.connect_timeout, Duration::from_millis(5000));
     }
@@ -186,7 +299,7 @@ mod tests {
             (ENV_CONNECT_TIMEOUT_MS, "250"),
         ])
         .unwrap();
-        assert_eq!(config.listen, "0.0.0.0:8080".parse().unwrap());
+        assert_eq!(config.listen, "0.0.0.0:8080".parse::<SocketAddr>().unwrap());
         assert_eq!(config.upstream, "http://node.internal:3000");
         assert_eq!(config.connect_timeout, Duration::from_millis(250));
     }
@@ -214,6 +327,91 @@ mod tests {
         assert_eq!(config.principal, "demo-admin");
         let config = lookup(&[(ENV_RECORD_DIR, "rec"), (ENV_RECORD_PRINCIPAL, " ")]).unwrap();
         assert_eq!(config.principal, "unknown");
+    }
+
+    fn native(vars: &[(&str, &str)]) -> anyhow::Result<Option<NativeConfig>> {
+        let map: HashMap<String, String> = vars
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect();
+        NativeConfig::from_lookup(|name| map.get(name).cloned())
+    }
+
+    #[test]
+    fn native_serving_is_off_unless_the_store_is_set() {
+        assert_eq!(native(&[]).unwrap(), None);
+        assert_eq!(native(&[(ENV_UNSERVED, "forward")]).unwrap(), None);
+        assert_eq!(native(&[(ENV_NATIVE_STORE, "  ")]).unwrap(), None);
+    }
+
+    #[test]
+    fn native_defaults_refuse_unserved_requests_and_serve_person_and_company() {
+        let config = native(&[
+            (ENV_NATIVE_STORE, "/s"),
+            (ENV_NATIVE_DEFINITIONS, "/d.json"),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(config.unserved, Unserved::Refuse);
+        assert_eq!(config.text_order, TextOrder::Refuse);
+        assert_eq!(config.objects, ["person", "company"]);
+        assert_eq!(config.store, PathBuf::from("/s"));
+        assert_eq!(config.definitions, PathBuf::from("/d.json"));
+        // an empty value of the switch is the default too
+        let config = native(&[
+            (ENV_NATIVE_STORE, "/s"),
+            (ENV_NATIVE_DEFINITIONS, "/d.json"),
+            (ENV_UNSERVED, " "),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(config.unserved, Unserved::Refuse);
+    }
+
+    #[test]
+    fn native_explicit_values_and_errors() {
+        let config = native(&[
+            (ENV_NATIVE_STORE, "/s"),
+            (ENV_NATIVE_DEFINITIONS, "/d.json"),
+            (ENV_NATIVE_OBJECTS, "person, companies ,"),
+            (ENV_UNSERVED, "forward"),
+            (ENV_TEXT_ORDER, "code-point"),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(config.unserved, Unserved::Forward);
+        assert_eq!(config.text_order, TextOrder::CodePoint);
+        assert_eq!(config.objects, ["person", "companies"]);
+        for (vars, name) in [
+            (vec![(ENV_NATIVE_STORE, "/s")], ENV_NATIVE_DEFINITIONS),
+            (
+                vec![
+                    (ENV_NATIVE_STORE, "/s"),
+                    (ENV_NATIVE_DEFINITIONS, "/d"),
+                    (ENV_UNSERVED, "maybe"),
+                ],
+                ENV_UNSERVED,
+            ),
+            (
+                vec![
+                    (ENV_NATIVE_STORE, "/s"),
+                    (ENV_NATIVE_DEFINITIONS, "/d"),
+                    (ENV_NATIVE_OBJECTS, " , "),
+                ],
+                ENV_NATIVE_OBJECTS,
+            ),
+            (
+                vec![
+                    (ENV_NATIVE_STORE, "/s"),
+                    (ENV_NATIVE_DEFINITIONS, "/d"),
+                    (ENV_TEXT_ORDER, "locale"),
+                ],
+                ENV_TEXT_ORDER,
+            ),
+        ] {
+            let err = native(&vars).unwrap_err();
+            assert!(format!("{err:#}").contains(name), "{err:#}");
+        }
     }
 
     #[test]

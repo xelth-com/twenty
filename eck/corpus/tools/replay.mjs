@@ -1,6 +1,9 @@
 // Replays the corpus against the Node server (A) and the gateway (B) with crm-difftest (WP-007, acceptance 3 and 4).
 //
 //   node eck/corpus/tools/replay.mjs [--corpus eck/corpus/v2.59.3] [--rec-dir <dir>] [--report <file.json>] [--max-diffs 20]
+//        [--operations FindManyPeople,AggregatePeople] [--native-store <dir> --native-definitions <file> [--native-objects person,company] [--unserved refuse|forward] [--text-order refuse|code-point]]
+//   With --native-store the gateway answers the record requests it can from that store (WP-036);
+//   --operations replays only those operation names and prints a table per operation.
 //
 // - signs in as the demo user through the API, the way the frontend does (cookie session), and keeps the
 //   cookie in <rec-dir>/session-cookie.txt - outside the repository; the value is never printed;
@@ -75,12 +78,22 @@ const files = fs.readdirSync(CORPUS).filter((f) => f.endsWith('.jsonl')).sort().
 if (files.length === 0) throw new Error(`no .jsonl files in ${CORPUS}`);
 const cookieFile = await signIn();
 await assertSessionWorks(cookieFile);
-const gateway = await startGateway({ recordDir: '', listen: '127.0.0.1:3410', logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true });
+const nativeEnv = {};
+if (opt('native-store', '')) {
+  nativeEnv.ECK_CRM_NATIVE_STORE = path.resolve(opt('native-store', ''));
+  nativeEnv.ECK_CRM_NATIVE_DEFINITIONS = path.resolve(opt('native-definitions', path.join(path.dirname(nativeEnv.ECK_CRM_NATIVE_STORE), 'definitions.json')));
+  if (opt('native-objects', '')) nativeEnv.ECK_CRM_NATIVE_OBJECTS = opt('native-objects', '');
+}
+if (opt('unserved', '')) nativeEnv.ECK_CRM_UNSERVED = opt('unserved', '');
+if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
+if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
+const gateway = await startGateway({ recordDir: '', listen: '127.0.0.1:3410', logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
 let code = 1;
 try {
   const exe = path.join(targetDir(), 'debug', process.platform === 'win32' ? 'crm-difftest.exe' : 'crm-difftest');
   const cliArgs = ['--corpus', ...files, '--a', A, '--b', B, '--cookie-file', cookieFile, '--origin', REPLAY_ORIGIN, '--b-header', `host=${REPLAY_HOST}`, '--max-diffs', opt('max-diffs', '20')];
   if (fs.existsSync(IGNORE)) cliArgs.push('--ignore-file', IGNORE);
+  if (opt('operations', '')) cliArgs.push('--operations', opt('operations', ''));
   const report = opt('report', '');
   if (report) cliArgs.push('--report', path.resolve(report));
   const run = spawnSync(exe, cliArgs, { stdio: 'inherit', env: { ...process.env, RUST_LOG: 'warn' } });
