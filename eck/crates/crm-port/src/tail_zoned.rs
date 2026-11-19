@@ -520,6 +520,29 @@ impl ZonedDateTime {
         Ok(ZonedDateTime { epoch_ns, zone })
     }
 
+    /// `PlainDate.prototype.toZonedDateTime(timeZone)`: the first instant of the ISO date in the zone (as
+    /// [`Self::start_of_day`]). Added for Q-055; pinned by `tail-view-filter-dates.json`.
+    pub fn start_of_plain_date(
+        year: i64,
+        month: u32,
+        day: u32,
+        zone: Arc<ZoneInfo>,
+    ) -> Result<ZonedDateTime, TemporalError> {
+        let midnight = IsoDateTime {
+            year,
+            month,
+            day,
+            hour: 0,
+            minute: 0,
+            second: 0,
+            nanosecond: 0,
+        };
+        let local_ns = midnight.as_utc_ns();
+        check_local_within_limits(local_ns)?;
+        let epoch_ns = zone.start_of_day_epoch_ns(local_ns)?;
+        ZonedDateTime::from_epoch_ns(epoch_ns, zone)
+    }
+
     /// `Temporal.Now.zonedDateTimeISO(zone)` with the clock passed in: `now_epoch_ns` is what the clock said.
     pub fn now_in(now_epoch_ns: i128, zone_id: &str) -> Result<ZonedDateTime, TemporalError> {
         ZonedDateTime::from_epoch_ns(now_epoch_ns, resolve_zone(zone_id)?)
