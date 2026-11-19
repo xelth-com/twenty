@@ -50,8 +50,46 @@ pub fn add_default_order_by_id(order_by: Vec<Value>) -> Vec<Value> {
     }
 }
 
+/// Every own property name of `Object.prototype` (Node v24.13.0,
+/// `Object.getOwnPropertyNames(Object.prototype)`): `direction in
+/// OrderByDirection` is the `in` operator, which also finds inherited
+/// properties, so each of these passes the direction check upstream
+/// (parse-order-by-rest-request-common.util.ts:35) and becomes the direction
+/// string in the output (`a[toString]` -> `{"a": "toString"}`).
+const OBJECT_PROTOTYPE_PROPERTY_NAMES: &[&str] = &[
+    "constructor",
+    "__defineGetter__",
+    "__defineSetter__",
+    "hasOwnProperty",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toString",
+    "valueOf",
+    "__proto__",
+    "toLocaleString",
+];
+
+/// `direction in OrderByDirection`.
+fn is_allowed_direction(direction: &str) -> bool {
+    OrderByDirection::from_code(direction).is_some()
+        || OBJECT_PROTOTYPE_PROPERTY_NAMES.contains(&direction)
+}
+
 /// `parseOrderBy`: the common parser. `order_by_query` of `None` is a query
 /// parameter that is absent (or not a string upstream).
+///
+/// Reproduced from the source, rows of `rest-order-by-parser.json` checked:
+/// `const [fieldName, directionWithRightBracket] = orderByItem.split('[')`
+/// keeps the FIRST and SECOND element of the split (anything after a second
+/// `[` is dropped: `a[AscNullsFirst[x]` has direction `AscNullsFirst`, and
+/// `a[b[c]` has direction `b`); `replace(']', '')` removes the first `]`
+/// only; the direction check is the `in` operator (see
+/// [`OBJECT_PROTOTYPE_PROPERTY_NAMES`]); and `fieldResult['__proto__'] =
+/// 'Asc...'` assigns a string to the prototype slot, which JS ignores and
+/// creates no key (a `__proto__` key built by `{ [field]: fieldResult }`
+/// is a real own key).
 pub fn parse_order_by(
     order_by_query: Option<&str>,
 ) -> Result<Vec<Value>, RestInputRequestParserException> {
@@ -62,18 +100,15 @@ pub fn parse_order_by(
     let mut result: Vec<Value> = Vec::new();
 
     for order_by_item in order_by_query.split(',') {
-        let (item_fields, item_direction): (&str, OrderByDirection) = if order_by_item.contains('[')
+        let (item_fields, item_direction): (&str, String) = if order_by_item.contains('[')
             && order_by_item.contains(']')
         {
-            // JS `const [a, b] = item.split('[')` keeps the FIRST '['
-            // split and discards the rest; `replace(']', '')` removes
-            // the FIRST ']' only.
-            let mut parts = order_by_item.splitn(2, '[');
+            let mut parts = order_by_item.split('[');
             let field_name = parts.next().unwrap_or("");
             let direction_with_right_bracket = parts.next().unwrap_or("");
             let direction = direction_with_right_bracket.replacen(']', "", 1);
 
-            let Some(parsed) = OrderByDirection::from_code(direction.as_str()) else {
+            if !is_allowed_direction(&direction) {
                 return Err(RestInputRequestParserException::new(
                         format!(
                             "'order_by' direction '{direction}' invalid. Allowed values are {}. eg: ?order_by=field_1[AscNullsFirst],field_2[DescNullsLast],field_3",
@@ -81,32 +116,29 @@ pub fn parse_order_by(
                         ),
                         RestInputRequestParserExceptionCode::InvalidOrderByQueryParam,
                     ));
-            };
-            (field_name, parsed)
+            }
+            (field_name, direction)
         } else {
-            (order_by_item, DEFAULT_ORDER_DIRECTION)
+            (order_by_item, DEFAULT_ORDER_DIRECTION.as_str().to_string())
         };
 
-        // fields.split('.').reverse().reduce: the deepest field carries the
-        // direction, the others wrap it.
+        // fields.split('.').reverse().forEach: `None` is the empty object
+        // `{}`; the deepest field carries the direction, the others wrap it.
         let mut field_result: Option<(String, Value)> = None;
         for field in item_fields.split('.').rev() {
-            field_result = Some(match field_result {
-                Some((key, value)) => (
+            field_result = match field_result {
+                Some((key, value)) => Some((
                     field.to_string(),
                     Value::Object(one_key_object(&key, value)),
-                ),
-                None => (
-                    field.to_string(),
-                    Value::String(item_direction.as_str().to_string()),
-                ),
-            });
+                )),
+                // `fieldResult['__proto__'] = 'AscNullsFirst'` sets no key
+                None if field == "__proto__" => None,
+                None => Some((field.to_string(), Value::String(item_direction.clone()))),
+            };
         }
+        // Object.keys(fieldResult).map(...): at most one key
         if let Some((key, value)) = field_result {
             result.push(Value::Object(one_key_object(&key, value)));
-        } else {
-            // item_fields was empty: an empty field-result object
-            // contributes no keys, as upstream's `Object.keys({}).map`.
         }
     }
 
@@ -248,6 +280,88 @@ mod tests {
                 json!({"field": {"id": "AscNullsFirst"}}),
                 json!({"id": "AscNullsLast"}),
             ]
+        );
+    }
+
+    // ---- golden replay (eck/contract/js-golden/rest-order-by-parser.json)
+
+    #[test]
+    fn golden_rest_order_by_parser() {
+        use crate::golden::{self, query_param, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/rest-order-by-parser.json"
+        ));
+        let stats = golden::replay("rest-order-by-parser", &golden, |row| {
+            let (key, parse): (&str, fn(Option<&str>) -> _) = match row.function.as_deref() {
+                Some("parseOrderByRestRequest") => ("order_by", parse_order_by_rest_request),
+                Some("parseOrderByForRecordsWithGroupByRestRequest") => (
+                    "order_by_for_records",
+                    parse_order_by_for_records_with_group_by_rest_request,
+                ),
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            };
+            let query = match query_param(&row.input, key) {
+                Ok(query) => query,
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            // `typeof orderByQuery !== 'string'` (an array, an object, a
+            // number ...) takes the default branch, like an absent value
+            match parse(query.as_ref().and_then(|value| value.as_str())) {
+                Ok(list) => Outcome::Output(Value::Array(list)),
+                Err(error) => Outcome::Throws {
+                    message: error.message().to_string(),
+                    code: Some(error.code().as_str().to_string()),
+                    user_friendly_message: Some(error.user_friendly_message().to_string()),
+                },
+            }
+        });
+        assert_eq!(stats.replayed, 1233);
+    }
+
+    #[test]
+    fn split_on_left_bracket_keeps_the_second_element_only() {
+        // `const [fieldName, directionWithRightBracket] = item.split('[')`
+        // (parse-order-by-rest-request-common.util.ts:31)
+        assert_eq!(
+            parse_order_by(Some("a[AscNullsFirst[x]")).unwrap(),
+            vec![json!({"a": "AscNullsFirst"}), json!({"id": "AscNullsLast"})]
+        );
+        // `replace(']', '')` removes the first `]` only: the direction is `AscNullsFirst]`
+        let error = parse_order_by(Some("a[AscNullsFirst]]")).unwrap_err();
+        assert!(
+            error
+                .message()
+                .starts_with("'order_by' direction 'AscNullsFirst]' invalid."),
+            "{}",
+            error.message()
+        );
+        // the second element is `b` for `a[b[c]`
+        let error = parse_order_by(Some("a[b[c]")).unwrap_err();
+        assert!(error
+            .message()
+            .starts_with("'order_by' direction 'b' invalid."));
+    }
+
+    #[test]
+    fn object_prototype_names_pass_the_in_operator_check() {
+        // `direction in OrderByDirection` finds inherited properties
+        assert_eq!(
+            parse_order_by(Some("a[toString]")).unwrap(),
+            vec![json!({"a": "toString"}), json!({"id": "AscNullsLast"})]
+        );
+        // an own `__proto__` key is created only by the wrapping `{[field]: ..}`
+        assert_eq!(
+            parse_order_by(Some("__proto__.a")).unwrap(),
+            vec![
+                json!({"__proto__": {"a": "AscNullsFirst"}}),
+                json!({"id": "AscNullsLast"})
+            ]
+        );
+        // assigning to `__proto__` creates no key at all
+        assert_eq!(
+            parse_order_by(Some("__proto__")).unwrap(),
+            vec![json!({"id": "AscNullsLast"})]
         );
     }
 }
