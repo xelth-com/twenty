@@ -152,3 +152,10 @@ upstream: packages/twenty-server/src/engine/api/common/common-args-processors/fi
 tests: 29 of 29 upstream its (get-operators 5/5 with the it.each expanded, parse-number 4/4, array 3/3, is-empty-array 4/4, is-value 5/5, operator-for-type 5/5, field-reference 3/3); 2 own (remaining type mappings, field-reference recognition)
 not ported: nothing
 doubts: parse_number_value returns Value::Null for parseFloat's NaN (JSON cannot carry NaN; logged here and true to the spec's expectation of NaN in spirit only). FilterOperator is &str (the union's members are all static strings). An unknown FieldType answers an empty operator list where upstream's assertUnreachable is compile-time only
+
+## Q-019 validate_simple_fields
+status: done
+upstream: packages/twenty-server/src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/{validate-text-field,validate-boolean-field,validate-number-field,validate-numeric-field,validate-uuid-field,validate-raw-json-field,validate-array-field,validate-rating-and-select-field,validate-multi-select-field,validate-overridden-position-field}-or-throw.util.ts
+tests: 86 of 88 upstream its (text 10/10, boolean 9/10, number 13/13, numeric 7/7, uuid 5/5, raw-json 10/11, array 7/7, rating-and-select 5/5, multi-select 7/7, position 11/11); 2 own (message interpolation, code parameter)
+not ported: the two spec cases that pass a JavaScript FUNCTION as the value (boolean, raw-json) - no JSON representation exists; every other input of those specs is ported
+doubts: validators take JsValue (js.rs) because undefined and NaN are unreachable with serde_json alone; inspect() reproduces Node's util.inspect for the JSON domain ('x', [ 1, 2, 3 ], { key: 'value' }, undefined, NaN, ''). The error code is a parameter so Q-035's filter-side twins reuse the same functions with INVALID_ARGS_FILTER. The rating/select options-missing and multi-select options-missing errors use STANDARD_ERROR_MESSAGE as their friendly text
