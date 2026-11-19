@@ -7,8 +7,10 @@
 //! is refused here, not guessed), a missing value as `null`, `__typename`
 //! wherever asked. Plain fields and composites go through
 //! [`crate::document::present`]. A many-to-one relation is a record of the
-//! target object, loaded by its id by the caller; one-to-many relations are
-//! refused (the reference gives their rows in no stated order).
+//! target object, loaded by its id by the caller. A one-to-many relation is a
+//! connection inside the record, read from the target object's table by its
+//! join column ([`crate::relation`]); it is answered only where the reference's
+//! answer does not depend on an order it does not state.
 
 use std::collections::HashMap;
 
@@ -21,7 +23,8 @@ use crate::document::{key_entries, present, Data, KeyKind};
 use crate::metadata::{
     composite_sub_fields, FieldMetadata, FieldType, ObjectMetadata, RelationType, WorkspaceMetadata,
 };
-use crate::Unsupported;
+use crate::relation::{is_to_many_field, to_many_link, Children};
+use crate::{Rejection, Unsupported};
 
 type Sel = SelectionSet<'static, String>;
 type Fld = Field<'static, String>;
@@ -113,7 +116,64 @@ pub enum NodeItem {
         key: String,
         join_key: String,
         target: Box<NodePlan>,
+        /// True when the selection of the target names `deletedAt`. The
+        /// reference assigns a to-one target as a copy made before the
+        /// relations below it are loaded, except when `deletedAt` is
+        /// selected: only then are the relations below it in the answer
+        /// (see [`shape_node`]).
+        shows_deleted: bool,
     },
+    /// A one-to-many relation: a connection of the target's records.
+    ToMany(Box<ToManyPlan>),
+}
+
+/// A one-to-many relation selected as a connection inside a record.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToManyPlan {
+    /// The key in the answer (the field's name: aliases are refused).
+    pub key: String,
+    /// The field's name, in messages.
+    pub field: String,
+    /// The object whose records the connection holds.
+    pub target: Uuid,
+    /// The key of a target record that holds the parent's id.
+    pub join_key: String,
+    /// What is selected of the connection (`edges`, `totalCount`, ...).
+    pub connection: ConnectionPlan,
+    /// The relation's place in the selection, the response keys from the
+    /// root joined with dots: what the records read for it are stored under.
+    pub path: String,
+}
+
+/// Where a record sits in the selection.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Place {
+    /// The response keys of the relations above, joined with dots.
+    pub path: String,
+    /// True below a to-many relation: the reference refuses another to-many
+    /// relation anywhere below one.
+    pub below_to_many: bool,
+}
+
+impl Place {
+    /// The record of a find-one, or a node of a root find-many.
+    pub fn root() -> Place {
+        Place {
+            path: String::new(),
+            below_to_many: false,
+        }
+    }
+
+    fn below(&self, key: &str, to_many: bool) -> Place {
+        Place {
+            path: if self.path.is_empty() {
+                key.to_string()
+            } else {
+                format!("{}.{key}", self.path)
+            },
+            below_to_many: self.below_to_many || to_many,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -142,6 +202,24 @@ pub enum NestedItem {
 }
 
 impl NodePlan {
+    /// True when the record selects a relation of any kind.
+    pub fn has_relations(&self) -> bool {
+        self.items
+            .iter()
+            .any(|item| matches!(item, NodeItem::Relation { .. } | NodeItem::ToMany(_)))
+    }
+
+    /// The one-to-many relations of the record.
+    pub fn to_many(&self) -> Vec<&ToManyPlan> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                NodeItem::ToMany(plan) => Some(plan.as_ref()),
+                _ => None,
+            })
+            .collect()
+    }
+
     /// The many-to-one relations to load: the key that holds the id, and the
     /// target object.
     pub fn relations(&self) -> Vec<(&str, Uuid)> {
@@ -225,6 +303,16 @@ fn has_selection(field: &Fld) -> bool {
 /// The plain fields of a selection: no fragments, no alias, no directive, no
 /// arguments - each refused by name.
 fn plain_fields<'a>(selection: &'a Sel, context: &str) -> Result<Vec<&'a Fld>, Unsupported> {
+    plain_fields_taking(selection, context, &|_| false)
+}
+
+/// As [`plain_fields`], but a field for which `takes_arguments` is true may
+/// carry arguments (a to-many relation: the reference ignores them).
+fn plain_fields_taking<'a>(
+    selection: &'a Sel,
+    context: &str,
+    takes_arguments: &dyn Fn(&str) -> bool,
+) -> Result<Vec<&'a Fld>, Unsupported> {
     let mut out = Vec::with_capacity(selection.items.len());
     for item in &selection.items {
         let field = match item {
@@ -253,7 +341,7 @@ fn plain_fields<'a>(selection: &'a Sel, context: &str) -> Result<Vec<&'a Fld>, U
                 field.name
             )));
         }
-        if !field.arguments.is_empty() {
+        if !field.arguments.is_empty() && !takes_arguments(&field.name) {
             return Err(Unsupported::new(format!(
                 "an argument on `{}` in {context}",
                 field.name
@@ -269,6 +357,20 @@ pub fn plan_connection(
     workspace: &WorkspaceMetadata,
     object: &ObjectMetadata,
     selection: &Sel,
+) -> Result<ConnectionPlan, Unsupported> {
+    plan_connection_at(workspace, object, selection, &Place::root(), false)
+}
+
+/// The plan of a connection; `nested` for the connection of a to-many
+/// relation inside a record, which has no aggregate fields (the reference
+/// reads those per parent, over every related record: not served). Its nodes
+/// are at `place`.
+fn plan_connection_at(
+    workspace: &WorkspaceMetadata,
+    object: &ObjectMetadata,
+    selection: &Sel,
+    place: &Place,
+    nested: bool,
 ) -> Result<ConnectionPlan, Unsupported> {
     let typename = pascal(&object.name_singular);
     let context = format!("`{}`", object.name_plural);
@@ -314,7 +416,7 @@ pub fn plan_connection(
                             edge_items.push(EdgeItem::Cursor { key: edge_key });
                         }
                         "node" => {
-                            let plan = plan_node(workspace, object, &edge.selection_set, 0)?;
+                            let plan = plan_node(workspace, object, &edge.selection_set, place)?;
                             edge_items.push(EdgeItem::Node {
                                 key: edge_key,
                                 plan,
@@ -367,6 +469,12 @@ pub fn plan_connection(
                 // know, or a refusal that names it
                 match aggregate::parse(object, other) {
                     Ok(aggregate) => {
+                        if nested {
+                            return Err(Unsupported::new(format!(
+                                "the aggregate field `{other}` in the to-many relation {context}\
+                 (the reference computes it per parent over every related record)"
+                            )));
+                        }
                         no_selection(field, &context)?;
                         items.push(ConnItem::Aggregate { key, aggregate });
                     }
@@ -396,18 +504,21 @@ fn no_selection(field: &Fld, context: &str) -> Result<(), Unsupported> {
 }
 
 /// The plan of a record: the `node` of an edge, a find-one's selection, or the
-/// target of a relation (`depth` 1).
+/// target of a relation; `place` says where it sits.
 pub fn plan_node(
     workspace: &WorkspaceMetadata,
     object: &ObjectMetadata,
     selection: &Sel,
-    depth: usize,
+    place: &Place,
 ) -> Result<NodePlan, Unsupported> {
     let context = format!("`{}`", object.name_singular);
     let entries = key_entries(object);
     let mut items = Vec::new();
     let mut seen: Vec<&str> = Vec::new();
-    for field in plain_fields(selection, &context)? {
+    // A to-many relation of the object may carry arguments: the reference
+    // accepts and ignores every argument there.
+    let takes_arguments = |name: &str| object.field_by_name(name).is_some_and(is_to_many_field);
+    for field in plain_fields_taking(selection, &context, &takes_arguments)? {
         let name = field.name.as_str();
         if seen.contains(&name) {
             return Err(Unsupported::new(format!(
@@ -487,7 +598,7 @@ pub fn plan_node(
             )));
         }
         items.push(plan_relation(
-            workspace, object, field_meta, field, &context, depth,
+            workspace, object, field_meta, field, &context, place,
         )?);
     }
     Ok(NodePlan {
@@ -520,23 +631,26 @@ fn plan_relation(
     field_meta: &FieldMetadata,
     field: &Fld,
     context: &str,
-    depth: usize,
+    place: &Place,
 ) -> Result<NodeItem, Unsupported> {
     let name = field_meta.name.as_str();
-    let many_to_one = field_meta.field_type == FieldType::Relation
-        && !field_meta.is_morph_head()
-        && matches!(
-            &field_meta.relation,
-            Some(relation) if relation.relation_type == Some(RelationType::ManyToOne)
-        );
-    if !many_to_one {
-        return Err(Unsupported::new(format!(
-            "`{name}` of {context}: a to-many or morph relation (the reference gives its rows in no stated order)"
-        )));
+    if is_to_many_field(field_meta) {
+        return plan_to_many(workspace, object, field_meta, field, context, place);
     }
-    if depth >= 1 {
+    // A to-one relation: a plain one, or a member of a morph relation (which
+    // holds a join column like any other; the head holds none and is not a
+    // field of the schema).
+    let to_one = matches!(
+        &field_meta.relation,
+        Some(relation) if relation.relation_type == Some(RelationType::ManyToOne)
+    ) && match field_meta.field_type {
+        FieldType::Relation => true,
+        FieldType::MorphRelation => !field_meta.is_morph_head(),
+        _ => false,
+    };
+    if !to_one {
         return Err(Unsupported::new(format!(
-            "`{name}` of {context}: a relation inside a relation"
+            "`{name}` of {context}: a morph relation that is not a member's many-to-one (a head or a morph one-to-many)"
         )));
     }
     if !has_selection(field) {
@@ -563,12 +677,61 @@ fn plan_relation(
             "`{name}` of {context}: no join column `{join_key}` is stored"
         )));
     }
-    let plan = plan_node(workspace, target, &field.selection_set, depth + 1)?;
+    let plan = plan_node(
+        workspace,
+        target,
+        &field.selection_set,
+        &place.below(&field.name, false),
+    )?;
+    let shows_deleted = plan.items.iter().any(
+        |item| matches!(item, NodeItem::Value { stored_key, .. } if stored_key == "deletedAt"),
+    );
     Ok(NodeItem::Relation {
         key: field.name.clone(),
         join_key,
         target: Box::new(plan),
+        shows_deleted,
     })
+}
+
+/// A one-to-many relation selected as a connection.
+fn plan_to_many(
+    workspace: &WorkspaceMetadata,
+    object: &ObjectMetadata,
+    field_meta: &FieldMetadata,
+    field: &Fld,
+    context: &str,
+    place: &Place,
+) -> Result<NodeItem, Unsupported> {
+    let name = field_meta.name.as_str();
+    if place.below_to_many {
+        return Err(Unsupported::new(format!(
+            "`{name}` of {context}: a one-to-many relation below a one-to-many relation \
+                 (the reference answers BAD_USER_INPUT: Query complexity is too high. One-to-Many \
+                 relation cannot be nested in another One-to-Many relation.)"
+        )));
+    }
+    if !has_selection(field) {
+        return Err(Unsupported::new(format!(
+            "the relation `{name}` of {context} selected without fields"
+        )));
+    }
+    let link = to_many_link(workspace, object, field_meta)?;
+    let target = workspace.object_by_id(link.target).ok_or_else(|| {
+        Unsupported::new(format!(
+            "`{name}` of {context}: the target object is not known"
+        ))
+    })?;
+    let below = place.below(&field.name, true);
+    let connection = plan_connection_at(workspace, target, &field.selection_set, &below, true)?;
+    Ok(NodeItem::ToMany(Box::new(ToManyPlan {
+        key: field.name.clone(),
+        field: name.to_string(),
+        target: link.target,
+        join_key: link.join_key,
+        connection,
+        path: below.path,
+    })))
 }
 
 /// The sub-fields a JSON-object part allows, and the name GraphQL gives the
@@ -669,10 +832,13 @@ fn plan_parts(
     Ok(parts)
 }
 
-/// The records loaded for the relations of a page: by target object, by id.
+/// The records loaded for the relations of a page: by target object, by id
+/// (the targets of to-one relations), and the records of each to-many
+/// relation, by the relation's key in the answer.
 #[derive(Debug, Default)]
 pub struct Related {
     by_object: HashMap<Uuid, HashMap<String, Data>>,
+    children: HashMap<String, Children>,
 }
 
 impl Related {
@@ -684,8 +850,18 @@ impl Related {
         self.by_object.entry(object).or_default().insert(id, data);
     }
 
-    fn get(&self, object: Uuid, id: &str) -> Option<&Data> {
+    /// A loaded target record, by object and id.
+    pub fn get(&self, object: Uuid, id: &str) -> Option<&Data> {
         self.by_object.get(&object)?.get(id)
+    }
+
+    /// What was read for the to-many relation selected under `key`.
+    pub fn insert_children(&mut self, key: &str, children: Children) {
+        self.children.insert(key.to_string(), children);
+    }
+
+    pub fn children(&self, key: &str) -> Option<&Children> {
+        self.children.get(key)
     }
 }
 
@@ -736,12 +912,44 @@ pub fn relation_ids(plan: &NodePlan, rows: &[&Data]) -> Vec<(Uuid, Vec<String>)>
     out
 }
 
-/// The answer for one connection.
+/// The most relation hops below a root record: the reference answers a
+/// record at depth 5 with `Maximum depth of 5 reached` (asked of it: a record
+/// of a to-one chain four deep is answered, one five deep is the error).
+pub const CONNECTION_MAX_DEPTH: usize = 5;
+
+/// The reference's error for a record at [`CONNECTION_MAX_DEPTH`]: as it
+/// answers it (root field `null`, this error beside it).
+fn depth_error() -> Unsupported {
+    Unsupported::rejected(
+        format!(
+            "a record at depth {CONNECTION_MAX_DEPTH} (the reference answers `Maximum depth of {CONNECTION_MAX_DEPTH} reached`)"
+        ),
+        Rejection {
+            message: format!("Maximum depth of {CONNECTION_MAX_DEPTH} reached"),
+            sub_code: "MAX_DEPTH_REACHED".into(),
+            user_friendly_message: "An error occurred.".into(),
+            code: "BAD_USER_INPUT".into(),
+        },
+    )
+}
+
+/// The answer for one connection of a root field.
 pub fn shape_connection(
     workspace: &WorkspaceMetadata,
     plan: &ConnectionPlan,
     page: &PageData,
     related: &Related,
+) -> Result<Value, Unsupported> {
+    shape_connection_at(workspace, plan, page, related, 0)
+}
+
+/// The answer for a connection whose nodes are at `depth`.
+fn shape_connection_at(
+    workspace: &WorkspaceMetadata,
+    plan: &ConnectionPlan,
+    page: &PageData,
+    related: &Related,
+    depth: usize,
 ) -> Result<Value, Unsupported> {
     let mut out = Map::new();
     for item in &plan.items {
@@ -781,7 +989,14 @@ pub fn shape_connection(
                             EdgeItem::Node { key, plan } => {
                                 edge.insert(
                                     key.clone(),
-                                    shape_node(workspace, plan, &row.stored, related)?,
+                                    shape_node_at(
+                                        workspace,
+                                        plan,
+                                        &row.stored,
+                                        related,
+                                        depth,
+                                        false,
+                                    )?,
                                 );
                             }
                         }
@@ -828,17 +1043,72 @@ pub fn shape_connection(
     Ok(Value::Object(out))
 }
 
-/// One record, shaped as selected.
+/// One record of a root field, shaped as selected.
 pub fn shape_node(
     workspace: &WorkspaceMetadata,
     plan: &NodePlan,
     stored: &Data,
     related: &Related,
 ) -> Result<Value, Unsupported> {
+    shape_node_at(workspace, plan, stored, related, 0, false)
+}
+
+/// True when a loaded record is soft-deleted.
+fn is_deleted(data: &Data) -> bool {
+    data.get("deletedAt").is_some_and(|value| !value.is_null())
+}
+
+/// One record at `depth`, shaped as selected.
+///
+/// `copy` is true for the target of a to-one relation whose selection does
+/// not name `deletedAt`. The reference assigns such a target as a copy made
+/// *before* the relations below it are loaded, so the relations below it are
+/// not in the answer: a to-one is `null`, a to-many an empty connection, and
+/// a join column is what is stored. Where `deletedAt` is selected the record
+/// itself is assigned and its relations are there (found on the reference:
+/// `person { company { people { ... } } }` is empty, with `deletedAt` on the
+/// company it is not; the record page always selects `deletedAt`).
+///
+/// A to-one target that is soft-deleted is `null`, and so is the join column
+/// that points at it, wherever that column is selected in the record (found
+/// on the reference: a timeline activity of a deleted `eckProbe` has
+/// `targetEckProbeId: null`).
+fn shape_node_at(
+    workspace: &WorkspaceMetadata,
+    plan: &NodePlan,
+    stored: &Data,
+    related: &Related,
+    depth: usize,
+    copy: bool,
+) -> Result<Value, Unsupported> {
+    if depth >= CONNECTION_MAX_DEPTH {
+        return Err(depth_error());
+    }
     let object = workspace
         .object_by_id(plan.object_id)
         .ok_or_else(|| Unsupported::new("the object of the selection is not known"))?;
     let shown = present(object, stored);
+    // Join columns that point at a soft-deleted target read as null.
+    let mut nulled: Vec<&str> = Vec::new();
+    if !copy {
+        for item in &plan.items {
+            if let NodeItem::Relation {
+                join_key, target, ..
+            } = item
+            {
+                let id = match stored.get(join_key) {
+                    Some(Value::String(id)) => Some(id.as_str()),
+                    _ => None,
+                };
+                if id
+                    .and_then(|id| related.get(target.object_id, id))
+                    .is_some_and(is_deleted)
+                {
+                    nulled.push(join_key.as_str());
+                }
+            }
+        }
+    }
     let mut out = Map::new();
     for item in &plan.items {
         match item {
@@ -846,10 +1116,12 @@ pub fn shape_node(
                 out.insert(key.clone(), Value::String(value.clone()));
             }
             NodeItem::Value { key, stored_key } => {
-                out.insert(
-                    key.clone(),
-                    shown.get(stored_key).cloned().unwrap_or(Value::Null),
-                );
+                let value = if nulled.contains(&stored_key.as_str()) {
+                    Value::Null
+                } else {
+                    shown.get(stored_key).cloned().unwrap_or(Value::Null)
+                };
+                out.insert(key.clone(), value);
             }
             NodeItem::Files { key, stored_key } => {
                 match shown.get(stored_key) {
@@ -876,16 +1148,87 @@ pub fn shape_node(
                 key,
                 join_key,
                 target,
+                shows_deleted,
             } => {
                 let id = match stored.get(join_key) {
                     Some(Value::String(id)) => Some(id.as_str()),
                     _ => None,
                 };
-                let value = match id.and_then(|id| related.get(target.object_id, id)) {
-                    Some(data) => shape_node(workspace, target, data, related)?,
-                    None => Value::Null,
+                let value = if copy {
+                    // not in the copy the reference answers from
+                    Value::Null
+                } else {
+                    match id.and_then(|id| related.get(target.object_id, id)) {
+                        Some(data) if !is_deleted(data) => shape_node_at(
+                            workspace,
+                            target,
+                            data,
+                            related,
+                            depth + 1,
+                            !shows_deleted,
+                        )?,
+                        _ => Value::Null,
+                    }
                 };
                 out.insert(key.clone(), value);
+            }
+            NodeItem::ToMany(plan) if copy => {
+                // not in the copy: an empty connection
+                let page = PageData {
+                    rows: Vec::new(),
+                    total_count: Some(0),
+                    aggregates: HashMap::new(),
+                    has_next_page: false,
+                    has_previous_page: false,
+                };
+                out.insert(
+                    plan.key.clone(),
+                    shape_connection_at(workspace, &plan.connection, &page, related, depth + 1)?,
+                );
+            }
+            NodeItem::ToMany(plan) => {
+                let parent = match stored.get("id") {
+                    Some(Value::String(id)) => id.as_str(),
+                    _ => return Err(Unsupported::new("a record without an id")),
+                };
+                let children = related.children(&plan.path).ok_or_else(|| {
+                    Unsupported::new(format!(
+                        "the relation `{}` of `{}` was asked for and not loaded",
+                        plan.field, object.name_singular
+                    ))
+                })?;
+                let shows = plan.connection.wants_rows();
+                if shows && !children.rows_read() {
+                    return Err(Unsupported::new(format!(
+                        "the records of `{}` were asked for and only counted",
+                        plan.field
+                    )));
+                }
+                let (count, rows) = children.decide(parent, shows).map_err(|why| {
+                    Unsupported::new(why.describe(&plan.field, &object.name_singular))
+                })?;
+                let mut page_rows = Vec::with_capacity(rows.len());
+                for row in rows {
+                    let id = match row.get("id") {
+                        Some(Value::String(id)) => id.as_str(),
+                        _ => return Err(Unsupported::new("a related record without an id")),
+                    };
+                    page_rows.push(PageRow {
+                        stored: row.clone(),
+                        cursor: crate::cursor::encode_cursor(&[], id),
+                    });
+                }
+                let page = PageData {
+                    rows: page_rows,
+                    total_count: Some(count),
+                    aggregates: HashMap::new(),
+                    has_next_page: false,
+                    has_previous_page: false,
+                };
+                out.insert(
+                    plan.key.clone(),
+                    shape_connection_at(workspace, &plan.connection, &page, related, depth + 1)?,
+                );
             }
         }
     }
@@ -1010,10 +1353,6 @@ mod tests {
                 "countUniqueValuesName",
             ),
             ("{ people { edges { node { nope } } } }", "nope"),
-            (
-                "{ people { edges { node { company { people { edges { node { id } } } } } } } }",
-                "to-many",
-            ),
             ("{ people { edges { x: node { id } } } }", "alias"),
             (
                 "{ people { edges { node { id @skip(if: true) } } } }",
@@ -1045,19 +1384,6 @@ mod tests {
             let m = plan(query).expect_err(query).0;
             assert!(m.contains(needle), "{query}: {m}");
         }
-        // a to-many relation of the company
-        let ws = workspace();
-        let company = ws.object_by_id(Uuid::from_u128(COMPANY_ID)).unwrap();
-        let m = plan_connection(
-            &ws,
-            company,
-            &root_selection(
-                "{ companies { edges { node { people { edges { node { id } } } } } } }",
-            ),
-        )
-        .unwrap_err()
-        .0;
-        assert!(m.contains("people") && m.contains("to-many"), "{m}");
     }
 
     #[test]
@@ -1168,6 +1494,248 @@ mod tests {
         assert_eq!(
             shaped["edges"][0]["node"]["createdBy"]["context"],
             json!({"provider": "x", "__typename": "ActorContext"})
+        );
+    }
+
+    fn company_plan(query: &str) -> Result<ConnectionPlan, Unsupported> {
+        let ws = workspace();
+        let company = ws.object_by_id(Uuid::from_u128(COMPANY_ID)).unwrap();
+        plan_connection(&ws, company, &root_selection(query))
+    }
+
+    fn to_many_of(plan: &ConnectionPlan) -> &ToManyPlan {
+        plan.node_plan().unwrap().to_many()[0]
+    }
+
+    #[test]
+    fn a_to_many_relation_is_planned_with_its_target_and_join_key() {
+        let plan = company_plan(
+            "{ companies { edges { node { id people(first: 3, orderBy: [{position: DescNullsLast}]) { __typename totalCount pageInfo { hasNextPage } edges { __typename cursor node { id company { id } } } } } } } }",
+        )
+        .unwrap();
+        let many = to_many_of(&plan);
+        assert_eq!(many.key, "people");
+        assert_eq!(many.target, Uuid::from_u128(PERSON_ID));
+        assert_eq!(many.join_key, "companyId");
+        assert_eq!(many.path, "people");
+        assert!(many.connection.wants_total_count());
+        assert!(many.connection.wants_rows());
+        // the nodes are people, with their own to-one relation
+        let node = many.connection.node_plan().unwrap();
+        assert_eq!(node.object_id, Uuid::from_u128(PERSON_ID));
+        assert_eq!(node.relations().len(), 1);
+        // arguments are accepted and ignored: the same plan without them
+        let bare = company_plan(
+            "{ companies { edges { node { id people { __typename totalCount pageInfo { hasNextPage } edges { __typename cursor node { id company { id } } } } } } } }",
+        )
+        .unwrap();
+        assert_eq!(plan, bare);
+    }
+
+    #[test]
+    fn a_to_many_below_a_to_many_is_refused_through_any_chain() {
+        // company -> people (to-many) -> company (to-one) -> people (to-many again)
+        let m = company_plan(
+            "{ companies { edges { node { people { edges { node { company { deletedAt people { totalCount } } } } } } } } }",
+        )
+        .unwrap_err()
+        .0;
+        assert!(
+            m.contains("one-to-many relation below a one-to-many relation")
+                && m.contains("BAD_USER_INPUT"),
+            "{m}"
+        );
+    }
+
+    #[test]
+    fn a_to_many_below_a_to_one_is_planned_and_knows_whether_it_shows_deleted_at() {
+        let with =
+            plan("{ people { edges { node { company { deletedAt people { totalCount } } } } } }")
+                .unwrap();
+        let without =
+            plan("{ people { edges { node { company { people { totalCount } } } } } }").unwrap();
+        let shows = |plan: &ConnectionPlan| match &plan.node_plan().unwrap().items[0] {
+            NodeItem::Relation { shows_deleted, .. } => *shows_deleted,
+            other => panic!("{other:?}"),
+        };
+        assert!(shows(&with));
+        assert!(!shows(&without));
+        // the path of the to-many below the to-one
+        let NodeItem::Relation { target, .. } = &with.node_plan().unwrap().items[0] else {
+            panic!("a relation");
+        };
+        assert_eq!(target.to_many()[0].path, "company.people");
+    }
+
+    #[test]
+    fn what_a_to_many_selection_may_not_hold_is_refused_by_name() {
+        for (query, needle) in [
+            (
+                "{ companies { edges { node { people { totalCount minCreatedAt } } } } }",
+                "aggregate field `minCreatedAt`",
+            ),
+            (
+                "{ companies { edges { node { people { edges { cursor } } } } } }",
+                "without `node`",
+            ),
+            (
+                "{ companies { edges { node { x: people { totalCount } } } } }",
+                "alias",
+            ),
+            (
+                "{ companies { edges { node { people @skip(if: true) { totalCount } } } } }",
+                "directive",
+            ),
+            (
+                "{ companies { edges { node { people } } } }",
+                "without fields",
+            ),
+            (
+                "{ companies { edges { node { id(first: 1) } } } }",
+                "argument",
+            ),
+        ] {
+            let m = company_plan(query).expect_err(query).0;
+            assert!(m.contains(needle), "{query}: {m}");
+        }
+        // an unknown name is null, as at the root
+        let plan =
+            company_plan("{ companies { edges { node { people { fooBar totalCount } } } } }")
+                .unwrap();
+        assert!(matches!(
+            to_many_of(&plan).connection.items[0],
+            ConnItem::Null { .. }
+        ));
+    }
+
+    fn many_page(count: u64, rows: Vec<Value>) -> Related {
+        let mut related = Related::new();
+        related.insert_children(
+            "people",
+            Children::from_rows(
+                "companyId",
+                Some("deletedAt"),
+                rows.into_iter().map(data).collect(),
+            ),
+        );
+        let _ = count;
+        related
+    }
+
+    #[test]
+    fn a_to_many_is_shaped_with_the_connection_around_its_records() {
+        let ws = workspace();
+        let plan = company_plan(
+            "{ companies { edges { node { id people { __typename totalCount pageInfo { __typename hasNextPage hasPreviousPage startCursor endCursor } edges { __typename cursor node { __typename id jobTitle } } } } } } }",
+        )
+        .unwrap();
+        let node = plan.node_plan().unwrap();
+        let related = many_page(
+            1,
+            vec![json!({"id": "p1", "companyId": "c1", "jobTitle": null, "deletedAt": null})],
+        );
+        let shaped = shape_node(&ws, node, &data(json!({"id": "c1"})), &related).unwrap();
+        let cursor = crate::cursor::encode_cursor(&[], "p1");
+        assert_eq!(
+            shaped,
+            json!({"id": "c1", "people": {
+                "__typename": "PersonConnection", "totalCount": 1,
+                "pageInfo": {"__typename": "PageInfo", "hasNextPage": false, "hasPreviousPage": false,
+                             "startCursor": cursor, "endCursor": cursor},
+                "edges": [{"__typename": "PersonEdge", "cursor": cursor,
+                           "node": {"__typename": "Person", "id": "p1", "jobTitle": ""}}]}})
+        );
+        // a parent with no record: an empty connection
+        let none = shape_node(&ws, node, &data(json!({"id": "c9"})), &related).unwrap();
+        assert_eq!(
+            none["people"],
+            json!({"__typename": "PersonConnection", "totalCount": 0,
+                   "pageInfo": {"__typename": "PageInfo", "hasNextPage": false, "hasPreviousPage": false,
+                                "startCursor": null, "endCursor": null},
+                   "edges": []})
+        );
+        // a parent with several, shown: refused; counted only: served
+        let several = many_page(
+            2,
+            vec![
+                json!({"id": "p1", "companyId": "c1"}),
+                json!({"id": "p2", "companyId": "c1"}),
+            ],
+        );
+        let m = shape_node(&ws, node, &data(json!({"id": "c1"})), &several)
+            .unwrap_err()
+            .0;
+        assert!(
+            m.contains("2 related records") && m.contains("no stated order"),
+            "{m}"
+        );
+    }
+
+    #[test]
+    fn a_to_one_below_a_to_one_without_deleted_at_is_the_reference_copy() {
+        // person -> company (to-one) -> people (to-many): with `deletedAt` selected on the company the
+        // relation below is in the answer, without it the reference's copy has none
+        let ws = workspace();
+        let company = data(json!({"id": "c1", "name": "Acme", "deletedAt": null}));
+        let mut related = Related::new();
+        related.insert(Uuid::from_u128(COMPANY_ID), "c1".into(), company);
+        related.insert_children(
+            "company.people",
+            Children::from_rows(
+                "companyId",
+                Some("deletedAt"),
+                vec![data(json!({"id": "p1", "companyId": "c1"}))],
+            ),
+        );
+        let person = data(json!({"id": "p1", "companyId": "c1"}));
+        let with =
+            plan("{ people { edges { node { company { deletedAt people { totalCount } } } } } }")
+                .unwrap();
+        let shaped = shape_node(&ws, with.node_plan().unwrap(), &person, &related).unwrap();
+        assert_eq!(shaped["company"]["people"], json!({"totalCount": 1}));
+        let without =
+            plan("{ people { edges { node { company { people { totalCount } } } } } }").unwrap();
+        let shaped = shape_node(&ws, without.node_plan().unwrap(), &person, &related).unwrap();
+        assert_eq!(shaped["company"]["people"], json!({"totalCount": 0}));
+    }
+
+    #[test]
+    fn a_soft_deleted_to_one_target_is_null_and_so_is_its_join_column() {
+        let ws = workspace();
+        let mut related = Related::new();
+        related.insert(
+            Uuid::from_u128(COMPANY_ID),
+            "c1".into(),
+            data(json!({"id": "c1", "name": "Gone", "deletedAt": "2026-11-01T00:00:00.000000Z"})),
+        );
+        let person = data(json!({"id": "p1", "companyId": "c1"}));
+        let both = plan("{ people { edges { node { companyId company { id name } } } } }").unwrap();
+        let shaped = shape_node(&ws, both.node_plan().unwrap(), &person, &related).unwrap();
+        assert_eq!(shaped, json!({"companyId": null, "company": null}));
+        // the column alone, without the relation selected, is what is stored
+        let column = plan("{ people { edges { node { companyId } } } }").unwrap();
+        let shaped = shape_node(&ws, column.node_plan().unwrap(), &person, &related).unwrap();
+        assert_eq!(shaped, json!({"companyId": "c1"}));
+        // a target that is not there at all: null relation, the column as stored
+        let dangling = data(json!({"id": "p2", "companyId": "c9"}));
+        let shaped = shape_node(&ws, both.node_plan().unwrap(), &dangling, &related).unwrap();
+        assert_eq!(shaped, json!({"companyId": "c9", "company": null}));
+    }
+
+    #[test]
+    fn a_record_five_relations_deep_is_the_references_depth_error() {
+        let ws = workspace();
+        let one = plan("{ people { edges { node { id } } } }").unwrap();
+        let node = one.node_plan().unwrap();
+        let person = data(json!({"id": "p1"}));
+        assert!(shape_node_at(&ws, node, &person, &Related::new(), 4, false).is_ok());
+        let error = shape_node_at(&ws, node, &person, &Related::new(), 5, false).unwrap_err();
+        let rejection = error.1.expect("the reference's own error");
+        assert_eq!(
+            rejection.to_json(),
+            json!({"message": "Maximum depth of 5 reached", "extensions": {
+                "subCode": "MAX_DEPTH_REACHED", "userFriendlyMessage": "An error occurred.",
+                "code": "BAD_USER_INPUT"}})
         );
     }
 
