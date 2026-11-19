@@ -68,3 +68,10 @@ upstream: packages/twenty-shared/src/utils/filter/get-open-quote-after-character
 tests: 20 of 20 upstream its (add-default-conjunction 8/8, check-filter-query 2/2, parse-filter-content 10/10); 4 own
 not ported: nothing
 doubts: Conjunction + ROOT_FILTER_CONJUNCTION_REGEX are declared here rather than in Q-007's module (they live in parse-filter.util.ts upstream), per the queue note about the TS import cycle. is_wrapped_in_single_root_conjunction compares the closing index to chars().count()-1 where upstream compares to .length-1 (UTF-16 length); identical for every string whose last character is ')'. check_filter_query returns the concrete RestInputRequestParserException; PortError gained From impls for all six families this item
+
+## Q-007 rest_filter_parser
+status: done
+upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/filter-parser-utils/{parse-base-filter,format-field-values,parse-filter,parse-filter-rest-request}.util.ts
+tests: 13 of 13 upstream its (parse-base-filter 5/5, format-field-values 2/2, parse-filter 6/6); 6 own
+not ported: nothing
+doubts: FieldValue is its own enum (Text/Number/Bool/Array/Object(Vec<(String,FieldValue)>)) because serde_json::Value cannot carry the NaN of parseFloat('a') - the queue said "use serde_json::Value" for the unopened FieldValue type, but its own note to keep NaN as f64 forces this; to_json() maps NaN to null and canonicalises integral f64 to JSON integers (JS prints 1, not 1.0). js.rs now exists with js_parse_int/js_parse_float (numeric-prefix, hex for parseInt, Infinity for parseFloat). parse_filter_rest_request takes Option<&str>: upstream returns {} for any non-string query value, which only None can express here
