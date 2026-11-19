@@ -95,6 +95,12 @@ async fn run(args: Args) -> Result<ExitCode> {
         .map(report::NormalizerInfo::from_normalizer)
         .collect();
     for entry in &entries {
+        if let Some(wanted) = &args.operations {
+            let name = entry.record.request.operation_name().unwrap_or("");
+            if !wanted.iter().any(|w| w == name) {
+                continue;
+            }
+        }
         match decide(entry, args.include_mutations) {
             Decision::Replay => {
                 rep.summary.replayed += 1;
@@ -106,6 +112,9 @@ async fn run(args: Args) -> Result<ExitCode> {
     }
 
     report::print_summary(&rep);
+    if args.operations.is_some() {
+        report::print_operations(&rep);
+    }
     report::print_differing(&rep, args.max_diffs);
 
     let mut failed = rep.summary.different > 0 || rep.summary.errors > 0;
@@ -229,12 +238,66 @@ impl Replayer {
 }
 
 async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, rep: &mut Report) {
+    let outcome = replay_pair(replayer, rules, entry, rep).await;
+    let name = entry
+        .record
+        .request
+        .operation_name()
+        .unwrap_or("(none)")
+        .to_owned();
+    let counts = rep.operations.entry(name).or_default();
+    counts.requests += 1;
+    match outcome {
+        "different" => counts.different += 1,
+        "key_order" => counts.key_order += 1,
+        "unsupported" => counts.unsupported += 1,
+        "error" => counts.errors += 1,
+        _ => counts.equal += 1,
+    }
+}
+
+/// The reason of an `eck_unsupported` refusal, when B's answer is one: either
+/// HTTP 501 with an `eck_unsupported` key (the first form of the tester), or an
+/// HTTP 200 GraphQL answer whose first error carries
+/// `extensions.code == "eck_unsupported"` (what the gateway answers, ARCHITECTURE D4).
+fn unsupported_reason(status: u16, body: &Value) -> Option<String> {
+    if status == 501 {
+        if let Some(value) = body.as_object().and_then(|map| map.get("eck_unsupported")) {
+            return Some(
+                value
+                    .as_str()
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| value.to_string()),
+            );
+        }
+    }
+    let error = body.get("errors")?.as_array()?.first()?;
+    if error.pointer("/extensions/code")?.as_str()? == "eck_unsupported" {
+        return Some(
+            error
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned(),
+        );
+    }
+    None
+}
+
+/// Replays one entry against both servers and returns its outcome label:
+/// `equal`, `key_order`, `unsupported`, `different` or `error`.
+async fn replay_pair(
+    replayer: &Replayer,
+    rules: &ignore::Rules,
+    entry: &Entry,
+    rep: &mut Report,
+) -> &'static str {
     let reply_a = match replayer.send(&replayer.a, "A", entry, &[]).await {
         Ok(reply) => reply,
         Err(err) => {
             rep.summary.errors += 1;
             rep.pairs.push(Pair::error(entry, err));
-            return;
+            return "error";
         }
     };
     let reply_b = match replayer
@@ -245,25 +308,12 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
         Err(err) => {
             rep.summary.errors += 1;
             rep.pairs.push(Pair::error(entry, err));
-            return;
+            return "error";
         }
     };
 
-    // The "unsupported" answer: B answers 501 with a body carrying
-    // `eck_unsupported`; the pair is classed unsupported, not compared.
-    if reply_b.status == 501
-        && reply_b
-            .body
-            .as_object()
-            .is_some_and(|map| map.contains_key("eck_unsupported"))
-    {
-        let reason = match reply_b.body.get("eck_unsupported") {
-            Some(value) => value
-                .as_str()
-                .map(str::to_owned)
-                .unwrap_or_else(|| value.to_string()),
-            None => String::new(),
-        };
+    // The "unsupported" answer: the pair is classed unsupported, not compared.
+    if let Some(reason) = unsupported_reason(reply_b.status, &reply_b.body) {
         *rep.unsupported_reasons.entry(reason.clone()).or_insert(0) += 1;
         rep.summary.unsupported += 1;
         rep.pairs.push(Pair::unsupported(
@@ -272,7 +322,7 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
             reply_b.status,
             reason,
         ));
-        return;
+        return "unsupported";
     }
 
     let normalized_a = rules.normalize(&reply_a.body);
@@ -321,6 +371,7 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
             pair_diffs,
         ));
     }
+    outcome
 }
 
 /// Read an authentication secret (cookie or bearer) from a file. The content
@@ -352,6 +403,8 @@ struct Args {
     ignore_file: Option<String>,
     report: Option<String>,
     max_diffs: usize,
+    /// Replay only requests with one of these operation names.
+    operations: Option<Vec<String>>,
 }
 
 impl Args {
@@ -369,6 +422,7 @@ impl Args {
             ignore_file: None,
             report: None,
             max_diffs: DEFAULT_MAX_DIFFS,
+            operations: None,
         };
         let mut i = 0;
         while i < argv.len() {
@@ -409,6 +463,15 @@ impl Args {
                         format!("--b-header: invalid value for header `{name}`")
                     })?;
                     args.b_headers.push((name.to_owned(), value.to_owned()));
+                }
+                "--operations" => {
+                    let raw = take_value(&argv, &mut i, flag)?;
+                    args.operations = Some(
+                        raw.split(',')
+                            .map(|name| name.trim().to_owned())
+                            .filter(|name| !name.is_empty())
+                            .collect(),
+                    );
                 }
                 "--include-mutations" => args.include_mutations = true,
                 other => bail!("unknown argument `{other}`"),

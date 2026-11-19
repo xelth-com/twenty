@@ -389,3 +389,60 @@ reason = "signed file URLs carry a token that expires"
     std::fs::remove_file(&rules_path).ok();
     std::fs::remove_file(&report_path).ok();
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_graphql_eck_unsupported_error_is_unsupported_and_operations_filter_the_replay() {
+    // Three recorded requests, two of them named. Only the named `Wanted` ones are replayed.
+    let (a_url, mock_a) = spawn_mock(vec![
+        (200, r#"{"data":{"x":1}}"#.to_owned()),
+        (200, r#"{"data":{"x":2}}"#.to_owned()),
+    ])
+    .await;
+    let refused = r#"{"errors":[{"message":"filter operator `foo` on person.name","extensions":{"code":"eck_unsupported"}}],"data":null}"#;
+    let (b_url, mock_b) = spawn_mock(vec![
+        (200, refused.to_owned()),
+        (200, r#"{"data":{"x":9}}"#.to_owned()),
+    ])
+    .await;
+    let corpus = format!(
+        "{}\n{}\n{}\n",
+        line(1, "query Wanted { x }", Some("Wanted")),
+        line(2, "query Other { x }", Some("Other")),
+        line(3, "query Wanted { x }", Some("Wanted")),
+    );
+    let corpus_path = write_temp("t-ops-corpus.jsonl", &corpus);
+    let output = run(&[
+        "--corpus",
+        corpus_path.to_str().expect("utf-8 path"),
+        "--a",
+        a_url.as_str(),
+        "--b",
+        b_url.as_str(),
+        "--operations",
+        "Wanted",
+    ])
+    .await;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert!(
+        stdout.contains("replayed 2   equal 0   key_order 0   unsupported 1   different 1"),
+        "summary: {stdout}"
+    );
+    assert!(
+        stdout.contains("filter operator `foo` on person.name"),
+        "reason tallied: {stdout}"
+    );
+    assert!(
+        stdout.lines().any(|l| l.starts_with("Wanted")
+            && l.split_whitespace().collect::<Vec<_>>()
+                == ["Wanted", "2", "0", "0", "1", "1", "0"]),
+        "per-operation row: {stdout}"
+    );
+    assert!(
+        !stdout.contains("\nOther "),
+        "Other was not replayed: {stdout}"
+    );
+    for mock in [&mock_a, &mock_b] {
+        assert_eq!(mock.received.lock().expect("received lock").len(), 2);
+    }
+    std::fs::remove_file(&corpus_path).ok();
+}

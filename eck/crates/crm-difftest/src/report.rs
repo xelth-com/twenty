@@ -31,6 +31,17 @@ pub struct Summary {
     pub ignored: u64,
 }
 
+/// What happened to the requests of one operation name.
+#[derive(Debug, Default, Clone, Serialize)]
+pub struct OperationCounts {
+    pub requests: u64,
+    pub equal: u64,
+    pub key_order: u64,
+    pub unsupported: u64,
+    pub different: u64,
+    pub errors: u64,
+}
+
 /// The two status codes of a pair.
 #[derive(Debug, Serialize)]
 pub struct Status {
@@ -186,6 +197,8 @@ pub struct Report {
     pub normalizers: Vec<NormalizerInfo>,
     pub summary: Summary,
     pub unsupported_reasons: BTreeMap<String, u64>,
+    /// Per operation name (`(none)` for a request that carries none).
+    pub operations: BTreeMap<String, OperationCounts>,
     pub pairs: Vec<Pair>,
 }
 
@@ -197,6 +210,7 @@ impl Report {
             normalizers: Vec::new(),
             summary: Summary::default(),
             unsupported_reasons: BTreeMap::new(),
+            operations: BTreeMap::new(),
             pairs: Vec::new(),
         }
     }
@@ -220,6 +234,23 @@ pub fn print_summary(report: &Report) {
     );
     for (reason, count) in &report.unsupported_reasons {
         println!("unsupported ({count}) {reason}");
+    }
+}
+
+/// The per-operation table, printed when `--operations` selected a few names.
+pub fn print_operations(report: &Report) {
+    if report.operations.is_empty() {
+        return;
+    }
+    println!(
+        "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7}",
+        "operation", "requests", "equal", "key_order", "unsupported", "different", "errors"
+    );
+    for (name, c) in &report.operations {
+        println!(
+            "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7}",
+            name, c.requests, c.equal, c.key_order, c.unsupported, c.different, c.errors
+        );
     }
 }
 

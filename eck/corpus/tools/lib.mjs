@@ -20,7 +20,7 @@ export const targetDir = () => process.env.CARGO_TARGET_DIR ?? path.join(ECK, 't
 export const gatewayBinary = () => process.env.ECK_CRM_BIN ?? path.join(targetDir(), 'debug', exe('eck-crm'));
 
 /** Starts the gateway with recording on; resolves once /eck/healthz answers. */
-export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstream = 'http://127.0.0.1:3411', logFile, noRecord = false }) => {
+export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstream = 'http://127.0.0.1:3411', logFile, noRecord = false, env = {} }) => {
   if (!noRecord) fs.mkdirSync(recordDir, { recursive: true });
   const log = logFile ? fs.openSync(logFile, 'w') : 'ignore';
   const proc = spawn(gatewayBinary(), [], {
@@ -33,6 +33,7 @@ export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstr
       // method, path, status only; header values and bodies are never logged
       RUST_LOG: 'crm_gateway=debug',
       NO_COLOR: '1',
+      ...env, // for example the ECK_CRM_NATIVE_* variables of WP-036
     },
     stdio: ['ignore', log, log],
   });
