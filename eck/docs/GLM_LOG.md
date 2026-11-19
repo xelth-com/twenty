@@ -131,3 +131,10 @@ upstream: packages/twenty-server/src/engine/api/utils/resolve-order-by-leaves.ut
 tests: 16 of 16 upstream its ported (flatten 5, lenient/strict 2, RAW_JSON cursor 1, relation target resolution 2, permissions 3, no-valid-nested-direction 1, getCursorValueForLeaf 2); 0 own beyond the ported ones
 not ported: assertFieldIsReadableOrThrow itself (permission hook) - the walk takes an AssertFieldIsReadable closure parameter and the three permission spec cases run through a test closure emulating it, including the timeline-activity rule the third case actually exercises
 doubts: this item starts the port_metadata view (PortFieldMetadata/PortObjectMetadata/FieldMapsForObject, RelationType) with exactly the attributes this walk reads; build_field_maps_from_object_metadata reuses crm_core's join_column_name. The FlatEntityMaps universalIdentifier indirection is collapsed to HashMap<id,_>. Upstream asserts isNullable in fixtures but the walk never reads it - not in the view yet (Q-016 will need it). assertFieldIsReadable is a type alias to keep clippy's complexity lint quiet
+
+## Q-016 cursor_keyset_filter
+status: done
+upstream: packages/twenty-server/src/engine/api/utils/{build-cursor-keyset-condition,build-cursor-leaf-where-condition,compute-cursor-arg-filter}.util.ts
+tests: 24 of 24 upstream its (the whole compute-cursor-arg-filter.utils.spec.ts, one ported test per it)
+not ported: nothing
+doubts: the gtStrict/lt asymmetry ported as written (queue note). PortFieldMetadata gained is_nullable (`isNullable !== false`: only explicit false blocks the NULL branch). The default null check derives isStrictly NULL/NOT_NULL from the leaf condition as upstream's default parameter does. Outputs are serde_json Values and compared byte-for-byte against the spec's expectations
