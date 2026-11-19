@@ -40,3 +40,10 @@ doubts: the record-count constants are f64 (upstream compares parsed JS
   numbers such as Number('2.5') against them, so integers would lose cases);
   depths stay u32. default_id_order_by_tiebreaker returns a serde_json entry
   because every upstream caller appends it to a JSON order-by list.
+
+## Q-003 shared_basics
+status: done
+upstream: packages/twenty-shared/src/utils/validation/isEmptyObject.ts, packages/twenty-shared/src/utils/typeguard/isPlainObject.ts, packages/twenty-shared/src/utils/validation/isValidUuid.ts, packages/twenty-shared/src/utils/validation/escapeForIlike.ts, packages/twenty-shared/src/utils/strings/capitalize.ts, packages/twenty-shared/src/utils/strings/pascalCase.ts, packages/twenty-shared/src/utils/strings/camelToSnakeCase.ts, packages/twenty-shared/src/utils/graphql/graphql-get-typename.util.ts
+tests: 33 of 41 upstream its ported (camelToSnakeCase 5/5, capitalize 2/2, pascalCase 5/5, isPlainObject 4/4 - undefined not a JSON value, escapeForIlike 6/6, isEmptyObject 9/17, isValidUuid 2/2); 4 own
+not ported: 8 isEmptyObject spec cases need JS values JSON cannot express: undefined, function, new Date(), Object.create(parent) (inherited-only props), non-enumerable properties, array with custom properties, Date with custom properties; Object.create(null) is the plain {} already covered. isPlainObject's undefined case likewise dropped
+doubts: camel_case implements lodash camelCase for the ASCII domain only (word runs of ASCII alphanumerics + non-ASCII word chars, camel/digit/acronym case boundaries) - driven by the pascalCase spec inputs plus getNodeTypename's camelCase singular names ('workspaceMember' -> 'WorkspaceMember'); the exact lodash unicode-word regex was not reproduced
