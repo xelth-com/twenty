@@ -161,7 +161,7 @@ Status values: `ready` (can be handed out), `blocked` (says on what),
 | WP-005 | Request recorder | 002 | code worker | done 2026-11-18 (`e1cf66c39b`; 10 recorder tests beside the 14 proxy tests). Written by the Sonnet driver: three GLM calls each hung for thirty minutes. Recording has its own `RecordConfig` and `router_with_recorder`, so the proxy's tests stay untouched |
 | WP-008 | Field types observed on the reference: what goes in and comes out, per type | 003 | driver | done 2026-11-18 (`4efac9c8b6`; 306 recorded requests; `eck/docs/upstream/08`, with the Postgres side added by the supervisor) |
 | WP-006 | Differential tester | 001 | code worker | done 2026-11-18 (`773aee2346` + `071ab4b499`; 22 unit and 3 end-to-end tests) |
-| WP-007 | Record the first corpus | 003, 005 | driver | in work |
+| WP-007 | Record the first corpus | 003, 005 | driver | done 2026-11-19 (`e472e53f3a`; 1,078 recorded requests in five scripted sessions; replayed against the reference and the proxy: 807 equal, 0 different, twice). Phase 0 is proven. `eck/docs/notes/first-corpus-observed.md` says what the frontend sends: tables page by `limit` and `offset`, not by cursor. The recorder had been writing tokens and a password - fixed, redacted, tested |
 
 ### Phase 1 - the store
 
@@ -189,7 +189,7 @@ changes, and it is cheaper to learn that before phase 2 is built on it.
 | WP-033 | Ordering and keyset pagination to SurrealQL | 021, 032 | code worker; executed tests | drafting |
 | WP-034 | Selection planner and result shaper | 031 | code worker | drafting |
 | WP-035 | Write input: validation and normalisation per field type, position, actor | 031 | code worker | drafting |
-| WP-036 | Executor: find one, find many | 020, 030, 032-034 | stronger worker | drafting |
+| WP-036 | The first native reads: the People and Companies lists, counts and single records from our store, proved on the corpus (`eck/docs/wp/WP-036-first-native-reads.md`) | 020, 031, 041, 047, 007 | Sonnet worker, supervisor review | in work |
 | WP-037 | Executor: create, update, delete, restore, destroy - one and many - each with its event | 035, 036 | stronger worker | drafting |
 | WP-038 | Relations: nested selections, one query per level | 036 | stronger worker | drafting |
 | WP-039 | Aggregates and group-by | 036 | code worker; executed tests | drafting |
