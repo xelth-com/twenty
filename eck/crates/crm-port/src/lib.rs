@@ -32,3 +32,4 @@ pub mod tail_metadata;
 pub mod tail_support;
 pub mod tail_zoned;
 pub mod validate_simple_fields;
+pub mod rest_find_many_envelope;

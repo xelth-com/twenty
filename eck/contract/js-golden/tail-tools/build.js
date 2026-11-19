@@ -36,6 +36,8 @@ esbuild.build({
     'twenty-shared/metadata': `${S}/twenty-shared/src/metadata/index.ts`,
     // the checkout has date-fns 2.30 at the root and 3.6.0 nested under @lingui/cli; upstream's lock file says 4.4.0 (not installed): 3.6.0 is the closest
     'date-fns': path.join(NODE_MODULES, '@lingui/cli/node_modules/date-fns'),
+    // per-entry stubs for heavy framework imports of a class under test: EXTRA_ALIAS='{"specifier":"path"}'
+    ...JSON.parse(process.env.EXTRA_ALIAS || '{}'),
     'expr-eval-fork': path.join(__dirname, 'stub-generic.js'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub.js'),
   },
   plugins: [licensePlugin],
