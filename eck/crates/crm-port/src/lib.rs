@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod build_cursor_page;
 pub mod composite_type_definitions;
 pub mod error_mapping;
 pub mod js;
