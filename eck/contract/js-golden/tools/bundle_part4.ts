@@ -27,6 +27,13 @@ import { checkIfFieldIsImageIdentifier, checkIfFieldIsLabelIdentifier, STANDARD_
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { GraphqlQuerySelectedFieldsParser } from 'src/engine/api/graphql/graphql-query-runner/graphql-query-parsers/graphql-query-selected-fields/graphql-selected-fields.parser';
+import { DataArgProcessorService } from 'src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service';
+import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
+import { isRelationNestedOperation } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/is-relation-nested-operation.util';
+import { transformPhonesValue } from 'src/engine/core-modules/record-transformer/utils/transform-phones-value.util';
+import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
+import { computeResolvedOptionsByFieldMetadataId } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/compute-resolved-options-by-field-metadata-id.util';
+import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 export {
   FilterArgProcessorService, validateAndTransformOperatorAndValue, validateAndTransformValueOrThrow, validateAndTransformValueByFieldType,
   validateFieldReferenceFilterValueOrThrow, parseBooleanFromStringValue,
@@ -37,4 +44,6 @@ export {
   checkIfFieldIsLabelIdentifier, STANDARD_OBJECTS, TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   findManyFlatEntityByIdInFlatEntityMapsOrThrow,
   GraphqlQuerySelectedFieldsParser,
+  DataArgProcessorService, RecordPositionService, isRelationNestedOperation, transformPhonesValue, belongsToTwentyStandardApp, computeResolvedOptionsByFieldMetadataId,
+  WorkspaceNotFoundDefaultError,
 };

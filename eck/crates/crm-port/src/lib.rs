@@ -11,6 +11,7 @@ pub mod build_cursor_page;
 pub mod collect_records_by_object;
 pub mod composite_type_definitions;
 pub mod cursor_keyset_filter;
+pub mod data_arg_processor;
 pub mod duplicate_detection;
 pub mod error_mapping;
 pub mod filter_arg_processor;
