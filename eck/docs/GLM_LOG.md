@@ -117,3 +117,10 @@ upstream: packages/twenty-server/src/engine/metadata-modules/pagination/utils/{p
 tests: 12 of 12 upstream its (ordered-items spec 3/3; find-many spec 9 its: the two it.each tables ported against parse_graphql_metadata_pagination where the error is thrown, the connection-level expectations of the four fake-QueryBuilder its reproduced through find_many_items_with_cursor_pagination over the full dataset, the take(11) default-size case as its in-memory equivalent); 4 own (paging messages, REST parser)
 not ported: findManyWithCursorPagination (the QueryBuilder variant) itself - its orderBy/andWhere/take SQL assertions have no portable counterpart; paginate-by-id-cursor.util.ts (REST, repository-based) - not in the queue's file list either
 doubts: decodeCursorIdOrThrow uses the uuid PACKAGE's validate (shape-only, nil passes) - added shared_basics::uuid_validate, distinct from Twenty's is_valid_uuid. crm_core decode_cursor is stricter than upstream's decodeCursor (rejects non-object JSON) but every divergent input lands in the same UserInputError. localeCompare/< on ids is byte order for the lowercase-hex inputs, per the queue note; limit stays f64 (REST permits array/object coercion quirks) and JS slice truncation at take sites
+
+## Q-014 filter_helpers
+status: done
+upstream: packages/twenty-server/src/engine/api/common/common-query-runners/utils/is-record-filter-empty.util.ts, packages/twenty-server/src/engine/record-filter/utils/assert-array-operator-value-is-non-empty-array-or-throw.util.ts, packages/twenty-server/src/engine/record-filter/utils/resolve-filter-key-field-metadata.util.ts (plus the two flat-entity lookup utils it calls, read for the indirection)
+tests: 9 of 9 upstream its (is-record-filter-empty 9/9); 2 own for the two un-specced functions
+not ported: nothing
+doubts: and/or with a null value count as empty (upstream maps undefined to []); a defined NON-array and/or value would throw a TypeError upstream - here it counts as non-empty. resolve_filter_key_field_metadata takes three plain maps (name->id, join-column->id, id->field) with upstream's universalIdentifier indirection collapsed, per the queue note
