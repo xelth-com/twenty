@@ -3,47 +3,25 @@
 // mergeFieldValues from upstream's real code (bundle_part3.ts).
 //   node gen_part3_merge_values.js        (needs tools/upstream_part3.cjs: PIN_MODULES=... node build_part3.js)
 // File written: ../merge-field-values.json
-// Inputs are written in the tagged form of ../README.md; a Date is {"$js":"Date","iso":"..."} and an INVALID Date
-// (new Date(NaN), which lib.js enc cannot write) is the marker {"$js":"Date","iso":null}, used for inputs and outputs
-// alike. Primary values (primaryEmail / primaryLinkUrl / primaryPhoneNumber) are primitives in every row: an object
+// Inputs are written in the tagged form of ../README.md (see lib_part3.js: a Date is {"$js":"Date","iso":"..."}, an
+// INVALID Date is the marker {"$js":"Date","iso":null}, a function is {"$js":"function"}), used for inputs and outputs alike. Primary values (primaryEmail / primaryLinkUrl / primaryPhoneNumber) are primitives in every row: an object
 // there would be compared by reference upstream (`email !== primaryEmail`), which a data file cannot say.
 process.env.GOLDEN_DIR = process.env.GOLDEN_DIR || require('path').join(__dirname, '..');
-const { dec, rng, row, writeGolden } = require('./lib.js');
+const { rng, row, writeGolden } = require('./lib.js');
 const U = require('./upstream_part3.cjs');
 
 const r = rng('part3-merge-values');
 const pick = r.pick;
 const rows = [];
 
-// spec form -> real JS value
-function D(v) {
-  if (Array.isArray(v)) return v.map(D);
-  if (v !== null && typeof v === 'object') {
-    if (v.$js === 'Date' && v.iso === null) return new Date(NaN);
-    if (typeof v.$js === 'string') return dec(v);
-    const o = {};
-    for (const [k, x] of Object.entries(v)) Object.defineProperty(o, k, { value: D(x), enumerable: true, writable: true, configurable: true });
-    return o;
-  }
-  return v;
-}
-// real result -> a structure lib.js enc can write (invalid Dates become the marker)
-function E(v) {
-  if (v instanceof Date) return Number.isNaN(v.getTime()) ? { $js: 'Date', iso: null } : v;
-  if (Array.isArray(v)) return v.map(E);
-  if (v !== null && typeof v === 'object') {
-    const o = {};
-    for (const [k, x] of Object.entries(v)) Object.defineProperty(o, k, { value: E(x), enumerable: true, writable: true, configurable: true });
-    return o;
-  }
-  return v;
-}
+const { D, E } = require('./lib_part3.js');
 const UNDEF = { $js: 'undefined' };
 const NAN = { $js: 'NaN' };
 const NEG0 = { $js: '-0' };
 const INF = { $js: 'Infinity' };
 const date = (iso) => ({ $js: 'Date', iso });
 const BAD = { $js: 'Date', iso: null };
+const FN = { $js: 'function' };
 const rec = (recordId, value) => ({ recordId, value });
 
 const add = (fn, input, call) => rows.push(row(input, () => E(call(D(input))), { function: fn }));
@@ -59,7 +37,7 @@ const addMerge = (fieldType, records, priorityRecordId, isDryRun, relationType) 
 // ---- pools -------------------------------------------------------------------------------------------------------
 const STR = ['', ' ', 'a', 'b', 'a ', ' a', 'A', 'x@y.z', 'first@example.com', 'priority@example.com', String.fromCharCode(0xa0), String.fromCharCode(0xfeff), String.fromCharCode(0x85), String.fromCharCode(0x2028) + 'q', '0', '1', 'null', '[]', 'é'];
 const PRIM = [...STR, 0, 1, 1.5, -1, NEG0, NAN, INF, true, false, null, UNDEF];
-const ANYV = [...PRIM, [], [1], [null], [[]], [''], {}, { a: null }, { a: '' }, { a: 'x' }, { a: { b: ' ' } }, { a: { b: 'x' } }, date('2026-01-15T10:00:00.000Z'), BAD];
+const ANYV = [...PRIM, [], [1], [null], [[]], [''], {}, { a: null }, { a: '' }, { a: 'x' }, { a: { b: ' ' } }, { a: { b: 'x' } }, date('2026-01-15T10:00:00.000Z'), BAD, FN, [FN], { a: FN }];
 const ids = ['r1', 'r2', 'r3', 'priority-record-id', 'record1', 'record3', '', '1', '2'];
 const anyValue = (depth = 0) => {
   const k = r.int(10);
@@ -72,7 +50,7 @@ const anyValue = (depth = 0) => {
 for (const v of ANYV) addHas(v);
 addHas([[[]]]); addHas({ a: [] }); addHas({ a: {} }); addHas({ a: [null] }); addHas({ a: { b: { c: { d: '' } } } }); addHas({ a: { b: { c: { d: 'x' } } } });
 addHas({ a: NAN }); addHas({ a: INF }); addHas({ a: BAD }); addHas({ a: date('2026-01-01T00:00:00.000Z') }); addHas({ a: false }); addHas({ a: UNDEF });
-addHas({ 1: '', 0: 'x' }); addHas({ __proto__x: '' });
+addHas({ 1: '', 0: 'x' }); addHas({ __proto__x: '' }); addHas(FN); addHas({ a: FN }); addHas({ a: '', b: FN }); addHas([FN]);
 for (let i = 0; i < 120; i++) addHas(anyValue());
 
 // ---- defaultMergeFieldValue: the 9 cases of the spec, then random -----------------------------------------------
@@ -101,6 +79,10 @@ addArray([rec('a', ['', ' ', null, UNDEF, NAN, 0, -0, NEG0, 1, 1.0, '1', true, f
 addArray([rec('a', [NEG0]), rec('b', [0])]);
 addArray([rec('a', [0]), rec('b', [NEG0])]);
 addArray([rec('a', [{ x: 1 }, { x: 1 }]), rec('b', [{ x: 1 }, [], [1], [1]])]);
+addArray([rec('a', [FN, FN, 'x'])]);
+addArray([rec('a', ['x']), rec('b', FN)]);
+addDefault([rec('a', FN), rec('b', 'x')], 'a');
+addDefault([rec('a', ''), rec('b', FN)], 'a');
 addArray([rec('a', [date('2026-01-01T00:00:00.000Z'), BAD, date('2026-01-01T00:00:00.000Z')])]);
 for (const v of [...ANYV, 'abc', 5, true, { a: 1 }]) addArray([rec('a', ['x']), rec('b', v)]);
 for (let i = 0; i < 160; i++) addArray(Array.from({ length: r.int(5) }, () => rec(pick(ids), r.rnd() < 0.85 ? Array.from({ length: r.int(5) }, () => (r.rnd() < 0.8 ? pick(PRIM) : anyValue(1))) : pick([null, UNDEF]))));

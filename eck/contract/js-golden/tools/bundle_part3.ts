@@ -12,7 +12,9 @@ import { mergeLinksFieldValues } from 'src/engine/api/graphql/graphql-query-runn
 import { mergePhonesFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-phones-field-values.util';
 import { mergeRelationFieldValuesForDryRunRecord } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-relation-field-values-for-dry-run-record.util';
 import { mergeFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-field-values.util';
+import { getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues } from 'src/engine/twenty-orm/utils/merge-records-with-update-values.util';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
   hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
+  getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues,
 };

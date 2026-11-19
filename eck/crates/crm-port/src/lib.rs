@@ -39,6 +39,7 @@ pub mod port_metadata;
 pub mod query_complexity;
 pub mod query_constants;
 pub mod record_position;
+pub mod record_update_merge;
 pub mod relative_date_filters;
 pub mod resolve_order_by_leaves;
 pub mod resolver_args_assertions;

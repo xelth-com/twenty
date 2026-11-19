@@ -12,8 +12,8 @@
 //! # Values
 //!
 //! The merge functions see whatever the stored records hold, so the value type is [`MergeValue`]: JSON plus
-//! `undefined`, `NaN` / `-0` / infinities (a plain `f64`) and a `Date` (carried as its ISO text, `None` = an
-//! Invalid Date). Objects keep the order of their own keys.
+//! `undefined`, `NaN` / `-0` / infinities (a plain `f64`), a `Date` (carried as its ISO text, `None` = an
+//! Invalid Date) and a function value. Objects keep the order of their own keys.
 //!
 //! # JS semantics reproduced (each pinned by the golden rows of `merge-field-values.json`)
 //!
@@ -31,7 +31,7 @@
 //! Not covered (listed in the log): a primary value (`primaryEmail`, `primaryLinkUrl`, `primaryPhoneNumber`) that
 //! is an object, array or Date - upstream compares it by reference with the copy it pushed into the list, which
 //! cannot be said in a value type that has no identity (a validated record never holds one); the same reference
-//! occurring twice in one list; function values (`typeof` 'function', JSON cannot hold them); `JSON.parse` of a
+//! occurring twice in one list; `JSON.parse` of a
 //! string `additionalEmails` / `secondaryLinks` goes through [`crate::rich_text_support::js_json_parse`] (its
 //! declared differences: lone surrogate escapes, numbers beyond the double range, nesting deeper than 1000).
 
@@ -55,9 +55,11 @@ pub enum MergeValue {
     Object(Vec<(String, MergeValue)>),
     /// A `Date`: its ISO text, `None` for an Invalid Date (`getTime()` is NaN).
     Date(Option<String>),
+    /// A function value (`typeof` is `'function'`; a reference, never equal to another value).
+    Function,
 }
 
-static UNDEFINED: MergeValue = MergeValue::Undefined;
+pub(crate) static UNDEFINED: MergeValue = MergeValue::Undefined;
 
 impl From<&Value> for MergeValue {
     fn from(value: &Value) -> Self {
@@ -84,6 +86,7 @@ impl MergeValue {
             MergeValue::Bool(_) => "boolean",
             MergeValue::Number(_) => "number",
             MergeValue::String(_) => "string",
+            MergeValue::Function => "function",
             MergeValue::Null
             | MergeValue::Array(_)
             | MergeValue::Object(_)
@@ -98,7 +101,10 @@ impl MergeValue {
             MergeValue::Bool(boolean) => *boolean,
             MergeValue::Number(number) => !(number.is_nan() || *number == 0.0),
             MergeValue::String(text) => !text.is_empty(),
-            MergeValue::Array(_) | MergeValue::Object(_) | MergeValue::Date(_) => true,
+            MergeValue::Array(_)
+            | MergeValue::Object(_)
+            | MergeValue::Date(_)
+            | MergeValue::Function => true,
         }
     }
 
@@ -164,6 +170,7 @@ impl MergeValue {
                 Value::Object(map)
             }
             MergeValue::Date(iso) => json!({"$js": "Date", "iso": iso}),
+            MergeValue::Function => json!({"$js": "function"}),
         }
     }
 
@@ -177,6 +184,7 @@ impl MergeValue {
                 Some("-Infinity") => MergeValue::Number(f64::NEG_INFINITY),
                 Some("-0") => MergeValue::Number(-0.0),
                 Some("Date") => MergeValue::Date(map["iso"].as_str().map(String::from)),
+                Some("function") => MergeValue::Function,
                 other => panic!("tag {other:?} is not expressible here"),
             },
             Value::Array(items) => {
@@ -280,7 +288,8 @@ pub fn has_record_field_value(value: &MergeValue) -> bool {
         MergeValue::Null | MergeValue::Undefined => false,
         MergeValue::String(text) => !js_trim(text).is_empty(),
         MergeValue::Number(number) => !number.is_nan(),
-        MergeValue::Bool(_) => true,
+        // a function is neither of the cases above: upstream's final `return true`
+        MergeValue::Bool(_) | MergeValue::Function => true,
         MergeValue::Array(items) => !items.is_empty(),
         MergeValue::Date(iso) => iso.is_some(),
         MergeValue::Object(entries) => entries.iter().any(|(_, item)| has_record_field_value(item)),
@@ -1106,7 +1115,7 @@ mod tests {
         });
         // a tag in the input that the value type cannot hold would have panicked in `from_tagged`
         assert!(golden.rows.iter().all(|row| tag(&row.input).is_none()));
-        assert_eq!(stats.replayed, 1900);
+        assert_eq!(stats.replayed, 1919);
         assert_eq!(stats.not_expressible, 0);
     }
 }
