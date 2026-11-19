@@ -69,7 +69,7 @@ pub fn is_null_equivalent_raw_json_field_value(value: Option<&Value>) -> bool {
     match value {
         None => false,
         Some(Value::Null) => true,
-        Some(value) => is_empty_object(value),
+        Some(value) => is_empty_object(Some(value)),
     }
 }
 

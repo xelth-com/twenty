@@ -7,37 +7,42 @@
 //! - `utils/validation/isValidUuid.ts` -> [`is_valid_uuid`]
 //! - `utils/validation/escapeForIlike.ts` -> [`escape_for_ilike`]
 //! - `utils/strings/capitalize.ts` -> [`capitalize`]
-//! - `utils/strings/pascalCase.ts` -> [`pascal_case`] (with just enough of
-//!   lodash `camelCase` -> [`camel_case`] beneath it)
+//! - `utils/strings/pascalCase.ts` -> [`pascal_case`] (over the port of
+//!   `lodash.camelcase` 4.3.0 in [`crate::lodash_camel_case`])
 //! - `utils/strings/camelToSnakeCase.ts` -> [`camel_to_snake_case`]
 //! - `utils/graphql/graphql-get-typename.util.ts` -> [`get_node_typename`],
 //!   [`get_connection_typename`], [`get_edge_typename`],
 //!   [`get_group_by_connection_typename`]
 //!
-//! Spec cases that need JS values JSON cannot express (`undefined`,
-//! functions, `Date` objects, prototype chains, non-enumerable properties)
-//! are not ported; see the item's log entry.
+//! `undefined` is `None` where a function takes `unknown`. Spec cases that
+//! need JS values JSON cannot express (functions, `Date` objects, prototype
+//! chains, non-enumerable properties) are not ported; see the item's log
+//! entry.
 
 use regex::Regex;
 use serde_json::Value;
 use std::sync::OnceLock;
 
-/// `isEmptyObject`: `isObject(obj) && Object.keys(obj).length === 0`. In JS
-/// arrays are objects whose enumerable keys are the indices, so an empty
-/// array is an empty object too; JSON cannot carry the function/Date cases
-/// of the spec.
-pub fn is_empty_object(obj: &Value) -> bool {
+/// `isEmptyObject` (`utils/validation/isEmptyObject.ts`):
+/// `isObject(obj) && Object.keys(obj).length === 0`, where `isObject` is
+/// `!isNull(term) && typeof term === 'object'`
+/// (`@sniptt/guards` build/guards/structural.js:13). `None` is `undefined`
+/// (not an object). In JS arrays are objects whose enumerable keys are the
+/// indices, so an empty array is an empty object too; JSON cannot carry the
+/// function/Date cases of the spec.
+pub fn is_empty_object(obj: Option<&Value>) -> bool {
     match obj {
-        Value::Array(items) => items.is_empty(),
-        Value::Object(map) => map.is_empty(),
+        Some(Value::Array(items)) => items.is_empty(),
+        Some(Value::Object(map)) => map.is_empty(),
         _ => false,
     }
 }
 
-/// `isPlainObject`: a non-null, non-array object. In JSON only
-/// `Value::Object` qualifies.
-pub fn is_plain_object(value: &Value) -> bool {
-    matches!(value, Value::Object(_))
+/// `isPlainObject` (`utils/typeguard/isPlainObject.ts`):
+/// `typeof value === 'object' && value !== null && !Array.isArray(value)`.
+/// `None` is `undefined`. In JSON only `Value::Object` qualifies.
+pub fn is_plain_object(value: Option<&Value>) -> bool {
+    matches!(value, Some(Value::Object(_)))
 }
 
 /// `isValidUuid`: case-insensitive, version nibble 1-5, variant nibble
@@ -81,82 +86,27 @@ pub fn escape_for_ilike(value: &str) -> String {
     out
 }
 
-/// `capitalize` (`utils/strings/capitalize.ts`): empty stays empty; the
-/// first character uppercased, the rest unchanged.
+/// `capitalize` (`utils/strings/capitalize.ts`): `''` for a string that is
+/// not non-empty (`@sniptt/guards` `isNonEmptyString`: a string whose length
+/// is above 0, build/guards/convenience.js:14), else
+/// `charAt(0).toUpperCase() + slice(1)`. `charAt(0)` is ONE UTF-16 unit: a
+/// character outside the BMP (a surrogate pair) is left unchanged, a BMP
+/// character is upper-cased with the full Unicode mapping (`ß` -> `SS`).
 pub fn capitalize(string_to_capitalize: &str) -> String {
-    if string_to_capitalize.is_empty() {
+    let Some(first) = string_to_capitalize.chars().next() else {
         return String::new();
+    };
+    if first.len_utf16() != 1 {
+        return string_to_capitalize.to_string();
     }
-    let mut chars = string_to_capitalize.chars();
-    let first = chars.next().expect("non-empty");
     let mut out: String = first.to_uppercase().collect();
-    out.push_str(chars.as_str());
+    out.push_str(&string_to_capitalize[first.len_utf8()..]);
     out
 }
 
-/// Splits a string into lodash `words` for the ASCII domain: maximal runs of
-/// word characters (ASCII alphanumerics; non-ASCII characters are word
-/// characters, as in lodash's `reAsciiWord`), with a word boundary before an
-/// uppercase letter that follows a lowercase letter or digit, and before the
-/// last uppercase of an acronym run followed by a lowercase word.
-fn words(input: &str) -> Vec<String> {
-    // First split into runs of word characters.
-    let mut runs: Vec<String> = Vec::new();
-    let mut current = String::new();
-    for c in input.chars() {
-        if c.is_ascii_alphanumeric() || !c.is_ascii() {
-            current.push(c);
-        } else if !current.is_empty() {
-            runs.push(std::mem::take(&mut current));
-        }
-    }
-    if !current.is_empty() {
-        runs.push(current);
-    }
-
-    // Then split each run on case transitions.
-    let mut result: Vec<String> = Vec::new();
-    for run in runs {
-        let chars: Vec<char> = run.chars().collect();
-        let mut word = String::new();
-        for (index, &c) in chars.iter().enumerate() {
-            if c.is_ascii_uppercase() && !word.is_empty() {
-                let prev = chars[index - 1];
-                // camel boundary: lowercase or digit before the uppercase.
-                let camel_boundary =
-                    prev.is_ascii_lowercase() || prev.is_ascii_digit() || !prev.is_ascii();
-                // acronym boundary: 'HTTPServer' -> 'HTTP' + 'Server'; the
-                // last uppercase of a run is followed by a lowercase.
-                let acronym_boundary = chars
-                    .get(index + 1)
-                    .is_some_and(|next| next.is_ascii_lowercase());
-                if camel_boundary || acronym_boundary {
-                    result.push(std::mem::take(&mut word));
-                }
-            }
-            word.push(c);
-        }
-        if !word.is_empty() {
-            result.push(word);
-        }
-    }
-    result
-}
-
-/// lodash `camelCase` (`lodash.camelcase`), enough of it for `pascalCase`:
-/// words lowercased, every word after the first capitalized.
-pub fn camel_case(input: &str) -> String {
-    let mut out = String::new();
-    for (index, word) in words(input).iter().enumerate() {
-        let lowered = word.to_lowercase();
-        if index == 0 {
-            out.push_str(&lowered);
-        } else {
-            out.push_str(&capitalize(&lowered));
-        }
-    }
-    out
-}
+/// lodash `camelCase` (`lodash.camelcase` 4.3.0), ported in
+/// [`crate::lodash_camel_case`].
+pub use crate::lodash_camel_case::camel_case;
 
 /// `pascalCase`: `capitalize(camelCase(str))`.
 pub fn pascal_case(input: &str) -> String {
@@ -241,14 +191,14 @@ mod tests {
     // value).
     #[test]
     fn spec_is_plain_object() {
-        assert!(is_plain_object(&json!({})));
-        assert!(is_plain_object(&json!({"key": "value"})));
-        assert!(!is_plain_object(&json!([])));
-        assert!(!is_plain_object(&json!([1, 2, 3])));
-        assert!(!is_plain_object(&Value::Null));
-        assert!(!is_plain_object(&json!(42)));
-        assert!(!is_plain_object(&json!("string")));
-        assert!(!is_plain_object(&json!(true)));
+        assert!(is_plain_object(Some(&json!({}))));
+        assert!(is_plain_object(Some(&json!({"key": "value"}))));
+        assert!(!is_plain_object(Some(&json!([]))));
+        assert!(!is_plain_object(Some(&json!([1, 2, 3]))));
+        assert!(!is_plain_object(Some(&Value::Null)));
+        assert!(!is_plain_object(Some(&json!(42))));
+        assert!(!is_plain_object(Some(&json!("string"))));
+        assert!(!is_plain_object(Some(&json!(true))));
     }
 
     // escapeForIlike.test.ts: all 6 cases.
@@ -269,19 +219,19 @@ mod tests {
     // object already covered by `{}`.
     #[test]
     fn spec_is_empty_object() {
-        assert!(is_empty_object(&json!({})));
-        assert!(!is_empty_object(&json!({"key": "value"})));
-        assert!(!is_empty_object(
+        assert!(is_empty_object(Some(&json!({}))));
+        assert!(!is_empty_object(Some(&json!({"key": "value"}))));
+        assert!(!is_empty_object(Some(
             &json!({"key1": "value1", "key2": "value2"})
-        ));
-        assert!(!is_empty_object(&Value::Null));
-        assert!(!is_empty_object(&json!("test")));
-        assert!(!is_empty_object(&json!(42)));
-        assert!(!is_empty_object(&json!(true)));
-        assert!(!is_empty_object(&json!(false)));
+        )));
+        assert!(!is_empty_object(Some(&Value::Null)));
+        assert!(!is_empty_object(Some(&json!("test"))));
+        assert!(!is_empty_object(Some(&json!(42))));
+        assert!(!is_empty_object(Some(&json!(true))));
+        assert!(!is_empty_object(Some(&json!(false))));
         // An empty array has no enumerable keys in JS.
-        assert!(is_empty_object(&json!([])));
-        assert!(!is_empty_object(&json!([1, 2, 3])));
+        assert!(is_empty_object(Some(&json!([]))));
+        assert!(!is_empty_object(Some(&json!([1, 2, 3]))));
     }
 
     // isValidUuid.test.ts: both cases.
@@ -334,5 +284,134 @@ mod tests {
         assert_eq!(camel_case("HTTPServer"), "httpServer");
         assert_eq!(camel_case("v2Counter"), "v2Counter");
         assert_eq!(camel_case("HELLO_WORLD"), "helloWorld");
+    }
+
+    // isEmptyObject.test.ts: "should return false for undefined".
+    #[test]
+    fn should_return_false_for_undefined() {
+        assert!(!is_empty_object(None));
+    }
+
+    // isPlainObject.test.ts: "should return false for primitives" (the
+    // `undefined` assertion included).
+    #[test]
+    fn is_plain_object_should_return_false_for_primitives() {
+        assert!(!is_plain_object(Some(&json!(42))));
+        assert!(!is_plain_object(Some(&json!("string"))));
+        assert!(!is_plain_object(None));
+        assert!(!is_plain_object(Some(&json!(true))));
+    }
+
+    // ---- golden replay (eck/contract/js-golden/*.json)
+
+    use crate::golden::{self, tag, Outcome};
+
+    fn string_rows(name: &str, text: &str, count: usize, f: fn(&str) -> Value) {
+        let golden = golden::load(text);
+        let stats = golden::replay(name, &golden, |row| match row.input.as_str() {
+            Some(input) => Outcome::Output(f(input)),
+            None => Outcome::Unsupported("input is not a string".into()),
+        });
+        assert_eq!(stats.replayed, count, "{name}");
+    }
+
+    #[test]
+    fn golden_lodash_camelcase() {
+        string_rows(
+            "lodash-camelcase",
+            include_str!("../../../contract/js-golden/lodash-camelcase.json"),
+            638,
+            |s| json!(camel_case(s)),
+        );
+    }
+
+    #[test]
+    fn golden_lodash_camelcase_extra() {
+        string_rows(
+            "lodash-camelcase-extra",
+            include_str!("../../../contract/js-golden/lodash-camelcase-extra.json"),
+            3860,
+            |s| json!(camel_case(s)),
+        );
+    }
+
+    #[test]
+    fn golden_shared_pascal_case() {
+        string_rows(
+            "shared-pascalCase",
+            include_str!("../../../contract/js-golden/shared-pascalCase.json"),
+            983,
+            |s| json!(pascal_case(s)),
+        );
+    }
+
+    #[test]
+    fn golden_shared_pascal_case_extra() {
+        string_rows(
+            "shared-pascalCase-extra",
+            include_str!("../../../contract/js-golden/shared-pascalCase-extra.json"),
+            3860,
+            |s| json!(pascal_case(s)),
+        );
+    }
+
+    #[test]
+    fn golden_shared_capitalize_extra() {
+        string_rows(
+            "shared-capitalize-extra",
+            include_str!("../../../contract/js-golden/shared-capitalize-extra.json"),
+            7187,
+            |s| json!(capitalize(s)),
+        );
+    }
+
+    #[test]
+    fn golden_shared_string_helpers() {
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/shared-string-helpers.json"
+        ));
+        let stats = golden::replay("shared-string-helpers", &golden, |row| {
+            let Some(text) = row.input.as_str() else {
+                return Outcome::Unsupported("input is not a string".into());
+            };
+            Outcome::Output(match row.function.as_deref() {
+                Some("camelToSnakeCase") => json!(camel_to_snake_case(text)),
+                Some("capitalize") => json!(capitalize(text)),
+                Some("escapeForIlike") => json!(escape_for_ilike(text)),
+                Some("isValidUuid") => json!(is_valid_uuid(text)),
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            })
+        });
+        assert_eq!(stats.replayed, 445);
+    }
+
+    #[test]
+    fn golden_shared_is_empty_object_is_plain_object() {
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/shared-isEmptyObject-isPlainObject.json"
+        ));
+        let stats = golden::replay("shared-isEmptyObject-isPlainObject", &golden, |row| {
+            // `None` is `undefined`; NaN / Infinity / -0 and an `undefined`
+            // property inside an object cannot be held by a `Value`
+            // (the optional rows).
+            let value = match golden::clean(&row.input) {
+                Ok(value) => value,
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            if let Some(map) = row.input.as_object() {
+                if tag(&row.input).is_none() && map.values().any(|v| tag(v) == Some("undefined")) {
+                    return Outcome::Unsupported("undefined property".into());
+                }
+            }
+            Outcome::Output(json!(match row.function.as_deref() {
+                Some("isEmptyObject") => is_empty_object(value.as_ref()),
+                Some("isPlainObject") => is_plain_object(value.as_ref()),
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            }))
+        });
+        assert_eq!(stats.replayed, 46);
+        assert_eq!(stats.not_expressible, 4);
+        // the 4 optional rows: NaN (2 rows) and an undefined property (2 rows)
+        assert_eq!(stats.optional_skipped, 4);
     }
 }

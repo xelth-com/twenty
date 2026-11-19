@@ -17,6 +17,8 @@ mod golden;
 pub mod js;
 pub mod js_inspect;
 mod js_string_width_table;
+pub mod lodash_camel_case;
+mod lodash_deburr_table;
 pub mod metadata_pagination;
 pub mod null_equivalent;
 pub mod order_by_columns_to_select;

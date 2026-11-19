@@ -95,7 +95,7 @@ fn flatten_nested_order_by_value(value: &Value) -> Vec<(Vec<String>, OrderByDire
 
     let mut flattened = Vec::new();
     for (key, nested_value) in entries {
-        if is_plain_object(nested_value) {
+        if is_plain_object(Some(nested_value)) {
             for (mut path, direction) in flatten_nested_order_by_value(nested_value) {
                 path.insert(0, key.clone());
                 flattened.push((path, direction));
@@ -276,7 +276,7 @@ pub fn resolve_order_by_leaves<'a>(
             }
 
             if is_referenced_by_field_name && field_metadata.is_morph_or_relation() {
-                if !is_plain_object(order_by_value) {
+                if !is_plain_object(Some(order_by_value)) {
                     if strict_validation {
                         return Err(throw_invalid_order_by_input(format!(
                             "Relation field \"{field_name}\" requires nested field ordering (e.g., {{ {field_name}: {{ fieldName: 'AscNullsFirst' }} }})"
@@ -310,7 +310,7 @@ pub fn resolve_order_by_leaves<'a>(
             }
 
             if is_referenced_by_field_name && field_metadata.is_composite() {
-                if !is_plain_object(order_by_value) {
+                if !is_plain_object(Some(order_by_value)) {
                     if strict_validation {
                         return Err(throw_invalid_order_by_input(format!(
                             "Composite field \"{field_name}\" requires subfield ordering (e.g., {{ {field_name}: {{ subFieldName: 'AscNullsFirst' }} }})"
