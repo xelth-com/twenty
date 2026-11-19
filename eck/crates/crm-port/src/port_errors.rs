@@ -461,6 +461,42 @@ impl fmt::Display for PortError {
 
 impl std::error::Error for PortError {}
 
+impl From<CommonQueryRunnerException> for PortError {
+    fn from(error: CommonQueryRunnerException) -> Self {
+        PortError::CommonQueryRunner(error)
+    }
+}
+
+impl From<GraphqlQueryRunnerException> for PortError {
+    fn from(error: GraphqlQueryRunnerException) -> Self {
+        PortError::GraphqlQueryRunner(error)
+    }
+}
+
+impl From<GraphqlDirectExecutionException> for PortError {
+    fn from(error: GraphqlDirectExecutionException) -> Self {
+        PortError::GraphqlDirectExecution(error)
+    }
+}
+
+impl From<RestInputRequestParserException> for PortError {
+    fn from(error: RestInputRequestParserException) -> Self {
+        PortError::RestInputRequestParser(error)
+    }
+}
+
+impl From<RecordTransformerException> for PortError {
+    fn from(error: RecordTransformerException) -> Self {
+        PortError::RecordTransformer(error)
+    }
+}
+
+impl From<RecordFilterException> for PortError {
+    fn from(error: RecordFilterException) -> Self {
+        PortError::RecordFilter(error)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

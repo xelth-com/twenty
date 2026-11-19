@@ -11,4 +11,5 @@ pub mod error_mapping;
 pub mod null_equivalent;
 pub mod port_errors;
 pub mod query_constants;
+pub mod rest_filter_tokenizer;
 pub mod shared_basics;
