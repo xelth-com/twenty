@@ -103,3 +103,10 @@ upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/{soft
 tests: 32 of 32 upstream its (soft_delete 5/5, upsert 5/5, viewId 2/2, fields 5/5, aggregate 6/6, group_by 5/5, order_by-with-group-by 4/4); 1 own for include_records_sample (no spec of its own)
 not ported: nothing
 doubts: fields returns Vec<String> (the Set's insertion order); a JSON null IS defined upstream so fields=Null throws the not-a-list error, kept. aggregate's non-array JSON parses fail with the same message as upstream's reduce-throw-in-try; non-string items become keys via js_to_string. The order_by-with-group-by BadRequest's second upstream argument (the code string) is only a NestJS description and is not carried - logged per the queue note
+
+## Q-012 build_cursor_page
+status: done
+upstream: packages/twenty-server/src/engine/api/utils/build-cursor-page.util.ts, packages/twenty-server/src/engine/api/types/{cursor-page.type,cursor-page-flags.type,cursor-pagination-direction.type}.ts
+tests: 3 of 3 upstream its; 1 own
+not ported: nothing
+doubts: takes Vec<TItem> by value (upstream's non-mutation is guaranteed by ownership rather than a copy); limit is usize
