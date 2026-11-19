@@ -201,17 +201,22 @@ the committed Rust fails 3,570 of them (`CURRENT_FAILURES.json`).
 order.** Each block ends in a test that replays a golden file completely.
 The queue continues (with Q-020) only when all of them pass.
 
-## Division of work (2026-11-19, afternoon)
+## Who does this work (since 2026-11-19, afternoon)
 
-While this session was paused, other workers took over part of it:
+This brief was written for an autonomous low-cost model (GLM-5.3). The owner
+took that model off the project the same day: reviewing and repairing its
+twenty items cost more than writing them would have, and its quota stopped
+it for hours at a time. Its working copy is removed. What it ported (Q-001
+to Q-019) stays, corrected against golden data by the fix list
+(`eck/docs/GLM_FIXES.md`, all blocks done).
 
-- **The fix list** (`eck/docs/GLM_FIXES.md`) is being worked through by
-  another worker, in this same branch. When you start, look at the log and
-  at `git log`: a fix that is committed is done - do not redo it. Do only the
-  blocks that are still open, then go on with the queue.
-- **Queue items Q-040 to Q-055** are being ported by another worker on
-  another branch. **Your part of the queue ends with Q-039.** When Q-039 has
-  its log entry, write `## QUEUE PART DONE` in the log and stop.
+The queue is now ported by Sonnet workers under the same rules - golden data
+first, then the port:
+
+- Q-020 to Q-039 on the branch `eck-port/base`;
+- Q-040 to Q-055 on the branch `eck-port/tail`.
+
+The file names (`GLM_*`) are kept so that existing references hold.
 
 ## What good looks like
 

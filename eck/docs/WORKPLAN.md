@@ -82,6 +82,18 @@ report attached, to a stronger worker. If the stronger worker also fails, the
 package is wrong - it hides a design decision - and returns to the
 supervisor.
 
+**GLM is off the project** (owner, 2026-11-19: "делаем без глм"). What the night's
+numbers showed: reviewing, making golden data for and repairing twenty small
+modules it ported cost more Sonnet tokens than a whole package written by a
+Sonnet worker with an oracle; of thirteen modules in its second batch four
+were right; it skipped both required fixes; its quota stopped it for hours;
+and through the one-shot bridge two packages got no answer at all. Code is
+now written by Sonnet workers against an oracle (the reference server, the
+recorded corpus, golden data from upstream's own code); the supervisor
+reviews the diff of anything on the security boundary; an Opus worker is the
+escalation after a Sonnet attempt has failed. The paragraphs below about the
+one-shot code worker are kept as the record of why.
+
 **Cheapest worker first** (owner, 2026-11-18, later the same day: use GLM and
 Sonnet to the maximum; tokens are to be saved). Code is written by GLM-5.3
 through a Sonnet driver. What GLM cannot do - experiments, measurements,
