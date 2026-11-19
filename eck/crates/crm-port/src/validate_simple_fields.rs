@@ -277,13 +277,11 @@ pub fn validate_multi_select_field_or_throw(
         ));
     };
 
+    // `validate_array_field_or_throw` accepted a string or an array of strings
     let items: Vec<&str> = match &pre_validated_value {
-        Value::Array(items) => items
-            .iter()
-            .map(|item| item.as_str().expect("validated as strings"))
-            .collect(),
+        Value::Array(items) => items.iter().filter_map(|item| item.as_str()).collect(),
         Value::String(text) => vec![text.as_str()],
-        other => unreachable!("validated to string or array of strings: {other:?}"),
+        _ => Vec::new(),
     };
 
     if items
@@ -856,7 +854,7 @@ mod tests {
         .is_err());
     }
 
-    // validate-overridden-position-field: all 11 its.
+    // validate-overridden-position-field: the spec has 13 its; these two tests hold 10, the three below the rest.
     #[test]
     fn spec_position_valid() {
         assert_eq!(
@@ -929,5 +927,124 @@ mod tests {
             error.code(),
             &CommonQueryRunnerExceptionCode::InvalidArgsFilter
         );
+    }
+
+    // validate-overridden-position-field-or-throw.util.spec.ts, the three
+    // its that were missing (the spec has 13): named after their titles.
+    #[test]
+    fn should_throw_when_value_is_an_array() {
+        let items = [json!(1), json!(2), json!(3)];
+        assert_eq!(
+            validate_overridden_position_field_or_throw(JsValue::Array(&items), "testField", CODE)
+                .unwrap_err()
+                .message(),
+            "Invalid position value [ 1, 2, 3 ] for field \"testField\""
+        );
+    }
+
+    #[test]
+    fn should_throw_when_value_is_an_object() {
+        let object = json!({"key": "value"}).as_object().unwrap().clone();
+        assert_eq!(
+            validate_overridden_position_field_or_throw(
+                JsValue::Object(&object),
+                "testField",
+                CODE
+            )
+            .unwrap_err()
+            .message(),
+            "Invalid position value { key: 'value' } for field \"testField\""
+        );
+    }
+
+    #[test]
+    fn should_throw_when_value_is_nan() {
+        assert_eq!(
+            validate_overridden_position_field_or_throw(
+                JsValue::Number(f64::NAN),
+                "testField",
+                CODE
+            )
+            .unwrap_err()
+            .message(),
+            "Invalid position value NaN for field \"testField\""
+        );
+    }
+
+    // ---- golden replay (eck/contract/js-golden/validate-simple-fields.json)
+
+    #[test]
+    fn golden_validate_simple_fields() {
+        use crate::golden::{self, clean, js_value_of, tag, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/validate-simple-fields.json"
+        ));
+        let stats = golden::replay("validate-simple-fields", &golden, |row| {
+            let raw = row
+                .input
+                .get("value")
+                .cloned()
+                .unwrap_or_else(golden::undefined);
+            let holder = if tag(&raw).is_some() {
+                None
+            } else {
+                match clean(&raw) {
+                    Ok(cleaned) => cleaned,
+                    Err(why) => return Outcome::Unsupported(why),
+                }
+            };
+            let value = match js_value_of(&raw, &holder) {
+                Ok(value) => value,
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            // `options` is absent for the validators without an option list and
+            // `undefined` (tagged) when the option list is missing
+            let options: Option<Vec<String>> = row
+                .input
+                .get("options")
+                .filter(|o| tag(o).is_none())
+                .and_then(|o| o.as_array())
+                .map(|list| {
+                    list.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                });
+            let name = "testField";
+            let function = row.function.as_deref().unwrap_or_default();
+            let result = match function {
+                "validateTextFieldOrThrow" => validate_text_field_or_throw(value, name, CODE),
+                "validateBooleanFieldOrThrow" => validate_boolean_field_or_throw(value, name, CODE),
+                "validateNumberFieldOrThrow" => validate_number_field_or_throw(value, name, CODE),
+                "validateNumericFieldOrThrow" => validate_numeric_field_or_throw(value, name, CODE),
+                "validateUUIDFieldOrThrow" => validate_uuid_field_or_throw(value, name, CODE),
+                "validateRawJsonFieldOrThrow" => {
+                    validate_raw_json_field_or_throw(value, name, CODE)
+                }
+                "validateArrayFieldOrThrow" => validate_array_field_or_throw(value, name, CODE),
+                "validateRatingAndSelectFieldOrThrow" => {
+                    validate_rating_and_select_field_or_throw(value, name, options.as_deref(), CODE)
+                }
+                "validateMultiSelectFieldOrThrow" => {
+                    validate_multi_select_field_or_throw(value, name, options.as_deref(), CODE)
+                }
+                "validateOverriddenPositionFieldOrThrow" => {
+                    validate_overridden_position_field_or_throw(value, name, CODE)
+                }
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            };
+            match result {
+                Ok(value) => Outcome::Output(value),
+                Err(error) => Outcome::Throws {
+                    message: error.message().to_string(),
+                    code: Some(error.code().as_str().to_string()),
+                    user_friendly_message: Some(error.user_friendly_message().to_string()),
+                },
+            }
+        });
+        // 18 rows hold a function value (`expressible: false`): the two cases the
+        // queue approved (boolean and raw-json "should throw when value is a function")
+        assert_eq!(stats.replayed, 1170);
+        assert_eq!(stats.not_expressible, 18);
     }
 }

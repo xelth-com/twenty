@@ -443,13 +443,21 @@ pub enum JsValue<'a> {
 }
 
 impl<'a> JsValue<'a> {
-    /// The JSON view: `Undefined` and non-finite numbers become null.
+    /// The JSON view: `Undefined` and non-finite numbers become null; `-0`
+    /// stays a negative zero.
     pub fn to_json(&self) -> Value {
         match self {
             JsValue::Undefined | JsValue::Null => Value::Null,
             JsValue::Bool(boolean) => Value::Bool(*boolean),
             JsValue::Number(number) => {
-                if number.is_finite() && number.fract() == 0.0 && number.abs() < 9.0e15 {
+                // `-0` stays a negative zero (a `Value` can hold it, an
+                // integer cannot)
+                let negative_zero = *number == 0.0 && number.is_sign_negative();
+                if !negative_zero
+                    && number.is_finite()
+                    && number.fract() == 0.0
+                    && number.abs() < 9.0e15
+                {
                     Value::from(*number as i64)
                 } else {
                     Number::from_f64(*number)
