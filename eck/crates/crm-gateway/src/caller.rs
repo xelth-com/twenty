@@ -39,9 +39,16 @@ impl std::fmt::Display for CallerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             CallerError::NoCredential => f.write_str("the request carries no bearer credential"),
-            CallerError::NotAToken => f.write_str("the bearer credential is not a token this gateway can read"),
-            CallerError::UnknownKind(kind) => write!(f, "the credential is of a kind ({kind}) this gateway does not resolve"),
-            CallerError::Reference(why) => write!(f, "the reference could not say who is calling: {why}"),
+            CallerError::NotAToken => {
+                f.write_str("the bearer credential is not a token this gateway can read")
+            }
+            CallerError::UnknownKind(kind) => write!(
+                f,
+                "the credential is of a kind ({kind}) this gateway does not resolve"
+            ),
+            CallerError::Reference(why) => {
+                write!(f, "the reference could not say who is calling: {why}")
+            }
         }
     }
 }
@@ -61,7 +68,9 @@ fn key_of(token: &str) -> u64 {
 /// The claims of a JWT, read without verifying it: the reference verifies the same token when it is asked.
 fn claims_of(token: &str) -> Option<Value> {
     let payload = token.split('.').nth(1)?;
-    let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(payload).ok()?;
+    let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(payload)
+        .ok()?;
     serde_json::from_slice(&bytes).ok()
 }
 
@@ -85,9 +94,17 @@ impl CallerResolver {
     }
 
     /// The caller of a request, from its `Authorization` header (and the `Host` the reference expects).
-    pub async fn resolve(&self, authorization: Option<&str>, host: Option<&str>) -> Result<Caller, CallerError> {
+    pub async fn resolve(
+        &self,
+        authorization: Option<&str>,
+        host: Option<&str>,
+    ) -> Result<Caller, CallerError> {
         let token = authorization
-            .and_then(|value| value.strip_prefix("Bearer ").or_else(|| value.strip_prefix("bearer ")))
+            .and_then(|value| {
+                value
+                    .strip_prefix("Bearer ")
+                    .or_else(|| value.strip_prefix("bearer "))
+            })
             .map(str::trim)
             .filter(|t| !t.is_empty())
             .ok_or(CallerError::NoCredential)?;
@@ -100,10 +117,17 @@ impl CallerResolver {
             }
         }
         let claims = claims_of(token).ok_or(CallerError::NotAToken)?;
-        let kind = claims.get("type").and_then(Value::as_str).unwrap_or_default().to_string();
+        let kind = claims
+            .get("type")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
         let caller = match kind.as_str() {
             "API_KEY" => {
-                let id = claims.get("jti").and_then(Value::as_str).ok_or(CallerError::NotAToken)?;
+                let id = claims
+                    .get("jti")
+                    .and_then(Value::as_str)
+                    .ok_or(CallerError::NotAToken)?;
                 let answer = self
                     .ask(
                         token,
@@ -117,7 +141,9 @@ impl CallerResolver {
                 let name = answer
                     .pointer("/data/apiKey/name")
                     .and_then(Value::as_str)
-                    .ok_or_else(|| CallerError::Reference("the key's name was not answered".into()))?;
+                    .ok_or_else(|| {
+                        CallerError::Reference("the key's name was not answered".into())
+                    })?;
                 Caller::api_key(name)
             }
             "ACCESS" => {
@@ -137,7 +163,11 @@ impl CallerResolver {
                 let last = member.pointer("/name/lastName").and_then(Value::as_str);
                 match (id, first, last) {
                     (Some(id), Some(first), Some(last)) => Caller::member(id, first, last),
-                    _ => return Err(CallerError::Reference("the member's name was not answered".into())),
+                    _ => {
+                        return Err(CallerError::Reference(
+                            "the member's name was not answered".into(),
+                        ))
+                    }
                 }
             }
             other => return Err(CallerError::UnknownKind(other.to_string())),
@@ -154,7 +184,12 @@ impl CallerResolver {
         Ok(caller)
     }
 
-    async fn ask(&self, token: &str, host: Option<&str>, body: Value) -> Result<Value, CallerError> {
+    async fn ask(
+        &self,
+        token: &str,
+        host: Option<&str>,
+        body: Value,
+    ) -> Result<Value, CallerError> {
         let mut request = self
             .client
             .post(format!("{}/metadata", self.upstream))
@@ -197,8 +232,17 @@ mod tests {
     #[tokio::test]
     async fn a_request_without_a_bearer_credential_has_no_caller() {
         let resolver = CallerResolver::new(reqwest::Client::new(), "http://127.0.0.1:1");
-        assert_eq!(resolver.resolve(None, None).await.unwrap_err(), CallerError::NoCredential);
-        assert_eq!(resolver.resolve(Some("Basic abc"), None).await.unwrap_err(), CallerError::NoCredential);
-        assert_eq!(resolver.resolve(Some("Bearer x"), None).await.unwrap_err(), CallerError::NotAToken);
+        assert_eq!(
+            resolver.resolve(None, None).await.unwrap_err(),
+            CallerError::NoCredential
+        );
+        assert_eq!(
+            resolver.resolve(Some("Basic abc"), None).await.unwrap_err(),
+            CallerError::NoCredential
+        );
+        assert_eq!(
+            resolver.resolve(Some("Bearer x"), None).await.unwrap_err(),
+            CallerError::NotAToken
+        );
     }
 }

@@ -69,7 +69,12 @@ struct Upstream {
 
 impl Upstream {
     fn graphql_requests(&self) -> usize {
-        self.seen.lock().unwrap().iter().filter(|(p, _)| p == "/graphql").count()
+        self.seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(p, _)| p == "/graphql")
+            .count()
     }
 }
 
@@ -77,7 +82,10 @@ async fn upstream_handler(State(up): State<Upstream>, req: Request) -> Response 
     let path = req.uri().path().to_string();
     let (_, body) = req.into_parts();
     let bytes = axum::body::to_bytes(body, 1 << 20).await.unwrap();
-    up.seen.lock().unwrap().push((path.clone(), String::from_utf8_lossy(&bytes).into_owned()));
+    up.seen
+        .lock()
+        .unwrap()
+        .push((path.clone(), String::from_utf8_lossy(&bytes).into_owned()));
     match path.as_str() {
         "/healthz" => "ok".into_response(),
         "/metadata" => r#"{"data":{"apiKey":{"id":"x","name":"mock-key"}}}"#.into_response(),
@@ -89,7 +97,12 @@ async fn serve(router: Router) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
-        axum::serve(listener, router.into_make_service_with_connect_info::<SocketAddr>()).await.unwrap();
+        axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
     });
     addr
 }
@@ -106,11 +119,27 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
     let defs_path = dir.path().join("definitions.json");
     std::fs::write(&defs_path, defs.to_string()).unwrap();
     let ws = workspace_from_api_json(&defs).unwrap();
-    let store: Arc<dyn Store> = Arc::new(StandaloneStore::in_memory(StoreOptions::default()).await.unwrap());
-    let mut native = Native::new(store, ws, &["thing".to_string()], unserved, TextOrder::Refuse).unwrap();
+    let store: Arc<dyn Store> = Arc::new(
+        StandaloneStore::in_memory(StoreOptions::default())
+            .await
+            .unwrap(),
+    );
+    let mut native = Native::new(
+        store,
+        ws,
+        &["thing".to_string()],
+        unserved,
+        TextOrder::Refuse,
+    )
+    .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream = Upstream::default();
-    let upstream_addr = serve(Router::new().fallback(any(upstream_handler)).with_state(upstream.clone())).await;
+    let upstream_addr = serve(
+        Router::new()
+            .fallback(any(upstream_handler))
+            .with_state(upstream.clone()),
+    )
+    .await;
     let config = NativeConfig {
         store: dir.path().join("store"),
         definitions: defs_path,
@@ -120,7 +149,10 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
         writes,
     };
     if writes {
-        native.enable_writes(&config, &format!("http://{upstream_addr}")).await.unwrap();
+        native
+            .enable_writes(&config, &format!("http://{upstream_addr}"))
+            .await
+            .unwrap();
     }
     let gateway_config = Config {
         listen: "127.0.0.1:0".parse().unwrap(),
@@ -128,17 +160,27 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
         connect_timeout: std::time::Duration::from_millis(5000),
     };
     let router = app::router_with(&gateway_config, None, Some(Arc::new(native))).unwrap();
-    Rig { gateway: serve(router).await, upstream, _dir: dir }
+    Rig {
+        gateway: serve(router).await,
+        upstream,
+        _dir: dir,
+    }
 }
 
 /// An API key token as the reference issues it, as far as the gateway reads it: the claims, not the signature.
 fn api_key_token() -> String {
     let b64 = |v: &Value| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(v.to_string());
-    format!("{}.{}.sig", b64(&json!({"alg": "HS256"})), b64(&json!({"type": "API_KEY", "jti": "e480433e-8c94-43af-b990-28e14064f0f4"})))
+    format!(
+        "{}.{}.sig",
+        b64(&json!({"alg": "HS256"})),
+        b64(&json!({"type": "API_KEY", "jti": "e480433e-8c94-43af-b990-28e14064f0f4"}))
+    )
 }
 
 async fn post(rig: &Rig, body: Value, token: Option<&str>) -> (reqwest::header::HeaderMap, Value) {
-    let mut request = reqwest::Client::new().post(format!("http://{}/graphql", rig.gateway)).json(&body);
+    let mut request = reqwest::Client::new()
+        .post(format!("http://{}/graphql", rig.gateway))
+        .json(&body);
     if let Some(token) = token {
         request = request.bearer_auth(token);
     }
@@ -147,52 +189,94 @@ async fn post(rig: &Rig, body: Value, token: Option<&str>) -> (reqwest::header::
     (headers, response.json::<Value>().await.unwrap())
 }
 
-const CREATE: &str = "mutation { createThing(data: {name: \"w\"}) { id name createdBy { source name } } }";
+const CREATE: &str =
+    "mutation { createThing(data: {name: \"w\"}) { id name createdBy { source name } } }";
 
 #[test]
-fn with_writes_on_a_mutation_is_performed_here_by_the_caller_the_reference_names_and_never_forwarded() {
+fn with_writes_on_a_mutation_is_performed_here_by_the_caller_the_reference_names_and_never_forwarded(
+) {
     run(async {
         let rig = rig(true, Unserved::Forward).await;
         let token = api_key_token();
         let (headers, body) = post(&rig, json!({"query": CREATE}), Some(&token)).await;
         assert_eq!(headers.get(SERVED_HEADER).unwrap(), "native", "{body}");
         assert_eq!(body["data"]["createThing"]["name"], "w");
-        assert_eq!(body["data"]["createThing"]["createdBy"], json!({"source": "API", "name": "mock-key"}));
+        assert_eq!(
+            body["data"]["createThing"]["createdBy"],
+            json!({"source": "API", "name": "mock-key"})
+        );
         // the caller was asked of the reference, with the caller's own credential; nothing else reached it
         let seen = rig.upstream.seen.lock().unwrap().clone();
         assert_eq!(seen.iter().filter(|(p, _)| p == "/metadata").count(), 1);
         assert_eq!(rig.upstream.graphql_requests(), 0);
         // the answer is cached briefly per credential: the second write does not ask again
         let (_, again) = post(&rig, json!({"query": CREATE}), Some(&token)).await;
-        assert_eq!(again["data"]["createThing"]["createdBy"]["name"], "mock-key");
-        assert_eq!(rig.upstream.seen.lock().unwrap().iter().filter(|(p, _)| p == "/metadata").count(), 1);
+        assert_eq!(
+            again["data"]["createThing"]["createdBy"]["name"],
+            "mock-key"
+        );
+        assert_eq!(
+            rig.upstream
+                .seen
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|(p, _)| p == "/metadata")
+                .count(),
+            1
+        );
         // and the record is there for a read
-        let (_, read) = post(&rig, json!({"query": "{ things { totalCount } }"}), Some(&token)).await;
+        let (_, read) = post(
+            &rig,
+            json!({"query": "{ things { totalCount } }"}),
+            Some(&token),
+        )
+        .await;
         assert_eq!(read["data"]["things"]["totalCount"], 2);
         assert_eq!(rig.upstream.graphql_requests(), 0);
     });
 }
 
 #[test]
-fn with_writes_on_a_mutation_that_cannot_be_served_or_attributed_is_refused_and_never_forwarded_whatever_unserved_says() {
+fn with_writes_on_a_mutation_that_cannot_be_served_or_attributed_is_refused_and_never_forwarded_whatever_unserved_says(
+) {
     run(async {
         let rig = rig(true, Unserved::Forward).await;
         // no credential: nobody to attribute it to
         let (headers, body) = post(&rig, json!({"query": CREATE}), None).await;
         assert!(headers.get(SERVED_HEADER).is_none());
-        assert_eq!(body["errors"][0]["extensions"]["code"], "eck_caller_unresolved");
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"],
+            "eck_caller_unresolved"
+        );
         // a refusal of the executor (upsert) and of the classifier (a root field that is not a record operation next to ours)
         let token = api_key_token();
-        let (_, upsert) = post(&rig, json!({"query": "mutation { createThing(data: {name: \"w\"}, upsert: true) { id } }"}), Some(&token)).await;
+        let (_, upsert) = post(
+            &rig,
+            json!({"query": "mutation { createThing(data: {name: \"w\"}, upsert: true) { id } }"}),
+            Some(&token),
+        )
+        .await;
         assert_eq!(upsert["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
-        assert!(upsert["errors"][0]["message"].as_str().unwrap().contains("upsert"));
+        assert!(upsert["errors"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("upsert"));
         let (_, mixed) = post(&rig, json!({"query": "mutation { createThing(data: {name: \"w\"}) { id } somethingElse(x: 1) { id } }"}), Some(&token)).await;
         assert_eq!(mixed["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
         let (_, two) = post(&rig, json!({"query": "mutation { a: createThing(data: {name: \"w\"}) { id } b: createThing(data: {name: \"x\"}) { id } }"}), Some(&token)).await;
         assert_eq!(two["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
         assert_eq!(rig.upstream.graphql_requests(), 0, "nothing was forwarded");
-        let (_, read) = post(&rig, json!({"query": "{ things { totalCount } }"}), Some(&token)).await;
-        assert_eq!(read["data"]["things"]["totalCount"], 0, "and nothing was written");
+        let (_, read) = post(
+            &rig,
+            json!({"query": "{ things { totalCount } }"}),
+            Some(&token),
+        )
+        .await;
+        assert_eq!(
+            read["data"]["things"]["totalCount"], 0,
+            "and nothing was written"
+        );
     });
 }
 
@@ -218,8 +302,19 @@ fn native_writes_refuse_to_start_without_a_reachable_reference() {
         let defs_path = dir.path().join("definitions.json");
         std::fs::write(&defs_path, defs.to_string()).unwrap();
         let ws = workspace_from_api_json(&defs).unwrap();
-        let store: Arc<dyn Store> = Arc::new(StandaloneStore::in_memory(StoreOptions::default()).await.unwrap());
-        let mut native = Native::new(store, ws, &["thing".to_string()], Unserved::Refuse, TextOrder::Refuse).unwrap();
+        let store: Arc<dyn Store> = Arc::new(
+            StandaloneStore::in_memory(StoreOptions::default())
+                .await
+                .unwrap(),
+        );
+        let mut native = Native::new(
+            store,
+            ws,
+            &["thing".to_string()],
+            Unserved::Refuse,
+            TextOrder::Refuse,
+        )
+        .unwrap();
         let config = NativeConfig {
             store: dir.path().join("store"),
             definitions: defs_path,
@@ -228,7 +323,10 @@ fn native_writes_refuse_to_start_without_a_reachable_reference() {
             text_order: TextOrder::Refuse,
             writes: true,
         };
-        let error = native.enable_writes(&config, "http://127.0.0.1:1").await.unwrap_err();
+        let error = native
+            .enable_writes(&config, "http://127.0.0.1:1")
+            .await
+            .unwrap_err();
         assert!(format!("{error:#}").contains("reference"), "{error:#}");
     });
 }

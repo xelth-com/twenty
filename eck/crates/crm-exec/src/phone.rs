@@ -29,7 +29,8 @@ impl Default for ProductionPhones {
 
 impl ProductionPhones {
     pub fn new() -> Self {
-        let table: Vec<Vec<String>> = serde_json::from_str(REGIONS).expect("phone-regions.json is JSON");
+        let table: Vec<Vec<String>> =
+            serde_json::from_str(REGIONS).expect("phone-regions.json is JSON");
         let regions = table
             .into_iter()
             .filter_map(|pair| match pair.as_slice() {
@@ -37,7 +38,8 @@ impl ProductionPhones {
                 _ => None,
             })
             .collect();
-        let possible = serde_json::from_str(POSSIBLE_LENGTHS).expect("phone-possible-lengths.json is JSON");
+        let possible =
+            serde_json::from_str(POSSIBLE_LENGTHS).expect("phone-possible-lengths.json is JSON");
         ProductionPhones { regions, possible }
     }
 
@@ -56,19 +58,25 @@ impl ProductionPhones {
             .enumerate()
             .all(|(i, c)| c.is_ascii_digit() || " -()".contains(c) || (c == '+' && i == 0));
         if !plain || digits == 0 {
-            return Err(format!("the number {number:?} has characters outside digits, spaces, hyphens and brackets"));
+            return Err(format!(
+                "the number {number:?} has characters outside digits, spaces, hyphens and brackets"
+            ));
         }
         if digits > 17 {
             return Err("a number of more than 17 digits".into());
         }
         if let Some(country) = default_country {
             if !self.regions.iter().any(|(region, _)| region == country) {
-                return Err(format!("the country {country:?} is not a region of the library"));
+                return Err(format!(
+                    "the country {country:?} is not a region of the library"
+                ));
             }
         }
         if let Some(code) = default_calling_code {
             if !self.regions.iter().any(|(_, c)| c == code) {
-                return Err(format!("the calling code {code:?} is not one of the library"));
+                return Err(format!(
+                    "the calling code {code:?} is not one of the library"
+                ));
             }
         }
         // What the `phonenumber` crate and `libphonenumber-js` do the same: a number the parser reads whole (no national
@@ -78,7 +86,10 @@ impl ProductionPhones {
         match self.parse(number, default_calling_code, default_country) {
             Ok(parsed) => {
                 if parsed.country.is_none() {
-                    return Err("the country of this number cannot be inferred as the reference does".into());
+                    return Err(
+                        "the country of this number cannot be inferred as the reference does"
+                            .into(),
+                    );
                 }
                 let shared = self
                     .regions
@@ -99,7 +110,13 @@ impl ProductionPhones {
                 }
                 Ok(())
             }
-            Err(_) if !number.starts_with('+') && default_country.is_none() && default_calling_code.is_none() => Ok(()),
+            Err(_)
+                if !number.starts_with('+')
+                    && default_country.is_none()
+                    && default_calling_code.is_none() =>
+            {
+                Ok(())
+            }
             Err(_) => Err("a failure of the parser that the reference may not share".into()),
         }
     }
@@ -125,7 +142,11 @@ impl ProductionPhones {
             (None, None) => None,
         };
         let id = match region {
-            Some(region) => Some(region.parse::<phonenumber::country::Id>().map_err(|_| PhoneParseError)?),
+            Some(region) => Some(
+                region
+                    .parse::<phonenumber::country::Id>()
+                    .map_err(|_| PhoneParseError)?,
+            ),
             None => None,
         };
         let phone = phonenumber::parse(id, number).map_err(|_| PhoneParseError)?;
@@ -150,7 +171,10 @@ impl ProductionPhones {
 
 impl PhoneNumberLibrary for ProductionPhones {
     fn countries(&self) -> Vec<String> {
-        self.regions.iter().map(|(region, _)| region.clone()).collect()
+        self.regions
+            .iter()
+            .map(|(region, _)| region.clone())
+            .collect()
     }
 
     fn country_calling_code(&self, country: &str) -> String {
@@ -170,4 +194,3 @@ impl PhoneNumberLibrary for ProductionPhones {
         self.parse(number, default_calling_code, default_country)
     }
 }
-

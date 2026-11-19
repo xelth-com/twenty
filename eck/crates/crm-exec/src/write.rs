@@ -24,6 +24,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::phone::ProductionPhones;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
 use crm_core::document::{canonicalize, key_entries, Data, KeyKind};
@@ -32,7 +33,7 @@ use crm_core::metadata::{
     composite_sub_fields, join_column_name, table_name, FieldMetadata, FieldType, ObjectMetadata,
     ResolverMethod,
 };
-use crm_core::select::{plan_node, relation_ids, shape_node, NodePlan, Related};
+use crm_core::select::{plan_node, shape_node, NodePlan, Place, Related};
 use crm_core::{Binds, Unsupported};
 use crm_port::data_arg_processor::{process, DataArgContext, DataArgError};
 use crm_port::error_mapping::{
@@ -42,9 +43,9 @@ use crm_port::error_mapping::{
 use crm_port::js::JsValue;
 use crm_port::js_inspect::JsTree;
 use crm_port::phone_numbers::{
-    LibraryPhonesTransform, ParsedPhoneNumber, PhoneCountryTables, PhoneNumberLibrary, PhoneParseError,
+    LibraryPhonesTransform, ParsedPhoneNumber, PhoneCountryTables, PhoneNumberLibrary,
+    PhoneParseError,
 };
-use crate::phone::ProductionPhones;
 use crm_port::port_errors::{
     CommonQueryRunnerException, CommonQueryRunnerExceptionCode, RecordTransformerException,
     RecordTransformerExceptionCode, STANDARD_ERROR_MESSAGE,
@@ -60,16 +61,15 @@ use crm_port::shared_basics::is_valid_uuid;
 use crm_port::tail_metadata::TailMetadata;
 use crm_port::url_helpers::{is_safe_url, DefaultUrlParser};
 use crm_store::{
-    object_source, Applied, Bindings, Change, ConflictReason, RecordKey, ReplaceKind,
-    StoreError, WriteBatch,
+    object_source, Applied, Bindings, Change, ConflictReason, RecordKey, ReplaceKind, StoreError,
+    WriteBatch,
 };
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
 use crate::{
-    data_of, record_not_found, rows_of, Arguments, ExecError, Executed, Executor,
-    QUERY_MAX_RECORDS,
+    data_of, record_not_found, rows_of, Arguments, ExecError, Executed, Executor, QUERY_MAX_RECORDS,
 };
 
 /// How often an update reads its rows again after a revision conflict.
@@ -185,7 +185,10 @@ impl WriteSetup {
                     .and_then(|s| s.parse::<Uuid>().ok());
                 let name = field.get("name").and_then(Value::as_str);
                 if let (Some(object), Some(name)) = (object, name) {
-                    unique_fields.entry(object).or_default().push(name.to_string());
+                    unique_fields
+                        .entry(object)
+                        .or_default()
+                        .push(name.to_string());
                 }
             }
             flat_fields.push(flat);
@@ -237,12 +240,7 @@ fn unsupported<T>(message: impl Into<String>) -> Result<T, Fail> {
 }
 
 /// A GraphQL error in the reference's key order: `message`, then `extensions` with `subCode`, `userFriendlyMessage`, `code`.
-fn gql_error(
-    message: &str,
-    code: &str,
-    sub_code: Option<&str>,
-    friendly: Option<&str>,
-) -> Value {
+fn gql_error(message: &str, code: &str, sub_code: Option<&str>, friendly: Option<&str>) -> Value {
     let mut extensions = Map::new();
     if let Some(sub_code) = sub_code {
         extensions.insert("subCode".into(), sub_code.into());
@@ -289,7 +287,12 @@ fn data_arg_error(error: &DataArgError) -> Fail {
     }
     let Some(code) = error.code.as_deref() else {
         // a plain JS error: its message, nothing else
-        return Fail::Answer(gql_error(&error.message, "INTERNAL_SERVER_ERROR", None, None));
+        return Fail::Answer(gql_error(
+            &error.message,
+            "INTERNAL_SERVER_ERROR",
+            None,
+            None,
+        ));
     };
     let friendly = error.user_friendly_message.clone().unwrap_or_default();
     if let Some(known) = CommonQueryRunnerExceptionCode::from_code(code) {
@@ -306,7 +309,12 @@ fn data_arg_error(error: &DataArgError) -> Fail {
         ));
     }
     let code_name = GraphqlErrorCode::BadUserInput.as_str();
-    Fail::Answer(gql_error(&error.message, code_name, Some(code), Some(&friendly)))
+    Fail::Answer(gql_error(
+        &error.message,
+        code_name,
+        Some(code),
+        Some(&friendly),
+    ))
 }
 
 fn invalid_uuid(value: &str) -> Fail {
@@ -327,19 +335,13 @@ fn not_null_violation(object: &ObjectMetadata, column: &str) -> Fail {
     )
 }
 
-/// The primary-key violation of a custom object, named as Postgres names it (`_<object>._<object>_pkey`). A standard
-/// object's key constraint has a name built from a hash: not served.
+/// The primary-key violation, named as Postgres names it: `<table>.<table>_pkey` (`_eckProbe._eckProbe_pkey`, `company.company_pkey`).
 fn duplicate_id(object: &ObjectMetadata) -> Fail {
-    if object.is_standard_app {
-        return Fail::Unsupported(format!(
-            "a record of `{}` with an id that is already taken: the reference answers with the name of the primary-key \
-             constraint of a standard table, a hash this store does not hold",
-            object.name_singular
-        ));
-    }
-    let table = table_name(&object.name_singular, false);
+    let table = table_name(&object.name_singular, object.is_standard_app);
     bad_input(
-        &format!("A duplicate entry was detected: unique constraint {table}.{table}_pkey was violated"),
+        &format!(
+            "A duplicate entry was detected: unique constraint {table}.{table}_pkey was violated"
+        ),
         "This record already exists. Please check your data and try again.",
     )
 }
@@ -418,11 +420,15 @@ impl PhoneNumberLibrary for GuardedPhones<'_> {
         default_calling_code: Option<&str>,
         default_country: Option<&str>,
     ) -> Result<ParsedPhoneNumber, PhoneParseError> {
-        if let Err(reason) = self.inner.classify(number, default_calling_code, default_country) {
+        if let Err(reason) = self
+            .inner
+            .classify(number, default_calling_code, default_country)
+        {
             self.refused.borrow_mut().get_or_insert(reason);
             return Err(PhoneParseError);
         }
-        self.inner.parse_phone_number_with_error(number, default_calling_code, default_country)
+        self.inner
+            .parse_phone_number_with_error(number, default_calling_code, default_country)
     }
 }
 struct SafeUrls;
@@ -474,7 +480,9 @@ fn default_scalar(raw: &Value, instant: &str) -> Value {
     match raw {
         Value::String(text) if text == "now" => Value::String(instant.to_string()),
         Value::String(text) if text == "uuid" => Value::String(Uuid::new_v4().to_string()),
-        Value::String(text) if text.len() >= 2 && text.starts_with('\'') && text.ends_with('\'') => {
+        Value::String(text)
+            if text.len() >= 2 && text.starts_with('\'') && text.ends_with('\'') =>
+        {
             Value::String(text[1..text.len() - 1].replace("''", "'"))
         }
         other => other.clone(),
@@ -507,7 +515,9 @@ impl Executor<'_> {
         let Some(Definition::Operation(OperationDefinition::Mutation(mutation))) =
             document.definitions.get(request.definition_index)
         else {
-            return Err(ExecError::Unsupported("a request that is not a mutation".into()));
+            return Err(ExecError::Unsupported(
+                "a request that is not a mutation".into(),
+            ));
         };
         if request.operations.len() != 1 {
             return Err(ExecError::Unsupported(
@@ -517,7 +527,9 @@ impl Executor<'_> {
         let operation = &request.operations[0];
         let Some(Selection::Field(field)) = mutation.selection_set.items.get(operation.root_index)
         else {
-            return Err(ExecError::Unsupported("a root field that is not a field".into()));
+            return Err(ExecError::Unsupported(
+                "a root field that is not a field".into(),
+            ));
         };
         let ctx = Ctx {
             setup,
@@ -580,7 +592,9 @@ impl Executor<'_> {
             _ => None,
         };
         if let Some(gate) = gate {
-            if let Err(error) = assert_resolver_args(gate, Some(&Value::Object(arguments.0.clone()))) {
+            if let Err(error) =
+                assert_resolver_args(gate, Some(&Value::Object(arguments.0.clone())))
+            {
                 return Err(Fail::Answer(gql_error(
                     error.message(),
                     "BAD_USER_INPUT",
@@ -608,56 +622,74 @@ impl Executor<'_> {
         };
         for name in arguments.0.keys() {
             if !allowed.contains(&name.as_str()) {
-                return unsupported(format!(
-                    "the argument `{name}` of `{}`",
-                    field.name
-                ));
+                return unsupported(format!("the argument `{name}` of `{}`", field.name));
             }
         }
         // the selection and the keys it reads are checked before anything is written
-        let plan = plan_node(self.workspace, object, &field.selection_set, 0)?;
+        let plan = plan_node(self.workspace, object, &field.selection_set, &Place::root())?;
         self.guard_node(&plan).map_err(Fail::from)?;
 
         match operation.method {
             ResolverMethod::CreateOne => {
                 let rows = self.create(ctx, object, &arguments, false).await?;
-                self.answer(object, &plan, rows.into_iter().next().map(|d| vec![d]).unwrap_or_default(), false)
-                    .await
+                self.answer(
+                    object,
+                    &plan,
+                    rows.into_iter().next().map(|d| vec![d]).unwrap_or_default(),
+                    false,
+                )
+                .await
             }
             ResolverMethod::CreateMany => {
                 let rows = self.create(ctx, object, &arguments, true).await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::UpdateOne => {
-                let rows = self.change(ctx, object, &arguments, Kind::Update, true).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Update, true)
+                    .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::UpdateMany => {
-                let rows = self.change(ctx, object, &arguments, Kind::Update, false).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Update, false)
+                    .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::DeleteOne => {
-                let rows = self.change(ctx, object, &arguments, Kind::SoftDelete, true).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::SoftDelete, true)
+                    .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::DeleteMany => {
-                let rows = self.change(ctx, object, &arguments, Kind::SoftDelete, false).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::SoftDelete, false)
+                    .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::RestoreOne => {
-                let rows = self.change(ctx, object, &arguments, Kind::Restore, true).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Restore, true)
+                    .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::RestoreMany => {
-                let rows = self.change(ctx, object, &arguments, Kind::Restore, false).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Restore, false)
+                    .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::DestroyOne => {
-                let rows = self.change(ctx, object, &arguments, Kind::Destroy, true).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Destroy, true)
+                    .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::DestroyMany => {
-                let rows = self.change(ctx, object, &arguments, Kind::Destroy, false).await?;
+                let rows = self
+                    .change(ctx, object, &arguments, Kind::Destroy, false)
+                    .await?;
                 self.answer(object, &plan, rows, true).await
             }
             _ => unsupported("an operation this package does not serve"),
@@ -687,8 +719,7 @@ impl Executor<'_> {
     ) -> Result<Value, Fail> {
         let mut related = Related::new();
         let refs: Vec<&Data> = rows.iter().collect();
-        self.load_related(&relation_ids(plan, &refs), &mut related)
-            .await?;
+        self.load_around(plan, &refs, &mut related).await?;
         let mut shaped = Vec::with_capacity(rows.len());
         for row in &rows {
             shaped.push(shape_node(self.workspace, plan, row, &related)?);
@@ -709,15 +740,24 @@ impl Executor<'_> {
         arguments: &Arguments,
         many: bool,
     ) -> Result<Vec<Data>, Fail> {
-        if arguments.get("upsert").is_some_and(|v| v.as_bool() != Some(false)) {
+        if arguments
+            .get("upsert")
+            .is_some_and(|v| v.as_bool() != Some(false))
+        {
             return unsupported(
                 "`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)",
             );
         }
         let items: Vec<Value> = match (arguments.get("data"), many) {
             (Some(Value::Object(map)), false) => vec![Value::Object(map.clone())],
-            (Some(Value::Array(items)), true) if items.iter().all(Value::is_object) => items.clone(),
-            _ => return unsupported("a `data` argument that is not an object (a list for the many form)"),
+            (Some(Value::Array(items)), true) if items.iter().all(Value::is_object) => {
+                items.clone()
+            }
+            _ => {
+                return unsupported(
+                    "a `data` argument that is not an object (a list for the many form)",
+                )
+            }
         };
         if items.len() > QUERY_MAX_RECORDS as usize {
             return Err(common_error(
@@ -753,11 +793,7 @@ impl Executor<'_> {
         );
         let results = self.store.read(&statement, bindings).await?;
         let extreme = |index: usize| -> Option<f64> {
-            rows_of(&results, index)
-                .ok()?
-                .first()?
-                .get("v")?
-                .as_f64()
+            rows_of(&results, index).ok()?.first()?.get("v")?.as_f64()
         };
         let processed = self
             .process_data(ctx, object, &items, true, extreme(0), extreme(1))?
@@ -772,7 +808,11 @@ impl Executor<'_> {
         let mut seen = HashSet::new();
         let mut ids = Vec::new();
         for doc in &docs {
-            let id = doc.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
+            let id = doc
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
             if !seen.insert(id.clone()) {
                 return Err(duplicate_id(object));
             }
@@ -795,7 +835,9 @@ impl Executor<'_> {
         match self.apply(ctx, changes).await {
             Ok(_) => Ok(docs),
             Err(Fail::Store(StoreError::Conflict(conflicts)))
-                if conflicts.iter().any(|c| c.reason == ConflictReason::AlreadyExists) =>
+                if conflicts
+                    .iter()
+                    .any(|c| c.reason == ConflictReason::AlreadyExists) =>
             {
                 Err(duplicate_id(object))
             }
@@ -842,7 +884,9 @@ impl Executor<'_> {
                     }
                 }
             }
-            if crm_port::filter_helpers::is_record_filter_empty(filter_value.as_ref().unwrap_or(&Value::Null)) {
+            if crm_port::filter_helpers::is_record_filter_empty(
+                filter_value.as_ref().unwrap_or(&Value::Null),
+            ) {
                 return Err(common_error(
                     "A non-empty filter is required for a bulk mutation",
                     CommonQueryRunnerExceptionCode::InvalidArgsFilter,
@@ -873,7 +917,9 @@ impl Executor<'_> {
         };
 
         for attempt in 0..MAX_ATTEMPTS {
-            let rows = self.read_rows(object, id.as_deref(), filter_value.as_ref(), kind).await?;
+            let rows = self
+                .read_rows(object, id.as_deref(), filter_value.as_ref(), kind)
+                .await?;
             if one && rows.is_empty() {
                 return Err(Fail::Answer(record_not_found()));
             }
@@ -892,7 +938,12 @@ impl Executor<'_> {
             for row in &rows {
                 match kind {
                     Kind::Update => {
-                        let doc = self.assemble_update(ctx, object, &row.before, processed.as_ref().unwrap_or(&Map::new()))?;
+                        let doc = self.assemble_update(
+                            ctx,
+                            object,
+                            &row.before,
+                            processed.as_ref().unwrap_or(&Map::new()),
+                        )?;
                         self.check_unique(ctx, object, &doc, Some(&row.key)).await?;
                         changes.push(Change::Replace {
                             key: row.key,
@@ -946,14 +997,12 @@ impl Executor<'_> {
                                 ConflictReason::RevisionMismatch { .. } | ConflictReason::Missing
                             )
                         }) => {}
-                Err(Fail::Store(StoreError::Conflict(_))) => {
-                    return Err(Fail::Answer(gql_error(
-                        "The records were changed by someone else while this request ran; try again.",
-                        "eck_conflict",
-                        None,
-                        Some("The records were changed at the same time. Please try again."),
-                    )))
-                }
+                Err(Fail::Store(StoreError::Conflict(_))) => return Err(Fail::Answer(gql_error(
+                    "The records were changed by someone else while this request ran; try again.",
+                    "eck_conflict",
+                    None,
+                    Some("The records were changed at the same time. Please try again."),
+                ))),
                 Err(other) => return Err(other),
             }
         }
@@ -1005,9 +1054,14 @@ impl Executor<'_> {
             }
         };
         if kind == Kind::SoftDelete {
-            condition = format!("({condition}) AND (data.deletedAt = NONE OR data.deletedAt = NULL)");
+            condition =
+                format!("({condition}) AND (data.deletedAt = NONE OR data.deletedAt = NULL)");
         }
-        let cap = if kind == Kind::Update { QUERY_MAX_RECORDS + 1 } else { BULK_CAP + 1 };
+        let cap = if kind == Kind::Update {
+            QUERY_MAX_RECORDS + 1
+        } else {
+            BULK_CAP + 1
+        };
         bindings.insert("crm_limit".into(), Value::from(cap));
         let statement = format!(
             "SELECT record::id(id) AS id, rev, data FROM {source} WHERE {condition} ORDER BY data.id ASC LIMIT $crm_limit;"
@@ -1023,11 +1077,19 @@ impl Executor<'_> {
         let mut out = Vec::with_capacity(rows.len());
         for row in rows {
             let before = data_of(row).map_err(Fail::from)?;
-            let Some(uuid) = row.get("id").and_then(Value::as_str).and_then(|s| s.parse::<Uuid>().ok()) else {
-                return Err(Fail::Store(StoreError::Unavailable("a row without a record id".into())));
+            let Some(uuid) = row
+                .get("id")
+                .and_then(Value::as_str)
+                .and_then(|s| s.parse::<Uuid>().ok())
+            else {
+                return Err(Fail::Store(StoreError::Unavailable(
+                    "a row without a record id".into(),
+                )));
             };
             let Some(rev) = row.get("rev").and_then(Value::as_u64) else {
-                return Err(Fail::Store(StoreError::Unavailable("a row without a revision".into())));
+                return Err(Fail::Store(StoreError::Unavailable(
+                    "a row without a revision".into(),
+                )));
             };
             out.push(Row {
                 key: RecordKey {
@@ -1042,14 +1104,19 @@ impl Executor<'_> {
         Ok(out)
     }
 
-    async fn read_by_ids(&self, object: &ObjectMetadata, ids: &[String]) -> Result<Vec<String>, Fail> {
+    async fn read_by_ids(
+        &self,
+        object: &ObjectMetadata,
+        ids: &[String],
+    ) -> Result<Vec<String>, Fail> {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
         let (source, mut bindings) = object_source(object.id);
         bindings.insert("crm_ids".into(), Value::from(ids.to_vec()));
         bindings.insert("crm_n".into(), Value::from(ids.len() as u64));
-        let statement = format!("SELECT data.id AS id FROM {source} WHERE data.id IN $crm_ids LIMIT $crm_n;");
+        let statement =
+            format!("SELECT data.id AS id FROM {source} WHERE data.id IN $crm_ids LIMIT $crm_n;");
         let results = self.store.read(&statement, bindings).await?;
         Ok(rows_of(&results, 0)
             .map_err(Fail::from)?
@@ -1178,7 +1245,12 @@ impl Executor<'_> {
             for value in record.values() {
                 if contains_nul(value) {
                     // a NUL in a text column is a Postgres error; in any other column the reference's answer was not observed
-                    return Err(Fail::Answer(gql_error("Data validation error.", "INTERNAL_SERVER_ERROR", None, None)));
+                    return Err(Fail::Answer(gql_error(
+                        "Data validation error.",
+                        "INTERNAL_SERVER_ERROR",
+                        None,
+                        None,
+                    )));
                 }
             }
         }
@@ -1192,9 +1264,17 @@ impl Executor<'_> {
         record: &mut Map<String, Value>,
     ) -> Result<(), Fail> {
         let stored: HashSet<String> = key_entries(object).into_iter().map(|e| e.key).collect();
-        let names: Vec<String> = record.keys().filter(|k| !stored.contains(*k)).cloned().collect();
+        let names: Vec<String> = record
+            .keys()
+            .filter(|k| !stored.contains(*k))
+            .cloned()
+            .collect();
         for name in names {
-            let Some(field) = object.fields.iter().find(|f| f.name == name && f.field_type.is_relation()) else {
+            let Some(field) = object
+                .fields
+                .iter()
+                .find(|f| f.name == name && f.field_type.is_relation())
+            else {
                 return unsupported(format!("the key `{name}` of `{}`", object.name_singular));
             };
             let join = join_column_name(&field.name);
@@ -1237,7 +1317,9 @@ impl Executor<'_> {
                     return unsupported(format!("the relation `{name}` has no target object"));
                 };
                 let Some(target_object) = self.workspace.object_by_id(target) else {
-                    return unsupported(format!("the target of `{name}` is not in the definitions"));
+                    return unsupported(format!(
+                        "the target of `{name}` is not in the definitions"
+                    ));
                 };
                 if !self.options.served.contains(&target) {
                     return unsupported(format!(
@@ -1246,7 +1328,9 @@ impl Executor<'_> {
                     ));
                 }
                 let lower = id.to_ascii_lowercase();
-                let found = self.live_ids(target_object, std::slice::from_ref(&lower)).await?;
+                let found = self
+                    .live_ids(target_object, std::slice::from_ref(&lower))
+                    .await?;
                 if found.is_empty() {
                     return Err(bad_input(
                         &format!("Expected 1 record to connect to {name}, but found 0 for id = {id}"),
@@ -1278,18 +1362,30 @@ impl Executor<'_> {
 
     /// A join column naming a record that is not there is a foreign-key violation in the reference, whose message
     /// carries a constraint name built from a hash: refused by name.
-    async fn check_foreign_keys(&self, object: &ObjectMetadata, record: &Map<String, Value>) -> Result<(), Fail> {
+    async fn check_foreign_keys(
+        &self,
+        object: &ObjectMetadata,
+        record: &Map<String, Value>,
+    ) -> Result<(), Fail> {
         for field in &object.fields {
             if !field.field_type.is_relation() || field.is_morph_head() {
                 continue;
             }
             let join = join_column_name(&field.name);
-            let Some(Value::String(id)) = record.get(&join) else { continue };
+            let Some(Value::String(id)) = record.get(&join) else {
+                continue;
+            };
             let Some(target) = field.relation.as_ref().and_then(|r| r.target_object_id) else {
-                return unsupported(format!("the relation `{}` has no target object", field.name));
+                return unsupported(format!(
+                    "the relation `{}` has no target object",
+                    field.name
+                ));
             };
             let Some(target_object) = self.workspace.object_by_id(target) else {
-                return unsupported(format!("the target of `{}` is not in the definitions", field.name));
+                return unsupported(format!(
+                    "the target of `{}` is not in the definitions",
+                    field.name
+                ));
             };
             if !self.options.served.contains(&target) {
                 return unsupported(format!(
@@ -1298,7 +1394,11 @@ impl Executor<'_> {
                 ));
             }
             let lower = id.to_ascii_lowercase();
-            if self.read_by_ids(target_object, std::slice::from_ref(&lower)).await?.is_empty() {
+            if self
+                .read_by_ids(target_object, std::slice::from_ref(&lower))
+                .await?
+                .is_empty()
+            {
                 return unsupported(format!(
                     "`{join}` names a record of `{}` that does not exist: the reference answers with a foreign-key \
                      constraint whose name is a hash this store does not hold",
@@ -1318,12 +1418,16 @@ impl Executor<'_> {
         doc: &Data,
         own: Option<&RecordKey>,
     ) -> Result<(), Fail> {
-        let Some(names) = _ctx.setup.unique_fields.get(&object.id) else { return Ok(()) };
+        let Some(names) = _ctx.setup.unique_fields.get(&object.id) else {
+            return Ok(());
+        };
         if doc.get("deletedAt").is_some_and(|v| !v.is_null()) {
             return Ok(());
         }
         for name in names {
-            let Some(field) = object.fields.iter().find(|f| &f.name == name) else { continue };
+            let Some(field) = object.fields.iter().find(|f| &f.name == name) else {
+                continue;
+            };
             let (path, value): (Vec<&str>, Option<&Value>) = match field.field_type {
                 FieldType::Emails => (vec![name.as_str(), "primaryEmail"], doc.get(name).and_then(|d| d.get("primaryEmail"))),
                 FieldType::Links => (vec![name.as_str(), "primaryLinkUrl"], doc.get(name).and_then(|d| d.get("primaryLinkUrl"))),
@@ -1335,9 +1439,13 @@ impl Executor<'_> {
                     ))
                 }
             };
-            let Some(value) = value.filter(|v| !is_unset(v)) else { continue };
+            let Some(value) = value.filter(|v| !is_unset(v)) else {
+                continue;
+            };
             // the stored layout's key, checked
-            let expr = path.iter().fold(String::from("data"), |acc, seg| format!("{acc}.{seg}"));
+            let expr = path
+                .iter()
+                .fold(String::from("data"), |acc, seg| format!("{acc}.{seg}"));
             for segment in &path {
                 if !crm_core::leaf::is_identifier(segment) {
                     return unsupported("a unique field whose name is not a plain identifier");
@@ -1345,7 +1453,15 @@ impl Executor<'_> {
             }
             let (source, mut bindings) = object_source(object.id);
             bindings.insert("crm_value".into(), value.clone());
-            bindings.insert("crm_own".into(), Value::String(doc.get("id").and_then(Value::as_str).unwrap_or_default().to_string()));
+            bindings.insert(
+                "crm_own".into(),
+                Value::String(
+                    doc.get("id")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_string(),
+                ),
+            );
             bindings.insert("crm_one".into(), Value::from(1u64));
             let statement = format!(
                 "SELECT data.id AS id FROM {source} WHERE {expr} = $crm_value AND data.id != $crm_own AND (data.deletedAt = NONE OR data.deletedAt = NULL) LIMIT $crm_one;"
@@ -1365,7 +1481,12 @@ impl Executor<'_> {
 
     // ---- the stored document ---------------------------------------------------------------------------------------------------------
 
-    fn assemble_create(&self, ctx: &Ctx<'_>, object: &ObjectMetadata, record: &Map<String, Value>) -> Result<Data, Fail> {
+    fn assemble_create(
+        &self,
+        ctx: &Ctx<'_>,
+        object: &ObjectMetadata,
+        record: &Map<String, Value>,
+    ) -> Result<Data, Fail> {
         let mut doc = Data::new();
         for entry in key_entries(object) {
             let field = entry.field;
@@ -1417,9 +1538,12 @@ impl Executor<'_> {
             }
         }
         if doc.contains_key("updatedBy") {
-            doc.insert("updatedBy".into(), Value::Object(actor_parts(&ctx.caller.actor)));
+            doc.insert(
+                "updatedBy".into(),
+                Value::Object(actor_parts(&ctx.caller.actor)),
+            );
         }
-        self.finish(object, doc)
+        self.finish(object, doc, None)
     }
 
     fn assemble_update(
@@ -1435,7 +1559,9 @@ impl Executor<'_> {
             if key == "id" {
                 continue;
             }
-            let Some(entry) = entries.iter().find(|e| &e.key == key) else { continue };
+            let Some(entry) = entries.iter().find(|e| &e.key == key) else {
+                continue;
+            };
             match entry.kind {
                 KeyKind::Scalar | KeyKind::Join => {
                     doc.insert(key.clone(), value.clone());
@@ -1446,8 +1572,10 @@ impl Executor<'_> {
                             Some(Value::Object(parts)) => parts.clone(),
                             _ => Map::new(),
                         };
-                        let known: Vec<&str> =
-                            composite_sub_fields(&entry.field.field_type).iter().map(|s| s.name).collect();
+                        let known: Vec<&str> = composite_sub_fields(&entry.field.field_type)
+                            .iter()
+                            .map(|s| s.name)
+                            .collect();
                         for (part, part_value) in given {
                             if known.contains(&part.as_str()) {
                                 parts.insert(part.clone(), part_value.clone());
@@ -1463,33 +1591,48 @@ impl Executor<'_> {
             doc.insert("updatedAt".into(), ctx.instant.clone().into());
         }
         if doc.contains_key("updatedBy") {
-            doc.insert("updatedBy".into(), Value::Object(actor_parts(&ctx.caller.actor)));
+            doc.insert(
+                "updatedBy".into(),
+                Value::Object(actor_parts(&ctx.caller.actor)),
+            );
         }
-        self.finish(object, doc)
+        self.finish(object, doc, Some(record))
     }
 
     /// Canonical form, and the not-null columns.
-    fn finish(&self, object: &ObjectMetadata, doc: Data) -> Result<Data, Fail> {
+    fn finish(
+        &self,
+        object: &ObjectMetadata,
+        doc: Data,
+        touched: Option<&Map<String, Value>>,
+    ) -> Result<Data, Fail> {
         for entry in key_entries(object) {
-            if entry.field.field_type == FieldType::Files && doc.get(&entry.key).is_some_and(|v| !v.is_null()) {
+            if entry.field.field_type == FieldType::Files
+                && doc.get(&entry.key).is_some_and(|v| !v.is_null())
+            {
                 return unsupported(format!(
                     "a value in the files field `{}` of `{}`: the reference checks that the file exists, attaches it to this record                      and signs its URL, which needs the file store",
                     entry.key, object.name_singular
                 ));
             }
         }
+        // The NOT NULL columns, judged before the empty text becomes the stored null: a default of `''` satisfies the column.
+        // An update is judged on the columns it names (the rows already there were valid).
+        let violated: Vec<String> = key_entries(object)
+            .into_iter()
+            .filter(|entry| !matches!(entry.kind, KeyKind::Composite))
+            .filter(|entry| touched.is_none_or(|record| record.contains_key(&entry.key)))
+            .filter(|entry| {
+                !entry.field.is_nullable && doc.get(&entry.key).is_none_or(Value::is_null)
+            })
+            .map(|entry| entry.key)
+            .collect();
         let canonical = canonicalize(object, &doc).map_err(|error| {
             Fail::Unsupported(format!(
                 "a value the stored document cannot hold ({error:?}) in `{}`",
                 object.name_singular
             ))
         })?;
-        let violated: Vec<String> = key_entries(object)
-            .into_iter()
-            .filter(|entry| !matches!(entry.kind, KeyKind::Composite))
-            .filter(|entry| !entry.field.is_nullable && canonical.get(&entry.key).is_none_or(Value::is_null))
-            .map(|entry| entry.key)
-            .collect();
         match violated.as_slice() {
             [] => {}
             [column] => return Err(not_null_violation(object, column)),

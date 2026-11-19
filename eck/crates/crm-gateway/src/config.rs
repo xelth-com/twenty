@@ -440,12 +440,19 @@ mod tests {
 
     #[test]
     fn native_writes_are_off_unless_asked_for() {
-        let base = [(ENV_NATIVE_STORE, "/s"), (ENV_NATIVE_DEFINITIONS, "/d.json")];
+        let base = [
+            (ENV_NATIVE_STORE, "/s"),
+            (ENV_NATIVE_DEFINITIONS, "/d.json"),
+        ];
         assert!(!native(&base).unwrap().unwrap().writes);
         for (value, expected) in [("off", false), ("on", true), (" on ", true), ("", false)] {
             let mut vars = base.to_vec();
             vars.push((ENV_NATIVE_WRITES, value));
-            assert_eq!(native(&vars).unwrap().unwrap().writes, expected, "{value:?}");
+            assert_eq!(
+                native(&vars).unwrap().unwrap().writes,
+                expected,
+                "{value:?}"
+            );
         }
         let mut vars = base.to_vec();
         vars.push((ENV_NATIVE_WRITES, "yes"));

@@ -47,7 +47,9 @@ async fn run() -> anyhow::Result<()> {
         Some(native_config) => {
             let mut native = Native::open(native_config, config.listen).await?;
             if native_config.writes {
-                native.enable_writes(native_config, &config.upstream).await?;
+                native
+                    .enable_writes(native_config, &config.upstream)
+                    .await?;
             }
             Some(Arc::new(native))
         }

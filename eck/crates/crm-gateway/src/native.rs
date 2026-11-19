@@ -235,13 +235,19 @@ impl Native {
 
     /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the write definitions are read from the definitions file,
     /// and the reference - which tells who is calling, in development mode - has to be reachable.
-    pub async fn enable_writes(&mut self, config: &NativeConfig, upstream: &str) -> anyhow::Result<()> {
+    pub async fn enable_writes(
+        &mut self,
+        config: &NativeConfig,
+        upstream: &str,
+    ) -> anyhow::Result<()> {
         let text = std::fs::read(&config.definitions)
             .with_context(|| format!("reading {}", config.definitions.display()))?;
         let definitions: Value = serde_json::from_slice(&text)
             .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
-        let setup = WriteSetup::from_definitions(&definitions, ProductionPhones::new())
-            .map_err(|e| anyhow::anyhow!("native writes: the definitions do not serve writes: {e}"))?;
+        let setup =
+            WriteSetup::from_definitions(&definitions, ProductionPhones::new()).map_err(|e| {
+                anyhow::anyhow!("native writes: the definitions do not serve writes: {e}")
+            })?;
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .no_proxy()
@@ -377,7 +383,15 @@ impl Native {
         };
         if request.kind == OperationKind::Mutation {
             return self
-                .handle_mutation(&request, &document, &variables, operation_name, authorization, host, started)
+                .handle_mutation(
+                    &request,
+                    &document,
+                    &variables,
+                    operation_name,
+                    authorization,
+                    host,
+                    started,
+                )
                 .await;
         }
         for operation in &request.operations {
@@ -510,12 +524,15 @@ impl Native {
 /// Whether the operation a request names (or, when it names none, any operation of the document) is a mutation.
 fn mutates(document: &crm_core::classify::Document, operation_name: Option<&str>) -> bool {
     use graphql_parser::query::{Definition, OperationDefinition};
-    document.definitions.iter().any(|definition| match definition {
-        Definition::Operation(OperationDefinition::Mutation(mutation)) => {
-            operation_name.is_none_or(|name| mutation.name.as_deref() == Some(name))
-        }
-        _ => false,
-    })
+    document
+        .definitions
+        .iter()
+        .any(|definition| match definition {
+            Definition::Operation(OperationDefinition::Mutation(mutation)) => {
+                operation_name.is_none_or(|name| mutation.name.as_deref() == Some(name))
+            }
+            _ => false,
+        })
 }
 
 /// Native serving only starts where the gateway cannot be reached from

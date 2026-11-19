@@ -37,11 +37,15 @@ impl PhoneNumberLibrary for Guard<'_> {
         default_calling_code: Option<&str>,
         default_country: Option<&str>,
     ) -> Result<ParsedPhoneNumber, PhoneParseError> {
-        if let Err(reason) = self.inner.classify(number, default_calling_code, default_country) {
+        if let Err(reason) = self
+            .inner
+            .classify(number, default_calling_code, default_country)
+        {
             self.refused.borrow_mut().get_or_insert(reason);
             return Err(PhoneParseError);
         }
-        self.inner.parse_phone_number_with_error(number, default_calling_code, default_country)
+        self.inner
+            .parse_phone_number_with_error(number, default_calling_code, default_country)
     }
 }
 
@@ -75,26 +79,31 @@ fn clean(value: &Value) -> Result<Option<Value>, ()> {
 
 /// What kind of row this is, from its input alone.
 fn class_of(input: &Option<Value>) -> &'static str {
-    let Some(Value::Object(map)) = input else { return "no input / null" };
+    let Some(Value::Object(map)) = input else {
+        return "no input / null";
+    };
     let text = |k: &str| map.get(k).and_then(Value::as_str);
     let numbers: Vec<&str> = [text("primaryPhoneNumber")]
         .into_iter()
         .flatten()
-        .chain(
-            map.get("additionalPhones")
-                .and_then(Value::as_str)
-                .into_iter(),
-        )
+        .chain(map.get("additionalPhones").and_then(Value::as_str))
         .collect();
     let any_number = numbers.iter().any(|n| !n.is_empty() && *n != "[]");
     if !any_number {
         return "no number (codes only)";
     }
-    if map.get("additionalPhones").and_then(Value::as_str).is_some_and(|s| s.contains("number") && !s.contains("\"number\":\"\"")) {
+    if map
+        .get("additionalPhones")
+        .and_then(Value::as_str)
+        .is_some_and(|s| s.contains("number") && !s.contains("\"number\":\"\""))
+    {
         return "additional phones";
     }
     let number = text("primaryPhoneNumber").unwrap_or_default();
-    if number.chars().any(|c| !(c.is_ascii_digit() || " +-()".contains(c))) {
+    if number
+        .chars()
+        .any(|c| !(c.is_ascii_digit() || " +-()".contains(c)))
+    {
         return "exotic characters in the number";
     }
     if number.starts_with('+') {
@@ -120,12 +129,18 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
         match row["function"].as_str().unwrap_or_default() {
             "getCountryCodesForCallingCode" => {
                 helper_rows += 1;
-                let got = json!(get_country_codes_for_calling_code(&tables, row["input"]["callingCode"].as_str().unwrap_or_default()));
+                let got = json!(get_country_codes_for_calling_code(
+                    &tables,
+                    row["input"]["callingCode"].as_str().unwrap_or_default()
+                ));
                 assert_eq!(got, row["output"], "row {index}");
             }
             "isValidCountryCode" => {
                 helper_rows += 1;
-                let got = json!(is_valid_country_code(&tables, row["input"]["input"].as_str().unwrap_or_default()));
+                let got = json!(is_valid_country_code(
+                    &tables,
+                    row["input"]["input"].as_str().unwrap_or_default()
+                ));
                 assert_eq!(got, row["output"], "row {index}");
             }
             "transformPhonesValue" => {
@@ -134,7 +149,10 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
                     continue;
                 };
                 let class = class_of(&input);
-                let guard = Guard { inner: &phones, refused: RefCell::new(None) };
+                let guard = Guard {
+                    inner: &phones,
+                    refused: RefCell::new(None),
+                };
                 let result = transform_phones_value(&guard, &tables, input.as_ref());
                 let slot = by_class.entry(class).or_default();
                 if guard.refused.borrow().is_some() {
@@ -146,7 +164,10 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
                         let want = clean(&row["output"]).ok().flatten();
                         got.clone() == want
                             && match (got, &want) {
-                                (Some(a), Some(b)) => serde_json::to_string(a).unwrap() == serde_json::to_string(b).unwrap(),
+                                (Some(a), Some(b)) => {
+                                    serde_json::to_string(a).unwrap()
+                                        == serde_json::to_string(b).unwrap()
+                                }
                                 _ => true,
                             }
                     }
@@ -155,7 +176,9 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
                             && Some(e.code().as_str()) == t["code"].as_str()
                             && Some(e.user_friendly_message()) == t["userFriendlyMessage"].as_str()
                     }
-                    (Err(PhonesError::TypeError(m)), Some(t)) => Some(m.as_str()) == t["message"].as_str(),
+                    (Err(PhonesError::TypeError(m)), Some(t)) => {
+                        Some(m.as_str()) == t["message"].as_str()
+                    }
                     _ => false,
                 };
                 if same {
@@ -163,7 +186,19 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
                 } else {
                     slot[2] += 1;
                     if failures.len() < 6 {
-                        failures.push(format!("row {index}: {} -> {:?} (golden {})", row["input"], result, row.get("output").or(row.get("throws")).unwrap_or(&Value::Null)).chars().take(400).collect::<String>());
+                        failures.push(
+                            format!(
+                                "row {index}: {} -> {:?} (golden {})",
+                                row["input"],
+                                result,
+                                row.get("output")
+                                    .or(row.get("throws"))
+                                    .unwrap_or(&Value::Null)
+                            )
+                            .chars()
+                            .take(400)
+                            .collect::<String>(),
+                        );
                     }
                 }
             }
@@ -171,7 +206,10 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
         }
     }
     println!("\nphone-numbers.json: {helper_rows} helper rows equal (getCountryCodesForCallingCode, isValidCountryCode)");
-    println!("{:<44} {:>6} {:>8} {:>10}", "class of transformPhonesValue row", "equal", "refused", "different");
+    println!(
+        "{:<44} {:>6} {:>8} {:>10}",
+        "class of transformPhonesValue row", "equal", "refused", "different"
+    );
     let mut total = [0usize; 3];
     for (class, [e, r, d]) in &by_class {
         println!("{class:<44} {e:>6} {r:>8} {d:>10}");
@@ -179,9 +217,20 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
         total[1] += r;
         total[2] += d;
     }
-    println!("{:<44} {:>6} {:>8} {:>10}", "all", total[0], total[1], total[2]);
-    assert!(failures.is_empty(), "rows the library judged and got wrong:\n{}", failures.join("\n"));
-    assert_eq!(total[0] + total[1] + total[2], 1558, "every transformPhonesValue row is counted");
+    println!(
+        "{:<44} {:>6} {:>8} {:>10}",
+        "all", total[0], total[1], total[2]
+    );
+    assert!(
+        failures.is_empty(),
+        "rows the library judged and got wrong:\n{}",
+        failures.join("\n")
+    );
+    assert_eq!(
+        total[0] + total[1] + total[2],
+        1558,
+        "every transformPhonesValue row is counted"
+    );
 }
 
 /// The library's own answers against the 978 calls the golden rows recorded from the real library: a call the library
@@ -206,7 +255,8 @@ fn every_recorded_library_call_the_library_claims_to_judge_is_answered_as_record
             let same = match (&got, call.get("ok")) {
                 (Ok(g), Some(ok)) => {
                     g.country.as_deref() == ok["country"].as_str()
-                        && Some(g.country_calling_code.as_str()) == ok["countryCallingCode"].as_str()
+                        && Some(g.country_calling_code.as_str())
+                            == ok["countryCallingCode"].as_str()
                         && Some(g.national_number.as_str()) == ok["nationalNumber"].as_str()
                         && Some(g.is_possible) == ok["isPossible"].as_bool()
                 }
@@ -214,13 +264,26 @@ fn every_recorded_library_call_the_library_claims_to_judge_is_answered_as_record
                 _ => false,
             };
             if !same {
-                wrong.push(format!("{} -> {:?}   recorded {}", call, got, call.get("ok").map_or(call["throws"].to_string(), |o| o.to_string())));
+                wrong.push(format!(
+                    "{} -> {:?}   recorded {}",
+                    call,
+                    got,
+                    call.get("ok")
+                        .map_or(call["throws"].to_string(), |o| o.to_string())
+                ));
             }
         }
     }
-    println!("\nrecorded library calls: {judged} judged, {refused} refused, {} wrong", wrong.len());
+    println!(
+        "\nrecorded library calls: {judged} judged, {refused} refused, {} wrong",
+        wrong.len()
+    );
     for w in wrong.iter().take(10) {
         println!("  {}", w.chars().take(330).collect::<String>());
     }
-    assert!(wrong.is_empty(), "{} recorded calls the library claims to judge are answered otherwise", wrong.len());
+    assert!(
+        wrong.is_empty(),
+        "{} recorded calls the library claims to judge are answered otherwise",
+        wrong.len()
+    );
 }

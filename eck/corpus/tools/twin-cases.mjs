@@ -380,7 +380,10 @@ export const generatedSteps = (lib, object, { source, selection, targets, prefix
   one('restoreOne', who, { caller: 'key' });
   }
   // the mutation text
-  for (const s of out) s.query = textOf(object, s.kind, selection);
+  // A member's role limits what it may read (the reference answers `no permission to read field ...` for a selection that names a
+  // restricted field); permissions are out of scope, so a member's steps select the record's identity and its actors only.
+  const memberSelection = 'id deletedAt createdBy { source workspaceMemberId name } updatedBy { source workspaceMemberId name }';
+  for (const s of out) s.query = textOf(object, s.kind, s.caller === 'member' ? memberSelection : selection);
   return out;
 };
 
