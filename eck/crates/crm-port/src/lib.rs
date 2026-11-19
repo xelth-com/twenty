@@ -27,6 +27,7 @@ pub mod order_by_columns_to_select;
 pub mod port_errors;
 pub mod port_metadata;
 pub mod query_constants;
+pub mod record_position;
 pub mod resolve_order_by_leaves;
 pub mod rest_filter_parser;
 pub mod rest_filter_tokenizer;

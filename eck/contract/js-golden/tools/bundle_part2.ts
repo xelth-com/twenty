@@ -30,11 +30,13 @@ import { transformEmailsValue } from 'src/engine/core-modules/record-transformer
 import { removeEmptyLinks } from 'src/engine/core-modules/record-transformer/utils/remove-empty-links';
 import { transformLinksValue } from 'src/engine/core-modules/record-transformer/utils/transform-links-value.util';
 import { parseJson } from 'twenty-shared/utils';
+import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 export {
   dfIsValid, dfParse, Temporal, ACCEPTED_DATE_FORMATS, ACCEPTED_DATE_TIME_FORMATS, NON_ISO_DATE_FORMATS, parseToInstantOrThrow,
   emailSchema, validateFullNameFieldOrThrow, validateAddressFieldOrThrow, validateActorFieldOrThrow, validateCurrencyFieldOrThrow, validateEmailsFieldOrThrow, validateEmailsPrimaryEmailSubfieldOrThrow, validateEmailsAdditionalEmailsSubfieldOrThrow, validatePhonesFieldOrThrow,
   validateLinksFieldOrThrow, validateFilesFieldOrThrow, parseArrayOrJsonStringToArray,
   transformTextField, transformNumericField, transformRawJsonField, transformArrayField, transformFullNameField, transformAddressField, transformCurrencyField, transformActorField,
   transformEmailsValue, removeEmptyLinks, transformLinksValue, parseJson,
+  RecordPositionService,
   validateDateFieldOrThrow, validateDateTimeFieldOrThrow, validateDateTimeFieldOrThrowFilter,
 };
