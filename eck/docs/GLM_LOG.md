@@ -175,3 +175,11 @@ tests: js-util-inspect.json 731 required rows + the 29 optional rows replayed (g
 not ported: nothing of the JSON domain. Outside it (declared in the js_inspect.rs module doc): Map, Set, Date, RegExp, Error, typed arrays, functions, getters, symbols, bigint, circular references, custom inspect, prototype chains, sparse arrays
 doubts: (1) `getStringWidth` (column grouping of arrays of more than 6 items) uses ICU's per-code-point width, measured on Node v24.13.0 for every code point by tools/gen_width_table.js (`node --expose-internals`) and embedded as the 493 ranges of js_string_width_table.rs: the data is Node's, not recalled; Node first normalises to NFC, which this port does not (matters only for combining sequences that compose into a character of a different width, e.g. decomposed Hangul). (2) object keys are put in JS own-key order (array-index keys ascending first, then insertion order) when a `serde_json::Value` is converted to `JsTree`. (3) the new generator and data file are additions under eck/contract/js-golden/, no existing file edited.
 rules: regexes=none (Node's strEscape / keyStrRegExp are hand-coded scans: `^[a-zA-Z_][a-zA-Z_0-9]*$` -> is_plain_key); js-runtime=js_number_to_string (Fix 1), util.inspect port, getStringWidth table (js-util-inspect.json + js-util-inspect-extra.json replayed); fixes=none pending
+
+## FIX-3b JSON.parse declared
+status: done
+upstream: none (declaration only)
+tests: js-JSON-parse.json (264 rows, informational) is not replayed: no code was written
+not ported: a JSON parser. The module doc of js.rs lists, under "JSON.parse differences (declared)", the classes in which serde_json differs from `JSON.parse`: `1e999` / `-1e999`, lone surrogate escapes, nesting over 128, `-0`, integers beyond 2^64. The doc comment was written in the Fix 1 commit (it belongs to the js.rs header)
+doubts: see Q-011 (the 11 optional rows of rest-flag-params.json depend on these classes)
+rules: regexes=none; js-runtime=none; fixes=none pending
