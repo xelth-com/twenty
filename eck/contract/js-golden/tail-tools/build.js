@@ -27,7 +27,7 @@ const licensePlugin = {
 };
 
 esbuild.build({
-  entryPoints: [path.join(__dirname, 'bundle.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: process.env.UPSTREAM_CJS || path.join(__dirname, 'upstream.cjs'), logLevel: 'error', metafile: true,
+  entryPoints: [path.join(__dirname, process.env.BUNDLE_ENTRY || 'bundle.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: process.env.UPSTREAM_CJS || path.join(__dirname, 'upstream.cjs'), logLevel: 'error', metafile: true,
   absWorkingDir: __dirname, nodePaths: [NODE_MODULES], tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
   alias: {
     src: `${S}/twenty-server/src`, '@': `${S}/twenty-shared/src`,
