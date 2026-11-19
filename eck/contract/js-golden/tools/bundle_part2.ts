@@ -31,6 +31,9 @@ import { removeEmptyLinks } from 'src/engine/core-modules/record-transformer/uti
 import { transformLinksValue } from 'src/engine/core-modules/record-transformer/utils/transform-links-value.util';
 import { parseJson } from 'twenty-shared/utils';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
+import { extractNestedRelationQueryArgs } from 'src/engine/api/common/common-nested-relations-processor/utils/extract-nested-relation-query-args.util';
+import { OrderByArgProcessorService } from 'src/engine/api/common/common-args-processors/order-by-arg-processor/order-by-arg-processor.service';
+import { OrderByWithGroupByArgProcessorService } from 'src/engine/api/common/common-args-processors/order-by-with-group-by-arg-processor/order-by-with-group-by-arg-processor.service';
 export {
   dfIsValid, dfParse, Temporal, ACCEPTED_DATE_FORMATS, ACCEPTED_DATE_TIME_FORMATS, NON_ISO_DATE_FORMATS, parseToInstantOrThrow,
   emailSchema, validateFullNameFieldOrThrow, validateAddressFieldOrThrow, validateActorFieldOrThrow, validateCurrencyFieldOrThrow, validateEmailsFieldOrThrow, validateEmailsPrimaryEmailSubfieldOrThrow, validateEmailsAdditionalEmailsSubfieldOrThrow, validatePhonesFieldOrThrow,
@@ -38,5 +41,6 @@ export {
   transformTextField, transformNumericField, transformRawJsonField, transformArrayField, transformFullNameField, transformAddressField, transformCurrencyField, transformActorField,
   transformEmailsValue, removeEmptyLinks, transformLinksValue, parseJson,
   RecordPositionService,
+  extractNestedRelationQueryArgs, OrderByArgProcessorService, OrderByWithGroupByArgProcessorService,
   validateDateFieldOrThrow, validateDateTimeFieldOrThrow, validateDateTimeFieldOrThrowFilter,
 };

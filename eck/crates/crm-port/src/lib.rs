@@ -22,6 +22,7 @@ mod js_string_width_table;
 pub mod lodash_camel_case;
 mod lodash_deburr_table;
 pub mod metadata_pagination;
+pub mod nested_relation_query_args;
 pub mod null_equivalent;
 pub mod order_by_columns_to_select;
 pub mod port_errors;
