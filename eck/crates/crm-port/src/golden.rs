@@ -283,6 +283,22 @@ pub fn tagged_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// Object key order of two values (a `{"$js": ...}` tagged number is a leaf): `true` when every object that both
+/// values hold lists its keys in the same order. [`tagged_eq`] compares objects as sets, this checks the order.
+pub fn key_order_eq(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Object(x), Value::Object(y))
+            if !x.contains_key("$js") && !y.contains_key("$js") =>
+        {
+            x.keys().eq(y.keys()) && x.iter().all(|(k, v)| key_order_eq(v, &y[k]))
+        }
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| key_order_eq(p, q))
+        }
+        _ => true,
+    }
+}
+
 /// Counts of one replay.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Stats {

@@ -14,9 +14,25 @@ import { isRelationNestedFieldSupportedInGroupBy } from 'src/engine/api/common/c
 import { getGroupableSubFieldsForCompositeType } from 'src/engine/metadata-modules/field-metadata/utils/get-groupable-sub-fields-for-composite-type.util';
 import { resolveAggregateFieldKey } from 'src/engine/core-modules/record-crud/utils/resolve-aggregate-field-key.util';
 import { isFieldMetadataSupportedInGroupBy, isCompositePropertySupportedInGroupBy, isFieldMetadataArrayKind } from 'twenty-shared/utils';
+import { buildFieldSelection } from 'src/engine/api/common/common-select-fields/utils/build-field-selection.util';
+import { computeDefaultFieldNamesToSelect } from 'src/engine/api/common/common-select-fields/utils/compute-default-field-names-to-select.util';
+import { buildRelationSelectionFromDepth } from 'src/engine/api/common/common-select-fields/utils/build-relation-selection-from-depth.util';
+import { getIsFlatFieldAJoinColumn } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-join-column.util';
+import { getIsFlatFieldAJunctionRelationField } from 'src/engine/api/common/common-select-fields/utils/get-is-flat-field-a-junction-relation-field';
+import { isRelationTargetExcludedFromSelection } from 'src/engine/api/common/common-select-fields/utils/is-relation-target-excluded-from-selection.util';
+import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
+import { REST_API_DEFAULT_MAX_FIELDS } from 'src/engine/api/rest/input-request-parsers/constants/rest-api-default-max-fields.constant';
+import { MAX_SELECTION_DEPTH } from 'src/engine/api/common/common-select-fields/constants/max-selection-depth.constant';
+import { checkIfFieldIsImageIdentifier, checkIfFieldIsLabelIdentifier, STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 export {
   FilterArgProcessorService, validateAndTransformOperatorAndValue, validateAndTransformValueOrThrow, validateAndTransformValueByFieldType,
   validateFieldReferenceFilterValueOrThrow, parseBooleanFromStringValue,
   GroupByArgProcessorService, validateAndTransformGroupByFieldsOrThrow, isGroupByDateFieldDefinition, isRelationNestedFieldSupportedInGroupBy,
   getGroupableSubFieldsForCompositeType, resolveAggregateFieldKey, isFieldMetadataSupportedInGroupBy, isCompositePropertySupportedInGroupBy, isFieldMetadataArrayKind,
+  buildFieldSelection, computeDefaultFieldNamesToSelect, buildRelationSelectionFromDepth, getIsFlatFieldAJoinColumn, getIsFlatFieldAJunctionRelationField,
+  isRelationTargetExcludedFromSelection, computeMaxFieldCountPerRecord, REST_API_DEFAULT_MAX_FIELDS, MAX_SELECTION_DEPTH, checkIfFieldIsImageIdentifier,
+  checkIfFieldIsLabelIdentifier, STANDARD_OBJECTS, TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+  findManyFlatEntityByIdInFlatEntityMapsOrThrow,
 };

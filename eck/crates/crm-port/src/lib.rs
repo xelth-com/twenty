@@ -61,6 +61,7 @@ pub mod rich_text_field;
 pub mod rich_text_markdown_import;
 pub mod rich_text_support;
 pub mod rich_text_tiptap_markdown;
+pub mod selected_fields_default;
 pub mod shared_basics;
 pub mod tail_instant;
 pub mod tail_metadata;

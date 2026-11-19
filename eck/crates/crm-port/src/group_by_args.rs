@@ -312,7 +312,7 @@ pub fn is_group_by_date_field_definition(definition: &JsTree) -> bool {
 
 /// `field.settings.relationType` of a flat field known to be a (non-head) relation: reading `settings` of
 /// null / undefined throws upstream's TypeError.
-fn settings_relation_type(field: &TailField) -> Result<Option<String>, GqlError> {
+pub(crate) fn settings_relation_type(field: &TailField) -> Result<Option<String>, GqlError> {
     match field.attribute("settings") {
         None => Err(GqlError::Type(
             "Cannot read properties of undefined (reading 'relationType')".to_string(),
