@@ -12,6 +12,8 @@ pub mod cursor_keyset_filter;
 pub mod error_mapping;
 pub mod filter_helpers;
 pub mod filter_operators;
+#[cfg(test)]
+mod golden;
 pub mod js;
 pub mod metadata_pagination;
 pub mod null_equivalent;
