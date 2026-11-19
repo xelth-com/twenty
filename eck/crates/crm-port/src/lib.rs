@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod available_aggregations;
 pub mod build_cursor_page;
 pub mod collect_records_by_object;
 pub mod composite_type_definitions;
