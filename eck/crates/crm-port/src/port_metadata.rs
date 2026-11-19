@@ -106,6 +106,13 @@ pub struct FieldMapsForObject {
 /// `buildFieldMapsFromFlatObjectMetadata`: the fields of ONE object (by its
 /// `fieldIds`), name -> id, MANY_TO_ONE join column -> id. Fields missing
 /// from the map are skipped, as upstream's lookup would return undefined.
+///
+/// Morph-relation HEAD fields are skipped too: the fields come from
+/// `getFlatFieldsFromFlatObjectMetadata`, which ends in
+/// `.filter((flatFieldMetadata) => !isMorphRelationHead(flatFieldMetadata))`
+/// (get-flat-fields-for-flat-object-metadata.util.ts:18), so the maps never
+/// hold a head (`resolve-order-by-leaves.json`: `Field "ownerHead" does not
+/// exist or is not sortable`).
 pub fn build_field_maps_from_object_metadata(
     field_by_id: &HashMap<String, PortFieldMetadata>,
     object: &PortObjectMetadata,
@@ -116,6 +123,9 @@ pub fn build_field_maps_from_object_metadata(
         let Some(field) = field_by_id.get(field_id) else {
             continue;
         };
+        if field.is_morph_relation_head() {
+            continue;
+        }
         maps.field_id_by_name
             .insert(field.name.clone(), field.id.clone());
 

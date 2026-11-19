@@ -1059,4 +1059,77 @@ mod tests {
             json!("Ada")
         );
     }
+
+    // ---- golden replay (eck/contract/js-golden/resolve-order-by-leaves.json)
+
+    fn leaf_value(leaf: &OrderByLeaf<'_>) -> Value {
+        let (kind, target_field, composite, target_composite) = match &leaf.kind {
+            OrderByLeafKind::Scalar => ("scalar", None, None, None),
+            OrderByLeafKind::Composite { composite_property } => (
+                "composite",
+                None,
+                Some(composite_property.name.to_string()),
+                None,
+            ),
+            OrderByLeafKind::Relation {
+                target_field_metadata,
+                target_composite_property,
+            } => (
+                "relation",
+                target_field_metadata.map(|field| field.id.clone()),
+                None,
+                target_composite_property.map(|property| property.name.to_string()),
+            ),
+        };
+        json!({
+            "path": leaf.path,
+            "direction": leaf.direction.as_str(),
+            "kind": kind,
+            "fieldMetadataId": leaf.field_metadata.id,
+            "targetFieldMetadataId": target_field,
+            "compositePropertyName": composite,
+            "targetCompositePropertyName": target_composite,
+            "canCarryCursorValue": check_if_leaf_can_carry_cursor_value(leaf),
+        })
+    }
+
+    #[test]
+    fn golden_resolve_order_by_leaves() {
+        use crate::golden::{self, clean, Outcome};
+        use crate::golden_fixtures::Fixture;
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/resolve-order-by-leaves.json"
+        ));
+        let stats = golden::replay("resolve-order-by-leaves", &golden, |row| {
+            let fixture = Fixture::of(&golden.fixtures, row.fixture.as_deref());
+            let Some(object) = fixture.objects.get(&fixture.root) else {
+                return Outcome::Unsupported("root object".into());
+            };
+            let with_object_maps = row.input["withObjectMaps"].as_bool().unwrap_or(false);
+            let context = ResolveOrderByContext {
+                object,
+                field_by_id: &fixture.fields,
+                object_by_id: with_object_maps.then_some(&fixture.objects),
+                assert_field_is_readable: None,
+            };
+            let order_by = match clean(&row.input["orderBy"]) {
+                Ok(value) => value.and_then(|v| v.as_array().cloned()),
+                Err(why) => return Outcome::Unsupported(why),
+            };
+            let strict = row.input["strictValidation"].as_bool().unwrap_or(false);
+            match resolve_order_by_leaves(order_by.as_deref(), &context, strict) {
+                Ok(leaves) => Outcome::Output(json!({
+                    "leaves": leaves.iter().map(leaf_value).collect::<Vec<_>>(),
+                    "rebuiltOrderBy": build_order_by_from_leaves(&leaves),
+                })),
+                Err(error) => Outcome::Throws {
+                    message: error.message().to_string(),
+                    code: error.code().map(String::from),
+                    user_friendly_message: error.user_friendly_message().map(String::from),
+                },
+            }
+        });
+        assert_eq!(stats.replayed, 1508);
+    }
 }
