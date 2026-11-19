@@ -4,6 +4,15 @@
 import { getAvailableAggregationsFromObjectFields } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util';
 import { getSubfieldsForAggregateOperation } from 'src/engine/twenty-orm/utils/get-subfields-for-aggregate-operation.util';
 import { isFieldMetadataDateKind } from 'twenty-shared/utils';
+import { hasRecordFieldValue } from 'src/engine/api/graphql/graphql-query-runner/utils/has-record-field-value.util';
+import { defaultMergeFieldValue } from 'src/engine/api/graphql/graphql-query-runner/utils/default-merge-field-value.util';
+import { mergeArrayFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-array-field-values.util';
+import { mergeEmailsFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-emails-field-values.util';
+import { mergeLinksFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-links-field-values.util';
+import { mergePhonesFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-phones-field-values.util';
+import { mergeRelationFieldValuesForDryRunRecord } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-relation-field-values-for-dry-run-record.util';
+import { mergeFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-field-values.util';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
+  hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
 };
