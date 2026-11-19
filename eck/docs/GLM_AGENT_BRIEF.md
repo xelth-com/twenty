@@ -31,8 +31,16 @@ Nobody is watching the session; what counts is what is committed and what
    `@license Enterprise`, close it, do not use anything from it, and log the
    item as `skipped: enterprise`. Never port from such a file, not even a
    type.
-2. **Only `eck/`.** Run `bash eck/scripts/check-fork-diff.sh` before every
-   commit; it must print `OK`.
+2. **Only your two places.** You commit files under `eck/crates/crm-port/`,
+   `eck/Cargo.lock` and `eck/docs/GLM_LOG.md`, nothing else. Stage them by
+   path (`git add eck/crates/crm-port eck/Cargo.lock eck/docs/GLM_LOG.md`) -
+   never `git add -A`, never `git commit -a`. Before each commit look at
+   `git diff --cached --name-only` and see only those paths.
+   The console you run in has tooling of its own that changes files in the
+   repository root (`.gitignore`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`,
+   `opencode.json`, `.claude/`). Those changes are not yours: do not commit
+   them, do not revert them, do not "fix" them, and never edit
+   `eck/fork-allowlist.txt` or anything in `eck/scripts/`.
 3. **No push, no merge, no branch switching.** Commit on the branch you are
    on. Do not touch `eck/docs/` except `GLM_LOG.md`. Do not open `.env*`
    files.
@@ -63,7 +71,7 @@ Nobody is watching the session; what counts is what is committed and what
    cargo test -p crm-port
    cargo fmt -p crm-port -- --check
    cargo clippy -p crm-port --all-targets -- -D warnings
-   bash scripts/check-fork-diff.sh
+   git diff --cached --name-only      # after staging: only your paths
    ```
 
    Always scope cargo to `-p crm-port`: a workspace-wide build compiles a
@@ -103,6 +111,59 @@ Nobody is watching the session; what counts is what is committed and what
   test implementation that returns what upstream's test expects for the
   inputs of that test. Do not reimplement the library and do not add a crate
   for it.
+
+## Added after the first review (2026-11-19)
+
+Seven items were reviewed against upstream. No test expectation had been
+altered and no commercial file used; five items were accepted as they were.
+What went wrong went wrong in one way, and these rules are about it.
+
+- **Library or JS-runtime behaviour.** When upstream's result comes from a
+  library or a JS built-in (lodash, `Math.min/max`, `Number()`, regex
+  `.` / `\s` / `\w` and the `/i` flag), do not write what you remember.
+  Either reproduce the exact algorithm of that library version - its source,
+  where it exists, is under `C:/Users/Dmytro/twenty-crm/node_modules/` and
+  may be read - or put the call behind a trait, or implement a named subset
+  (`*_subset`) whose doc comment says which input classes it does NOT handle,
+  with the same list under `doubts`. A helper "driven by the spec inputs" is
+  not a port. The queue's "Conventions" call lodash's `camelCase` a small
+  helper: it is not - it is a library.
+- **Golden data.** Where a file exists under `eck/contract/js-golden/` for a
+  function you port, add a test that replays every row of it (read it with
+  `include_str!`). `lodash-camelcase.json` is there now: 638 inputs and what
+  the real library returned.
+- **Regex and number translation.** In Rust, `.` also matches a carriage
+  return and U+2028 / U+2029: where JS has `.`, write a character class that
+  excludes line feed, carriage return, U+2028 and U+2029. `f64::min` / `max`
+  ignore NaN; `Math.min` / `max` return NaN: write the NaN branch. List every
+  regex you translate in the log, with its Rust form.
+- **`undefined` is a value you can express.** A function that takes `unknown`
+  takes `Option<&Value>` (`None` = `undefined`), as Q-005 does. A spec case
+  with `undefined` is ported, not dropped. Only functions, `Date`, prototype
+  chains and non-enumerable properties are "not JSON".
+- **Counts in the log are counts of `it(`.** `tests: n of m` counts
+  upstream's `it(` blocks (each row of an `it.each` table counts), `n own`
+  counts `#[test]` functions that are not upstream cases. If any spec case of
+  an item is not ported, the status is `partial`, never `done`, and
+  `not ported` quotes the title of each dropped case.
+- **Green before commit.** See the acceptance commands pass, then commit,
+  then write the log entry. If you later change your own tests, add a line to
+  the entry saying what was wrong. Never change a ported upstream case to
+  make it pass: change the code.
+- **Do not repair the environment.** If the tree looks damaged, a guard
+  script fails for a reason outside `crm-port`, or the console's tooling has
+  moved or committed files, stop: write an entry `## OPEN QUESTION` in the
+  log saying what you saw, and do nothing else.
+
+**Before going on with the queue, two fixes** (each its own commit, each with
+a line added to the item's log entry):
+
+1. Q-003 `shared_basics`: port the spec cases that pass `undefined`; make
+   `camel_case` (and what is built on it) exact against
+   `eck/contract/js-golden/lodash-camelcase.json` - all 638 rows.
+2. Q-006 `rest_filter_tokenizer`: the root expression's `.` must not match a
+   carriage return, U+2028 or U+2029 - upstream wraps `or(a<CR>b)` in
+   `and(...)`. Add that case as a test.
 
 ## What good looks like
 
