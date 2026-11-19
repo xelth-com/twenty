@@ -480,6 +480,7 @@ mod tests {
             name: name.to_string(),
             object_metadata_id: "object-id".to_string(),
             field_type,
+            is_nullable: true,
             relation_target_object_metadata_id: None,
             morph_id: None,
             settings: PortFieldSettings::default(),

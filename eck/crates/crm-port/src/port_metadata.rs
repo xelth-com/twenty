@@ -54,6 +54,9 @@ pub struct PortFieldMetadata {
     pub name: String,
     pub object_metadata_id: String,
     pub field_type: FieldType,
+    /// `isNullable`; upstream's `isNullable !== false` means only an
+    /// explicit false makes a column non-nullable.
+    pub is_nullable: bool,
     pub relation_target_object_metadata_id: Option<String>,
     /// Set on MORPH_RELATION heads.
     pub morph_id: Option<String>,

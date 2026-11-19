@@ -8,6 +8,7 @@
 
 pub mod build_cursor_page;
 pub mod composite_type_definitions;
+pub mod cursor_keyset_filter;
 pub mod error_mapping;
 pub mod filter_helpers;
 pub mod js;
