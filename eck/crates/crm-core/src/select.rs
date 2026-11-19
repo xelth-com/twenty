@@ -16,6 +16,7 @@ use graphql_parser::query::{Field, Selection, SelectionSet};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
+use crate::aggregate::{self, Aggregate};
 use crate::document::{key_entries, present, Data, KeyKind};
 use crate::metadata::{
     composite_sub_fields, FieldMetadata, FieldType, ObjectMetadata, RelationType, WorkspaceMetadata,
@@ -39,6 +40,11 @@ pub enum ConnItem {
     },
     TotalCount {
         key: String,
+    },
+    /// `countNotEmptyAddress`, `minCreatedAt`, ... (`crate::aggregate`).
+    Aggregate {
+        key: String,
+        aggregate: Aggregate,
     },
     Edges {
         key: String,
@@ -156,6 +162,17 @@ impl ConnectionPlan {
             }),
             _ => None,
         })
+    }
+
+    /// The aggregate fields of the selection, by response key.
+    pub fn aggregates(&self) -> Vec<(&str, &Aggregate)> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                ConnItem::Aggregate { key, aggregate } => Some((key.as_str(), aggregate)),
+                _ => None,
+            })
+            .collect()
     }
 
     pub fn wants_total_count(&self) -> bool {
@@ -276,7 +293,9 @@ pub fn plan_connection(
                 for edge in plain_fields(&field.selection_set, "`edges`")? {
                     let edge_name = edge.name.as_str();
                     if edge_seen.contains(&edge_name) {
-                        return Err(Unsupported::new(format!("`{edge_name}` selected twice in `edges`")));
+                        return Err(Unsupported::new(format!(
+                            "`{edge_name}` selected twice in `edges`"
+                        )));
                     }
                     edge_seen.push(edge_name);
                     let edge_key = edge.name.clone();
@@ -291,7 +310,10 @@ pub fn plan_connection(
                         }
                         "node" => {
                             let plan = plan_node(workspace, object, &edge.selection_set, 0)?;
-                            edge_items.push(EdgeItem::Node { key: edge_key, plan });
+                            edge_items.push(EdgeItem::Node {
+                                key: edge_key,
+                                plan,
+                            });
                         }
                         other => {
                             return Err(Unsupported::new(format!(
@@ -336,9 +358,10 @@ pub fn plan_connection(
                 items.push(ConnItem::PageInfo { key, items: info });
             }
             other => {
-                return Err(Unsupported::new(format!(
-                    "the aggregate or field `{other}` of {context} (only totalCount, edges and pageInfo are served)"
-                )))
+                // an aggregate field, or a refusal that names it
+                let aggregate = aggregate::parse(object, other)?;
+                no_selection(field, &context)?;
+                items.push(ConnItem::Aggregate { key, aggregate });
             }
         }
     }
@@ -654,6 +677,8 @@ pub struct PageRow {
 pub struct PageData {
     pub rows: Vec<PageRow>,
     pub total_count: Option<u64>,
+    /// The value of each aggregate field, by response key (`null` for none).
+    pub aggregates: HashMap<String, Value>,
     pub has_next_page: bool,
     /// `hasPreviousPage`: true only when an `after` cursor was given; cursors
     /// are not served, so it is false.
@@ -705,6 +730,14 @@ pub fn shape_connection(
                     .total_count
                     .ok_or_else(|| Unsupported::new("totalCount was asked for and not counted"))?;
                 out.insert(key.clone(), Value::Number(total.into()));
+            }
+            ConnItem::Aggregate { key, .. } => {
+                let value = page.aggregates.get(key).ok_or_else(|| {
+                    Unsupported::new(format!(
+                        "the aggregate `{key}` was asked for and not computed"
+                    ))
+                })?;
+                out.insert(key.clone(), value.clone());
             }
             ConnItem::Edges { key, items } => {
                 let mut edges = Vec::with_capacity(page.rows.len());
@@ -948,10 +981,7 @@ mod tests {
     #[test]
     fn what_is_not_served_is_refused_by_name() {
         for (query, needle) in [
-            (
-                "{ people { countUniqueValuesEmails } }",
-                "countUniqueValuesEmails",
-            ),
+            ("{ people { sumPosition } }", "sumPosition"),
             ("{ people { edges { node { nope } } } }", "nope"),
             (
                 "{ people { edges { node { company { people { edges { node { id } } } } } } } }",
@@ -1028,6 +1058,7 @@ mod tests {
                 cursor: "cur".into(),
             }],
             total_count: Some(1200),
+            aggregates: Default::default(),
             has_next_page: true,
             has_previous_page: false,
         };
@@ -1052,6 +1083,7 @@ mod tests {
                 cursor: "x".into(),
             }],
             total_count: None,
+            aggregates: Default::default(),
             has_next_page: false,
             has_previous_page: false,
         };
@@ -1060,6 +1092,7 @@ mod tests {
         let empty = PageData {
             rows: vec![],
             total_count: None,
+            aggregates: Default::default(),
             has_next_page: false,
             has_previous_page: false,
         };
@@ -1081,6 +1114,7 @@ mod tests {
                 cursor: "x".into(),
             }],
             total_count: None,
+            aggregates: Default::default(),
             has_next_page: false,
             has_previous_page: false,
         };
@@ -1098,6 +1132,7 @@ mod tests {
                 cursor: "x".into(),
             }],
             total_count: None,
+            aggregates: Default::default(),
             has_next_page: false,
             has_previous_page: false,
         };

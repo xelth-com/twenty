@@ -835,14 +835,8 @@ test!(an_aggregate_reads_one_count_and_no_rows, |f| {
     .unwrap();
     assert_eq!(data["people"]["totalCount"], 0);
     // another aggregate is refused by its name
-    match answer(
-        &f,
-        "query A { people { countUniqueValuesEmails } }",
-        json!({}),
-    )
-    .await
-    {
-        Err(ExecError::Unsupported(m)) => assert!(m.contains("countUniqueValuesEmails"), "{m}"),
+    match answer(&f, "query A { people { sumPosition } }", json!({})).await {
+        Err(ExecError::Unsupported(m)) => assert!(m.contains("sumPosition"), "{m}"),
         other => panic!("{other:?}"),
     }
 });
@@ -1046,3 +1040,72 @@ test!(an_object_that_is_not_served_is_refused, |f| {
             .is_ok()
     );
 });
+
+test!(
+    aggregates_count_rows_by_the_columns_of_the_field_as_the_reference_does,
+    |f| {
+        // non-deleted people 1, 2, 3, 5, 6: job titles Engineer, null, engineer, null, Eng 2;
+        // first names Ada, bob, Cy, Ed, (none); positions 1, 2, 3, null, 1.5; created at as above
+        let query = "query A($filter: PersonFilterInput) { people(filter: $filter) { totalCount countNotEmptyJobTitle countEmptyJobTitle percentageEmptyJobTitle percentageNotEmptyJobTitle countUniqueValuesJobTitle countNotEmptyName percentageEmptyName countNotEmptyPosition countUniqueValuesPosition countNotEmptyVip minCreatedAt maxCreatedAt __typename } }";
+        let data = answer(&f, query, json!({"filter": {}})).await.unwrap();
+        assert_eq!(
+            data["people"],
+            json!({"totalCount": 5, "countNotEmptyJobTitle": 3, "countEmptyJobTitle": 2,
+               "percentageEmptyJobTitle": 0.4, "percentageNotEmptyJobTitle": 0.6,
+               "countUniqueValuesJobTitle": 3, "countNotEmptyName": 4, "percentageEmptyName": 0.2,
+               "countNotEmptyPosition": 4, "countUniqueValuesPosition": 4, "countNotEmptyVip": 2,
+               "minCreatedAt": "2026-11-18T10:00:00.000Z", "maxCreatedAt": "2026-11-18T12:00:00.000Z",
+               "__typename": "PersonConnection"})
+        );
+        // a filter that selects every row with a value, then none: no row is null, not zero
+        let data = answer(
+            &f,
+            query,
+            json!({"filter": {"jobTitle": {"is": "NOT_NULL"}}}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(data["people"]["percentageEmptyJobTitle"], 0);
+        assert_eq!(data["people"]["countEmptyJobTitle"], 0);
+        let data = answer(&f, query, json!({"filter": {"jobTitle": {"eq": "nobody"}}}))
+            .await
+            .unwrap();
+        assert_eq!(
+            data["people"],
+            json!({"totalCount": 0, "countNotEmptyJobTitle": null, "countEmptyJobTitle": null,
+               "percentageEmptyJobTitle": null, "percentageNotEmptyJobTitle": null,
+               "countUniqueValuesJobTitle": null, "countNotEmptyName": null, "percentageEmptyName": null,
+               "countNotEmptyPosition": null, "countUniqueValuesPosition": null, "countNotEmptyVip": null,
+               "minCreatedAt": null, "maxCreatedAt": null, "__typename": "PersonConnection"})
+        );
+        // with rows in the same selection, the aggregates are over the whole filtered set
+        let data = answer(
+        &f,
+        "query A { people(first: 1) { edges { node { id } } countNotEmptyJobTitle totalCount } }",
+        json!({}),
+    )
+    .await
+    .unwrap();
+        assert_eq!(data["people"]["countNotEmptyJobTitle"], 3);
+        assert_eq!(data["people"]["edges"].as_array().unwrap().len(), 1);
+        // every statement of these reads has a limit
+        for (text, _) in f.store.statements.lock().unwrap().iter() {
+            for statement in text.split(';').map(str::trim).filter(|s| !s.is_empty()) {
+                assert!(statement.contains(" LIMIT "), "no limit: {statement}");
+            }
+        }
+        // what is not served is refused by name
+        for (field, needle) in [
+            ("sumPosition", "sumPosition"),
+            ("minPosition", "date-time"),
+            ("countUniqueValuesName", "several columns"),
+            ("countNotEmptyNope", "countNotEmptyNope"),
+        ] {
+            let q = format!("query A {{ people {{ {field} }} }}");
+            match answer(&f, &q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => assert!(m.contains(needle), "{field}: {m}"),
+                other => panic!("{field}: {other:?}"),
+            }
+        }
+    }
+);

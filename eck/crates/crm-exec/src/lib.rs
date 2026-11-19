@@ -14,12 +14,13 @@
 
 #![forbid(unsafe_code)]
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
+use crm_core::aggregate::AggregateOp;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
 use crm_core::cursor::{encode_cursor, CursorLeaf};
-use crm_core::document::Data;
+use crm_core::document::{datetime_to_shown, Data};
 use crm_core::filter;
 use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
@@ -36,6 +37,20 @@ use uuid::Uuid;
 /// Upstream's `QUERY_MAX_RECORDS`: the page size when none is asked for, and
 /// the most a page holds (a larger `first` is answered silently with 200).
 pub const QUERY_MAX_RECORDS: u64 = 200;
+
+/// The most distinct values `countUniqueValues` counts: the statement returns
+/// one row per distinct value, bounded by this (plus one, to see the excess).
+const DISTINCT_CAP: u64 = 50_000;
+
+/// What a statement of a find-many read answers, in order.
+enum Slot {
+    Rows,
+    Count,
+    /// `countUniqueValues` of the aggregate at that index.
+    Distinct(usize),
+    /// `min` / `max` of the aggregate at that index.
+    Extreme(usize),
+}
 
 /// What the executor serves.
 #[derive(Debug, Clone)]
@@ -261,27 +276,81 @@ impl Executor<'_> {
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
 
+        // The statements of the read, in the order of `slots`.
+        let aggregates = plan.aggregates();
+        let counted: Vec<usize> = aggregates
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, aggregate))| {
+                matches!(
+                    aggregate.op,
+                    AggregateOp::CountEmpty
+                        | AggregateOp::CountNotEmpty
+                        | AggregateOp::PercentageEmpty
+                        | AggregateOp::PercentageNotEmpty
+                )
+            })
+            .map(|(index, _)| index)
+            .collect();
+        let needs_total = plan.wants_total_count()
+            || !counted.is_empty()
+            || aggregates
+                .iter()
+                .any(|(_, aggregate)| aggregate.op == AggregateOp::CountUniqueValues);
         let mut statements = String::new();
-        let rows_index = if plan.wants_rows() {
+        let mut slots: Vec<Slot> = Vec::new();
+        if plan.wants_rows() {
             bindings.insert("crm_limit".into(), Value::from(page_size + 1));
             bindings.insert("crm_offset".into(), Value::from(offset));
             statements.push_str(&format!(
                 "SELECT data{} FROM {source} WHERE {} ORDER BY {} LIMIT $crm_limit START $crm_offset;\n",
                 ordering.extra_columns, filtered.condition, ordering.order_by
             ));
-            Some(0)
-        } else {
-            None
-        };
-        let count_index = if plan.wants_total_count() {
+            slots.push(Slot::Rows);
+        }
+        if needs_total {
+            let mut columns = String::from("count() AS n");
+            for (position, index) in counted.iter().enumerate() {
+                columns.push_str(&format!(
+                    ", count({}) AS a{position}",
+                    aggregates[*index].1.non_empty_condition()
+                ));
+            }
             statements.push_str(&format!(
-                "SELECT count() AS n FROM {source} WHERE {} GROUP ALL LIMIT 1;\n",
+                "SELECT {columns} FROM {source} WHERE {} GROUP ALL LIMIT 1;\n",
                 filtered.condition
             ));
-            Some(usize::from(rows_index.is_some()))
-        } else {
-            None
-        };
+            slots.push(Slot::Count);
+        }
+        for (index, (_, aggregate)) in aggregates.iter().enumerate() {
+            match aggregate.op {
+                AggregateOp::CountUniqueValues => {
+                    let column = aggregate.single_column();
+                    bindings.insert("crm_distinct_cap".into(), Value::from(DISTINCT_CAP + 1));
+                    statements.push_str(&format!(
+                        "SELECT {column} AS v FROM {source} WHERE {} AND {} GROUP BY v LIMIT $crm_distinct_cap;\n",
+                        filtered.condition,
+                        aggregate.non_empty_condition()
+                    ));
+                    slots.push(Slot::Distinct(index));
+                }
+                AggregateOp::Min | AggregateOp::Max => {
+                    let column = aggregate.single_column();
+                    let direction = if aggregate.op == AggregateOp::Min {
+                        "ASC"
+                    } else {
+                        "DESC"
+                    };
+                    statements.push_str(&format!(
+                        "SELECT {column} AS v FROM {source} WHERE {} AND {} ORDER BY {column} {direction} LIMIT 1;\n",
+                        filtered.condition,
+                        aggregate.non_empty_condition()
+                    ));
+                    slots.push(Slot::Extreme(index));
+                }
+                _ => {}
+            }
+        }
         let results = if statements.is_empty() {
             Vec::new()
         } else {
@@ -290,18 +359,78 @@ impl Executor<'_> {
 
         let mut stored_rows: Vec<Data> = Vec::new();
         let mut has_next_page = false;
-        if let Some(index) = rows_index {
-            for row in rows_of(&results, index)? {
-                stored_rows.push(data_of(row)?);
-            }
-            if stored_rows.len() as u64 > page_size {
-                has_next_page = true;
-                stored_rows.truncate(page_size as usize);
+        let mut total: Option<u64> = None;
+        let mut non_empty: Vec<u64> = vec![0; counted.len()];
+        let mut aggregate_values: HashMap<String, Value> = HashMap::new();
+        for (index, slot) in slots.iter().enumerate() {
+            match slot {
+                Slot::Rows => {
+                    for row in rows_of(&results, index)? {
+                        stored_rows.push(data_of(row)?);
+                    }
+                    if stored_rows.len() as u64 > page_size {
+                        has_next_page = true;
+                        stored_rows.truncate(page_size as usize);
+                    }
+                }
+                Slot::Count => {
+                    let rows = rows_of(&results, index)?;
+                    total = Some(match rows.first() {
+                        None => 0,
+                        Some(row) => number_of(row, "n")?,
+                    });
+                    if let Some(row) = rows.first() {
+                        for (position, count) in non_empty.iter_mut().enumerate() {
+                            *count = number_of(row, &format!("a{position}"))?;
+                        }
+                    }
+                }
+                Slot::Distinct(_) | Slot::Extreme(_) => {}
             }
         }
-        let total_count = match count_index {
-            Some(index) => Some(count_of(&results, index)?),
-            None => None,
+        for (position, index) in counted.iter().enumerate() {
+            let (key, aggregate) = aggregates[*index];
+            let value = aggregate
+                .from_counts(total.unwrap_or(0), non_empty[position])
+                .unwrap_or(Value::Null);
+            aggregate_values.insert(key.to_string(), value);
+        }
+        for (index, slot) in slots.iter().enumerate() {
+            match slot {
+                Slot::Distinct(which) => {
+                    let (key, _) = aggregates[*which];
+                    let rows = rows_of(&results, index)?;
+                    if rows.len() as u64 > DISTINCT_CAP {
+                        return unsupported(format!(
+                            "`{key}` of `{}`: more than {DISTINCT_CAP} distinct values",
+                            object.name_plural
+                        ));
+                    }
+                    let value = if total.unwrap_or(0) == 0 {
+                        Value::Null
+                    } else {
+                        Value::from(rows.len() as u64)
+                    };
+                    aggregate_values.insert(key.to_string(), value);
+                }
+                Slot::Extreme(which) => {
+                    let (key, _) = aggregates[*which];
+                    let value = match rows_of(&results, index)?.first() {
+                        Some(row) => match row.get("v").and_then(Value::as_str) {
+                            Some(text) => Value::String(datetime_to_shown(text)),
+                            None => Value::Null,
+                        },
+                        None => Value::Null,
+                    };
+                    aggregate_values.insert(key.to_string(), value);
+                }
+                Slot::Rows | Slot::Count => {}
+            }
+        }
+        let total_count = if plan.wants_total_count() {
+            total
+        } else {
+            None
         };
 
         let mut related = Related::new();
@@ -319,6 +448,7 @@ impl Executor<'_> {
         let page = PageData {
             rows,
             total_count,
+            aggregates: aggregate_values,
             has_next_page,
             has_previous_page: false,
         };
@@ -429,16 +559,12 @@ fn data_of(row: &Value) -> Result<Data, ExecError> {
         })
 }
 
-fn count_of(results: &[Value], index: usize) -> Result<u64, ExecError> {
-    let rows = rows_of(results, index)?;
-    match rows.first() {
-        None => Ok(0),
-        Some(row) => row.get("n").and_then(Value::as_u64).ok_or_else(|| {
-            ExecError::Store(StoreError::Unavailable(
-                "a count that is not a number".into(),
-            ))
-        }),
-    }
+fn number_of(row: &Value, key: &str) -> Result<u64, ExecError> {
+    row.get(key).and_then(Value::as_u64).ok_or_else(|| {
+        ExecError::Store(StoreError::Unavailable(format!(
+            "`{key}` of a count is not a number"
+        )))
+    })
 }
 
 /// The cursor of a row: the values of the ordering's leaves as stored, and the

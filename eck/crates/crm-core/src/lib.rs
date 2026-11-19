@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod aggregate;
 pub mod args;
 pub mod classify;
 pub mod cursor;

@@ -2,7 +2,7 @@
 // The corpus covers what the frontend sent; this covers what it might: null handling, operators, placements.
 //
 //   node eck/corpus/tools/probe-native.mjs --key-file <api key file> --store <store dir> [--definitions <file>]
-//        [--group filters|orders|paging|selection|all] [--only <substring of a case name>] [--show-equal]
+//        [--group filters|orders|paging|selection|aggregates|all] [--only <substring of a case name>] [--show-equal]
 //
 // The API key (a single line in the file, never printed) is for the reference only; at most one request a
 // second goes to it. The gateway is started here, native serving on, `ECK_CRM_UNSERVED=refuse`: a case is
@@ -269,6 +269,23 @@ for (const [name, query, variables] of [
   ['find one by name', 'query Q { person(filter: {name: {firstName: {eq: "Mark"}, lastName: {eq: "Young"}}}) { id } }', {}],
   ['two roots', 'query Q { people(first: 1) { totalCount } companies(first: 1) { totalCount } }', {}],
 ]) add('selection', name, query, variables);
+
+// aggregates (the footer of the table): the corpus's four, and the others of the same family
+const AGG_FILTERS = [
+  ['no filter', {}],
+  ['search ilike', { or: [{ name: { firstName: { ilike: '%Smi%' } } }, { name: { lastName: { ilike: '%Smi%' } } }] }],
+  ['no rows', { jobTitle: { eq: 'nobody has this title' } }],
+  ['job title set', { jobTitle: { is: 'NOT_NULL' } }],
+  ['with a company', { companyId: { is: 'NOT_NULL' } }],
+];
+const PEOPLE_AGG = ['countNotEmptyEmails', 'countEmptyEmails', 'countUniqueValuesEmails', 'percentageEmptyEmails', 'percentageNotEmptyEmails', 'countUniqueValuesJobTitle', 'countEmptyJobTitle', 'percentageEmptyJobTitle', 'countNotEmptyName', 'countEmptyPhones', 'percentageEmptyPhones', 'percentageNotEmptyPhones', 'countNotEmptyLinkedinLink', 'countUniqueValuesLinkedinLink', 'countEmptyCreatedBy', 'countUniqueValuesCompanyId', 'countEmptyAvatarUrl', 'countUniqueValuesPosition', 'countNotEmptyPosition', 'minCreatedAt', 'maxCreatedAt', 'minUpdatedAt', 'maxDeletedAt', 'countNotEmptyDeletedAt', 'percentageEmptyDeletedAt', 'minPosition', 'sumPosition', 'avgPosition', 'countNotEmptyIntro', 'countUniqueValuesPerformanceRating', 'countEmptyWorkPreference', 'countUniqueValuesWhatsapp'];
+for (const [name, filter] of AGG_FILTERS) {
+  for (const field of PEOPLE_AGG) add('aggregates', `people ${field} (${name})`, `query Q($filter: PersonFilterInput) { people(filter: $filter) { ${field} totalCount } }`, { filter });
+  add('aggregates', `people all the corpus's four together (${name})`, 'query Q($filter: PersonFilterInput) { people(filter: $filter) { totalCount countUniqueValuesEmails percentageEmptyPhones minCreatedAt __typename } }', { filter });
+}
+const COMPANY_AGG = ['countNotEmptyAddress', 'countEmptyAddress', 'percentageEmptyAddress', 'countUniqueValuesName', 'countEmptyName', 'countEmptyEmployees', 'countUniqueValuesEmployees', 'countNotEmptyAnnualRevenue', 'percentageEmptyAnnualRevenue', 'countUniqueValuesAnnualRevenue', 'countNotEmptyDomainName', 'countUniqueValuesDomainName', 'countEmptyAccountOwnerId', 'minCreatedAt', 'maxUpdatedAt', 'countNotEmptyCreatedBy', 'countEmptyTagline', 'countEmptyIntroVideo'];
+for (const field of COMPANY_AGG) for (const [name, filter] of [['no filter', {}], ['no rows', { name: { eq: 'nobody' } }], ['ilike', { name: { ilike: '%a%' } }]]) add('aggregates', `companies ${field} (${name})`, `query Q($filter: CompanyFilterInput) { companies(filter: $filter) { ${field} totalCount } }`, { filter });
+add('aggregates', 'aggregates beside rows', 'query Q { people(first: 2, orderBy: [{position: AscNullsFirst}]) { edges { node { id } } countNotEmptyJobTitle totalCount } }', {});
 
 // ---- run -------------------------------------------------------------------------------------------------------------
 const nativeEnv = { ECK_CRM_NATIVE_STORE: path.resolve(store), ECK_CRM_NATIVE_DEFINITIONS: path.resolve(opt('definitions', path.join(path.dirname(path.resolve(store)), 'definitions.json'))), ECK_CRM_UNSERVED: 'refuse' };

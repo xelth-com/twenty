@@ -34,7 +34,10 @@ try {
   const ok = await b.waitFor('document.querySelectorAll("[data-testid^=row-id]").length > 5', 90000);
   if (!ok) throw new Error('the People table did not show rows');
   await b.settle({ quiet: 2500 });
-  await sleep(1000);
+  // the navigation, the footer's aggregates and the company logos arrive after the rows
+  await b.waitFor('document.body.innerText.includes("Opportunities") && document.body.innerText.includes("Empty of Phones")', 30000);
+  await sleep(4000);
+  await b.settle({ quiet: 2000 });
   if (args.includes('--scroll')) {
     for (let i = 0; i < 8; i++) { await b.wheel(700, 500, 600); await sleep(400); }
     await b.settle({ quiet: 2000 });
@@ -44,6 +47,9 @@ try {
   const rows = await b.evaluate(`[...document.querySelectorAll("[data-testid^=row-id]")].slice(0, 14).map((r) => r.innerText.replace(/\\s+/g, " ").trim())`);
   console.log(`rows shown (${rows.length}):`);
   for (const row of rows) console.log('  ' + row);
+  b.track();
+  const api = b.netlog.filter((n) => n.path === '/graphql').map((n) => `${n.op || '(unnamed)'} ${n.status}`);
+  console.log(`/graphql requests of the page: ${api.join(', ')}`);
   await b.shot(out);
   console.log(`screenshot: ${out}`);
 } finally {

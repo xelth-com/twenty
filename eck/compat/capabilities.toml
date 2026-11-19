@@ -1,7 +1,7 @@
 # Capabilities of native record serving (ARCHITECTURE D5: a capability is `on` only after the differential
 # tester shows our answers equal the reference's on the whole corpus, apart from differences that are ours by
-# design). Written by WP-036; the numbers are from `node eck/corpus/tools/native-replay.mjs` against the
-# imported store, see eck/docs/notes/first-native-reads.md for the result per operation name.
+# design). Written by WP-036; the numbers are from two runs of `node eck/corpus/tools/native-replay.mjs` against
+# the imported store (identical), see eck/docs/notes/first-native-reads.md for the result per operation name.
 #
 # `state = "on"` means: every corpus request of that kind is answered natively and equal, or refused by name
 # (`eck_unsupported`); a request that is not equal would be a defect. Each refusal named below is a thing the
@@ -9,33 +9,33 @@
 
 [person.find_many]
 state = "on"
-corpus = "FindManyPeople: 60 requests; the served ones equal (the seeded view, its scrolled windows, filters, sorts by number and date, keyset neighbours, relation lists); refused: orderBy a text field (collation)"
-refuses = ["orderBy on a text field", "after / before / last", "ilike patterns with _ or \ or an inner %, or non-ASCII", "startsWith, endsWith, text gt / lt", "a to-many relation in the selection"]
+corpus = "FindManyPeople: 60 requests, 56 answered natively and equal (the seeded view, its scrolled windows, filters, sorts by number and date, keyset neighbours, relation lists), 4 refused (orderBy a text field), 0 different"
+refuses = ["orderBy on a text field (collation)", "after / before / last", "ilike patterns with _ or \\ or an inner %, or non-ASCII text", "startsWith, endsWith, text gt / lt", "filters on selects, multi-selects, lists, JSON", "a to-many relation in the selection"]
 
 [person.find_one]
 state = "on"
-corpus = "FindOnePerson: 34 requests; the served ones equal (name, emails, company); refused: the record page's selection of to-many relations"
-refuses = ["a to-many relation in the selection", "a filter that matches several records"]
+corpus = "FindOnePerson: 34 requests, 20 answered natively and equal (name, emails, company), 14 refused (the record page's selection of to-many relations), 0 different"
+refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
 
-[person.aggregate_total_count]
+[person.aggregate]
 state = "on"
-corpus = "AggregatePeople with totalCount only: 51 requests, all equal"
-refuses = ["every other aggregate field (countUniqueValues*, countEmpty*, countNotEmpty*, percentage*, min*, max*, avg*, sum*)"]
+corpus = "AggregatePeople: 175 requests, all 175 answered natively and equal (totalCount, countUniqueValuesEmails, percentageEmptyPhones, minCreatedAt), 0 different"
+refuses = ["sum / avg / numeric min / max / countTrue / countFalse", "countUniqueValues of a field of several columns", "list and JSON fields"]
 
 [company.find_many]
 state = "on"
-corpus = "FindManyCompanies: 49 requests; the served ones equal; refused: orderBy a text field (collation)"
-refuses = ["orderBy on a text field", "after / before / last", "a to-many relation in the selection"]
+corpus = "FindManyCompanies: 49 requests, 35 answered natively and equal, 14 refused (orderBy a text field), 0 different"
+refuses = ["orderBy on a text field (collation)", "after / before / last", "a to-many relation in the selection"]
 
 [company.find_one]
 state = "on"
-corpus = "FindOneCompany: 11 requests; the served ones equal; refused: the record page's selection of to-many relations"
-refuses = ["a to-many relation in the selection", "a filter that matches several records"]
+corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused (the record page's selection of to-many relations), 0 different"
+refuses = ["a to-many relation in the selection", "a filter that matches several records", "no filter"]
 
-[company.aggregate_total_count]
+[company.aggregate]
 state = "on"
-corpus = "AggregateCompanies with totalCount only: 17 requests, all equal"
-refuses = ["every other aggregate field"]
+corpus = "AggregateCompanies: 25 requests, all 25 answered natively and equal (totalCount, countNotEmptyAddress), 0 different"
+refuses = ["sum / avg / numeric min / max", "countUniqueValues of a field of several columns", "list and JSON fields"]
 
 [person.group_by]
 state = "off"
