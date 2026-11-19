@@ -82,3 +82,10 @@ upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/path-
 tests: 13 of 13 upstream its (12 + the 4-method it.each as one ported test); 1 own
 not ported: nothing
 doubts: method is Option<&str> (None = spec requests without a method, never PATCH). The ^/rest strip uses strip_prefix, which like upstream's anchored replace also eats the prefix of /restful/... paths; split('/').filter(Boolean) drops empty segments as upstream does
+
+## Q-009 rest_order_by_parser
+status: done
+upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/order-by-parser-utils/{utils/parse-order-by-rest-request-common.util,add-default-order-by-id.util,parse-order-by-rest-request.util}.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/order-by-with-group-by-parser-utils/parse-order-by-for-records-rest-request.util.ts
+tests: 7 of 7 upstream its; 1 own
+not ported: nothing
+doubts: the direction check uses OrderByDirection::from_code (upstream checks `direction in OrderByDirection`, keys; the enum's keys and values are identical strings). The split keeps only the FIRST '[' part and removes only the FIRST ']' (JS destructuring + single replace), ported with splitn/replacen. The empty-object entry of the no-parameter case stays in the output as upstream produces it
