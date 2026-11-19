@@ -1,7 +1,7 @@
 // Replays the corpus against the Node server (A) and the gateway (B) with crm-difftest (WP-007, acceptance 3 and 4).
 //
 //   node eck/corpus/tools/replay.mjs [--corpus eck/corpus/v2.59.3] [--rec-dir <dir>] [--report <file.json>] [--max-diffs 20]
-//        [--operations FindManyPeople,AggregatePeople] [--native-store <dir> --native-definitions <file> [--native-objects person,company] [--unserved refuse|forward]]
+//        [--operations FindManyPeople,AggregatePeople] [--native-store <dir> --native-definitions <file> [--native-objects person,company] [--unserved refuse|forward] [--text-order refuse|code-point]]
 //   With --native-store the gateway answers the record requests it can from that store (WP-036);
 //   --operations replays only those operation names and prints a table per operation.
 //
@@ -85,6 +85,8 @@ if (opt('native-store', '')) {
   if (opt('native-objects', '')) nativeEnv.ECK_CRM_NATIVE_OBJECTS = opt('native-objects', '');
 }
 if (opt('unserved', '')) nativeEnv.ECK_CRM_UNSERVED = opt('unserved', '');
+if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
+if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
 const gateway = await startGateway({ recordDir: '', listen: '127.0.0.1:3410', logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
 let code = 1;
 try {

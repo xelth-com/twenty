@@ -1,0 +1,404 @@
+//! Integration tests of native serving (WP-036): the gateway router with a
+//! `Native` on an in-memory store, a mock upstream on an ephemeral port, and
+//! real HTTP between them.
+
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex};
+
+use axum::extract::{Request, State};
+use axum::response::{IntoResponse, Response};
+use axum::routing::any;
+use axum::Router;
+use crm_core::document::canonicalize;
+use crm_core::metadata::model::{FieldMetadata, ObjectMetadata, RelationInfo, WorkspaceMetadata};
+use crm_core::metadata::{FieldType, RelationType};
+use crm_core::order::TextOrder;
+use crm_gateway::app;
+use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_store::{Change, Options as StoreOptions, RecordKey, StandaloneStore, Store, WriteBatch};
+use serde_json::{json, Value};
+use tokio::net::TcpListener;
+use uuid::Uuid;
+
+const WORKSPACE: u128 = 0x2020_2020_1c25_4d02_bf25_6aec_cf7e_a419;
+const PERSON: u128 = 0x1000;
+const COMPANY: u128 = 0x2000;
+
+fn field(name: &str, field_type: FieldType) -> FieldMetadata {
+    FieldMetadata {
+        id: Uuid::new_v4(),
+        universal_identifier: format!("{name}Field"),
+        name: name.to_string(),
+        field_type,
+        is_nullable: true,
+        is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
+        relation: None,
+    }
+}
+
+fn workspace() -> WorkspaceMetadata {
+    let mut company = field("company", FieldType::Relation);
+    company.relation = Some(RelationInfo {
+        relation_type: Some(RelationType::ManyToOne),
+        target_object_id: Some(Uuid::from_u128(COMPANY)),
+        target_field_id: None,
+        morph_id: None,
+    });
+    let object =
+        |id: u128, singular: &str, plural: &str, fields: Vec<FieldMetadata>| ObjectMetadata {
+            id: Uuid::from_u128(id),
+            name_singular: singular.into(),
+            name_plural: plural.into(),
+            is_active: true,
+            is_system: false,
+            is_standard_app: true,
+            node_owned: false,
+            fields,
+        };
+    WorkspaceMetadata::new(
+        Uuid::from_u128(WORKSPACE),
+        vec![
+            object(
+                PERSON,
+                "person",
+                "people",
+                vec![
+                    field("id", FieldType::Uuid),
+                    field("name", FieldType::FullName),
+                    field("position", FieldType::Position),
+                    field("deletedAt", FieldType::DateTime),
+                    company,
+                ],
+            ),
+            object(
+                COMPANY,
+                "company",
+                "companies",
+                vec![
+                    field("id", FieldType::Uuid),
+                    field("name", FieldType::Text),
+                    field("deletedAt", FieldType::DateTime),
+                ],
+            ),
+        ],
+    )
+}
+
+/// Runs on a worker thread of a runtime with 10 MiB stacks (the embedded
+/// engine overflows an ordinary test thread's).
+fn run<F>(future: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async move { tokio::spawn(future).await.unwrap() });
+}
+
+async fn store_with_three_people(ws: &WorkspaceMetadata) -> Arc<dyn Store> {
+    let store = StandaloneStore::in_memory(StoreOptions::default())
+        .await
+        .unwrap();
+    let person = ws.object_by_id(Uuid::from_u128(PERSON)).unwrap();
+    let changes = (1..=3u128)
+        .map(|n| {
+            let id = Uuid::from_u128(0x2020_2020_0000_4000_8000_0000_0000_0000 + n);
+            let input = json!({"id": id.to_string(), "name": {"firstName": format!("P{n}")}, "position": n});
+            Change::Create {
+                key: RecordKey {
+                    workspace: Uuid::from_u128(WORKSPACE),
+                    object: person.id,
+                    id,
+                },
+                data: canonicalize(person, input.as_object().unwrap()).unwrap(),
+            }
+        })
+        .collect();
+    store
+        .apply(WriteBatch {
+            at: "2026-11-19T00:00:00.000000Z".into(),
+            actor: json!({}),
+            changes,
+        })
+        .await
+        .unwrap();
+    Arc::new(store)
+}
+
+#[derive(Clone, Default)]
+struct Upstream {
+    bodies: Arc<Mutex<Vec<String>>>,
+}
+
+async fn upstream_handler(State(up): State<Upstream>, req: Request) -> Response {
+    let (_, body) = req.into_parts();
+    let bytes = axum::body::to_bytes(body, 1 << 20).await.unwrap();
+    up.bodies
+        .lock()
+        .unwrap()
+        .push(String::from_utf8_lossy(&bytes).into_owned());
+    ([("x-from", "upstream")], r#"{"data":{"from":"upstream"}}"#).into_response()
+}
+
+async fn serve(router: Router) -> SocketAddr {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
+    });
+    addr
+}
+
+struct Rig {
+    gateway: SocketAddr,
+    upstream: Upstream,
+}
+
+async fn rig(objects: &[&str], unserved: Unserved) -> Rig {
+    let ws = workspace();
+    let store = store_with_three_people(&ws).await;
+    let objects: Vec<String> = objects.iter().map(|s| s.to_string()).collect();
+    let native = Native::new(store, ws, &objects, unserved, TextOrder::Refuse).unwrap();
+    native.ensure_objects().await.unwrap();
+    let upstream = Upstream::default();
+    let upstream_addr = serve(
+        Router::new()
+            .fallback(any(upstream_handler))
+            .with_state(upstream.clone()),
+    )
+    .await;
+    let config = Config {
+        listen: "127.0.0.1:0".parse().unwrap(),
+        upstream: format!("http://{upstream_addr}"),
+        connect_timeout: std::time::Duration::from_millis(5000),
+    };
+    let router = app::router_with(&config, None, Some(Arc::new(native))).unwrap();
+    Rig {
+        gateway: serve(router).await,
+        upstream,
+    }
+}
+
+async fn post(rig: &Rig, body: Value) -> (reqwest::StatusCode, reqwest::header::HeaderMap, Value) {
+    let response = reqwest::Client::new()
+        .post(format!("http://{}/graphql", rig.gateway))
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    let status = response.status();
+    let headers = response.headers().clone();
+    let body = response.json::<Value>().await.unwrap();
+    (status, headers, body)
+}
+
+fn query(text: &str) -> Value {
+    json!({"query": text, "variables": {}})
+}
+
+#[test]
+fn a_native_answer_carries_the_header_and_the_upstream_sees_nothing() {
+    run(async {
+        let rig = rig(&["person", "company"], Unserved::Refuse).await;
+        let (status, headers, body) = post(
+            &rig,
+            json!({"operationName": "AggregatePeople",
+                "query": "query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }",
+                "variables": {"filter": {}}}),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(headers.get(SERVED_HEADER).unwrap(), "native");
+        assert_eq!(
+            body,
+            json!({"data": {"people": {"totalCount": 3, "__typename": "PersonConnection"}}})
+        );
+        let (_, _, body) = post(
+            &rig,
+            query("query { people(first: 2, orderBy: [{position: DescNullsLast}]) { edges { node { name { firstName } } } pageInfo { hasNextPage } } }"),
+        )
+        .await;
+        assert_eq!(
+            body["data"]["people"]["edges"],
+            json!([{"node": {"name": {"firstName": "P3"}}}, {"node": {"name": {"firstName": "P2"}}}])
+        );
+        assert!(rig.upstream.bodies.lock().unwrap().is_empty());
+    });
+}
+
+#[test]
+fn a_record_request_that_is_not_served_is_refused_with_a_name_and_never_forwarded() {
+    run(async {
+        let rig = rig(&["person"], Unserved::Refuse).await;
+        // an operator we do not implement
+        let (status, headers, body) = post(
+            &rig,
+            query(
+                "query { people(filter: {name: {firstName: {startsWith: \"P\"}}}) { totalCount } }",
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert!(headers.get(SERVED_HEADER).is_none());
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        let message = body["errors"][0]["message"].as_str().unwrap();
+        assert!(
+            message.contains("startsWith") && message.contains("firstName"),
+            "{message}"
+        );
+        // an object that is not in the list
+        let (_, _, body) = post(&rig, query("query { companies { totalCount } }")).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        assert!(body["errors"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("company"));
+        // a write
+        let (_, _, body) = post(&rig, query("mutation { createPerson(data: {}) { id } }")).await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        // an aggregate we do not serve
+        let (_, _, body) = post(&rig, query("query { people { countUniqueValuesName } }")).await;
+        assert!(body["errors"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("countUniqueValuesName"));
+        // records mixed with a static field
+        let (_, _, body) = post(
+            &rig,
+            query("query { people { totalCount } currentUser { id } }"),
+        )
+        .await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        assert!(
+            rig.upstream.bodies.lock().unwrap().is_empty(),
+            "nothing reached the upstream"
+        );
+    });
+}
+
+#[test]
+fn unserved_forward_hands_the_request_on_unchanged() {
+    run(async {
+        let rig = rig(&["person"], Unserved::Forward).await;
+        let body = query("query { companies { totalCount } }");
+        let (status, headers, answer) = post(&rig, body.clone()).await;
+        assert_eq!(status, 200);
+        assert!(headers.get(SERVED_HEADER).is_none());
+        assert_eq!(headers.get("x-from").unwrap(), "upstream");
+        assert_eq!(answer, json!({"data": {"from": "upstream"}}));
+        let seen = rig.upstream.bodies.lock().unwrap().clone();
+        assert_eq!(seen.len(), 1);
+        assert_eq!(serde_json::from_str::<Value>(&seen[0]).unwrap(), body);
+        // what is served is still served natively
+        let (_, headers, _) = post(&rig, query("query { people { totalCount } }")).await;
+        assert_eq!(headers.get(SERVED_HEADER).unwrap(), "native");
+    });
+}
+
+#[test]
+fn what_is_not_a_record_request_is_forwarded_whatever_the_mode() {
+    run(async {
+        let rig = rig(&["person", "company"], Unserved::Refuse).await;
+        let (_, headers, body) = post(&rig, query("query { currentUser { id } }")).await;
+        assert_eq!(headers.get("x-from").unwrap(), "upstream");
+        assert_eq!(body["data"]["from"], "upstream");
+        // a batch, and a body that is not JSON, are not classified here
+        let client = reqwest::Client::new();
+        let batch = client
+            .post(format!("http://{}/graphql", rig.gateway))
+            .json(&json!([{"query": "query { people { totalCount } }"}]))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(batch.headers().get("x-from").unwrap(), "upstream");
+        let text = client
+            .post(format!("http://{}/graphql", rig.gateway))
+            .body("not json")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(text.headers().get("x-from").unwrap(), "upstream");
+        // other methods and paths
+        let get = client
+            .get(format!("http://{}/graphql", rig.gateway))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(get.headers().get("x-from").unwrap(), "upstream");
+        let metadata = client
+            .post(format!("http://{}/metadata", rig.gateway))
+            .json(&query("query { people { totalCount } }"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(metadata.headers().get("x-from").unwrap(), "upstream");
+        assert_eq!(rig.upstream.bodies.lock().unwrap().len(), 5);
+    });
+}
+
+#[test]
+fn native_serving_will_not_start_on_a_non_loopback_address_or_without_a_store() {
+    run(async {
+        let dir = tempfile::tempdir().unwrap();
+        let config = NativeConfig {
+            store: dir.path().to_path_buf(),
+            definitions: dir.path().join("definitions.json"),
+            objects: vec!["person".into()],
+            unserved: Unserved::Refuse,
+            text_order: TextOrder::Refuse,
+        };
+        for bad in ["0.0.0.0:3410", "192.168.0.7:3410", "[::]:3410"] {
+            let err = Native::open(&config, bad.parse().unwrap())
+                .await
+                .err()
+                .unwrap();
+            assert!(format!("{err:#}").contains("loopback"), "{bad}: {err:#}");
+        }
+        // loopback passes that check and then finds no store / no definitions
+        let missing = NativeConfig {
+            store: dir.path().join("nope"),
+            ..config.clone()
+        };
+        let err = Native::open(&missing, "127.0.0.1:3410".parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        assert!(format!("{err:#}").contains("no store"), "{err:#}");
+        let err = Native::open(&config, "127.0.0.1:3410".parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        assert!(format!("{err:#}").contains("definitions.json"), "{err:#}");
+    });
+}
+
+#[test]
+fn an_object_named_but_unknown_is_a_start_up_error() {
+    run(async {
+        let ws = workspace();
+        let store = store_with_three_people(&ws).await;
+        let err = Native::new(
+            store,
+            ws,
+            &["rocket".to_string()],
+            Unserved::Refuse,
+            TextOrder::Refuse,
+        )
+        .err()
+        .unwrap();
+        assert!(format!("{err:#}").contains("rocket"), "{err:#}");
+    });
+}

@@ -3,27 +3,50 @@
 #![forbid(unsafe_code)]
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 
 use anyhow::Context;
-use crm_gateway::config::{Config, RecordConfig};
+use crm_gateway::config::{Config, NativeConfig, RecordConfig};
+use crm_gateway::native::Native;
 use crm_gateway::{app, record::Recorder};
 use tracing::info;
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+/// The embedded store needs worker threads with at least 10 MiB of stack
+/// (eck/crates/crm-store/src/lib.rs).
+const WORKER_STACK_BYTES: usize = 10 * 1024 * 1024;
+
+fn main() -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .thread_stack_size(WORKER_STACK_BYTES)
+        .enable_all()
+        .build()
+        .context("cannot start the runtime")?;
+    // `block_on` would run the future on the main thread, whose stack is small:
+    // the work must run on the runtime's own worker threads.
+    runtime.block_on(async { tokio::spawn(run()).await.context("the gateway panicked")? })
+}
+
+async fn run() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
     let config = Config::from_env()?;
+    let native_config = NativeConfig::from_env()?;
 
     info!(
         name = env!("CARGO_BIN_NAME"),
         version = env!("CARGO_PKG_VERSION"),
         listen = %config.listen,
         upstream = %config.upstream,
+        native = native_config.is_some(),
         "starting"
     );
+
+    let native = match &native_config {
+        Some(native_config) => Some(Arc::new(Native::open(native_config, config.listen).await?)),
+        None => None,
+    };
 
     let (recorder, writer) = match RecordConfig::from_env()? {
         Some(record) => {
@@ -38,7 +61,7 @@ async fn main() -> anyhow::Result<()> {
         None => (None, None),
     };
 
-    let router = app::router_with_recorder(&config, recorder)?;
+    let router = app::router_with(&config, recorder, native)?;
     let listener = tokio::net::TcpListener::bind(config.listen)
         .await
         .with_context(|| format!("cannot listen on {}", config.listen))?;

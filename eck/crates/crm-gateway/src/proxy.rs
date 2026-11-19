@@ -18,6 +18,7 @@ use serde_json::json;
 use tracing::debug;
 
 use crate::app::AppState;
+use crate::native::{Verdict, SERVED_HEADER};
 
 /// Timeout of the gateway's own `GET /healthz` probe to the Node server.
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -55,6 +56,49 @@ pub async fn healthz(State(state): State<AppState>) -> Response {
         "unreachable"
     };
     Json(json!({ "status": "ok", "upstream": upstream })).into_response()
+}
+
+/// Largest `POST /graphql` body read into memory to be classified.
+const MAX_GRAPHQL_BODY: usize = 8 * 1024 * 1024;
+
+/// `/graphql` with native serving on (WP-036): a POST is read, classified, and
+/// either answered from the store, refused, or forwarded with its body
+/// unchanged. Every other method goes straight to the proxy.
+pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
+    let Some(native) = state.native.clone() else {
+        return forward(State(state), req).await;
+    };
+    if req.method() != axum::http::Method::POST {
+        return forward(State(state), req).await;
+    }
+    let (parts, body) = req.into_parts();
+    let bytes = match axum::body::to_bytes(body, MAX_GRAPHQL_BODY).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    match native.handle(&bytes).await {
+        Verdict::Forward => {
+            let req = Request::from_parts(parts, Body::from(bytes));
+            forward(State(state), req).await
+        }
+        Verdict::Answer(body) => json_response(&body, true),
+        Verdict::Refused(body) => json_response(&body, false),
+    }
+}
+
+fn json_response(body: &serde_json::Value, native: bool) -> Response {
+    let mut response = Response::new(Body::from(body.to_string()));
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json; charset=utf-8"),
+    );
+    if native {
+        response.headers_mut().insert(
+            HeaderName::from_static(SERVED_HEADER),
+            HeaderValue::from_static("native"),
+        );
+    }
+    response
 }
 
 /// Forwards one request to the Node server and streams its response back.

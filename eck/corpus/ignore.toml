@@ -28,3 +28,19 @@ reason = "key order of the concurrently resolved sub-queries of CombinedFindMany
 pattern = '(/file/[^?"\s]+)\?token=[A-Za-z0-9._-]+'
 replace = '$1?token=T'
 reason = "signed file URLs carry a token that is minted per call and expires; the file path stays compared"
+
+# WP-036: cursors. A cursor is base64url of the sort values and the id (upstream's `encodeCursor`; our codec in
+# crm-core produces the same shape). The reference builds the values from the raw Postgres text of the row
+# (a timestamp as `2026-11-18 17:06:26.453582+00`), we from the stored document; cursor values are ours by design
+# and are never passed back in this version (a non-null `after` / `before` is refused).
+[[ignore]]
+path = "/data/*/edges/*/cursor"
+reason = "cursor values come from our codec, from the stored document, not from the raw Postgres text of the row"
+
+[[ignore]]
+path = "/data/*/pageInfo/startCursor"
+reason = "cursor values come from our codec, from the stored document, not from the raw Postgres text of the row"
+
+[[ignore]]
+path = "/data/*/pageInfo/endCursor"
+reason = "cursor values come from our codec, from the stored document, not from the raw Postgres text of the row"

@@ -5,10 +5,20 @@
 
 #![forbid(unsafe_code)]
 
+pub mod args;
 pub mod classify;
 pub mod cursor;
 pub mod document;
+pub mod filter;
+pub mod leaf;
 pub mod metadata;
+pub mod order;
+pub mod select;
+#[cfg(test)]
+mod test_support;
+mod unsupported;
+
+pub use unsupported::{Binds, Unsupported};
 
 #[cfg(test)]
 mod tests {

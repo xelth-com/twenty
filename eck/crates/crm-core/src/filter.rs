@@ -1,0 +1,824 @@
+//! A filter argument -> a condition over `data`, as statement text with
+//! bindings, or [`Unsupported`].
+//!
+//! The reference compiles a filter to Postgres SQL, where a comparison with a
+//! NULL operand is *unknown*, and a negation of unknown is unknown: `NOT (f =
+//! 'x')` does not select the rows where `f` is NULL. SurrealDB compares a null
+//! with a string and gets *false* (and `NULL < 'a'` is true), so a negation
+//! would select them. Every condition is therefore built as a pair: the text
+//! that is true exactly where Postgres' condition is TRUE, and the text that
+//! is true exactly where it is FALSE. `and`, `or` and `not` combine the pairs
+//! by Kleene's rules, and the statement's `WHERE` takes the first of the pair.
+//! What the reference does with each operator and null is from
+//! `eck/docs/upstream/02-record-query-path.md` and from questions put to the
+//! reference itself (`eck/docs/notes/first-native-reads.md`).
+//!
+//! Only leaves of the object's stored layout are written into the text
+//! ([`crate::leaf`]); every value is a binding ([`Binds`]).
+
+use serde_json::Value;
+
+use crate::leaf::{is_composite_key, resolve_leaf, Leaf, LeafKind};
+use crate::metadata::ObjectMetadata;
+use crate::{Binds, Unsupported};
+
+/// The deepest nesting of `and` / `or` / `not` served.
+const MAX_DEPTH: usize = 8;
+
+/// The compiled filter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Compiled {
+    /// The text of the `WHERE` clause (without the keyword); `true` when
+    /// nothing restricts the rows. It holds the soft-delete rule.
+    pub condition: String,
+    /// Whether the filter named `deletedAt` (and so the soft-delete rule was
+    /// not added).
+    pub names_deleted_at: bool,
+}
+
+/// A condition as the pair described in the module documentation.
+#[derive(Debug, Clone)]
+struct Tri {
+    /// True where the reference's condition is TRUE.
+    t: String,
+    /// True where the reference's condition is FALSE (not unknown).
+    f: String,
+}
+
+impl Tri {
+    fn not(self) -> Tri {
+        Tri {
+            t: self.f,
+            f: self.t,
+        }
+    }
+
+    /// A condition that is never unknown: its falsity is its negation.
+    fn two_valued(t: String) -> Tri {
+        let f = format!("!({t})");
+        Tri { t, f }
+    }
+}
+
+struct Ctx<'a> {
+    object: &'a ObjectMetadata,
+    binds: &'a mut Binds,
+    names_deleted_at: bool,
+}
+
+/// Compiles the filter argument of a request (`None` when absent) and adds
+/// the soft-delete rule when the filter does not name `deletedAt`.
+pub fn compile(
+    object: &ObjectMetadata,
+    filter: Option<&Value>,
+    binds: &mut Binds,
+) -> Result<Compiled, Unsupported> {
+    let mut ctx = Ctx {
+        object,
+        binds,
+        names_deleted_at: false,
+    };
+    let tri = match filter {
+        None | Some(Value::Null) => None,
+        Some(value) => group(&mut ctx, value, 0)?,
+    };
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(tri) = tri {
+        parts.push(tri.t);
+    }
+    if !ctx.names_deleted_at {
+        if let Ok(leaf) = resolve_leaf(object, "deletedAt", None) {
+            let p = leaf.expr();
+            parts.push(format!("({p} = NONE OR {p} = NULL)"));
+        }
+    }
+    let condition = if parts.is_empty() {
+        "true".to_string()
+    } else {
+        parts.join(" AND ")
+    };
+    Ok(Compiled {
+        condition,
+        names_deleted_at: ctx.names_deleted_at,
+    })
+}
+
+fn and_all(parts: Vec<Tri>) -> Option<Tri> {
+    if parts.is_empty() {
+        return None;
+    }
+    if parts.len() == 1 {
+        return parts.into_iter().next();
+    }
+    Some(Tri {
+        t: format!(
+            "({})",
+            parts
+                .iter()
+                .map(|p| p.t.as_str())
+                .collect::<Vec<_>>()
+                .join(" AND ")
+        ),
+        f: format!(
+            "({})",
+            parts
+                .iter()
+                .map(|p| p.f.as_str())
+                .collect::<Vec<_>>()
+                .join(" OR ")
+        ),
+    })
+}
+
+fn or_all(parts: Vec<Tri>) -> Option<Tri> {
+    if parts.is_empty() {
+        return None;
+    }
+    if parts.len() == 1 {
+        return parts.into_iter().next();
+    }
+    Some(Tri {
+        t: format!(
+            "({})",
+            parts
+                .iter()
+                .map(|p| p.t.as_str())
+                .collect::<Vec<_>>()
+                .join(" OR ")
+        ),
+        f: format!(
+            "({})",
+            parts
+                .iter()
+                .map(|p| p.f.as_str())
+                .collect::<Vec<_>>()
+                .join(" AND ")
+        ),
+    })
+}
+
+/// The children of `and` / `or`: a list. (An object in place of the list
+/// makes the reference fail with `value.map is not a function`, seen with a
+/// variable, so it is refused here, not coerced.) Empty children are
+/// returned as `None`.
+fn children(
+    ctx: &mut Ctx<'_>,
+    value: &Value,
+    depth: usize,
+) -> Result<Vec<Option<Tri>>, Unsupported> {
+    match value {
+        Value::Array(items) => items
+            .iter()
+            .map(|item| group(ctx, item, depth + 1))
+            .collect(),
+        other => Err(Unsupported::new(format!(
+            "an `and` / `or` filter holding {} instead of a list of conditions              (the reference fails on it)",
+            describe(other)
+        ))),
+    }
+}
+
+/// One filter object: its keys are ANDed. `None` when it holds no condition.
+fn group(ctx: &mut Ctx<'_>, value: &Value, depth: usize) -> Result<Option<Tri>, Unsupported> {
+    if depth > MAX_DEPTH {
+        return Err(Unsupported::new(format!(
+            "a filter nested more than {MAX_DEPTH} levels deep"
+        )));
+    }
+    let Value::Object(map) = value else {
+        return Err(Unsupported::new(format!(
+            "a filter that is {} instead of an object",
+            describe(value)
+        )));
+    };
+    let mut parts: Vec<Tri> = Vec::new();
+    for (key, operand) in map {
+        match key.as_str() {
+            "and" => {
+                let kids = children(ctx, operand, depth)?;
+                parts.extend(kids.into_iter().flatten());
+            }
+            "or" => {
+                // An empty child is dropped, and an `or` that has none left
+                // restricts nothing (seen on the reference: `or: []`,
+                // `or: [{}]` and `not: {}` all select everything, and
+                // `or: [{}, X]` selects what X selects).
+                let kids = children(ctx, operand, depth)?;
+                if let Some(tri) = or_all(kids.into_iter().flatten().collect()) {
+                    parts.push(tri);
+                }
+            }
+            "not" => {
+                if let Some(inner) = group(ctx, operand, depth + 1)? {
+                    parts.push(inner.not());
+                }
+            }
+            field => {
+                if let Some(tri) = field_condition(ctx, field, operand)? {
+                    parts.push(tri);
+                }
+            }
+        }
+    }
+    Ok(and_all(parts))
+}
+
+fn describe(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "a boolean",
+        Value::Number(_) => "a number",
+        Value::String(_) => "a string",
+        Value::Array(_) => "a list",
+        Value::Object(_) => "an object",
+    }
+}
+
+/// `{ field: { operator: operand, ... } }`, or for a composite
+/// `{ field: { part: { operator: operand } } }`.
+fn field_condition(
+    ctx: &mut Ctx<'_>,
+    field: &str,
+    operand: &Value,
+) -> Result<Option<Tri>, Unsupported> {
+    let Value::Object(map) = operand else {
+        return Err(Unsupported::new(format!(
+            "a filter on `{field}` that is {} instead of an object",
+            describe(operand)
+        )));
+    };
+    if field == "deletedAt" {
+        ctx.names_deleted_at = true;
+    }
+    let mut parts: Vec<Tri> = Vec::new();
+    if is_composite_key(ctx.object, field) {
+        for (part, operators) in map {
+            let leaf = resolve_leaf(ctx.object, field, Some(part))?;
+            let Value::Object(operators) = operators else {
+                return Err(Unsupported::new(format!(
+                    "a filter on `{field}.{part}` that is {} instead of an object",
+                    describe(operators)
+                )));
+            };
+            for (operator, value) in operators {
+                parts.push(leaf_condition(ctx, &leaf, operator, value)?);
+            }
+        }
+    } else {
+        let leaf = resolve_leaf(ctx.object, field, None)?;
+        for (operator, value) in map {
+            parts.push(leaf_condition(ctx, &leaf, operator, value)?);
+        }
+    }
+    Ok(and_all(parts))
+}
+
+/// A UUID in the form Postgres prints it: 8-4-4-4-12 hex digits, lower-cased.
+fn canonical_uuid(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    if bytes.len() != 36 {
+        return None;
+    }
+    for (index, &byte) in bytes.iter().enumerate() {
+        let ok = match index {
+            8 | 13 | 18 | 23 => byte == b'-',
+            _ => byte.is_ascii_hexdigit(),
+        };
+        if !ok {
+            return None;
+        }
+    }
+    Some(text.to_ascii_lowercase())
+}
+
+/// A date-time operand at the precision the reference accepts: seconds, or
+/// one to three fractional digits, and `Z`. Returns the first and the last
+/// stored value (microsecond precision) of the millisecond the operand names:
+/// the column holds microseconds, and the reference compares at the
+/// millisecond (eck/docs/upstream/08, section 6a).
+fn millisecond_bounds(text: &str) -> Option<(String, String)> {
+    let stored = crate::document::datetime_to_stored(text)?;
+    // Accepted: `YYYY-MM-DDTHH:MM:SS[.f{1,3}]Z`, nothing else (no offset, no
+    // microseconds, no bare date): the reference refuses the others, and we
+    // do not guess its message.
+    let b = text.as_bytes();
+    let shape_ok = text.is_ascii()
+        && b.len() >= 20
+        && b[10] == b'T'
+        && b[b.len() - 1] == b'Z'
+        && match b.len() {
+            20 => true,
+            n if (22..=24).contains(&n) => {
+                b[19] == b'.' && b[20..n - 1].iter().all(u8::is_ascii_digit)
+            }
+            _ => false,
+        };
+    if !shape_ok {
+        return None;
+    }
+    let head = &stored[..23];
+    Some((format!("{head}000Z"), format!("{head}999Z")))
+}
+
+fn leaf_condition(
+    ctx: &mut Ctx<'_>,
+    leaf: &Leaf,
+    operator: &str,
+    operand: &Value,
+) -> Result<Tri, Unsupported> {
+    let named = |what: &str| {
+        Unsupported::new(format!(
+            "filter operator `{operator}` on `{}` ({what})",
+            leaf.display
+        ))
+    };
+    if let LeafKind::Other(kind) = leaf.kind {
+        return Err(named(&format!("a filter on {kind} is not served")));
+    }
+    let p = leaf.expr();
+    let isnull = format!("({p} = NONE OR {p} = NULL)");
+    let nn = format!("({p} != NONE AND {p} != NULL)");
+
+    // `is` takes an enum, not a value of the field's type.
+    if operator == "is" {
+        let Value::String(kind) = operand else {
+            return Err(named("the operand must be NULL or NOT_NULL"));
+        };
+        return match kind.as_str() {
+            "NULL" => {
+                if leaf.kind == LeafKind::Text && leaf.null_equivalent_text {
+                    let empty = ctx.binds.bind("");
+                    Ok(Tri::two_valued(format!("({isnull} OR {p} = {empty})")))
+                } else {
+                    Ok(Tri::two_valued(isnull))
+                }
+            }
+            "NOT_NULL" => Ok(Tri::two_valued(nn)),
+            _ => Err(named("the operand must be NULL or NOT_NULL")),
+        };
+    }
+
+    if matches!(operator, "like" | "ilike") {
+        if leaf.kind != LeafKind::Text {
+            return Err(named("only a text field has a pattern filter"));
+        }
+        let Value::String(pattern) = operand else {
+            return Err(named("the pattern must be a string"));
+        };
+        return like(ctx, leaf, operator == "ilike", pattern, &p, &isnull);
+    }
+
+    match operator {
+        "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" => {}
+        other => {
+            return Err(Unsupported::new(format!(
+                "filter operator `{other}` on `{}`",
+                leaf.display
+            )))
+        }
+    }
+
+    if operator == "in" {
+        let Value::Array(items) = operand else {
+            return Err(named("the operand must be a list"));
+        };
+        if items.is_empty() {
+            return Err(named("an empty list (the reference refuses it)"));
+        }
+        let mut values = Vec::with_capacity(items.len());
+        for item in items {
+            values.push(scalar(leaf, item, &named)?);
+        }
+        if leaf.kind == LeafKind::DateTime || leaf.kind == LeafKind::Boolean {
+            return Err(named("only a UUID, a text or a number list is served"));
+        }
+        let bound = ctx.binds.bind(Value::Array(values));
+        return Ok(Tri {
+            t: format!("({nn} AND {p} IN {bound})"),
+            f: format!("({nn} AND !({p} IN {bound}))"),
+        });
+    }
+
+    // A comparison with one operand.
+    if operand.is_null() {
+        return Err(named(
+            "a null operand (what the reference does with it is not served)",
+        ));
+    }
+
+    match leaf.kind {
+        LeafKind::DateTime => {
+            let Value::String(text) = operand else {
+                return Err(named("the operand must be a string"));
+            };
+            let Some((lo, hi)) = millisecond_bounds(text) else {
+                return Err(named(
+                    "a date-time must be written YYYY-MM-DDTHH:MM:SS[.mmm]Z; the reference refuses the other forms",
+                ));
+            };
+            let lo = ctx.binds.bind(lo);
+            let hi = ctx.binds.bind(hi);
+            let inside = format!("({p} >= {lo} AND {p} <= {hi})");
+            Ok(match operator {
+                "eq" => Tri {
+                    t: format!("({nn} AND {inside})"),
+                    f: format!("({nn} AND !{inside})"),
+                },
+                "neq" => Tri::two_valued(format!("({isnull} OR !{inside})")),
+                "gt" => cmp(&nn, &p, ">", &hi),
+                "gte" => cmp(&nn, &p, ">=", &lo),
+                "lt" => cmp(&nn, &p, "<", &lo),
+                _ => cmp(&nn, &p, "<=", &hi),
+            })
+        }
+        LeafKind::Boolean => {
+            if operator != "eq" {
+                return Err(named("a boolean field takes `eq` and `is`"));
+            }
+            let value = scalar(leaf, operand, &named)?;
+            let bound = ctx.binds.bind(value);
+            Ok(cmp(&nn, &p, "=", &bound))
+        }
+        LeafKind::Text => {
+            if !matches!(operator, "eq" | "neq") {
+                return Err(named(
+                    "Postgres compares text by collation, we by code point; the comparison is not served",
+                ));
+            }
+            let value = scalar(leaf, operand, &named)?;
+            let empty = value.as_str() == Some("") && leaf.null_equivalent_text;
+            let bound = ctx.binds.bind(value);
+            if empty {
+                // The reference reads an empty text as null (null-equivalent):
+                // `eq ''` also matches NULL, `neq ''` excludes it.
+                if operator == "eq" {
+                    Ok(Tri::two_valued(format!("({isnull} OR {p} = {bound})")))
+                } else {
+                    Ok(Tri::two_valued(format!("({nn} AND {p} != {bound})")))
+                }
+            } else if operator == "eq" {
+                Ok(cmp(&nn, &p, "=", &bound))
+            } else {
+                Ok(Tri::two_valued(format!("({isnull} OR {p} != {bound})")))
+            }
+        }
+        LeafKind::Uuid | LeafKind::Number => {
+            let value = scalar(leaf, operand, &named)?;
+            let bound = ctx.binds.bind(value);
+            Ok(match operator {
+                "eq" => cmp(&nn, &p, "=", &bound),
+                "neq" => Tri::two_valued(format!("({isnull} OR {p} != {bound})")),
+                "gt" => cmp(&nn, &p, ">", &bound),
+                "gte" => cmp(&nn, &p, ">=", &bound),
+                "lt" => cmp(&nn, &p, "<", &bound),
+                _ => cmp(&nn, &p, "<=", &bound),
+            })
+        }
+        LeafKind::Other(_) => unreachable!("handled above"),
+    }
+}
+
+/// `f <op> :p`, unknown where `f` is null.
+fn cmp(nn: &str, p: &str, op: &str, bound: &str) -> Tri {
+    Tri {
+        t: format!("({nn} AND {p} {op} {bound})"),
+        f: format!("({nn} AND !({p} {op} {bound}))"),
+    }
+}
+
+/// One operand of the leaf's kind, as the value to bind.
+fn scalar(
+    leaf: &Leaf,
+    value: &Value,
+    named: &dyn Fn(&str) -> Unsupported,
+) -> Result<Value, Unsupported> {
+    match (leaf.kind, value) {
+        (LeafKind::Uuid, Value::String(text)) => {
+            canonical_uuid(text).map(Value::String).ok_or_else(|| {
+                named("not a UUID (the reference refuses the value with an error of its own)")
+            })
+        }
+        (LeafKind::Text, Value::String(_)) => Ok(value.clone()),
+        (LeafKind::Number, Value::Number(_)) => Ok(value.clone()),
+        (LeafKind::Boolean, Value::Bool(_)) => Ok(value.clone()),
+        (LeafKind::DateTime, Value::String(_)) => Ok(value.clone()),
+        _ => Err(named(&format!(
+            "{} where the field holds another kind of value",
+            describe(value)
+        ))),
+    }
+}
+
+/// `like` / `ilike`. Served: a pattern that is literal text with a `%` at
+/// either end, both or neither. A `_` or `\` or an inner `%` means more to
+/// Postgres than a character; that, and (for `ilike`) text outside ASCII,
+/// whose case folding is not shown equal, is refused by name.
+fn like(
+    ctx: &mut Ctx<'_>,
+    leaf: &Leaf,
+    insensitive: bool,
+    pattern: &str,
+    p: &str,
+    isnull: &str,
+) -> Result<Tri, Unsupported> {
+    let operator = if insensitive { "ilike" } else { "like" };
+    let refuse = |why: &str| {
+        Unsupported::new(format!(
+            "filter operator `{operator}` on `{}`: pattern {pattern:?} {why}",
+            leaf.display
+        ))
+    };
+    let starts = pattern.starts_with('%');
+    let ends = pattern.len() > usize::from(starts) && pattern.ends_with('%');
+    let core = &pattern[usize::from(starts)..pattern.len() - usize::from(ends)];
+    if core.contains(['%', '_', '\\']) {
+        return Err(refuse(
+            "has `_`, `\\` or an inner `%`, which are wildcards or escapes in Postgres",
+        ));
+    }
+    if insensitive && !core.is_ascii() {
+        return Err(refuse(
+            "has text outside ASCII (Postgres' case folding is not shown equal to ours)",
+        ));
+    }
+    let text = if insensitive {
+        core.to_ascii_lowercase()
+    } else {
+        core.to_string()
+    };
+    let subject = if insensitive {
+        format!("string::lowercase({p})")
+    } else {
+        p.to_string()
+    };
+    let is_text = format!("type::is_string({p})");
+
+    // `x` with no `%`: equality; `ilike ''` is the null-equivalent pattern.
+    if !starts && !ends {
+        if text.is_empty() {
+            let empty = ctx.binds.bind("");
+            return Ok(Tri::two_valued(format!("({isnull} OR {p} = {empty})")));
+        }
+        let bound = ctx.binds.bind(text);
+        return Ok(Tri {
+            t: format!("({is_text} AND {subject} = {bound})"),
+            f: format!("({is_text} AND {subject} != {bound})"),
+        });
+    }
+    // `%` or `%%`: every text.
+    if text.is_empty() {
+        return Ok(Tri {
+            t: is_text.clone(),
+            f: format!("({is_text} AND false)"),
+        });
+    }
+    let function = match (starts, ends) {
+        (true, true) => "string::contains",
+        (false, true) => "string::starts_with",
+        _ => "string::ends_with",
+    };
+    let bound = ctx.binds.bind(text);
+    Ok(Tri {
+        t: format!("({is_text} AND {function}({subject}, {bound}))"),
+        f: format!("({is_text} AND !{function}({subject}, {bound}))"),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::person;
+    use serde_json::json;
+
+    fn compiled(filter: Value) -> Result<(String, serde_json::Map<String, Value>), Unsupported> {
+        let object = person();
+        let mut binds = Binds::new();
+        let compiled = compile(&object, Some(&filter), &mut binds)?;
+        Ok((compiled.condition, binds.into_map()))
+    }
+
+    fn refused(filter: Value) -> String {
+        compiled(filter).expect_err("must be refused").0
+    }
+
+    #[test]
+    fn an_empty_filter_is_the_soft_delete_rule_alone() {
+        let object = person();
+        for filter in [None, Some(json!({})), Some(Value::Null)] {
+            let mut binds = Binds::new();
+            let compiled = compile(&object, filter.as_ref(), &mut binds).unwrap();
+            assert_eq!(
+                compiled.condition,
+                "(data.deletedAt = NONE OR data.deletedAt = NULL)"
+            );
+            assert!(!compiled.names_deleted_at);
+            assert!(binds.is_empty());
+        }
+    }
+
+    #[test]
+    fn naming_deleted_at_anywhere_drops_the_soft_delete_rule() {
+        let (text, _) = compiled(
+            json!({"and":[{"id":{"eq":"20202020-b305-41e7-8c72-ba44072a4c58"}},
+            {"or":[{"deletedAt":{"is":"NULL"}},{"deletedAt":{"is":"NOT_NULL"}}]}]}),
+        )
+        .unwrap();
+        // The only mentions of deletedAt are the two the filter wrote.
+        assert_eq!(text.matches("data.deletedAt").count(), 4, "{text}");
+        let (text, _) = compiled(json!({"not":{"deletedAt":{"is":"NOT_NULL"}}})).unwrap();
+        assert!(text.contains("data.deletedAt"));
+        // Without the name the rule is appended.
+        let (text, _) = compiled(json!({"jobTitle":{"eq":"x"}})).unwrap();
+        assert!(
+            text.ends_with("(data.deletedAt = NONE OR data.deletedAt = NULL)"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn every_value_is_a_binding_and_text_holds_only_stored_names() {
+        let (text, binds) = compiled(json!({
+            "or":[{"name":{"firstName":{"ilike":"%Smith%"}}},{"name":{"lastName":{"ilike":"%Smith%"}}}],
+            "companyId":{"in":["20202020-a305-41e7-8c72-ba44072a4c58"]},
+            "position":{"gt":1}
+        }))
+        .unwrap();
+        assert!(!text.contains("Smith"), "{text}");
+        assert!(!text.contains("20202020"), "{text}");
+        assert!(!text.contains('\''), "no literal in the text: {text}");
+        assert!(text.contains("data.name.firstName") && text.contains("data.companyId"));
+        // lower-cased for ilike, UUID lower-cased, number kept
+        assert!(binds.values().any(|v| v == &json!("smith")));
+        assert!(binds
+            .values()
+            .any(|v| v == &json!(["20202020-a305-41e7-8c72-ba44072a4c58"])));
+        assert!(binds.values().any(|v| v == &json!(1)));
+    }
+
+    #[test]
+    fn a_hostile_name_or_value_does_not_reach_the_text() {
+        for key in ["name; DELETE crm_r_x", "data.x", "`", "nope", "company"] {
+            refused(json!({ key: {"eq": "x"} }));
+        }
+        let (text, binds) = compiled(json!({"jobTitle":{"eq":"x'; DELETE crm_r_x; --"}})).unwrap();
+        assert!(!text.contains("DELETE"), "{text}");
+        assert!(binds
+            .values()
+            .any(|v| v.as_str().is_some_and(|s| s.contains("DELETE"))));
+        refused(json!({"name":{"firstName; x":{"eq":"x"}}}));
+        refused(json!({"name":{"firstName":{"eq; x":"x"}}}));
+    }
+
+    #[test]
+    fn what_is_not_served_is_refused_by_name() {
+        let m = refused(json!({"jobTitle":{"startsWith":"a"}}));
+        assert!(m.contains("startsWith") && m.contains("jobTitle"), "{m}");
+        let m = refused(json!({"jobTitle":{"gt":"a"}}));
+        assert!(m.contains("collation"), "{m}");
+        let m = refused(json!({"jobTitle":{"ilike":"%a_b%"}}));
+        assert!(m.contains("ilike") && m.contains("a_b"), "{m}");
+        refused(json!({"jobTitle":{"ilike":"%a\\%%"}}));
+        refused(json!({"jobTitle":{"ilike":"%a%b%"}}));
+        let m = refused(json!({"jobTitle":{"ilike":"%é%"}}));
+        assert!(m.contains("ASCII"), "{m}");
+        refused(json!({"city":{"eq":"A"}}));
+        refused(json!({"emails":{"primaryEmail":{"eq":"a"}}, "name":{"eq":"x"}}));
+        refused(json!({"id":{"eq":"not-a-uuid"}}));
+        refused(json!({"id":{"in":[]}}));
+        refused(json!({"position":{"eq":null}}));
+        refused(json!({"position":{"eq":"1"}}));
+        refused(json!({"createdAt":{"eq":"2026-11-18T09:30:00.123456Z"}}));
+        refused(json!({"createdAt":{"eq":"2026-11-18T10:30:00+01:00"}}));
+        refused(json!({"createdAt":{"in":["2026-11-18T09:30:00Z"]}}));
+        refused(json!({"and":{"jobTitle":{"eq":"a"}}}));
+        refused(json!({"or":{"jobTitle":{"eq":"a"}}}));
+        refused(json!({"jobTitle":"x"}));
+        refused(json!({"jobTitle":{"is":"MAYBE"}}));
+        refused(json!({"jobTitle":{"foo":1}}));
+    }
+
+    #[test]
+    fn date_time_comparisons_cut_at_the_millisecond() {
+        let (text, binds) = compiled(json!({"createdAt":{"gte":"2026-11-17T23:00:00Z"}})).unwrap();
+        assert!(text.contains("data.createdAt >= $crm_f0"), "{text}");
+        assert_eq!(binds["crm_f0"], json!("2026-11-17T23:00:00.000000Z"));
+        // gt: past the last microsecond of the millisecond
+        let (text, binds) =
+            compiled(json!({"createdAt":{"gt":"2026-11-17T23:00:00.123Z"}})).unwrap();
+        assert!(text.contains("data.createdAt > $crm_f1"), "{text}");
+        assert_eq!(binds["crm_f1"], json!("2026-11-17T23:00:00.123999Z"));
+        // two decimals are a millisecond too (.12 is .120)
+        let (_, binds) = compiled(json!({"createdAt":{"eq":"2026-11-17T23:00:00.12Z"}})).unwrap();
+        assert_eq!(binds["crm_f0"], json!("2026-11-17T23:00:00.120000Z"));
+        assert_eq!(binds["crm_f1"], json!("2026-11-17T23:00:00.120999Z"));
+    }
+
+    #[test]
+    fn null_equivalent_text_widens_as_the_reference_does() {
+        let (text, _) = compiled(json!({"jobTitle":{"eq":""}})).unwrap();
+        assert!(
+            text.contains("data.jobTitle = NULL) OR data.jobTitle = $crm_f0"),
+            "{text}"
+        );
+        let (text, _) = compiled(json!({"jobTitle":{"neq":""}})).unwrap();
+        assert!(text.contains("data.jobTitle != $crm_f0"), "{text}");
+        assert!(!text.contains("jobTitle = NULL)"), "{text}");
+        // neq of a value includes the nulls (`f != :p OR f IS NULL`)
+        let (text, _) = compiled(json!({"jobTitle":{"neq":"a"}})).unwrap();
+        assert!(
+            text.contains(
+                "(data.jobTitle = NONE OR data.jobTitle = NULL) OR data.jobTitle != $crm_f0"
+            ),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn negation_swaps_true_and_false_so_that_null_stays_unknown() {
+        // not(jobTitle = 'a'): the "true" side is "non-null and not equal".
+        let (text, _) = compiled(json!({"not":{"jobTitle":{"eq":"a"}}})).unwrap();
+        assert!(
+            text.starts_with("(data.jobTitle != NONE AND data.jobTitle != NULL) AND !(data.jobTitle = $crm_f0)")
+                || text.starts_with("((data.jobTitle != NONE AND data.jobTitle != NULL) AND !(data.jobTitle = $crm_f0))"),
+            "{text}"
+        );
+        // de Morgan through and/or: not(a or b) is (not a) and (not b)
+        let (text, _) =
+            compiled(json!({"not":{"or":[{"jobTitle":{"eq":"a"}},{"position":{"lt":3}}]}}))
+                .unwrap();
+        assert!(text.contains(" AND "), "{text}");
+    }
+
+    #[test]
+    fn like_forms() {
+        let (text, binds) = compiled(json!({"jobTitle":{"ilike":"%Eng%"}})).unwrap();
+        assert!(text.contains("string::contains(string::lowercase(data.jobTitle), $crm_f0)"));
+        assert_eq!(binds["crm_f0"], json!("eng"));
+        let (text, _) = compiled(json!({"jobTitle":{"like":"Eng%"}})).unwrap();
+        assert!(
+            text.contains("string::starts_with(data.jobTitle, $crm_f0)"),
+            "{text}"
+        );
+        let (text, _) = compiled(json!({"jobTitle":{"like":"%neer"}})).unwrap();
+        assert!(
+            text.contains("string::ends_with(data.jobTitle, $crm_f0)"),
+            "{text}"
+        );
+        let (text, _) = compiled(json!({"jobTitle":{"ilike":"Engineer"}})).unwrap();
+        assert!(
+            text.contains("string::lowercase(data.jobTitle) = $crm_f0"),
+            "{text}"
+        );
+        let (text, binds) = compiled(json!({"jobTitle":{"ilike":""}})).unwrap();
+        assert!(
+            text.contains("data.jobTitle = NULL) OR data.jobTitle = $crm_f0"),
+            "{text}"
+        );
+        assert_eq!(binds["crm_f0"], json!(""));
+        let (text, _) = compiled(json!({"jobTitle":{"ilike":"%%"}})).unwrap();
+        assert!(text.contains("type::is_string(data.jobTitle)"), "{text}");
+        // a pattern that is just "%" is every text, not an empty-core prefix
+        let (text, _) = compiled(json!({"jobTitle":{"ilike":"%"}})).unwrap();
+        assert!(text.contains("type::is_string(data.jobTitle)"), "{text}");
+        // a non-ASCII pattern is served for the case-sensitive like only
+        compiled(json!({"jobTitle":{"like":"%é%"}})).unwrap();
+    }
+
+    #[test]
+    fn composite_parts_and_multiple_keys_are_anded() {
+        let (text, _) =
+            compiled(json!({"name":{"firstName":{"eq":"A"},"lastName":{"eq":"B"}}})).unwrap();
+        assert!(text.contains("data.name.firstName") && text.contains("data.name.lastName"));
+        assert!(text.contains(" AND "));
+    }
+
+    #[test]
+    fn an_empty_condition_restricts_nothing_in_and_or_not() {
+        // what the reference does (eck/docs/notes/first-native-reads.md)
+        let rule = "(data.deletedAt = NONE OR data.deletedAt = NULL)";
+        for filter in [
+            json!({"or": []}),
+            json!({"or": [{}]}),
+            json!({"and": []}),
+            json!({"and": [{}]}),
+            json!({"not": {}}),
+        ] {
+            let (text, binds) = compiled(filter.clone()).unwrap();
+            assert_eq!(text, rule, "{filter}");
+            assert!(binds.is_empty());
+        }
+        // an empty child of `or` is dropped, not read as "everything"
+        let (with_empty, _) = compiled(json!({"or": [{}, {"position": {"gt": 1}}]})).unwrap();
+        let (without, _) = compiled(json!({"or": [{"position": {"gt": 1}}]})).unwrap();
+        assert_eq!(with_empty, without);
+    }
+
+    #[test]
+    fn nesting_is_bounded() {
+        let mut filter = json!({"jobTitle":{"eq":"a"}});
+        for _ in 0..12 {
+            filter = json!({"not": filter});
+        }
+        assert!(refused(filter).contains("levels deep"));
+    }
+}
