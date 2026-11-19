@@ -1,0 +1,13 @@
+[package]
+name = "golden-replay"
+version = "0.1.0"
+edition = "2021"
+
+# Not part of any workspace; point the two paths at the crm-port you want to measure
+# (here: the review copy of HEAD df971af15b).
+[workspace]
+
+[dependencies]
+crm-port = { path = "../../../glm-review-02-tree/eck/crates/crm-port" }
+crm-core = { path = "../../../glm-review-02-tree/eck/crates/crm-core" }
+serde_json = { version = "1", features = ["preserve_order"] }
