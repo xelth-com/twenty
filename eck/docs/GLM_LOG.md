@@ -89,3 +89,10 @@ upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/order
 tests: 7 of 7 upstream its; 1 own
 not ported: nothing
 doubts: the direction check uses OrderByDirection::from_code (upstream checks `direction in OrderByDirection`, keys; the enum's keys and values are identical strings). The split keeps only the FIRST '[' part and removes only the FIRST ']' (JS destructuring + single replace), ported with splitn/replacen. The empty-object entry of the no-parameter case stays in the output as upstream produces it
+
+## Q-010 rest_pagination_params
+status: done
+upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/limit-parser-utils/parse-limit-rest-request.util.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/depth-parser-utils/parse-depth-rest-request.util.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/starting-after-parser-utils/parse-starting-after-rest-request.util.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/ending-before-parser-utils/parse-ending-before-rest-request.util.ts
+tests: 13 of 13 upstream its (limit 5/5, depth 4/4, starting_after 2/2, ending_before 2/2); 3 own
+not ported: nothing
+doubts: limit/depth first branch on JS truthiness ('', 0, null falsy; '0' and [] truthy) then coerce with Number() semantics - both now in js.rs (js_truthy, js_number, js_string_to_number, js_to_string). The limit stays f64 because '2.5' is a legal limit upstream; depth returns u32 after the 0/1 check. Error messages interpolate the RAW query value via js_to_string (so -1 prints '-1', arrays print '1,2')
