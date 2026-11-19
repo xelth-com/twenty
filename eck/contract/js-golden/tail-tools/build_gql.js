@@ -1,4 +1,4 @@
-// Runs build.js UNCHANGED (its Enterprise guard included) with two extra aliases that bundle_gql.ts needs and build.js
+// Runs build.js UNCHANGED (its Enterprise guard included) with three extra aliases that bundle_gql.ts needs and build.js
 // does not have (build.js may not be edited by this item):
 //  - '@nestjs/graphql' -> stub_gql_nestjs_graphql.ts. getAvailableAggregationsFromObjectFields (pulled in by the
 //    selected-fields parser of Q-047) imports only `GraphQLISODateTime` from '@nestjs/graphql', whose real package drags
@@ -7,6 +7,7 @@
 //    5-6 define it); the generator only ever records the scalar's name.
 //  - 'twenty-shared/workflow' -> upstream's source (the installed twenty-shared has no dist/workflow), like the other
 //    twenty-shared entry points of build.js.
+//  - '@lingui/core/macro' -> stub_gql_lingui.js: like lingui-stub.js, but `t` returns a string as the real `t` does.
 // esbuild's `build` export is a non-configurable getter, so the wrapper is put into require's cache under esbuild's
 // resolved path before build.js requires it.
 //   BUNDLE_ENTRY=bundle_gql.ts UPSTREAM_CJS=<out>.cjs node build_gql.js
@@ -18,6 +19,7 @@ const esbuild = require(esbuildPath);
 const extraAlias = {
   '@nestjs/graphql': path.join(__dirname, 'stub_gql_nestjs_graphql.ts'),
   'twenty-shared/workflow': path.join(UPSTREAM, 'packages/twenty-shared/src/workflow/index.ts'),
+  '@lingui/core/macro': path.join(__dirname, 'stub_gql_lingui.js'),
 };
 const wrapped = { ...esbuild, build: (options) => esbuild.build({ ...options, alias: { ...options.alias, ...extraAlias } }) };
 require.cache[esbuildPath] = { id: esbuildPath, filename: esbuildPath, loaded: true, exports: wrapped, children: [], paths: [] };

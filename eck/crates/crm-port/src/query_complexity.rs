@@ -129,7 +129,8 @@ fn find_many_page_size(first: f64) -> f64 {
 }
 
 /// `getRequestedRowCount({ method, args })`: 1 for every method but find-many; for find-many `args.first ??
-/// args.last`, `QUERY_MAX_RECORDS` when that is not a number (`isNumber` of @sniptt/guards is `typeof === 'number'`),
+/// args.last`, `QUERY_MAX_RECORDS` when that is not a number (`isNumber` of @sniptt/guards, build/guards/primitives.js lines
+/// 13-15: `typeof term === 'number' && !Number.isNaN(term)`; JSON numbers are never NaN),
 /// else `Math.max(getFindManyPageSize({ first }), 0)`.
 fn get_requested_row_count(method: &str, args: &Map<String, Value>) -> f64 {
     if method != FIND_MANY {
