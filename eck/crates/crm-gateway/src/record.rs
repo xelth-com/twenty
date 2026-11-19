@@ -378,19 +378,22 @@ where
     }
 }
 
-/// Whether `Content-Type` is `application/json` (parameters such as a
-/// charset are allowed, the media type is compared case-insensitively).
+/// Whether `Content-Type` is `application/json` or a structured-syntax
+/// `application/<name>+json` type such as `application/graphql-response+json`
+/// (parameters such as a charset are allowed, the media type is compared
+/// case-insensitively). Twenty answers a browser that sends
+/// `Accept: application/graphql-response+json` with that type.
 fn is_json(headers: &HeaderMap) -> bool {
     headers
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .is_some_and(|value| {
-            value
-                .split(';')
-                .next()
-                .unwrap_or("")
-                .trim()
-                .eq_ignore_ascii_case("application/json")
+            let media_type = value.split(';').next().unwrap_or("").trim();
+            let lower = media_type.to_ascii_lowercase();
+            lower == "application/json"
+                || (lower.starts_with("application/")
+                    && lower.ends_with("+json")
+                    && lower.len() > "application/+json".len())
         })
 }
 
@@ -438,10 +441,96 @@ fn parse_body(bytes: &[u8]) -> Option<Value> {
     serde_json::from_slice(bytes).ok()
 }
 
-/// Builds one line of the file, or `None` if a body does not parse.
+/// What replaces a token or a password in a recorded body, path or query.
+const REDACTED: &str = "[redacted]";
+
+/// Replaces every JWT-shaped substring (`eyJ...` followed by two more
+/// base64url segments, as in `eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl`) with
+/// [`REDACTED`]. The bodies of Twenty's sign-in operations carry such tokens
+/// (login token, access token, refresh token), and so do signed file URLs.
+fn redact_jwts(text: &str) -> std::borrow::Cow<'_, str> {
+    fn run_end(bytes: &[u8], from: usize) -> usize {
+        let mut end = from;
+        while end < bytes.len()
+            && (bytes[end].is_ascii_alphanumeric() || matches!(bytes[end], b'_' | b'-'))
+        {
+            end += 1;
+        }
+        end
+    }
+    let bytes = text.as_bytes();
+    let mut out = String::new();
+    let (mut copied, mut at) = (0, 0);
+    while let Some(found) = text[at..].find("eyJ") {
+        let start = at + found;
+        let first = run_end(bytes, start);
+        let mut end = first;
+        // a real header segment (`eyJhbGciOi...`) is far longer than 8
+        if first - start < 8 {
+            at = first;
+            continue;
+        }
+        let mut segments = 1;
+        while segments < 3 && bytes.get(end) == Some(&b'.') {
+            let next = run_end(bytes, end + 1);
+            if next == end + 1 {
+                break;
+            }
+            end = next;
+            segments += 1;
+        }
+        if segments == 3 {
+            out.push_str(&text[copied..start]);
+            out.push_str(REDACTED);
+            copied = end;
+            at = end;
+        } else {
+            at = first;
+        }
+    }
+    if copied == 0 {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    out.push_str(&text[copied..]);
+    std::borrow::Cow::Owned(out)
+}
+
+/// Removes secrets from a parsed body in place: JWT-shaped substrings of any
+/// string, and the value of any object key named `password`.
+fn redact_value(value: &mut Value) {
+    match value {
+        Value::String(text) => {
+            if let std::borrow::Cow::Owned(clean) = redact_jwts(text) {
+                *text = clean;
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(redact_value),
+        Value::Object(map) => {
+            for (key, inner) in map.iter_mut() {
+                if key.eq_ignore_ascii_case("password") && !inner.is_null() {
+                    *inner = Value::String(REDACTED.to_owned());
+                } else {
+                    redact_value(inner);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Builds one line of the file, or `None` if a body does not parse. Tokens
+/// and passwords are redacted (see [`redact_value`]); the differential tester
+/// never replays the requests that carry them (sign-in is a mutation).
 fn render_line(item: RecordItem, principal: &str, seq: u64) -> Option<String> {
-    let request_body = parse_body(&item.request_body)?;
-    let response_body = parse_body(&item.response_body)?;
+    let mut request_body = parse_body(&item.request_body)?;
+    let mut response_body = parse_body(&item.response_body)?;
+    redact_value(&mut request_body);
+    redact_value(&mut response_body);
+    let item = RecordItem {
+        path: redact_jwts(&item.path).into_owned(),
+        query: redact_jwts(&item.query).into_owned(),
+        ..item
+    };
     let value = json!({
         "seq": seq,
         "principal": principal,
@@ -502,6 +591,12 @@ mod tests {
         assert!(is_json(&with("application/json")));
         assert!(is_json(&with("Application/JSON; charset=utf-8")));
         assert!(is_json(&with(" application/json ;charset=utf-8")));
+        assert!(is_json(&with(
+            "application/graphql-response+json; charset=utf-8"
+        )));
+        assert!(is_json(&with("Application/Problem+JSON")));
+        assert!(!is_json(&with("application/+json")));
+        assert!(!is_json(&with("text/foo+json")));
         assert!(!is_json(&with("application/jsonl")));
         assert!(!is_json(&with("text/html")));
         assert!(!is_json(&with("text/event-stream")));
@@ -605,6 +700,44 @@ mod tests {
         assert_eq!(value["principal"], "p");
         assert!(render_line(item("{bad", "{}"), "p", 1).is_none());
         assert!(render_line(item("{}", "{bad"), "p", 1).is_none());
+    }
+
+    #[test]
+    fn tokens_and_passwords_are_redacted() {
+        let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.c2ln-na_ture";
+        let request = format!(
+            r#"{{"variables":{{"password":"hunter2","loginToken":"{jwt}","email":"a@b.c"}}}}"#
+        );
+        let response = format!(
+            r#"{{"url":"/file/x?token={jwt}&w=1","list":["{jwt}","eyJ.only.two","eyJhbGciOiJIUzI1NiJ9.onlytwo"],"n":1}}"#
+        );
+        let mut it = item(&request, &response);
+        it.query = format!("token={jwt}");
+        let line = render_line(it, "p", 1).unwrap();
+        assert!(!line.contains("c2ln-na_ture"), "{line}");
+        assert!(!line.contains("hunter2"), "{line}");
+        let value: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(value["request"]["query"], "token=[redacted]");
+        assert_eq!(
+            value["request"]["body"]["variables"]["password"],
+            "[redacted]"
+        );
+        assert_eq!(
+            value["request"]["body"]["variables"]["loginToken"],
+            "[redacted]"
+        );
+        assert_eq!(value["request"]["body"]["variables"]["email"], "a@b.c");
+        assert_eq!(
+            value["response"]["body"]["url"],
+            "/file/x?token=[redacted]&w=1"
+        );
+        assert_eq!(value["response"]["body"]["list"][0], "[redacted]");
+        // a short first segment, or two segments only: not a token, left alone
+        assert_eq!(value["response"]["body"]["list"][1], "eyJ.only.two");
+        assert_eq!(
+            value["response"]["body"]["list"][2],
+            "eyJhbGciOiJIUzI1NiJ9.onlytwo"
+        );
     }
 
     #[tokio::test]

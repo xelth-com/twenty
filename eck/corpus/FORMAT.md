@@ -45,10 +45,11 @@ the client address.
 A request/response pair is recorded only if all of these hold; otherwise it is
 skipped silently:
 
-- the request `Content-Type` is `application/json`, or the request has no
+- the request `Content-Type` is `application/json` (or `+json`, as below), or the request has no
   body;
-- the response `Content-Type` is `application/json` (and the body is not
-  compressed);
+- the response `Content-Type` is `application/json` or an
+  `application/<name>+json` type - Twenty answers its own frontend with
+  `application/graphql-response+json` - (and the body is not compressed);
 - request body and response body are each at most 1 MiB;
 - the path does not start with `/eck/`;
 - both bodies parse as JSON (a body that claims to be JSON and does not parse

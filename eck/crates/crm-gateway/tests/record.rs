@@ -56,6 +56,14 @@ async fn mock(req: Request) -> Response {
         "/sse" => ([(header::CONTENT_TYPE, "text/event-stream")], "data: 1\n\n").into_response(),
         "/big" => ([json_type], big_body()).into_response(),
         "/badjson" => ([json_type], "{bad").into_response(),
+        "/gqlresp" => (
+            [(
+                header::CONTENT_TYPE,
+                "application/graphql-response+json; charset=utf-8",
+            )],
+            r#"{"data":{"viaPlusJson":true}}"#,
+        )
+            .into_response(),
         "/graphql" => (
             [json_type, (header::SET_COOKIE, SET_COOKIE_VALUE)],
             r#"{"data":{"ok":true}}"#,
@@ -314,6 +322,22 @@ async fn t3_non_json_responses_are_skipped() {
             let _ = resp.bytes().await.unwrap();
         }
         rig.assert_nothing_but_the_barrier().await;
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn a_plus_json_response_type_is_recorded() {
+    with_deadline(async {
+        let rig = Rig::start().await;
+        let resp = post_json(&rig, "/gqlresp", r#"{"query":"{ a }"}"#).await;
+        assert_eq!(resp.status(), 200);
+        let _ = resp.bytes().await.unwrap();
+        let lines = rig.wait_for_lines(1).await;
+        assert_eq!(
+            lines[0]["response"]["body"],
+            json!({"data": {"viaPlusJson": true}})
+        );
     })
     .await;
 }

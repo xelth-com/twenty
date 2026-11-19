@@ -1,0 +1,30 @@
+# Ignore rules and normalisers for replaying the corpus (WP-007). Every rule carries its reason.
+# What is NOT here, on purpose: GraphQL operations whose answers legitimately differ between two
+# calls to the SAME server are listed in eck/corpus/v2.59.3/README.md, "Non-determinism".
+
+# The sign-in tokens of the other workspaces the user may enter. Twenty mints a fresh signed
+# token (a JWT with an issued-at time) on every GetCurrentUser call, so two calls to the same
+# server never agree. Found by the first replay: 10 of the 813 replayed requests.
+[[ignore]]
+path = "/data/currentUser/availableWorkspaces/availableWorkspacesForSignIn/*/loginToken"
+reason = "a signed token minted per call (iat claim); differs between two calls to the same server"
+
+# CombinedFindManyRecords (the Messages tab of a record page) asks for several object families at
+# once; the server resolves them concurrently, and the ORDER OF THE KEYS of `data` ("tasks,notes"
+# or "notes,tasks") varies between two calls to the SAME server (established by calling the node
+# alone 8 times: both orders occur). Only the order is ignored here: this rule matches a
+# difference at exactly /data, and a missing or different value below it (/data/tasks/...) or an
+# `errors` key still fails the run. Without the rule the difference is reported as `key_order`, which
+# never fails a run, but the split between "equal" and "key_order" in the summary changes from one
+# run to the next; with it the headline of the summary is the same every time.
+[[ignore]]
+path = "/data"
+reason = "key order of the concurrently resolved sub-queries of CombinedFindManyRecords varies between two calls to the same server"
+
+# Signed file URLs: /file/<kind>/<id>?token=<JWT>. The token is signed per call and carries an
+# expiry; the file id and the path must still agree, so only the token is normalised.
+# (eck/docs/upstream/02-record-query-path.md, "Result shaping"). Found by the first replay: 8 requests.
+[[normalize]]
+pattern = '(/file/[^?"\s]+)\?token=[A-Za-z0-9._-]+'
+replace = '$1?token=T'
+reason = "signed file URLs carry a token that is minted per call and expires; the file path stays compared"
