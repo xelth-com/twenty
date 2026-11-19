@@ -61,3 +61,10 @@ upstream: packages/twenty-server/src/engine/record-filter/constants/null-equival
 tests: 38 of 38 upstream its ported (text 4/4, array 6/6, raw-json 7/7, find 21 its expanded to 27 asserts); 3 own
 not ported: nothing
 doubts: the predicates take Option<&Value> (None = undefined) per the conventions; find_postgres_default_null_equivalent_value collapses the repeated per-key ternaries of the ADDRESS/PHONES arms into shared helpers with the same outcome. default_composite_field_null_equivalent_value reproduces the upstream key ORDER (addressState before addressCountry before addressPostcode) because JSON.stringify consumers depend on it
+
+## Q-006 rest_filter_tokenizer
+status: done
+upstream: packages/twenty-shared/src/utils/filter/get-open-quote-after-character.ts, packages/twenty-shared/src/utils/filter/split-filter-array-items.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/filter-parser-utils/{check-filter-query,is-wrapped-in-single-root-conjunction,parse-filter-content,add-default-conjunction}.util.ts
+tests: 20 of 20 upstream its (add-default-conjunction 8/8, check-filter-query 2/2, parse-filter-content 10/10); 4 own
+not ported: nothing
+doubts: Conjunction + ROOT_FILTER_CONJUNCTION_REGEX are declared here rather than in Q-007's module (they live in parse-filter.util.ts upstream), per the queue note about the TS import cycle. is_wrapped_in_single_root_conjunction compares the closing index to chars().count()-1 where upstream compares to .length-1 (UTF-16 length); identical for every string whose last character is ')'. check_filter_query returns the concrete RestInputRequestParserException; PortError gained From impls for all six families this item
