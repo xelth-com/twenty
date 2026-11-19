@@ -22,6 +22,7 @@ use crate::resolve_order_by_leaves::{
     check_if_leaf_can_carry_cursor_value, resolve_order_by_leaves, OrderByLeaf, OrderByLeafKind,
     ResolveOrderByContext,
 };
+use crate::shared_basics::is_defined;
 use crm_core::metadata::{composite_column_name, join_column_name, FieldType};
 use serde_json::{Map, Value};
 
@@ -125,8 +126,12 @@ fn get_required_relation_columns(
             continue;
         };
 
+        // `!isDefined(relationValue)` (build-columns-to-select.ts:67 and :97):
+        // `isDefined` is false for `undefined` AND for `null`
+        // (twenty-shared isDefined.ts:3-5), so a null relation value is not
+        // selected
         let relation_value = relations.get(field_metadata.name.as_str());
-        let relation_value_defined = relation_value.is_some();
+        let relation_value_defined = is_defined(relation_value);
 
         if field_metadata.field_type == FieldType::Relation {
             if !relation_value_defined
@@ -536,5 +541,72 @@ mod tests {
         )
         .unwrap();
         assert_eq!(compute_order_by_leaf_column(&leaves[0], "person"), None);
+    }
+
+    // ---- golden replay (eck/contract/js-golden/order-by-columns-to-select.json)
+
+    #[test]
+    fn golden_order_by_columns_to_select() {
+        use crate::golden::{self, clean, clean_required, Outcome};
+        use crate::golden_fixtures::Fixture;
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/order-by-columns-to-select.json"
+        ));
+        let stats = golden::replay("order-by-columns-to-select", &golden, |row| {
+            let fixture = Fixture::of(&golden.fixtures, row.fixture.as_deref());
+            let Some(object) = fixture.objects.get(&fixture.root) else {
+                return Outcome::Unsupported("root object".into());
+            };
+            match row.function.as_deref() {
+                Some("buildOrderByColumnsToSelect") => {
+                    let context = ResolveOrderByContext {
+                        object,
+                        field_by_id: &fixture.fields,
+                        object_by_id: None,
+                        assert_field_is_readable: None,
+                    };
+                    let order_by = match clean(&row.input["orderBy"]) {
+                        Ok(value) => value.and_then(|v| v.as_array().cloned()),
+                        Err(why) => return Outcome::Unsupported(why),
+                    };
+                    match build_order_by_columns_to_select(order_by.as_deref(), &context) {
+                        Ok(columns) => Outcome::Output(Value::Object(columns)),
+                        Err(error) => Outcome::Throws {
+                            message: error.message().to_string(),
+                            code: error.code().map(String::from),
+                            user_friendly_message: error.user_friendly_message().map(String::from),
+                        },
+                    }
+                }
+                Some("buildColumnsToSelect") => {
+                    let context = ResolveOrderByContext {
+                        object,
+                        field_by_id: &fixture.fields,
+                        object_by_id: Some(&fixture.objects),
+                        assert_field_is_readable: None,
+                    };
+                    let (select, relations) = match (
+                        clean_required(&row.input["select"]),
+                        clean_required(&row.input["relations"]),
+                    ) {
+                        (Ok(Value::Object(select)), Ok(Value::Object(relations))) => {
+                            (select, relations)
+                        }
+                        (Err(why), _) | (_, Err(why)) => return Outcome::Unsupported(why),
+                        _ => {
+                            return Outcome::Unsupported(
+                                "select / relations are not objects".into(),
+                            )
+                        }
+                    };
+                    Outcome::Output(Value::Object(build_columns_to_select(
+                        &select, &relations, &context,
+                    )))
+                }
+                other => Outcome::Unsupported(format!("function {other:?}")),
+            }
+        });
+        assert_eq!(stats.replayed, 1397);
     }
 }
