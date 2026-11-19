@@ -677,6 +677,118 @@ pub fn created_order(people: usize) -> Vec<(String, String)> {
     v
 }
 
+// ---- WP-046: layout D (a table per object), the sizes, the sweep --------
+
+/// The table of one object in layout D: `crm_r_` and the object's id as 32
+/// hex digits. An object's id is unique across workspaces, so the workspace
+/// is part of neither the name nor the key.
+pub fn table_of(object: Uuid) -> String {
+    format!("crm_r_{}", object.simple())
+}
+
+/// Every row of the data set, in the order `load` writes it: people,
+/// companies, the twenty other objects, the second workspace's people.
+pub fn all_rows(people: usize) -> impl Iterator<Item = (RecordKey, Data)> {
+    let companies = companies_for(people);
+    let persons = (0..people as u64).map(move |i| {
+        let (id, data) = person(i, people, companies, KIND_PERSON);
+        (
+            RecordKey {
+                workspace: workspace(1),
+                object: object(OBJ_PERSON),
+                id,
+            },
+            data,
+        )
+    });
+    let comps = (0..companies as u64).map(move |i| {
+        let (id, data) = company(i, companies);
+        (
+            RecordKey {
+                workspace: workspace(1),
+                object: object(OBJ_COMPANY),
+                id,
+            },
+            data,
+        )
+    });
+    let others = (0..OTHER_OBJECTS).flat_map(|o| {
+        (0..OTHER_RECORDS as u64).map(move |i| {
+            let (id, data) = other(o, i);
+            (
+                RecordKey {
+                    workspace: workspace(1),
+                    object: object(OBJ_OTHER_BASE + o as u32),
+                    id,
+                },
+                data,
+            )
+        })
+    });
+    let second = (0..SECOND_WORKSPACE_PEOPLE as u64).map(|i| {
+        let (id, data) = person(i, SECOND_WORKSPACE_PEOPLE, 0, KIND_PERSON_W2);
+        (
+            RecordKey {
+                workspace: workspace(2),
+                object: object(OBJ_PERSON_W2),
+                id,
+            },
+            data,
+        )
+    });
+    persons.chain(comps).chain(others).chain(second)
+}
+
+/// Objects of the size test (query 1's shape on a small object).
+pub const SCALE_SIZES: [usize; 5] = [1000, 2000, 5000, 10_000, 20_000];
+pub const OBJECTS_SCALE: usize = SCALE_SIZES.len();
+pub const OBJ_SCALE_BASE: u32 = 200;
+const KIND_SCALE: u64 = 0x5CA1_E000;
+
+/// The rows of the `n`-th size-test object: people of `SCALE_SIZES[n]`.
+pub fn scale_rows(n: usize) -> impl Iterator<Item = (RecordKey, Data)> {
+    let size = SCALE_SIZES[n];
+    (0..size as u64).map(move |i| {
+        let (id, data) = person(i, size, 0, KIND_SCALE + n as u64);
+        (
+            RecordKey {
+                workspace: workspace(1),
+                object: object(OBJ_SCALE_BASE + n as u32),
+                id,
+            },
+            data,
+        )
+    })
+}
+
+/// A person created by the write benchmark in the `person` object itself
+/// (the table that carries the indexes, in both layouts).
+pub fn sweep_person(i: u64, status_name: &str) -> (RecordKey, Data) {
+    let key = RecordKey {
+        workspace: workspace(1),
+        object: object(OBJ_PERSON),
+        id: record_uuid(KIND_WRITES, i),
+    };
+    let (_, mut data) = person(i, 1_000_000, 0, KIND_WRITES);
+    data.insert("id".into(), json!(key.id.to_string()));
+    data.insert("status".into(), json!(status_name));
+    (key, data)
+}
+
+/// A record created on a small other object (the first of the twenty).
+pub fn small_other_row(i: u64) -> (RecordKey, Data) {
+    let n = 1_000_000 + i;
+    let (id, data) = other(0, n);
+    (
+        RecordKey {
+            workspace: workspace(1),
+            object: object(OBJ_OTHER_BASE),
+            id,
+        },
+        data,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

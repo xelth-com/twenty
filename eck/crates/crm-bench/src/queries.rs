@@ -25,6 +25,8 @@ pub enum Form {
     Range,
     /// `FROM crm_record WHERE workspace = $w AND object = $o AND ...`.
     Table,
+    /// Layout D: `FROM crm_r_<object> WHERE ...`, a table of the object's own.
+    Own,
 }
 
 /// The variants of the package: A the key range with no index, B the
@@ -40,6 +42,13 @@ pub enum Variant {
     /// C with `WITH INDEX <the intended index>`: used for a query whose plan
     /// in C did not use the index meant for it.
     CHint,
+    /// WP-046, layout D (a table per object), no index.
+    D,
+    /// Layout D with its indexes, the planner's own choice.
+    DIx,
+    /// Layout D with `WITH INDEX` where the plan of `DIx` did not use the
+    /// index meant for the query.
+    DHint,
 }
 
 impl Variant {
@@ -50,6 +59,9 @@ impl Variant {
             Variant::CRange => "C-range",
             Variant::C => "C",
             Variant::CHint => "C-hint",
+            Variant::D => "D",
+            Variant::DIx => "D-ix",
+            Variant::DHint => "D-hint",
         }
     }
 
@@ -57,6 +69,22 @@ impl Variant {
         match self {
             Variant::A | Variant::CRange => Form::Range,
             Variant::B | Variant::C | Variant::CHint => Form::Table,
+            Variant::D | Variant::DIx | Variant::DHint => Form::Own,
+        }
+    }
+
+    /// Layout D (a table per object)?
+    pub fn is_per_object(self) -> bool {
+        self.form() == Form::Own
+    }
+
+    /// The variant whose plan decides whether this hinted variant is
+    /// measured, if it is a hinted one.
+    pub fn plain_of(self) -> Option<Variant> {
+        match self {
+            Variant::CHint => Some(Variant::C),
+            Variant::DHint => Some(Variant::DIx),
+            _ => None,
         }
     }
 }
@@ -194,6 +222,18 @@ fn compose(
             text.push_str(tail);
             (text, b)
         }
+        Form::Own => {
+            let with = hint
+                .map(|ix| format!(" WITH INDEX {ix}"))
+                .unwrap_or_default();
+            let mut text = format!("SELECT {what} FROM {}{with}", generate::table_of(obj));
+            if let Some(c) = cond {
+                text.push_str(&format!(" WHERE {c}"));
+            }
+            text.push(' ');
+            text.push_str(tail);
+            (text, Bindings::new())
+        }
         Form::Table => {
             let with = hint
                 .map(|ix| format!(" WITH INDEX {ix}"))
@@ -225,9 +265,9 @@ fn merge(mut a: Bindings, b: Bindings) -> Bindings {
 
 /// The statement and bindings of run number `run` of `id` in `variant`.
 pub fn statement(ctx: &Ctx, id: &str, variant: Variant, run: usize) -> (String, Bindings) {
-    let hint = (variant == Variant::CHint)
-        .then(|| intended_index(id))
-        .flatten();
+    let hint = variant
+        .plain_of()
+        .and_then(|_| intended_index(id, variant.is_per_object()));
     let page = |cond: Option<&str>, tail: &str, extra: Bindings| {
         let (t, b) = compose(&projection(), cond, tail, variant, hint, OBJ_PERSON, 1);
         (t, merge(b, extra))
@@ -305,10 +345,17 @@ pub fn statement(ctx: &Ctx, id: &str, variant: Variant, run: usize) -> (String, 
             )
         }
         "Q9" => {
-            let keys = random_keys(ctx, run, 60);
+            let (table, keys) = if variant.is_per_object() {
+                (
+                    generate::table_of(generate::object(OBJ_PERSON)),
+                    random_ids(ctx, run, 60),
+                )
+            } else {
+                ("crm_record".to_string(), random_keys(ctx, run, 60))
+            };
             (
                 format!(
-                    "SELECT {} FROM $keys.map(|$k| type::record('crm_record', $k))",
+                    "SELECT {} FROM $keys.map(|$k| type::record('{table}', $k))",
                     projection()
                 ),
                 bind(vec![("keys", json!(keys))]),
@@ -348,12 +395,16 @@ pub fn statement(ctx: &Ctx, id: &str, variant: Variant, run: usize) -> (String, 
             bind(vec![("s", json!(COUNT_SUBSTRING))]),
         ),
         "Q12" => {
-            let key = random_keys(ctx, run, 1).remove(0);
+            let (table, key) = if variant.is_per_object() {
+                (
+                    generate::table_of(generate::object(OBJ_PERSON)),
+                    random_ids(ctx, run, 1).remove(0),
+                )
+            } else {
+                ("crm_record".to_string(), random_keys(ctx, run, 1).remove(0))
+            };
             (
-                format!(
-                    "SELECT {} FROM type::record('crm_record', $k)",
-                    projection()
-                ),
+                format!("SELECT {} FROM type::record('{table}', $k)", projection()),
                 bind(vec![("k", json!(key))]),
             )
         }
@@ -393,13 +444,31 @@ pub fn second_workspace_first_page(variant: Variant) -> (String, Bindings) {
     )
 }
 
+/// Query 1's shape on the size-test object `n` (WP-046): a scan and sort of
+/// the whole object, `A` (key range) or `D` (the object's own table).
+pub fn scale_first_page(n: u32, variant: Variant) -> (String, Bindings) {
+    compose(
+        &projection(),
+        Some(NOT_DELETED),
+        ORDER_POSITION,
+        variant,
+        None,
+        generate::OBJ_SCALE_BASE + n,
+        1,
+    )
+}
+
 /// The explained form of a statement: the same text, `EXPLAIN` at the end.
 pub fn explained(text: &str) -> String {
     format!("{text} EXPLAIN")
 }
 
 /// The index of variant C that a query is meant to use, if it has one.
-pub fn intended_index(id: &str) -> Option<&'static str> {
+pub fn intended_index(id: &str, per_object: bool) -> Option<&'static str> {
+    // Layout D has no index on `data.id`: the record id is the key.
+    if per_object && matches!(id, "Q10" | "Q10s") {
+        return None;
+    }
     match id {
         "Q1" | "Q7" | "Q7z" => Some("ix_pos"),
         "Q2" | "Q4a" | "Q4b" | "Q4c" => Some("ix_created"),
@@ -463,15 +532,127 @@ pub const INDEXES_C: &[IndexDef] = &[
     },
 ];
 
-pub fn define_statement(ix: &IndexDef) -> String {
-    format!(
-        "DEFINE INDEX IF NOT EXISTS {} ON crm_record FIELDS {}",
-        ix.name, ix.fields
-    )
+/// `DEFINE INDEX` on `table` (`crm_record`, or an object's own table).
+pub fn define_statement(table: &str, name: &str, fields: &str) -> String {
+    format!("DEFINE INDEX IF NOT EXISTS {name} ON {table} FIELDS {fields}")
 }
 
-pub fn remove_statement(name: &str) -> String {
-    format!("REMOVE INDEX IF EXISTS {name} ON crm_record")
+pub fn remove_statement(table: &str, name: &str) -> String {
+    format!("REMOVE INDEX IF EXISTS {name} ON {table}")
+}
+
+/// Layout D's indexes for the queries: the same as variant C's, without the
+/// `workspace, object` prefix (the table is the object's) and without the
+/// index on `data.id` (the record id is the key).
+pub const INDEXES_D: &[IndexDef] = &[
+    IndexDef {
+        name: "ix_pos",
+        fields: "data.deletedAt, data.position",
+        serves: "Q1, Q7, Q7z",
+    },
+    IndexDef {
+        name: "ix_created",
+        fields: "data.deletedAt, data.createdAt, data.id",
+        serves: "Q2, Q4",
+    },
+    IndexDef {
+        name: "ix_last",
+        fields: "data.deletedAt, data.name.lastName, data.id",
+        serves: "Q3",
+    },
+    IndexDef {
+        name: "ix_status",
+        fields: "data.deletedAt, data.status, data.createdAt, data.id",
+        serves: "Q5, Q6, Q11b",
+    },
+    IndexDef {
+        name: "ix_company",
+        fields: "data.deletedAt, data.companyId, data.position",
+        serves: "Q8",
+    },
+];
+
+/// An index of the sweep, with its name and field list as they are defined.
+#[derive(Debug, Clone)]
+pub struct SweepIndex {
+    pub name: String,
+    pub fields: String,
+}
+
+/// Keys of `person` the extra indexes of the sweep are defined on. The
+/// document has thirty keys, and the sweep needs up to fifty indexes: the
+/// first 24 keys get `(deletedAt, key, id)`, the first 21 of them get a
+/// second index `(deletedAt, key, createdAt)`. Several keys are constant or
+/// nearly so (`timezone`, `avatarUrl`, `ownerId`): the cost of an index on
+/// writes does not depend on what the key means, and a CRM has such fields.
+const SWEEP_KEYS: [&str; 24] = [
+    "data.name.firstName",
+    "data.emails.primaryEmail",
+    "data.phones.primaryPhoneNumber",
+    "data.jobTitle",
+    "data.city",
+    "data.score",
+    "data.isVip",
+    "data.department",
+    "data.seniority",
+    "data.country",
+    "data.postalCode",
+    "data.street",
+    "data.language",
+    "data.birthDate",
+    "data.lastContactedAt",
+    "data.updatedAt",
+    "data.extra.source",
+    "data.extra.notes",
+    "data.linkedinLink.primaryLinkUrl",
+    "data.createdBy.source",
+    "data.phones.primaryPhoneCountryCode",
+    "data.timezone",
+    "data.avatarUrl",
+    "data.ownerId",
+];
+
+/// The first `total` indexes of the sweep in a layout: the indexes the
+/// queries need (six in the one table, five in layout D), then the extras.
+/// Each layout reaches `total` exactly.
+pub fn sweep_indexes(per_object: bool, total: usize) -> Vec<SweepIndex> {
+    let mut out: Vec<SweepIndex> = if per_object {
+        INDEXES_D
+            .iter()
+            .map(|i| SweepIndex {
+                name: i.name.to_string(),
+                fields: i.fields.to_string(),
+            })
+            .collect()
+    } else {
+        INDEXES_C
+            .iter()
+            .map(|i| SweepIndex {
+                name: i.name.to_string(),
+                fields: i.fields.to_string(),
+            })
+            .collect()
+    };
+    let prefix = if per_object {
+        ""
+    } else {
+        "workspace, object, "
+    };
+    let mut n = 0;
+    while out.len() < total {
+        let (key, tail) = if n < SWEEP_KEYS.len() {
+            (SWEEP_KEYS[n], "data.id")
+        } else {
+            (SWEEP_KEYS[n - SWEEP_KEYS.len()], "data.createdAt")
+        };
+        out.push(SweepIndex {
+            name: format!("ix_x{:02}", n + 1),
+            fields: format!("{prefix}data.deletedAt, {key}, {tail}"),
+        });
+        n += 1;
+    }
+    out.truncate(total);
+    out
 }
 
 /// Bindings with one entry.

@@ -14,10 +14,11 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use crm_store::{Bindings, Change, Data, ReplaceKind, Store, WriteBatch};
+use crm_store::{Bindings, Store};
 use serde_json::{json, Value};
 
-use crate::generate::{self, dir_size, writes_key, writes_person, NOW};
+use crate::bench::{measure_writes, Bench};
+use crate::generate::{dir_size, writes_person};
 use crate::queries::{
     self, define_statement, explained, intended_index, remove_statement, Ctx, IndexDef, Variant,
     INDEXES_C, INDEX_B, SPECS,
@@ -33,6 +34,11 @@ pub fn cmd_run(args: &[String]) -> i32 {
         return 2;
     };
     let dir = PathBuf::from(dir);
+    if let Some((layout, load)) = crate::per::layout_of(&dir) {
+        if layout == "per" {
+            return crate::per::cmd_run_per(args, &dir, load);
+        }
+    }
     let out = flag(args, "--out")
         .map(PathBuf::from)
         .unwrap_or_else(|| dir.join("results.json"));
@@ -55,18 +61,52 @@ pub fn cmd_run(args: &[String]) -> i32 {
     }
 }
 
-struct Run {
-    out: PathBuf,
-    results: Value,
-    resume: bool,
-    runs: usize,
-    warmup: usize,
+pub struct Run {
+    pub out: PathBuf,
+    pub results: Value,
+    pub resume: bool,
+    pub runs: usize,
+    pub warmup: usize,
     /// Next id of the write benchmark.
-    next_write: u64,
+    pub next_write: u64,
 }
 
 impl Run {
-    fn save(&self) {
+    /// A run writing to `out`: `results` is the fresh document, replaced by
+    /// the file's content when resuming.
+    pub fn start(out: &Path, fresh: Value, resume: bool, runs: usize, warmup: usize) -> Run {
+        let mut run = Run {
+            out: out.to_path_buf(),
+            results: fresh,
+            resume,
+            runs,
+            warmup,
+            next_write: 0,
+        };
+        if resume {
+            if let Some(old) = std::fs::read_to_string(out)
+                .ok()
+                .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            {
+                run.results = old;
+            }
+            // Ids of the write benchmark already used by an earlier run.
+            run.next_write = ["writes", "sweep"]
+                .iter()
+                .flat_map(|list| {
+                    run.results[list]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|w| w["next_write"].as_u64())
+                })
+                .max()
+                .unwrap_or(0);
+        }
+        run
+    }
+
+    pub fn save(&self) {
         if let Err(e) = std::fs::write(
             &self.out,
             serde_json::to_string_pretty(&self.results).unwrap_or_default(),
@@ -75,14 +115,14 @@ impl Run {
         }
     }
 
-    fn done(&self, list: &str, key: &str) -> bool {
+    pub fn done(&self, list: &str, key: &str) -> bool {
         self.resume
             && self.results[list]
                 .as_array()
                 .is_some_and(|a| a.iter().any(|m| m["key"] == key))
     }
 
-    fn push(&mut self, list: &str, entry: Value) {
+    pub fn push(&mut self, list: &str, entry: Value) {
         if let Some(a) = self.results[list].as_array_mut() {
             a.push(entry);
         }
@@ -107,9 +147,10 @@ async fn run_all(
     let ctx = Ctx::new(people);
 
     let store = open_store(dir).await?;
-    let mut run = Run {
-        out: out.to_path_buf(),
-        results: json!({
+    let mut run = Run::start(
+        out,
+        json!({
+            "layout": "one",
             "people": people,
             "release": !cfg!(debug_assertions),
             "load": load,
@@ -123,30 +164,13 @@ async fn run_all(
         resume,
         runs,
         warmup,
-        next_write: 0,
-    };
-    if resume {
-        if let Some(old) = std::fs::read_to_string(out)
-            .ok()
-            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-        {
-            run.results = old;
-        }
-        // Ids of the write benchmark already used by an earlier run.
-        run.next_write = run.results["writes"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|w| w["next_write"].as_u64())
-            .max()
-            .unwrap_or(0);
-    }
+    );
     let wanted = |id: &str| only.as_ref().is_none_or(|o| o.iter().any(|x| x == id));
 
     // Start from no index at all, unless resuming.
     if !resume {
         for name in std::iter::once(INDEX_B.name).chain(INDEXES_C.iter().map(|i| i.name)) {
-            exec(&store, &remove_statement(name)).await?;
+            exec(&store, &remove_statement("crm_record", name)).await?;
         }
     }
     run.record_size(dir, "start");
@@ -159,16 +183,16 @@ async fn run_all(
     }
 
     // ---- B: the workspace/object index ------------------------------------
-    run.define(&store, dir, &INDEX_B).await?;
+    run.define(&store, dir, "crm_record", &INDEX_B).await?;
     run.reads(&store, &ctx, Variant::B, &wanted).await?;
     if wanted("W") {
         run.writes(&store, "ix_ws_obj").await?;
     }
 
     // ---- C: the indexes that fit ------------------------------------------
-    exec(&store, &remove_statement(INDEX_B.name)).await?;
+    exec(&store, &remove_statement("crm_record", INDEX_B.name)).await?;
     for ix in INDEXES_C {
-        run.define(&store, dir, ix).await?;
+        run.define(&store, dir, "crm_record", ix).await?;
         if wanted("W") {
             run.writes(&store, &format!("+{}", ix.name)).await?;
         }
@@ -188,18 +212,14 @@ async fn run_all(
     Ok(())
 }
 
-async fn exec(store: &dyn Store, statement: &str) -> Result<(), String> {
-    store
-        .read(statement, Bindings::new())
-        .await
-        .map(|_| ())
-        .map_err(|e| format!("`{statement}` failed: {e}"))
+pub async fn exec(store: &dyn Bench, statement: &str) -> Result<(), String> {
+    store.ddl(statement).await
 }
 
 /// The data flow of an `EXPLAIN` (leaf first) as `IndexScan(ix_pos) > Limit`,
 /// and the names of the indexes it scans. The explain is compact JSON whose
 /// keys are sorted, so a node's children come before its own `operator`.
-fn planner_of(explain: &str) -> (String, Vec<String>) {
+pub fn planner_of(explain: &str) -> (String, Vec<String>) {
     let mut parts = Vec::new();
     let mut used: Vec<String> = Vec::new();
     let mut pending: Option<String> = None;
@@ -240,7 +260,7 @@ fn planner_of(explain: &str) -> (String, Vec<String>) {
     (parts.join(" > "), used)
 }
 
-fn percentile(sorted: &[f64], p: f64) -> f64 {
+pub fn percentile(sorted: &[f64], p: f64) -> f64 {
     if sorted.is_empty() {
         return f64::NAN;
     }
@@ -248,7 +268,7 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
     sorted[rank.clamp(1, sorted.len()) - 1]
 }
 
-fn stats(times: &mut [f64]) -> Value {
+pub fn stats(times: &mut [f64]) -> Value {
     times.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     json!({
         "n": times.len(),
@@ -261,7 +281,7 @@ fn stats(times: &mut [f64]) -> Value {
 
 /// The number of rows a statement returned: the length of the first
 /// result's array, or the `n` of a count.
-fn rows_of(out: &[Value]) -> Value {
+pub fn rows_of(out: &[Value]) -> Value {
     if out.len() > 1 {
         let rows: usize = out.iter().filter_map(|v| v.as_array()).map(Vec::len).sum();
         return json!({"rows": rows});
@@ -280,24 +300,30 @@ fn rows_of(out: &[Value]) -> Value {
 }
 
 impl Run {
-    fn people(&self) -> u64 {
+    pub fn people(&self) -> u64 {
         self.results["people"].as_u64().unwrap_or(0)
     }
 
-    fn record_size(&mut self, dir: &Path, phase: &str) {
+    pub fn record_size(&mut self, dir: &Path, phase: &str) {
         let bytes = dir_size(&store_dir(dir));
         self.push("sizes", json!({"phase": phase, "bytes": bytes}));
     }
 
     /// Defines one index, timed, with the growth of the store directory.
-    async fn define(&mut self, store: &dyn Store, dir: &Path, ix: &IndexDef) -> Result<(), String> {
+    pub async fn define(
+        &mut self,
+        store: &dyn Bench,
+        dir: &Path,
+        table: &str,
+        ix: &IndexDef,
+    ) -> Result<(), String> {
         if self.done("indexes", ix.name) {
             return Ok(());
         }
         let before = dir_size(&store_dir(dir));
         eprintln!("defining {} ...", ix.name);
         let started = Instant::now();
-        exec(store, &define_statement(ix)).await?;
+        exec(store, &define_statement(table, ix.name, ix.fields)).await?;
         let seconds = started.elapsed().as_secs_f64();
         let after = dir_size(&store_dir(dir));
         eprintln!("  built in {seconds:.1} s, directory {before} -> {after} bytes");
@@ -312,7 +338,7 @@ impl Run {
     }
 
     /// Every query of the package in one variant.
-    async fn reads(
+    pub async fn reads(
         &mut self,
         store: &dyn Store,
         ctx: &Ctx,
@@ -340,15 +366,18 @@ impl Run {
             if self.done("measurements", &key) {
                 continue;
             }
-            if variant == Variant::CHint {
-                // Only for a query whose plain C plan did not use its index.
-                let Some(ix) = intended_index(spec.id) else {
+            if spec.id == "Q10s" && variant.is_per_object() {
+                continue;
+            }
+            if let Some(plain) = variant.plain_of() {
+                // Only for a query whose plain plan did not use its index.
+                let Some(ix) = intended_index(spec.id, variant.is_per_object()) else {
                     continue;
                 };
-                let c_key = format!("{}/C", spec.id);
+                let plain_key = format!("{}/{}", spec.id, plain.name());
                 let used = self.results["measurements"]
                     .as_array()
-                    .and_then(|a| a.iter().find(|m| m["key"] == c_key))
+                    .and_then(|a| a.iter().find(|m| m["key"] == plain_key))
                     .is_some_and(|m| {
                         m["indexes_used"]
                             .as_array()
@@ -386,7 +415,7 @@ impl Run {
 
     /// `runs` timed runs after `warmup` untimed ones (fewer of both when one
     /// run is slow: the slowness is the finding), and the `EXPLAIN` of run 0.
-    async fn measure(
+    pub async fn measure(
         &self,
         store: &dyn Store,
         make: &(dyn Fn(usize) -> (String, Bindings) + Sync),
@@ -463,7 +492,7 @@ impl Run {
 
     /// Query 1 on the second workspace's 10,000 people, in form A (no index)
     /// or C (with the indexes).
-    async fn second_workspace(
+    pub async fn second_workspace(
         &mut self,
         store: &dyn Store,
         variant: Variant,
@@ -489,107 +518,33 @@ impl Run {
     /// Query 13: one create, one replace (read, then `Replace` at its
     /// revision), a batch of 60 creates - each `runs` times, with the events
     /// the store writes.
-    async fn writes(&mut self, store: &dyn Store, phase: &str) -> Result<(), String> {
+    /// Query 13 on the separate write object (WP-043's form), with events.
+    async fn writes(&mut self, store: &dyn Bench, phase: &str) -> Result<(), String> {
+        self.writes_with(store, phase, writes_person, true).await
+    }
+
+    /// Query 13 with the rows `make` builds, with or without events.
+    pub async fn writes_with(
+        &mut self,
+        store: &dyn Bench,
+        phase: &str,
+        make: crate::bench::Maker,
+        events: bool,
+    ) -> Result<(), String> {
         if self.done("writes", phase) {
             return Ok(());
         }
         eprintln!("writes: {phase}");
         let runs = self.runs;
-        let statuses = ["NEW", "CONTACTED", "QUALIFIED"];
-        let batch = |changes: Vec<Change>| WriteBatch {
-            at: NOW.to_string(),
-            actor: json!({"source": "crm-bench"}),
-            changes,
-        };
-
-        // create one
-        let mut keys = Vec::with_capacity(runs);
-        let mut create = Vec::with_capacity(runs);
-        for i in 0..runs + 5 {
-            let (key, data) = writes_person(self.next_write, statuses[i % 3]);
-            self.next_write += 1;
-            let started = Instant::now();
-            store
-                .apply(batch(vec![Change::Create { key, data }]))
-                .await
-                .map_err(|e| format!("create failed: {e}"))?;
-            if i >= 5 {
-                create.push(started.elapsed().as_secs_f64() * 1000.0);
-                keys.push(key);
-            }
-        }
-
-        // replace one: read it, then replace at its revision
-        let mut replace = Vec::with_capacity(runs);
-        let mut read_replace = Vec::with_capacity(runs);
-        for (i, key) in keys.iter().enumerate() {
-            let started = Instant::now();
-            let out = store
-                .read(
-                    "SELECT rev, data FROM type::record('crm_record', $k)",
-                    crate::queries::bind_one("k", json!(key.to_id())),
-                )
-                .await
-                .map_err(|e| format!("read before replace failed: {e}"))?;
-            let row = out
-                .first()
-                .and_then(|r| r.as_array())
-                .and_then(|a| a.first())
-                .ok_or("the row to replace is missing")?;
-            let rev = row["rev"].as_u64().ok_or("no rev")?;
-            let mut data: Data = row["data"].as_object().cloned().ok_or("no data")?;
-            data.insert("status".into(), json!(statuses[(i + 1) % 3]));
-            data.insert("jobTitle".into(), json!(format!("Replaced {i}")));
-            data.insert("updatedAt".into(), json!(NOW));
-            let apply_started = Instant::now();
-            store
-                .apply(batch(vec![Change::Replace {
-                    key: *key,
-                    data,
-                    expect: rev,
-                    kind: ReplaceKind::Updated,
-                }]))
-                .await
-                .map_err(|e| format!("replace failed: {e}"))?;
-            replace.push(apply_started.elapsed().as_secs_f64() * 1000.0);
-            read_replace.push(started.elapsed().as_secs_f64() * 1000.0);
-        }
-
-        // a batch of 60 creates
-        let mut sixty = Vec::with_capacity(runs);
-        for i in 0..runs + 3 {
-            let mut changes = Vec::with_capacity(60);
-            for j in 0..60 {
-                let (key, data) = writes_person(self.next_write, statuses[j % 3]);
-                self.next_write += 1;
-                changes.push(Change::Create { key, data });
-            }
-            let started = Instant::now();
-            store
-                .apply(batch(changes))
-                .await
-                .map_err(|e| format!("batch failed: {e}"))?;
-            if i >= 3 {
-                sixty.push(started.elapsed().as_secs_f64() * 1000.0);
-            }
-        }
-        let _ = generate::writes_key;
-        let _ = writes_key;
-        let mut entry = json!({
-            "key": phase,
-            "phase": phase,
-            "create_one": stats(&mut create),
-            "replace_one": stats(&mut replace),
-            "read_and_replace": stats(&mut read_replace),
-            "create_60": stats(&mut sixty),
-        });
+        let mut entry = measure_writes(store, &mut self.next_write, runs, make, events).await?;
+        entry["key"] = json!(phase);
+        entry["phase"] = json!(phase);
         eprintln!(
             "  create p95 {:.1} ms, replace p95 {:.1} ms, 60 creates p95 {:.1} ms",
             entry["create_one"]["p95_ms"].as_f64().unwrap_or(f64::NAN),
             entry["replace_one"]["p95_ms"].as_f64().unwrap_or(f64::NAN),
             entry["create_60"]["p95_ms"].as_f64().unwrap_or(f64::NAN),
         );
-        entry["next_write"] = json!(self.next_write);
         self.push("writes", entry);
         Ok(())
     }

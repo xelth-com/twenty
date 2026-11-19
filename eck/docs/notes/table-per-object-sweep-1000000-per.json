@@ -1,0 +1,808 @@
+{
+  "layout": "per",
+  "people": 1000000,
+  "release": true,
+  "load": {
+    "layout": "per",
+    "people": 1000000,
+    "rows": 1130000,
+    "seconds": 150.0925358,
+    "rows_per_second": 7528.688845031826,
+    "bytes_on_disk": 1141419672,
+    "batch_size": 5000,
+    "events": false
+  },
+  "sweep": [
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 7.183,
+        "median_ms": 8.668800000000001,
+        "p95_ms": 11.095600000000001,
+        "max_ms": 14.6944
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 6.8613,
+        "median_ms": 8.1207,
+        "p95_ms": 10.577100000000002,
+        "max_ms": 16.8624
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 7.328399999999999,
+        "median_ms": 8.6312,
+        "p95_ms": 11.5677,
+        "max_ms": 17.526799999999998
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 23.6148,
+        "median_ms": 26.650199999999998,
+        "p95_ms": 31.43,
+        "max_ms": 42.5569
+      },
+      "next_write": 10025180,
+      "small_create": {
+        "n": 200,
+        "min_ms": 6.7995,
+        "median_ms": 7.8464,
+        "p95_ms": 10.9387,
+        "max_ms": 13.2592
+      },
+      "key": "0",
+      "indexes": 0,
+      "dir_bytes": 1172174377,
+      "free_gib": 24.613956451416016,
+      "no_events": {
+        "events": false,
+        "create_one": {
+          "n": 200,
+          "min_ms": 3.8272,
+          "median_ms": 4.3193,
+          "p95_ms": 5.4458,
+          "max_ms": 8.7354
+        },
+        "replace_one": {
+          "n": 200,
+          "min_ms": 3.8885,
+          "median_ms": 4.5172,
+          "p95_ms": 6.736,
+          "max_ms": 9.0513
+        },
+        "read_and_replace": {
+          "n": 200,
+          "min_ms": 4.2671,
+          "median_ms": 5.0218,
+          "p95_ms": 7.4734,
+          "max_ms": 9.832
+        },
+        "create_60": {
+          "n": 200,
+          "min_ms": 10.1549,
+          "median_ms": 11.2601,
+          "p95_ms": 14.8022,
+          "max_ms": 21.169
+        },
+        "next_write": 10024975,
+        "small_create": {
+          "n": 200,
+          "min_ms": 3.3602,
+          "median_ms": 3.9387,
+          "p95_ms": 5.4272,
+          "max_ms": 7.484400000000001
+        }
+      }
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 9.284,
+        "median_ms": 27.587799999999998,
+        "p95_ms": 61.258100000000006,
+        "max_ms": 1547.4689
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 11.5449,
+        "median_ms": 15.8908,
+        "p95_ms": 61.9378,
+        "max_ms": 78.2773
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 11.9734,
+        "median_ms": 16.4819,
+        "p95_ms": 62.974000000000004,
+        "max_ms": 78.9625
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 50.5027,
+        "median_ms": 93.2676,
+        "p95_ms": 115.0424,
+        "max_ms": 386.53520000000003
+      },
+      "next_write": 10037770,
+      "small_create": {
+        "n": 200,
+        "min_ms": 9.4291,
+        "median_ms": 12.245199999999999,
+        "p95_ms": 15.200099999999999,
+        "max_ms": 16.8022
+      },
+      "key": "7",
+      "indexes": 7,
+      "build_seconds": 133.9168939,
+      "builds": [
+        {
+          "name": "ix_pos",
+          "fields": "data.deletedAt, data.position",
+          "seconds": 21.2422167,
+          "dir_growth": 552536540
+        },
+        {
+          "name": "ix_created",
+          "fields": "data.deletedAt, data.createdAt, data.id",
+          "seconds": 17.3942322,
+          "dir_growth": -29066224
+        },
+        {
+          "name": "ix_last",
+          "fields": "data.deletedAt, data.name.lastName, data.id",
+          "seconds": 17.808931,
+          "dir_growth": 497765833
+        },
+        {
+          "name": "ix_status",
+          "fields": "data.deletedAt, data.status, data.createdAt, data.id",
+          "seconds": 19.3960354,
+          "dir_growth": 150478233
+        },
+        {
+          "name": "ix_company",
+          "fields": "data.deletedAt, data.companyId, data.position",
+          "seconds": 19.1268501,
+          "dir_growth": 497454653
+        },
+        {
+          "name": "ix_x01",
+          "fields": "data.deletedAt, data.name.firstName, data.id",
+          "seconds": 19.5403295,
+          "dir_growth": -256223682
+        },
+        {
+          "name": "ix_x02",
+          "fields": "data.deletedAt, data.emails.primaryEmail, data.id",
+          "seconds": 19.1907862,
+          "dir_growth": 596080393
+        }
+      ],
+      "dir_bytes_before": 1185857905,
+      "dir_bytes_after": 3194883651,
+      "dir_bytes": 2908362675,
+      "free_gib": 22.994884490966797
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 6.1691,
+        "median_ms": 6.9485,
+        "p95_ms": 8.9194,
+        "max_ms": 10.7301
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 5.6616,
+        "median_ms": 6.4282,
+        "p95_ms": 8.3986,
+        "max_ms": 9.8895
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 5.993,
+        "median_ms": 6.8747,
+        "p95_ms": 8.8577,
+        "max_ms": 13.9968
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 29.709699999999998,
+        "median_ms": 33.3709,
+        "p95_ms": 50.7787,
+        "max_ms": 140.2379
+      },
+      "next_write": 10062950,
+      "small_create": {
+        "n": 200,
+        "min_ms": 5.3426,
+        "median_ms": 6.0802,
+        "p95_ms": 10.6754,
+        "max_ms": 72.3351
+      },
+      "key": "7-idle",
+      "indexes": 7,
+      "idle_seconds": 300,
+      "dir_bytes": 2678928999,
+      "no_events": {
+        "events": false,
+        "create_one": {
+          "n": 200,
+          "min_ms": 3.7758000000000003,
+          "median_ms": 4.4782,
+          "p95_ms": 6.2496,
+          "max_ms": 8.387500000000001
+        },
+        "replace_one": {
+          "n": 200,
+          "min_ms": 3.4455,
+          "median_ms": 4.1398,
+          "p95_ms": 5.2197,
+          "max_ms": 6.4994
+        },
+        "read_and_replace": {
+          "n": 200,
+          "min_ms": 3.8642,
+          "median_ms": 4.574,
+          "p95_ms": 5.832000000000001,
+          "max_ms": 8.4643
+        },
+        "create_60": {
+          "n": 200,
+          "min_ms": 18.4664,
+          "median_ms": 21.058899999999998,
+          "p95_ms": 26.925,
+          "max_ms": 40.0756
+        },
+        "next_write": 10062745,
+        "small_create": {
+          "n": 200,
+          "min_ms": 3.5608,
+          "median_ms": 4.0053,
+          "p95_ms": 5.0896,
+          "max_ms": 7.5827
+        }
+      }
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 16.403000000000002,
+        "median_ms": 52.003,
+        "p95_ms": 102.0716,
+        "max_ms": 225.4913
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 13.0731,
+        "median_ms": 19.7189,
+        "p95_ms": 23.5688,
+        "max_ms": 68.881
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 13.694899999999999,
+        "median_ms": 20.345499999999998,
+        "p95_ms": 24.207900000000002,
+        "max_ms": 69.47449999999999
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 115.9714,
+        "median_ms": 182.25549999999998,
+        "p95_ms": 204.7885,
+        "max_ms": 318.28000000000003
+      },
+      "next_write": 10075540,
+      "small_create": {
+        "n": 200,
+        "min_ms": 10.0534,
+        "median_ms": 14.2332,
+        "p95_ms": 19.0677,
+        "max_ms": 198.8093
+      },
+      "key": "20",
+      "indexes": 20,
+      "build_seconds": 228.0409661,
+      "builds": [
+        {
+          "name": "ix_x03",
+          "fields": "data.deletedAt, data.phones.primaryPhoneNumber, data.id",
+          "seconds": 14.6182775,
+          "dir_growth": 265382001
+        },
+        {
+          "name": "ix_x04",
+          "fields": "data.deletedAt, data.jobTitle, data.id",
+          "seconds": 15.2857339,
+          "dir_growth": 535461323
+        },
+        {
+          "name": "ix_x05",
+          "fields": "data.deletedAt, data.city, data.id",
+          "seconds": 16.7467612,
+          "dir_growth": -164292595
+        },
+        {
+          "name": "ix_x06",
+          "fields": "data.deletedAt, data.score, data.id",
+          "seconds": 18.0439023,
+          "dir_growth": 582027578
+        },
+        {
+          "name": "ix_x07",
+          "fields": "data.deletedAt, data.isVip, data.id",
+          "seconds": 16.0511383,
+          "dir_growth": 594904186
+        },
+        {
+          "name": "ix_x08",
+          "fields": "data.deletedAt, data.department, data.id",
+          "seconds": 17.5487334,
+          "dir_growth": 520987077
+        },
+        {
+          "name": "ix_x09",
+          "fields": "data.deletedAt, data.seniority, data.id",
+          "seconds": 18.9816564,
+          "dir_growth": -705828628
+        },
+        {
+          "name": "ix_x10",
+          "fields": "data.deletedAt, data.country, data.id",
+          "seconds": 18.0437522,
+          "dir_growth": 576799900
+        },
+        {
+          "name": "ix_x11",
+          "fields": "data.deletedAt, data.postalCode, data.id",
+          "seconds": 18.2203408,
+          "dir_growth": 518127765
+        },
+        {
+          "name": "ix_x12",
+          "fields": "data.deletedAt, data.street, data.id",
+          "seconds": 19.6183989,
+          "dir_growth": 526477883
+        },
+        {
+          "name": "ix_x13",
+          "fields": "data.deletedAt, data.language, data.id",
+          "seconds": 18.2356767,
+          "dir_growth": -956951988
+        },
+        {
+          "name": "ix_x14",
+          "fields": "data.deletedAt, data.birthDate, data.id",
+          "seconds": 18.2979311,
+          "dir_growth": 177452610
+        },
+        {
+          "name": "ix_x15",
+          "fields": "data.deletedAt, data.lastContactedAt, data.id",
+          "seconds": 17.9040507,
+          "dir_growth": 184601070
+        }
+      ],
+      "dir_bytes_before": 2717117932,
+      "dir_bytes_after": 5372266114,
+      "dir_bytes": 5312838174,
+      "free_gib": 18.658893585205078
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 7.641,
+        "median_ms": 8.605099999999998,
+        "p95_ms": 12.193900000000001,
+        "max_ms": 19.9606
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 6.191000000000001,
+        "median_ms": 6.9642,
+        "p95_ms": 8.818100000000001,
+        "max_ms": 11.7716
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 6.602399999999999,
+        "median_ms": 7.4382,
+        "p95_ms": 9.4513,
+        "max_ms": 12.168800000000001
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 46.2131,
+        "median_ms": 52.2066,
+        "p95_ms": 57.4225,
+        "max_ms": 67.0908
+      },
+      "next_write": 10088130,
+      "small_create": {
+        "n": 200,
+        "min_ms": 5.4003000000000005,
+        "median_ms": 6.0054,
+        "p95_ms": 8.1471,
+        "max_ms": 9.802
+      },
+      "key": "20-idle",
+      "indexes": 20,
+      "idle_seconds": 300,
+      "dir_bytes": 5408343726
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 27.8244,
+        "median_ms": 38.0241,
+        "p95_ms": 56.7534,
+        "max_ms": 108.7061
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 18.5622,
+        "median_ms": 22.7751,
+        "p95_ms": 31.502599999999997,
+        "max_ms": 45.7816
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 19.131700000000002,
+        "median_ms": 23.3917,
+        "p95_ms": 32.169999999999995,
+        "max_ms": 46.3751
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 113.0067,
+        "median_ms": 318.94489999999996,
+        "p95_ms": 380.01099999999997,
+        "max_ms": 863.8580000000001
+      },
+      "next_write": 10100720,
+      "small_create": {
+        "n": 200,
+        "min_ms": 7.672,
+        "median_ms": 17.0396,
+        "p95_ms": 65.5352,
+        "max_ms": 112.44239999999999
+      },
+      "key": "35",
+      "indexes": 35,
+      "build_seconds": 294.3489351,
+      "builds": [
+        {
+          "name": "ix_x16",
+          "fields": "data.deletedAt, data.updatedAt, data.id",
+          "seconds": 16.0135022,
+          "dir_growth": 356752767
+        },
+        {
+          "name": "ix_x17",
+          "fields": "data.deletedAt, data.extra.source, data.id",
+          "seconds": 18.0125826,
+          "dir_growth": 606250370
+        },
+        {
+          "name": "ix_x18",
+          "fields": "data.deletedAt, data.extra.notes, data.id",
+          "seconds": 18.5663406,
+          "dir_growth": -226511633
+        },
+        {
+          "name": "ix_x19",
+          "fields": "data.deletedAt, data.linkedinLink.primaryLinkUrl, data.id",
+          "seconds": 16.9723235,
+          "dir_growth": 593960458
+        },
+        {
+          "name": "ix_x20",
+          "fields": "data.deletedAt, data.createdBy.source, data.id",
+          "seconds": 21.5183426,
+          "dir_growth": 451191513
+        },
+        {
+          "name": "ix_x21",
+          "fields": "data.deletedAt, data.phones.primaryPhoneCountryCode, data.id",
+          "seconds": 19.0413961,
+          "dir_growth": 516208979
+        },
+        {
+          "name": "ix_x22",
+          "fields": "data.deletedAt, data.timezone, data.id",
+          "seconds": 19.7985341,
+          "dir_growth": 461881356
+        },
+        {
+          "name": "ix_x23",
+          "fields": "data.deletedAt, data.avatarUrl, data.id",
+          "seconds": 20.5421531,
+          "dir_growth": -520092308
+        },
+        {
+          "name": "ix_x24",
+          "fields": "data.deletedAt, data.ownerId, data.id",
+          "seconds": 18.8785686,
+          "dir_growth": 343883257
+        },
+        {
+          "name": "ix_x25",
+          "fields": "data.deletedAt, data.name.firstName, data.createdAt",
+          "seconds": 19.7824421,
+          "dir_growth": 515568467
+        },
+        {
+          "name": "ix_x26",
+          "fields": "data.deletedAt, data.emails.primaryEmail, data.createdAt",
+          "seconds": 20.2778342,
+          "dir_growth": 534273833
+        },
+        {
+          "name": "ix_x27",
+          "fields": "data.deletedAt, data.phones.primaryPhoneNumber, data.createdAt",
+          "seconds": 22.5332376,
+          "dir_growth": -1248165511
+        },
+        {
+          "name": "ix_x28",
+          "fields": "data.deletedAt, data.jobTitle, data.createdAt",
+          "seconds": 21.0676303,
+          "dir_growth": 186624540
+        },
+        {
+          "name": "ix_x29",
+          "fields": "data.deletedAt, data.city, data.createdAt",
+          "seconds": 19.9875834,
+          "dir_growth": 229888481
+        },
+        {
+          "name": "ix_x30",
+          "fields": "data.deletedAt, data.score, data.createdAt",
+          "seconds": 20.8153164,
+          "dir_growth": 99735772
+        }
+      ],
+      "dir_bytes_before": 5408343726,
+      "dir_bytes_after": 8309794067,
+      "dir_bytes": 8449218365,
+      "free_gib": 17.57451629638672
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 11.270000000000001,
+        "median_ms": 14.5042,
+        "p95_ms": 18.8614,
+        "max_ms": 30.6901
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 6.683599999999999,
+        "median_ms": 7.4679,
+        "p95_ms": 11.0186,
+        "max_ms": 13.464699999999999
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 7.1221000000000005,
+        "median_ms": 7.9618,
+        "p95_ms": 11.7384,
+        "max_ms": 14.471
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 73.3891,
+        "median_ms": 87.1635,
+        "p95_ms": 163.5537,
+        "max_ms": 250.5157
+      },
+      "next_write": 10113310,
+      "small_create": {
+        "n": 200,
+        "min_ms": 6.294700000000001,
+        "median_ms": 7.3175,
+        "p95_ms": 12.1045,
+        "max_ms": 13.6074
+      },
+      "key": "35-idle",
+      "indexes": 35,
+      "idle_seconds": 300,
+      "dir_bytes": 8505582005
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 24.0958,
+        "median_ms": 45.4313,
+        "p95_ms": 140.3522,
+        "max_ms": 295.18260000000004
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 14.2708,
+        "median_ms": 27.779600000000002,
+        "p95_ms": 34.054300000000005,
+        "max_ms": 61.5056
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 14.948400000000001,
+        "median_ms": 28.5926,
+        "p95_ms": 34.8061,
+        "max_ms": 62.163000000000004
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 138.0231,
+        "median_ms": 365.6056,
+        "p95_ms": 477.8215,
+        "max_ms": 769.8317
+      },
+      "next_write": 10125900,
+      "small_create": {
+        "n": 200,
+        "min_ms": 12.4385,
+        "median_ms": 16.778000000000002,
+        "p95_ms": 47.702099999999994,
+        "max_ms": 127.33910000000002
+      },
+      "key": "50",
+      "indexes": 50,
+      "build_seconds": 331.2431306,
+      "builds": [
+        {
+          "name": "ix_x31",
+          "fields": "data.deletedAt, data.isVip, data.createdAt",
+          "seconds": 18.20939,
+          "dir_growth": 466830698
+        },
+        {
+          "name": "ix_x32",
+          "fields": "data.deletedAt, data.department, data.createdAt",
+          "seconds": 21.2050453,
+          "dir_growth": 312062330
+        },
+        {
+          "name": "ix_x33",
+          "fields": "data.deletedAt, data.seniority, data.createdAt",
+          "seconds": 21.9616046,
+          "dir_growth": 438157504
+        },
+        {
+          "name": "ix_x34",
+          "fields": "data.deletedAt, data.country, data.createdAt",
+          "seconds": 22.7730257,
+          "dir_growth": -375598954
+        },
+        {
+          "name": "ix_x35",
+          "fields": "data.deletedAt, data.postalCode, data.createdAt",
+          "seconds": 22.0213205,
+          "dir_growth": 505932151
+        },
+        {
+          "name": "ix_x36",
+          "fields": "data.deletedAt, data.street, data.createdAt",
+          "seconds": 22.0777225,
+          "dir_growth": -211370150
+        },
+        {
+          "name": "ix_x37",
+          "fields": "data.deletedAt, data.language, data.createdAt",
+          "seconds": 21.5393234,
+          "dir_growth": 497559550
+        },
+        {
+          "name": "ix_x38",
+          "fields": "data.deletedAt, data.birthDate, data.createdAt",
+          "seconds": 21.7745328,
+          "dir_growth": 446518084
+        },
+        {
+          "name": "ix_x39",
+          "fields": "data.deletedAt, data.lastContactedAt, data.createdAt",
+          "seconds": 22.2336093,
+          "dir_growth": 522863782
+        },
+        {
+          "name": "ix_x40",
+          "fields": "data.deletedAt, data.updatedAt, data.createdAt",
+          "seconds": 23.6032365,
+          "dir_growth": -684078480
+        },
+        {
+          "name": "ix_x41",
+          "fields": "data.deletedAt, data.extra.source, data.createdAt",
+          "seconds": 23.6696268,
+          "dir_growth": 169739147
+        },
+        {
+          "name": "ix_x42",
+          "fields": "data.deletedAt, data.extra.notes, data.createdAt",
+          "seconds": 22.4534395,
+          "dir_growth": 603461774
+        },
+        {
+          "name": "ix_x43",
+          "fields": "data.deletedAt, data.linkedinLink.primaryLinkUrl, data.createdAt",
+          "seconds": 20.9120308,
+          "dir_growth": 311987321
+        },
+        {
+          "name": "ix_x44",
+          "fields": "data.deletedAt, data.createdBy.source, data.createdAt",
+          "seconds": 22.3533231,
+          "dir_growth": 507005990
+        },
+        {
+          "name": "ix_x45",
+          "fields": "data.deletedAt, data.phones.primaryPhoneCountryCode, data.createdAt",
+          "seconds": 23.9180316,
+          "dir_growth": 501053876
+        }
+      ],
+      "dir_bytes_before": 8505582005,
+      "dir_bytes_after": 12517706628,
+      "dir_bytes": 11383240273,
+      "free_gib": 14.40909194946289
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 13.497399999999999,
+        "median_ms": 15.5831,
+        "p95_ms": 25.3882,
+        "max_ms": 30.1005
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 8.5522,
+        "median_ms": 9.901,
+        "p95_ms": 16.1433,
+        "max_ms": 18.694100000000002
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 9.0003,
+        "median_ms": 10.460600000000001,
+        "p95_ms": 17.1124,
+        "max_ms": 19.790499999999998
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 104.0278,
+        "median_ms": 119.8044,
+        "p95_ms": 242.76500000000001,
+        "max_ms": 424.5499
+      },
+      "next_write": 10138490,
+      "small_create": {
+        "n": 200,
+        "min_ms": 6.328,
+        "median_ms": 7.166600000000001,
+        "p95_ms": 11.004399999999999,
+        "max_ms": 14.6425
+      },
+      "key": "50-idle",
+      "indexes": 50,
+      "idle_seconds": 300,
+      "dir_bytes": 11481469987
+    }
+  ],
+  "sizes": [
+    {
+      "phase": "end",
+      "bytes": 11481469987
+    }
+  ]
+}
