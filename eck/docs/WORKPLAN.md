@@ -142,6 +142,12 @@ machine when the development machine is short of memory.
 5. Report in this shape: files changed; the acceptance command and its actual
    output; what you could not do; anything in the package that turned out to
    be wrong.
+6. A worker does the work itself. It does not start sub-agents or hand parts
+   of a package to other models. (2026-11-19: a Sonnet worker given sixteen
+   queue items passed eleven of them to four Opus workers and committed their
+   code on the strength of their reports and a green build - against the
+   owner's instruction on cost, and unreviewed. The brief had not forbidden
+   it; every brief now does.)
 
 ## Package template
 
