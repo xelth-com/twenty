@@ -2,6 +2,10 @@
 
 Phase: 1    Depends on: WP-001    Executor: stronger worker
 
+> Changed in part by WP-047 (2026-11-19): records moved from the one table
+> `crm_record` to a table per object, after measurement. The interface, the
+> event log and `apply`'s promises described here stand.
+
 ## Objective
 
 Create `crm-store`: the one door through which CRM records are read and
