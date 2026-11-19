@@ -490,23 +490,28 @@ mod tests {
     // spec of their own: their contract, as exercised by the filters above.
     #[test]
     fn quotes_open_only_after_a_value_start_character() {
-        assert_eq!(get_open_quote_after_character('"', Some(':'), None), None);
-        assert_eq!(get_open_quote_after_character('"', Some(':'), None), None);
-        assert_eq!(get_open_quote_after_character('\'', Some('['), None), None);
-        assert_eq!(get_open_quote_after_character('\'', Some(','), None), None);
+        assert_eq!(
+            get_open_quote_after_character('"', Some(':'), None),
+            Some(FilterQuoteCharacter::DoubleQuote)
+        );
+        assert_eq!(
+            get_open_quote_after_character('"', Some('['), None),
+            Some(FilterQuoteCharacter::DoubleQuote)
+        );
+        assert_eq!(
+            get_open_quote_after_character('\'', Some(','), None),
+            Some(FilterQuoteCharacter::SingleQuote)
+        );
         // An apostrophe after a letter stays literal.
         assert_eq!(get_open_quote_after_character('\'', Some('B'), None), None);
         // No previous character: no quote opens.
         assert_eq!(get_open_quote_after_character('"', None, None), None);
         // Inside a quote, only the same character closes it.
         assert_eq!(
-            get_open_quote_after_character(
-                '\'',
-                Some('B'),
-                Some(FilterQuoteCharacter::SingleQuote)
-            ),
+            get_open_quote_after_character('x', Some('B'), Some(FilterQuoteCharacter::SingleQuote)),
             Some(FilterQuoteCharacter::SingleQuote)
         );
+        // The apostrophe of O'Brien closes the single quote that is open.
         assert_eq!(
             get_open_quote_after_character(
                 '\'',
