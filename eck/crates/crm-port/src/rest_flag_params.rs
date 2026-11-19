@@ -1,0 +1,466 @@
+//! Q-011 `rest_flag_params`: the single-parameter readers of the REST query
+//! string.
+//!
+//! Ports, file by file (all under
+//! `packages/twenty-server/src/engine/api/rest/input-request-parsers/`):
+//!
+//! - `soft-delete-parser-utils/parse-soft-delete-rest-request.util.ts` ->
+//!   [`parse_soft_delete_rest_request`]
+//! - `upsert-parser-utils/parse-upsert-rest-request.util.ts` ->
+//!   [`parse_upsert_rest_request`]
+//! - `view-id-parser-utils/parse-view-id-rest-request.util.ts` ->
+//!   [`parse_view_id_rest_request`]
+//! - `group-by-with-records/parse-include-records-sample-rest-request.util.ts`
+//!   -> [`parse_include_records_sample_rest_request`]
+//! - `fields-parser-utils/parse-fields-rest-request.util.ts` ->
+//!   [`parse_fields_rest_request`]
+//! - `aggregate-fields-parser-utils/parse-aggregate-fields-rest-request.util.ts`
+//!   -> [`parse_aggregate_fields_rest_request`]
+//! - `group-by-parser-utils/parse-group-by-rest-request.util.ts` ->
+//!   [`parse_group_by_rest_request`]
+//! - `order-by-with-group-by-parser-utils/parse-order-by-with-group-by-rest-request.util.ts`
+//!   -> [`parse_order_by_with_group_by_rest_request`]
+//!
+//! Query values are `Option<&Value>` (`None` = parameter absent). Upstream
+//! `isDefined` is `!== undefined`: a JSON `null` IS defined, so the flag
+//! readers see it and answer `false` (only the exact string `'true'` is
+//! true).
+
+use crate::js::js_to_string;
+use crate::port_errors::{
+    PortError, RestInputRequestParserException, RestInputRequestParserExceptionCode,
+    STANDARD_ERROR_MESSAGE,
+};
+use serde_json::{Map, Value};
+
+/// `parseSoftDeleteRestRequest`.
+pub fn parse_soft_delete_rest_request(soft_delete_query: Option<&Value>) -> bool {
+    is_exact_string_true(soft_delete_query)
+}
+
+/// `parseUpsertRestRequest`.
+pub fn parse_upsert_rest_request(upsert_query: Option<&Value>) -> bool {
+    is_exact_string_true(upsert_query)
+}
+
+/// `parseIncludeRecordsSampleRestRequest`.
+pub fn parse_include_records_sample_rest_request(
+    include_records_sample_query: Option<&Value>,
+) -> bool {
+    is_exact_string_true(include_records_sample_query)
+}
+
+fn is_exact_string_true(value: Option<&Value>) -> bool {
+    matches!(value, Some(Value::String(text)) if text == "true")
+}
+
+/// `parseViewIdRestRequest`: the value when it is a string.
+pub fn parse_view_id_rest_request(view_id_query: Option<&Value>) -> Option<String> {
+    match view_id_query {
+        Some(Value::String(text)) => Some(text.clone()),
+        _ => None,
+    }
+}
+
+/// `parseFieldsRestRequest`: a comma list (string or array of strings),
+/// trimmed and de-duplicated in first-occurrence order. `Ok(None)` is the
+/// parameter being absent.
+pub fn parse_fields_rest_request(
+    fields_query: Option<&Value>,
+) -> Result<Option<Vec<String>>, RestInputRequestParserException> {
+    let Some(raw_fields) = fields_query else {
+        return Ok(None);
+    };
+
+    let raw_fields_values: Vec<&Value> = match raw_fields {
+        Value::Array(items) => items.iter().collect(),
+        other => vec![other],
+    };
+
+    if !raw_fields_values
+        .iter()
+        .all(|value| matches!(value, Value::String(_)))
+    {
+        return Err(RestInputRequestParserException::new(
+            "'fields' parameter invalid. Expected a comma-separated list of field names, e.g. fields=id,name",
+            RestInputRequestParserExceptionCode::InvalidFieldsQueryParam,
+        ));
+    }
+
+    // [...new Set(...)] keeps first occurrences, in order.
+    let mut field_names: Vec<String> = Vec::new();
+    for raw_fields_value in raw_fields_values {
+        let Value::String(text) = raw_fields_value else {
+            unreachable!("checked above");
+        };
+        for field_name in text.split(',') {
+            let field_name = field_name.trim();
+            if !field_name.is_empty() && !field_names.iter().any(|name| name == field_name) {
+                field_names.push(field_name.to_string());
+            }
+        }
+    }
+
+    if field_names.is_empty() {
+        return Err(RestInputRequestParserException::new(
+            "'fields' parameter is empty. Expected a comma-separated list of field names, e.g. fields=id,name",
+            RestInputRequestParserExceptionCode::InvalidFieldsQueryParam,
+        ));
+    }
+
+    Ok(Some(field_names))
+}
+
+const INVALID_AGGREGATE_MESSAGE: &str = "Invalid aggregate query parameter - should be a valid array of string - ex: [\"countNotEmptyId\", \"countEmptyField\"]";
+
+/// `parseAggregateFieldsRestRequest`: a JSON array of names turned into
+/// `{name: true}`. The `.reduce` inside upstream's try block means any
+/// non-array parse result (object, number) fails with the same message as
+/// unparsable JSON; non-string items become object keys through their
+/// string form, as JavaScript does.
+pub fn parse_aggregate_fields_rest_request(
+    aggregate_query: Option<&Value>,
+) -> Result<Value, RestInputRequestParserException> {
+    let Some(aggregate_fields_query) = aggregate_query else {
+        return Ok(Value::Object(Map::new()));
+    };
+
+    let Value::String(aggregate_fields_query) = aggregate_fields_query else {
+        return Err(RestInputRequestParserException::with_user_friendly_message(
+            INVALID_AGGREGATE_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
+            STANDARD_ERROR_MESSAGE,
+        ));
+    };
+
+    let parsed: Value = serde_json::from_str(aggregate_fields_query).map_err(|_| {
+        RestInputRequestParserException::with_user_friendly_message(
+            INVALID_AGGREGATE_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
+            STANDARD_ERROR_MESSAGE,
+        )
+    })?;
+
+    let Value::Array(aggregate_fields) = parsed else {
+        // `reduce` on a non-array throws inside upstream's try block.
+        return Err(RestInputRequestParserException::with_user_friendly_message(
+            INVALID_AGGREGATE_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
+            STANDARD_ERROR_MESSAGE,
+        ));
+    };
+
+    let mut result = Map::new();
+    for field in aggregate_fields {
+        result.insert(js_to_string(&field), Value::Bool(true));
+    }
+
+    Ok(Value::Object(result))
+}
+
+const INVALID_GROUP_BY_MESSAGE: &str = "Invalid group_by query parameter - should be a valid array of objects - ex: [{\"firstField\": true}, {\"secondField\": {\"subField\": true}}, {\"dateField\": {\"granularity\": 'DAY'}}]";
+
+/// `parseGroupByRestRequest`: `JSON.parse` of the parameter, returned as
+/// parsed (upstream does not re-validate the shape here). Absent or
+/// non-string, or unparsable JSON, is the same error.
+pub fn parse_group_by_rest_request(
+    group_by_query: Option<&Value>,
+) -> Result<Value, RestInputRequestParserException> {
+    let Some(group_by_query) = group_by_query else {
+        return Err(RestInputRequestParserException::new(
+            INVALID_GROUP_BY_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidGroupByQueryParam,
+        ));
+    };
+
+    let Value::String(group_by_query) = group_by_query else {
+        return Err(RestInputRequestParserException::new(
+            INVALID_GROUP_BY_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidGroupByQueryParam,
+        ));
+    };
+
+    serde_json::from_str(group_by_query).map_err(|_| {
+        RestInputRequestParserException::new(
+            INVALID_GROUP_BY_MESSAGE,
+            RestInputRequestParserExceptionCode::InvalidGroupByQueryParam,
+        )
+    })
+}
+
+const INVALID_ORDER_BY_WITH_GROUP_BY_MESSAGE: &str = "Invalid order_by query parameter - should be a valid array of objects - ex: [{\"firstField\": \"AscNullsFirst\"}, {\"secondField\": {\"subField\": \"DescNullsLast\"}}, {\"aggregate\": {\"aggregateField\": \"DescNullsLast\"}}, {dateField: {\"orderBy\": \"AscNullsFirst\", \"granularity\": \"DAY\"}}]";
+
+/// `parseOrderByWithGroupByRestRequest`: absent or non-string is
+/// `Ok(None)`; unparsable JSON is a NestJS `BadRequestException` whose
+/// second upstream argument (the exception code string) is only its
+/// DESCRIPTION — it is not part of the message and is not carried here.
+pub fn parse_order_by_with_group_by_rest_request(
+    order_by_query: Option<&Value>,
+) -> Result<Option<Value>, PortError> {
+    let Some(order_by_with_group_by_query) = order_by_query else {
+        return Ok(None);
+    };
+
+    let Value::String(order_by_with_group_by_query) = order_by_with_group_by_query else {
+        return Ok(None);
+    };
+
+    serde_json::from_str(order_by_with_group_by_query)
+        .map(Some)
+        .map_err(|_| PortError::BadRequest(INVALID_ORDER_BY_WITH_GROUP_BY_MESSAGE.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    // parse-soft-delete: all 5 cases (parse-upsert and
+    // parse-include-records-sample share the shape).
+    #[test]
+    fn spec_soft_delete() {
+        assert!(!parse_soft_delete_rest_request(None));
+        assert!(parse_soft_delete_rest_request(Some(&json!("true"))));
+        assert!(!parse_soft_delete_rest_request(Some(&json!("false"))));
+        assert!(!parse_soft_delete_rest_request(Some(&json!(""))));
+        assert!(!parse_soft_delete_rest_request(Some(&json!(true))));
+    }
+
+    #[test]
+    fn spec_upsert() {
+        assert!(!parse_upsert_rest_request(None));
+        assert!(parse_upsert_rest_request(Some(&json!("true"))));
+        assert!(!parse_upsert_rest_request(Some(&json!("false"))));
+        assert!(!parse_upsert_rest_request(Some(&json!(""))));
+        assert!(!parse_upsert_rest_request(Some(&json!(true))));
+    }
+
+    #[test]
+    fn include_records_sample_matches_the_same_shape() {
+        assert!(!parse_include_records_sample_rest_request(None));
+        assert!(parse_include_records_sample_rest_request(Some(&json!(
+            "true"
+        ))));
+        assert!(!parse_include_records_sample_rest_request(Some(&json!(
+            true
+        ))));
+        assert!(!parse_include_records_sample_rest_request(Some(
+            &Value::Null
+        )));
+    }
+
+    // parse-view-id: both cases.
+    #[test]
+    fn spec_view_id() {
+        assert_eq!(parse_view_id_rest_request(None), None);
+        assert_eq!(
+            parse_view_id_rest_request(Some(&json!("20202020-e29b-41d4-a716-446655440000"))),
+            Some("20202020-e29b-41d4-a716-446655440000".to_string())
+        );
+        // A non-string value is undefined.
+        assert_eq!(parse_view_id_rest_request(Some(&json!(5))), None);
+    }
+
+    // parse-fields: all 5 cases.
+    #[test]
+    fn spec_fields_undefined_when_absent() {
+        assert_eq!(parse_fields_rest_request(None).unwrap(), None);
+    }
+
+    #[test]
+    fn spec_fields_trims_ignores_empties_and_dedupes() {
+        assert_eq!(
+            parse_fields_rest_request(Some(&json!(" name , emails , name ,, "))).unwrap(),
+            Some(vec!["name".to_string(), "emails".to_string()])
+        );
+    }
+
+    #[test]
+    fn spec_fields_merges_repeated_parameters() {
+        assert_eq!(
+            parse_fields_rest_request(Some(&json!(["name", "emails,company"]))).unwrap(),
+            Some(vec![
+                "name".to_string(),
+                "emails".to_string(),
+                "company".to_string()
+            ])
+        );
+    }
+
+    #[test]
+    fn spec_fields_throws_when_empty() {
+        let error = parse_fields_rest_request(Some(&json!(""))).unwrap_err();
+        assert_eq!(
+            error.code(),
+            &RestInputRequestParserExceptionCode::InvalidFieldsQueryParam
+        );
+        assert_eq!(
+            parse_fields_rest_request(Some(&json!(" , "))).unwrap_err().message(),
+            "'fields' parameter is empty. Expected a comma-separated list of field names, e.g. fields=id,name"
+        );
+    }
+
+    #[test]
+    fn spec_fields_throws_for_non_strings() {
+        assert_eq!(
+            parse_fields_rest_request(Some(&json!({"name": "true"}))).unwrap_err().message(),
+            "'fields' parameter invalid. Expected a comma-separated list of field names, e.g. fields=id,name"
+        );
+        // A null IS defined upstream and fails the string check.
+        assert!(parse_fields_rest_request(Some(&Value::Null)).is_err());
+        assert!(parse_fields_rest_request(Some(&json!(["a", 5]))).is_err());
+    }
+
+    // parse-aggregate-fields: all 6 cases.
+    #[test]
+    fn spec_aggregate_single_field() {
+        assert_eq!(
+            parse_aggregate_fields_rest_request(Some(&json!(r#"["countNotEmptyId"]"#))).unwrap(),
+            json!({"countNotEmptyId": true})
+        );
+    }
+
+    #[test]
+    fn spec_aggregate_multiple_fields() {
+        assert_eq!(
+            parse_aggregate_fields_rest_request(Some(&json!(
+                r#"["countNotEmptyId", "countEmptyId"]"#
+            )))
+            .unwrap(),
+            json!({"countNotEmptyId": true, "countEmptyId": true})
+        );
+    }
+
+    #[test]
+    fn spec_aggregate_empty_array() {
+        assert_eq!(
+            parse_aggregate_fields_rest_request(Some(&json!("[]"))).unwrap(),
+            json!({})
+        );
+    }
+
+    #[test]
+    fn spec_aggregate_throws_for_non_string_parameter() {
+        let error =
+            parse_aggregate_fields_rest_request(Some(&json!(["countNotEmptyId"]))).unwrap_err();
+        assert_eq!(
+            error.code(),
+            &RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam
+        );
+        assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
+        assert_eq!(error.user_friendly_message(), STANDARD_ERROR_MESSAGE);
+    }
+
+    #[test]
+    fn spec_aggregate_throws_for_invalid_json() {
+        let error =
+            parse_aggregate_fields_rest_request(Some(&json!("not-valid-json"))).unwrap_err();
+        assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
+        // A valid-JSON non-array also lands in the same message (the reduce
+        // throws inside the try block).
+        let error = parse_aggregate_fields_rest_request(Some(&json!("42"))).unwrap_err();
+        assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
+        let error = parse_aggregate_fields_rest_request(Some(&json!(r#"{"a":1}"#))).unwrap_err();
+        assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
+    }
+
+    #[test]
+    fn spec_aggregate_undefined_gives_empty_object() {
+        assert_eq!(
+            parse_aggregate_fields_rest_request(None).unwrap(),
+            json!({})
+        );
+    }
+
+    // parse-group-by: all 5 cases.
+    #[test]
+    fn spec_group_by_parses_mixed_field_types() {
+        assert_eq!(
+            parse_group_by_rest_request(Some(&json!(
+                r#"[{"firstField": true}, {"fieldCurrency": {"amountMicros": true}}, {"createdAt": {"granularity": "WEEK"}}]"#
+            )))
+            .unwrap(),
+            json!([
+                {"firstField": true},
+                {"fieldCurrency": {"amountMicros": true}},
+                {"createdAt": {"granularity": "WEEK"}}
+            ])
+        );
+    }
+
+    #[test]
+    fn spec_group_by_parses_empty_array() {
+        assert_eq!(
+            parse_group_by_rest_request(Some(&json!("[]"))).unwrap(),
+            json!([])
+        );
+    }
+
+    #[test]
+    fn spec_group_by_throws_for_non_string_parameter() {
+        let error = parse_group_by_rest_request(Some(&json!([{"firstField": true}]))).unwrap_err();
+        assert_eq!(
+            error.code(),
+            &RestInputRequestParserExceptionCode::InvalidGroupByQueryParam
+        );
+        assert_eq!(error.message(), INVALID_GROUP_BY_MESSAGE);
+    }
+
+    #[test]
+    fn spec_group_by_throws_for_invalid_json() {
+        let error = parse_group_by_rest_request(Some(&json!("not-valid-json"))).unwrap_err();
+        assert_eq!(error.message(), INVALID_GROUP_BY_MESSAGE);
+    }
+
+    #[test]
+    fn spec_group_by_throws_when_undefined() {
+        let error = parse_group_by_rest_request(None).unwrap_err();
+        assert_eq!(error.message(), INVALID_GROUP_BY_MESSAGE);
+    }
+
+    // parse-order-by-with-group-by: all 4 cases.
+    #[test]
+    fn spec_order_by_with_group_by_parses_mixed_types() {
+        assert_eq!(
+            parse_order_by_with_group_by_rest_request(Some(&json!(
+                r#"[{"field_1": "AscNullsFirst"}, {"fieldCurrency": {"amountMicros": "DescNullsLast"}}, {"aggregate": {"countNotEmptyId": "AscNullsFirst"}}, {"createdAt": {"orderBy": "DescNullsLast", "granularity": "WEEK"}}]"#
+            )))
+            .unwrap()
+            .unwrap(),
+            json!([
+                {"field_1": "AscNullsFirst"},
+                {"fieldCurrency": {"amountMicros": "DescNullsLast"}},
+                {"aggregate": {"countNotEmptyId": "AscNullsFirst"}},
+                {"createdAt": {"orderBy": "DescNullsLast", "granularity": "WEEK"}}
+            ])
+        );
+    }
+
+    #[test]
+    fn spec_order_by_with_group_by_parses_empty_array() {
+        assert_eq!(
+            parse_order_by_with_group_by_rest_request(Some(&json!("[]"))).unwrap(),
+            Some(json!([]))
+        );
+    }
+
+    #[test]
+    fn spec_order_by_with_group_by_undefined_gives_none() {
+        assert_eq!(
+            parse_order_by_with_group_by_rest_request(None).unwrap(),
+            None
+        );
+        // A non-string value is also undefined.
+        assert_eq!(
+            parse_order_by_with_group_by_rest_request(Some(&json!(5))).unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn spec_order_by_with_group_by_throws_for_invalid_json() {
+        let error =
+            parse_order_by_with_group_by_rest_request(Some(&json!("not-valid-json"))).unwrap_err();
+        assert_eq!(error.message(), INVALID_ORDER_BY_WITH_GROUP_BY_MESSAGE);
+    }
+}
