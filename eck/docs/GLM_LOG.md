@@ -23,6 +23,7 @@ doubts: `CustomException` (src/utils/custom-exception.ts) was modelled as the
   these seven files interpolates). `PortError` adds the code-less
   `BadRequest(String)` and `UserInputError(String)` variants the later parser
   items need; their `user_friendly_message()` is None by design.
+rules: regexes=none; js-runtime=none; fixes=none pending
 
 ## Q-056 error_mapping
 status: done
@@ -30,6 +31,7 @@ upstream: packages/twenty-server/src/engine/api/common/common-query-runners/util
 tests: 0 of 0 upstream cases (no spec files); 15 own
 not ported: the dispatcher branches for RecordShareException, UsageLimitException, ThrottlerException and TwentyOrmException (not Q-001 exception types; they fall through to the rethrow); the RecordValidationRuleException branch (Enterprise-licensed feature - exception and branch both left out); the CommonSelectFieldsException TYPE is not modelled, only its `'fields' parameter invalid. <message>` message format is ported as format_common_select_fields_rest_error
 doubts: `NotFoundError(error)` upstream keeps message=exception.message with subCode/userFriendlyMessage extensions - reproduced as GraphqlApiException { code, message, sub_code, user_friendly_message }; only the four error classes the ported handlers construct are in GraphqlErrorCode, not the whole 16-value ErrorCode enum
+rules: regexes=none; js-runtime=none; fixes=none pending
 
 ## Q-002 query_constants
 status: done
@@ -58,13 +60,15 @@ upstream: packages/twenty-shared/src/types/composite-types/{composite-type.inter
 tests: 0 of 0 upstream cases (data, no spec); 11 own
 not ported: the random uuid v4 id each ACTOR source option mints per boot (not reproducible); the richTextValueSchema z.object (Q-042 territory); the *Metadata TS types
 doubts: crm-port now depends on the crm-core crate (path dependency) for FieldType, as later queue items require. Upstream ACTOR source has isRequired: true while crm_core's SubField.required is false - crm-core's `required` is the stored-document rule, not the write-input rule; the drift test pins names/kinds to crm-core strictly and documents that single `required` divergence instead of hiding it. CURRENCY_CODES was generated mechanically from the TS enum (154 members). CompositeProperty is Clone but not Copy because FieldType::Unknown(String) is not Copy.
+rules: regexes=none; js-runtime=none (data tables); fixes=none pending
 
 ## Q-005 null_equivalent
 status: done
 upstream: packages/twenty-server/src/engine/record-filter/constants/null-equivalent-values.constant.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-text-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-array-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-raw-json-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/find-postgres-default-null-equivalent-value.util.ts
-tests: 38 of 38 upstream its ported (text 4/4, array 6/6, raw-json 7/7, find 21 its expanded to 27 asserts); 3 own
+tests: 44 of 44 upstream cases, counted per row (grep -cE '^\s*(it|test)\(': text 4, array 6, raw-json 7, find-postgres-default 19 + the two `it.each` tables of 6 (ADDRESS) and 2 (FULL_NAME) rows = 27; the earlier log said 38 of 38); 2 own (the constants table, the Postgres literals). No golden file for this item: the predicates use no JS built-in beyond the `undefined` / null distinction, which `Option<&Value>` carries
 not ported: nothing
 doubts: the predicates take Option<&Value> (None = undefined) per the conventions; find_postgres_default_null_equivalent_value collapses the repeated per-key ternaries of the ADDRESS/PHONES arms into shared helpers with the same outcome. default_composite_field_null_equivalent_value reproduces the upstream key ORDER (addressState before addressCountry before addressPostcode) because JSON.stringify consumers depend on it
+rules: regexes=none; js-runtime=none (undefined as None, null as Value::Null; no JS built-in); fixes=none pending
 
 ## Q-006 rest_filter_tokenizer
 status: done
@@ -88,9 +92,10 @@ rules: regexes=parseBaseFilter validity (see the regexes line) + root conjunctio
 ## Q-008 rest_path_parser
 status: done
 upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts
-tests: 13 of 13 upstream its (12 + the 4-method it.each as one ported test); 1 own
+tests: 16 of 16 upstream cases, counted per row (grep -cE '^\s*(it|test)\(' parse-core-path.utils.spec.ts = 12, plus the `it.each` over 4 methods = 16; the earlier log said 13, one test for the 4 rows); 1 own
 not ported: nothing
 doubts: method is Option<&str> (None = spec requests without a method, never PATCH). The ^/rest strip uses strip_prefix, which like upstream's anchored replace also eats the prefix of /restful/... paths; split('/').filter(Boolean) drops empty segments as upstream does
+rules: regexes=none (the `^/rest` replace is a strip_prefix, `split('/').filter(Boolean)` is split + filter); js-runtime=String.prototype split/replace semantics only, no golden file (the path functions are not in the supervisor's golden set); fixes=none pending
 
 ## Q-009 rest_order_by_parser
 status: done
@@ -122,6 +127,7 @@ upstream: packages/twenty-server/src/engine/api/utils/build-cursor-page.util.ts,
 tests: 3 of 3 upstream its; 1 own
 not ported: nothing
 doubts: takes Vec<TItem> by value (upstream's non-mutation is guaranteed by ownership rather than a copy); limit is usize
+rules: regexes=none; js-runtime=`slice(0, limit)` for a non-negative integer limit only (limit is usize; `Array.prototype.slice` with a negative or fractional limit is not modelled: the metadata pagination golden rows, 1821, go through it with integer limits); fixes=none pending
 
 ## Q-013 metadata_pagination
 status: partial
@@ -137,6 +143,7 @@ upstream: packages/twenty-server/src/engine/api/common/common-query-runners/util
 tests: 9 of 9 upstream its (is-record-filter-empty 9/9); 2 own for the two un-specced functions
 not ported: nothing
 doubts: and/or with a null value count as empty (upstream maps undefined to []); a defined NON-array and/or value would throw a TypeError upstream - here it counts as non-empty. resolve_filter_key_field_metadata takes three plain maps (name->id, join-column->id, id->field) with upstream's universalIdentifier indirection collapsed, per the queue note
+rules: regexes=none; js-runtime=undefined / null handling of `and` / `or` values (see doubts; not golden-checked, no golden file for this item); fixes=none pending
 
 ## Q-015 resolve_order_by_leaves
 status: done
