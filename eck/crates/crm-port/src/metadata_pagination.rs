@@ -27,7 +27,7 @@
 //! directs.
 
 use crate::build_cursor_page::{build_cursor_page, CursorPaginationDirection};
-use crate::js::js_number;
+use crate::js::{js_number, js_slice_range};
 use crate::port_errors::PortError;
 
 use crate::rest_pagination_params::{
@@ -193,15 +193,6 @@ pub fn build_metadata_cursor_page<T: HasId + Clone>(
     }
 }
 
-/// JS `String#slice(0, n)` with a float `n`: truncate towards zero.
-fn js_slice_end(n: f64) -> usize {
-    if n <= 0.0 {
-        0
-    } else {
-        n as usize
-    }
-}
-
 /// `paginateMetadataItemsById`: filter by id comparison, sort id DESC
 /// (reversed for backward), keep limit + 1.
 pub fn paginate_metadata_items_by_id<T: HasId + Clone>(
@@ -230,7 +221,9 @@ pub fn paginate_metadata_items_by_id<T: HasId + Clone>(
         fetched_items.sort_by(|a, b| b.id().cmp(a.id()));
     }
 
-    fetched_items.truncate(js_slice_end(pagination.limit + 1.0));
+    // .slice(0, pagination.limit + 1)
+    let window = js_slice_range(fetched_items.len(), 0.0, Some(pagination.limit + 1.0));
+    let fetched_items = fetched_items[window].to_vec();
 
     build_metadata_cursor_page(fetched_items, pagination)
 }
@@ -263,18 +256,25 @@ pub fn paginate_metadata_ordered_items<T: HasId + Clone>(
         return build_metadata_cursor_page(Vec::new(), pagination);
     }
 
+    // `slice` clamps to the length (paginate-metadata-ordered-items.util.ts:
+    // 30-38); a Rust range would panic for every list shorter than limit + 1
     let fetched_items: Vec<T> = if pagination.direction == CursorPaginationDirection::Backward {
+        // items.slice(0, cursorIndex ?? items.length).reverse().slice(0, limit + 1)
         let up_to = cursor_index.unwrap_or(items.len());
-        let mut window: Vec<T> = items[..up_to].to_vec();
+        let mut window: Vec<T> =
+            items[js_slice_range(items.len(), 0.0, Some(up_to as f64))].to_vec();
         window.reverse();
-        window.truncate(js_slice_end(pagination.limit + 1.0));
-        window
+        let limited = js_slice_range(window.len(), 0.0, Some(pagination.limit + 1.0));
+        window[limited].to_vec()
     } else {
-        let start = cursor_index.map_or(0, |index| index + 1);
-        let end = cursor_index.map_or(js_slice_end(pagination.limit + 1.0), |index| {
-            index + 1 + js_slice_end(pagination.limit + 1.0)
-        });
-        items[start..end.max(start)].to_vec()
+        // items.slice((cursorIndex ?? -1) + 1, (cursorIndex ?? -1) + limit + 2)
+        let cursor = cursor_index.map_or(-1.0, |index| index as f64);
+        items[js_slice_range(
+            items.len(),
+            cursor + 1.0,
+            Some(cursor + pagination.limit + 2.0),
+        )]
+        .to_vec()
     };
 
     build_metadata_cursor_page(fetched_items, pagination)
@@ -915,5 +915,214 @@ mod tests {
         assert!(
             matches!(error, PortError::RestInputRequestParser(e) if e.message() == "limit '-1' is invalid. Should be an integer")
         );
+    }
+
+    // ---- golden replay (eck/contract/js-golden/metadata-pagination.json)
+
+    fn page_value(page: &MetadataCursorPage<Item>) -> Value {
+        json!({
+            "items": page.items.iter().map(|i| json!({"id": i.id})).collect::<Vec<_>>(),
+            "pageInfo": {
+                "hasNextPage": page.page_info.has_next_page,
+                "hasPreviousPage": page.page_info.has_previous_page,
+                "startCursor": page.page_info.start_cursor,
+                "endCursor": page.page_info.end_cursor,
+            }
+        })
+    }
+
+    fn pagination_value(pagination: &MetadataCursorPagination) -> Value {
+        let id_or_undefined = |id: &Option<String>| {
+            id.clone()
+                .map(Value::String)
+                .unwrap_or_else(crate::golden::undefined)
+        };
+        json!({
+            "limit": crate::golden::num(pagination.limit),
+            "direction": pagination.direction.as_str(),
+            "afterId": id_or_undefined(&pagination.after_id),
+            "beforeId": id_or_undefined(&pagination.before_id),
+        })
+    }
+
+    #[test]
+    fn golden_metadata_pagination() {
+        use crate::golden::{self, as_f64_tagged, query_param, tag, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/metadata-pagination.json"
+        ));
+        let thrown = |error: &PortError| Outcome::Throws {
+            message: error.message().to_string(),
+            code: error.code().map(String::from),
+            user_friendly_message: error.user_friendly_message().map(String::from),
+        };
+        let stats = golden::replay("metadata-pagination", &golden, |row| {
+            match row.function.as_deref() {
+                Some(function @ ("paginateMetadataOrderedItems" | "paginateMetadataItemsById")) => {
+                    let Some(list) = row.input.get("items").and_then(|v| v.as_array()) else {
+                        return Outcome::Unsupported("items".into());
+                    };
+                    let items: Vec<Item> = list
+                        .iter()
+                        .filter_map(|v| v.get("id").and_then(|id| id.as_str()).map(item))
+                        .collect();
+                    if items.len() != list.len() {
+                        return Outcome::Unsupported("item without an id".into());
+                    }
+                    let p = &row.input["pagination"];
+                    let optional_id = |key: &str| -> Option<String> {
+                        p.get(key).and_then(|v| v.as_str()).map(String::from)
+                    };
+                    let Some(limit) = p.get("limit").and_then(as_f64_tagged) else {
+                        return Outcome::Unsupported("limit".into());
+                    };
+                    let pagination = MetadataCursorPagination {
+                        limit,
+                        direction: if p["direction"] == "backward" {
+                            CursorPaginationDirection::Backward
+                        } else {
+                            CursorPaginationDirection::Forward
+                        },
+                        after_id: optional_id("afterId"),
+                        before_id: optional_id("beforeId"),
+                    };
+                    let page = if function == "paginateMetadataOrderedItems" {
+                        paginate_metadata_ordered_items(&items, &pagination)
+                    } else {
+                        paginate_metadata_items_by_id(&items, &pagination)
+                    };
+                    Outcome::Output(page_value(&page))
+                }
+                Some("parseGraphqlMetadataPagination") => {
+                    let paging = &row.input["paging"];
+                    let int = |key: &str| -> Result<Option<i64>, Outcome> {
+                        match paging.get(key) {
+                            None => Ok(None),
+                            Some(v) if tag(v) == Some("undefined") => Ok(None),
+                            Some(v) => v.as_i64().map(Some).ok_or_else(|| {
+                                Outcome::Unsupported(format!("{key} is not an Int"))
+                            }),
+                        }
+                    };
+                    let text = |key: &str| -> Option<String> {
+                        paging.get(key).and_then(|v| v.as_str()).map(String::from)
+                    };
+                    let input = if tag(paging) == Some("undefined") {
+                        None
+                    } else {
+                        let (first, last) = match (int("first"), int("last")) {
+                            (Ok(first), Ok(last)) => (first, last),
+                            (Err(outcome), _) | (_, Err(outcome)) => return outcome,
+                        };
+                        Some(CursorPagingInput {
+                            first,
+                            last,
+                            after: text("after"),
+                            before: text("before"),
+                        })
+                    };
+                    match parse_graphql_metadata_pagination(input.as_ref(), None, None) {
+                        Ok(pagination) => Outcome::Output(pagination_value(&pagination)),
+                        Err(error) => thrown(&error),
+                    }
+                }
+                Some("parseMetadataRestPagination") => {
+                    let read = |key: &str| query_param(&row.input, key);
+                    let (limit, starting_after, ending_before) =
+                        match (read("limit"), read("starting_after"), read("ending_before")) {
+                            (Ok(a), Ok(b), Ok(c)) => (a, b, c),
+                            (Err(why), _, _) | (_, Err(why), _) | (_, _, Err(why)) => {
+                                return Outcome::Unsupported(why)
+                            }
+                        };
+                    let query = MetadataRestPaginationQuery {
+                        limit: limit.as_ref(),
+                        starting_after: starting_after.as_ref(),
+                        ending_before: ending_before.as_ref(),
+                    };
+                    match parse_metadata_rest_pagination(&query) {
+                        Ok(pagination) => Outcome::Output(pagination_value(&pagination)),
+                        Err(error) => thrown(&error),
+                    }
+                }
+                other => Outcome::Unsupported(format!("function {other:?}")),
+            }
+        });
+        assert_eq!(stats.replayed, 1821);
+        // The 10 optional rows hold cursors with a trailing newline, which
+        // Node's `Buffer.from(cursor, 'base64')` skips and `crm_core`'s strict
+        // decoder rejects: 3 of them reach the decoder and differ (declared:
+        // the strict decoder is by design), 7 are answered before decoding.
+        assert_eq!(stats.optional_replayed, 10);
+        assert_eq!(stats.optional_mismatched, 3);
+    }
+
+    // ---- slice clamping: lists shorter than limit + 1 must not panic
+    // (paginate-metadata-ordered-items.util.ts:35-38 uses `slice`)
+
+    fn page_ids(page: &MetadataCursorPage<Item>) -> Vec<&str> {
+        page.items.iter().map(|i| i.id.as_str()).collect()
+    }
+
+    fn forward(limit: f64, after: Option<&str>) -> MetadataCursorPagination {
+        MetadataCursorPagination {
+            limit,
+            direction: CursorPaginationDirection::Forward,
+            after_id: after.map(String::from),
+            before_id: None,
+        }
+    }
+
+    #[test]
+    fn ordered_pages_of_short_lists_do_not_panic() {
+        // empty list: with the REST default limit 60 every list under 61 items
+        let empty = paginate_metadata_ordered_items::<Item>(&[], &forward(60.0, None));
+        assert!(empty.items.is_empty());
+        assert!(!empty.page_info.has_next_page && !empty.page_info.has_previous_page);
+        assert_eq!(empty.page_info.start_cursor, None);
+
+        // one item, limit larger than the list
+        let one = paginate_metadata_ordered_items(&[item("only")], &forward(60.0, None));
+        assert_eq!(page_ids(&one), ["only"]);
+        assert!(!one.page_info.has_next_page);
+
+        // cursor on the last element: an empty page that has a previous page
+        let list = ordered_items();
+        let after_last = paginate_metadata_ordered_items(&list, &forward(60.0, Some("fourth")));
+        assert!(after_last.items.is_empty());
+        assert!(after_last.page_info.has_previous_page);
+
+        // backward from the first element is empty, backward with a huge limit is the head
+        let backward = |limit: f64, before: &str| MetadataCursorPagination {
+            limit,
+            direction: CursorPaginationDirection::Backward,
+            after_id: None,
+            before_id: Some(before.to_string()),
+        };
+        assert!(
+            paginate_metadata_ordered_items(&list, &backward(60.0, "first"))
+                .items
+                .is_empty()
+        );
+        assert_eq!(
+            page_ids(&paginate_metadata_ordered_items(
+                &list,
+                &backward(60.0, "third")
+            )),
+            ["first", "second"]
+        );
+    }
+
+    #[test]
+    fn by_id_pages_of_short_lists_do_not_panic() {
+        let empty = paginate_metadata_items_by_id::<Item>(&[], &forward(60.0, None));
+        assert!(empty.items.is_empty());
+        let list = [item(UUID_B), item(UUID_A)];
+        let page = paginate_metadata_items_by_id(&list, &forward(60.0, None));
+        assert_eq!(page_ids(&page), [UUID_B, UUID_A]);
+        // cursor on the smallest id: nothing is smaller
+        let after_smallest = paginate_metadata_items_by_id(&list, &forward(60.0, Some(UUID_A)));
+        assert!(after_smallest.items.is_empty());
     }
 }

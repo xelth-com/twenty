@@ -220,6 +220,32 @@ pub fn js_order_own_keys(mut entries: Vec<(String, Value)>) -> Map<String, Value
     entries.into_iter().collect()
 }
 
+/// The index range `Array.prototype.slice(start, end)` selects from a list
+/// of `length` items: each argument goes through ToIntegerOrInfinity (NaN is
+/// 0, fractions truncate), a negative one counts from the end, and both are
+/// clamped to `0..=length`; `end` of `None` is `undefined` (the length). It
+/// never panics: `items.slice(0, 61)` of a 2-item list is the whole list,
+/// where the Rust range `items[0..61]` panics (the metadata pagination bug of
+/// review 02). Same rules as `String.prototype.slice`.
+pub fn js_slice_range(length: usize, start: f64, end: Option<f64>) -> std::ops::Range<usize> {
+    let len = length as f64;
+    let resolve = |argument: f64| -> usize {
+        if argument.is_nan() {
+            return 0;
+        }
+        let integer = argument.trunc();
+        let absolute = if integer < 0.0 {
+            (len + integer).max(0.0)
+        } else {
+            integer.min(len)
+        };
+        absolute as usize
+    };
+    let from = resolve(start);
+    let to = end.map_or(length, resolve);
+    from..to.max(from)
+}
+
 /// A digit predicate for one radix.
 type DigitCheck = fn(char) -> bool;
 
@@ -682,5 +708,27 @@ mod tests {
         assert_eq!(js_substring("abc", 0.0, -1.0), "");
         assert_eq!(js_substring("abc", f64::INFINITY, 0.0), "abc");
         assert_eq!(js_substring("abc", 1.9, 2.9), "b");
+    }
+
+    #[test]
+    fn js_slice_range_clamps_like_array_slice() {
+        // each expectation was printed by `node -e` for `[0, 1, 2].slice(start, end)`
+        let pick = |start: f64, end: Option<f64>| -> Vec<usize> {
+            js_slice_range(3, start, end).collect()
+        };
+        assert_eq!(pick(0.0, Some(61.0)), [0, 1, 2]);
+        assert_eq!(pick(-1.0, None), [2]);
+        assert_eq!(pick(1.0, Some(-1.0)), [1]);
+        assert_eq!(pick(5.0, Some(9.0)), Vec::<usize>::new());
+        assert_eq!(pick(f64::NAN, Some(2.0)), [0, 1]);
+        assert_eq!(pick(0.0, Some(f64::NAN)), Vec::<usize>::new());
+        assert_eq!(pick(-9.0, Some(2.0)), [0, 1]);
+        assert_eq!(pick(1.9, Some(2.9)), [1]);
+        assert_eq!(pick(2.0, Some(1.0)), Vec::<usize>::new());
+        assert_eq!(pick(-1.0, Some(-1.0)), Vec::<usize>::new());
+        assert_eq!(pick(0.0, Some(f64::INFINITY)), [0, 1, 2]);
+        assert_eq!(pick(f64::NEG_INFINITY, Some(2.0)), [0, 1]);
+        assert_eq!(pick(1.0, Some(f64::NEG_INFINITY)), Vec::<usize>::new());
+        assert_eq!(js_slice_range(0, 0.0, Some(61.0)), 0..0);
     }
 }
