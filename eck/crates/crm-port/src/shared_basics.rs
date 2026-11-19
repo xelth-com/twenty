@@ -55,6 +55,20 @@ pub fn is_valid_uuid(value: &str) -> bool {
         .is_match(value)
 }
 
+/// The `uuid` npm package's `validate`: SHAPE only (8-4-4-4-12 hex,
+/// case-insensitive) — the nil UUID and any version/variant pass, unlike
+/// Twenty's own [`is_valid_uuid`]. Used where upstream calls
+/// `uuidValidate` directly (metadata pagination cursors, REST metadata).
+pub fn uuid_validate(value: &str) -> bool {
+    static UUID_VALIDATE_REGEX: OnceLock<Regex> = OnceLock::new();
+    UUID_VALIDATE_REGEX
+        .get_or_init(|| {
+            Regex::new(r"(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+                .expect("valid uuid shape regex")
+        })
+        .is_match(value)
+}
+
 /// `escapeForIlike`: a backslash before every `\`, `%` and `_`.
 pub fn escape_for_ilike(value: &str) -> String {
     let mut out = String::with_capacity(value.len());

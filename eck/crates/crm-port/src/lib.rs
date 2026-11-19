@@ -10,6 +10,7 @@ pub mod build_cursor_page;
 pub mod composite_type_definitions;
 pub mod error_mapping;
 pub mod js;
+pub mod metadata_pagination;
 pub mod null_equivalent;
 pub mod port_errors;
 pub mod query_constants;
