@@ -1,0 +1,32 @@
+# GLM porting log
+
+One entry per queue item, per `GLM_AGENT_BRIEF.md`.
+
+## session preamble
+Before the first item the branch's `eck/` workspace tree had been deleted
+from git by an eck-snapshot migration that moved it to the ignored `.eck/`
+directory (commit 9fab1ad1eb). The brief, the check script and the allowlist
+all define `eck/` as the tracked location, so commit bd5afca8ef restored the
+tree from c80317ba23 (byte-identical to `.eck/`, verified) and allow-listed
+the `.gitignore` ignore line the tooling appends. All work happens under
+`eck/`; `.eck/` (tool metadata) is left untouched.
+
+## Q-001 port_errors
+status: done
+upstream: packages/twenty-server/src/engine/api/common/common-query-runners/errors/common-query-runner.exception.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/errors/graphql-query-runner.exception.ts, packages/twenty-server/src/engine/api/graphql/direct-execution/errors/graphql-direct-execution.exception.ts, packages/twenty-server/src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts, packages/twenty-server/src/engine/core-modules/record-transformer/record-transformer.exception.ts, packages/twenty-server/src/engine/record-filter/exceptions/record-filter.exception.ts, packages/twenty-server/src/engine/constants/standard-error-message.constant.ts
+tests: 0 of 0 upstream cases (no spec files); 15 own
+not ported: nothing
+doubts: `CustomException` (src/utils/custom-exception.ts) was modelled as the
+  struct `CustomException<C> { message, code, user_friendly_message }` per the
+  queue note; the base class itself was not read. `userFriendlyMessage` is a
+  lingui descriptor upstream; stored as the English text of `msg` (none of
+  these seven files interpolates). `PortError` adds the code-less
+  `BadRequest(String)` and `UserInputError(String)` variants the later parser
+  items need; their `user_friendly_message()` is None by design.
+
+## Q-056 error_mapping
+status: done
+upstream: packages/twenty-server/src/engine/api/common/common-query-runners/utils/common-query-runner-to-rest-api-exception-handler.util.ts, packages/twenty-server/src/engine/api/common/common-query-runners/utils/common-query-runner-to-graphql-api-exception-handler.util.ts, packages/twenty-server/src/engine/api/graphql/workspace-query-runner/utils/record-filter-graphql-api-exception-handler.util.ts, packages/twenty-server/src/engine/core-modules/record-transformer/utils/record-transformer-graphql-api-exception-handler.util.ts, packages/twenty-server/src/engine/api/rest/utils/workspace-query-runner-rest-api-exception-handler.util.ts, packages/twenty-server/src/engine/core-modules/graphql/utils/graphql-errors.util.ts (opened for the error-class extension codes)
+tests: 0 of 0 upstream cases (no spec files); 15 own
+not ported: the dispatcher branches for RecordShareException, UsageLimitException, ThrottlerException and TwentyOrmException (not Q-001 exception types; they fall through to the rethrow); the RecordValidationRuleException branch (Enterprise-licensed feature - exception and branch both left out); the CommonSelectFieldsException TYPE is not modelled, only its `'fields' parameter invalid. <message>` message format is ported as format_common_select_fields_rest_error
+doubts: `NotFoundError(error)` upstream keeps message=exception.message with subCode/userFriendlyMessage extensions - reproduced as GraphqlApiException { code, message, sub_code, user_friendly_message }; only the four error classes the ported handlers construct are in GraphqlErrorCode, not the whole 16-value ErrorCode enum
