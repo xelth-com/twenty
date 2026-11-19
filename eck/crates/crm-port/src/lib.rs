@@ -1,0 +1,9 @@
+//! Ports of pure TypeScript functions of Twenty's server (`packages/`), one
+//! module per queue item of `eck/docs/GLM_QUEUE.md`. Each ported function
+//! names the upstream file it comes from; the tests are upstream's own spec
+//! cases wherever a spec file exists. The crate stays free of I/O, async and
+//! databases so it is unit-testable like `crm-core`.
+
+#![forbid(unsafe_code)]
+
+pub mod port_errors;
