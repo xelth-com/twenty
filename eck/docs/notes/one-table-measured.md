@@ -1,5 +1,7 @@
 # One table, measured (WP-043)
 
+> Produced by the one-table writer that `crm-store` had at commit 95e3786948 (unchanged since WP-046); since WP-047 that writer lives on in `crates/crm-bench/src/onetable.rs` (a frozen copy), because `crm-store` itself now writes a table per object.
+
 **D2 as it stands - one table, the key range of an object as the access path - fails its first-page bar by a factor of 22 at 100,000 records (p95 2,240 ms against 100 ms) and by 24 at 1,000,000 (11,983 ms against 500 ms); with a workspace/object index (variant B) it is worse (2,487 ms and 25,947 ms). With one purpose-defined composite index per sort order the same page costs 7.0 ms and 5.4 ms at p95 and passes by a factor of 14 and 93. The one-table design therefore holds only if every ordering and every selective filter a list offers gets an index defined on the shared table; the queries that no b-tree index serves (a substring in `city`, a 60-id `IN` list, a sort whose tie-break runs against the index) fail at both sizes.**
 
 Everything below was measured by `eck/crates/crm-bench`; the numbers are in

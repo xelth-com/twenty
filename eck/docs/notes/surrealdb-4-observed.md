@@ -56,7 +56,9 @@ any of it. Layers above `crm-store` are written from it.
 
 ## Forms that worked, and forms that did not
 
-- Record-id range (probe; the kept form is tested by `range`):
+- Record-id range (probe; used by the one shared table until WP-047, which moved
+  the store to a table per object - see the last section; `range` now tests the
+  object's table):
   `type::record('t', $lo..$hi)` with bound strings WORKS. Literal
   `t:⟨a/b/⟩..⟨a/b0⟩` and ``t:`a/b/`..`a/b0` `` work. `t:'a'..'b'` is a parse
   error; `t:$lo..$hi` and `t:($lo)..($hi)` are parse errors ("expected a
@@ -317,3 +319,76 @@ Tests: `reads_that_are_not_harmless`,
 - **Tried and NO**: the database's own roles. A viewer of the database reads
   every table (`other_t` in the test); roles are owner / editor / viewer and
   carry no table list.
+
+## A table per object (WP-047)
+
+The store keeps a record in a table of its object, `crm_r_<object id, 32 hex
+digits>`, under the record's UUID. What the tests showed about the engine
+while it was built (tests in `crates/crm-store/tests/store.rs`):
+
+- **A table name as a binding** (`observed_bound_table_names`). With a bound
+  string `$t`: `DEFINE TABLE IF NOT EXISTS $t SCHEMAFULL`, `DEFINE FIELD ... ON
+  $t`, `DEFINE INDEX ... ON $t FIELDS ...`, `INSERT INTO $t [...]`, `INFO FOR
+  TABLE $t [STRUCTURE]` and `INFO FOR INDEX ... ON $t` all work. In `FROM` the
+  form is `type::table($t)`: it returns the rows and the planner uses the
+  table's indexes through it (`IndexScan` for `ORDER BY data.x LIMIT 1` and for
+  `WHERE data.x = 1`; also `t6_index`). Not accepted: `INSERT INTO
+  type::table($t)` (a parse error of the whole call) and `DEFINE TABLE
+  type::table($t)` (the statement fails: "Expected `table name`"). A bare
+  `FROM $t` is the string, not the table. The index's name and its comment
+  can be bound too (`DEFINE INDEX IF NOT EXISTS $n ON $t FIELDS data.a COMMENT
+  $c`, used by `ensure_index`); the columns after `FIELDS` cannot, which is why
+  they are the one formatted text of the crate, behind the identifier check.
+  So the table name is bound everywhere in `crm-store`.
+- **A write to a table that was never defined defines it**, schemaless, with no
+  fields and permissions NONE (`INSERT INTO crm_r_other [{id: 'a', anything: 1}]`
+  succeeds; `INFO FOR DB` then shows `TYPE ANY SCHEMALESS PERMISSIONS NONE`;
+  `observed_bound_table_names`). `apply` therefore defines a table with its
+  fields before any write, and `ensure_index` refuses an object with no table
+  rather than let `DEFINE INDEX` define one.
+- **A read of a table that was never defined is an error**, also by record id
+  (`type::record($t, 'x')`) and from a list of record ids (`SELECT ... FROM
+  $ids`), "The table '...' does not exist" (`observed_undefined_table`, and
+  `t2_ensure_object`). `INFO FOR TABLE $t STRUCTURE` of such a table is not an
+  error: empty `fields` and `indexes` (`observed_undefined_table`).
+- **A definition takes part in a client transaction**
+  (`a_definition_takes_part_in_the_transaction`). `DEFINE TABLE` and `DEFINE
+  FIELD`, also in a `FOR $t IN $tables { ... }` loop with the name bound, run
+  inside `begin()`; the table can be written and read in the same transaction;
+  `cancel()` leaves no table; `commit()` keeps it; a failed statement after the
+  definition refuses the commit and the table is not there afterwards. So
+  `apply` defines the tables it addresses inside its own transaction: a batch
+  that fails leaves no table behind (`t4_a_batch_across_three_objects`).
+- **One `INSERT` per table in one statement**: `FOR $g IN $groups { LET $tb =
+  $g.t; INSERT INTO $tb $g.rows RETURN NONE; }` writes each group into its
+  table (`apply`; 1,000 creates over 10 objects in one batch took 2.9-3.9 s alone
+  and 3.9 s beside the other tests, against 3.4 s for 1,000 into one object
+  under the same load: `t10_large_batch_over_ten_objects`; the single-table
+  version took 3.5, 4.2 and 5.7 s in three runs of its `large_batch`).
+- **`record::tb(id)`** gives the table of a record id; `apply` needs it
+  because two objects may hold the same record UUID (`t3_same_id_in_two_objects`).
+- **Building an index** (`index_build_state_and_reading_meanwhile`, `t6_index`,
+  `t8_reopen`). `DEFINE INDEX ... CONCURRENTLY` returns at once (about 10 ms
+  over 100,000 rows in a probe; over 20,000 rows `ensure_index` returns
+  `Building`, asserted); without `CONCURRENTLY` the statement waits for the
+  build (the engine's own documentation, not tested here), so the store does not
+  use that form. `INFO FOR INDEX name ON table` answers `building.status`:
+  `started`, then `indexing` (with counters), then `ready`; `error` exists when
+  a build failed (from the engine's sources and its own tests, not seen here).
+  `INFO FOR TABLE ... STRUCTURE` lists the indexes as `{name, cols, comment}`
+  with `cols` like `["data.name.lastName"]`.
+- **Reading while an index builds**: the query is answered correctly - by a scan
+  and a sort, `EXPLAIN` shows no `IndexScan` - and slowly: at 100,000 rows in
+  a probe `ORDER BY data.a LIMIT 3` took 3.9 s while the index was being built
+  and 8-25 ms after (debug build, `kv-mem`). The test asserts the plan and the
+  answer at 20,000 rows. A write made meanwhile (`apply`, one create) goes
+  through and is in the index when it is ready (the ordered query returns it
+  first). The index is used by the planner from the moment its status is
+  `ready`.
+- **Reopening**: a SurrealKV store closed and opened again keeps the object
+  tables, the rows, and the indexes, with state `ready`, read by a store that
+  never defined them (`t8_reopen`).
+- **Identifiers as `data` path segments**: every word tried parses after `data.`
+  or `data.a.` in `FIELDS` (`select`, `none`, `in`, `id`, `true`, `null`,
+  `order`, `limit`, `ONLY`, `WHERE`, `FROM`, `and`, `type`, `count`, `_`,
+  `__x`; `t7_hostile_paths` defines indexes on keyword segments).

@@ -1,15 +1,16 @@
 //! What the benchmark needs of a layout beyond `Store::read`: definitions,
-//! creating rows, replacing a row - the one table (`StandaloneStore`, through
-//! `Store::apply` and its `define` door) and layout D (`PerStore`, through its
-//! own `apply_on`). And the write measurements, written once for both.
+//! creating rows, replacing a row - the one table (`OneTableStore`, the
+//! frozen writer of that layout, through `Store::apply` and its `define` door)
+//! and layout D (`PerStore`, through its own `apply_on`). And the write measurements, written once for both.
 
 use std::time::Instant;
 
 use async_trait::async_trait;
-use crm_store::{Change, Data, RecordKey, ReplaceKind, StandaloneStore, Store, WriteBatch};
+use crm_store::{Change, Data, RecordKey, ReplaceKind, Store, WriteBatch};
 use serde_json::{json, Value};
 
 use crate::generate::{table_of, NOW};
+use crate::onetable::{OneTableStore, ToId};
 use crate::perobject::PerStore;
 use crate::queries::bind_one;
 use crate::run::stats;
@@ -52,7 +53,7 @@ fn changed(out: &[Value], n: usize) -> Result<(u64, Data), String> {
 }
 
 #[async_trait]
-impl Bench for StandaloneStore {
+impl Bench for OneTableStore {
     async fn ddl(&self, statements: &str) -> Result<(), String> {
         self.define(statements)
             .await

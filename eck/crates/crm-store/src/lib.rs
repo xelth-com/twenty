@@ -11,6 +11,18 @@
 //! implementation that hands writes to the WMS is a later package; it
 //! implements the same trait.
 //!
+//! **Layout.** A record lives in a table of its object, `crm_r_<object id>`,
+//! under its UUID ([`key`]); the rows of one object share nothing with the
+//! rows of another, so an index of one object never carries another's rows
+//! (ARCHITECTURE D2). A table must exist before it is read: a caller runs
+//! [`Store::ensure_object`] for every object it knows when it starts, because
+//! a `SELECT` from an object whose table was never defined is an error of that
+//! statement, not an empty result. [`Store::apply`] defines the tables of the
+//! changes it applies by itself, so the first write to a new object needs no
+//! `ensure_object`, but a read before that first write does. Indexes are
+//! defined on demand with [`Store::ensure_index`]; the store keeps no list of
+//! them, it reads them back from the database.
+//!
 //! **Runtime requirement.** The embedded engine needs deep stacks: run the
 //! store on a multi-threaded Tokio runtime whose worker threads have at least
 //! 10 MiB of stack (`Builder::thread_stack_size`), as the SurrealDB SDK's own
@@ -20,11 +32,12 @@
 use async_trait::async_trait;
 use uuid::Uuid;
 
+mod index;
 pub mod key;
 mod schema;
 mod standalone;
 
-pub use key::{object_range, object_source, KEY_PROJECTION};
+pub use key::{object_source, table_of, KEY_PROJECTION};
 pub use standalone::{Options, StandaloneStore};
 
 /// Named parameters of a read statement.
@@ -48,12 +61,54 @@ pub trait Store: Send + Sync {
     /// Events of this store with `seq` greater than `after`, ascending, at most `limit`.
     async fn events_after(&self, after: u64, limit: usize) -> Result<Vec<Event>, StoreError>;
 
+    /// Define the object's table if it is not defined. Idempotent, cheap when it exists.
+    ///
+    /// The table does not record `workspace`: an object's id belongs to one
+    /// workspace, and every row carries it (see [`Store::apply`]).
+    async fn ensure_object(&self, workspace: Uuid, object: Uuid) -> Result<(), StoreError>;
+
+    /// Define an index over paths of `data` on the object's table, if not defined. Idempotent.
+    ///
+    /// The index is over `data.<path>` for each path, in the order given; the
+    /// store neither adds nor reorders paths. A path is a list of segments,
+    /// each an identifier (`[A-Za-z_][A-Za-z0-9_]{0,62}`); an empty list, an
+    /// empty path, a segment of any other form, or more than eight paths is
+    /// [`StoreError::Invalid`] and nothing is sent to the database. The
+    /// object's table must be defined (`ensure_object`, or a first write),
+    /// otherwise the call is `Invalid` too.
+    ///
+    /// The engine builds the index without blocking writes, so the call
+    /// returns at once with [`IndexState::Building`] (or `Ready` when the
+    /// build was already over). A query runs while an index builds, but does
+    /// not use it until it is ready.
+    async fn ensure_index(&self, object: Uuid, index: &IndexSpec)
+        -> Result<IndexState, StoreError>;
+
+    /// The indexes of the object's table that this store defined, as the
+    /// database has them (an object with no table has none).
+    async fn indexes(&self, object: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError>;
+
     /// This store's origin id (see "Events").
     fn origin(&self) -> &str;
 }
 
+/// An index over paths of a record's `data`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct IndexSpec {
+    /// Each path is under `data`: `["createdAt"]`, `["name", "lastName"]`.
+    pub paths: Vec<Vec<String>>,
+}
+
+/// Whether the query planner can use an index yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum IndexState {
+    Ready,
+    Building,
+}
+
 /// The address of one record: workspace, object (its metadata id) and the
-/// record's own id. See [`key`] for its string form.
+/// record's own id. The object names the table, the id the row in it (see
+/// [`key`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct RecordKey {
     pub workspace: Uuid,

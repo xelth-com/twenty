@@ -13,6 +13,7 @@
 
 mod bench;
 mod generate;
+mod onetable;
 mod per;
 mod perobject;
 mod queries;
@@ -22,7 +23,9 @@ mod run;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use crm_store::{Options, StandaloneStore, Store};
+use crm_store::Store;
+
+use crate::onetable::{OneTableStore, Options};
 
 /// The store's own timeout, long enough for an index build at 1,000,000
 /// records. Reads are bounded by the benchmark's own, shorter, timeout.
@@ -84,8 +87,8 @@ pub fn store_dir(dir: &Path) -> PathBuf {
     dir.join("store")
 }
 
-pub async fn open_store(dir: &Path) -> Result<StandaloneStore, String> {
-    StandaloneStore::open(
+pub async fn open_store(dir: &Path) -> Result<OneTableStore, String> {
+    OneTableStore::open(
         &store_dir(dir),
         Options {
             query_timeout: STORE_TIMEOUT,
