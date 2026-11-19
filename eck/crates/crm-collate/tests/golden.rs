@@ -156,3 +156,8 @@ fn random_stress() {
 fn random_code_points_from_all_of_unicode() {
     replay_kind("unicode", 8, 160_000);
 }
+
+#[test]
+fn deep_runs_ideographs_and_ends_of_runs() {
+    replay_kind("deep", 10, 200_000);
+}

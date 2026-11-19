@@ -19,6 +19,7 @@ the pair, in `eck/docs/notes/text-collation.md`.
 | `corpus-000..001` | every distinct string value of the recorded answers of `eck/corpus/v2.59.3/*.jsonl` | 21,656 |
 | `alpha-000..002` | every string over a small alphabet (digit, combining mark, space, letters, an ideograph, an unlisted code point), up to length 4 or 5 | 23,855 |
 | `stress-000..001` | random strings over mixed symbols, the second with a third of them ideographs | 40,000 |
+| `deep-000..009` | built to break the rules of levels 2 and 4: runs of 2 to 40 elements of the backward section alone, between letters, at the ends and several in one text; the same run ended by a letter of each forward section, an ideograph, a collating element, an unlisted code point or the end of the text; two marks swapped deep inside a run; 1 to 60 ideographs before, between and after weights (sets 6-9: more than 20 of them before a long run, and the same ideographs with a few weights at different places); prefixes of one another inside a run; lengths up to 64 | 200,000 |
 | `unicode-000..007` | strings of 1 to 3 (sets 0-3) or 1 to 6 (sets 4-7) code points, half drawn from the listed code points and half from all of Unicode | 160,000 |
 
 ## How they were made
@@ -27,7 +28,7 @@ The inputs come from the generators in `gen/` (Node, no dependencies, seeded: th
 command makes the same strings):
 
 ```
-node gen/build.mjs chars            # kinds: chars | gen | corpus | alpha | stress | unicode
+node gen/build.mjs chars            # kinds: chars | gen | corpus | alpha | stress | unicode | deep
 node gen/build.mjs chars --oracle   # asks the oracle and writes the files
 ```
 

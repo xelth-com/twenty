@@ -1,5 +1,5 @@
 // Builds golden sets. Usage:  node build.mjs <kind> [--oracle] [from-set-number]
-//   kind: chars | gen | corpus | alpha | stress | unicode
+//   kind: chars | gen | corpus | alpha | stress | unicode | deep
 // Without --oracle only the input is generated and counted; with it, the oracle is asked
 // (at most 20000 strings per call) and the set files are written next to this directory.
 import { join } from 'node:path';
@@ -34,6 +34,10 @@ if (kind === 'chars') {
   const sets = unicodeSets();
   sets.forEach((_, i) => names.push(`unicode-${String(i).padStart(3, '0')}`));
   make = (i) => sets[i];
+} else if (kind === 'deep') {
+  const { deepSet, deepSet2, DEEP_SETS, DEEP2_SETS } = await import('./deep.mjs');
+  for (let i = 0; i < DEEP_SETS + DEEP2_SETS; i++) names.push(`deep-${String(i).padStart(3, '0')}`);
+  make = (i) => (i < DEEP_SETS ? deepSet(names[i]) : deepSet2(names[i]));
 } else {
   throw new Error('unknown kind ' + kind);
 }
