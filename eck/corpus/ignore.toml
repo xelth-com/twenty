@@ -44,3 +44,21 @@ reason = "cursor values come from our codec, from the stored document, not from 
 [[ignore]]
 path = "/data/*/pageInfo/endCursor"
 reason = "cursor values come from our codec, from the stored document, not from the raw Postgres text of the row"
+
+# WP-049: the cursors of connections nested in a record (`company { people { edges { cursor } pageInfo { startCursor } } }`).
+# The reference builds a nested cursor from the order of the ROOT request, applied to the nested record's own loaded values
+# (`encodeCursor` with the parent's `order`): with the root ordered by `position`, a nested person's cursor holds its `position` if the
+# selection loaded it. We answer the codec's cursor of the record's id alone. Nested cursors are never passed back (a non-null
+# `after` / `before` is refused), so they are ours by design, like the root's above. (The edges themselves are compared: a nested
+# connection with a different number of records differs at its `edges`.)
+[[ignore]]
+path = "/data/**/edges/*/cursor"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"
+
+[[ignore]]
+path = "/data/**/pageInfo/startCursor"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"
+
+[[ignore]]
+path = "/data/**/pageInfo/endCursor"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"

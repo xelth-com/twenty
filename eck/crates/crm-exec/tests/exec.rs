@@ -45,12 +45,21 @@ fn field(name: &str, field_type: FieldType) -> FieldMetadata {
     }
 }
 
+/// `person.company` and `company.people` point at each other.
+const PERSON_COMPANY_FIELD: u128 = 0xC0;
+const COMPANY_PEOPLE_FIELD: u128 = 0xA0;
+
 fn relation(name: &str, relation_type: RelationType, target: u128) -> FieldMetadata {
     let mut f = field(name, FieldType::Relation);
+    let (own, other) = match relation_type {
+        RelationType::ManyToOne => (PERSON_COMPANY_FIELD, COMPANY_PEOPLE_FIELD),
+        RelationType::OneToMany => (COMPANY_PEOPLE_FIELD, PERSON_COMPANY_FIELD),
+    };
+    f.id = Uuid::from_u128(own);
     f.relation = Some(RelationInfo {
         relation_type: Some(relation_type),
         target_object_id: Some(Uuid::from_u128(target)),
-        target_field_id: None,
+        target_field_id: Some(Uuid::from_u128(other)),
         morph_id: None,
     });
     f
@@ -800,16 +809,23 @@ test!(
             for statement in text.split(';').map(str::trim).filter(|s| !s.is_empty()) {
                 assert!(statement.contains(" LIMIT "), "no limit: {statement}");
                 assert!(statement.starts_with("SELECT "), "{statement}");
-                assert!(
-                    statement.contains("type::table($crm_table)"),
-                    "the table is bound: {statement}"
-                );
+                // every table is a binding (`crm_table`, or `crm_t<n>` when several statements share one read)
+                let tables: Vec<&str> = statement
+                    .match_indices("type::table($")
+                    .map(|(at, found)| {
+                        let rest = &statement[at + found.len()..];
+                        &rest[..rest.find(')').expect("a closed call")]
+                    })
+                    .collect();
+                assert!(!tables.is_empty(), "the table is bound: {statement}");
+                for name in tables {
+                    let table = bindings[name].as_str().expect("a bound table name");
+                    assert!(table.starts_with("crm_r_"), "{name}: {table}");
+                }
             }
             assert!(!text.contains("crm_r_"), "a table name in the text: {text}");
             assert!(!text.contains('\''), "a literal in the text: {text}");
             assert!(!text.contains("eng") && !text.contains("2026"), "{text}");
-            let table = bindings["crm_table"].as_str().unwrap();
-            assert!(table.starts_with("crm_r_"), "{table}");
         }
     }
 );
@@ -871,7 +887,7 @@ test!(an_aggregate_reads_one_count_and_no_rows, |f| {
 });
 
 test!(
-    a_many_to_one_relation_is_loaded_with_one_read_deleted_target_included,
+    a_many_to_one_relation_is_loaded_with_one_read_and_a_deleted_target_reads_as_none,
     |f| {
         let data = answer(
         &f,
@@ -888,8 +904,11 @@ test!(
             .collect();
         assert_eq!(nodes[0]["company"]["name"], "Acme");
         assert_eq!(nodes[0]["company"]["__typename"], "Company");
-        // the company of person 3 is soft-deleted; the reference loads it withDeleted
-        assert_eq!(nodes[1]["company"]["name"], "Zeta");
+        // The company of person 3 is soft-deleted. The reference loads it withDeleted and then answers
+        // the relation null, and the join column too (asked of it: a timeline activity whose
+        // `targetEckProbeId` names a soft-deleted eckProbe has `targetEckProbe: null` and `targetEckProbeId: null`).
+        assert_eq!(nodes[1]["company"], Value::Null);
+        assert_eq!(nodes[1]["companyId"], Value::Null);
         assert_eq!(nodes[2]["company"], Value::Null);
         assert_eq!(nodes[2]["companyId"], Value::Null);
         // one read for the page, one for the companies
@@ -939,10 +958,11 @@ test!(find_one, |f| {
             "{q}"
         );
     }
-    // a to-many relation is refused by name
+    // a to-many relation whose parent holds two records, shown, is refused by name
+    // (the reference gives them in no stated order)
     let m = answer(&f, "query O($id: UUID!) { company(filter: {id: {eq: $id}}) { id people { edges { node { id } } } } }", json!({"id": uuid(0xc1)})).await;
     assert!(
-        matches!(&m, Err(ExecError::Unsupported(m)) if m.contains("people")),
+        matches!(&m, Err(ExecError::Unsupported(m)) if m.contains("people") && m.contains("no stated order")),
         "{m:?}"
     );
 });
@@ -1276,7 +1296,7 @@ test!(
         // while another part of the request is not served, the request is refused, not rejected
         let refusal = answer_with_errors(
             &f,
-            "query Q { people(filter: {id: {eq: \"nope\"}}, orderBy: [{company: {name: AscNullsLast}}]) { totalCount } }",
+            "query Q { people(first: 0, filter: {id: {eq: \"nope\"}}) { totalCount } }",
             json!({}),
         )
         .await;
@@ -1284,5 +1304,492 @@ test!(
             matches!(refusal, Err(ExecError::Unsupported(_))),
             "{refusal:?}"
         );
+    }
+);
+
+// ---- WP-049: to-many relations in a selection --------------------------------------------------------------------------
+
+/// The statements read so far, as (text, bindings).
+fn statements(f: &Fixture) -> Vec<(String, Bindings)> {
+    f.store.statements.lock().unwrap().clone()
+}
+
+/// `count` people of company `company`, ids from `from`.
+fn people_of(ws: &WorkspaceMetadata, company: u128, from: u128, count: u128) -> Vec<Change> {
+    (from..from + count)
+        .map(|n| {
+            create(
+                ws,
+                PERSON,
+                n,
+                json!({"name": {"firstName": format!("P{n}")}, "position": n,
+                       "createdAt": "2026-11-18T10:00:00Z", "companyId": uuid(company)}),
+            )
+        })
+        .collect()
+}
+
+macro_rules! test_with {
+    ($name:ident, $extra:expr, |$f:ident| $body:block) => {
+        #[test]
+        fn $name() {
+            run(async {
+                let ws = workspace();
+                let $f = fixture_with($extra(&ws)).await;
+                $body
+            });
+        }
+    };
+}
+
+test_with!(
+    a_to_many_relation_is_counted_in_one_statement_and_a_count_stops_at_sixty,
+    |ws: &WorkspaceMetadata| people_of(ws, 0xc3, 100, 70),
+    |f| {
+        let data = answer(
+            &f,
+            "query Q { companies(orderBy: [{position: AscNullsFirst}]) { edges { node { id people { totalCount __typename } } } } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        let counts: Vec<(Value, Value)> = data["companies"]["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| {
+                (
+                    e["node"]["people"]["totalCount"].clone(),
+                    e["node"]["people"]["__typename"].clone(),
+                )
+            })
+            .collect();
+        // c1: people 1 and 2. c3: 70 people, shown as 60: the reference loads at most 60 per parent
+        // (asked of it: a member of 193 companies shows totalCount 60), whatever the selection.
+        assert_eq!(counts[0], (json!(2), json!("PersonConnection")));
+        assert_eq!(counts[1], (json!(60), json!("PersonConnection")));
+        // c2 is soft-deleted and not listed. Two reads: the companies; one statement for the relation
+        // (a GROUP BY with a limit), not one per parent.
+        let all = statements(&f);
+        assert_eq!(all.len(), 2, "{all:?}");
+        assert!(
+            all[1].0.contains("GROUP BY k") && all[1].0.contains("LIMIT $crm_n0"),
+            "{}",
+            all[1].0
+        );
+        assert_eq!(all[1].0.matches("SELECT").count(), 1);
+        // the table and the ids are bindings, never text
+        assert!(all[1].1.contains_key("crm_t0") && all[1].1.contains_key("crm_ids0"));
+        assert!(!all[1].0.contains("crm_r_"));
+    }
+);
+
+test!(a_parent_without_children_has_an_empty_connection, |f| {
+    let data = answer(
+        &f,
+        "query Q($id: UUID!) { company(filter: {id: {eq: $id}}) { id people { __typename totalCount pageInfo { __typename hasNextPage hasPreviousPage startCursor endCursor } edges { __typename cursor node { id } } } } }",
+        json!({"id": uuid(0xc3)}),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        data["company"]["people"],
+        json!({"__typename": "PersonConnection", "totalCount": 0,
+               "pageInfo": {"__typename": "PageInfo", "hasNextPage": false, "hasPreviousPage": false,
+                            "startCursor": null, "endCursor": null},
+               "edges": []})
+    );
+});
+
+test!(
+    a_parent_with_one_record_shows_it_whatever_the_selection,
+    |f| {
+        // company c2 (soft-deleted, found by naming deletedAt) holds person 3
+        let data = answer(
+        &f,
+        "query Q($id: UUID!) { company(filter: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}], id: {eq: $id}}) { id people { totalCount pageInfo { hasNextPage startCursor endCursor } edges { __typename cursor node { __typename id jobTitle company { id name } } } } } }",
+        json!({"id": uuid(0xc2)}),
+    )
+    .await
+    .unwrap();
+        let people = &data["company"]["people"];
+        assert_eq!(people["totalCount"], 1);
+        let edge = &people["edges"][0];
+        assert_eq!(edge["__typename"], "PersonEdge");
+        assert_eq!(edge["node"]["__typename"], "Person");
+        assert_eq!(edge["node"]["id"], uuid(3));
+        assert_eq!(edge["node"]["jobTitle"], "engineer");
+        // the to-one relation of the node is loaded too: the company is soft-deleted, so it reads as none
+        assert_eq!(edge["node"]["company"], Value::Null);
+        // the cursor is the codec's, of the record's id alone (the reference's, asked of it, for a
+        // find-one: base64url of {"id": ...})
+        let cursor = edge["cursor"].as_str().unwrap();
+        assert_eq!(people["pageInfo"]["startCursor"], cursor);
+        assert_eq!(people["pageInfo"]["endCursor"], cursor);
+        assert_eq!(people["pageInfo"]["hasNextPage"], false);
+        assert_eq!(
+            decode_cursor(cursor).unwrap().get("id").unwrap(),
+            &json!(uuid(3))
+        );
+    }
+);
+
+test!(
+    a_parent_with_several_records_is_refused_when_they_are_shown,
+    |f| {
+        for selection in [
+            "people { edges { node { id } } }",
+            "people { pageInfo { startCursor } }",
+            "people { totalCount edges { node { id } } }",
+        ] {
+            let q = format!(
+            "query Q($id: UUID!) {{ company(filter: {{id: {{eq: $id}}}}) {{ id {selection} }} }}"
+        );
+            match answer(&f, &q, json!({"id": uuid(0xc1)})).await {
+                Err(ExecError::Unsupported(m)) => assert!(
+                    m.contains("`people` of `company`")
+                        && m.contains("2 related records")
+                        && m.contains("no stated order"),
+                    "{selection}: {m}"
+                ),
+                other => panic!("{selection}: {other:?}"),
+            }
+        }
+        // counted only, the same parent is served
+        let data = answer(
+            &f,
+            "query Q($id: UUID!) { company(filter: {id: {eq: $id}}) { id people { totalCount } } }",
+            json!({"id": uuid(0xc1)}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(data["company"]["people"], json!({"totalCount": 2}));
+    }
+);
+
+test!(
+    the_relations_arguments_are_accepted_and_ignored_as_the_reference_does,
+    |f| {
+        let plain = answer(
+            &f,
+            "query Q { companies { edges { node { id people { totalCount } } } } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        let with_args = answer(
+        &f,
+        "query Q($n: Int) { companies { edges { node { id people(first: $n, offset: 5, filter: {jobTitle: {eq: \"zzz\"}}, orderBy: [{position: DescNullsLast}], foo: 1) { totalCount } } } } }",
+        json!({"n": 1}),
+    )
+    .await
+    .unwrap();
+        assert_eq!(plain, with_args);
+        // not on a plain field
+        assert!(matches!(
+            answer(&f, "query Q { companies { edges { node { id(first: 1) } } } }", json!({})).await,
+            Err(ExecError::Unsupported(m)) if m.contains("argument")
+        ));
+    }
+);
+
+test!(
+    many_parents_cost_one_statement_per_relation_not_one_per_parent,
+    |f| {
+        let data = answer(
+            &f,
+            "query Q { companies { edges { node { id people { totalCount } } } totalCount } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(data["companies"]["edges"].as_array().unwrap().len(), 2);
+        // two reads: the page and its count (one call), the relation (one call, one statement)
+        let all = statements(&f);
+        assert_eq!(all.len(), 2, "{all:?}");
+        assert_eq!(all[1].0.matches("SELECT").count(), 1);
+        // The records of the relation, shown, with a to-one of the nodes: the page, the relation's rows,
+        // the to-one targets of the nodes - three reads for two parents. (c2, c3: c2 holds person 3.)
+        let shown = answer(
+        &f,
+        "query Q($f: CompanyFilterInput) { companies(filter: $f) { edges { node { id people { edges { node { id company { id } } } } } } } }",
+        json!({"f": {"id": {"in": [uuid(0xc2), uuid(0xc3)]},
+                     "or": [{"deletedAt": {"is": "NULL"}}, {"deletedAt": {"is": "NOT_NULL"}}]}}),
+    )
+    .await;
+        assert!(shown.is_ok(), "{shown:?}");
+        let after = statements(&f);
+        assert_eq!(after.len() - all.len(), 3, "{:?}", &after[all.len()..]);
+        // the relation's rows are read with a limit of parents + 1, by the join column
+        let rows = &after[all.len() + 1];
+        assert!(
+            rows.0
+                .contains("WHERE data.companyId IN $crm_ids0 LIMIT $crm_n0"),
+            "{}",
+            rows.0
+        );
+        assert_eq!(rows.1["crm_n0"], json!(3));
+    }
+);
+
+test_with!(
+    a_soft_deleted_related_record_is_refused_by_name,
+    |ws: &WorkspaceMetadata| vec![create(
+        ws,
+        PERSON,
+        50,
+        json!({"name": {"firstName": "Gone"}, "position": 50, "companyId": uuid(0xc3),
+               "createdAt": "2026-11-18T10:00:00Z", "deletedAt": "2026-11-19T00:00:00Z"}),
+    )],
+    |f| {
+        for selection in ["people { totalCount }", "people { edges { node { id } } }"] {
+            let q = format!(
+                "query Q($id: UUID!) {{ company(filter: {{id: {{eq: $id}}}}) {{ id {selection} }} }}"
+            );
+            match answer(&f, &q, json!({"id": uuid(0xc3)})).await {
+                Err(ExecError::Unsupported(m)) => {
+                    assert!(m.contains("soft-deleted"), "{selection}: {m}")
+                }
+                other => panic!("{selection}: {other:?}"),
+            }
+        }
+    }
+);
+
+test!(
+    what_the_reference_refuses_or_leaves_empty_is_refused_here_by_name,
+    |f| {
+        for (query, needle) in [
+        (
+            "query Q { companies { edges { node { people { totalCount minCreatedAt } } } } }",
+            "aggregate field `minCreatedAt`",
+        ),
+        (
+            "query Q { companies { edges { node { people { edges { cursor } } } } } }",
+            "without `node`",
+        ),
+        (
+            "query Q { companies { edges { node { x: people { totalCount } } } } }",
+            "alias",
+        ),
+        (
+            "query Q { companies { edges { node { people @skip(if: true) { totalCount } } } } }",
+            "directive",
+        ),
+        (
+            "query Q { companies { edges { node { people } } } }",
+            "without fields",
+        ),
+    ] {
+        match answer(&f, query, json!({})).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.contains(needle), "{query}: {m}"),
+            other => panic!("{query}: {other:?}"),
+        }
+    }
+        // a to-many below a to-one that does not select `deletedAt` is empty in the reference (its copy of the to-one
+        // has no relations): served as it answers, `totalCount: 0`, though company c1 holds two people
+        let data = answer(
+        &f,
+        "query Q($id: UUID!) { person(filter: {id: {eq: $id}}) { company { id people { totalCount } } } }",
+        json!({"id": uuid(1)}),
+    )
+    .await
+    .unwrap();
+        assert_eq!(
+            data["person"]["company"]["people"],
+            json!({"totalCount": 0})
+        );
+        // with `deletedAt` selected the relation is there
+        let data = answer(
+        &f,
+        "query Q($id: UUID!) { person(filter: {id: {eq: $id}}) { company { id deletedAt people { totalCount } } } }",
+        json!({"id": uuid(1)}),
+    )
+    .await
+    .unwrap();
+        assert_eq!(
+            data["person"]["company"]["people"],
+            json!({"totalCount": 2})
+        );
+        // a name the reference's schema does not have is null in a nested connection too (asked of it)
+        let data = answer(
+        &f,
+        "query Q($id: UUID!) { company(filter: {id: {eq: $id}}) { people { fooBar totalCount } } }",
+        json!({"id": uuid(0xc3)}),
+    )
+    .await
+    .unwrap();
+        assert_eq!(
+            data["company"]["people"],
+            json!({"fooBar": null, "totalCount": 0})
+        );
+    }
+);
+
+test!(a_to_many_checks_the_target_and_the_fields_it_reads, |f| {
+    // the relation's target must be served
+    let only_companies = Fixture {
+        options: Options {
+            served: HashSet::from([Uuid::from_u128(COMPANY)]),
+            ..f.options.clone()
+        },
+        ..fixture().await
+    };
+    match answer(
+        &only_companies,
+        "query Q { companies { edges { node { people { totalCount } } } } }",
+        json!({}),
+    )
+    .await
+    {
+        Err(ExecError::Unsupported(m)) => assert!(
+            m.contains("`people`") && m.contains("not served natively"),
+            "{m}"
+        ),
+        other => panic!("{other:?}"),
+    }
+    // a key withheld from the importing key is not read through a relation: neither a field of the nodes ...
+    let title = Fixture {
+        options: Options {
+            withheld: HashMap::from([(
+                Uuid::from_u128(PERSON),
+                HashSet::from(["jobTitle".to_string()]),
+            )]),
+            ..f.options.clone()
+        },
+        ..fixture().await
+    };
+    match answer(
+        &title,
+        "query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }",
+        json!({}),
+    )
+    .await
+    {
+        Err(ExecError::Unsupported(m)) => assert!(
+            m.contains("`jobTitle` of `person`") && m.contains("FIELD_RESTRICTED"),
+            "{m}"
+        ),
+        other => panic!("{other:?}"),
+    }
+    // ... nor the join column
+    let join = Fixture {
+        options: Options {
+            withheld: HashMap::from([(
+                Uuid::from_u128(PERSON),
+                HashSet::from(["companyId".to_string()]),
+            )]),
+            ..f.options.clone()
+        },
+        ..fixture().await
+    };
+    match answer(
+        &join,
+        "query Q { companies { edges { node { people { totalCount } } } } }",
+        json!({}),
+    )
+    .await
+    {
+        Err(ExecError::Unsupported(m)) => assert!(m.contains("`companyId` of `person`"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    // the unrelated fields are served
+    assert!(answer(
+        &title,
+        "query Q { companies { edges { node { people { totalCount } } } } }",
+        json!({})
+    )
+    .await
+    .is_ok());
+});
+
+test!(
+    a_field_of_a_related_record_orders_the_page_and_a_deleted_or_missing_target_reads_as_null,
+    |f| {
+        // People 1 and 2: company c1 (position 1). Person 3: company c2 (position 2), soft-deleted. People 5 and 6:
+        // no company. Person 4 is deleted. A related record that is deleted or missing reads as null (the reference
+        // joins live records only).
+        let by = |dir: &'static str| {
+            let f = &f;
+            async move { people(f, json!({"orderBy": [{"company": {"position": dir}}]})).await }
+        };
+        assert_eq!(by("AscNullsLast").await, ["1", "2", "3", "5", "6"]);
+        assert_eq!(by("AscNullsFirst").await, ["3", "5", "6", "1", "2"]);
+        assert_eq!(by("DescNullsLast").await, ["1", "2", "3", "5", "6"]);
+        assert_eq!(by("DescNullsFirst").await, ["3", "5", "6", "1", "2"]);
+        // one statement for the page (the related records are read inside it), with the table as a binding
+        let all = statements(&f);
+        let last = all.last().unwrap();
+        assert!(
+            last.0.contains("type::record($crm_ot0, data.companyId)"),
+            "{}",
+            last.0
+        );
+        assert!(!last.0.contains("crm_r_"));
+        assert_eq!(
+            last.1["crm_ot0"],
+            json!(format!("crm_r_{}", Uuid::from_u128(COMPANY).simple()))
+        );
+        // with a text field of the related record the collation refuses, by name
+        let refusing = Fixture {
+            options: Options {
+                text_order: TextOrder::Refuse,
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        match answer(
+            &refusing,
+            PAGE,
+            json!({"orderBy": [{"company": {"name": "AscNullsLast"}}]}),
+        )
+        .await
+        {
+            Err(ExecError::Unsupported(m)) => {
+                assert!(m.contains("company.name") && m.contains("collation"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        // the related object must be served, and what is read of it not withheld
+        let only_people = Fixture {
+            options: Options {
+                served: HashSet::from([Uuid::from_u128(PERSON)]),
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        match answer(
+            &only_people,
+            PAGE,
+            json!({"orderBy": [{"company": {"position": "AscNullsLast"}}]}),
+        )
+        .await
+        {
+            Err(ExecError::Unsupported(m)) => assert!(
+                m.contains("`company`") && m.contains("not served natively"),
+                "{m}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        let withheld = Fixture {
+            options: Options {
+                withheld: HashMap::from([(
+                    Uuid::from_u128(COMPANY),
+                    HashSet::from(["position".to_string()]),
+                )]),
+                ..f.options.clone()
+            },
+            ..fixture().await
+        };
+        match answer(
+            &withheld,
+            PAGE,
+            json!({"orderBy": [{"company": {"position": "AscNullsLast"}}]}),
+        )
+        .await
+        {
+            Err(ExecError::Unsupported(m)) => assert!(m.contains("`position` of `company`"), "{m}"),
+            other => panic!("{other:?}"),
+        }
     }
 );

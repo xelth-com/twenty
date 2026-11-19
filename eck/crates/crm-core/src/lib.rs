@@ -14,6 +14,7 @@ pub mod filter;
 pub mod leaf;
 pub mod metadata;
 pub mod order;
+pub mod relation;
 pub mod select;
 #[cfg(test)]
 mod test_support;

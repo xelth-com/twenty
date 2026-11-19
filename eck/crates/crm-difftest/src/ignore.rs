@@ -30,7 +30,7 @@ struct RawNormalize {
 }
 
 /// An `[[ignore]]` rule; `path` may contain `*`, matching exactly one
-/// path segment.
+/// path segment, and `**`, matching one or more.
 #[derive(Debug)]
 pub struct IgnoreRule {
     segments: Vec<String>,
@@ -38,15 +38,25 @@ pub struct IgnoreRule {
 }
 
 impl IgnoreRule {
-    /// `*` matches exactly one (non-empty) path segment, never more.
+    /// `*` matches exactly one (non-empty) path segment, never more; `**`
+    /// matches one or more (non-empty) segments (a value at any depth: the
+    /// cursors of connections nested in records, WP-049).
     pub fn matches(&self, path: &str) -> bool {
         let segments: Vec<&str> = path.split('/').collect();
-        self.segments.len() == segments.len()
-            && self
-                .segments
-                .iter()
-                .zip(segments)
-                .all(|(p, s)| p == s || (p == "*" && !s.is_empty()))
+        match_segments(&self.segments, &segments)
+    }
+}
+
+fn match_segments(pattern: &[String], path: &[&str]) -> bool {
+    match pattern.split_first() {
+        None => path.is_empty(),
+        Some((p, rest)) if p == "**" => (1..=path.len()).any(|n| {
+            path[..n].iter().all(|segment| !segment.is_empty()) && match_segments(rest, &path[n..])
+        }),
+        Some((p, rest)) => match path.split_first() {
+            Some((s, tail)) if p == s || (p == "*" && !s.is_empty()) => match_segments(rest, tail),
+            _ => false,
+        },
     }
 }
 
@@ -211,6 +221,29 @@ reason = "one segment only"
         );
         assert!(r.match_ignore("/a/b/c/d").is_none());
         assert!(r.match_ignore("/a/b/d").is_some());
+    }
+
+    #[test]
+    fn double_star_matches_one_or_more_segments() {
+        let r = rules(
+            r#"
+[[ignore]]
+path = "/data/**/edges/*/cursor"
+reason = "a cursor at any depth"
+"#,
+        );
+        assert!(r.match_ignore("/data/people/edges/0/cursor").is_some());
+        assert!(r
+            .match_ignore("/data/company/people/edges/3/cursor")
+            .is_some());
+        assert!(r
+            .match_ignore("/data/companies/edges/0/node/people/edges/1/cursor")
+            .is_some());
+        // at least one segment, and the rest of the path must follow
+        assert!(r.match_ignore("/data/edges/0/cursor").is_none());
+        assert!(r.match_ignore("/data/people/edges/0/id").is_none());
+        assert!(r.match_ignore("/data/people/edges/0/cursor/x").is_none());
+        assert!(r.match_ignore("/other/people/edges/0/cursor").is_none());
     }
 
     #[test]

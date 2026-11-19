@@ -5,6 +5,8 @@
 //        [--group filters|orders|paging|selection|aggregates|all] [--only <substring of a case name>] [--show-equal]
 //        [--port 3410] [--extra opportunity,note,task]   (WP-051: the generated cases of other objects, below)
 //        [--skip-people-companies]   (with --extra: only the generated cases)
+//        [--relations company,person,...]   (WP-049: generated questions about the to-many relations of these objects, and the
+//                                            hand-written ones about to-one targets, morph members and depth)
 //
 // The API key (a single line in the file, never printed) is for the reference only; at most one request a
 // second goes to it. The gateway is started here, native serving on, `ECK_CRM_UNSERVED=refuse`: a case is
@@ -31,12 +33,20 @@ const extra = opt('extra', '').split(',').map((x) => x.trim()).filter(Boolean);
 let lastRef = 0;
 const ask = async (base, query, variables, auth) => {
   if (base === REF) { const wait = lastRef + 1100 - Date.now(); if (wait > 0) await sleep(wait); lastRef = Date.now(); }
-  const res = await fetch(`${base}/graphql`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...(auth ? { authorization: `Bearer ${KEY}` } : {}) },
-    body: JSON.stringify({ query, variables }),
-  });
-  return { status: res.status, served: res.headers.get('x-eck-served'), body: await res.json() };
+  // a server may close an idle connection between two requests: ask again (a read, so repeating is harmless)
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(`${base}/graphql`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(auth ? { authorization: `Bearer ${KEY}` } : {}) },
+        body: JSON.stringify({ query, variables }),
+      });
+      return { status: res.status, served: res.headers.get('x-eck-served'), body: await res.json() };
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await sleep(1000);
+    }
+  }
 };
 
 const dropCursors = (v) => {
@@ -424,8 +434,131 @@ const generate = async (name) => {
   }
   return out;
 };
+// ---- WP-049: generated questions about to-many relations ---------------------------------------------------------------------
+// For each object named in --relations: its to-many relations are read from the definitions, a page of its records is sampled
+// at the reference (with the `totalCount` of every relation), and questions are made from what is found: the counts of every
+// relation at once and one by one; the records of a relation for parents that have none, one, a mix, and several (the last
+// is refused by name: the reference gives no order); a find-one for each kind; the relation's arguments at their limits (the
+// reference accepts and ignores every one); the to-one relations of the nodes; a to-many below a to-one, with and without
+// `deletedAt`; empty relations.
+const definitionsPath = path.resolve(opt('definitions', path.join(path.dirname(path.resolve(store)), 'definitions.json')));
+const relationObjects = opt('relations', '').split(',').map((x) => x.trim()).filter(Boolean);
+const generateRelations = async (name) => {
+  const defs = JSON.parse(fs.readFileSync(definitionsPath, 'utf8'));
+  const objectOf = (id) => defs.objects.find((o) => o.id === id);
+  const fieldsOf = (o) => defs.fields.filter((f) => f.objectMetadataId === o.id && f.isActive);
+  const relType = (f) => f.settings?.relationType ?? f.relation?.type;
+  const toManyOf = (o) => fieldsOf(o).filter((f) => f.type === 'RELATION' && relType(f) === 'ONE_TO_MANY');
+  const toOneOf = (o) => fieldsOf(o).filter((f) => (f.type === 'RELATION' || (f.type === 'MORPH_RELATION' && !(f.morphId && f.morphId === f.universalIdentifier))) && relType(f) === 'MANY_TO_ONE');
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const object = defs.objects.find((o) => o.nameSingular === name || o.namePlural === name);
+  if (!object) throw new Error(`--relations: no object ${name}`);
+  const { nameSingular: singular, namePlural: plural } = object;
+  const type = cap(singular);
+  const g = `rel:${singular}`;
+  const manys = toManyOf(object);
+  const hasDeleted = fieldsOf(object).some((f) => f.name === 'deletedAt');
+  const out = [];
+  const addc = (n, query, variables = {}) => out.push({ g, name: `${singular} ${n}`, query, variables });
+  const page = (sel, { first = 30, filter = null } = {}) => `{ ${plural}(first: ${first}, orderBy: [{id: AscNullsFirst}]${filter ? `, filter: ${filter}` : ''}) { totalCount edges { node { id ${sel} } } } }`;
+  const idsFilter = (ids) => `{id: {in: ${JSON.stringify(ids)}}}`;
+  const targetOf = (f) => objectOf(f.relation?.targetObjectMetadata?.id);
+  // sample: counts of every relation for a page of records, from the reference
+  const countSel = manys.map((f) => `${f.name} { totalCount }`).join(' ');
+  const sampled = await ask(REF, page(countSel, { first: 60 }), {}, true);
+  const records = (sampled.body?.data?.[plural]?.edges ?? []).map((e) => e.node);
+  console.log(`${singular}: ${manys.length} to-many relations, ${records.length} records sampled`);
+  if (!records.length) return out;
+
+  addc('counts of every relation', page(countSel));
+  addc('counts of every relation, find-one', `{ ${singular}(filter: {id: {eq: "${records[0].id}"}}) { id ${countSel} } }`);
+  for (const f of manys) {
+    const target = targetOf(f);
+    const nodeOnes = target ? toOneOf(target).slice(0, 4).map((t) => `${t.name} { id }`).join(' ') : '';
+    const sizeOf = (r) => r[f.name]?.totalCount ?? 0;
+    const empty = records.filter((r) => sizeOf(r) === 0).map((r) => r.id);
+    const one = records.filter((r) => sizeOf(r) === 1).map((r) => r.id);
+    const many = records.filter((r) => sizeOf(r) >= 2).map((r) => r.id);
+    const full = `${f.name} { __typename totalCount pageInfo { __typename hasNextPage hasPreviousPage startCursor endCursor } edges { __typename cursor node { __typename id ${nodeOnes} } } }`;
+    const sel = `${f.name} { totalCount edges { node { id } } }`;
+    addc(`${f.name} counts`, page(`${f.name} { totalCount }`));
+    addc(`${f.name} counts with typename`, page(`${f.name} { __typename totalCount }`));
+    if (empty.length) addc(`${f.name} records, parents with none`, page(full, { filter: idsFilter(empty.slice(0, 5)) }));
+    if (one.length) addc(`${f.name} records, parents with one`, page(full, { filter: idsFilter(one.slice(0, 5)) }));
+    if (empty.length && one.length) addc(`${f.name} records, some parents with one, some with none`, page(full, { filter: idsFilter([...empty.slice(0, 3), ...one.slice(0, 4)]) }));
+    if (one.length) addc(`${f.name} records, find-one`, `{ ${singular}(filter: {id: {eq: "${one[0]}"}}) { id ${full} } }`);
+    if (empty.length) addc(`${f.name} records, find-one, none`, `{ ${singular}(filter: {id: {eq: "${empty[0]}"}}) { id ${full} } }`);
+    if (many.length) {
+      addc(`${f.name} records, a parent with several (refused: no order)`, page(sel, { filter: idsFilter([many[0]]) }));
+      addc(`${f.name} records, several among some (refused)`, page(sel, { filter: idsFilter([...empty.slice(0, 2), ...one.slice(0, 2), many[0]]) }));
+      addc(`${f.name} counts only, a parent with several`, `{ ${singular}(filter: {id: {eq: "${many[0]}"}}) { id ${f.name} { totalCount } } }`);
+      addc(`${f.name} typename only, a parent with several`, `{ ${singular}(filter: {id: {eq: "${many[0]}"}}) { id ${f.name} { __typename } } }`);
+      // the relation's arguments: all accepted and ignored, at their limits and beyond
+      for (const arguments_ of ['first: 0', 'first: 1', 'first: 61', 'first: 1000', 'first: -1', 'first: null', 'offset: 3', 'last: 1', 'after: "x"', 'before: "x"', 'filter: {id: {eq: "20202020-0000-4000-8000-000000000000"}}', 'filter: {deletedAt: {is: NOT_NULL}}', 'orderBy: [{createdAt: DescNullsLast}]', 'orderBy: [{id: DescNullsFirst}]', 'foo: 1', 'first: 3, orderBy: [{id: AscNullsLast}], filter: {}, offset: 1']) {
+        addc(`${f.name}(${arguments_}) counts`, `{ ${singular}(filter: {id: {eq: "${many[0]}"}}) { id ${f.name}(${arguments_}) { totalCount } } }`);
+      }
+    }
+    if (one.length) for (const arguments_ of ['first: 0', 'first: 1000', 'offset: 3', 'filter: {id: {eq: "20202020-0000-4000-8000-000000000000"}}', 'orderBy: [{id: DescNullsFirst}]']) {
+      addc(`${f.name}(${arguments_}) one record`, `{ ${singular}(filter: {id: {eq: "${one[0]}"}}) { id ${f.name}(${arguments_}) { totalCount edges { node { id } } } } }`);
+    }
+    addc(`${f.name} aliased (refused)`, page(`x: ${f.name} { totalCount }`));
+    addc(`${f.name} aggregate in the relation (refused)`, page(`${f.name} { totalCount minCreatedAt }`));
+    addc(`${f.name} unknown field in the relation`, page(`${f.name} { fooBar totalCount }`, { first: 5 }));
+    addc(`${f.name} pageInfo only, none`, empty.length ? page(`${f.name} { pageInfo { hasNextPage startCursor } }`, { filter: idsFilter(empty.slice(0, 3)) }) : page(`${f.name} { totalCount }`, { first: 1 }));
+    addc(`${f.name} edges without node (reference fails)`, page(`${f.name} { edges { cursor } }`, { first: 3 }));
+    // a to-many below a to-many is the reference's error
+    if (target && toManyOf(target).length) addc(`${f.name} with a to-many in its nodes (the reference's error)`, page(`${f.name} { edges { node { id ${toManyOf(target)[0].name} { totalCount } } } }`, { first: 2 }));
+  }
+  // a to-many below a to-one: with `deletedAt` on the to-one the relation is in the answer, without it the reference's copy has none
+  for (const one of toOneOf(object).slice(0, 4)) {
+    const target = objectOf(one.relation?.targetObjectMetadata?.id);
+    if (!target) continue;
+    const below = toManyOf(target).slice(0, 3);
+    if (!below.length) continue;
+    const counts = below.map((f) => `${f.name} { totalCount }`).join(' ');
+    addc(`${one.name} { deletedAt <to-many counts> }`, page(`${one.name} { id deletedAt ${counts} }`, { first: 40 }));
+    addc(`${one.name} { <to-many counts> } (no deletedAt: the copy)`, page(`${one.name} { id ${counts} }`, { first: 40 }));
+    addc(`${one.name} { deletedAt <to-many typename> }`, page(`${one.name} { id deletedAt ${below[0].name} { __typename totalCount pageInfo { hasNextPage startCursor } edges { node { id } } } }`, { first: 5 }));
+    addc(`${one.name} { <to-many typename> } (copy)`, page(`${one.name} { id ${below[0].name} { __typename totalCount pageInfo { hasNextPage startCursor } edges { node { id } } } }`, { first: 5 }));
+    const ones2 = toOneOf(target).slice(0, 2).map((t) => `${t.name} { id }`).join(' ');
+    if (ones2) {
+      addc(`${one.name} { deletedAt <its own to-ones> }`, page(`${one.name} { id deletedAt ${ones2} }`, { first: 40 }));
+      addc(`${one.name} { <its own to-ones> } (the copy)`, page(`${one.name} { id ${ones2} }`, { first: 40 }));
+    }
+  }
+  return out;
+};
+const relationHandwritten = () => {
+  const out = [];
+  const addh = (n, query, variables = {}) => out.push({ g: 'rel:hand', name: n, query, variables });
+  const DELETED_PROBES = '["6bcc154a-ee11-4784-91b5-e3825fcc7cea","9bbdede5-98bf-49bc-bd6d-adb00b760bdc"]';
+  // a to-one whose target is soft-deleted reads as null, and so does the join column
+  addh('timeline activities of a deleted eckProbe', `{ timelineActivities(first: 10, orderBy: [{id: AscNullsLast}], filter: {targetEckProbeId: {in: ${DELETED_PROBES}}}) { totalCount edges { node { id targetEckProbeId targetEckProbe { id name } } } } }`);
+  addh('the join column alone, of a deleted eckProbe', `{ timelineActivities(first: 10, orderBy: [{id: AscNullsLast}], filter: {targetEckProbeId: {in: ${DELETED_PROBES}}}) { edges { node { id targetEckProbeId } } } }`);
+  addh('the relation alone, of a deleted eckProbe', `{ timelineActivities(first: 10, orderBy: [{id: AscNullsLast}], filter: {targetEckProbeId: {in: ${DELETED_PROBES}}}) { edges { node { id targetEckProbe { id deletedAt } } } } }`);
+  // morph members as to-one relations
+  addh('noteTargets: the morph members', '{ noteTargets(first: 20, orderBy: [{id: AscNullsLast}]) { edges { node { id targetCompanyId targetCompany { id name } targetPerson { id } targetOpportunity { id } targetPet { id } note { id title } } } } }');
+  addh('eckProbes: the morph member and the relation', '{ eckProbes(first: 40, orderBy: [{id: AscNullsLast}]) { edges { node { id fRelationId fRelation { id } fMorphRelationCompanyId fMorphRelationCompany { id name } } } } }');
+  addh('company: the morph to-many counts', '{ companies(first: 20, orderBy: [{id: AscNullsLast}]) { edges { node { id eckprobes { totalCount } eckprobesmorphcompany { totalCount } } } } }');
+  addh('company a000: the morph to-many with more than 60 (counts)', '{ company(filter: {id: {eq: "20202020-a000-4485-94de-70c2a98daef2"}}) { id eckprobes { totalCount } eckprobesmorphcompany { totalCount } } }');
+  // depth: five relation hops is the reference's error, four is fine
+  addh('depth 3', 'query { timelineActivities(first: 1, orderBy: [{id: AscNullsLast}], filter: {targetPersonId: {is: NOT_NULL}}) { edges { node { id targetPerson { id deletedAt company { id deletedAt accountOwner { id } } } } } } }');
+  addh('depth 4', 'query { timelineActivities(first: 1, orderBy: [{id: AscNullsLast}], filter: {targetPersonId: {is: NOT_NULL}}) { edges { node { id targetPerson { id deletedAt company { id deletedAt people { totalCount } } } } } } }');
+  addh('depth 5 (the reference errors: Maximum depth of 5)', 'query { timelineActivities(first: 1, orderBy: [{id: AscNullsLast}], filter: {targetPersonId: {is: NOT_NULL}}) { edges { node { id targetPerson { id deletedAt company { id deletedAt people { edges { node { id company { id deletedAt accountOwner { id } } } } } } } } } } }');
+  addh('depth 5 find-one', 'query($i: UUID!) { timelineActivity(filter: {id: {eq: $i}}) { id targetPerson { id deletedAt company { id deletedAt people { edges { node { id company { id deletedAt accountOwner { id } } } } } } } } }', { i: '20202020-0201-4000-8001-000100000001' });
+  addh('a to-many in a to-many through a to-one (the reference errors)', '{ people(first: 2, orderBy: [{id: AscNullsLast}]) { edges { node { id noteTargets { edges { node { id note { id deletedAt noteTargets { totalCount } } } } } } } } }');
+  // the record page of a note: a to-many below a to-one (the note) with `deletedAt`, morph members in the nodes
+  addh('noteTarget { note { deletedAt noteTargets } }', '{ noteTargets(first: 3, orderBy: [{id: AscNullsLast}]) { edges { node { id note { id deletedAt noteTargets { totalCount } } } } } }');
+  addh('noteTarget { note { noteTargets } } (copy)', '{ noteTargets(first: 3, orderBy: [{id: AscNullsLast}]) { edges { node { id note { id noteTargets { totalCount } } } } } }');
+  return out;
+};
+
 if (args.includes('--skip-people-companies')) cases.length = 0;
 for (const name of extra) cases.push(...(await generate(name)));
+if (relationObjects.length) {
+  for (const name of relationObjects) cases.push(...(await generateRelations(name)));
+  cases.push(...relationHandwritten());
+}
 
 // ---- run -------------------------------------------------------------------------------------------------------------
 const nativeEnv = { ECK_CRM_NATIVE_STORE: path.resolve(store), ECK_CRM_NATIVE_DEFINITIONS: path.resolve(opt('definitions', path.join(path.dirname(path.resolve(store)), 'definitions.json'))), ECK_CRM_UNSERVED: 'refuse' };
@@ -437,7 +570,7 @@ const tick = (g, outcome) => { const t = byGroup.get(g) ?? { equal: 0, refused: 
 const refusedBy = new Map();
 try {
   for (const c of cases) {
-    if (group !== 'all' && c.g !== group && !(group === 'gen' && c.g.startsWith('gen:'))) continue;
+    if (group !== 'all' && c.g !== group && !(group === 'gen' && c.g.startsWith('gen:')) && !(group === 'rel' && c.g.startsWith('rel:'))) continue;
     if (only && !c.name.includes(only)) continue;
     const a = await ask(REF, c.query, c.variables, true);
     const b = await ask(GW, c.query, c.variables, false);
