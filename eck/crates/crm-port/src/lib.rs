@@ -34,3 +34,4 @@ pub mod tail_zoned;
 pub mod validate_simple_fields;
 pub mod rest_find_many_envelope;
 pub mod collect_records_by_object;
+pub mod metadata_filter_items;

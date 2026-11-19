@@ -97,6 +97,49 @@ impl ViewFilterOperand {
     }
 }
 
+/// `Object.entries(object)` order of a JSON object: integer-like keys (canonical array indices, `0` ..
+/// `4294967294`, no leading zeros or signs) first in ascending numeric order, then the other keys in insertion
+/// order. `serde_json` (built with `preserve_order`) keeps the order of the source text, which differs from
+/// JavaScript's whenever an integer-like key is not first.
+pub fn object_entries_in_js_order(
+    object: &serde_json::Map<String, serde_json::Value>,
+) -> Vec<(&String, &serde_json::Value)> {
+    fn array_index(key: &str) -> Option<u64> {
+        if key.is_empty() || key.len() > 10 || !key.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        if key.len() > 1 && key.starts_with('0') {
+            return None;
+        }
+        let value: u64 = key.parse().ok()?;
+        if value <= 4_294_967_294 {
+            Some(value)
+        } else {
+            None
+        }
+    }
+    let mut indexed: Vec<(u64, &String, &serde_json::Value)> = Vec::new();
+    let mut others: Vec<(&String, &serde_json::Value)> = Vec::new();
+    for (key, value) in object {
+        match array_index(key) {
+            Some(index) => indexed.push((index, key, value)),
+            None => others.push((key, value)),
+        }
+    }
+    indexed.sort_by_key(|entry| entry.0);
+    indexed
+        .into_iter()
+        .map(|(_, key, value)| (key, value))
+        .chain(others)
+        .collect()
+}
+
+/// JavaScript's string comparison (`a < b`): by UTF-16 code unit, which differs from Rust's byte order for
+/// supplementary-plane characters against U+E000..U+FFFF.
+pub fn js_string_cmp(a: &str, b: &str) -> std::cmp::Ordering {
+    a.encode_utf16().cmp(b.encode_utf16())
+}
+
 /// Helpers for tests that replay `eck/contract/js-golden/*.json` files (format: `eck/contract/js-golden/README.md`).
 #[cfg(test)]
 pub mod golden {
