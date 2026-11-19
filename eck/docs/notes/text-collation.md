@@ -6,8 +6,8 @@ Everything below that says how the collation behaves was settled by asking the r
 Postgres (`tools/pg-collate.sh order`); the question is named with each rule. Nothing was
 taken from a description of glibc and none of its code was read or copied.
 
-**The result in one line:** `sort_key(a) < sort_key(b)` for every pair of 541,221 golden
-strings in 30 sets, replayed twice, no pair differs; the 18 text-ordered requests of the
+**The result in one line:** `sort_key(a) < sort_key(b)` for every pair of 741,221 golden
+strings in 40 sets, replayed twice, no pair differs; the 18 text-ordered requests of the
 corpus are in order; the only text refused is one that contains U+0000.
 
 ## 1. How the order is formed
@@ -86,15 +86,32 @@ Asked, in order:
 This description is the *behaviour*, found and then proved on the sets, not a derivation: it looks like
 the bookkeeping of how a backward pass is stepped (a lost element, the count of skipped elements carried
 over), and a different statement that agrees on all the shapes tried (strings of up to 12 elements, up to 3 ideographs
-in a row before a run, marks, digits, spaces, controls and unlisted bytes in every order) could exist. It is exact on every pair of the 541,221 golden strings and of 80,000 more
+in a row before a run, marks, digits, spaces, controls and unlisted bytes in every order) could exist. It is exact on every pair of the 741,221 golden strings and of 80,000 more
 generated with fresh seeds that were not committed.
+
+**The attack on R4 and R5 (`deep`, 10 sets, 200,000 strings, lengths up to 64 code points).** Made after the rules
+were found, to break them where the other sets are thin (`gen/deep.mjs`, seeded; the sets are as the oracle returned them):
+runs of 2 to 40 elements of the backward section (digits, symbols, punctuation, controls, marks, unlisted code points) alone,
+between letters, at both ends of the text and several in one text separated by one LATIN, GREC or CYRIL letter or one
+ideograph; the same run ended by a letter of each forward section (Latin, Greek, Cyrillic, Hebrew, Arabic, Thai, Devanagari,
+Armenian, Georgian, a wide letter, `ß`, `æ`), by an ideograph, by one of the 868 collating elements, by an unlisted code point
+or by the end of the text, and the same long run with two different marks swapped deep inside it; texts and their prefixes
+inside a run; 1 to 60 ideographs before, between and after digits and marks; sets 6-9 add more than 20 ideographs in front of a
+run of 24 to 40 elements (the count of R5 beyond 20) and N ideographs with a few level-4-only weights at different places, so
+that the level-1 sequence is the same and only the position number of R4 differs (up to 60). Result: **0 pairs differ in all
+10 sets; R4 and R5 stand unchanged.** To show that the sets bite, three deliberately wrong versions of the key builder were
+replayed on them: no loss at all in runs longer than 24 elements: differs in sets 0-5; the count of R5 capped at 20: 0
+differing pairs in sets 0-5 and 129 to 157 in each of sets 6-9; the position number of R4 capped at 20: 51 to 79 in each of
+sets 6-9. (Sets 0-5 were made first; they did not reach a count above 20, which the capped version showed, so sets 6-9 were
+added before anything was committed; no set was edited after the oracle returned it.) The question that settled R4 and R5
+at this depth is the replay itself: 200,000 strings asked of Postgres, 200,000 placed as asked.
 
 **R6. Ties.** All four levels equal: Postgres compares the two texts' bytes (`strcmp`), which is the tail of
 the key. Strings equal byte for byte are one string.
 
 ## 2. Golden sets
 
-30 files, 541,221 strings, 0 pairs differ, replayed twice by `cargo test -p crm-collate` (`golden.rs`, one test per
+40 files, 741,221 strings, 0 pairs differ, replayed twice by `cargo test -p crm-collate` (`golden.rs`, one test per
 kind, each asserting how many sets and strings it replayed):
 
 | kind | sets | strings |
@@ -105,6 +122,7 @@ kind, each asserting how many sets and strings it replayed):
 | `alpha` (exhaustive small alphabets) | 3 | 23,855 |
 | `stress` | 2 | 40,000 |
 | `unicode` (random code points of all Unicode) | 8 | 160,000 |
+| `deep` (built to break R4 and R5, see below) | 10 | 200,000 |
 
 Rows believed wrong: none. A first version of the rules (levels as plain sequences, no R3 to R5) differed in 1 pair of
 `chars` and 600 of 20,000 of `gen-000`; each rule above came from the first differing pair of such a replay.
@@ -113,9 +131,12 @@ Rows believed wrong: none. A first version of the rules (levels as plain sequenc
 
 | class | what | count |
 |---|---|---|
-| `U+0000` | a text that contains NUL (Postgres text cannot hold it, so no golden string does) | 1 code point; 0 of the 541,221 golden strings |
+| `U+0000` | a text that contains NUL (Postgres text cannot hold it, so no golden string does) | 1 code point; 0 of the 741,221 golden strings |
 
 Nothing else: every other code point, listed or not, is placed by R1 to R5.
+
+**Decision (U+0000):** the crate keeps refusing a text that contains U+0000. The write path will refuse such a text,
+as the reference does (Postgres text cannot hold it), so the executor never orders one; there is no byte-order fallback.
 
 ## 4. The corpus check
 
@@ -153,6 +174,5 @@ once from the binary in 21 ms. The compiled table, `data/glibc-2.41-en_US.bin`, 
 
 ## Open questions
 
-- R5 is a description proved by sets, not a derivation; it is worth one more oracle run on any new class of text (long
-  runs of marks, strings with 20 or more ideographs next to digits) before the executor relies on it for such text.
-- The executor must decide what to do with a text that contains U+0000 (refuse, as here, or order it by bytes).
+- R5 is still a description proved by sets, not a derivation; the `deep` sets (runs up to 40 elements, up to 60 ideographs)
+  found nothing, but a new class of text beyond 64 code points is untried.
