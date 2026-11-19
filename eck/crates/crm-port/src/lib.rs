@@ -15,5 +15,6 @@ pub mod query_constants;
 pub mod rest_filter_parser;
 pub mod rest_filter_tokenizer;
 pub mod rest_order_by_parser;
+pub mod rest_pagination_params;
 pub mod rest_path_parser;
 pub mod shared_basics;
