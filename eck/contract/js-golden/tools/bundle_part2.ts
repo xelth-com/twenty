@@ -26,10 +26,15 @@ import { transformFullNameField } from 'src/engine/api/common/common-args-proces
 import { transformAddressField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-address-field.util';
 import { transformCurrencyField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-currency-field.util';
 import { transformActorField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-actor-field.util';
+import { transformEmailsValue } from 'src/engine/core-modules/record-transformer/utils/transform-emails-value.util';
+import { removeEmptyLinks } from 'src/engine/core-modules/record-transformer/utils/remove-empty-links';
+import { transformLinksValue } from 'src/engine/core-modules/record-transformer/utils/transform-links-value.util';
+import { parseJson } from 'twenty-shared/utils';
 export {
   dfIsValid, dfParse, Temporal, ACCEPTED_DATE_FORMATS, ACCEPTED_DATE_TIME_FORMATS, NON_ISO_DATE_FORMATS, parseToInstantOrThrow,
   emailSchema, validateFullNameFieldOrThrow, validateAddressFieldOrThrow, validateActorFieldOrThrow, validateCurrencyFieldOrThrow, validateEmailsFieldOrThrow, validateEmailsPrimaryEmailSubfieldOrThrow, validateEmailsAdditionalEmailsSubfieldOrThrow, validatePhonesFieldOrThrow,
   validateLinksFieldOrThrow, validateFilesFieldOrThrow, parseArrayOrJsonStringToArray,
   transformTextField, transformNumericField, transformRawJsonField, transformArrayField, transformFullNameField, transformAddressField, transformCurrencyField, transformActorField,
+  transformEmailsValue, removeEmptyLinks, transformLinksValue, parseJson,
   validateDateFieldOrThrow, validateDateTimeFieldOrThrow, validateDateTimeFieldOrThrowFilter,
 };
