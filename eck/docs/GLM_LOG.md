@@ -54,3 +54,10 @@ upstream: packages/twenty-shared/src/types/composite-types/{composite-type.inter
 tests: 0 of 0 upstream cases (data, no spec); 11 own
 not ported: the random uuid v4 id each ACTOR source option mints per boot (not reproducible); the richTextValueSchema z.object (Q-042 territory); the *Metadata TS types
 doubts: crm-port now depends on the crm-core crate (path dependency) for FieldType, as later queue items require. Upstream ACTOR source has isRequired: true while crm_core's SubField.required is false - crm-core's `required` is the stored-document rule, not the write-input rule; the drift test pins names/kinds to crm-core strictly and documents that single `required` divergence instead of hiding it. CURRENCY_CODES was generated mechanically from the TS enum (154 members). CompositeProperty is Clone but not Copy because FieldType::Unknown(String) is not Copy.
+
+## Q-005 null_equivalent
+status: done
+upstream: packages/twenty-server/src/engine/record-filter/constants/null-equivalent-values.constant.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-text-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-array-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/is-null-equivalent-raw-json-field-value.util.ts, packages/twenty-server/src/engine/record-filter/utils/find-postgres-default-null-equivalent-value.util.ts
+tests: 38 of 38 upstream its ported (text 4/4, array 6/6, raw-json 7/7, find 21 its expanded to 27 asserts); 3 own
+not ported: nothing
+doubts: the predicates take Option<&Value> (None = undefined) per the conventions; find_postgres_default_null_equivalent_value collapses the repeated per-key ternaries of the ADDRESS/PHONES arms into shared helpers with the same outcome. default_composite_field_null_equivalent_value reproduces the upstream key ORDER (addressState before addressCountry before addressPostcode) because JSON.stringify consumers depend on it
