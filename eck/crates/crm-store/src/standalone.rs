@@ -123,6 +123,17 @@ impl StandaloneStore {
         })
     }
 
+    /// Runs definition statements (`DEFINE INDEX`, `REMOVE INDEX`, ...) on the
+    /// writing session, which `read` - a read-only transaction since WP-045 -
+    /// refuses. For benchmarks and tests that build indexes (WP-043, WP-046);
+    /// not part of [`Store`], and not for the layers above. Every statement
+    /// is checked; the first refusal is an error. A long `DEFINE INDEX` is
+    /// not bounded by `query_timeout`.
+    #[doc(hidden)]
+    pub async fn define(&self, statements: &str) -> Result<(), StoreError> {
+        define(&self.db, statements).await
+    }
+
     /// Runs a query of `apply` or `events_after`. These are not bounded by
     /// `query_timeout`, which the package defines for reads.
     async fn run(

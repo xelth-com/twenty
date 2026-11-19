@@ -1,0 +1,120 @@
+{
+  "layout": "one",
+  "people": 100000,
+  "release": true,
+  "load": {
+    "layout": "one",
+    "people": 100000,
+    "rows": 140000,
+    "seconds": 47.5801778,
+    "rows_per_second": 2942.4017831223823,
+    "bytes_on_disk": 310142602,
+    "batch_size": 1000,
+    "events": true
+  },
+  "measurements": [
+    {
+      "n": 200,
+      "min_ms": 12.5549,
+      "median_ms": 17.1612,
+      "p95_ms": 24.0644,
+      "max_ms": 25.6294,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_record', $crm_range_start..$crm_range_end) WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_record', '20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000c8/'..'20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000c80')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 22.6921,
+      "key": "S1000/A",
+      "query": "S1000",
+      "title": "first page by position (scan and sort) of an object of 1000 records",
+      "variant": "A",
+      "kind": "Page",
+      "size": 1000
+    },
+    {
+      "n": 200,
+      "min_ms": 22.356,
+      "median_ms": 25.226599999999998,
+      "p95_ms": 27.5673,
+      "max_ms": 30.186600000000002,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_record', $crm_range_start..$crm_range_end) WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_record', '20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000c9/'..'20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000c90')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 23.682499999999997,
+      "key": "S2000/A",
+      "query": "S2000",
+      "title": "first page by position (scan and sort) of an object of 2000 records",
+      "variant": "A",
+      "kind": "Page",
+      "size": 2000
+    },
+    {
+      "n": 200,
+      "min_ms": 49.7128,
+      "median_ms": 57.4111,
+      "p95_ms": 78.8691,
+      "max_ms": 98.498,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_record', $crm_range_start..$crm_range_end) WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_record', '20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000ca/'..'20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000ca0')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 59.9011,
+      "key": "S5000/A",
+      "query": "S5000",
+      "title": "first page by position (scan and sort) of an object of 5000 records",
+      "variant": "A",
+      "kind": "Page",
+      "size": 5000
+    },
+    {
+      "n": 200,
+      "min_ms": 103.7804,
+      "median_ms": 116.02279999999999,
+      "p95_ms": 158.7964,
+      "max_ms": 180.8931,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_record', $crm_range_start..$crm_range_end) WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_record', '20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000cb/'..'20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000cb0')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 106.5352,
+      "key": "S10000/A",
+      "query": "S10000",
+      "title": "first page by position (scan and sort) of an object of 10000 records",
+      "variant": "A",
+      "kind": "Page",
+      "size": 10000
+    },
+    {
+      "n": 200,
+      "min_ms": 200.677,
+      "median_ms": 226.7881,
+      "p95_ms": 301.7848,
+      "max_ms": 381.62600000000003,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_record', $crm_range_start..$crm_range_end) WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_record', '20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000cc/'..'20202020-0000-4000-8000-000000000001/20202020-0001-4000-8000-0000000000cc0')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 235.2346,
+      "key": "S20000/A",
+      "query": "S20000",
+      "title": "first page by position (scan and sort) of an object of 20000 records",
+      "variant": "A",
+      "kind": "Page",
+      "size": 20000
+    }
+  ],
+  "indexes": [],
+  "writes": [],
+  "sizes": []
+}

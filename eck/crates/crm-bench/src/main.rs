@@ -11,7 +11,10 @@
 //!
 //! Run it with `--release`; a debug build measures the debug build.
 
+mod bench;
 mod generate;
+mod per;
+mod perobject;
 mod queries;
 mod report;
 mod run;
@@ -30,6 +33,8 @@ fn main() {
     let code = match args.first().map(String::as_str) {
         Some("generate") => cmd_generate(&args[1..]),
         Some("run") => run::cmd_run(&args[1..]),
+        Some("small") => per::cmd_small(&args[1..]),
+        Some("sweep") => per::cmd_sweep(&args[1..]),
         Some("report") => report::cmd_report(&args[1..]),
         Some("sql") => cmd_sql(&args[1..]),
         _ => {
@@ -41,7 +46,9 @@ fn main() {
 }
 
 const USAGE: &str = "usage:
-  crm-bench generate --people N --dir DIR
+  crm-bench generate --people N --dir DIR [--layout one|per] [--batch N]
+  crm-bench small --dir DIR [--out FILE]
+  crm-bench sweep --dir DIR [--out FILE] [--steps 7,20,50] [--idle 300] [--resume]
   crm-bench run --dir DIR [--out FILE] [--runs 200] [--warmup 20] [--resume]
   crm-bench report [FILE...]
   crm-bench sql --dir DIR [--bind name=json]... \"STATEMENT\"";
@@ -106,27 +113,37 @@ fn cmd_generate(args: &[String]) -> i32 {
         eprintln!("cannot create {}: {e}", dir.display());
         return 1;
     }
+    let layout = flag(args, "--layout").unwrap_or_else(|| "one".into());
+    let batch_size = flag(args, "--batch")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(generate::LOAD_BATCH);
     let result = block_on(async move {
-        let store = open_store(&dir).await?;
-        eprintln!(
-            "loading {people} people through Store::apply, {} rows per batch",
-            generate::LOAD_BATCH
-        );
-        let started = Instant::now();
-        let rows = generate::load(&store, people, started)
-            .await
-            .map_err(|e| format!("load failed: {e}"))?;
-        let seconds = started.elapsed().as_secs_f64();
-        drop(store);
-        let bytes = generate::dir_size(&store_dir(&dir));
-        let report = serde_json::json!({
-            "people": people,
-            "rows": rows,
-            "seconds": seconds,
-            "rows_per_second": rows as f64 / seconds,
-            "bytes_on_disk": bytes,
-            "batch_size": generate::LOAD_BATCH,
-        });
+        let report = if layout == "per" {
+            per::generate_per(people, &dir, batch_size).await?
+        } else {
+            let store = open_store(&dir).await?;
+            eprintln!(
+                "loading {people} people through Store::apply, {} rows per batch",
+                generate::LOAD_BATCH
+            );
+            let started = Instant::now();
+            let rows = generate::load(&store, people, started)
+                .await
+                .map_err(|e| format!("load failed: {e}"))?;
+            let seconds = started.elapsed().as_secs_f64();
+            drop(store);
+            let bytes = generate::dir_size(&store_dir(&dir));
+            serde_json::json!({
+                "layout": "one",
+                "people": people,
+                "rows": rows,
+                "seconds": seconds,
+                "rows_per_second": rows as f64 / seconds,
+                "bytes_on_disk": bytes,
+                "batch_size": generate::LOAD_BATCH,
+                "events": true,
+            })
+        };
         std::fs::write(
             dir.join("load.json"),
             serde_json::to_string_pretty(&report).unwrap_or_default(),

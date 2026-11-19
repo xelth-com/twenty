@@ -1,0 +1,1137 @@
+{
+  "layout": "per",
+  "people": 100000,
+  "release": true,
+  "load": {
+    "layout": "per",
+    "people": 100000,
+    "rows": 140000,
+    "seconds": 15.9579714,
+    "rows_per_second": 8773.04492474526,
+    "bytes_on_disk": 135446811,
+    "batch_size": 5000,
+    "events": false
+  },
+  "largest_company_people": 4390,
+  "small_companies": 200,
+  "measurements": [
+    {
+      "n": 30,
+      "min_ms": 903.6511,
+      "median_ms": 972.6494,
+      "p95_ms": 1050.6776,
+      "max_ms": 1306.3327,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 887.7579,
+      "key": "Q1/D",
+      "query": "Q1",
+      "title": "first page by position asc",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 989.6793,
+      "median_ms": 1059.2178999999999,
+      "p95_ms": 1262.1434,
+      "max_ms": 1303.3126,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1060.195,
+      "key": "Q2/D",
+      "query": "Q2",
+      "title": "first page by createdAt desc, id desc",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 966.0248,
+      "median_ms": 1051.9997,
+      "p95_ms": 1147.9071000000001,
+      "max_ms": 1319.3537,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.createdAt DESC, data.id ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1079.5300000000002,
+      "key": "Q2m/D",
+      "query": "Q2m",
+      "title": "first page by createdAt desc, id ASC (mixed directions)",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 988.2497999999999,
+      "median_ms": 1047.7431,
+      "p95_ms": 1229.2616,
+      "max_ms": 1674.0375,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.name.lastName ASC, data.id ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.name.lastName ASC, data.id ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1051.3359,
+      "key": "Q3/D",
+      "query": "Q3",
+      "title": "first page by name.lastName asc, id asc",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 1021.9537,
+      "median_ms": 1104.9497,
+      "p95_ms": 1204.9478,
+      "max_ms": 1380.7826,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2026-05-17T21:30:00.000000Z' AND (data.createdAt < '2026-05-17T21:30:00.000000Z' OR data.id < 'd08ccb77-8945-41b7-8954-f59306699c6b')\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1149.1551,
+      "key": "Q4a/D",
+      "query": "Q4a",
+      "title": "page after a (createdAt,id) pair at 10 %",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 615.5929,
+      "median_ms": 664.0528,
+      "p95_ms": 697.5086,
+      "max_ms": 721.9495999999999,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2024-05-20T19:20:00.000000Z' AND (data.createdAt < '2024-05-20T19:20:00.000000Z' OR data.id < '4b17acce-cbad-416c-9965-f61afa22c4ad')\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 681.7514,
+      "key": "Q4b/D",
+      "query": "Q4b",
+      "title": "page after a (createdAt,id) pair at 50 %",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 212.8991,
+      "median_ms": 236.4549,
+      "p95_ms": 275.9684,
+      "max_ms": 531.1619,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2022-05-20T09:30:00.000000Z' AND (data.createdAt < '2022-05-20T09:30:00.000000Z' OR data.id < '48bd6f65-4a39-459e-889c-e9b621068d4f')\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 246.3992,
+      "key": "Q4c/D",
+      "query": "Q4c",
+      "title": "page after a (createdAt,id) pair at 90 %",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 143.0258,
+      "median_ms": 155.70790000000002,
+      "p95_ms": 173.7169,
+      "max_ms": 201.7345,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.status = 'CHURNED'\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 157.51239999999999,
+      "key": "Q5/D",
+      "query": "Q5",
+      "title": "status = rare, first page by createdAt",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 536.3065,
+      "median_ms": 566.9001000000001,
+      "p95_ms": 632.1439,
+      "max_ms": 654.5904,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id DESC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.status = 'NEW'\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 634.4181,
+      "key": "Q6/D",
+      "query": "Q6",
+      "title": "status = commonest, first page by createdAt",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 1208.0169,
+      "median_ms": 1279.0029,
+      "p95_ms": 1401.3675,
+      "max_ms": 1422.1436999999999,
+      "warmup": 2,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('berg'))\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1373.4066999999998,
+      "key": "Q7/D",
+      "query": "Q7",
+      "title": "city contains substring (any case), first page by position",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Filter > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 1189.385,
+      "median_ms": 1285.4575,
+      "p95_ms": 1597.3749000000003,
+      "max_ms": 1614.1184,
+      "warmup": 2,
+      "result": {
+        "rows": 0
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('qq'))\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1363.6136,
+      "key": "Q7z/D",
+      "query": "Q7z",
+      "title": "city contains a substring nothing matches, first page",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Filter > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 115.9814,
+      "median_ms": 125.7122,
+      "p95_ms": 145.9812,
+      "max_ms": 211.77470000000002,
+      "warmup": 20,
+      "result": {
+        "rows": 6
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.companyId = $c ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.companyId = '94a5e881-b6e7-45d2-9f65-ed2cc1331186'\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 134.61999999999998,
+      "key": "Q8s/D",
+      "query": "Q8s",
+      "title": "people of a small company, by position",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 160.0701,
+      "median_ms": 173.52190000000002,
+      "p95_ms": 193.1207,
+      "max_ms": 215.9752,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.companyId = $c ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.companyId = '90628fbe-23b7-462e-89b1-b48b171f12ea'\",\"table\":\"crm_r_20202020000140008000000000000001\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 192.299,
+      "key": "Q8l/D",
+      "query": "Q8l",
+      "title": "people of the largest company, first page by position",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 3.8044,
+      "median_ms": 4.1634,
+      "p95_ms": 6.2194,
+      "max_ms": 7.7391,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM $keys.map(|$k| type::record('crm_r_20202020000140008000000000000001', $k))",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"expr\":\"['ced9046b-7d58-449e-9335-00c7f19fa933', '6956dd57-38e3-4a75-bd72-6c640caec4cb', '83d645d2-60a4-423e-98f8-4e5a322edadd', '601ae643-0874-45af-89bb-53bb90d641f6', '75b5f252-e7ec-4527-84c3-e3debcab16ba', 'c6aba8f0-d7a2-47a8-86c2-75ce75c7fba6', 'd1c82593-a639-4fc5-b7df-cc9c4e2d4ab4', 'e152511c-c561-4428-a371-bc522ad0b2b4', 'ad18a6a6-1f89-461f-9dae-4ea0ebcced40', 'bb88dc33-2581-4183-89b6-c0ff0e74e31c', '19a18290-86bf-40a7-96fa-e310d3653e42', 'b6710b3d-b873-4eef-a201-15255e2908b6', 'f23881ef-1d2e-43fa-b877-85d44676afda', '7d94c71b-fdb9-4cd7-8c96-ebd3494e760c', '1210bde9-d7ef-4ee8-8aa8-d36fdf02a22c', '6bec3673-589e-4d4c-8d71-d4f6dd894c6b', '2eef7105-de37-4ca3-9be2-c91df860f7a1', 'e493f30b-bff7-4693-8891-948ddfdfc79a', 'da913a1d-3e09-4b20-a905-23929256574c', '6c8ee2c6-7310-442f-bd1e-07763d50e1dd', 'df55ebe1-8e52-4598-8b70-1f5aaed99119', 'f732a1b7-bc89-43f0-9c63-fc2ca2c0e1a4', 'c6c2272f-ca23-4a20-b8fa-ed2defd0ff38', '5fc4364b-fe16-4b9c-9fce-e1817fbe5506', 'e06e32fe-848e-4dec-804f-95ab3e59ddc5', '4ee08c89-1a70-46f1-a1d2-edff899c5b18', '72d546d3-5fe1-44ce-b5f4-89d0a8091dfa', '6bf453e5-6447-426e-95eb-fac7053d29d7', 'fe1ec22b-4c00-48f2-948a-46108dfd2455', '1b2c2b0f-7897-42f8-bc60-822d111c72d8', 'cefc357d-2c01-4db2-b233-40204ff3c04d', 'fa033a56-0144-4e2d-bd84-144aaac6bc38', '97c7d1bc-6004-41bd-af76-ffe483b22850', '3717bd7a-be12-4d9a-b150-3feb1a9ac901', 'eee8abbf-b2fd-4e14-89ab-ce3e3995c65c', 'dc01324d-7177-4cfd-972a-ec0f6af98633', 'b6acc6fb-6a76-46dc-af0e-cf9b54d90024', '91c47992-e5c1-46d7-a645-b078a684149e', 'f52fa653-5689-4174-be17-7ba92a03c71c', '29d0e698-0113-4eae-8750-224f130d3491', 'fdd87991-b300-418e-8f29-0d61124f854c', 'bc456288-e130-4e51-a85a-53acfcf6ddff', 'c9aaec18-9958-40ef-b843-c0256a75d75e', '693a6fdb-8e18-4b05-91a0-f82c1d5969c6', '56a12afb-2361-46a9-8909-f4cd80944893', 'dc3c2923-c33a-4692-953a-11222738d924', 'db8c202b-18d7-40d6-97bc-3c220cafe671', '3ad504ea-5c08-4a1d-8cdf-a1042ae30bfb', '5aeb467f-3080-41d3-849f-bdb367b5b4f0', '79fa1622-dc74-4f19-8db7-12eb816251e2', 'cb3879e2-a711-4414-8332-c1860c83218c', '83d3dc97-cb84-40c1-aeaa-e90ea6ce6499', '38d4b9a0-fa36-4682-8f6c-fcffc179039b', 'aea270eb-fa30-4146-b2aa-245e5db4bdbb', '308410bb-10d3-4571-b254-9e37f2e62ce6', '0b636bd6-fb1d-469b-8541-9e63ff564936', 'd691130e-cd1f-4b85-9cb5-6a24d8f96323', '088d094a-3cd1-4a2b-a0df-dc80c12f6574', 'b9ea4f14-4611-400b-913d-00c5a09d8e6e', 'b101a09a-67aa-45ce-ba9b-cc02d71bfd33'].map(|$k: any| type::record('crm_r_20202020000140008000000000000001', $k))\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 7.0912,
+      "key": "Q9/D",
+      "query": "Q9",
+      "title": "60 records by key, one statement",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "Values > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 112.37750000000001,
+      "median_ms": 121.8934,
+      "p95_ms": 140.8876,
+      "max_ms": 267.9586,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.id IN $ids ",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.id INSIDE ['ced9046b-7d58-449e-9335-00c7f19fa933', '6956dd57-38e3-4a75-bd72-6c640caec4cb', '83d645d2-60a4-423e-98f8-4e5a322edadd', '601ae643-0874-45af-89bb-53bb90d641f6', '75b5f252-e7ec-4527-84c3-e3debcab16ba', 'c6aba8f0-d7a2-47a8-86c2-75ce75c7fba6', 'd1c82593-a639-4fc5-b7df-cc9c4e2d4ab4', 'e152511c-c561-4428-a371-bc522ad0b2b4', 'ad18a6a6-1f89-461f-9dae-4ea0ebcced40', 'bb88dc33-2581-4183-89b6-c0ff0e74e31c', '19a18290-86bf-40a7-96fa-e310d3653e42', 'b6710b3d-b873-4eef-a201-15255e2908b6', 'f23881ef-1d2e-43fa-b877-85d44676afda', '7d94c71b-fdb9-4cd7-8c96-ebd3494e760c', '1210bde9-d7ef-4ee8-8aa8-d36fdf02a22c', '6bec3673-589e-4d4c-8d71-d4f6dd894c6b', '2eef7105-de37-4ca3-9be2-c91df860f7a1', 'e493f30b-bff7-4693-8891-948ddfdfc79a', 'da913a1d-3e09-4b20-a905-23929256574c', '6c8ee2c6-7310-442f-bd1e-07763d50e1dd', 'df55ebe1-8e52-4598-8b70-1f5aaed99119', 'f732a1b7-bc89-43f0-9c63-fc2ca2c0e1a4', 'c6c2272f-ca23-4a20-b8fa-ed2defd0ff38', '5fc4364b-fe16-4b9c-9fce-e1817fbe5506', 'e06e32fe-848e-4dec-804f-95ab3e59ddc5', '4ee08c89-1a70-46f1-a1d2-edff899c5b18', '72d546d3-5fe1-44ce-b5f4-89d0a8091dfa', '6bf453e5-6447-426e-95eb-fac7053d29d7', 'fe1ec22b-4c00-48f2-948a-46108dfd2455', '1b2c2b0f-7897-42f8-bc60-822d111c72d8', 'cefc357d-2c01-4db2-b233-40204ff3c04d', 'fa033a56-0144-4e2d-bd84-144aaac6bc38', '97c7d1bc-6004-41bd-af76-ffe483b22850', '3717bd7a-be12-4d9a-b150-3feb1a9ac901', 'eee8abbf-b2fd-4e14-89ab-ce3e3995c65c', 'dc01324d-7177-4cfd-972a-ec0f6af98633', 'b6acc6fb-6a76-46dc-af0e-cf9b54d90024', '91c47992-e5c1-46d7-a645-b078a684149e', 'f52fa653-5689-4174-be17-7ba92a03c71c', '29d0e698-0113-4eae-8750-224f130d3491', 'fdd87991-b300-418e-8f29-0d61124f854c', 'bc456288-e130-4e51-a85a-53acfcf6ddff', 'c9aaec18-9958-40ef-b843-c0256a75d75e', '693a6fdb-8e18-4b05-91a0-f82c1d5969c6', '56a12afb-2361-46a9-8909-f4cd80944893', 'dc3c2923-c33a-4692-953a-11222738d924', 'db8c202b-18d7-40d6-97bc-3c220cafe671', '3ad504ea-5c08-4a1d-8cdf-a1042ae30bfb', '5aeb467f-3080-41d3-849f-bdb367b5b4f0', '79fa1622-dc74-4f19-8db7-12eb816251e2', 'cb3879e2-a711-4414-8332-c1860c83218c', '83d3dc97-cb84-40c1-aeaa-e90ea6ce6499', '38d4b9a0-fa36-4682-8f6c-fcffc179039b', 'aea270eb-fa30-4146-b2aa-245e5db4bdbb', '308410bb-10d3-4571-b254-9e37f2e62ce6', '0b636bd6-fb1d-469b-8541-9e63ff564936', 'd691130e-cd1f-4b85-9cb5-6a24d8f96323', '088d094a-3cd1-4a2b-a0df-dc80c12f6574', 'b9ea4f14-4611-400b-913d-00c5a09d8e6e', 'b101a09a-67aa-45ce-ba9b-cc02d71bfd33']\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 172.0082,
+      "key": "Q10/D",
+      "query": "Q10",
+      "title": "60 records by data.id IN list of 60",
+      "variant": "D",
+      "kind": "Page",
+      "planner": "TableScan > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 910.8899,
+      "median_ms": 953.1851,
+      "p95_ms": 1026.4563,
+      "max_ms": 1059.8322,
+      "warmup": 2,
+      "result": {
+        "count": 97012
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"mode\":\"GROUP ALL\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Aggregate\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1112.7587,
+      "key": "Q11a/D",
+      "query": "Q11a",
+      "title": "count not deleted",
+      "variant": "D",
+      "kind": "Count",
+      "planner": "TableScan > Aggregate > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 141.0257,
+      "median_ms": 151.5344,
+      "p95_ms": 172.6414,
+      "max_ms": 275.38669999999996,
+      "warmup": 20,
+      "result": {
+        "count": 969
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"mode\":\"GROUP ALL\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL AND data.status = 'CHURNED'\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Aggregate\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 157.18380000000002,
+      "key": "Q11b/D",
+      "query": "Q11b",
+      "title": "count not deleted, status = rare",
+      "variant": "D",
+      "kind": "Count",
+      "planner": "TableScan > Aggregate > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 30,
+      "min_ms": 1160.5196,
+      "median_ms": 1272.4697,
+      "p95_ms": 1449.6287,
+      "max_ms": 1480.0131999999999,
+      "warmup": 2,
+      "result": {
+        "count": 2953
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"mode\":\"GROUP ALL\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('berg'))\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Aggregate\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1309.1524,
+      "key": "Q11c/D",
+      "query": "Q11c",
+      "title": "count not deleted, city contains substring",
+      "variant": "D",
+      "kind": "Count",
+      "planner": "TableScan > Filter > Aggregate > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 0.2056,
+      "median_ms": 0.2298,
+      "p95_ms": 0.332,
+      "max_ms": 1.0792,
+      "warmup": 20,
+      "result": {
+        "rows": 1
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_r_20202020000140008000000000000001', $k)",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_r_20202020000140008000000000000001', 'ced9046b-7d58-449e-9335-00c7f19fa933')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 0.9909999999999999,
+      "key": "Q12/D",
+      "query": "Q12",
+      "title": "one record by key",
+      "variant": "D",
+      "kind": "One",
+      "planner": "Values > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 92.73530000000001,
+      "median_ms": 103.24650000000001,
+      "p95_ms": 111.2666,
+      "max_ms": 121.6532,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000004 WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000004\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 105.9947,
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": [],
+      "key": "Q1-W2/D",
+      "query": "Q1-W2",
+      "title": "first page by position, in the second workspace (10,000 people)",
+      "variant": "D",
+      "kind": "Page"
+    },
+    {
+      "n": 200,
+      "min_ms": 3.2663,
+      "median_ms": 3.9236,
+      "p95_ms": 5.4536999999999995,
+      "max_ms": 11.3627,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_pos\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 12.7429,
+      "key": "Q1/D-ix",
+      "query": "Q1",
+      "title": "first page by position asc",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_pos) > SelectProject",
+      "indexes_used": [
+        "ix_pos"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.2785,
+      "median_ms": 3.7156,
+      "p95_ms": 5.1699,
+      "max_ms": 6.760999999999999,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Backward\",\"index\":\"ix_created\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 8.189200000000001,
+      "key": "Q2/D-ix",
+      "query": "Q2",
+      "title": "first page by createdAt desc, id desc",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_created) > SelectProject",
+      "indexes_used": [
+        "ix_created"
+      ]
+    },
+    {
+      "n": 7,
+      "min_ms": 1889.9915,
+      "median_ms": 2005.28,
+      "p95_ms": 2166.2549000000004,
+      "max_ms": 2166.2549000000004,
+      "warmup": 0,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.createdAt DESC, data.id ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.createdAt DESC, data.id ASC\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_company\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 2166.2549000000004,
+      "key": "Q2m/D-ix",
+      "query": "Q2m",
+      "title": "first page by createdAt desc, id ASC (mixed directions)",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_company) > Sort > Limit > SelectProject",
+      "indexes_used": [
+        "ix_company"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.0463,
+      "median_ms": 3.3235,
+      "p95_ms": 4.7869,
+      "max_ms": 5.6359,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL ORDER BY data.name.lastName ASC, data.id ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_last\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 3.3249,
+      "key": "Q3/D-ix",
+      "query": "Q3",
+      "title": "first page by name.lastName asc, id asc",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_last) > SelectProject",
+      "indexes_used": [
+        "ix_last"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.5848,
+      "median_ms": 3.9654,
+      "p95_ms": 5.6939,
+      "max_ms": 8.4197,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2026-05-17T21:30:00.000000Z' AND (data.createdAt < '2026-05-17T21:30:00.000000Z' OR data.id < 'd08ccb77-8945-41b7-8954-f59306699c6b')\"},\"children\":[{\"attributes\":{\"access\":\"[NULL] LessThanEqual '2026-05-17T21:30:00.000000Z'\",\"direction\":\"Backward\",\"index\":\"ix_created\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 4.0327,
+      "key": "Q4a/D-ix",
+      "query": "Q4a",
+      "title": "page after a (createdAt,id) pair at 10 %",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_created) > Filter > Limit > SelectProject",
+      "indexes_used": [
+        "ix_created"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.6949,
+      "median_ms": 3.9887000000000006,
+      "p95_ms": 5.6327,
+      "max_ms": 8.7077,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2024-05-20T19:20:00.000000Z' AND (data.createdAt < '2024-05-20T19:20:00.000000Z' OR data.id < '4b17acce-cbad-416c-9965-f61afa22c4ad')\"},\"children\":[{\"attributes\":{\"access\":\"[NULL] LessThanEqual '2024-05-20T19:20:00.000000Z'\",\"direction\":\"Backward\",\"index\":\"ix_created\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 3.8944,
+      "key": "Q4b/D-ix",
+      "query": "Q4b",
+      "title": "page after a (createdAt,id) pair at 50 %",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_created) > Filter > Limit > SelectProject",
+      "indexes_used": [
+        "ix_created"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.7409000000000003,
+      "median_ms": 4.1558,
+      "p95_ms": 5.6437,
+      "max_ms": 6.8061,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.createdAt <= $c AND (data.createdAt < $c OR data.id < $i) ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND data.createdAt <= '2022-05-20T09:30:00.000000Z' AND (data.createdAt < '2022-05-20T09:30:00.000000Z' OR data.id < '48bd6f65-4a39-459e-889c-e9b621068d4f')\"},\"children\":[{\"attributes\":{\"access\":\"[NULL] LessThanEqual '2022-05-20T09:30:00.000000Z'\",\"direction\":\"Backward\",\"index\":\"ix_created\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 4.3778999999999995,
+      "key": "Q4c/D-ix",
+      "query": "Q4c",
+      "title": "page after a (createdAt,id) pair at 90 %",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_created) > Filter > Limit > SelectProject",
+      "indexes_used": [
+        "ix_created"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.4543,
+      "median_ms": 3.8273,
+      "p95_ms": 5.1519,
+      "max_ms": 5.7571,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL, 'CHURNED']\",\"direction\":\"Backward\",\"index\":\"ix_status\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 3.7714,
+      "key": "Q5/D-ix",
+      "query": "Q5",
+      "title": "status = rare, first page by createdAt",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_status) > SelectProject",
+      "indexes_used": [
+        "ix_status"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.419,
+      "median_ms": 3.8857000000000004,
+      "p95_ms": 5.2466,
+      "max_ms": 7.8018,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s ORDER BY data.createdAt DESC, data.id DESC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL, 'NEW']\",\"direction\":\"Backward\",\"index\":\"ix_status\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 4.2081,
+      "key": "Q6/D-ix",
+      "query": "Q6",
+      "title": "status = commonest, first page by createdAt",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_status) > SelectProject",
+      "indexes_used": [
+        "ix_status"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 8.857099999999999,
+      "median_ms": 41.5979,
+      "p95_ms": 87.13029999999999,
+      "max_ms": 96.7093,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('berg'))\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_pos\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 54.908100000000005,
+      "key": "Q7/D-ix",
+      "query": "Q7",
+      "title": "city contains substring (any case), first page by position",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_pos) > Filter > Limit > SelectProject",
+      "indexes_used": [
+        "ix_pos"
+      ]
+    },
+    {
+      "n": 7,
+      "min_ms": 2299.1068,
+      "median_ms": 2400.7954,
+      "p95_ms": 2595.7322999999997,
+      "max_ms": 2595.7322999999997,
+      "warmup": 0,
+      "result": {
+        "rows": 0
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('qq'))\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_pos\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 2585.1774,
+      "key": "Q7z/D-ix",
+      "query": "Q7z",
+      "title": "city contains a substring nothing matches, first page",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_pos) > Filter > Limit > SelectProject",
+      "indexes_used": [
+        "ix_pos"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 1.1727,
+      "median_ms": 1.3933,
+      "p95_ms": 1.9168,
+      "max_ms": 3.6162,
+      "warmup": 20,
+      "result": {
+        "rows": 6
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.companyId = $c ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL, '94a5e881-b6e7-45d2-9f65-ed2cc1331186']\",\"direction\":\"Forward\",\"index\":\"ix_company\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1.7327,
+      "key": "Q8s/D-ix",
+      "query": "Q8s",
+      "title": "people of a small company, by position",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_company) > SelectProject",
+      "indexes_used": [
+        "ix_company"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.2414,
+      "median_ms": 3.5170000000000003,
+      "p95_ms": 5.033,
+      "max_ms": 5.8803,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.companyId = $c ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"access\":\"[NULL, '90628fbe-23b7-462e-89b1-b48b171f12ea']\",\"direction\":\"Forward\",\"index\":\"ix_company\",\"limit\":\"60\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 3.8426,
+      "key": "Q8l/D-ix",
+      "query": "Q8l",
+      "title": "people of the largest company, first page by position",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "IndexScan(ix_company) > SelectProject",
+      "indexes_used": [
+        "ix_company"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 3.9076,
+      "median_ms": 4.2781,
+      "p95_ms": 5.8419,
+      "max_ms": 7.2669,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM $keys.map(|$k| type::record('crm_r_20202020000140008000000000000001', $k))",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"expr\":\"['ced9046b-7d58-449e-9335-00c7f19fa933', '6956dd57-38e3-4a75-bd72-6c640caec4cb', '83d645d2-60a4-423e-98f8-4e5a322edadd', '601ae643-0874-45af-89bb-53bb90d641f6', '75b5f252-e7ec-4527-84c3-e3debcab16ba', 'c6aba8f0-d7a2-47a8-86c2-75ce75c7fba6', 'd1c82593-a639-4fc5-b7df-cc9c4e2d4ab4', 'e152511c-c561-4428-a371-bc522ad0b2b4', 'ad18a6a6-1f89-461f-9dae-4ea0ebcced40', 'bb88dc33-2581-4183-89b6-c0ff0e74e31c', '19a18290-86bf-40a7-96fa-e310d3653e42', 'b6710b3d-b873-4eef-a201-15255e2908b6', 'f23881ef-1d2e-43fa-b877-85d44676afda', '7d94c71b-fdb9-4cd7-8c96-ebd3494e760c', '1210bde9-d7ef-4ee8-8aa8-d36fdf02a22c', '6bec3673-589e-4d4c-8d71-d4f6dd894c6b', '2eef7105-de37-4ca3-9be2-c91df860f7a1', 'e493f30b-bff7-4693-8891-948ddfdfc79a', 'da913a1d-3e09-4b20-a905-23929256574c', '6c8ee2c6-7310-442f-bd1e-07763d50e1dd', 'df55ebe1-8e52-4598-8b70-1f5aaed99119', 'f732a1b7-bc89-43f0-9c63-fc2ca2c0e1a4', 'c6c2272f-ca23-4a20-b8fa-ed2defd0ff38', '5fc4364b-fe16-4b9c-9fce-e1817fbe5506', 'e06e32fe-848e-4dec-804f-95ab3e59ddc5', '4ee08c89-1a70-46f1-a1d2-edff899c5b18', '72d546d3-5fe1-44ce-b5f4-89d0a8091dfa', '6bf453e5-6447-426e-95eb-fac7053d29d7', 'fe1ec22b-4c00-48f2-948a-46108dfd2455', '1b2c2b0f-7897-42f8-bc60-822d111c72d8', 'cefc357d-2c01-4db2-b233-40204ff3c04d', 'fa033a56-0144-4e2d-bd84-144aaac6bc38', '97c7d1bc-6004-41bd-af76-ffe483b22850', '3717bd7a-be12-4d9a-b150-3feb1a9ac901', 'eee8abbf-b2fd-4e14-89ab-ce3e3995c65c', 'dc01324d-7177-4cfd-972a-ec0f6af98633', 'b6acc6fb-6a76-46dc-af0e-cf9b54d90024', '91c47992-e5c1-46d7-a645-b078a684149e', 'f52fa653-5689-4174-be17-7ba92a03c71c', '29d0e698-0113-4eae-8750-224f130d3491', 'fdd87991-b300-418e-8f29-0d61124f854c', 'bc456288-e130-4e51-a85a-53acfcf6ddff', 'c9aaec18-9958-40ef-b843-c0256a75d75e', '693a6fdb-8e18-4b05-91a0-f82c1d5969c6', '56a12afb-2361-46a9-8909-f4cd80944893', 'dc3c2923-c33a-4692-953a-11222738d924', 'db8c202b-18d7-40d6-97bc-3c220cafe671', '3ad504ea-5c08-4a1d-8cdf-a1042ae30bfb', '5aeb467f-3080-41d3-849f-bdb367b5b4f0', '79fa1622-dc74-4f19-8db7-12eb816251e2', 'cb3879e2-a711-4414-8332-c1860c83218c', '83d3dc97-cb84-40c1-aeaa-e90ea6ce6499', '38d4b9a0-fa36-4682-8f6c-fcffc179039b', 'aea270eb-fa30-4146-b2aa-245e5db4bdbb', '308410bb-10d3-4571-b254-9e37f2e62ce6', '0b636bd6-fb1d-469b-8541-9e63ff564936', 'd691130e-cd1f-4b85-9cb5-6a24d8f96323', '088d094a-3cd1-4a2b-a0df-dc80c12f6574', 'b9ea4f14-4611-400b-913d-00c5a09d8e6e', 'b101a09a-67aa-45ce-ba9b-cc02d71bfd33'].map(|$k: any| type::record('crm_r_20202020000140008000000000000001', $k))\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 5.0006,
+      "key": "Q9/D-ix",
+      "query": "Q9",
+      "title": "60 records by key, one statement",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "Values > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 130.605,
+      "median_ms": 144.4396,
+      "p95_ms": 176.73440000000002,
+      "max_ms": 361.3401,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000001 WHERE data.id IN $ids ",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.id INSIDE ['ced9046b-7d58-449e-9335-00c7f19fa933', '6956dd57-38e3-4a75-bd72-6c640caec4cb', '83d645d2-60a4-423e-98f8-4e5a322edadd', '601ae643-0874-45af-89bb-53bb90d641f6', '75b5f252-e7ec-4527-84c3-e3debcab16ba', 'c6aba8f0-d7a2-47a8-86c2-75ce75c7fba6', 'd1c82593-a639-4fc5-b7df-cc9c4e2d4ab4', 'e152511c-c561-4428-a371-bc522ad0b2b4', 'ad18a6a6-1f89-461f-9dae-4ea0ebcced40', 'bb88dc33-2581-4183-89b6-c0ff0e74e31c', '19a18290-86bf-40a7-96fa-e310d3653e42', 'b6710b3d-b873-4eef-a201-15255e2908b6', 'f23881ef-1d2e-43fa-b877-85d44676afda', '7d94c71b-fdb9-4cd7-8c96-ebd3494e760c', '1210bde9-d7ef-4ee8-8aa8-d36fdf02a22c', '6bec3673-589e-4d4c-8d71-d4f6dd894c6b', '2eef7105-de37-4ca3-9be2-c91df860f7a1', 'e493f30b-bff7-4693-8891-948ddfdfc79a', 'da913a1d-3e09-4b20-a905-23929256574c', '6c8ee2c6-7310-442f-bd1e-07763d50e1dd', 'df55ebe1-8e52-4598-8b70-1f5aaed99119', 'f732a1b7-bc89-43f0-9c63-fc2ca2c0e1a4', 'c6c2272f-ca23-4a20-b8fa-ed2defd0ff38', '5fc4364b-fe16-4b9c-9fce-e1817fbe5506', 'e06e32fe-848e-4dec-804f-95ab3e59ddc5', '4ee08c89-1a70-46f1-a1d2-edff899c5b18', '72d546d3-5fe1-44ce-b5f4-89d0a8091dfa', '6bf453e5-6447-426e-95eb-fac7053d29d7', 'fe1ec22b-4c00-48f2-948a-46108dfd2455', '1b2c2b0f-7897-42f8-bc60-822d111c72d8', 'cefc357d-2c01-4db2-b233-40204ff3c04d', 'fa033a56-0144-4e2d-bd84-144aaac6bc38', '97c7d1bc-6004-41bd-af76-ffe483b22850', '3717bd7a-be12-4d9a-b150-3feb1a9ac901', 'eee8abbf-b2fd-4e14-89ab-ce3e3995c65c', 'dc01324d-7177-4cfd-972a-ec0f6af98633', 'b6acc6fb-6a76-46dc-af0e-cf9b54d90024', '91c47992-e5c1-46d7-a645-b078a684149e', 'f52fa653-5689-4174-be17-7ba92a03c71c', '29d0e698-0113-4eae-8750-224f130d3491', 'fdd87991-b300-418e-8f29-0d61124f854c', 'bc456288-e130-4e51-a85a-53acfcf6ddff', 'c9aaec18-9958-40ef-b843-c0256a75d75e', '693a6fdb-8e18-4b05-91a0-f82c1d5969c6', '56a12afb-2361-46a9-8909-f4cd80944893', 'dc3c2923-c33a-4692-953a-11222738d924', 'db8c202b-18d7-40d6-97bc-3c220cafe671', '3ad504ea-5c08-4a1d-8cdf-a1042ae30bfb', '5aeb467f-3080-41d3-849f-bdb367b5b4f0', '79fa1622-dc74-4f19-8db7-12eb816251e2', 'cb3879e2-a711-4414-8332-c1860c83218c', '83d3dc97-cb84-40c1-aeaa-e90ea6ce6499', '38d4b9a0-fa36-4682-8f6c-fcffc179039b', 'aea270eb-fa30-4146-b2aa-245e5db4bdbb', '308410bb-10d3-4571-b254-9e37f2e62ce6', '0b636bd6-fb1d-469b-8541-9e63ff564936', 'd691130e-cd1f-4b85-9cb5-6a24d8f96323', '088d094a-3cd1-4a2b-a0df-dc80c12f6574', 'b9ea4f14-4611-400b-913d-00c5a09d8e6e', 'b101a09a-67aa-45ce-ba9b-cc02d71bfd33']\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 151.4244,
+      "key": "Q10/D-ix",
+      "query": "Q10",
+      "title": "60 records by data.id IN list of 60",
+      "variant": "D-ix",
+      "kind": "Page",
+      "planner": "TableScan > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 43.0486,
+      "median_ms": 46.0225,
+      "p95_ms": 50.1763,
+      "max_ms": 65.88520000000001,
+      "warmup": 20,
+      "result": {
+        "count": 133083
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"condition\":\"data.deletedAt = NULL\",\"source\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexCountScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 50.3776,
+      "key": "Q11a/D-ix",
+      "query": "Q11a",
+      "title": "count not deleted",
+      "variant": "D-ix",
+      "kind": "Count",
+      "planner": "IndexCountScan > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 1.1501000000000001,
+      "median_ms": 1.3609,
+      "p95_ms": 2.2721999999999998,
+      "max_ms": 3.045,
+      "warmup": 20,
+      "result": {
+        "count": 969
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND data.status = $s GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"condition\":\"data.deletedAt = NULL AND data.status = 'CHURNED'\",\"source\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexCountScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1.573,
+      "key": "Q11b/D-ix",
+      "query": "Q11b",
+      "title": "count not deleted, status = rare",
+      "variant": "D-ix",
+      "kind": "Count",
+      "planner": "IndexCountScan > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 7,
+      "min_ms": 2244.1515,
+      "median_ms": 2283.376,
+      "p95_ms": 2456.587,
+      "max_ms": 2456.587,
+      "warmup": 0,
+      "result": {
+        "count": 4031
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WHERE data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase($s)) GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"mode\":\"GROUP ALL\"},\"children\":[{\"attributes\":{\"predicate\":\"data.deletedAt = NULL AND string::contains(string::lowercase(data.city ?? ''), string::lowercase('berg'))\"},\"children\":[{\"attributes\":{\"access\":\"[NULL]\",\"direction\":\"Forward\",\"index\":\"ix_company\",\"table\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexScan\"}],\"context\":\"Db\",\"operator\":\"Filter\"}],\"context\":\"Db\",\"operator\":\"Aggregate\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 2254.6661,
+      "key": "Q11c/D-ix",
+      "query": "Q11c",
+      "title": "count not deleted, city contains substring",
+      "variant": "D-ix",
+      "kind": "Count",
+      "planner": "IndexScan(ix_company) > Filter > Aggregate > SelectProject",
+      "indexes_used": [
+        "ix_company"
+      ]
+    },
+    {
+      "n": 200,
+      "min_ms": 0.2071,
+      "median_ms": 0.23220000000000002,
+      "p95_ms": 0.3745,
+      "max_ms": 1.581,
+      "warmup": 20,
+      "result": {
+        "rows": 1
+      },
+      "text": "SELECT record::id(id) AS id, data FROM type::record('crm_r_20202020000140008000000000000001', $k)",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"expr\":\"type::record('crm_r_20202020000140008000000000000001', 'ced9046b-7d58-449e-9335-00c7f19fa933')\"},\"context\":\"Rt\",\"operator\":\"Values\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 0.40499999999999997,
+      "key": "Q12/D-ix",
+      "query": "Q12",
+      "title": "one record by key",
+      "variant": "D-ix",
+      "kind": "One",
+      "planner": "Values > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 1.1946,
+      "median_ms": 1.3899,
+      "p95_ms": 2.2835,
+      "max_ms": 5.2617,
+      "warmup": 20,
+      "result": {
+        "count": 969
+      },
+      "text": "SELECT count() AS n FROM crm_r_20202020000140008000000000000001 WITH INDEX ix_status WHERE data.deletedAt = NULL AND data.status = $s GROUP ALL",
+      "explain": "[{\"attributes\":{\"projections\":\"*\"},\"children\":[{\"attributes\":{\"condition\":\"data.deletedAt = NULL AND data.status = 'CHURNED'\",\"source\":\"crm_r_20202020000140008000000000000001\"},\"context\":\"Db\",\"operator\":\"IndexCountScan\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 1.6096000000000001,
+      "key": "Q11b/D-hint",
+      "query": "Q11b",
+      "title": "count not deleted, status = rare",
+      "variant": "D-hint",
+      "kind": "Count",
+      "planner": "IndexCountScan > SelectProject",
+      "indexes_used": []
+    },
+    {
+      "n": 200,
+      "min_ms": 88.1452,
+      "median_ms": 99.0271,
+      "p95_ms": 107.6401,
+      "max_ms": 126.80739999999999,
+      "warmup": 20,
+      "result": {
+        "rows": 60
+      },
+      "text": "SELECT record::id(id) AS id, data FROM crm_r_20202020000140008000000000000004 WHERE data.deletedAt = NULL ORDER BY data.position ASC LIMIT 60",
+      "explain": "[{\"attributes\":{\"projections\":\"id, data\"},\"children\":[{\"attributes\":{\"limit\":\"60\"},\"children\":[{\"attributes\":{\"keep\":\"60\",\"sort_keys\":\"data.position ASC\"},\"children\":[{\"attributes\":{\"direction\":\"Forward\",\"pre_decode_filter\":\"yes\",\"predicate\":\"data.deletedAt = NULL\",\"table\":\"crm_r_20202020000140008000000000000004\",\"topk_pushdown\":\"yes\"},\"context\":\"Db\",\"operator\":\"TableScan\"}],\"context\":\"Db\",\"operator\":\"Sort\"}],\"context\":\"Db\",\"operator\":\"Limit\"}],\"context\":\"Db\",\"operator\":\"SelectProject\"}]",
+      "first_ms": 118.4515,
+      "planner": "TableScan > Sort > Limit > SelectProject",
+      "indexes_used": [],
+      "key": "Q1-W2/D-ix",
+      "query": "Q1-W2",
+      "title": "first page by position, in the second workspace (10,000 people)",
+      "variant": "D-ix",
+      "kind": "Page"
+    }
+  ],
+  "indexes": [
+    {
+      "key": "ix_pos",
+      "name": "ix_pos",
+      "fields": "data.deletedAt, data.position",
+      "serves": "Q1, Q7, Q7z",
+      "build_seconds": 2.4353957,
+      "dir_bytes_before": 179645274,
+      "dir_bytes_after": 234912547
+    },
+    {
+      "key": "ix_created",
+      "name": "ix_created",
+      "fields": "data.deletedAt, data.createdAt, data.id",
+      "serves": "Q2, Q4",
+      "build_seconds": 2.1103501,
+      "dir_bytes_before": 234912547,
+      "dir_bytes_after": 243964657
+    },
+    {
+      "key": "ix_last",
+      "name": "ix_last",
+      "fields": "data.deletedAt, data.name.lastName, data.id",
+      "serves": "Q3",
+      "build_seconds": 1.5110456,
+      "dir_bytes_before": 243964657,
+      "dir_bytes_after": 275250743
+    },
+    {
+      "key": "ix_status",
+      "name": "ix_status",
+      "fields": "data.deletedAt, data.status, data.createdAt, data.id",
+      "serves": "Q5, Q6, Q11b",
+      "build_seconds": 1.5701038,
+      "dir_bytes_before": 275250743,
+      "dir_bytes_after": 309841947
+    },
+    {
+      "key": "ix_company",
+      "name": "ix_company",
+      "fields": "data.deletedAt, data.companyId, data.position",
+      "serves": "Q8",
+      "build_seconds": 1.5539226,
+      "dir_bytes_before": 309841947,
+      "dir_bytes_after": 340008954
+    }
+  ],
+  "writes": [
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 6.364800000000001,
+        "median_ms": 6.7776,
+        "p95_ms": 8.985800000000001,
+        "max_ms": 11.188699999999999
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 6.5195,
+        "median_ms": 7.0441,
+        "p95_ms": 10.847000000000001,
+        "max_ms": 15.7897
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 6.9567,
+        "median_ms": 7.5289,
+        "p95_ms": 11.5438,
+        "max_ms": 16.591
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 24.417,
+        "median_ms": 28.1511,
+        "p95_ms": 36.146,
+        "max_ms": 213.3504
+      },
+      "next_write": 12385,
+      "key": "no index",
+      "phase": "no index"
+    },
+    {
+      "events": false,
+      "create_one": {
+        "n": 200,
+        "min_ms": 3.6646,
+        "median_ms": 4.0434,
+        "p95_ms": 6.4626,
+        "max_ms": 10.4231
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 3.6492,
+        "median_ms": 4.0843,
+        "p95_ms": 5.3595,
+        "max_ms": 7.7406999999999995
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 4.0249,
+        "median_ms": 4.5521,
+        "p95_ms": 6.2793,
+        "max_ms": 8.8941
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 9.808000000000002,
+        "median_ms": 11.0391,
+        "p95_ms": 14.624500000000001,
+        "max_ms": 20.273699999999998
+      },
+      "next_write": 24770,
+      "key": "no index, no events",
+      "phase": "no index, no events"
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 7.466600000000001,
+        "median_ms": 8.7736,
+        "p95_ms": 11.7839,
+        "max_ms": 15.496599999999999
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 7.742299999999999,
+        "median_ms": 9.3569,
+        "p95_ms": 12.8155,
+        "max_ms": 74.7037
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 8.245199999999999,
+        "median_ms": 9.9663,
+        "p95_ms": 13.480799999999999,
+        "max_ms": 75.205
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 34.3669,
+        "median_ms": 38.824999999999996,
+        "p95_ms": 45.341,
+        "max_ms": 67.8767
+      },
+      "next_write": 37155,
+      "key": "indexes, right after the builds",
+      "phase": "indexes, right after the builds"
+    },
+    {
+      "events": true,
+      "create_one": {
+        "n": 200,
+        "min_ms": 7.621700000000001,
+        "median_ms": 8.3965,
+        "p95_ms": 10.9333,
+        "max_ms": 14.3608
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 6.6885,
+        "median_ms": 7.975899999999999,
+        "p95_ms": 11.3382,
+        "max_ms": 13.9239
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 7.1428,
+        "median_ms": 8.589599999999999,
+        "p95_ms": 11.85,
+        "max_ms": 14.781
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 32.967299999999994,
+        "median_ms": 39.9099,
+        "p95_ms": 46.6616,
+        "max_ms": 187.803
+      },
+      "next_write": 49540,
+      "key": "indexes, repeated",
+      "phase": "indexes, repeated"
+    },
+    {
+      "events": false,
+      "create_one": {
+        "n": 200,
+        "min_ms": 4.5167,
+        "median_ms": 5.1494,
+        "p95_ms": 7.612,
+        "max_ms": 9.4739
+      },
+      "replace_one": {
+        "n": 200,
+        "min_ms": 3.9556,
+        "median_ms": 4.4869,
+        "p95_ms": 6.7515,
+        "max_ms": 12.152899999999999
+      },
+      "read_and_replace": {
+        "n": 200,
+        "min_ms": 4.3568,
+        "median_ms": 4.9733,
+        "p95_ms": 7.7393,
+        "max_ms": 12.8993
+      },
+      "create_60": {
+        "n": 200,
+        "min_ms": 19.3248,
+        "median_ms": 22.7493,
+        "p95_ms": 28.015,
+        "max_ms": 38.3503
+      },
+      "next_write": 61925,
+      "key": "indexes, repeated, no events",
+      "phase": "indexes, repeated, no events"
+    }
+  ],
+  "sizes": [
+    {
+      "phase": "start",
+      "bytes": 135447320
+    },
+    {
+      "phase": "end",
+      "bytes": 468972189
+    }
+  ]
+}

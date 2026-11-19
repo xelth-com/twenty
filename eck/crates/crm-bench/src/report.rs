@@ -130,9 +130,15 @@ fn print_one(path: &str, doc: &Value) {
     println!("## {people} people ({path})\n");
     let load = &doc["load"];
     println!(
-        "Load: {} rows through `Store::apply` ({} per batch) in {:.0} s = {:.0} rows/s; {:.2} GiB on disk afterwards. Release build: {}.\n",
+        "Layout {}. Load: {} rows ({} per batch, {}) in {:.0} s = {:.0} rows/s; {:.2} GiB on disk afterwards. Release build: {}.\n",
+        doc["layout"].as_str().unwrap_or("one"),
         load["rows"],
         load["batch_size"],
+        if load["events"].as_bool().unwrap_or(true) {
+            "through `Store::apply`, with events"
+        } else {
+            "bulk INSERT, no events"
+        },
         load["seconds"].as_f64().unwrap_or(f64::NAN),
         load["rows_per_second"].as_f64().unwrap_or(f64::NAN),
         load["bytes_on_disk"].as_f64().unwrap_or(0.0) / (1024.0 * 1024.0 * 1024.0),
@@ -147,9 +153,17 @@ fn print_one(path: &str, doc: &Value) {
     let ms = doc["measurements"].as_array().unwrap_or(&empty);
 
     println!("### Reads: median / p95 in ms, per variant\n");
-    println!("Variants: A = key range, no index; B = workspace/object filter with an index on those two; C-range = A's statement with C's indexes defined; C = workspace/object filter with C's indexes, the planner's own choice; C-hint = C with `WITH INDEX`, measured where C's plan did not use the index meant for the query. A dash means not measured. `runs` is the number of timed runs of the best variant.\n");
-    println!("| Query | A | B | C-range | C | C-hint | best | runs | bar p95 | verdict |");
-    println!("|---|---|---|---|---|---|---|---|---|---|");
+    println!("Variants: A = key range, no index; B = workspace/object filter with an index on those two; C-range = A's statement with C's indexes defined; C = workspace/object filter with C's indexes, the planner's own choice; C-hint = C with `WITH INDEX`, measured where C's plan did not use the index meant for the query; D = a table per object, no index; D-ix = layout D with its indexes, the planner's own choice; D-hint = D-ix with `WITH INDEX` where its plan did not use the index meant for the query. A dash means not measured. `runs` is the number of timed runs of the best variant.\n");
+    let cols: Vec<&str> = ["A", "B", "C-range", "C", "C-hint", "D", "D-ix", "D-hint"]
+        .iter()
+        .copied()
+        .filter(|c| ms.iter().any(|m| m["variant"] == *c))
+        .collect();
+    println!(
+        "| Query | {} | best | runs | bar p95 | verdict |",
+        cols.join(" | ")
+    );
+    println!("|---|{}---|---|---|---|", "---|".repeat(cols.len()));
     let mut ids: Vec<&str> = Vec::new();
     for m in ms {
         let q = m["query"].as_str().unwrap_or("?");
@@ -183,15 +197,12 @@ fn print_one(path: &str, doc: &Value) {
         }
         let Some(b) = best else { continue };
         let bar = bar_ms(bar_for(b["kind"].as_str().unwrap_or("Page")), people);
+        let bar = if q.starts_with('S') { 100.0 } else { bar };
         println!(
-            "| {} {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+            "| {} {} | {} | {} | {} | {} | {} |",
             q,
             b["title"].as_str().unwrap_or(""),
-            cell("A"),
-            cell("B"),
-            cell("C-range"),
-            cell("C"),
-            cell("C-hint"),
+            cols.iter().map(|c| cell(c)).collect::<Vec<_>>().join(" | "),
             b["variant"].as_str().unwrap_or("?"),
             b["n"],
             bar,
@@ -204,7 +215,10 @@ fn print_one(path: &str, doc: &Value) {
     println!("| Query | variant | plan | returned |");
     println!("|---|---|---|---|");
     for m in ms {
-        if matches!(m["variant"].as_str(), Some("B" | "C" | "C-hint")) {
+        if matches!(
+            m["variant"].as_str(),
+            Some("B" | "C" | "C-hint" | "D" | "D-ix" | "D-hint")
+        ) {
             println!(
                 "| {} | {} | {} | {} |",
                 m["query"].as_str().unwrap_or("?"),
@@ -237,6 +251,41 @@ fn print_one(path: &str, doc: &Value) {
         bar_ms(&WRITE_60, people)
     );
     let _ = (WRITE_ONE.name, WRITE_60.name, PAGE.name, COUNT.name);
+
+    if let Some(sweep) = doc["sweep"].as_array().filter(|a| !a.is_empty()) {
+        println!("### Index sweep: writes on `person`, p95 ms (median in brackets)\n");
+        println!("`when` is right after the build, or after an idle period. `small create` is a create on a small other object while the indexes exist. `no events` is the same create without the event (layout D only).\n");
+        println!("| indexes | when | build s | store GiB | create one | replace one | 60 creates | small create | create, no events |");
+        println!("|---|---|---|---|---|---|---|---|---|");
+        for e in sweep {
+            let idle = e["idle_seconds"].as_u64();
+            let two = |v: &Value| format!("{} ({})", fmt_ms(&v["p95_ms"]), fmt_ms(&v["median_ms"]));
+            let no_ev = if e["no_events"].is_null() {
+                "-".to_string()
+            } else {
+                two(&e["no_events"]["create_one"])
+            };
+            println!(
+                "| {} | {} | {} | {:.2} | {} | {} | {} | {} | {} |",
+                e["indexes"],
+                match idle {
+                    Some(s) => format!("after {s} s idle"),
+                    None if e["indexes"] == 0 => "no index".to_string(),
+                    None => "right after the build".to_string(),
+                },
+                e["build_seconds"]
+                    .as_f64()
+                    .map_or("-".to_string(), |x| format!("{x:.0}")),
+                e["dir_bytes"].as_f64().unwrap_or(0.0) / (1024.0 * 1024.0 * 1024.0),
+                two(&e["create_one"]),
+                two(&e["replace_one"]),
+                two(&e["create_60"]),
+                two(&e["small_create"]),
+                no_ev,
+            );
+        }
+        println!();
+    }
 
     println!("### Indexes\n");
     println!("| Index | fields | build s | directory growth MiB |");
