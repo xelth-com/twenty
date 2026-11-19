@@ -626,6 +626,16 @@ mod tests {
     }
 
     #[test]
+    fn golden_js_string_trim() {
+        string_golden(
+            "js-string-trim",
+            include_str!("../../../contract/js-golden/js-string-trim.json"),
+            211,
+            |s| Outcome::Output(Value::String(js_trim(s).to_string())),
+        );
+    }
+
+    #[test]
     fn golden_js_number() {
         let golden = golden::load(include_str!("../../../contract/js-golden/js-Number.json"));
         let stats = golden::replay("js-Number", &golden, |row| {

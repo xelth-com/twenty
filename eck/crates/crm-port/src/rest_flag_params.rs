@@ -94,7 +94,7 @@ pub fn parse_fields_rest_request(
             unreachable!("checked above");
         };
         for field_name in text.split(',') {
-            let field_name = field_name.trim();
+            let field_name = crate::js::js_trim(field_name);
             if !field_name.is_empty() && !field_names.iter().any(|name| name == field_name) {
                 field_names.push(field_name.to_string());
             }
