@@ -13,6 +13,7 @@ pub mod composite_type_definitions;
 pub mod cursor_keyset_filter;
 pub mod duplicate_detection;
 pub mod error_mapping;
+pub mod filter_arg_processor;
 pub mod filter_helpers;
 pub mod filter_operators;
 #[cfg(test)]
