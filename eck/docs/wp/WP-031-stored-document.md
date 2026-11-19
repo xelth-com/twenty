@@ -142,6 +142,26 @@ Decide the rule from the field type and the part's **name**, with the table
 above written out as data - not from the part's column kind, which would get
 `currencyCode` and `tiptap` wrong.
 
+**Amended 2026-11-19.** Three rules changed after the verify pass of the first
+import (WP-041, `eck/docs/notes/import-observed.md`), which compared
+`present(stored)` with what the API shows for 40,209 real records:
+
+1. `RawJson` and `Files`: `canonicalize` no longer turns `{}` / `[]` into null
+   (rule 3 applies no longer to these two types; `[]` -> null stays for
+   `Array`, `MultiSelect` and the list parts, `""` -> null stays for text).
+   "Empty is null" is what Twenty does to a client's input on its write path;
+   a row can hold `{}` (the seed wrote it) and the API shows it, so the stored
+   form must not destroy a distinction the API can show. That normalisation
+   belongs to the write-input layer (a later package), not here.
+2. `Actor`: `present` shows a null `name` as `""`, like the text parts; the
+   other actor parts stay unchanged.
+3. `Numeric`: a field accepts a JSON string that is a decimal number (optional
+   sign, digits, optional fraction of digits; no exponent, no spaces) and stores
+   it as that string unchanged, besides a JSON number kept as given (the API
+   shows a `NUMERIC` as a string); anything else is `WrongType`. `present`
+   shows it unchanged. `amountMicros`, `addressLat`, `addressLng` are not
+   affected.
+
 ## Acceptance
 
 `cargo test -p crm-core` from `eck/`, plus `fmt`, `clippy -D warnings`,

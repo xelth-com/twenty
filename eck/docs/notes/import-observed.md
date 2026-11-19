@@ -1,4 +1,4 @@
-# What the first import showed (WP-041)
+# What the import showed (WP-041)
 
 `crm-import` run against the reference stack (stock Twenty v2.59.3, seeded demo
 workspace `20202020-1c25-4d02-bf25-6aeccf7ea419`, through the tunnel at
@@ -8,7 +8,37 @@ directory, `--verify`, a second import; and a second `--verify` after the one
 fix to the importer that the first one called for. The numbers are what the
 tool printed.
 
-## 1. The numbers
+## 0. Final result (after the three amended rules)
+
+The first round (sections 1 to 5 below) found three disagreements between
+`canonicalize` / `present` and the API. WP-031 was amended on 2026-11-19 (see
+its Specification, last paragraph), and the three runs were made again into a
+fresh directory, `C:\Users\Dmytro\twenty-crm-wt\import-data-2` (the first
+store was deleted):
+
+| run | result | exit | requests | seconds |
+|---|---|---|---|---|
+| import | 39 objects imported, 9 not readable; 40,215 read, **40,215 created, 0 rejected**; 694 pages | 0 | 712 | 716.5 (721 wall) |
+| `--verify` | 48 objects, **40,215 records compared, 0 differences, 0 missing, 0 extra, 0 not canonical**; 9 not readable | 0 | 718 | 859.6 (867 wall) |
+| second import | **0 created, 40,215 unchanged, 0 replaced, 0 rejected** | 0 | 711 | 705.4 (710 wall) |
+
+Store: `import-data-2\store`, 101,408,808 bytes (96.7 MiB); beside it
+`definitions.json` (954,386 bytes) and an empty `rejected.jsonl`.
+
+What each amended rule fixed:
+
+- **RawJson / Files keep `{}` / `[]`** (was: null): the 1,914
+  `timelineActivity.properties` values that the API shows as `{}` now
+  round-trip.
+- **Actor `name` shown `""` when null** (was: unchanged): the 30 values
+  (`createdBy.name`, `updatedBy.name` of 15 seeded records) now round-trip.
+- **`Numeric` accepts a decimal string and keeps it as that string** (was:
+  numbers only): the 6 `agentChatThread` records (`"0"` in four `NUMERIC`
+  fields) are no longer rejected; 40,215 read = 40,209 + 6.
+
+The sections below describe the first round as it happened.
+
+## 1. The numbers (first round)
 
 | | |
 |---|---|
@@ -22,8 +52,10 @@ tool printed.
 | second import | 0 created, **40,209 unchanged**, 0 replaced, the same 6 rejected, 689.6 s |
 | store on disk | 97 MiB (`store/`, 101,468,371 bytes); `definitions.json` 954 KB |
 
-The store is `C:\Users\Dmytro\twenty-crm-wt\import-data\store`, with
-`definitions.json` and `rejected.jsonl` beside it (outside the repository).
+The first round's store was `C:\Users\Dmytro\twenty-crm-wt\import-data\store`
+(deleted after the final runs; the final one is `import-data-2`). Both kept
+`definitions.json` and `rejected.jsonl` beside the store, outside the
+repository.
 The server's `totalCount` agreed with the number of records read for every
 object.
 
@@ -60,7 +92,7 @@ Records per object (readable ones with records; the objects with none:
 The workspace holds 327 `eckProbe` records and none of `eckProbeReq`, not the
 "about a thousand" the brief expected; the import took what the API shows.
 
-## 2. Rejected records
+## 2. Rejected records (first round; fixed by the Numeric amendment)
 
 Six, all one cause, all in `agentChatThread`
 (`20202020-0000-4000-8000-000000000011`, `...13`, `...14`, `...1f`, `...20`,
@@ -125,7 +157,7 @@ Not formed into a rule: the rich text part `blocknote` is not offered by
 GraphQL, so it is stored `null` for every record (REST shows it). Listed by the
 importer as a field it cannot show.
 
-## 4. The verify result, and what it says about `canonicalize` / `present`
+## 4. The verify result of the first round, and what it said about `canonicalize` / `present`
 
 40,209 records compared, nothing missing, nothing extra. Every value of every
 record is equal after `present(stored)` except two causes (second run, with the

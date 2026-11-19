@@ -182,9 +182,16 @@ fn canonical_scalar(
             Value::String(text) => Ok(Value::String(text.clone())),
             _ => Err(wrong_type("string")),
         },
-        FieldType::Number | FieldType::Numeric | FieldType::Position => match value {
+        FieldType::Number | FieldType::Position => match value {
             Value::Number(number) => Ok(Value::Number(number.clone())),
             _ => Err(wrong_type("number")),
+        },
+        // The API shows a `NUMERIC` as a string (`"0"`): a decimal-number
+        // string is kept as that string, a number as given.
+        FieldType::Numeric => match value {
+            Value::Number(number) => Ok(Value::Number(number.clone())),
+            Value::String(text) if is_decimal_string(text) => Ok(Value::String(text.clone())),
+            _ => Err(wrong_type("number or decimal string")),
         },
         FieldType::Boolean => match value {
             Value::Bool(flag) => Ok(Value::Bool(*flag)),
@@ -200,25 +207,16 @@ fn canonical_scalar(
             }
             _ => Err(wrong_type("array of strings")),
         },
+        // No emptiness rule for these two: `{}` and `[]` are what a row can
+        // hold and what the API then shows. "Empty is null" is a rule for a
+        // client's input (the write layer), not for the stored form.
         FieldType::RawJson => match value {
-            Value::Object(map) => Ok(if map.is_empty() {
-                Value::Null
-            } else {
-                Value::Object(map.clone())
-            }),
-            Value::Array(items) => Ok(if items.is_empty() {
-                Value::Null
-            } else {
-                Value::Array(items.clone())
-            }),
+            Value::Object(map) => Ok(Value::Object(map.clone())),
+            Value::Array(items) => Ok(Value::Array(items.clone())),
             _ => Err(wrong_type("object or array")),
         },
         FieldType::Files => match value {
-            Value::Array(items) => Ok(if items.is_empty() {
-                Value::Null
-            } else {
-                Value::Array(items.clone())
-            }),
+            Value::Array(items) => Ok(Value::Array(items.clone())),
             _ => Err(wrong_type("array")),
         },
         FieldType::Date => match value {
@@ -246,6 +244,18 @@ fn canonical_scalar(
         // No other type has a scalar key; a null is the honest answer.
         _ => Ok(Value::Null),
     }
+}
+
+/// An optional sign, digits, an optional fraction of digits; no exponent, no
+/// spaces.
+fn is_decimal_string(text: &str) -> bool {
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    let (whole, fraction) = match digits.split_once('.') {
+        Some((whole, fraction)) => (whole, Some(fraction)),
+        None => (digits, None),
+    };
+    let all_digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+    all_digits(whole) && fraction.is_none_or(all_digits)
 }
 
 fn empty_to_null(text: &str) -> Value {
@@ -400,6 +410,9 @@ enum Show {
 
 fn composite_part_show(field_type: &FieldType, part: &str) -> Show {
     match (field_type, part) {
+        // An actor's `name` is shown like the other text parts; its other
+        // parts are shown as stored.
+        (FieldType::Actor, "name") => Show::EmptyString,
         (FieldType::Actor, _) => Show::Keep,
         (FieldType::Currency, "currencyCode") => Show::Keep,
         (FieldType::RichText, "blocknote") | (FieldType::RichText, "tiptap") => Show::Keep,
