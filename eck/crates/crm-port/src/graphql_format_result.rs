@@ -40,6 +40,7 @@
 //! - `'__typename' in selectedFields` on a non-object selection is `false` here (JS throws a TypeError).
 //! - Integral `Number()` results of 2^63 and more are written as floats (`1e20`), JS writes all digits below 1e21.
 
+use crate::js::js_string_to_number;
 use crate::object_records_to_connection::{defined_or_none, js_member, js_tag, output_clone};
 use crate::port_errors::{
     GraphqlDirectExecutionException, GraphqlDirectExecutionExceptionCode, PortError,
@@ -49,7 +50,6 @@ use crate::shared_basics::{
     get_connection_typename, get_edge_typename, get_group_by_connection_typename,
     get_node_typename, pascal_case,
 };
-use crate::tail_js_number::js_string_to_number;
 use crate::tail_metadata::{TailField, TailMetadata};
 use crm_core::metadata::FieldType;
 use serde_json::{Map, Value};
@@ -185,8 +185,8 @@ fn number_value(number: f64) -> Value {
     serde_json::Number::from_f64(number).map_or(Value::Null, Value::Number)
 }
 
-/// `isNonEmptyString(v) && isFinite(Number(v)) ? Number(v) : v` (`Number` = `tail_js_number::js_string_to_number`,
-/// replayed against every string row of `js-Number.json` there).
+/// `isNonEmptyString(v) && isFinite(Number(v)) ? Number(v) : v` (`Number` = `js::js_string_to_number`,
+/// replayed against every string row of `js-Number.json` by js.rs).
 fn numeric_string_to_number(value: &Value) -> Option<Value> {
     let text = non_empty_string(value)?;
     let number = js_string_to_number(text);

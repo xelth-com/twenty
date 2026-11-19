@@ -408,18 +408,7 @@ pub struct Duration {
     pub seconds: f64,
 }
 
-/// A JS number as the polyfill's messages print it (`NaN`, `Infinity`, integers without exponent).
-fn js_number_text(value: f64) -> String {
-    if value.is_nan() {
-        "NaN".to_string()
-    } else if value.is_infinite() {
-        if value > 0.0 { "Infinity" } else { "-Infinity" }.to_string()
-    } else if value == 0.0 {
-        "0".to_string()
-    } else {
-        format!("{}", value)
-    }
-}
+use crate::js::js_number_to_string as js_number_text;
 
 struct IntDuration {
     years: i128,

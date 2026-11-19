@@ -32,7 +32,7 @@
 //!   ZodError text zod 4.1.11 produces for it (golden rows). The queue's "a plain JSON string input is parsed first"
 //!   is wrong: a string input always throws.
 
-use crate::js::JsValue;
+use crate::js::{js_inspect, JsValue};
 use crate::port_errors::{CommonQueryRunnerException, CommonQueryRunnerExceptionCode};
 use crate::rich_text_blocknote::convert_blocknote_to_rich_text_document;
 use crate::rich_text_document_schema::{
@@ -56,47 +56,6 @@ const INVALID_RICH_TEXT: &str = "Invalid value for rich text.";
 
 fn invalid(message: String, friendly: &str) -> CommonQueryRunnerException {
     CommonQueryRunnerException::new(message, CODE, friendly)
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// util.inspect of a string
-// ---------------------------------------------------------------------------------------------------------------
-
-/// Node's `util.inspect(string)` (`strEscape` of `lib/internal/util/inspect.js`): single quotes, unless the text has
-/// a `'` and no `"` (double quotes), or has both but no backtick and no `${` (backticks); else single quotes with
-/// `\'`. Escaped: `\\`, C0 controls (`\b \t \n \f \r` by name, `\x0B` and the rest as `\xNN`) and U+007F-U+009F as
-/// `\xNN` (upper-case hex). Pinned by the string rows of `js-util-inspect.json`. Written here because
-/// `crate::js::js_inspect` (another worker's file, not edited) always single-quotes: golden row
-/// `{ "it's": 1 }` of tail-rich-text-field.json needs `"it's"`.
-pub fn inspect_string(text: &str) -> String {
-    let quote = if !text.contains('\'') {
-        '\''
-    } else if !text.contains('"') {
-        '"'
-    } else if !text.contains('`') && !text.contains("${") {
-        '`'
-    } else {
-        '\''
-    };
-    let mut out = String::with_capacity(text.len() + 2);
-    out.push(quote);
-    for c in text.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '\'' if quote == '\'' => out.push_str("\\'"),
-            '\u{8}' => out.push_str("\\b"),
-            '\t' => out.push_str("\\t"),
-            '\n' => out.push_str("\\n"),
-            '\u{c}' => out.push_str("\\f"),
-            '\r' => out.push_str("\\r"),
-            c if (c as u32) < 0x20 || (0x7f..=0x9f).contains(&(c as u32)) => {
-                out.push_str(&format!("\\x{:02X}", c as u32))
-            }
-            c => out.push(c),
-        }
-    }
-    out.push(quote);
-    out
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -234,7 +193,7 @@ pub fn validate_rich_text_field_or_throw(
         invalid(
             format!(
                 "Invalid subfield {} for rich text field \"{field_name}\"",
-                inspect_string(sub_field)
+                js_inspect(&Value::String(sub_field.to_string()))
             ),
             INVALID_RICH_TEXT,
         )
@@ -998,7 +957,7 @@ mod tests {
         for row in &rows {
             if let Value::String(input) = &row["input"] {
                 assert_eq!(
-                    inspect_string(input),
+                    js_inspect(&Value::String(input.clone())),
                     row["output"].as_str().unwrap(),
                     "inspect {input:?}"
                 );

@@ -27,11 +27,10 @@
 //!
 //! # JS built-ins (each pinned by the golden files named in its doc)
 //!
-//! `String.prototype.trim` and the `\s` class ([`js_trim`]), `parseFloat` ([`js_parse_float`]), `Number.prototype
-//! .toString()` ([`js_number_to_string`]), `Math.round` ([`js_math_round`]) and `JSON.parse` ([`json_parse`]) are
-//! written here because the shared `js.rs` of the first part of the queue uses Rust's `str::trim` (Unicode
-//! `White_Space`: it strips U+0085 and keeps U+FEFF, JS does the opposite) and formats numbers of 1e21 and above
-//! and small fractions differently from JS.
+//! `String.prototype.trim` and the `\s` class ([`js_trim`], local, not part of the clean-up), `Math.round`
+//! ([`js_math_round`]) and `JSON.parse` ([`json_parse`]) are written here; `parseFloat` and `Number.prototype
+//! .toString()` are the shared `crate::js` functions ([`js_parse_float`], [`js_number_to_string`]), switched from local
+//! copies once js.rs passed the golden rows (`js-parseFloat.json`, `js-String-number.json`).
 
 use crate::tail_instant::{Instant, PlainDate};
 use crate::tail_zoned::TemporalError;
@@ -206,99 +205,9 @@ pub fn js_trim(text: &str) -> &str {
     text.trim_matches(is_js_whitespace)
 }
 
-/// `parseFloat(string)` (ECMA-262 `StrDecimalLiteral` prefix after leading `StrWhiteSpace`): optional sign, then
-/// `Infinity` or the longest `digits[.digits][e[+-]digits]` / `.digits[...]` prefix; `NaN` when there is none.
-/// Replayed through every NUMBER / RATING / CURRENCY row of tail-view-filter-main*.json and the
-/// `numericFilterValueSchema` rows.
-pub fn js_parse_float(text: &str) -> f64 {
-    let rest = text.trim_start_matches(is_js_whitespace);
-    let (negative, body) = match rest.as_bytes().first() {
-        Some(b'-') => (true, &rest[1..]),
-        Some(b'+') => (false, &rest[1..]),
-        _ => (false, rest),
-    };
-    let sign = |x: f64| if negative { -x } else { x };
-    if body.starts_with("Infinity") {
-        return sign(f64::INFINITY);
-    }
-    let bytes = body.as_bytes();
-    let mut end = 0;
-    let mut digits = 0;
-    while end < bytes.len() && bytes[end].is_ascii_digit() {
-        end += 1;
-        digits += 1;
-    }
-    if end < bytes.len() && bytes[end] == b'.' {
-        let mut frac_end = end + 1;
-        let mut frac_digits = 0;
-        while frac_end < bytes.len() && bytes[frac_end].is_ascii_digit() {
-            frac_end += 1;
-            frac_digits += 1;
-        }
-        if digits > 0 || frac_digits > 0 {
-            end = frac_end;
-            digits += frac_digits;
-        }
-    }
-    if digits == 0 {
-        return f64::NAN;
-    }
-    if end < bytes.len() && (bytes[end] == b'e' || bytes[end] == b'E') {
-        let mut exp_end = end + 1;
-        if exp_end < bytes.len() && (bytes[exp_end] == b'+' || bytes[exp_end] == b'-') {
-            exp_end += 1;
-        }
-        let exp_start = exp_end;
-        while exp_end < bytes.len() && bytes[exp_end].is_ascii_digit() {
-            exp_end += 1;
-        }
-        if exp_end > exp_start {
-            end = exp_end;
-        }
-    }
-    let literal = &body[..end];
-    // Rust's parser accepts `5.` and `.5` and rounds correctly, as JS does
-    sign(literal.parse::<f64>().unwrap_or(f64::NAN))
-}
-
-/// `Number.prototype.toString()` (ECMA-262 `Number::toString`, radix 10): the shortest round-trip digits (Rust's
-/// `{:e}` gives them), laid out by the spec's `k` / `n` rules (`1e+21`, `1e-7`, `0.000001`, `123456789012345680000`).
-/// Replayed by the `convertRatingToRatingValue` rows of tail-view-filter-helpers.json.
-pub fn js_number_to_string(x: f64) -> String {
-    if x.is_nan() {
-        return "NaN".into();
-    }
-    if x == 0.0 {
-        return "0".into();
-    }
-    if x < 0.0 {
-        return format!("-{}", js_number_to_string(-x));
-    }
-    if x.is_infinite() {
-        return "Infinity".into();
-    }
-    let sci = format!("{:e}", x);
-    let (mantissa, exponent) = sci.split_once('e').unwrap_or((&sci, "0"));
-    let digits: String = mantissa.chars().filter(|c| c.is_ascii_digit()).collect();
-    let exponent: i64 = exponent.parse().unwrap_or(0);
-    let k = digits.len() as i64;
-    let n = exponent + 1;
-    if k <= n && n <= 21 {
-        format!("{}{}", digits, "0".repeat((n - k) as usize))
-    } else if 0 < n && n <= 21 {
-        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
-    } else if -6 < n && n <= 0 {
-        format!("0.{}{}", "0".repeat((-n) as usize), digits)
-    } else {
-        let e = n - 1;
-        let sign = if e >= 0 { '+' } else { '-' };
-        if k == 1 {
-            format!("{}e{}{}", digits, sign, e.abs())
-        } else {
-            format!("{}.{}e{}{}", &digits[..1], &digits[1..], sign, e.abs())
-        }
-    }
-}
+/// `parseFloat(string)` and `Number.prototype.toString()`: the shared [`crate::js`] helpers (js.rs passes the
+/// golden rows of `js-parseFloat.json` and `js-String-number.json`; this module had local copies while it did not).
+pub use crate::js::{js_number_to_string, js_parse_float};
 
 /// `Math.round(x)`: the integer nearest to `x`, a tie towards +Infinity; `-0` for `x` in `[-0.5, -0]`; non-finite
 /// values unchanged. Replayed by the `convertCurrencyAmountToCurrencyMicros` rows.

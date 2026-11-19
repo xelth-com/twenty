@@ -55,7 +55,6 @@ pub mod rich_text_markdown_import;
 pub mod rich_text_support;
 pub mod shared_basics;
 pub mod tail_instant;
-pub mod tail_js_number;
 pub mod tail_metadata;
 pub mod tail_support;
 pub mod tail_zoned;
