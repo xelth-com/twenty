@@ -28,11 +28,14 @@ import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-select
 import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
 import { getFieldMetadataIdToColumnNamesMap } from 'src/engine/twenty-orm/utils/get-field-metadata-id-to-column-names-map.util';
 import { getCompositeFieldMetadataMap } from 'src/engine/twenty-orm/utils/format-result.util';
+import { tipTapDocumentToMarkdown } from '@/utils/tiptap/tiptap-document-to-markdown';
+import { parseCanonicalTipTapJsonDocument, parseTipTapJsonDocument } from '@/utils/tiptap/parse-tiptap-json-document';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
   hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
   getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues,
   getValueFromPath, getMatchingRecordId, categorizeRecords, buildWhereConditions, getConflictingFields,
+  tipTapDocumentToMarkdown, parseCanonicalTipTapJsonDocument, parseTipTapJsonDocument,
   buildDuplicateConditions, buildDuplicateSourceColumnsToSelect, getAllSelectableColumnNames, formatData, getFieldMetadataIdToColumnNamesMap, getCompositeFieldMetadataMap,
   computeDuplicateKeys, computeDuplicateKeyColumnGroupsForJoinColumn, splitRelatedRecordIdsToMigrateAndSoftDelete, findRecordKeysChangedByMerge,
 };
