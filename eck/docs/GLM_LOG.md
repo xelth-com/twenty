@@ -408,3 +408,63 @@ not ported: libphonenumber itself (trait).
 trait: `PhoneNumberLibrary` (getCountries, getCountryCallingCode, parsePhoneNumberWithError -> country, countryCallingCode, nationalNumber, isPossible). NO production implementation exists in this crate. What one needs: libphonenumber's metadata (245 region codes with calling codes in `getCountries()` order, which decides `getCountryCodesForCallingCode`), the number parser with default calling code / default country (national prefixes, IDD prefixes, extension syntax, full-width and other-script digits, `+` handling), the per-region `isPossible()` length rules, and the `country` inference from the calling code and leading digits. `LibraryPhonesTransform` wires it into the data-arg pipeline (Q-043).
 doubts: (1) FINDINGS about upstream: an additional phone WITH a number but no country / calling code keeps the key order `countryCode, callingCode, number` only when the number is inferred, otherwise `callingCode, countryCode, number` (both reproduced and compared as text through the JSON string); `callingCode ?? '+' + phone.countryCallingCode` keeps the provided calling code as given (`49` without plus stays `49`); `removePlusFromString` removes every `+`, but every calling code that reaches it already passed `getCountryCodesForCallingCode`, which strips only one, so a second `+` never survives to it (rows cannot pin the global part); a calling code of `+` / `++49` is rejected as `Invalid calling code`, a country code in lower case as `Invalid country code`; `additionalPhones` that parses to a JSON object / number throws `parsedAdditionalPhones.filter is not a function`, a `null` entry `Cannot read properties of null (reading 'number')`. (2) `/\p{L}/u` is the regex crate's `\p{L}`; every letter class of the rows agrees (Unicode versions of the regex crate and of Node's ICU can differ for letters added since; not in the rows). (3) the user-friendly texts interpolate the message values exactly as the lingui templates do (rows compare them). (4) `PhonesError::TypeError` is plain: no code.
 rules: regexes=`/\p{L}/u` -> regex crate `\p{L}` (has_letter), `str.replace(/\+/g, '')` -> `replace('+', "")`; js-runtime=parsePhoneNumberWithError / getCountries / getCountryCallingCode (golden-recorded calls, trait), JSON.parse via transform_emails_links::parse_json (golden replayed there), JSON.stringify of strings (serde_json, rows with ASCII digits only), `isNonEmptyString` / `??` / lodash isEmpty (rows), `String.prototype.startsWith('+')` + `slice(1)` (rows); fixes=none pending
+
+## QUEUE STATE
+Written at the end of the session that ported Q-035, Q-036, Q-037, Q-047 (completion), Q-043 and Q-038. One line per queue item: status; golden rows = rows of the golden file(s) the module's golden tests replay (rows a test skips by rule - `expressible: false`, `optional` - are named; every other row is replayed and asserted by count).
+Q-001 port_errors: done; golden rows 0 (no golden file; 15 own tests)
+Q-002 query_constants: done; golden rows 1200 (query-getFindManyPageSize)
+Q-003 shared_basics: partial: 7 `isEmptyObject` spec cases need JS values JSON cannot express (function, Date, Object.create(null), ...) and are not ported; golden rows 12529 (shared-isEmptyObject-isPlainObject 54 of which 4 not expressible and 4 optional, shared-string-helpers 445, shared-pascalCase 983, shared-pascalCase-extra 3860, shared-capitalize-extra 7187; lodash camelCase: lodash-camelcase 638 + lodash-camelcase-extra 3860)
+Q-004 composite_type_definitions: done; golden rows 0 (data table, 11 own tests; the per-boot ACTOR option ids are not reproducible)
+Q-005 null_equivalent: done; golden rows 0 (no golden file; 44 of 44 spec cases)
+Q-006 rest_filter_tokenizer: done; golden rows 1658
+Q-007 rest_filter_parser: done; golden rows 2513
+Q-008 rest_path_parser: done; golden rows 0 (16 of 16 spec cases, no golden file)
+Q-009 rest_order_by_parser: done; golden rows 1233
+Q-010 rest_pagination_params: done; golden rows 318 (20 optional skipped and counted)
+Q-011 rest_flag_params: done; golden rows 311 (11 optional counted, 9 declared JSON.parse differences)
+Q-012 build_cursor_page: done; golden rows 0 (3 of 3 spec cases)
+Q-013 metadata_pagination: partial: the QueryBuilder assertions of 4 `find-many-with-cursor-pagination` spec cases are not ported (20 of 24 cases); golden rows 1831 (10 optional)
+Q-014 filter_helpers: done; golden rows 0 (9 of 9 spec cases)
+Q-015 resolve_order_by_leaves: done; golden rows 1508
+Q-016 cursor_keyset_filter: done; golden rows 911
+Q-017 order_by_columns_to_select: done; golden rows 1397
+Q-018 filter_operators: done; golden rows 821
+Q-019 validate_simple_fields: partial: 2 spec cases pass a JS function as the value (no JSON form; 86 of 88 cases); golden rows 1188 (18 not expressible)
+Q-020 url_helpers: done; golden rows 12659
+Q-021 validate_date_fields: done; golden rows 2165 (3 not expressible; supporting golden: date-fns-parse-formats 7177, temporal-iso-parse 15800)
+Q-022 validate_composite_fields: done; golden rows 2032 (6 not expressible)
+Q-023 validate_links_and_files: done; golden rows 1149 (3 not expressible)
+Q-024 transform_field_values: done; golden rows 867 (4 not expressible)
+Q-025 transform_emails_links: done; golden rows 1639 (1 not expressible, 1 optional declared JSON.parse difference)
+Q-026 record_position: done (no upstream tests); golden rows 2253
+Q-027 nested_relation_query_args: done; golden rows 291
+Q-028 nested_relation_assign: done; golden rows 555
+Q-029 available_aggregations: done; golden rows 598
+Q-030 merge_field_values: done; golden rows 1919
+Q-031 record_update_merge: done; golden rows 512
+Q-032 upsert_matching: done; golden rows 1067
+Q-033 merge_many_helpers: done; golden rows 791
+Q-034 duplicate_detection: partial: the 5 `format-result.util.spec.ts` cases test `formatResult`, which the queue leaves out (12 of 17 cases); golden rows 362 (1 optional)
+Q-035 filter_arg_processor: done; golden rows 11290 (filter-arg-processor)
+Q-036 group_by_args: done; golden rows 9339 (group-by-args)
+Q-037 selected_fields_default: done; golden rows 2160 (selected-fields-default)
+Q-038 phone_numbers: done (behind the trait `PhoneNumberLibrary`, no production implementation); golden rows 2484 (phone-numbers, 978 recorded library calls replayed in order)
+Q-039 rich_text_tiptap_markdown: done; golden rows 824 (2 optional `-0` rows, 1 declared mismatch)
+Q-040 rich_text_blocknote: done; golden rows 411 (+ tail-rich-text-schema 710)
+Q-041 rich_text_markdown_import: done; golden rows 506 (+ tail-html-entities 843); the Markdown lexer (marked) is a trait with no production implementation
+Q-042 rich_text_field: done; golden rows 472 (zod message texts for tiptap schema failures are not exact: prefix, paths and URL lines only)
+Q-043 data_arg_processor: partial: RICH_TEXT with Markdown-only content and with an invalid tiptap document is not covered by rows (no Markdown lexer; zod texts of Q-042); golden rows 1623 (data-arg-processor, 83 recorded library calls)
+Q-044 graphql_ast_helpers: done; golden rows 2795 (114 optional, graphql-parser divergences)
+Q-045 resolver_selected_fields: done; golden rows 747 (61 optional)
+Q-046 resolver_args_assertions: done (no upstream tests); golden rows 3805
+Q-047 graphql_selected_fields_parser: done; golden rows 2091 (tail-selected-fields-parser 547 replayed twice: recorded and through the real ports; selected-fields-parser-real 1544)
+Q-048 query_complexity: done; golden rows 475 (2 optional)
+Q-049 graphql_format_result: done; golden rows 1103
+Q-050 object_records_to_connection: done; golden rows 710
+Q-051 rest_find_many_envelope: done; golden rows 1621
+Q-052 collect_records_by_object: done (with the identity difference named in PORT_TAIL_LOG.md); golden rows 813
+Q-053 metadata_filter_items: done; golden rows 1487
+Q-054 relative_date_filters: done (with the declared window of the time-zone table); golden rows 22406 (tail-temporal-zoned 7867 with 134 optional, tail-temporal-period 8432, tail-date-fns-local 1162, tail-relative-date-filter 4945 with 28 optional)
+Q-055 view_filter_to_gql_filter: done (with the declared window of the time-zone table); golden rows 19232 (tail-view-filter-compose 685, -dates 5012 with 409 optional, -helpers 1652, -main 2969, -main2 2968, -schemas 5946)
+Q-056 error_mapping: done; golden rows 0 (15 own tests; the dispatcher branches for non-Q-001 exceptions and the Enterprise branch are not ported)
+Totals: 51 done, 5 partial (Q-003, Q-013, Q-019, Q-034, Q-043), 0 not started.
