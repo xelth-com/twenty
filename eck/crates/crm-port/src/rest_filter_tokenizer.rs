@@ -128,12 +128,19 @@ impl Conjunction {
     }
 }
 
-/// `ROOT_FILTER_CONJUNCTION_REGEX` of parse-filter.util.ts. The regex also
-/// matches sibling groups such as `or(...),not(...)`, which is why
-/// [`is_wrapped_in_single_root_conjunction`] re-checks with a scan.
+/// `ROOT_FILTER_CONJUNCTION_REGEX` of parse-filter.util.ts (lines 20-22):
+/// `/^(or|and|not)\((.+)\)$/`. JS `.` does not match a line terminator (LF,
+/// CR, U+2028, U+2029) while Rust's `.` matches everything but LF, so the
+/// Rust form is `^(or|and|not)\(([^\n\r\u{2028}\u{2029}]+)\)$`
+/// (`rest-filter-tokenizer.json` rows with CR / U+2028 / U+2029 are the
+/// check). The regex also matches sibling groups such as `or(...),not(...)`,
+/// which is why [`is_wrapped_in_single_root_conjunction`] re-checks with a
+/// scan.
 pub fn root_filter_conjunction_regex() -> &'static Regex {
     static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"^(or|and|not)\((.+)\)$").expect("valid regex"))
+    REGEX.get_or_init(|| {
+        Regex::new(r"^(or|and|not)\(([^\n\r\u{2028}\u{2029}]+)\)$").expect("valid regex")
+    })
 }
 
 /// `DEFAULT_CONJUNCTION`: `Conjunctions.and`.
@@ -553,5 +560,45 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["or", "and", "not"]
         );
+    }
+
+    // ---- golden replay (eck/contract/js-golden/rest-filter-tokenizer.json)
+
+    #[test]
+    fn golden_rest_filter_tokenizer() {
+        use crate::golden::{self, undefined, Outcome};
+        use serde_json::{json, Value};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/rest-filter-tokenizer.json"
+        ));
+        let stats = golden::replay("rest-filter-tokenizer", &golden, |row| {
+            let Some(text) = row.input.as_str() else {
+                return Outcome::Unsupported("input is not a string".into());
+            };
+            let output: Value = match row.function.as_deref() {
+                Some("addDefaultConjunctionIfMissing") => {
+                    json!(add_default_conjunction_if_missing(text))
+                }
+                Some("checkFilterQuery") => match check_filter_query(text) {
+                    Ok(()) => undefined(),
+                    Err(error) => {
+                        return Outcome::Throws {
+                            message: error.message().to_string(),
+                            code: Some(error.code().as_str().to_string()),
+                            user_friendly_message: Some(error.user_friendly_message().to_string()),
+                        }
+                    }
+                },
+                Some("parseFilterContent") => json!(parse_filter_content(text)),
+                Some("splitFilterArrayItems") => json!(split_filter_array_items(text)),
+                Some("isWrappedInSingleRootConjunction") => {
+                    json!(is_wrapped_in_single_root_conjunction(text))
+                }
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            };
+            Outcome::Output(output)
+        });
+        assert_eq!(stats.replayed, 1658);
     }
 }
