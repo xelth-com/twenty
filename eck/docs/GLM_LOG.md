@@ -30,3 +30,13 @@ upstream: packages/twenty-server/src/engine/api/common/common-query-runners/util
 tests: 0 of 0 upstream cases (no spec files); 15 own
 not ported: the dispatcher branches for RecordShareException, UsageLimitException, ThrottlerException and TwentyOrmException (not Q-001 exception types; they fall through to the rethrow); the RecordValidationRuleException branch (Enterprise-licensed feature - exception and branch both left out); the CommonSelectFieldsException TYPE is not modelled, only its `'fields' parameter invalid. <message>` message format is ported as format_common_select_fields_rest_error
 doubts: `NotFoundError(error)` upstream keeps message=exception.message with subCode/userFriendlyMessage extensions - reproduced as GraphqlApiException { code, message, sub_code, user_friendly_message }; only the four error classes the ported handlers construct are in GraphqlErrorCode, not the whole 16-value ErrorCode enum
+
+## Q-002 query_constants
+status: done
+upstream: packages/twenty-shared/src/constants/{QueryMaxRecords,QueryDefaultLimitRecords,QueryMaxRecordsFromRelation,MutationMaxMergeRecords,DefaultNumberOfGroupsLimit,FieldForTotalCountAggregateOperation}.ts, packages/twenty-shared/src/types/ObjectRecordGroupBy.ts, packages/twenty-server/src/engine/api/common/constants/default-id-order-by-tiebreaker.constant.ts, packages/twenty-server/src/engine/api/common/common-select-fields/constants/max-selection-depth.constant.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/constants/connection-max-depth.constant.ts, packages/twenty-server/src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util.ts, packages/twenty-server/src/engine/api/utils/is-ascending-order.util.ts, packages/twenty-server/src/engine/api/utils/get-effective-scan-order.util.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/graphql-query-parsers/graphql-query-order/utils/is-order-by-direction.util.ts
+tests: 4 of 4 upstream cases (get-find-many-page-size.util.spec.ts); 7 own
+not ported: nothing (the type-only parts of ObjectRecordGroupBy.ts stay in TS)
+doubts: the record-count constants are f64 (upstream compares parsed JS
+  numbers such as Number('2.5') against them, so integers would lose cases);
+  depths stay u32. default_id_order_by_tiebreaker returns a serde_json entry
+  because every upstream caller appends it to a JSON order-by list.
