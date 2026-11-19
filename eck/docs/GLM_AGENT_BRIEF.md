@@ -155,15 +155,51 @@ What went wrong went wrong in one way, and these rules are about it.
   moved or committed files, stop: write an entry `## OPEN QUESTION` in the
   log saying what you saw, and do nothing else.
 
-**Before going on with the queue, two fixes** (each its own commit, each with
-a line added to the item's log entry):
+## Added after the second review (2026-11-19)
 
-1. Q-003 `shared_basics`: port the spec cases that pass `undefined`; make
-   `camel_case` (and what is built on it) exact against
-   `eck/contract/js-golden/lodash-camelcase.json` - all 638 rows.
-2. Q-006 `rest_filter_tokenizer`: the root expression's `.` must not match a
-   carriage return, U+2028 or U+2029 - upstream wraps `or(a<CR>b)` in
-   `and(...)`. Add that case as a test.
+Twenty items were reviewed. Neither required fix had been made, the rules
+above were mostly not followed, and one function panics on its main path.
+From now on the checks are data, not prose: `eck/contract/js-golden/` holds
+21,416 rows produced by running upstream's real code and Node itself, and
+the committed Rust fails 3,570 of them (`CURRENT_FAILURES.json`).
+
+- **Golden data is law, and the supervisor writes the rows.** For every JS built-in,
+  regex, library call or upstream helper your item uses, a file in
+  `eck/contract/js-golden/` is either present (then you replay EVERY row of it in a test named
+  `golden_<file>` that asserts the replayed row count) or absent (then you stop that item
+  and write `## NEEDS GOLDEN <function>` in the log: you do not write the behaviour from
+  memory and you do not fit it to the spec). A row you think is wrong gets an
+  `## OPEN QUESTION <file> row <index>` entry; it is never edited, filtered or skipped.
+  (Review 02: `parseFloat('InfinityX')`, `Number('-0x10')`, `util.inspect("it's")`,
+  `split('[')`, `isDefined(null)` were all written from memory and all wrong.)
+
+- **Cite, do not recall.** Every doc comment or test that states how an upstream helper or a
+  JS built-in behaves (`isDefined`, `isNonEmptyString`, `split`, `substring`, `slice`, `in`,
+  `parseFloat`) names the source file and line it was read from (twenty-shared,
+  @sniptt/guards, or the golden file). A claim without a citation is not allowed, and a test
+  never pins a claim you have not read. (Review 02: "`isDefined(null)` is defined" and
+  "`split('[')` keeps the first part" were written as facts and pinned by tests; both are false.)
+
+- **JS never throws on a range; Rust does.** Every `[a..b]`, `[i]`, `.unwrap()` and
+  `.expect()` on data that is not a literal needs a clamp or `.get()`, and a test with an
+  input shorter than the window: empty list, one item, limit larger than the list, cursor on
+  the last element, a one-character string. (Review 02: `items[start..end]` panics for every
+  forward page under limit + 1, which is every REST metadata list under 61 items; `chars[1..0]`
+  panics on a value of one quote character.)
+
+- **Count with grep, quote the drops, and say which rules you checked.** Before writing
+  `tests: n of m`, run `grep -cE '^\s*(it|test)\(' <spec>` and `grep -c 'expect('` for each
+  spec and write both numbers per spec in the entry. An `it` whose assertions were rewritten,
+  split or replaced by a test double is not ported: status `partial`, and `not ported` quotes
+  its title. Every entry ends with `rules: regexes=<each with its Rust form or none>;
+  js-runtime=<helpers used and the golden file replayed, or none>; fixes=<pending required
+  fixes: none>`. If a required fix is pending the entry cannot say `done`, and the next commit
+  must be the fix. (Review 02: `position 11/11` for a spec of 13; `12 of 12` with the SQL
+  assertions dropped; both required fixes skipped without a word.)
+
+**Before any new queue item: `eck/docs/GLM_FIXES.md`, every block, in its
+order.** Each block ends in a test that replays a golden file completely.
+The queue continues (with Q-020) only when all of them pass.
 
 ## What good looks like
 
