@@ -38,4 +38,5 @@ pub mod shared_basics;
 pub mod url_helpers;
 mod url_idna_table;
 mod url_nfc_table;
+pub mod validate_date_fields;
 pub mod validate_simple_fields;
