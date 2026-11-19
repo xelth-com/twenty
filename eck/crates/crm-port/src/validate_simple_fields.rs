@@ -422,7 +422,7 @@ mod tests {
             JsValue::String(""),
             JsValue::Number(1.0),
             JsValue::Number(0.0),
-            JsValue::Object(&Map_default()),
+            JsValue::Object(&map_default()),
         ] {
             assert!(
                 validate_boolean_field_or_throw(value, "testField", CODE).is_err(),
@@ -431,7 +431,7 @@ mod tests {
         }
     }
 
-    fn Map_default() -> serde_json::Map<String, Value> {
+    fn map_default() -> serde_json::Map<String, Value> {
         serde_json::Map::new()
     }
 
@@ -506,6 +506,7 @@ mod tests {
 
     // validate-numeric-field: all 7 its.
     #[test]
+    #[allow(clippy::approx_constant)] // 3.14159 is the spec's input value
     fn spec_numeric_valid() {
         assert_eq!(
             validate_numeric_field_or_throw(JsValue::Null, "testField", CODE).unwrap(),
