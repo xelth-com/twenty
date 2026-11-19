@@ -16,6 +16,7 @@
 //! stack), `-0` (JS: negative zero; serde_json: the integer 0) and integers
 //! beyond 2^64 (JS: the nearest double; serde_json: its own number model).
 
+use crate::js_inspect::JsTree;
 use serde_json::{Map, Number, Value};
 
 /// ECMAScript `WhiteSpace` plus `LineTerminator` (the set `String.prototype
@@ -414,35 +415,23 @@ impl<'a> JsValue<'a> {
         }
     }
 
-    /// Node `util.inspect` formatting, as the validator error messages
-    /// interpolate it.
-    pub fn inspect(&self) -> String {
+    /// The JS object graph of this value (for [`JsTree::inspect`]).
+    pub fn to_tree(&self) -> JsTree {
         match self {
-            JsValue::Undefined => "undefined".to_string(),
-            JsValue::Null => "null".to_string(),
-            JsValue::Bool(boolean) => boolean.to_string(),
-            JsValue::Number(number) => js_number_to_string(*number),
-            JsValue::String(text) => js_inspect_string(text),
-            JsValue::Array(items) => {
-                let rendered: Vec<String> = items.iter().map(js_inspect).collect();
-                if rendered.is_empty() {
-                    "[]".to_string()
-                } else {
-                    format!("[ {} ]", rendered.join(", "))
-                }
-            }
-            JsValue::Object(map) => {
-                let rendered: Vec<String> = map
-                    .iter()
-                    .map(|(key, value)| format!("{}: {}", js_inspect_key(key), js_inspect(value)))
-                    .collect();
-                if rendered.is_empty() {
-                    "{}".to_string()
-                } else {
-                    format!("{{ {} }}", rendered.join(", "))
-                }
-            }
+            JsValue::Undefined => JsTree::Undefined,
+            JsValue::Null => JsTree::Null,
+            JsValue::Bool(boolean) => JsTree::Bool(*boolean),
+            JsValue::Number(number) => JsTree::Number(*number),
+            JsValue::String(text) => JsTree::String(text.to_string()),
+            JsValue::Array(items) => JsTree::from(&Value::Array(items.to_vec())),
+            JsValue::Object(map) => JsTree::from(&Value::Object((*map).clone())),
         }
+    }
+
+    /// Node `util.inspect(value)` with the default options, as the
+    /// validator error messages interpolate it (see [`crate::js_inspect`]).
+    pub fn inspect(&self) -> String {
+        self.to_tree().inspect()
     }
 }
 
@@ -460,39 +449,9 @@ impl<'a> From<Option<&'a Value>> for JsValue<'a> {
     }
 }
 
-/// Node `util.inspect` of a JSON value (no undefined/NaN possible).
+/// Node `util.inspect` of a JSON value (see [`crate::js_inspect`]).
 pub fn js_inspect(value: &Value) -> String {
-    JsValue::from(Some(value)).inspect()
-}
-
-/// A single-quoted JS string with backslash and quote escaping.
-fn js_inspect_string(text: &str) -> String {
-    let mut out = String::with_capacity(text.len() + 2);
-    out.push('\'');
-    for c in text.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '\'' => out.push_str("\\'"),
-            '\n' => out.push_str("\\n"),
-            _ => out.push(c),
-        }
-    }
-    out.push('\'');
-    out
-}
-
-/// Object keys print bare when they are valid identifiers.
-fn js_inspect_key(key: &str) -> String {
-    let valid = !key.is_empty()
-        && key.chars().enumerate().all(|(index, c)| {
-            c.is_ascii_alphanumeric() || c == '_' || c == '$' || (index > 0 && c.is_ascii_digit())
-        })
-        && !key.chars().next().is_some_and(|c| c.is_ascii_digit());
-    if valid {
-        key.to_string()
-    } else {
-        js_inspect_string(key)
-    }
+    JsTree::from(value).inspect()
 }
 
 #[cfg(test)]
