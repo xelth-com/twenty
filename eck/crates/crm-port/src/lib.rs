@@ -23,6 +23,7 @@ mod golden_fixtures;
 pub mod graphql_ast_helpers;
 pub mod graphql_format_result;
 pub mod graphql_selected_fields_parser;
+pub mod group_by_args;
 pub mod js;
 pub mod js_inspect;
 mod js_string_width_table;
