@@ -1,152 +1,232 @@
 //! JS semantics that leak into ported behaviour (queue conventions, point
 //! 2). One helper per JavaScript built-in, written once and reused by every
 //! module; do not re-derive them per module.
+//!
+//! Every helper here is checked against Node v24.13.0's own output by a
+//! golden file of `eck/contract/js-golden/` (the `golden_js_*` tests).
+//!
+//! # JSON.parse differences (declared)
+//!
+//! The crate does not ship a JSON parser: callers that need `JSON.parse`
+//! use `serde_json`, which differs from it in these classes (the rows of
+//! `js-JSON-parse.json`, an informational file): `1e999` / `-1e999`
+//! (JS: `Infinity` / `-Infinity`; serde_json: error), lone surrogate
+//! escapes such as `"\ud800"` (JS keeps them; serde_json: error), nesting
+//! deeper than 128 (serde_json's recursion limit; JS has none short of the
+//! stack), `-0` (JS: negative zero; serde_json: the integer 0) and integers
+//! beyond 2^64 (JS: the nearest double; serde_json: its own number model).
 
 use serde_json::{Map, Number, Value};
 
-/// The length of the longest numeric prefix (digits with optional fraction
-/// and exponent) of `chars`, which the caller has already stripped of a
-/// sign. `0` when no mantissa digit is present. A trailing `e` without
-/// digits is not consumed.
-fn numeric_prefix_len(chars: &[char]) -> usize {
-    let mut end = 0;
-    let mut mantissa_digits = 0;
-
-    while end < chars.len() && chars[end].is_ascii_digit() {
-        end += 1;
-        mantissa_digits += 1;
-    }
-
-    if end < chars.len() && chars[end] == '.' {
-        let mut after_dot = end + 1;
-        while after_dot < chars.len() && chars[after_dot].is_ascii_digit() {
-            after_dot += 1;
-            mantissa_digits += 1;
-        }
-        if mantissa_digits > 0 {
-            end = after_dot;
-        }
-    }
-
-    if mantissa_digits == 0 {
-        return 0;
-    }
-
-    if end < chars.len() && (chars[end] == 'e' || chars[end] == 'E') {
-        let mut exponent_end = end + 1;
-        if exponent_end < chars.len() && (chars[exponent_end] == '+' || chars[exponent_end] == '-')
-        {
-            exponent_end += 1;
-        }
-        let exponent_digits_start = exponent_end;
-        while exponent_end < chars.len() && chars[exponent_end].is_ascii_digit() {
-            exponent_end += 1;
-        }
-        if exponent_end > exponent_digits_start {
-            end = exponent_end;
-        }
-    }
-
-    end
+/// ECMAScript `WhiteSpace` plus `LineTerminator` (the set `String.prototype
+/// .trim`, `parseInt`, `parseFloat` and `Number` skip): U+0009..U+000D,
+/// U+0020, U+00A0, U+1680, U+2000..U+200A, U+2028, U+2029, U+202F, U+205F,
+/// U+3000, U+FEFF - and nothing else. Rust's `char::is_whitespace` differs
+/// (it has U+0085 and lacks U+FEFF); `js-string-trim.json` is the check.
+pub fn js_is_whitespace(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0009}'..='\u{000D}'
+            | '\u{0020}'
+            | '\u{00A0}'
+            | '\u{1680}'
+            | '\u{2000}'..='\u{200A}'
+            | '\u{2028}'
+            | '\u{2029}'
+            | '\u{202F}'
+            | '\u{205F}'
+            | '\u{3000}'
+            | '\u{FEFF}'
+    )
 }
 
-/// JavaScript `parseInt(string)` without a radix: leading and trailing
-/// whitespace ignored, optional sign, `0x`/`0X` hex prefix, then the
-/// longest prefix of decimal digits; `NaN` when nothing parses. ES5+ does
-/// NOT treat a leading zero as octal.
-pub fn js_parse_int(input: &str) -> f64 {
-    let trimmed = input.trim();
-    let bytes = trimmed.as_bytes();
-    let mut index = 0;
-    let mut negative = false;
+/// `String.prototype.trimStart` (JS whitespace set).
+pub fn js_trim_start(text: &str) -> &str {
+    text.trim_start_matches(js_is_whitespace)
+}
 
-    if index < bytes.len() && (bytes[index] == b'+' || bytes[index] == b'-') {
-        negative = bytes[index] == b'-';
-        index += 1;
+/// `String.prototype.trimEnd` (JS whitespace set).
+pub fn js_trim_end(text: &str) -> &str {
+    text.trim_end_matches(js_is_whitespace)
+}
+
+/// `String.prototype.trim` (JS whitespace set).
+pub fn js_trim(text: &str) -> &str {
+    js_trim_end(js_trim_start(text))
+}
+
+/// The value of a digit string in a power-of-two radix (`bits` per digit:
+/// 1, 3 or 4), correctly rounded to the nearest double (ties to even) at
+/// any length. `digits` are ASCII digits of that radix.
+fn pow2_radix_to_f64(digits: &str, bits: u32) -> f64 {
+    let digits = digits.trim_start_matches('0');
+    let digit_value = |c: char| u128::from(c.to_digit(16).unwrap_or(0));
+    let mut value: u128 = 0;
+    let mut taken: u32 = 0;
+    let mut sticky = false;
+    let mut dropped_bits: u64 = 0;
+    // Keep the leading digits that fit 128 bits; fold everything below them
+    // into one sticky bit. 128 > 53 + 2, so the rounding stays exact.
+    for c in digits.chars() {
+        let digit = digit_value(c);
+        if taken + bits <= 128 {
+            value = (value << bits) | digit;
+            taken += bits;
+        } else {
+            sticky |= digit != 0;
+            dropped_bits += u64::from(bits);
+        }
     }
+    if sticky {
+        value |= 1;
+    }
+    scale_by_pow2(value as f64, dropped_bits)
+}
 
-    // Hex: `0x` must be followed by at least one hex digit.
-    if index + 1 < bytes.len() && bytes[index] == b'0' && (bytes[index + 1] | 0x20) == b'x' {
-        let digits: String = trimmed[index + 2..]
+/// `value * 2^exponent`, saturating to Infinity.
+fn scale_by_pow2(mut value: f64, mut exponent: u64) -> f64 {
+    while exponent > 0 && value != 0.0 {
+        let step = exponent.min(1000);
+        value *= 2f64.powi(step as i32);
+        if value.is_infinite() {
+            return value;
+        }
+        exponent -= step;
+    }
+    value
+}
+
+/// JavaScript `parseInt(string)` without a radix (upstream passes none:
+/// format-field-values.util.ts:30): skip JS whitespace, optional sign, a
+/// `0x`/`0X` prefix selects hex, else the longest prefix of ASCII decimal
+/// digits (`1e2` is 1); `NaN` when no digit follows. Decimal strings of any
+/// length round correctly (`str::parse::<f64>`); `-0` stays `-0`. Golden
+/// file: `js-parseInt.json`.
+pub fn js_parse_int(input: &str) -> f64 {
+    let text = js_trim_start(input);
+    let (negative, rest) = split_sign(text);
+    let rest_bytes = rest.as_bytes();
+    let is_hex_prefix =
+        rest_bytes.len() >= 2 && rest_bytes[0] == b'0' && (rest_bytes[1] | 0x20) == b'x';
+    let value = if is_hex_prefix {
+        let digits: String = rest[2..]
             .chars()
             .take_while(|c| c.is_ascii_hexdigit())
             .collect();
         if digits.is_empty() {
             return f64::NAN;
         }
-        let value = u64::from_str_radix(&digits, 16)
-            .map(|v| v as f64)
-            .unwrap_or(f64::INFINITY);
-        return signed(negative, value);
-    }
-
-    let digits: String = trimmed[index..]
-        .chars()
-        .take_while(|c| c.is_ascii_digit())
-        .collect();
-    if digits.is_empty() {
-        return f64::NAN;
-    }
-    signed(
-        negative,
-        digits.parse::<u64>().unwrap_or(u64::MAX >> 1) as f64,
-    )
+        pow2_radix_to_f64(&digits, 4)
+    } else {
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        if digits.is_empty() {
+            return f64::NAN;
+        }
+        digits.parse::<f64>().unwrap_or(f64::NAN)
+    };
+    signed(negative, value)
 }
 
-/// JavaScript `parseFloat(string)`: leading and trailing whitespace
-/// ignored, optional sign, then the longest prefix that is a decimal number
-/// (digits with optional fraction and exponent) or `Infinity`; `NaN` when
-/// nothing parses.
-pub fn js_parse_float(input: &str) -> f64 {
-    let (negative, rest) = split_sign(input.trim());
-
-    if let Some(number) = infinity_or_prefix(rest) {
-        return signed(negative, number);
+/// The length in bytes of the longest prefix of `text` that is a decimal
+/// literal `digits [. digits] [e|E [+|-] digits]` or `. digits [exponent]`
+/// (an exponent without digits is not consumed); `0` when no mantissa
+/// digit is present. `text` carries no sign.
+fn decimal_prefix_len(text: &str) -> usize {
+    let bytes = text.as_bytes();
+    let digits_end = |from: usize| {
+        let mut end = from;
+        while end < bytes.len() && bytes[end].is_ascii_digit() {
+            end += 1;
+        }
+        end
+    };
+    let int_end = digits_end(0);
+    let mut end = int_end;
+    let mut mantissa_digits = int_end;
+    if end < bytes.len() && bytes[end] == b'.' {
+        let frac_end = digits_end(end + 1);
+        mantissa_digits += frac_end - (end + 1);
+        // `5.` and `.5` are numbers, `.` alone is not.
+        if mantissa_digits > 0 {
+            end = frac_end;
+        }
     }
+    if mantissa_digits == 0 {
+        return 0;
+    }
+    if end < bytes.len() && (bytes[end] | 0x20) == b'e' {
+        let mut exponent = end + 1;
+        if exponent < bytes.len() && (bytes[exponent] == b'+' || bytes[exponent] == b'-') {
+            exponent += 1;
+        }
+        let exponent_end = digits_end(exponent);
+        if exponent_end > exponent {
+            end = exponent_end;
+        }
+    }
+    end
+}
 
-    let chars: Vec<char> = rest.chars().collect();
-    let end = numeric_prefix_len(&chars);
+/// JavaScript `parseFloat(string)` (format-field-values.util.ts:33,
+/// parse-number-value.util.ts:19): skip JS whitespace, optional sign; a
+/// rest that STARTS WITH `Infinity` is +-Infinity whatever follows
+/// (`InfinityX` too); otherwise the longest decimal-literal prefix; no hex;
+/// `NaN` when none. `1e1000` is Infinity, `-0` stays `-0`. Golden file:
+/// `js-parseFloat.json`.
+pub fn js_parse_float(input: &str) -> f64 {
+    let text = js_trim_start(input);
+    let (negative, rest) = split_sign(text);
+    if rest.starts_with("Infinity") {
+        return signed(negative, f64::INFINITY);
+    }
+    let end = decimal_prefix_len(rest);
     if end == 0 {
         return f64::NAN;
     }
-    let text: String = chars[..end].iter().collect();
-    signed(negative, text.parse().unwrap_or(f64::NAN))
+    signed(negative, rest[..end].parse::<f64>().unwrap_or(f64::NAN))
 }
 
-/// `Number(string)`: the WHOLE string must be a number (unlike
-/// `parseFloat`); `''` is 0, surrounding whitespace is ignored, `0x` is
-/// hex, anything else unparseable is NaN.
+/// A digit predicate for one radix.
+type DigitCheck = fn(char) -> bool;
+
+/// `Number(string)` (validate-numeric-field-or-throw.util.ts,
+/// parse-limit-rest-request.util.ts:19 `+query.limit`): trim both ends with
+/// the JS whitespace set; empty is 0; `0x`/`0o`/`0b` (either case) with at
+/// least one valid digit and nothing after them, UNSIGNED only (`-0x10`,
+/// `+0x10` are NaN); `Infinity` with an optional sign and nothing after;
+/// otherwise the WHOLE string must be one decimal literal (`5.`, `.5`,
+/// `1e3` ok; `.`, `1_000`, `12abc`, `InfinityX` NaN). Golden file:
+/// `js-Number.json`.
 pub fn js_string_to_number(text: &str) -> f64 {
-    let trimmed = text.trim();
+    let trimmed = js_trim(text);
     if trimmed.is_empty() {
         return 0.0;
     }
-
-    let (negative, rest) = split_sign(trimmed);
-
-    if let Some(hex) = rest.strip_prefix("0x").or_else(|| rest.strip_prefix("0X")) {
-        if !hex.is_empty() && hex.chars().all(|c| c.is_ascii_hexdigit()) {
-            return signed(
-                negative,
-                u64::from_str_radix(hex, 16)
-                    .map(|v| v as f64)
-                    .unwrap_or(f64::INFINITY),
-            );
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 2 && bytes[0] == b'0' {
+        let radix: Option<(u32, DigitCheck)> = match bytes[1] | 0x20 {
+            b'x' => Some((4, |c| c.is_ascii_hexdigit())),
+            b'o' => Some((3, |c| ('0'..='7').contains(&c))),
+            b'b' => Some((1, |c| c == '0' || c == '1')),
+            _ => None,
+        };
+        if let Some((bits, valid)) = radix {
+            let digits = &trimmed[2..];
+            if !digits.is_empty() && digits.chars().all(valid) {
+                return pow2_radix_to_f64(digits, bits);
+            }
+            return f64::NAN;
         }
+    }
+    let (negative, rest) = split_sign(trimmed);
+    if rest == "Infinity" {
+        return signed(negative, f64::INFINITY);
+    }
+    let end = decimal_prefix_len(rest);
+    if end == 0 || end != rest.len() {
         return f64::NAN;
     }
-
-    if let Some(number) = infinity_or_prefix(rest) {
-        return signed(negative, number);
-    }
-
-    let chars: Vec<char> = rest.chars().collect();
-    let end = numeric_prefix_len(&chars);
-    if end != chars.len() {
-        return f64::NAN;
-    }
-    let text: String = chars[..end].iter().collect();
-    signed(negative, text.parse().unwrap_or(f64::NAN))
+    signed(negative, rest.parse::<f64>().unwrap_or(f64::NAN))
 }
 
 /// JavaScript `Number(x)` for a JSON value: strings through
@@ -199,8 +279,15 @@ pub fn js_to_string(value: &Value) -> String {
     }
 }
 
-/// A JS number in string form: integral values without a fraction, `-0` as
-/// `"0"`.
+/// ECMAScript `Number::toString(x)` (what `String(x)` and a template
+/// literal print): `NaN`, `Infinity`, `-Infinity`, `0` for both zeros;
+/// otherwise the shortest round-trip digits (`{:e}` of Rust, also shortest)
+/// laid out by the spec's rules: with k digits and decimal exponent n (the
+/// value is 0.d1d2... x 10^n), `k <= n <= 21` prints the digits and n-k
+/// zeros, `0 < n <= 21` puts the point after n digits, `-6 < n <= 0` prints
+/// `0.` then -n zeros then the digits, anything else exponent form
+/// `d[.ddd]e+N` / `e-N`. Among equally short digit strings the one
+/// nearest to the exact value wins (exact `{:.Ne}` rounding, ties to even). Golden file: `js-String-number.json`.
 pub fn js_number_to_string(number: f64) -> String {
     if number.is_nan() {
         return "NaN".to_string();
@@ -216,35 +303,59 @@ pub fn js_number_to_string(number: f64) -> String {
     if number == 0.0 {
         return "0".to_string();
     }
-    if number.fract() == 0.0 && number.abs() < 1e21 {
-        return format!("{}", number as i64);
+    let magnitude = number.abs();
+    let shortest = format!("{:e}", magnitude);
+    let digit_count = shortest
+        .split('e')
+        .next()
+        .map_or(1, |m| m.len() - m.contains('.') as usize);
+    // The spec picks, among the shortest round-trip digit strings, the one
+    // closest to the exact value (ties to the even digit); Rust's shortest
+    // printer may pick the other of two equally short candidates. The exact
+    // rounding to the same digit count does what the spec says.
+    let exact = format!("{:.*e}", digit_count - 1, magnitude);
+    let scientific = if exact.parse::<f64>() == Ok(magnitude) {
+        exact
+    } else {
+        shortest
+    };
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
+    let k = digits.len() as i32;
+    let n = exponent.parse::<i32>().unwrap_or(0) + 1;
+    let mut out = String::new();
+    if number < 0.0 {
+        out.push('-');
     }
-    format!("{number}")
+    if k <= n && n <= 21 {
+        out.push_str(&digits);
+        out.push_str(&"0".repeat((n - k) as usize));
+    } else if 0 < n && n <= 21 {
+        out.push_str(&digits[..n as usize]);
+        out.push('.');
+        out.push_str(&digits[n as usize..]);
+    } else if -6 < n && n <= 0 {
+        out.push_str("0.");
+        out.push_str(&"0".repeat((-n) as usize));
+        out.push_str(&digits);
+    } else {
+        let e = n - 1;
+        out.push_str(&digits[..1]);
+        if k > 1 {
+            out.push('.');
+            out.push_str(&digits[1..]);
+        }
+        out.push('e');
+        out.push(if e < 0 { '-' } else { '+' });
+        out.push_str(&e.abs().to_string());
+    }
+    out
 }
 
 fn split_sign(text: &str) -> (bool, &str) {
     match text.strip_prefix('-') {
         Some(rest) => (true, rest),
         None => (false, text.strip_prefix('+').unwrap_or(text)),
-    }
-}
-
-/// `Some(+inf)` for an `Infinity` body (the sign is applied by the caller),
-/// `Some(NaN)` for a body that cannot begin a number, `None` to fall back
-/// to digit scanning.
-fn infinity_or_prefix(rest: &str) -> Option<f64> {
-    if let Some(tail) = rest.strip_prefix("Infinity") {
-        // `InfinityX` is not a number; parseFloat would return NaN.
-        return Some(if tail.is_empty() {
-            f64::INFINITY
-        } else {
-            f64::NAN
-        });
-    }
-    if rest.is_empty() || rest.starts_with(|c: char| c.is_ascii_digit()) || rest.starts_with('.') {
-        None
-    } else {
-        Some(f64::NAN)
     }
 }
 
@@ -278,7 +389,7 @@ impl<'a> JsValue<'a> {
             JsValue::Undefined | JsValue::Null => Value::Null,
             JsValue::Bool(boolean) => Value::Bool(*boolean),
             JsValue::Number(number) => {
-                if number.is_finite() && number.fract() == 0.0 && number.abs() < 1e21 {
+                if number.is_finite() && number.fract() == 0.0 && number.abs() < 9.0e15 {
                     Value::from(*number as i64)
                 } else {
                     Number::from_f64(*number)
@@ -478,5 +589,76 @@ mod tests {
         assert_eq!(js_to_string(&json!([])), "");
         assert_eq!(js_to_string(&json!([1, 2])), "1,2");
         assert_eq!(js_to_string(&json!({ "a": 1 })), "[object Object]");
+    }
+
+    // ---- golden replay (eck/contract/js-golden/*.json)
+
+    use crate::golden::{self, as_f64_tagged, clean_required, num, tag, Outcome};
+
+    fn string_golden(name: &str, text: &str, count: usize, f: fn(&str) -> Outcome) {
+        let golden = golden::load(text);
+        let stats = golden::replay(name, &golden, |row| match row.input.as_str() {
+            Some(input) => f(input),
+            None => Outcome::Unsupported("input is not a string".into()),
+        });
+        assert_eq!(stats.replayed, count, "{name}");
+        assert_eq!(stats.rows, count, "{name}");
+    }
+
+    #[test]
+    fn golden_js_parse_int() {
+        string_golden(
+            "js-parseInt",
+            include_str!("../../../contract/js-golden/js-parseInt.json"),
+            861,
+            |s| Outcome::Output(num(js_parse_int(s))),
+        );
+    }
+
+    #[test]
+    fn golden_js_parse_float() {
+        string_golden(
+            "js-parseFloat",
+            include_str!("../../../contract/js-golden/js-parseFloat.json"),
+            883,
+            |s| Outcome::Output(num(js_parse_float(s))),
+        );
+    }
+
+    #[test]
+    fn golden_js_number() {
+        let golden = golden::load(include_str!("../../../contract/js-golden/js-Number.json"));
+        let stats = golden::replay("js-Number", &golden, |row| {
+            let input = &row.input;
+            match tag(input) {
+                // `Number(undefined)` is NaN.
+                Some("undefined") => Outcome::Output(num(f64::NAN)),
+                // NaN / Infinity / -Infinity / -0 are numbers: Number(x) is x.
+                Some(_) => match as_f64_tagged(input) {
+                    Some(number) => Outcome::Output(num(number)),
+                    None => Outcome::Unsupported("tagged value".into()),
+                },
+                None => match clean_required(input) {
+                    Ok(value) => Outcome::Output(num(js_number(&value))),
+                    Err(why) => Outcome::Unsupported(why),
+                },
+            }
+        });
+        assert_eq!(stats.replayed, 899);
+        assert_eq!(stats.optional_replayed + stats.optional_skipped, 1);
+    }
+
+    #[test]
+    fn golden_js_string_number() {
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/js-String-number.json"
+        ));
+        let stats = golden::replay("js-String-number", &golden, |row| {
+            match as_f64_tagged(&row.input) {
+                Some(number) => Outcome::Output(Value::String(js_number_to_string(number))),
+                None => Outcome::Unsupported("not a number".into()),
+            }
+        });
+        assert_eq!(stats.replayed, 528);
     }
 }
