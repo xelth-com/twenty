@@ -84,6 +84,9 @@ fn eck_probe() -> ObjectMetadata {
             field_type,
             is_nullable: node["isNullable"].as_bool().unwrap_or(true),
             is_active: node["isActive"].as_bool().unwrap_or(true),
+            default_value: None,
+            options: None,
+            settings: None,
             relation,
         });
     }

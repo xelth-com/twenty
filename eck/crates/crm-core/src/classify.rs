@@ -433,6 +433,9 @@ mod tests {
             field_type: FieldType::Uuid,
             is_nullable: true,
             is_active: true,
+            default_value: None,
+            options: None,
+            settings: None,
             relation: None,
         }
     }

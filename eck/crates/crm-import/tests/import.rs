@@ -1,0 +1,627 @@
+//! Executed tests of the importer against a mock Twenty and a real embedded
+//! store: paging, writing, idempotence, rejections, objects the key may not
+//! read, `--verify`; and the HTTP client against a small server.
+
+use std::sync::Mutex;
+use std::time::Duration;
+
+use async_trait::async_trait;
+use crm_core::document::present;
+use crm_core::metadata::{
+    workspace_from_api_json, WorkspaceMetadata, APPLICATIONS_QUERY, FIELDS_QUERY, OBJECTS_QUERY,
+    WORKSPACE_QUERY,
+};
+use crm_import::api::{ApiError, Endpoint, HttpApi, RetryPolicy, Secret, TwentyApi};
+use crm_import::fetch::fetch_definitions;
+use crm_import::import::{ImportContext, Outcome, Rejects};
+use crm_import::verify::Findings;
+use crm_import::{
+    import_all, import_exit_code, objects_to_copy, summary, verify_all, verify_exit_code,
+    verify_report,
+};
+use crm_store::{Options, StandaloneStore, Store};
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+/// The embedded store needs deep stacks; every test body runs as a task on
+/// a runtime whose workers have 10 MiB (the store's own tests do the same).
+fn run<F>(body: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        if let Err(e) = tokio::spawn(body).await {
+            std::panic::resume_unwind(e.into_panic());
+        }
+    });
+}
+
+macro_rules! tests {
+    ($($name:ident),* $(,)?) => {
+        mod t {
+            $(
+                #[test]
+                fn $name() {
+                    super::run(super::$name());
+                }
+            )*
+        }
+    };
+}
+
+const WORKSPACE: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+const NOTE: &str = "00000000-0000-4000-8000-000000000001";
+const SECRET: &str = "00000000-0000-4000-8000-000000000002";
+
+fn uuid(n: u64) -> String {
+    format!("11111111-0000-4000-8000-{n:012}")
+}
+
+fn field(n: u64, object: &str, name: &str, field_type: &str, extra: Value) -> Value {
+    let mut node = json!({
+        "id": uuid(1000 + n),
+        "universalIdentifier": uuid(1000 + n),
+        "objectMetadataId": object,
+        "name": name,
+        "type": field_type,
+        "isNullable": true,
+        "isActive": true,
+        "defaultValue": null,
+        "options": null,
+        "settings": null,
+        "morphId": null,
+        "relation": null,
+        "morphRelations": null
+    });
+    if let Value::Object(extra) = extra {
+        for (key, value) in extra {
+            node[key.as_str()] = value;
+        }
+    }
+    node
+}
+
+fn fields_of(object: &str, base: u64) -> Vec<Value> {
+    vec![
+        field(base, object, "id", "UUID", json!({"isNullable": false})),
+        field(base + 1, object, "name", "TEXT", json!({})),
+        field(base + 2, object, "createdAt", "DATE_TIME", json!({})),
+        field(base + 3, object, "deletedAt", "DATE_TIME", json!({})),
+        field(base + 4, object, "position", "POSITION", json!({})),
+        field(base + 5, object, "fullName", "FULL_NAME", json!({})),
+        field(
+            base + 6,
+            object,
+            "company",
+            "RELATION",
+            json!({"settings": {"relationType": "MANY_TO_ONE", "joinColumnName": "companyId"},
+                   "relation": {"type": "MANY_TO_ONE", "targetObjectMetadata": {"id": uuid(7)}, "targetFieldMetadata": {"id": uuid(8)}}}),
+        ),
+        field(
+            base + 7,
+            object,
+            "tasks",
+            "RELATION",
+            json!({"settings": {"relationType": "ONE_TO_MANY"}}),
+        ),
+        field(base + 8, object, "searchVector", "TS_VECTOR", json!({})),
+        field(base + 9, object, "attachments", "FILES", json!({})),
+    ]
+}
+
+/// A mock of Twenty: two objects (`notes`, the key may read; `secrets`, it
+/// may not), the notes' records held in a list the test can change.
+struct MockTwenty {
+    notes: Mutex<Vec<Value>>,
+    page_requests: Mutex<Vec<(String, Value)>>,
+}
+
+impl MockTwenty {
+    fn new(notes: Vec<Value>) -> Self {
+        MockTwenty {
+            notes: Mutex::new(notes),
+            page_requests: Mutex::new(Vec::new()),
+        }
+    }
+
+    fn connection(nodes: &[Value], first: usize, after: &Value, total: Option<usize>) -> Value {
+        let start = after
+            .as_str()
+            .and_then(|c| c.strip_prefix('c'))
+            .and_then(|n| n.parse::<usize>().ok())
+            .map_or(0, |n| n + 1);
+        let end = (start + first).min(nodes.len());
+        let slice = &nodes[start.min(nodes.len())..end];
+        let edges: Vec<Value> = slice
+            .iter()
+            .enumerate()
+            .map(|(i, node)| json!({"cursor": format!("c{}", start + i), "node": node}))
+            .collect();
+        let mut connection = json!({
+            "pageInfo": {
+                "hasNextPage": end < nodes.len(),
+                "endCursor": if end > start { json!(format!("c{}", end - 1)) } else { Value::Null }
+            },
+            "edges": edges,
+        });
+        if let Some(total) = total {
+            connection["totalCount"] = json!(total);
+        }
+        connection
+    }
+}
+
+#[async_trait]
+impl TwentyApi for MockTwenty {
+    async fn post(
+        &self,
+        endpoint: Endpoint,
+        query: &str,
+        variables: Value,
+    ) -> Result<Value, ApiError> {
+        let after = variables.get("after").cloned().unwrap_or(Value::Null);
+        match endpoint {
+            Endpoint::Metadata => {
+                if query == WORKSPACE_QUERY {
+                    Ok(json!({"data": {"currentWorkspace": {"id": WORKSPACE}}}))
+                } else if query == APPLICATIONS_QUERY {
+                    Ok(json!({"data": {"findManyApplications": [
+                        {"id": uuid(50), "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20", "name": "Standard"}
+                    ]}}))
+                } else if query == OBJECTS_QUERY {
+                    let objects = vec![
+                        json!({"id": NOTE, "universalIdentifier": NOTE, "nameSingular": "note", "namePlural": "notes", "isActive": true, "isSystem": false, "isRemote": false, "applicationId": uuid(50)}),
+                        json!({"id": SECRET, "universalIdentifier": SECRET, "nameSingular": "secret", "namePlural": "secrets", "isActive": true, "isSystem": false, "isRemote": false, "applicationId": uuid(50)}),
+                    ];
+                    let nodes: Vec<Value> = objects;
+                    Ok(json!({"data": {"objects": Self::connection(&nodes, 200, &after, None)}}))
+                } else if query == FIELDS_QUERY {
+                    let mut nodes = fields_of(NOTE, 0);
+                    nodes.extend(fields_of(SECRET, 100));
+                    // Pages of 4, to see the cursor followed.
+                    Ok(json!({"data": {"fields": Self::connection(&nodes, 4, &after, None)}}))
+                } else {
+                    panic!("an unexpected metadata query: {query}");
+                }
+            }
+            Endpoint::Graphql => {
+                let root: String = query
+                    .trim_start_matches(|c| c != '{')
+                    .trim_start_matches(['{', ' '])
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric())
+                    .collect();
+                self.page_requests
+                    .lock()
+                    .unwrap()
+                    .push((root.clone(), after.clone()));
+                if root == "secrets" {
+                    return Ok(json!({"errors": [{
+                        "message": "Object permission denied for secrets",
+                        "extensions": {"code": "FORBIDDEN"}
+                    }], "data": null}));
+                }
+                assert_eq!(root, "notes");
+                assert!(query.contains("deletedAt: {is: NOT_NULL}"));
+                assert!(!query.contains("searchVector"));
+                let first = query
+                    .split("first: ")
+                    .nth(1)
+                    .and_then(|rest| rest.split(',').next())
+                    .and_then(|n| n.trim().parse::<usize>().ok())
+                    .expect("a page size");
+                // The server adds a file's signed url even when it is not
+                // selected (seen on the reference).
+                let mut notes = self.notes.lock().unwrap().clone();
+                for note in &mut notes {
+                    if let Some(Value::Array(files)) = note.get_mut("attachments") {
+                        for file in files {
+                            file["url"] = json!("http://localhost/file/signed?token=abc");
+                        }
+                    }
+                }
+                Ok(json!({"data": {"notes":
+                    Self::connection(&notes, first, &after, Some(notes.len()))}}))
+            }
+        }
+    }
+}
+
+fn note(n: u64, name: Value) -> Value {
+    json!({
+        "id": uuid(n),
+        "name": name,
+        "createdAt": "2024-05-01T12:00:00.123Z",
+        "deletedAt": if n == 3 { json!("2024-06-01T00:00:00.000Z") } else { Value::Null },
+        "position": if n == 2 { json!(2.5) } else { json!(n) },
+        "fullName": {"firstName": format!("First{n}"), "lastName": ""},
+        "companyId": if n.is_multiple_of(2) { json!(uuid(900 + n)) } else { Value::Null },
+        "attachments": [{"fileId": uuid(800 + n), "label": format!("file{n}.txt"), "extension": ".txt"}],
+    })
+}
+
+fn notes(count: u64) -> Vec<Value> {
+    (1..=count)
+        .map(|n| note(n, json!(format!("note {n}"))))
+        .collect()
+}
+
+async fn workspace_of(api: &dyn TwentyApi) -> WorkspaceMetadata {
+    let document = fetch_definitions(api).await.expect("definitions");
+    workspace_from_api_json(&document).expect("the model")
+}
+
+fn ctx<'a>(api: &'a dyn TwentyApi, store: &'a dyn Store, page: usize) -> ImportContext<'a> {
+    ImportContext {
+        api,
+        store,
+        workspace: Uuid::parse_str(WORKSPACE).unwrap(),
+        page,
+        at: "2026-11-19T10:00:00.000000Z".to_string(),
+    }
+}
+
+async fn store() -> StandaloneStore {
+    StandaloneStore::in_memory(Options::default())
+        .await
+        .expect("a store")
+}
+
+/// The definitions are paged through (the mock gives four fields a page) and
+/// the model is what the mock holds.
+async fn definitions_are_fetched_page_by_page() {
+    let api = MockTwenty::new(notes(1));
+    let document = fetch_definitions(&api).await.unwrap();
+    assert_eq!(document["workspaceId"], WORKSPACE);
+    assert_eq!(document["objects"].as_array().unwrap().len(), 2);
+    assert_eq!(document["fields"].as_array().unwrap().len(), 20);
+    let workspace = workspace_from_api_json(&document).unwrap();
+    let note = workspace.object_by_name_singular("note").unwrap();
+    assert_eq!(note.fields.len(), 10);
+    assert!(note.is_standard_app);
+}
+
+/// A first import creates every record (the deleted one included), pages of
+/// three over eight records make three pages, the bad record goes to the
+/// rejects file with its id and the reason, and a second import leaves
+/// everything alone.
+async fn import_pages_creates_rejects_and_is_repeatable() {
+    let mut records = notes(7);
+    records.push(note(8, json!(8))); // a text field holding a number
+    let api = MockTwenty::new(records);
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let rejects_path = dir.path().join("rejected.jsonl");
+
+    let mut rejects = Rejects::create(&rejects_path).unwrap();
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    let first = &reports[0];
+    assert_eq!(first.outcome, Outcome::Done);
+    assert_eq!((first.read, first.created, first.unchanged), (8, 7, 0));
+    assert_eq!((first.replaced, first.rejected, first.pages), (0, 1, 3));
+    assert_eq!(first.api_total, Some(8));
+    assert_eq!(
+        import_exit_code(&reports),
+        1,
+        "a rejection is a non-zero exit"
+    );
+
+    let rejected = std::fs::read_to_string(&rejects_path).unwrap();
+    let lines: Vec<Value> = rejected
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["object"], "note");
+    assert_eq!(lines[0]["id"], uuid(8));
+    assert!(lines[0]["error"].as_str().unwrap().contains("name"));
+
+    // What is stored: the canonical form, the deleted one too.
+    let object = workspace.object_by_name_singular("note").unwrap();
+    let rows =
+        crm_import::import::stored_rows(&store, object.id, &(1..=8).map(uuid).collect::<Vec<_>>())
+            .await
+            .unwrap();
+    assert_eq!(rows.len(), 7, "the rejected record was not written");
+    let deleted = &rows[&uuid(3)];
+    assert_eq!(deleted.data["deletedAt"], "2024-06-01T00:00:00.000000Z");
+    assert_eq!(deleted.data["fullName"]["lastName"], Value::Null);
+    assert_eq!(deleted.rev, 1);
+    assert!(!deleted.data.contains_key("searchVector"));
+    assert!(!deleted.data.contains_key("tasks"));
+    // The signed url the server added is not stored.
+    assert_eq!(
+        deleted.data["attachments"],
+        json!([{"fileId": uuid(803), "label": "file3.txt", "extension": ".txt"}])
+    );
+    assert_eq!(
+        present(object, &deleted.data)["fullName"]["lastName"],
+        json!("")
+    );
+
+    // The same import again changes nothing.
+    let mut rejects = Rejects::discard();
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    let second = &reports[0];
+    assert_eq!((second.read, second.created, second.unchanged), (8, 0, 7));
+    assert_eq!((second.replaced, second.rejected), (0, 1));
+    let rows = crm_import::import::stored_rows(&store, object.id, &[uuid(1)])
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[&uuid(1)].rev,
+        1,
+        "an unchanged record is not rewritten"
+    );
+}
+
+/// A record that differs is replaced at its current revision, the others are
+/// left alone.
+async fn a_changed_record_is_replaced() {
+    let api = MockTwenty::new(notes(5));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["note".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    import_all(&ctx(&api, &store, 60), &objects, &mut rejects).await;
+
+    api.notes.lock().unwrap()[1] = note(2, json!("renamed"));
+    let reports = import_all(&ctx(&api, &store, 60), &objects, &mut rejects).await;
+    let r = &reports[0];
+    assert_eq!(
+        (r.created, r.unchanged, r.replaced, r.rejected),
+        (0, 4, 1, 0)
+    );
+    assert_eq!(import_exit_code(&reports), 0);
+    let object = workspace.object_by_name_singular("note").unwrap();
+    let rows = crm_import::import::stored_rows(&store, object.id, &[uuid(2), uuid(1)])
+        .await
+        .unwrap();
+    assert_eq!(rows[&uuid(2)].data["name"], "renamed");
+    assert_eq!(rows[&uuid(2)].rev, 2);
+    assert_eq!(rows[&uuid(1)].rev, 1);
+}
+
+/// An object the key may not read is listed, and the import goes on.
+async fn an_object_the_key_may_not_read_is_listed_and_skipped() {
+    let api = MockTwenty::new(notes(2));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, None).unwrap();
+    assert_eq!(objects.len(), 2);
+    let mut rejects = Rejects::discard();
+    let reports = import_all(&ctx(&api, &store, 60), &objects, &mut rejects).await;
+    let secrets = reports.iter().find(|r| r.object == "secrets").unwrap();
+    assert!(matches!(&secrets.outcome, Outcome::NotReadable(why) if why.contains("permission")));
+    let notes = reports.iter().find(|r| r.object == "notes").unwrap();
+    assert_eq!((notes.outcome.clone(), notes.created), (Outcome::Done, 2));
+    assert_eq!(
+        import_exit_code(&reports),
+        0,
+        "not readable is not a failure"
+    );
+    let text = summary(&reports);
+    assert!(text.contains("not readable: 1"), "{text}");
+    assert!(text.contains("secrets"), "{text}");
+    assert!(text.contains("1 objects imported"), "{text}");
+}
+
+/// A name that is no object, and an unknown one, are refused up front.
+async fn object_names_are_checked() {
+    let api = MockTwenty::new(vec![]);
+    let workspace = workspace_of(&api).await;
+    assert!(objects_to_copy(&workspace, Some(&["nope".to_string()])).is_err());
+    let both = objects_to_copy(
+        &workspace,
+        Some(&["note".to_string(), "secrets".to_string()]),
+    )
+    .unwrap();
+    assert_eq!(both.len(), 2);
+}
+
+/// `--verify`: clean after an import; then a changed value, a record the
+/// store lacks and a record the API no longer shows are each reported.
+async fn verify_compares_present_stored_with_the_api() {
+    let api = MockTwenty::new(notes(6));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    import_all(&ctx(&api, &store, 4), &objects, &mut rejects).await;
+
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 4, &mut findings).await;
+    assert_eq!(results[0].compared, 6);
+    assert_eq!(
+        verify_exit_code(&results),
+        0,
+        "{}",
+        verify_report(&results, &findings)
+    );
+    assert!(findings.kept.is_empty());
+
+    {
+        let mut records = api.notes.lock().unwrap();
+        records[0] = note(1, json!("changed after the import")); // a difference
+        records.remove(5); // 6 is no longer shown: extra in the store
+        records.push(note(7, json!("new"))); // missing in the store
+    }
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 4, &mut findings).await;
+    let r = &results[0];
+    assert_eq!(r.compared, 5);
+    assert_eq!(r.differences, 1);
+    assert_eq!(r.missing_in_store, 1);
+    assert_eq!(r.extra_in_store, 1);
+    assert_eq!(verify_exit_code(&results), 1);
+    let name = findings
+        .kept
+        .iter()
+        .find(|d| d.key == "name")
+        .expect("the name differs");
+    assert_eq!(name.id, uuid(1));
+    assert_eq!(name.stored, json!("note 1"));
+    assert_eq!(name.api, json!("changed after the import"));
+    let text = verify_report(&results, &findings);
+    assert!(text.contains("note.name: 1"), "{text}");
+    assert!(text.contains("note.<record>: 2"), "{text}");
+}
+
+tests!(
+    definitions_are_fetched_page_by_page,
+    import_pages_creates_rejects_and_is_repeatable,
+    a_changed_record_is_replaced,
+    an_object_the_key_may_not_read_is_listed_and_skipped,
+    object_names_are_checked,
+    verify_compares_present_stored_with_the_api,
+    http_client_paces_retries_and_sends_the_key,
+);
+
+// ----------------------------------------------------------------------
+// The HTTP client
+
+use axum::extract::State;
+use axum::http::{HeaderMap, StatusCode};
+use axum::routing::post;
+use axum::Router;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+
+struct Served {
+    calls: AtomicUsize,
+    tokens: Mutex<Vec<String>>,
+}
+
+async fn serve() -> (String, Arc<Served>) {
+    let state = Arc::new(Served {
+        calls: AtomicUsize::new(0),
+        tokens: Mutex::new(Vec::new()),
+    });
+    async fn handler(
+        State(state): State<Arc<Served>>,
+        headers: HeaderMap,
+        body: String,
+    ) -> (StatusCode, String) {
+        let call = state.calls.fetch_add(1, Ordering::SeqCst);
+        state.tokens.lock().unwrap().push(
+            headers
+                .get("authorization")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("")
+                .to_string(),
+        );
+        let query: Value = serde_json::from_str(&body).unwrap();
+        match (call, query["query"].as_str().unwrap()) {
+            (0, _) => (
+                StatusCode::OK,
+                r#"{"errors":[{"message":"Rate limit exceeded"}]}"#.to_string(),
+            ),
+            (1, _) => (StatusCode::SERVICE_UNAVAILABLE, "tunnel down".to_string()),
+            (_, "{ refused }") => (
+                StatusCode::BAD_REQUEST,
+                r#"{"errors":[{"message":"nope","extensions":{"code":"BAD_USER_INPUT"}}]}"#
+                    .to_string(),
+            ),
+            (_, "{ plain }") => (StatusCode::UNAUTHORIZED, "no".to_string()),
+            _ => (StatusCode::OK, r#"{"data":{"ok":true}}"#.to_string()),
+        }
+    }
+    let app = Router::new()
+        .route("/graphql", post(handler))
+        .route("/metadata", post(handler))
+        .with_state(state.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    (format!("http://{address}"), state)
+}
+
+/// A rate-limit answer and a 503 are asked again, the key travels as a
+/// bearer token, a GraphQL error is an answer (also on HTTP 400), a bare 401
+/// is an error that does not hold the key, and the window is kept.
+async fn http_client_paces_retries_and_sends_the_key() {
+    let (base, served) = serve().await;
+    let key = "super-secret-key-value";
+    let retry = RetryPolicy {
+        connection_retries: 3,
+        connection_delay: Duration::from_millis(5),
+        rate_retries: 3,
+        rate_delay: Duration::from_millis(5),
+    };
+    let api = HttpApi::new(
+        &base,
+        Secret::new(key),
+        2,
+        Duration::from_millis(300),
+        retry,
+    )
+    .unwrap();
+
+    let started = std::time::Instant::now();
+    let answer = api
+        .post(Endpoint::Graphql, "{ fine }", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(answer["data"]["ok"], true);
+    assert_eq!(
+        served.calls.load(Ordering::SeqCst),
+        3,
+        "rate limit, 503, ok"
+    );
+    assert!(served
+        .tokens
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|t| t == &format!("Bearer {key}")));
+    // Three requests in a window that holds two: the third waited.
+    assert!(started.elapsed() >= Duration::from_millis(250));
+    assert_eq!(api.requests_sent(), 3);
+
+    let refused = api
+        .post(Endpoint::Metadata, "{ refused }", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(refused["errors"][0]["message"], "nope");
+
+    let error = api
+        .post(Endpoint::Graphql, "{ plain }", json!({}))
+        .await
+        .unwrap_err();
+    assert!(matches!(error, ApiError::Status { status: 401, .. }));
+    assert!(!error.to_string().contains(key));
+    assert!(!format!("{:?}", Secret::new(key)).contains(key));
+
+    // Nothing listens there: the retries run out and the error is a
+    // transport error, without the key.
+    let dead = HttpApi::new(
+        "http://127.0.0.1:1",
+        Secret::new(key),
+        60,
+        Duration::from_secs(60),
+        RetryPolicy {
+            connection_retries: 2,
+            connection_delay: Duration::from_millis(5),
+            rate_retries: 0,
+            rate_delay: Duration::from_millis(5),
+        },
+    )
+    .unwrap();
+    let error = dead
+        .post(Endpoint::Graphql, "{ x }", json!({}))
+        .await
+        .unwrap_err();
+    assert!(matches!(error, ApiError::Transport(_)));
+    assert_eq!(dead.requests_sent(), 3, "the first try and two more");
+    assert!(!error.to_string().contains(key));
+}

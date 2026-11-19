@@ -36,6 +36,18 @@ pub struct FieldMetadata {
     pub is_nullable: bool,
     pub is_active: bool,
     pub relation: Option<RelationInfo>,
+    /// The field's default as the metadata API gives it (`defaultValue`):
+    /// a string such as `"now"`, a number, or an object of quoted parts;
+    /// its shape varies by type, so it is kept as plain data. `None` when
+    /// the API says null.
+    pub default_value: Option<serde_json::Value>,
+    /// The options of a select, multi-select or rating field (`options`):
+    /// a list of `{id, value, label, position, color}`. `None` otherwise.
+    pub options: Option<serde_json::Value>,
+    /// The field's settings (`settings`): `maxNumberOfValues` of a files
+    /// field, `onDelete` and `joinColumnName` of a relation, and so on.
+    /// `None` when the API says null.
+    pub settings: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -307,6 +319,9 @@ mod tests {
             field_type,
             is_nullable: true,
             is_active: true,
+            default_value: None,
+            options: None,
+            settings: None,
             relation: None,
         }
     }
@@ -319,6 +334,9 @@ mod tests {
             field_type: FieldType::Relation,
             is_nullable: true,
             is_active: true,
+            default_value: None,
+            options: None,
+            settings: None,
             relation: Some(RelationInfo {
                 relation_type,
                 target_object_id: None,
@@ -531,6 +549,9 @@ mod tests {
             field_type: FieldType::MorphRelation,
             is_nullable: true,
             is_active: true,
+            default_value: None,
+            options: None,
+            settings: None,
             relation: Some(RelationInfo {
                 relation_type: Some(RelationType::ManyToOne),
                 target_object_id: None,

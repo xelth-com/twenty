@@ -1,0 +1,349 @@
+//! `crm-import`: copies one workspace of a running Twenty - object and field
+//! definitions and every record - into a `crm-store` on disk, using only
+//! Twenty's public API and an API key (WP-041).
+//!
+//! The pieces: [`api`] (HTTP, pacing, retries), [`fetch`] (definitions and
+//! pages of records), [`selection`] (what to ask for), [`import`] (canonicalize
+//! and write), [`verify`] (compare what the store holds with what the API
+//! shows).
+
+pub mod api;
+pub mod fetch;
+pub mod import;
+pub mod selection;
+pub mod verify;
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{anyhow, bail, Context, Result};
+use serde_json::Value;
+
+use crm_core::metadata::{workspace_from_api_json, ObjectMetadata, WorkspaceMetadata};
+use crm_store::Store;
+
+use crate::api::TwentyApi;
+use crate::import::{import_object, ImportContext, ObjectReport, Outcome, Rejects};
+use crate::verify::{verify_object, Findings, ObjectVerify};
+
+/// The command line.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Config {
+    pub from: String,
+    pub key_file: PathBuf,
+    pub to: PathBuf,
+    pub objects: Option<Vec<String>>,
+    pub page: usize,
+    pub rate: usize,
+    pub verify: bool,
+    /// How many differences `--verify` prints.
+    pub limit: usize,
+}
+
+pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--verify [--limit 50]]";
+
+pub fn parse_args(args: &[String]) -> Result<Config, String> {
+    let mut from = None;
+    let mut key_file = None;
+    let mut to = None;
+    let mut objects = None;
+    let mut page = 60usize;
+    let mut rate = 60usize;
+    let mut verify = false;
+    let mut limit = 50usize;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        let mut value = |name: &str| {
+            iter.next()
+                .cloned()
+                .ok_or_else(|| format!("{name} needs a value"))
+        };
+        match arg.as_str() {
+            "--from" => from = Some(value("--from")?),
+            "--key-file" => key_file = Some(PathBuf::from(value("--key-file")?)),
+            "--to" => to = Some(PathBuf::from(value("--to")?)),
+            "--objects" => {
+                objects = Some(
+                    value("--objects")?
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect::<Vec<_>>(),
+                )
+            }
+            "--page" => {
+                page = value("--page")?
+                    .parse()
+                    .map_err(|_| "--page is a number".to_string())?
+            }
+            "--rate" => {
+                rate = value("--rate")?
+                    .parse()
+                    .map_err(|_| "--rate is a number".to_string())?
+            }
+            "--limit" => {
+                limit = value("--limit")?
+                    .parse()
+                    .map_err(|_| "--limit is a number".to_string())?
+            }
+            "--verify" => verify = true,
+            other => return Err(format!("unknown argument {other}")),
+        }
+    }
+    if page == 0 || rate == 0 {
+        return Err("--page and --rate are at least 1".into());
+    }
+    Ok(Config {
+        from: from.ok_or("--from is required")?,
+        key_file: key_file.ok_or("--key-file is required")?,
+        to: to.ok_or("--to is required")?,
+        objects,
+        page,
+        rate,
+        verify,
+        limit,
+    })
+}
+
+/// The directory `definitions.json` and `rejected.jsonl` go to: beside the
+/// store, that is in the store directory's parent.
+pub fn beside(store_dir: &Path) -> PathBuf {
+    match store_dir.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
+        _ => PathBuf::from("."),
+    }
+}
+
+/// The active objects to copy: all of them, or the ones named (singular or
+/// plural name). A name that is no object is an error; an inactive object
+/// named is an error too, its records are not served.
+pub fn objects_to_copy<'a>(
+    workspace: &'a WorkspaceMetadata,
+    names: Option<&[String]>,
+) -> Result<Vec<&'a ObjectMetadata>> {
+    match names {
+        None => Ok(workspace.objects().iter().filter(|o| o.is_active).collect()),
+        Some(names) => {
+            let mut out = Vec::new();
+            for name in names {
+                let object = workspace
+                    .object_by_name_singular(name)
+                    .or_else(|| workspace.object_by_name_plural(name))
+                    .ok_or_else(|| anyhow!("no object named {name}"))?;
+                if !object.is_active {
+                    bail!("the object {name} is not active");
+                }
+                out.push(object);
+            }
+            Ok(out)
+        }
+    }
+}
+
+/// Copies the objects, one after the other.
+pub async fn import_all(
+    ctx: &ImportContext<'_>,
+    objects: &[&ObjectMetadata],
+    rejects: &mut Rejects,
+) -> Vec<ObjectReport> {
+    let mut reports = Vec::new();
+    for object in objects {
+        let report = import_object(ctx, object, rejects).await;
+        eprintln!("{}", object_line(&report));
+        reports.push(report);
+    }
+    rejects.flush();
+    reports
+}
+
+fn object_line(r: &ObjectReport) -> String {
+    let status = match &r.outcome {
+        Outcome::Done => String::new(),
+        Outcome::NotReadable(why) => format!("  NOT READABLE ({why})"),
+        Outcome::Failed(why) => format!("  FAILED ({why})"),
+    };
+    let total = match r.api_total {
+        Some(total) if total != r.read && r.outcome == Outcome::Done => {
+            format!("  !! the server counts {total}, read {}", r.read)
+        }
+        _ => String::new(),
+    };
+    format!(
+        "{:<42} read {:>6}  created {:>6}  unchanged {:>6}  replaced {:>4}  rejected {:>4}  pages {:>3}  {:>6.1}s{}{}",
+        r.object, r.read, r.created, r.unchanged, r.replaced, r.rejected, r.pages, r.seconds, status, total
+    )
+}
+
+/// The summary table of an import.
+pub fn summary(reports: &[ObjectReport]) -> String {
+    let mut out = String::new();
+    out.push_str("object                                     records read, created, unchanged, replaced, rejected; pages; seconds\n");
+    for report in reports {
+        out.push_str(&object_line(report));
+        out.push('\n');
+    }
+    let sum = |f: fn(&ObjectReport) -> u64| reports.iter().map(f).sum::<u64>();
+    let imported = reports
+        .iter()
+        .filter(|r| r.outcome == Outcome::Done)
+        .count();
+    out.push_str(&format!(
+        "total: {} objects imported; read {}, created {}, unchanged {}, replaced {}, rejected {}, pages {}, {:.1}s\n",
+        imported,
+        sum(|r| r.read),
+        sum(|r| r.created),
+        sum(|r| r.unchanged),
+        sum(|r| r.replaced),
+        sum(|r| r.rejected),
+        sum(|r| r.pages),
+        reports.iter().map(|r| r.seconds).sum::<f64>(),
+    ));
+    let not_readable: Vec<_> = reports
+        .iter()
+        .filter_map(|r| match &r.outcome {
+            Outcome::NotReadable(why) => Some(format!("  {} ({})", r.object, why)),
+            _ => None,
+        })
+        .collect();
+    out.push_str(&format!("not readable: {}\n", not_readable.len()));
+    for line in not_readable {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    let failed: Vec<_> = reports
+        .iter()
+        .filter_map(|r| match &r.outcome {
+            Outcome::Failed(why) => Some(format!("  {} ({})", r.object, why)),
+            _ => None,
+        })
+        .collect();
+    if !failed.is_empty() {
+        out.push_str(&format!("failed: {}\n", failed.len()));
+        for line in failed {
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+/// The exit code of an import: non-zero when anything was rejected or an
+/// object failed. An object the key may not read does not count.
+pub fn import_exit_code(reports: &[ObjectReport]) -> i32 {
+    let bad = reports
+        .iter()
+        .any(|r| r.rejected > 0 || matches!(r.outcome, Outcome::Failed(_)));
+    i32::from(bad)
+}
+
+/// Verifies the objects, one after the other.
+pub async fn verify_all(
+    api: &dyn TwentyApi,
+    store: &dyn Store,
+    objects: &[&ObjectMetadata],
+    page: usize,
+    findings: &mut Findings,
+) -> Vec<ObjectVerify> {
+    let mut results = Vec::new();
+    for object in objects {
+        let result = verify_object(api, store, object, page, findings).await;
+        eprintln!("{}", verify_line(&result));
+        results.push(result);
+    }
+    results
+}
+
+fn verify_line(r: &ObjectVerify) -> String {
+    format!(
+        "{:<42} compared {:>6}  differences {:>5}  missing {:>4}  extra {:>4}  rejected {:>4}  pages {:>3}  {:>6.1}s{}",
+        r.object,
+        r.compared,
+        r.differences,
+        r.missing_in_store,
+        r.extra_in_store,
+        r.rejected,
+        r.pages,
+        r.seconds,
+        r.unread
+            .as_ref()
+            .map(|why| {
+                let label = if r.not_readable { "NOT READABLE" } else { "UNREAD" };
+                format!("  {label} ({why})")
+            })
+            .unwrap_or_default()
+    )
+}
+
+fn show(value: &Value) -> String {
+    let text = value.to_string();
+    if text.chars().count() > 160 {
+        format!("{}...", text.chars().take(160).collect::<String>())
+    } else {
+        text
+    }
+}
+
+/// The report of a verification: counts, the differences by cause, and the
+/// first ones in full.
+pub fn verify_report(results: &[ObjectVerify], findings: &Findings) -> String {
+    let mut out = String::new();
+    let compared: u64 = results.iter().map(|r| r.compared).sum();
+    let differences: u64 = results.iter().map(|r| r.differences).sum();
+    let missing: u64 = results.iter().map(|r| r.missing_in_store).sum();
+    let extra: u64 = results.iter().map(|r| r.extra_in_store).sum();
+    let rejected: u64 = results.iter().map(|r| r.rejected).sum();
+    let unread = results
+        .iter()
+        .filter(|r| r.unread.is_some() && !r.not_readable)
+        .count();
+    let not_readable = results.iter().filter(|r| r.not_readable).count();
+    out.push_str(&format!(
+        "verify: {} objects, {} records compared; {} value differences, {} records missing in the store, {} extra in the store, {} records the API shows that do not canonicalize, {} objects not readable, {} objects unread\n",
+        results.len(), compared, differences, missing, extra, rejected, not_readable, unread
+    ));
+    if !findings.by_cause.is_empty() {
+        out.push_str("differences by cause (object, key: count, first example):\n");
+        for ((object, key), (count, example)) in &findings.by_cause {
+            out.push_str(&format!(
+                "  {object}.{key}: {count}; id {}; stored {}; shown {}; api {}\n",
+                example.id,
+                show(&example.stored),
+                show(&example.shown),
+                show(&example.api)
+            ));
+        }
+        out.push_str(&format!("the first {} differences:\n", findings.kept.len()));
+        for d in &findings.kept {
+            out.push_str(&format!(
+                "  {} {} {}: stored {}; shown {}; api {}\n",
+                d.object,
+                d.id,
+                d.key,
+                show(&d.stored),
+                show(&d.shown),
+                show(&d.api)
+            ));
+        }
+    }
+    out
+}
+
+pub fn verify_exit_code(results: &[ObjectVerify]) -> i32 {
+    i32::from(results.iter().any(|r| !r.is_clean()))
+}
+
+/// Reads the definitions from Twenty, writes them as `definitions.json`
+/// beside the store and builds the model.
+pub async fn load_workspace(
+    api: &dyn TwentyApi,
+    beside_dir: &Path,
+) -> Result<(WorkspaceMetadata, Value)> {
+    let document = fetch::fetch_definitions(api).await?;
+    std::fs::create_dir_all(beside_dir)
+        .with_context(|| format!("creating {}", beside_dir.display()))?;
+    let path = beside_dir.join("definitions.json");
+    std::fs::write(&path, serde_json::to_string_pretty(&document)?)
+        .with_context(|| format!("writing {}", path.display()))?;
+    let workspace = workspace_from_api_json(&document)
+        .map_err(|e| anyhow!("the definitions do not load: {e}"))?;
+    Ok((workspace, document))
+}

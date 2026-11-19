@@ -12,6 +12,9 @@ fn field(id: u128, name: &str, field_type: FieldType) -> FieldMetadata {
         field_type,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: None,
     }
 }
@@ -24,6 +27,9 @@ fn relation_field(id: u128, name: &str, relation_type: Option<RelationType>) -> 
         field_type: FieldType::Relation,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: Some(RelationInfo {
             relation_type,
             target_object_id: None,
@@ -47,6 +53,9 @@ fn morph_field(
         field_type: FieldType::MorphRelation,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: Some(RelationInfo {
             relation_type,
             target_object_id: None,

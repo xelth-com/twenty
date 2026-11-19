@@ -1,0 +1,118 @@
+//! The `crm-import` binary. See the library's documentation and
+//! `eck/docs/wp/WP-041-importer-over-the-api.md`.
+
+use std::process::ExitCode;
+use std::time::Duration;
+
+use anyhow::{bail, Context, Result};
+
+use crm_import::api::{HttpApi, RetryPolicy, Secret};
+use crm_import::import::{now, ImportContext, Rejects};
+use crm_import::verify::Findings;
+use crm_import::{
+    beside, import_all, import_exit_code, load_workspace, objects_to_copy, parse_args, summary,
+    verify_all, verify_exit_code, verify_report, Config, USAGE,
+};
+use crm_store::{Options, StandaloneStore};
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let config = match parse_args(&args) {
+        Ok(config) => config,
+        Err(message) => {
+            eprintln!("crm-import: {message}\n{USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    // The embedded store needs worker threads with at least 10 MiB of stack
+    // (eck/crates/crm-store/src/lib.rs), and the work must run on them, not on
+    // the main thread.
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(e) => {
+            eprintln!("crm-import: cannot start the runtime: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    let outcome = runtime.block_on(async move {
+        match tokio::spawn(run(config)).await {
+            Ok(result) => result,
+            Err(e) => Err(anyhow::anyhow!("the run panicked: {e}")),
+        }
+    });
+    match outcome {
+        Ok(code) => ExitCode::from(code as u8),
+        Err(e) => {
+            eprintln!("crm-import: {e:#}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+async fn run(config: Config) -> Result<i32> {
+    let key = Secret::from_file(&config.key_file)
+        .with_context(|| format!("reading the key file {}", config.key_file.display()))?;
+    if key.is_empty() {
+        bail!("the key file is empty");
+    }
+    let api = HttpApi::new(
+        &config.from,
+        key,
+        config.rate,
+        Duration::from_secs(60),
+        RetryPolicy::default(),
+    )?;
+    let beside_dir = beside(&config.to);
+    let (workspace, _) = load_workspace(&api, &beside_dir).await?;
+    eprintln!(
+        "workspace {}: {} objects, {} active",
+        workspace.workspace_id(),
+        workspace.objects().len(),
+        workspace.objects().iter().filter(|o| o.is_active).count()
+    );
+    let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
+
+    if config.verify && !config.to.exists() {
+        bail!("there is no store at {}", config.to.display());
+    }
+    std::fs::create_dir_all(&beside_dir)?;
+    let store = StandaloneStore::open(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+
+    let started = std::time::Instant::now();
+    let code = if config.verify {
+        let mut findings = Findings::new(config.limit);
+        let results = verify_all(&api, &store, &objects, config.page, &mut findings).await;
+        print!("{}", verify_report(&results, &findings));
+        verify_exit_code(&results)
+    } else {
+        let mut rejects = Rejects::create(&beside_dir.join("rejected.jsonl"))?;
+        let ctx = ImportContext {
+            api: &api,
+            store: &store,
+            workspace: workspace.workspace_id(),
+            page: config.page,
+            at: now(),
+        };
+        let reports = import_all(&ctx, &objects, &mut rejects).await;
+        print!("{}", summary(&reports));
+        import_exit_code(&reports)
+    };
+    eprintln!(
+        "{} requests, {:.1}s",
+        api.requests_sent(),
+        started.elapsed().as_secs_f64()
+    );
+    Ok(code)
+}
