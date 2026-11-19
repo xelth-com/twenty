@@ -29,7 +29,7 @@
 use crate::build_cursor_page::{build_cursor_page, CursorPaginationDirection};
 use crate::js::js_number;
 use crate::port_errors::PortError;
-use crate::query_constants::{QUERY_DEFAULT_LIMIT_RECORDS, QUERY_MAX_RECORDS};
+
 use crate::rest_pagination_params::{
     parse_ending_before_rest_request, parse_limit_rest_request, parse_starting_after_rest_request,
 };
@@ -428,6 +428,7 @@ pub fn paginate_metadata_rest_items<T: HasId + Clone>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::query_constants::{QUERY_DEFAULT_LIMIT_RECORDS, QUERY_MAX_RECORDS};
     use serde_json::json;
 
     #[derive(Debug, Clone, PartialEq)]
