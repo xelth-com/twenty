@@ -14,6 +14,7 @@ pub mod filter_helpers;
 pub mod js;
 pub mod metadata_pagination;
 pub mod null_equivalent;
+pub mod order_by_columns_to_select;
 pub mod port_errors;
 pub mod port_metadata;
 pub mod query_constants;
