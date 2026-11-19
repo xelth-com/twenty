@@ -124,7 +124,7 @@ fn entity_not_found() -> ConnectionError {
 // ---- JS value helpers over the tagged encoding ------------------------------------------------------------------
 
 /// The `$js` tag of a tagged value.
-fn js_tag(value: &Value) -> Option<&str> {
+pub(crate) fn js_tag(value: &Value) -> Option<&str> {
     value
         .as_object()
         .and_then(|o| o.get("$js"))
@@ -140,12 +140,12 @@ pub fn js_date_iso(value: &Value) -> Option<&str> {
     }
 }
 
-fn is_undefined_tag(value: &Value) -> bool {
+pub(crate) fn is_undefined_tag(value: &Value) -> bool {
     js_tag(value) == Some("undefined")
 }
 
 /// `None` for an absent key or an `undefined` value.
-fn defined_or_none(value: Option<&Value>) -> Option<&Value> {
+pub(crate) fn defined_or_none(value: Option<&Value>) -> Option<&Value> {
     value.filter(|v| !is_undefined_tag(v))
 }
 
@@ -173,7 +173,7 @@ fn js_get<'a>(base: &'a Value, key: &str) -> Option<&'a Value> {
 
 /// `base[key]` for a non-nullish base, including string / array indices and `length` (owned: a string index makes
 /// a new value).
-fn js_member(base: &Value, key: &str) -> Option<Value> {
+pub(crate) fn js_member(base: &Value, key: &str) -> Option<Value> {
     if js_tag(base).is_some() {
         return None;
     }
@@ -290,7 +290,7 @@ pub fn stringify_value(value: &Value) -> Option<Value> {
 
 /// A value upstream hands through by reference, as JSON writes it: `undefined` properties dropped, `undefined`
 /// array items `null`; tagged values (Dates) are kept.
-fn output_clone(value: &Value) -> Value {
+pub(crate) fn output_clone(value: &Value) -> Value {
     if js_tag(value).is_some() {
         return value.clone();
     }
