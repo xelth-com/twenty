@@ -1,0 +1,170 @@
+//! Shared helpers of the tail of the porting queue (Q-040 to Q-055). Everything here is new code of the tail
+//! worker: it exists so that the tail modules do not edit the modules of the first part of the queue (which another
+//! worker is repairing) and so that the types the tail items share are defined once. See
+//! `eck/docs/PORT_TAIL_LOG.md` for what each tail module relies on.
+
+/// A value that may be `undefined` (key absent), `null` or present: the three states upstream's TypeScript
+/// distinguishes with `isUndefined` / `isNull` / `isDefined`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Nullish<T> {
+    Undefined,
+    Null,
+    Value(T),
+}
+
+impl<T> Nullish<T> {
+    /// `isDefined(x)` of twenty-shared (`x !== undefined && x !== null`; see
+    /// `packages/twenty-shared/src/utils/validation/isDefined.ts`).
+    pub fn is_defined(&self) -> bool {
+        matches!(self, Nullish::Value(_))
+    }
+
+    pub fn value(&self) -> Option<&T> {
+        match self {
+            Nullish::Value(v) => Some(v),
+            _ => None,
+        }
+    }
+}
+
+/// `ViewFilterOperand` of `packages/twenty-shared/src/types/ViewFilterOperand.ts`, every member, same strings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ViewFilterOperand {
+    Is,
+    IsNotNull,
+    IsNot,
+    LessThanOrEqual,
+    GreaterThanOrEqual,
+    IsBefore,
+    IsAfter,
+    Contains,
+    DoesNotContain,
+    IsEmpty,
+    IsNotEmpty,
+    IsRelative,
+    IsInPast,
+    IsInFuture,
+    IsToday,
+    VectorSearch,
+}
+
+impl ViewFilterOperand {
+    pub const ALL: [ViewFilterOperand; 16] = [
+        ViewFilterOperand::Is,
+        ViewFilterOperand::IsNotNull,
+        ViewFilterOperand::IsNot,
+        ViewFilterOperand::LessThanOrEqual,
+        ViewFilterOperand::GreaterThanOrEqual,
+        ViewFilterOperand::IsBefore,
+        ViewFilterOperand::IsAfter,
+        ViewFilterOperand::Contains,
+        ViewFilterOperand::DoesNotContain,
+        ViewFilterOperand::IsEmpty,
+        ViewFilterOperand::IsNotEmpty,
+        ViewFilterOperand::IsRelative,
+        ViewFilterOperand::IsInPast,
+        ViewFilterOperand::IsInFuture,
+        ViewFilterOperand::IsToday,
+        ViewFilterOperand::VectorSearch,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ViewFilterOperand::Is => "IS",
+            ViewFilterOperand::IsNotNull => "IS_NOT_NULL",
+            ViewFilterOperand::IsNot => "IS_NOT",
+            ViewFilterOperand::LessThanOrEqual => "LESS_THAN_OR_EQUAL",
+            ViewFilterOperand::GreaterThanOrEqual => "GREATER_THAN_OR_EQUAL",
+            ViewFilterOperand::IsBefore => "IS_BEFORE",
+            ViewFilterOperand::IsAfter => "IS_AFTER",
+            ViewFilterOperand::Contains => "CONTAINS",
+            ViewFilterOperand::DoesNotContain => "DOES_NOT_CONTAIN",
+            ViewFilterOperand::IsEmpty => "IS_EMPTY",
+            ViewFilterOperand::IsNotEmpty => "IS_NOT_EMPTY",
+            ViewFilterOperand::IsRelative => "IS_RELATIVE",
+            ViewFilterOperand::IsInPast => "IS_IN_PAST",
+            ViewFilterOperand::IsInFuture => "IS_IN_FUTURE",
+            ViewFilterOperand::IsToday => "IS_TODAY",
+            ViewFilterOperand::VectorSearch => "VECTOR_SEARCH",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<ViewFilterOperand> {
+        ViewFilterOperand::ALL
+            .iter()
+            .copied()
+            .find(|o| o.as_str() == text)
+    }
+}
+
+/// Helpers for tests that replay `eck/contract/js-golden/*.json` files (format: `eck/contract/js-golden/README.md`).
+#[cfg(test)]
+pub mod golden {
+    use serde_json::Value;
+
+    /// The `rows` of a golden file.
+    pub fn rows(text: &str) -> Vec<Value> {
+        let doc: Value = serde_json::from_str(text).expect("golden file is valid JSON");
+        doc["rows"].as_array().expect("rows").clone()
+    }
+
+    /// `{"$js": "<tag>"}` -> `<tag>`.
+    pub fn tag(value: &Value) -> Option<&str> {
+        value.as_object().and_then(|o| {
+            if !o.is_empty() {
+                o.get("$js").and_then(|t| t.as_str())
+            } else {
+                None
+            }
+        })
+    }
+
+    pub fn is_undefined(value: &Value) -> bool {
+        tag(value) == Some("undefined")
+    }
+
+    /// Property of an object input: `None` when the key is absent OR carries the `undefined` tag.
+    pub fn get<'a>(object: &'a Value, key: &str) -> Option<&'a Value> {
+        object.get(key).filter(|v| !is_undefined(v))
+    }
+
+    /// A tagged or plain JSON number as `f64` (`NaN`, `Infinity`, `-Infinity`, `-0` tags included).
+    pub fn number(value: &Value) -> f64 {
+        match tag(value) {
+            Some("NaN") => f64::NAN,
+            Some("Infinity") => f64::INFINITY,
+            Some("-Infinity") => f64::NEG_INFINITY,
+            Some("-0") => -0.0,
+            _ => value.as_f64().expect("number"),
+        }
+    }
+
+    /// Replace the tagged `undefined` of an object's properties by absence (recursively), so a result can be
+    /// compared with `==`; arrays keep their positions (a tagged undefined in an array stays `null`).
+    pub fn strip_undefined(value: &Value) -> Value {
+        match value {
+            Value::Object(map) if tag(value).is_none() => {
+                let mut out = serde_json::Map::new();
+                for (k, v) in map {
+                    if !is_undefined(v) {
+                        out.insert(k.clone(), strip_undefined(v));
+                    }
+                }
+                Value::Object(out)
+            }
+            Value::Array(items) => Value::Array(
+                items
+                    .iter()
+                    .map(|v| {
+                        if is_undefined(v) {
+                            Value::Null
+                        } else {
+                            strip_undefined(v)
+                        }
+                    })
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
+    }
+}
