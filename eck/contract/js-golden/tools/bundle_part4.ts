@@ -34,6 +34,8 @@ import { transformPhonesValue } from 'src/engine/core-modules/record-transformer
 import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { computeResolvedOptionsByFieldMetadataId } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/compute-resolved-options-by-field-metadata-id.util';
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
+import { getCountryCodesForCallingCode, isValidCountryCode } from 'twenty-shared/utils';
+import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
 export {
   FilterArgProcessorService, validateAndTransformOperatorAndValue, validateAndTransformValueOrThrow, validateAndTransformValueByFieldType,
   validateFieldReferenceFilterValueOrThrow, parseBooleanFromStringValue,
@@ -46,4 +48,5 @@ export {
   GraphqlQuerySelectedFieldsParser,
   DataArgProcessorService, RecordPositionService, isRelationNestedOperation, transformPhonesValue, belongsToTwentyStandardApp, computeResolvedOptionsByFieldMetadataId,
   WorkspaceNotFoundDefaultError,
+  getCountryCodesForCallingCode, isValidCountryCode, getCountries, getCountryCallingCode,
 };

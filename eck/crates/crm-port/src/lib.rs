@@ -39,6 +39,7 @@ pub mod nested_relation_query_args;
 pub mod null_equivalent;
 pub mod object_records_to_connection;
 pub mod order_by_columns_to_select;
+pub mod phone_numbers;
 pub mod port_errors;
 pub mod port_metadata;
 pub mod query_complexity;
