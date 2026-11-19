@@ -231,7 +231,7 @@ pub struct RecordWithValue {
 }
 
 /// SameValueZero for a value of the list (an object, array or Date is a reference: equal to no other value).
-fn same_value_zero(a: &MergeValue, b: &MergeValue) -> bool {
+pub(crate) fn same_value_zero(a: &MergeValue, b: &MergeValue) -> bool {
     match (a, b) {
         (MergeValue::Undefined, MergeValue::Undefined) | (MergeValue::Null, MergeValue::Null) => {
             true
@@ -244,7 +244,7 @@ fn same_value_zero(a: &MergeValue, b: &MergeValue) -> bool {
 }
 
 /// Strict equality `===` for the primitives that can be compared here (objects are references: never equal).
-fn strict_equals(a: &MergeValue, b: &MergeValue) -> bool {
+pub(crate) fn strict_equals(a: &MergeValue, b: &MergeValue) -> bool {
     match (a, b) {
         (MergeValue::Number(x), MergeValue::Number(y)) => x == y,
         _ => same_value_zero(a, b),
@@ -252,7 +252,7 @@ fn strict_equals(a: &MergeValue, b: &MergeValue) -> bool {
 }
 
 /// `Array.from(new Set(values))`: first occurrence kept, `-0` stored as `+0`.
-fn unique_set(values: Vec<MergeValue>) -> Vec<MergeValue> {
+pub(crate) fn unique_set(values: Vec<MergeValue>) -> Vec<MergeValue> {
     let mut out: Vec<MergeValue> = Vec::new();
     for value in values {
         if !out.iter().any(|kept| same_value_zero(kept, &value)) {

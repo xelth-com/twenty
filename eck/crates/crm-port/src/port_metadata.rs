@@ -94,6 +94,24 @@ pub struct PortObjectMetadata {
     pub field_ids: Vec<String>,
 }
 
+/// `FlatIndexFieldMetadata`, narrowed to what the ported functions read (added by Q-032).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PortIndexFieldMetadata {
+    pub field_metadata_id: String,
+    pub sub_field_name: Option<String>,
+    /// A JS number (`a.order - b.order` sorts the fields of an index).
+    pub order: f64,
+}
+
+/// `FlatIndexMetadata`, narrowed to what the ported functions read (added by Q-032).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PortIndexMetadata {
+    pub id: String,
+    pub is_unique: bool,
+    pub index_where_clause: Option<String>,
+    pub flat_index_field_metadatas: Vec<PortIndexFieldMetadata>,
+}
+
 /// `FieldMapsForObject` of `build-field-maps-from-flat-object-metadata.util.ts`:
 /// field name -> id, and the derived join column (MANY_TO_ONE relations
 /// only, `<name>Id` via `computeMorphOrRelationFieldJoinColumnName`).

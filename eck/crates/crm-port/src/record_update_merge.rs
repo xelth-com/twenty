@@ -59,7 +59,7 @@ fn own_entries(value: &MergeValue) -> Result<Vec<(String, MergeValue)>, MergeErr
 }
 
 /// The own keys of `{ ...value }`: nothing for `null` / `undefined`.
-fn spread_entries(value: &MergeValue) -> Vec<(String, MergeValue)> {
+pub(crate) fn spread_entries(value: &MergeValue) -> Vec<(String, MergeValue)> {
     match value {
         MergeValue::Undefined | MergeValue::Null => Vec::new(),
         other => own_entries(other).unwrap_or_default(),
@@ -68,7 +68,7 @@ fn spread_entries(value: &MergeValue) -> Vec<(String, MergeValue)> {
 
 /// A new object from entries assigned in turn: an existing key is overwritten in place, and the own-key order is
 /// array-index keys ascending first, then insertion order.
-fn build_object(assignments: Vec<(String, MergeValue)>) -> MergeValue {
+pub(crate) fn build_object(assignments: Vec<(String, MergeValue)>) -> MergeValue {
     let mut entries: Vec<(String, MergeValue)> = Vec::new();
     for (key, value) in assignments {
         match entries.iter_mut().find(|(existing, _)| *existing == key) {

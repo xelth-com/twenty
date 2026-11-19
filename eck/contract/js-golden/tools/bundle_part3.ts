@@ -13,8 +13,14 @@ import { mergePhonesFieldValues } from 'src/engine/api/graphql/graphql-query-run
 import { mergeRelationFieldValuesForDryRunRecord } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-relation-field-values-for-dry-run-record.util';
 import { mergeFieldValues } from 'src/engine/api/graphql/graphql-query-runner/utils/merge-field-values.util';
 import { getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues } from 'src/engine/twenty-orm/utils/merge-records-with-update-values.util';
+import { getValueFromPath } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-value-from-path.util';
+import { getMatchingRecordId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-matching-record-id.util';
+import { categorizeRecords } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/categorize-records.util';
+import { buildWhereConditions } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-where-conditions.util';
+import { getConflictingFields } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-conflicting-fields.util';
 export {
   getAvailableAggregationsFromObjectFields, getSubfieldsForAggregateOperation, isFieldMetadataDateKind,
   hasRecordFieldValue, defaultMergeFieldValue, mergeArrayFieldValues, mergeEmailsFieldValues, mergeLinksFieldValues, mergePhonesFieldValues, mergeRelationFieldValuesForDryRunRecord, mergeFieldValues,
   getUpdateEventRecords, mergeRecordsWithUpdateValues, mergeRecordWithUpdateValues,
+  getValueFromPath, getMatchingRecordId, categorizeRecords, buildWhereConditions, getConflictingFields,
 };

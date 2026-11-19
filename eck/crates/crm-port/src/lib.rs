@@ -63,6 +63,7 @@ pub mod tail_support;
 pub mod tail_zoned;
 pub mod transform_emails_links;
 pub mod transform_field_values;
+pub mod upsert_matching;
 pub mod url_helpers;
 mod url_idna_table;
 mod url_nfc_table;
