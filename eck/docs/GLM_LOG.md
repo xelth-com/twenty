@@ -96,3 +96,10 @@ upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/limit
 tests: 13 of 13 upstream its (limit 5/5, depth 4/4, starting_after 2/2, ending_before 2/2); 3 own
 not ported: nothing
 doubts: limit/depth first branch on JS truthiness ('', 0, null falsy; '0' and [] truthy) then coerce with Number() semantics - both now in js.rs (js_truthy, js_number, js_string_to_number, js_to_string). The limit stays f64 because '2.5' is a legal limit upstream; depth returns u32 after the 0/1 check. Error messages interpolate the RAW query value via js_to_string (so -1 prints '-1', arrays print '1,2')
+
+## Q-011 rest_flag_params
+status: done
+upstream: packages/twenty-server/src/engine/api/rest/input-request-parsers/{soft-delete-parser-utils/parse-soft-delete-rest-request,upsert-parser-utils/parse-upsert-rest-request,view-id-parser-utils/parse-view-id-rest-request,group-by-with-records/parse-include-records-sample-rest-request,fields-parser-utils/parse-fields-rest-request,aggregate-fields-parser-utils/parse-aggregate-fields-rest-request,group-by-parser-utils/parse-group-by-rest-request,order-by-with-group-by-parser-utils/parse-order-by-with-group-by-rest-request}.util.ts
+tests: 32 of 32 upstream its (soft_delete 5/5, upsert 5/5, viewId 2/2, fields 5/5, aggregate 6/6, group_by 5/5, order_by-with-group-by 4/4); 1 own for include_records_sample (no spec of its own)
+not ported: nothing
+doubts: fields returns Vec<String> (the Set's insertion order); a JSON null IS defined upstream so fields=Null throws the not-a-list error, kept. aggregate's non-array JSON parses fail with the same message as upstream's reduce-throw-in-try; non-string items become keys via js_to_string. The order_by-with-group-by BadRequest's second upstream argument (the code string) is only a NestJS description and is not carried - logged per the queue note
