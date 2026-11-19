@@ -19,7 +19,7 @@ pub mod select;
 mod test_support;
 mod unsupported;
 
-pub use unsupported::{Binds, Unsupported};
+pub use unsupported::{Binds, Rejection, Unsupported};
 
 #[cfg(test)]
 mod tests {

@@ -46,6 +46,11 @@ pub enum ConnItem {
         key: String,
         aggregate: Aggregate,
     },
+    /// A name the reference's schema does not have, which it answers `null`
+    /// (`crate::aggregate::in_reference_schema`).
+    Null {
+        key: String,
+    },
     Edges {
         key: String,
         items: Vec<EdgeItem>,
@@ -132,7 +137,7 @@ pub struct NestedPlan {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum NestedItem {
-    Typename { key: String },
+    Typename { key: String, value: &'static str },
     Field { name: String },
 }
 
@@ -358,10 +363,21 @@ pub fn plan_connection(
                 items.push(ConnItem::PageInfo { key, items: info });
             }
             other => {
-                // an aggregate field, or a refusal that names it
-                let aggregate = aggregate::parse(object, other)?;
-                no_selection(field, &context)?;
-                items.push(ConnItem::Aggregate { key, aggregate });
+                // an aggregate field, `null` for a name the reference does not
+                // know, or a refusal that names it
+                match aggregate::parse(object, other) {
+                    Ok(aggregate) => {
+                        no_selection(field, &context)?;
+                        items.push(ConnItem::Aggregate { key, aggregate });
+                    }
+                    Err(refusal) => {
+                        if aggregate::in_reference_schema(object, other) {
+                            return Err(refusal);
+                        }
+                        no_selection(field, &context)?;
+                        items.push(ConnItem::Null { key });
+                    }
+                }
             }
         }
     }
@@ -556,15 +572,22 @@ fn plan_relation(
 }
 
 /// The sub-fields a JSON-object part allows, and the name GraphQL gives the
-/// object (`None`: not established).
+/// object: the declared type of the part in the reference's schema
+/// (introspection: `Links.secondaryLinks: [SecondaryLink!]`,
+/// `Phones.additionalPhones: [AdditionalPhone!]`; asked live for
+/// `Actor.context`, whose `__typename` is `ActorContext`).
 fn nested_fields(
     field_type: &FieldType,
     part: &str,
-) -> Option<(&'static [&'static str], Option<&'static str>)> {
+) -> Option<(&'static [&'static str], &'static str)> {
     match (field_type, part) {
-        (FieldType::Actor, "context") => Some((&["provider", "applicationId", "workflowId"], None)),
-        (_, "secondaryLinks") => Some((&["label", "url"], None)),
-        (_, "additionalPhones") => Some((&["number", "callingCode", "countryCode"], None)),
+        (FieldType::Actor, "context") => {
+            Some((&["provider", "applicationId", "workflowId"], "ActorContext"))
+        }
+        (_, "secondaryLinks") => Some((&["label", "url"], "SecondaryLink")),
+        (_, "additionalPhones") => {
+            Some((&["number", "callingCode", "countryCode"], "AdditionalPhone"))
+        }
         _ => None,
     }
 }
@@ -606,13 +629,14 @@ fn plan_parts(
                 name: sub.name.to_string(),
                 nested: None,
             }),
-            (true, Some((allowed, _))) => {
+            (true, Some((allowed, typename))) => {
                 let mut items = Vec::new();
                 for inner in plain_fields(&part.selection_set, &format!("`{field_name}.{name}`"))? {
                     no_selection(inner, &format!("`{field_name}.{name}`"))?;
                     if inner.name == "__typename" {
                         items.push(NestedItem::Typename {
                             key: inner.name.clone(),
+                            value: typename,
                         });
                     } else if allowed.contains(&inner.name.as_str()) {
                         items.push(NestedItem::Field {
@@ -730,6 +754,9 @@ pub fn shape_connection(
                     .total_count
                     .ok_or_else(|| Unsupported::new("totalCount was asked for and not counted"))?;
                 out.insert(key.clone(), Value::Number(total.into()));
+            }
+            ConnItem::Null { key } => {
+                out.insert(key.clone(), Value::Null);
             }
             ConnItem::Aggregate { key, .. } => {
                 let value = page.aggregates.get(key).ok_or_else(|| {
@@ -890,18 +917,15 @@ fn shape_composite(field: &str, parts: &[PartItem], value: &Value) -> Result<Val
 }
 
 /// The objects under `context`, `secondaryLinks`, `additionalPhones`: the
-/// selected keys of each, a missing one as null. A `__typename` below needs the
-/// type's name, which is not established, so it is refused when there is an
-/// object to name.
+/// selected keys of each, a missing one as null, `__typename` the declared
+/// type's name.
 fn shape_nested(path: &str, plan: &NestedPlan, value: &Value) -> Result<Value, Unsupported> {
     let one = |object: &Map<String, Value>| -> Result<Value, Unsupported> {
         let mut out = Map::new();
         for item in &plan.items {
             match item {
-                NestedItem::Typename { .. } => {
-                    return Err(Unsupported::new(format!(
-                    "`__typename` of an object inside `{path}` (its type name is not established)"
-                )))
+                NestedItem::Typename { key, value } => {
+                    out.insert(key.clone(), Value::String((*value).to_string()));
                 }
                 NestedItem::Field { name } => {
                     out.insert(
@@ -981,7 +1005,10 @@ mod tests {
     #[test]
     fn what_is_not_served_is_refused_by_name() {
         for (query, needle) in [
-            ("{ people { sumPosition } }", "sumPosition"),
+            (
+                "{ people { countUniqueValuesName } }",
+                "countUniqueValuesName",
+            ),
             ("{ people { edges { node { nope } } } }", "nope"),
             (
                 "{ people { edges { node { company { people { edges { node { id } } } } } } } }",
@@ -1105,7 +1132,7 @@ mod tests {
     }
 
     #[test]
-    fn a_files_value_and_a_typename_below_a_json_part_are_refused_at_shaping() {
+    fn a_files_value_is_refused_at_shaping_and_a_typename_below_a_json_part_is_shaped() {
         let ws = workspace();
         let p = plan("{ people { edges { node { avatarFile { fileId } } } } }").unwrap();
         let page = PageData {
@@ -1136,10 +1163,12 @@ mod tests {
             has_next_page: false,
             has_previous_page: false,
         };
-        let m = shape_connection(&ws, &p, &page, &Related::new())
-            .unwrap_err()
-            .0;
-        assert!(m.contains("__typename"), "{m}");
+        // the declared type's name, asked of the reference for an Actor's context
+        let shaped = shape_connection(&ws, &p, &page, &Related::new()).unwrap();
+        assert_eq!(
+            shaped["edges"][0]["node"]["createdBy"]["context"],
+            json!({"provider": "x", "__typename": "ActorContext"})
+        );
     }
 
     #[test]

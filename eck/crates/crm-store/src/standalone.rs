@@ -21,8 +21,8 @@ use crate::schema::{
     DATABASE, DEFINITIONS, META_DEFINITIONS, NAMESPACE, OBJECT_TABLES, SCHEMA_VERSION,
 };
 use crate::{
-    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, IndexSpec,
-    IndexState, RecordKey, Store, StoreError, WriteBatch,
+    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, ImportMark,
+    IndexSpec, IndexState, RecordKey, Store, StoreError, WriteBatch,
 };
 
 const EVENT_TABLE: &str = "crm_event";
@@ -71,63 +71,107 @@ impl StandaloneStore {
         let db = Surreal::new::<SurrealKv>(path.to_path_buf())
             .await
             .map_err(unavailable)?;
-        Self::init(db, options).await
+        Self::init(db, options, true).await
+    }
+
+    /// A store that is already there: the directory must exist and hold the
+    /// files of a SurrealKV database, and its `crm_meta:store` row must exist.
+    /// **Nothing is created** - not the directory, not the files, not the
+    /// row (the engine itself creates whatever is missing, so the checks come
+    /// first and a directory that fails them is never handed to it). The
+    /// error says what is wrong. The reader of a store that is not to be
+    /// changed (a gateway) opens it so; the importer, which makes stores,
+    /// uses [`StandaloneStore::open`].
+    pub async fn open_existing(path: &Path, options: Options) -> Result<Self, StoreError> {
+        if !path.exists() {
+            return Err(StoreError::Unavailable(format!(
+                "there is no store at {}: the directory does not exist",
+                path.display()
+            )));
+        }
+        if !path.is_dir() {
+            return Err(StoreError::Unavailable(format!(
+                "there is no store at {}: it is not a directory",
+                path.display()
+            )));
+        }
+        if !path.join("manifest").exists() {
+            return Err(StoreError::Unavailable(format!(
+                "there is no store at {}: the directory holds no SurrealKV database (no `manifest`)",
+                path.display()
+            )));
+        }
+        let db = Surreal::new::<SurrealKv>(path.to_path_buf())
+            .await
+            .map_err(unavailable)?;
+        Self::init(db, options, false).await
     }
 
     /// A store in memory, gone when dropped. For tests.
     pub async fn in_memory(options: Options) -> Result<Self, StoreError> {
         let db = Surreal::new::<Mem>(()).await.map_err(unavailable)?;
-        Self::init(db, options).await
+        Self::init(db, options, true).await
     }
 
-    async fn init(db: Surreal<Db>, options: Options) -> Result<Self, StoreError> {
+    async fn init(db: Surreal<Db>, options: Options, create: bool) -> Result<Self, StoreError> {
         db.use_ns(NAMESPACE)
             .use_db(DATABASE)
             .await
             .map_err(unavailable)?;
+        if !create && !has_meta_row(&db).await {
+            return Err(StoreError::Unavailable(
+                "the directory holds a database that is not one of ours (no `crm_meta:store`)"
+                    .into(),
+            ));
+        }
         define(&db, META_DEFINITIONS).await?;
         let mut meta = db
             .query("SELECT origin, schema, seq FROM crm_meta:store")
             .await
             .map_err(unavailable)?;
         let rows = into_rows(meta.take::<Value>(0).map_err(unavailable)?)?;
-        let origin = match rows.into_iter().next() {
-            Some(Value::Object(row)) => {
-                let schema = get_int(&row, "schema")?;
-                if schema > SCHEMA_VERSION {
-                    return Err(StoreError::Unavailable(format!(
-                        "the store has schema {schema}; this code knows up to {SCHEMA_VERSION}"
-                    )));
-                }
-                if schema < SCHEMA_VERSION {
-                    return Err(StoreError::Unavailable(format!(
-                        "the store has schema {schema}, the layout with one shared crm_record \
+        let origin =
+            match rows.into_iter().next() {
+                Some(Value::Object(row)) => {
+                    let schema = get_int(&row, "schema")?;
+                    if schema > SCHEMA_VERSION {
+                        return Err(StoreError::Unavailable(format!(
+                            "the store has schema {schema}; this code knows up to {SCHEMA_VERSION}"
+                        )));
+                    }
+                    if schema < SCHEMA_VERSION {
+                        return Err(StoreError::Unavailable(format!(
+                            "the store has schema {schema}, the layout with one shared crm_record \
                          table; this code writes schema {SCHEMA_VERSION}, a table per object, \
                          and does not migrate"
-                    )));
+                        )));
+                    }
+                    get_string(&row, "origin")?
                 }
-                get_string(&row, "origin")?
-            }
-            Some(other) => {
-                return Err(StoreError::Unavailable(format!(
-                    "crm_meta:store is not an object: {other:?}"
-                )))
-            }
-            None => {
-                let origin = Uuid::new_v4().to_string();
-                let mut content = Object::new();
-                content.insert("origin", origin.clone());
-                content.insert("schema", SCHEMA_VERSION);
-                content.insert("seq", 0i64);
-                let mut created = db
-                    .query("CREATE crm_meta:store CONTENT $content")
-                    .bind(("content", Value::Object(content)))
-                    .await
-                    .map_err(unavailable)?;
-                created.take::<Value>(0).map_err(unavailable)?;
-                origin
-            }
-        };
+                Some(other) => {
+                    return Err(StoreError::Unavailable(format!(
+                        "crm_meta:store is not an object: {other:?}"
+                    )))
+                }
+                None if !create => return Err(StoreError::Unavailable(
+                    "the directory holds a database that is not one of ours (no `crm_meta:store`)"
+                        .into(),
+                )),
+                None => {
+                    let origin = Uuid::new_v4().to_string();
+                    let mut content = Object::new();
+                    content.insert("origin", origin.clone());
+                    content.insert("schema", SCHEMA_VERSION);
+                    content.insert("seq", 0i64);
+                    let mut created = db
+                        .query("CREATE crm_meta:store CONTENT $content")
+                        .bind(("content", Value::Object(content)))
+                        .await
+                        .map_err(unavailable)?;
+                    created.take::<Value>(0).map_err(unavailable)?;
+                    origin
+                }
+            };
 
         define(&db, DEFINITIONS).await?;
 
@@ -679,9 +723,28 @@ impl Store for StandaloneStore {
         self.table_indexes(&table_of(object)).await
     }
 
+    async fn set_import_mark(&self, mark: &ImportMark) -> Result<(), StoreError> {
+        let data = serde_json::Value::Object(mark.to_data()).into_value();
+        let _serial = self.apply_lock.lock().await;
+        let write = self
+            .db
+            .query("UPSERT crm_import_mark:current SET data = $data RETURN NONE")
+            .bind(("data", data));
+        self.run_checked(write).await
+    }
+
     fn origin(&self) -> &str {
         &self.origin
     }
+}
+
+/// Does `crm_meta:store` exist? A database without the table, or without the
+/// row, is not a store of ours. Reads only.
+async fn has_meta_row(db: &Surreal<Db>) -> bool {
+    let Ok(mut answer) = db.query("SELECT origin FROM crm_meta:store").await else {
+        return false;
+    };
+    matches!(answer.take::<Value>(0), Ok(Value::Array(rows)) if !rows.is_empty())
 }
 
 /// Applies table definitions, checking every statement.

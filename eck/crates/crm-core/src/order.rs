@@ -151,6 +151,11 @@ fn check_orderable(leaf: &Leaf, options: &OrderOptions) -> Result<(), Unsupporte
                 leaf.display
             ))),
         },
+        LeafKind::Select => Err(Unsupported::new(format!(
+            "`orderBy` on the select field `{}`: Postgres orders an enum by its declaration, \
+             this store by the text of the value",
+            leaf.display
+        ))),
         LeafKind::Other(kind) => Err(Unsupported::new(format!(
             "`orderBy` on `{}`, {kind}",
             leaf.display
@@ -210,6 +215,17 @@ mod tests {
     const CODE_POINT: OrderOptions = OrderOptions {
         text: TextOrder::CodePoint,
     };
+
+    #[test]
+    fn a_select_is_not_ordered_by_its_text() {
+        let object = crate::test_support::person_with_stage();
+        let order = json!([{"stage": "AscNullsLast"}]);
+        let message = compile(&object, Some(&order), &CODE_POINT).unwrap_err().0;
+        assert!(
+            message.contains("enum") && message.contains("stage"),
+            "{message}"
+        );
+    }
 
     fn terms(order_by: Value) -> Vec<(String, Direction)> {
         compile(&person(), Some(&order_by), &CODE_POINT)

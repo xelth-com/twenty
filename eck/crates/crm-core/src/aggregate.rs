@@ -109,6 +109,62 @@ fn scalar_is_comparable(field_type: &FieldType) -> bool {
     )
 }
 
+/// Whether the reference's GraphQL schema has a connection field of this
+/// name (upstream's `getAvailableAggregationsFromObjectFields`): for every
+/// field that is not a `RELATION`, `countUniqueValues`, `countEmpty`,
+/// `countNotEmpty`, `percentageEmpty` and `percentageNotEmpty`; `min` and
+/// `max` of a date or date-time; `countTrue` and `countFalse` of a boolean;
+/// `min`, `max`, `avg` and `sum` of a number; `min`, `max` and `avg` of a
+/// rating; `min`, `max`, `sum` and `avg` of a currency's `AmountMicros`.
+///
+/// A name that is none of these is answered `null` by the reference, with no
+/// error (asked: `people { fooBar }`, `opportunities { minTitle }`,
+/// `people { countEmptyCompany }`, `tasks { countEmptyAssigneeId }` - all
+/// `null`).
+pub fn in_reference_schema(object: &ObjectMetadata, name: &str) -> bool {
+    let is_name = |prefix: &str, field: &str, suffix: &str| {
+        name.strip_prefix(prefix)
+            .and_then(|rest| rest.strip_suffix(suffix))
+            .is_some_and(|middle| middle == capitalize(field))
+    };
+    object
+        .fields
+        .iter()
+        .filter(|field| field.field_type != FieldType::Relation)
+        .any(|field| {
+            let base = [
+                "countUniqueValues",
+                "countEmpty",
+                "countNotEmpty",
+                "percentageEmpty",
+                "percentageNotEmpty",
+            ]
+            .iter()
+            .any(|prefix| is_name(prefix, &field.name, ""));
+            let extra: &[&str] = match field.field_type {
+                FieldType::Date | FieldType::DateTime => &["min", "max"],
+                FieldType::Boolean => &["countTrue", "countFalse"],
+                FieldType::Number => &["min", "max", "avg", "sum"],
+                FieldType::Rating => &["min", "max", "avg"],
+                _ => &[],
+            };
+            let suffix = if field.field_type == FieldType::Currency {
+                "AmountMicros"
+            } else {
+                ""
+            };
+            let currency: &[&str] = if field.field_type == FieldType::Currency {
+                &["min", "max", "sum", "avg"]
+            } else {
+                &[]
+            };
+            base || extra.iter().any(|prefix| is_name(prefix, &field.name, ""))
+                || currency
+                    .iter()
+                    .any(|prefix| is_name(prefix, &field.name, suffix))
+        })
+}
+
 /// The aggregate a field name of a connection stands for.
 pub fn parse(object: &ObjectMetadata, name: &str) -> Result<Aggregate, Unsupported> {
     let not_served = |why: &str| {
@@ -184,6 +240,7 @@ impl Aggregate {
             display: column.join("."),
             kind: LeafKind::Other("an aggregated column"),
             null_equivalent_text: false,
+            options: Vec::new(),
         }
     }
 
@@ -267,6 +324,36 @@ mod tests {
             parse(&p, "percentageNotEmptyJobTitle").unwrap().op,
             AggregateOp::PercentageNotEmpty
         );
+    }
+
+    #[test]
+    fn a_name_the_reference_schema_lacks_is_known_as_such() {
+        let p = person();
+        // in the reference's schema: refused or served by `parse`, never `null`
+        for name in [
+            "countEmptyJobTitle",
+            "percentageNotEmptyName",
+            "minCreatedAt",
+            "maxDeletedAt",
+            "countUniqueValuesEmails",
+        ] {
+            assert!(in_reference_schema(&p, name), "{name}");
+        }
+        // asked of the reference: all of these are answered `null`
+        for name in [
+            "fooBar",
+            "countEmptyCompany",
+            "countEmptyCompanyId",
+            "minPosition",
+            "sumPosition",
+            "countTrueName",
+            "minJobTitle",
+            "avgCreatedAt",
+            "countEmpty",
+            "countemptyJobTitle",
+        ] {
+            assert!(!in_reference_schema(&p, name), "{name}");
+        }
     }
 
     #[test]

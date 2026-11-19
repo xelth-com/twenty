@@ -34,10 +34,12 @@ use uuid::Uuid;
 
 mod index;
 pub mod key;
+pub mod mark;
 mod schema;
 mod standalone;
 
 pub use key::{object_source, table_of, KEY_PROJECTION};
+pub use mark::{count_records, read_import_mark, ImportMark, MarkedObject};
 pub use standalone::{Options, StandaloneStore};
 
 /// Named parameters of a read statement.
@@ -87,6 +89,16 @@ pub trait Store: Send + Sync {
     /// The indexes of the object's table that this store defined, as the
     /// database has them (an object with no table has none).
     async fn indexes(&self, object: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError>;
+
+    /// Write the import mark (see [`mark`]): the one record that says this
+    /// store is the import of a workspace's definitions. Replaces any mark
+    /// already there; makes no event. The default refuses: a store that
+    /// cannot keep a mark cannot be served natively.
+    async fn set_import_mark(&self, _mark: &ImportMark) -> Result<(), StoreError> {
+        Err(StoreError::Unavailable(
+            "this store keeps no import mark".into(),
+        ))
+    }
 
     /// This store's origin id (see "Events").
     fn origin(&self) -> &str;

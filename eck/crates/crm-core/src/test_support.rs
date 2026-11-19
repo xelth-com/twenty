@@ -45,6 +45,18 @@ fn one_to_many(name: &str, target: u128) -> FieldMetadata {
     f
 }
 
+/// A person with a `stage` select of two options, `NEW` and `MEETING`.
+pub(crate) fn person_with_stage() -> ObjectMetadata {
+    let mut object = person();
+    let mut stage = field("stage", FieldType::Select);
+    stage.options = Some(serde_json::json!([
+        {"id": "a", "value": "NEW", "label": "New", "position": 0},
+        {"id": "b", "value": "MEETING", "label": "Meeting", "position": 1}
+    ]));
+    object.fields.push(stage);
+    object
+}
+
 pub(crate) fn person() -> ObjectMetadata {
     ObjectMetadata {
         id: Uuid::from_u128(PERSON_ID),

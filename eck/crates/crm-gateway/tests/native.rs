@@ -349,17 +349,129 @@ fn what_is_not_a_record_request_is_forwarded_whatever_the_mode() {
     });
 }
 
-#[test]
-fn native_serving_will_not_start_on_a_non_loopback_address_or_without_a_store() {
-    run(async {
-        let dir = tempfile::tempdir().unwrap();
-        let config = NativeConfig {
-            store: dir.path().to_path_buf(),
-            definitions: dir.path().join("definitions.json"),
-            objects: vec!["person".into()],
-            unserved: Unserved::Refuse,
-            text_order: TextOrder::Refuse,
+// ---- start-up: the store must be the import of the definitions (WP-050) -------------------------------------------
+
+const PET: u128 = 0x3000;
+
+/// `definitions.json` in the metadata API's form: three objects, no fields
+/// (start-up looks at ids and names only).
+fn definitions_json(workspace: u128) -> Value {
+    json!({
+        "workspaceId": Uuid::from_u128(workspace).to_string(),
+        "objects": [
+            {"id": Uuid::from_u128(PERSON).to_string(), "nameSingular": "person", "namePlural": "people", "isActive": true},
+            {"id": Uuid::from_u128(COMPANY).to_string(), "nameSingular": "company", "namePlural": "companies", "isActive": true},
+            {"id": Uuid::from_u128(PET).to_string(), "nameSingular": "pet", "namePlural": "pets", "isActive": true},
+        ],
+        "fields": definition_fields(),
+        "applications": []
+    })
+}
+
+/// `id` and `deletedAt` of every object: what a read of a table needs.
+fn definition_fields() -> Vec<Value> {
+    let mut fields = Vec::new();
+    for (n, object) in [PERSON, COMPANY, PET].into_iter().enumerate() {
+        for (m, (name, field_type)) in [("id", "UUID"), ("deletedAt", "DATE_TIME")]
+            .into_iter()
+            .enumerate()
+        {
+            let id = Uuid::from_u128(0x10_0000 + (n * 10 + m) as u128).to_string();
+            fields.push(json!({
+                "id": id, "universalIdentifier": id,
+                "objectMetadataId": Uuid::from_u128(object).to_string(),
+                "name": name, "type": field_type, "isNullable": true, "isActive": true,
+                "defaultValue": null, "options": null, "settings": null, "morphId": null,
+                "relation": null, "morphRelations": null
+            }));
+        }
+    }
+    fields
+}
+
+fn marked(id: u128, name: &str, records: u64) -> crm_store::MarkedObject {
+    crm_store::MarkedObject {
+        id: Uuid::from_u128(id),
+        name: name.into(),
+        records,
+        withheld: Vec::new(),
+    }
+}
+
+fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store::ImportMark {
+    crm_store::ImportMark {
+        workspace: Uuid::from_u128(workspace),
+        source: "http://127.0.0.1:3411".into(),
+        at: "2026-11-19T10:00:00.000000Z".into(),
+        objects,
+    }
+}
+
+/// A directory holding `definitions.json` and, when `mark` is given or
+/// `empty_store` is set, `store/` made by the real store.
+async fn imported(
+    definitions_workspace: u128,
+    store: Option<Option<crm_store::ImportMark>>,
+) -> (tempfile::TempDir, NativeConfig) {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("definitions.json"),
+        definitions_json(definitions_workspace).to_string(),
+    )
+    .unwrap();
+    if let Some(mark) = store {
+        let s = StandaloneStore::open(&dir.path().join("store"), StoreOptions::default())
+            .await
+            .unwrap();
+        if let Some(mark) = mark {
+            s.set_import_mark(&mark).await.unwrap();
+        }
+    }
+    // let the dropped engine finish shutting down
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    let config = NativeConfig {
+        store: dir.path().join("store"),
+        definitions: dir.path().join("definitions.json"),
+        objects: None,
+        unserved: Unserved::Refuse,
+        text_order: TextOrder::Refuse,
+    };
+    (dir, config)
+}
+
+fn listing(root: &std::path::Path) -> std::collections::BTreeSet<String> {
+    fn walk(
+        base: &std::path::Path,
+        dir: &std::path::Path,
+        out: &mut std::collections::BTreeSet<String>,
+    ) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
         };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            out.insert(
+                path.strip_prefix(base)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/"),
+            );
+            if path.is_dir() {
+                walk(base, &path, out);
+            }
+        }
+    }
+    let mut out = std::collections::BTreeSet::new();
+    walk(root, root, &mut out);
+    out
+}
+
+const LOOPBACK: &str = "127.0.0.1:3410";
+
+#[test]
+fn native_serving_will_not_start_on_a_non_loopback_address() {
+    run(async {
+        let (_dir, config) = imported(WORKSPACE, None).await;
         for bad in ["0.0.0.0:3410", "192.168.0.7:3410", "[::]:3410"] {
             let err = Native::open(&config, bad.parse().unwrap())
                 .await
@@ -367,21 +479,208 @@ fn native_serving_will_not_start_on_a_non_loopback_address_or_without_a_store() 
                 .unwrap();
             assert!(format!("{err:#}").contains("loopback"), "{bad}: {err:#}");
         }
-        // loopback passes that check and then finds no store / no definitions
-        let missing = NativeConfig {
-            store: dir.path().join("nope"),
-            ..config.clone()
-        };
-        let err = Native::open(&missing, "127.0.0.1:3410".parse().unwrap())
-            .await
-            .err()
-            .unwrap();
-        assert!(format!("{err:#}").contains("no store"), "{err:#}");
-        let err = Native::open(&config, "127.0.0.1:3410".parse().unwrap())
+    });
+}
+
+#[test]
+fn start_up_needs_the_definitions_file() {
+    run(async {
+        let (dir, config) = imported(WORKSPACE, None).await;
+        std::fs::remove_file(dir.path().join("definitions.json")).unwrap();
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
             .await
             .err()
             .unwrap();
         assert!(format!("{err:#}").contains("definitions.json"), "{err:#}");
+    });
+}
+
+#[test]
+fn start_up_on_a_missing_directory_is_refused_by_name_and_creates_nothing() {
+    run(async {
+        let (dir, config) = imported(WORKSPACE, None).await;
+        let before = listing(dir.path());
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("no store") && text.contains(&config.store.display().to_string()),
+            "{text}"
+        );
+        assert!(!config.store.exists());
+        assert_eq!(listing(dir.path()), before);
+    });
+}
+
+#[test]
+fn start_up_on_an_empty_directory_is_refused_and_it_stays_empty() {
+    run(async {
+        let (dir, mut config) = imported(WORKSPACE, None).await;
+        let empty = dir.path().join("empty");
+        std::fs::create_dir(&empty).unwrap();
+        config.store = empty.clone();
+        let before = listing(dir.path());
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("no store") && text.contains("holds no SurrealKV database"),
+            "{text}"
+        );
+        assert!(listing(&empty).is_empty());
+        assert_eq!(listing(dir.path()), before);
+    });
+}
+
+#[test]
+fn start_up_one_directory_too_high_is_refused_and_creates_nothing() {
+    // the incident: the gateway was pointed at the directory above the store
+    // and made an empty store there, answering `totalCount: 0` as native
+    run(async {
+        let (dir, mut config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))),
+        )
+        .await;
+        config.store = dir.path().to_path_buf();
+        let before = listing(dir.path());
+        assert!(before.contains("store/manifest"), "{before:?}");
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        assert!(
+            format!("{err:#}").contains("holds no SurrealKV database"),
+            "{err:#}"
+        );
+        assert_eq!(listing(dir.path()), before);
+    });
+}
+
+#[test]
+fn start_up_on_a_store_without_a_mark_is_refused_and_says_what_to_do() {
+    run(async {
+        let (_dir, config) = imported(WORKSPACE, Some(None)).await;
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("no import mark")
+                && text.contains("--mark-only")
+                && text.contains("--verify"),
+            "{text}"
+        );
+    });
+}
+
+#[test]
+fn start_up_on_a_store_marked_for_another_workspace_is_refused() {
+    run(async {
+        let other: u128 = 0x7777;
+        let (_dir, config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(other, vec![marked(PERSON, "person", 3)]))),
+        )
+        .await;
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("workspace")
+                && text.contains(&Uuid::from_u128(other).to_string())
+                && text.contains(&Uuid::from_u128(WORKSPACE).to_string()),
+            "{text}"
+        );
+    });
+}
+
+#[test]
+fn start_up_refuses_a_mark_of_objects_the_definitions_do_not_have() {
+    run(async {
+        let (_dir, config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(WORKSPACE, vec![marked(0x9999, "rocket", 1)]))),
+        )
+        .await;
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        assert!(format!("{err:#}").contains("rocket"), "{err:#}");
+    });
+}
+
+#[test]
+fn start_up_refuses_an_object_that_is_not_in_the_mark() {
+    run(async {
+        let (_dir, mut config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))),
+        )
+        .await;
+        config.objects = Some(vec!["person".into(), "pets".into()]);
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("pets")
+                && text.contains("not in the import mark")
+                && text.contains("Marked: person"),
+            "{text}"
+        );
+    });
+}
+
+#[test]
+fn a_marked_store_starts_serves_what_is_marked_and_never_what_is_not() {
+    run(async {
+        // person: marked with no record (an empty list is true); company: marked;
+        // pet: in the definitions, not in the mark.
+        let (_dir, config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(
+                WORKSPACE,
+                vec![marked(PERSON, "person", 0), marked(COMPANY, "company", 0)],
+            ))),
+        )
+        .await;
+        let native = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .unwrap();
+        let body = |text: &str| serde_json::to_vec(&json!({"query": text})).unwrap();
+        match native
+            .handle(&body("query Q { people { totalCount } }"))
+            .await
+        {
+            crm_gateway::native::Verdict::Answer(answer) => {
+                assert_eq!(answer["data"]["people"]["totalCount"], 0);
+            }
+            other => panic!("{other:?}"),
+        }
+        match native
+            .handle(&body("query Q { pets { totalCount } }"))
+            .await
+        {
+            crm_gateway::native::Verdict::Refused(answer) => {
+                let message = answer["errors"][0]["message"].as_str().unwrap();
+                assert!(
+                    message.contains("pet") && message.contains("not served natively"),
+                    "{message}"
+                );
+                assert_eq!(answer["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+            }
+            other => panic!("{other:?}"),
+        }
     });
 }
 

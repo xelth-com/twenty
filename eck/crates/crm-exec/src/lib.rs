@@ -25,10 +25,10 @@ use crm_core::filter;
 use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
 use crm_core::select::{
-    plan_connection, plan_node, relation_ids, shape_connection, shape_node, PageData, PageRow,
-    Related,
+    plan_connection, plan_node, relation_ids, shape_connection, shape_node, NodeItem, NodePlan,
+    PageData, PageRow, Related,
 };
-use crm_core::{Binds, Unsupported};
+use crm_core::{Binds, Rejection, Unsupported};
 use crm_store::{object_source, Bindings, Store, StoreError};
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{Map, Value};
@@ -59,6 +59,11 @@ pub struct Options {
     pub served: HashSet<Uuid>,
     /// What an ordering by a text column does.
     pub text_order: TextOrder,
+    /// Per object, the stored keys whose values the store does not hold
+    /// truly (the importing key was shown the reference's placeholder for
+    /// some records: the import mark's `withheld`). A request that selects,
+    /// filters, orders or aggregates by one of them is refused by name.
+    pub withheld: HashMap<Uuid, HashSet<String>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -75,6 +80,26 @@ pub enum ExecError {
 impl From<Unsupported> for ExecError {
     fn from(value: Unsupported) -> Self {
         ExecError::Unsupported(value.0)
+    }
+}
+
+/// A compiled filter, or the error the reference rejects it with (the rest of
+/// the request still has to be found servable before that error is answered).
+fn compile_filter(
+    object: &ObjectMetadata,
+    filter_value: Option<&Value>,
+    binds: &mut Binds,
+) -> Result<(filter::Compiled, Option<Rejection>), ExecError> {
+    match filter::compile(object, filter_value, binds) {
+        Ok(compiled) => Ok((compiled, None)),
+        Err(Unsupported(_, Some(rejection))) => Ok((
+            filter::Compiled {
+                condition: "false".into(),
+                names_deleted_at: true,
+            },
+            Some(rejection),
+        )),
+        Err(other) => Err(other.into()),
     }
 }
 
@@ -96,6 +121,9 @@ enum Root {
     /// A find-one that found nothing: the reference answers `null` and a
     /// NOT_FOUND error (observed, `eck/docs/notes/first-native-reads.md`).
     NotFound,
+    /// The reference rejects the request with an error of its own that is
+    /// known exactly (a malformed UUID in a filter): `null` and that error.
+    Rejected(Rejection),
 }
 
 /// The error the reference answers a find-one with when the record is not
@@ -173,6 +201,10 @@ impl Executor<'_> {
                     errors.push(record_not_found());
                     Value::Null
                 }
+                Root::Rejected(rejection) => {
+                    errors.push(rejection.to_json());
+                    Value::Null
+                }
             };
             data.insert(record_operation.response_key.clone(), value);
         }
@@ -204,9 +236,7 @@ impl Executor<'_> {
             }
         }
         match operation.method {
-            ResolverMethod::FindMany => Ok(Root::Value(
-                self.find_many(object, field, &arguments).await?,
-            )),
+            ResolverMethod::FindMany => self.find_many(object, field, &arguments).await,
             ResolverMethod::FindOne => self.find_one(object, field, &arguments).await,
             other => unsupported(format!(
                 "the {other:?} operation on `{}`",
@@ -220,7 +250,7 @@ impl Executor<'_> {
         object: &ObjectMetadata,
         field: &Field<'static, String>,
         arguments: &Arguments,
-    ) -> Result<Value, ExecError> {
+    ) -> Result<Root, ExecError> {
         for name in arguments.0.keys() {
             if !matches!(
                 name.as_str(),
@@ -261,8 +291,22 @@ impl Executor<'_> {
         };
 
         let plan = plan_connection(self.workspace, object, &field.selection_set)?;
+        if let Some(node) = plan.node_plan() {
+            self.guard_node(node)?;
+        }
+        for (_, aggregate) in plan.aggregates() {
+            let columns = aggregate.columns.iter().filter_map(|column| column.first());
+            for key in columns {
+                self.guard_key(object, key)?;
+            }
+        }
+        for name in ["filter", "orderBy"] {
+            if let Some(value) = arguments.get(name) {
+                self.guard_arguments(object, value)?;
+            }
+        }
         let mut binds = Binds::new();
-        let filtered = filter::compile(object, arguments.get("filter"), &mut binds)?;
+        let (filtered, rejection) = compile_filter(object, arguments.get("filter"), &mut binds)?;
         let terms = order::compile(
             object,
             arguments.get("orderBy"),
@@ -271,6 +315,9 @@ impl Executor<'_> {
             },
         )?;
         let ordering = order::to_sql(&terms);
+        if let Some(rejection) = rejection {
+            return Ok(Root::Rejected(rejection));
+        }
 
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
@@ -452,7 +499,12 @@ impl Executor<'_> {
             has_next_page,
             has_previous_page: false,
         };
-        Ok(shape_connection(self.workspace, &plan, &page, &related)?)
+        Ok(Root::Value(shape_connection(
+            self.workspace,
+            &plan,
+            &page,
+            &related,
+        )?))
     }
 
     async fn find_one(
@@ -479,8 +531,13 @@ impl Executor<'_> {
             }
         };
         let plan = plan_node(self.workspace, object, &field.selection_set, 0)?;
+        self.guard_node(&plan)?;
+        self.guard_arguments(object, &filter_value)?;
         let mut binds = Binds::new();
-        let filtered = filter::compile(object, Some(&filter_value), &mut binds)?;
+        let (filtered, rejection) = compile_filter(object, Some(&filter_value), &mut binds)?;
+        if let Some(rejection) = rejection {
+            return Ok(Root::Rejected(rejection));
+        }
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
@@ -510,6 +567,80 @@ impl Executor<'_> {
                 object.name_singular
             )),
         }
+    }
+
+    /// Refuses a key whose values the store does not hold truly.
+    fn guard_key(&self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
+        let withheld = self
+            .options
+            .withheld
+            .get(&object.id)
+            .is_some_and(|keys| keys.contains(key));
+        if withheld {
+            return unsupported(format!(
+                "`{key}` of `{}`: the key that imported it was shown the reference's placeholder \
+                 (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store \
+                 does not hold this field's true values",
+                object.name_singular
+            ));
+        }
+        Ok(())
+    }
+
+    /// Every name used as a key in a filter or an ordering (field names, parts,
+    /// operators - an operator is never a withheld key, and a key that is
+    /// only an operand's name cannot occur: operands are values).
+    fn guard_arguments(&self, object: &ObjectMetadata, value: &Value) -> Result<(), ExecError> {
+        match value {
+            Value::Object(map) => {
+                for (key, inner) in map {
+                    self.guard_key(object, key)?;
+                    self.guard_arguments(object, inner)?;
+                }
+            }
+            Value::Array(items) => {
+                for item in items {
+                    self.guard_arguments(object, item)?;
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// The keys a record plan reads, and the objects of its relations: a key
+    /// the store does not hold truly, or a relation to an object that is not
+    /// served (its table holds nothing: the relation would answer `null`) is
+    /// refused.
+    fn guard_node(&self, plan: &NodePlan) -> Result<(), ExecError> {
+        let Some(object) = self.workspace.object_by_id(plan.object_id) else {
+            return unsupported("an object that is not in the workspace's definitions");
+        };
+        for item in &plan.items {
+            match item {
+                NodeItem::Value { stored_key, .. }
+                | NodeItem::Composite { stored_key, .. }
+                | NodeItem::Files { stored_key, .. } => self.guard_key(object, stored_key)?,
+                NodeItem::Relation {
+                    join_key, target, ..
+                } => {
+                    self.guard_key(object, join_key)?;
+                    if !self.options.served.contains(&target.object_id) {
+                        let name = self
+                            .workspace
+                            .object_by_id(target.object_id)
+                            .map_or("?", |target| target.name_singular.as_str());
+                        return unsupported(format!(
+                            "the relation to `{name}` selected in `{}`: records of `{name}` are not served natively",
+                            object.name_singular
+                        ));
+                    }
+                    self.guard_node(target)?;
+                }
+                NodeItem::Typename { .. } => {}
+            }
+        }
+        Ok(())
     }
 
     /// One read per target object: the records with those ids, deleted ones

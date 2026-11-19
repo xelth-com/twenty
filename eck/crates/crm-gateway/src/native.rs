@@ -5,8 +5,9 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
+use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -17,9 +18,10 @@ use crm_core::classify::{
 use crm_core::metadata::{workspace_from_api_json, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor, Options};
-use crm_store::{Options as StoreOptions, StandaloneStore, Store};
+use crm_store::{read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store};
 use serde_json::{json, Map, Value};
 use tracing::{info, warn};
+use uuid::Uuid;
 
 use crate::config::{NativeConfig, Unserved};
 
@@ -52,35 +54,43 @@ pub struct Native {
 
 impl Native {
     /// Opens the store and the definitions of the configuration. Fails unless
-    /// `listen` is a loopback address.
+    /// `listen` is a loopback address, the store is there (nothing is ever
+    /// created: a directory that holds no store is an error naming it), the
+    /// store carries an import mark (WP-050) of the definitions' workspace,
+    /// and every object asked for is in the mark.
     pub async fn open(config: &NativeConfig, listen: SocketAddr) -> anyhow::Result<Native> {
         check_loopback(listen)?;
-        if !config.store.is_dir() {
-            bail!(
-                "native serving: there is no store at {} (a store directory is made by the importer)",
-                config.store.display()
-            );
-        }
         let text = std::fs::read(&config.definitions)
             .with_context(|| format!("reading {}", config.definitions.display()))?;
         let definitions: Value = serde_json::from_slice(&text)
             .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
         let workspace = workspace_from_api_json(&definitions)
             .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
-        let store = StandaloneStore::open(
+        let store = StandaloneStore::open_existing(
             &config.store,
             StoreOptions {
                 query_timeout: Duration::from_secs(30),
             },
         )
         .await
-        .with_context(|| format!("opening the store at {}", config.store.display()))?;
-        let native = Native::new(
+        .with_context(|| {
+            format!(
+                "native serving: cannot open the store at {} (a store directory is made by \
+                 `crm-import`, and is the one holding `manifest`, `wal` and `sstables`)",
+                config.store.display()
+            )
+        })?;
+        let mark = read_import_mark(&store)
+            .await
+            .with_context(|| format!("reading the import mark of {}", config.store.display()))?;
+        let native = Native::from_mark(
             Arc::new(store),
             workspace,
-            &config.objects,
+            mark.as_ref(),
+            config.objects.as_deref(),
             config.unserved,
             config.text_order,
+            &config.store,
         )?;
         if config.text_order == TextOrder::CodePoint {
             warn!(
@@ -98,14 +108,124 @@ impl Native {
         }
         info!(
             store = %config.store.display(),
-            objects = ?config.objects,
+            objects = native.options.served.len(),
             "native serving is on"
         );
         Ok(native)
     }
 
-    /// Builds the serving state from an opened store. The names are objects'
-    /// singular or plural names; one that names no object is an error.
+    /// Builds the serving state from an opened store and its import mark,
+    /// refusing a store that is not the import of these definitions: no mark
+    /// (an empty directory, a store imported before the mark existed, an
+    /// import that did not end clean), the mark of another workspace, a
+    /// marked object the definitions do not have, or an object asked for
+    /// that is not in the mark. Every object of the mark is served unless
+    /// `objects` names some (by singular or plural name).
+    pub fn from_mark(
+        store: Arc<dyn Store>,
+        workspace: WorkspaceMetadata,
+        mark: Option<&ImportMark>,
+        objects: Option<&[String]>,
+        unserved: Unserved,
+        text_order: TextOrder,
+        store_path: &Path,
+    ) -> anyhow::Result<Native> {
+        let at = store_path.display();
+        let Some(mark) = mark else {
+            bail!(
+                "native serving: the store at {at} has no import mark, so it is not known to be \
+                 the import of the definitions: it is empty, or was imported before marks existed, \
+                 or its last import did not end clean. Run `crm-import --verify` against the \
+                 reference (it writes the mark when the store is complete), or, for a store that \
+                 was verified before, `crm-import --mark-only --objects ...`; or point \
+                 ECK_CRM_NATIVE_STORE at the store directory itself, not above it"
+            );
+        };
+        if mark.workspace != workspace.workspace_id() {
+            bail!(
+                "native serving: the store at {at} is the import of workspace {}, but the \
+                 definitions are of workspace {}. Point ECK_CRM_NATIVE_DEFINITIONS at the \
+                 definitions.json that was written beside this store",
+                mark.workspace,
+                workspace.workspace_id()
+            );
+        }
+        for marked in &mark.objects {
+            if workspace.object_by_id(marked.id).is_none() {
+                bail!(
+                    "native serving: the import mark of the store at {at} lists the object `{}` \
+                     ({}), which the definitions do not have: they are not the definitions this \
+                     store was imported with. Point ECK_CRM_NATIVE_DEFINITIONS at the \
+                     definitions.json written beside the store",
+                    marked.name,
+                    marked.id
+                );
+            }
+        }
+        let mut served = HashSet::new();
+        match objects {
+            None => served.extend(mark.objects.iter().map(|marked| marked.id)),
+            Some(names) => {
+                for name in names {
+                    let object = workspace
+                        .object_by_name_singular(name)
+                        .or_else(|| workspace.object_by_name_plural(name))
+                        .with_context(|| format!("native serving: no object named {name:?}"))?;
+                    if mark.object(object.id).is_none() {
+                        bail!(
+                            "native serving: the object {name:?} is not in the import mark of \
+                             the store at {at} (it was not imported: the key could not read it, \
+                             or it was left out of the import). Marked: {}. Name one of those, \
+                             or leave ECK_CRM_NATIVE_OBJECTS unset to serve them all",
+                            mark.objects
+                                .iter()
+                                .map(|marked| marked.name.as_str())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        );
+                    }
+                    served.insert(object.id);
+                }
+            }
+        }
+        if served.is_empty() {
+            bail!("native serving: the import mark of the store at {at} lists no object");
+        }
+        let withheld: HashMap<Uuid, HashSet<String>> = mark
+            .objects
+            .iter()
+            .filter(|marked| !marked.withheld.is_empty())
+            .map(|marked| (marked.id, marked.withheld.iter().cloned().collect()))
+            .collect();
+        Ok(Native::assemble(
+            store, workspace, served, withheld, unserved, text_order,
+        ))
+    }
+
+    fn assemble(
+        store: Arc<dyn Store>,
+        workspace: WorkspaceMetadata,
+        served: HashSet<Uuid>,
+        withheld: HashMap<Uuid, HashSet<String>>,
+        unserved: Unserved,
+        text_order: TextOrder,
+    ) -> Native {
+        Native {
+            store,
+            workspace,
+            options: Options {
+                served,
+                text_order,
+                withheld,
+            },
+            unserved,
+        }
+    }
+
+    /// Builds the serving state from an opened store **with no import mark
+    /// check** - for tests over a store built in memory. The names are
+    /// objects' singular or plural names; one that names no object is an
+    /// error. [`Native::from_mark`] is what a gateway uses.
     pub fn new(
         store: Arc<dyn Store>,
         workspace: WorkspaceMetadata,
@@ -124,12 +244,14 @@ impl Native {
             }
             served.insert(object.id);
         }
-        Ok(Native {
+        Ok(Native::assemble(
             store,
             workspace,
-            options: Options { served, text_order },
+            served,
+            HashMap::new(),
             unserved,
-        })
+            text_order,
+        ))
     }
 
     /// Defines the table of every object at start-up.

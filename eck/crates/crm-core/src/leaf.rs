@@ -23,6 +23,13 @@ pub enum LeafKind {
     Boolean,
     /// A fixed-width UTC string with microseconds (ARCHITECTURE section 8).
     DateTime,
+    /// A select or rating field: one of the field's options, held as its
+    /// text. Postgres holds it as an enum, so it is compared for equality
+    /// (`eq`, `neq`, `in`, `is`) like text, but **ordered by the declaration
+    /// of the enum**, not by the text; and a value that is no option is an
+    /// error of the database, which the leaf's `options` lets a caller see
+    /// before it answers.
+    Select,
     /// A kind this version does not filter or order by; the name says why.
     Other(&'static str),
 }
@@ -39,6 +46,20 @@ pub struct Leaf {
     /// reference widens some comparisons with `OR f IS NULL` or the other way
     /// round (eck/docs/upstream/02, "Null-equivalent rule").
     pub null_equivalent_text: bool,
+    /// The values of a `Select` leaf, in the field's declared order; empty
+    /// for every other kind.
+    pub options: Vec<String>,
+}
+
+/// The `value`s of a select field's options, in declared order (`None` when
+/// the field carries none or they are not in the expected form).
+fn option_values(field: &crate::metadata::FieldMetadata) -> Option<Vec<String>> {
+    let list = field.options.as_ref()?.as_array()?;
+    let mut values = Vec::with_capacity(list.len());
+    for option in list {
+        values.push(option.get("value")?.as_str()?.to_owned());
+    }
+    (!values.is_empty()).then_some(values)
 }
 
 impl Leaf {
@@ -65,7 +86,7 @@ fn scalar_kind(field_type: &FieldType) -> (LeafKind, bool) {
         FieldType::Boolean => (LeafKind::Boolean, false),
         FieldType::DateTime => (LeafKind::DateTime, false),
         FieldType::Date => (LeafKind::Other("a date"), false),
-        FieldType::Select | FieldType::Rating => (LeafKind::Other("a select"), false),
+        FieldType::Select | FieldType::Rating => (LeafKind::Select, false),
         FieldType::MultiSelect => (LeafKind::Other("a multi-select"), false),
         FieldType::Array => (LeafKind::Other("a list of text"), false),
         FieldType::RawJson | FieldType::Files => (LeafKind::Other("a JSON value"), false),
@@ -133,6 +154,7 @@ pub fn resolve_leaf(
                 display: entry.key.clone(),
                 kind: LeafKind::Uuid,
                 null_equivalent_text: false,
+                options: Vec::new(),
             })
         }
         KeyKind::Scalar => {
@@ -141,12 +163,23 @@ pub fn resolve_leaf(
                     "`{key}.{part}`: `{key}` has no parts"
                 )));
             }
-            let (kind, null_equivalent_text) = scalar_kind(&entry.field.field_type);
+            let (mut kind, null_equivalent_text) = scalar_kind(&entry.field.field_type);
+            // A select whose options are not known cannot say which values are
+            // valid: it is not filtered.
+            let options = if kind == LeafKind::Select {
+                option_values(entry.field).unwrap_or_default()
+            } else {
+                Vec::new()
+            };
+            if kind == LeafKind::Select && options.is_empty() {
+                kind = LeafKind::Other("a select whose options are not known");
+            }
             Ok(Leaf {
                 path: vec![entry.key.clone()],
                 display: entry.key.clone(),
                 kind,
                 null_equivalent_text,
+                options,
             })
         }
         KeyKind::Composite => {
@@ -170,6 +203,7 @@ pub fn resolve_leaf(
                 display: format!("{key}.{part}"),
                 kind,
                 null_equivalent_text,
+                options: Vec::new(),
             })
         }
     }

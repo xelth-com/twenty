@@ -606,6 +606,27 @@ fn numeric_takes_a_number_or_a_decimal_string_and_keeps_either() {
 }
 
 #[test]
+fn a_raw_json_value_is_shown_in_jsonb_key_order() {
+    // Postgres' jsonb keeps shorter keys first, equal lengths bytewise; the
+    // reference answers a RAW_JSON column from it (seen: `timelineActivity.properties`).
+    let object = object(vec![field(1, "j", FieldType::RawJson)]);
+    let mut stored = empty_document(&object);
+    stored.insert(
+        "j".into(),
+        json!({"receivedAt": 1, "id": 2, "text": {"zz": 1, "b": [{"yy": 1, "a": 2}], "ccc": 3}, "subject": 4}),
+    );
+    let shown = present(&object, &stored);
+    let keys =
+        |value: &Value| -> Vec<String> { value.as_object().unwrap().keys().cloned().collect() };
+    let j = shown.get("j").unwrap();
+    assert_eq!(keys(j), ["id", "text", "subject", "receivedAt"]);
+    assert_eq!(keys(&j["text"]), ["b", "zz", "ccc"]);
+    assert_eq!(keys(&j["text"]["b"][0]), ["a", "yy"]);
+    // values are untouched
+    assert_eq!(j["receivedAt"], json!(1));
+}
+
+#[test]
 fn present_leaves_the_other_scalars_alone() {
     let object = object(vec![
         field(1, "tags", FieldType::Array),
@@ -659,4 +680,28 @@ fn unknown_keys_and_parts_are_reported_before_value_errors() {
             part: "middle".to_string()
         }
     );
+}
+
+#[test]
+fn a_float_read_from_json_text_is_the_nearest_double() {
+    // serde_json without `float_roundtrip` reads this one a unit in the last place
+    // away from the nearest double: the import stored 5.1790645279092476e+73 where the
+    // API said 5.179064527909248e+73 (`surveyResult.averageEstimatedNumberOfAtomsInTheUniverse`),
+    // and `--verify`, which read both sides the same way, called it equal.
+    for text in [
+        "5.179064527909248e+73",
+        "0.1",
+        "1.7976931348623157e308",
+        "2.2250738585072014e-308",
+        "8.41e21",
+        "123456789.12345678",
+    ] {
+        let read: Value = serde_json::from_str(text).unwrap();
+        let nearest: f64 = text.parse().unwrap();
+        assert_eq!(
+            read.as_f64().unwrap().to_bits(),
+            nearest.to_bits(),
+            "{text}"
+        );
+    }
 }
