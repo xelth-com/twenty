@@ -187,6 +187,28 @@ pub fn js_parse_float(input: &str) -> f64 {
     signed(negative, rest[..end].parse::<f64>().unwrap_or(f64::NAN))
 }
 
+/// `String.prototype.substring(start, end)` over UTF-16 code units: each
+/// argument goes through ToIntegerOrInfinity (NaN is 0, fractions truncate)
+/// and is clamped to `0..=length`; when `start > end` the two swap (so
+/// `'"'.substring(1, 0)` is `'"'`, not an empty string and not a panic).
+/// A cut inside a surrogate pair cannot be held by a Rust `String`: the
+/// lone half becomes U+FFFD. Golden check: the lone-quote rows of
+/// `rest-filter-parser.json` (`formatFieldValue`).
+pub fn js_substring(text: &str, start: f64, end: f64) -> String {
+    let units: Vec<u16> = text.encode_utf16().collect();
+    let length = units.len() as f64;
+    let clamp = |argument: f64| -> usize {
+        if argument.is_nan() {
+            0
+        } else {
+            argument.trunc().clamp(0.0, length) as usize
+        }
+    };
+    let (from, to) = (clamp(start), clamp(end));
+    let (from, to) = if from > to { (to, from) } else { (from, to) };
+    String::from_utf16_lossy(&units[from..to])
+}
+
 /// A digit predicate for one radix.
 type DigitCheck = fn(char) -> bool;
 
@@ -629,5 +651,24 @@ mod tests {
             }
         });
         assert_eq!(stats.replayed, 528);
+    }
+
+    #[test]
+    fn js_substring_clamps_swaps_and_never_panics() {
+        // every expectation below was printed by `node -e` (String.prototype.substring)
+        assert_eq!(js_substring("abc", 1.0, 2.0), "b");
+        assert_eq!(js_substring("abc", 2.0, 1.0), "b");
+        assert_eq!(js_substring("abc", 1.0, 0.0), "a");
+        assert_eq!(js_substring("abc", -5.0, 2.0), "ab");
+        assert_eq!(js_substring("abc", f64::NAN, 2.0), "ab");
+        assert_eq!(js_substring("abc", 1.0, f64::NAN), "a");
+        assert_eq!(js_substring("abc", 1.0, 99.0), "bc");
+        assert_eq!(js_substring("abc", 5.0, 9.0), "");
+        assert_eq!(js_substring("", 1.0, 0.0), "");
+        assert_eq!(js_substring("\"", 1.0, 0.0), "\"");
+        assert_eq!(js_substring("a😀b", 1.0, 3.0), "😀");
+        assert_eq!(js_substring("abc", 0.0, -1.0), "");
+        assert_eq!(js_substring("abc", f64::INFINITY, 0.0), "abc");
+        assert_eq!(js_substring("abc", 1.9, 2.9), "b");
     }
 }

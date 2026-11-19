@@ -18,7 +18,7 @@
 //! `parseFloat('a')` produces — [`FieldValue::to_json`] maps a non-finite
 //! number to null for the JSON world.
 
-use crate::js::{js_parse_float, js_parse_int};
+use crate::js::{js_parse_float, js_parse_int, js_substring};
 use crate::port_errors::{
     PortError, RestInputRequestParserException, RestInputRequestParserExceptionCode,
 };
@@ -28,6 +28,7 @@ use crate::rest_filter_tokenizer::{
 };
 use crm_core::metadata::FieldType;
 use serde_json::Value;
+use std::sync::OnceLock;
 
 /// `FilterComparators`, in enum declaration order (the error message prints
 /// them in this order).
@@ -63,11 +64,20 @@ pub struct BaseFilter {
 /// `parseBaseFilter`: splits `field.sub[comparator]:value` with the same
 /// character state machine as upstream. Errors are NestJS
 /// `BadRequestException`s (message only).
+///
+/// The validity regex of parse-base-filter.util.ts:26,
+/// `^(.+)\[(.+)\]:(.+)$`, has JS `.` (no line terminator: LF, CR, U+2028,
+/// U+2029); the Rust form is
+/// `^([^\n\r\u{2028}\u{2029}]+)\[([^\n\r\u{2028}\u{2029}]+)\]:([^\n\r\u{2028}\u{2029}]+)$`.
 pub fn parse_base_filter(base_filter: &str) -> Result<BaseFilter, PortError> {
-    if !regex::Regex::new(r"^(.+)\[(.+)\]:(.+)$")
+    static BASE_FILTER_REGEX: OnceLock<regex::Regex> = OnceLock::new();
+    let base_filter_regex = BASE_FILTER_REGEX.get_or_init(|| {
+        regex::Regex::new(
+            r"^([^\n\r\u{2028}\u{2029}]+)\[([^\n\r\u{2028}\u{2029}]+)\]:([^\n\r\u{2028}\u{2029}]+)$",
+        )
         .expect("valid regex")
-        .is_match(base_filter)
-    {
+    });
+    if !base_filter_regex.is_match(base_filter) {
         return Err(PortError::BadRequest(format!(
             "'filter' invalid for '{base_filter}'. eg: price[gte]:10"
         )));
@@ -190,7 +200,8 @@ pub fn format_field_value(
                     "'filter' invalid for '{comparator}' operator. Received '{value}' but array value expected eg: 'field[{comparator}]:[value_1,value_2]'"
                 )));
             }
-            let string_values: String = chars[1..chars.len() - 1].iter().collect();
+            // value.substring(1, value.length - 1), format-field-values.util.ts:20
+            let string_values = js_substring(value, 1.0, value.encode_utf16().count() as f64 - 1.0);
             return Ok(FieldValue::Array(
                 split_filter_array_items(&string_values)
                     .iter()
@@ -214,11 +225,14 @@ pub fn format_field_value(
             let first_is_quote = matches!(chars.first(), Some('"') | Some('\''));
             let last_is_quote = matches!(chars.last(), Some('"') | Some('\''));
             if first_is_quote && last_is_quote {
-                return Ok(FieldValue::text(
-                    &chars[1..chars.len().saturating_sub(1)]
-                        .iter()
-                        .collect::<String>(),
-                ));
+                // value.substring(1, value.length - 1), format-field-values.util.ts:43:
+                // for a value of ONE quote character the arguments swap (1, 0)
+                // and the quote itself comes back.
+                return Ok(FieldValue::Text(js_substring(
+                    value,
+                    1.0,
+                    value.encode_utf16().count() as f64 - 1.0,
+                )));
             }
             Ok(FieldValue::text(value))
         }
@@ -229,9 +243,11 @@ pub fn format_field_value(
 /// `BadRequestException`s; the `not` arity error is a
 /// `RestInputRequestParserException` INVALID_FILTER_QUERY_PARAM.
 pub fn parse_filter(filter_query: &str) -> Result<FieldValue, PortError> {
-    if let Some(captures) = root_filter_conjunction_regex().captures(filter_query) {
-        let conjunction = captures.get(1).expect("group 1 always matches").as_str();
-
+    if let Some(conjunction) = root_filter_conjunction_regex()
+        .captures(filter_query)
+        .and_then(|captures| captures.get(1))
+        .map(|group| group.as_str())
+    {
         let sub_result: Vec<FieldValue> = parse_filter_content(filter_query)
             .iter()
             .map(|element| parse_filter(element))
@@ -246,9 +262,14 @@ pub fn parse_filter(filter_query: &str) -> Result<FieldValue, PortError> {
                     ),
                 ));
             }
+            // `parse_filter_content` always yields at least one element, so the
+            // fallback is unreachable (JS would give `subResult[0]`).
             vec![(
                 conjunction.to_string(),
-                sub_result.into_iter().next().unwrap(),
+                sub_result
+                    .into_iter()
+                    .next()
+                    .unwrap_or_else(|| FieldValue::Array(Vec::new())),
             )]
         } else {
             vec![(conjunction.to_string(), FieldValue::Array(sub_result))]
@@ -638,5 +659,108 @@ mod tests {
             error.message(),
             "'filter' invalid. 1 close bracket is missing in the query"
         );
+    }
+
+    // ---- golden replay (eck/contract/js-golden/rest-filter-parser.json)
+
+    /// A parsed filter in the tagged form of the golden files (NaN stays NaN).
+    fn tagged(value: &FieldValue) -> Value {
+        match value {
+            FieldValue::Text(text) => json!(text),
+            FieldValue::Number(number) => crate::golden::num(*number),
+            FieldValue::Bool(boolean) => json!(boolean),
+            FieldValue::Array(items) => Value::Array(items.iter().map(tagged).collect()),
+            FieldValue::Object(entries) => Value::Object(
+                entries
+                    .iter()
+                    .map(|(key, item)| (key.clone(), tagged(item)))
+                    .collect(),
+            ),
+        }
+    }
+
+    fn thrown(error: &PortError) -> crate::golden::Outcome {
+        crate::golden::Outcome::Throws {
+            message: error.message().to_string(),
+            code: error.code().map(String::from),
+            user_friendly_message: error.user_friendly_message().map(String::from),
+        }
+    }
+
+    #[test]
+    fn golden_rest_filter_parser() {
+        use crate::golden::{self, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/rest-filter-parser.json"
+        ));
+        let stats = golden::replay("rest-filter-parser", &golden, |row| {
+            let result = match row.function.as_deref() {
+                Some("parseFilterRestRequest") => {
+                    // a missing or non-string `filter` is `undefined` for the port
+                    let filter = row
+                        .input
+                        .get("query")
+                        .and_then(|query| query.get("filter"))
+                        .and_then(|filter| filter.as_str());
+                    parse_filter_rest_request(filter).map(|v| tagged(&v))
+                }
+                Some("parseFilter") => match row.input.as_str() {
+                    Some(text) => parse_filter(text).map(|v| tagged(&v)),
+                    None => return Outcome::Unsupported("input is not a string".into()),
+                },
+                Some("parseBaseFilter") => match row.input.as_str() {
+                    Some(text) => parse_base_filter(text).map(|base| {
+                        json!({"fields": base.fields, "comparator": base.comparator, "value": base.value})
+                    }),
+                    None => return Outcome::Unsupported("input is not a string".into()),
+                },
+                Some("formatFieldValue") => {
+                    let Some(value) = row.input.get("value").and_then(|v| v.as_str()) else {
+                        return Outcome::Unsupported("value is not a string".into());
+                    };
+                    let field_type = row
+                        .input
+                        .get("fieldType")
+                        .and_then(|v| v.as_str())
+                        .map(FieldType::from_upstream);
+                    let comparator = row.input.get("comparator").and_then(|v| v.as_str());
+                    format_field_value(value, field_type.as_ref(), comparator)
+                        .map(|v| tagged(&v))
+                }
+                other => return Outcome::Unsupported(format!("function {other:?}")),
+            };
+            match result {
+                Ok(value) => Outcome::Output(value),
+                Err(error) => thrown(&error),
+            }
+        });
+        assert_eq!(stats.replayed, 2513);
+    }
+
+    #[test]
+    fn format_field_value_of_one_quote_character_returns_the_quote() {
+        // value.substring(1, value.length - 1) swaps its arguments for length 1
+        // (format-field-values.util.ts:43; rest-filter-parser.json formatFieldValue rows)
+        assert_eq!(
+            tagged(&format_field_value("\"", None, None).unwrap()),
+            json!("\"")
+        );
+        assert_eq!(
+            tagged(&format_field_value("'", None, None).unwrap()),
+            json!("'")
+        );
+        assert_eq!(
+            tagged(&format_field_value("''", None, None).unwrap()),
+            json!("")
+        );
+    }
+
+    #[test]
+    fn parse_base_filter_regex_rejects_line_terminators_like_js_dot() {
+        for separator in ["\r", "\u{2028}", "\u{2029}", "\n"] {
+            let filter = format!("a{separator}b[eq]:1");
+            assert!(parse_base_filter(&filter).is_err(), "{filter:?}");
+        }
     }
 }
