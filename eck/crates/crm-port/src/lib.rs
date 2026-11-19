@@ -6,4 +6,5 @@
 
 #![forbid(unsafe_code)]
 
+pub mod error_mapping;
 pub mod port_errors;
