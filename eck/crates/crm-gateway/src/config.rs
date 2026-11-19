@@ -36,6 +36,11 @@ pub const ENV_NATIVE_OBJECTS: &str = "ECK_CRM_NATIVE_OBJECTS";
 /// is not served natively.
 pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
 
+/// `off` (the default) or `on`: whether the record mutations of imported objects are performed by the store (WP-037).
+/// With it on a mutation of an imported object is ours or refused and is never forwarded, whatever `ECK_CRM_UNSERVED`
+/// says; with it off mutations go the way every unserved request goes.
+pub const ENV_NATIVE_WRITES: &str = "ECK_CRM_NATIVE_WRITES";
+
 /// `refuse` (the default) or `code-point`: what an ordering by a text column
 /// does. Postgres orders text by collation, this store by code point and the
 /// two orders are not equal (eck/docs/notes/first-native-reads.md), so the
@@ -181,6 +186,8 @@ pub struct NativeConfig {
     pub objects: Option<Vec<String>>,
     pub unserved: Unserved,
     pub text_order: TextOrder,
+    /// `ECK_CRM_NATIVE_WRITES`: mutations are performed natively.
+    pub writes: bool,
 }
 
 impl NativeConfig {
@@ -246,12 +253,18 @@ impl NativeConfig {
                 bail!("{ENV_TEXT_ORDER}: must be `refuse` or `code-point`, not {other:?}")
             }
         };
+        let writes = match non_empty(lookup(ENV_NATIVE_WRITES)).as_deref() {
+            None | Some("off") => false,
+            Some("on") => true,
+            Some(other) => bail!("{ENV_NATIVE_WRITES}: must be `off` or `on`, not {other:?}"),
+        };
         Ok(Some(Self {
             store: PathBuf::from(store),
             definitions: PathBuf::from(definitions),
             objects,
             unserved,
             text_order,
+            writes,
         }))
     }
 }
@@ -423,6 +436,21 @@ mod tests {
             let err = native(&vars).unwrap_err();
             assert!(format!("{err:#}").contains(name), "{err:#}");
         }
+    }
+
+    #[test]
+    fn native_writes_are_off_unless_asked_for() {
+        let base = [(ENV_NATIVE_STORE, "/s"), (ENV_NATIVE_DEFINITIONS, "/d.json")];
+        assert!(!native(&base).unwrap().unwrap().writes);
+        for (value, expected) in [("off", false), ("on", true), (" on ", true), ("", false)] {
+            let mut vars = base.to_vec();
+            vars.push((ENV_NATIVE_WRITES, value));
+            assert_eq!(native(&vars).unwrap().unwrap().writes, expected, "{value:?}");
+        }
+        let mut vars = base.to_vec();
+        vars.push((ENV_NATIVE_WRITES, "yes"));
+        let err = native(&vars).unwrap_err();
+        assert!(format!("{err:#}").contains(ENV_NATIVE_WRITES), "{err:#}");
     }
 
     #[test]

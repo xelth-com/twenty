@@ -42,7 +42,7 @@ pub const OBJECTS_QUERY: &str = "query($after: ConnectionCursor) { objects(pagin
 /// Every field of every object, one page; pass `after` from the previous
 /// page's `endCursor`. Each node says which object it belongs to
 /// (`objectMetadataId`).
-pub const FIELDS_QUERY: &str = "query($after: ConnectionCursor) { fields(paging: {first: 200, after: $after}, filter: {}) { pageInfo { hasNextPage endCursor } edges { node { id universalIdentifier name type isNullable isActive isSystem defaultValue options settings morphId objectMetadataId relation { type targetObjectMetadata { id } targetFieldMetadata { id } } morphRelations { type sourceFieldMetadata { id } targetObjectMetadata { id } targetFieldMetadata { id } } } } } }";
+pub const FIELDS_QUERY: &str = "query($after: ConnectionCursor) { fields(paging: {first: 200, after: $after}, filter: {}) { pageInfo { hasNextPage endCursor } edges { node { id universalIdentifier name type isNullable isUnique isActive isSystem defaultValue options settings morphId objectMetadataId relation { type targetObjectMetadata { id } targetFieldMetadata { id } } morphRelations { type sourceFieldMetadata { id } targetObjectMetadata { id } targetFieldMetadata { id } } } } } }";
 
 /// The applications, to tell the standard one from the rest.
 pub const APPLICATIONS_QUERY: &str = "{ findManyApplications { id universalIdentifier name } }";

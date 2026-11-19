@@ -22,7 +22,7 @@ pub type Data = serde_json::Map<String, serde_json::Value>;
 
 /// The kind of key a field has in `data`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum KeyKind {
+pub enum KeyKind {
     /// The field's own name, holding one scalar value.
     Scalar,
     /// The field's own name, holding an object with one key per part.
@@ -31,10 +31,10 @@ pub(crate) enum KeyKind {
     Join,
 }
 
-pub(crate) struct KeyEntry<'a> {
-    pub(crate) key: String,
-    pub(crate) field: &'a FieldMetadata,
-    pub(crate) kind: KeyKind,
+pub struct KeyEntry<'a> {
+    pub key: String,
+    pub field: &'a FieldMetadata,
+    pub kind: KeyKind,
 }
 
 /// Which key, if any, a field contributes to `data`, following the model's
@@ -65,7 +65,7 @@ fn field_key_kind(field: &FieldMetadata) -> Option<KeyKind> {
 }
 
 /// The keyed fields of an object, in the order of `object.fields`.
-pub(crate) fn key_entries(object: &ObjectMetadata) -> Vec<KeyEntry<'_>> {
+pub fn key_entries(object: &ObjectMetadata) -> Vec<KeyEntry<'_>> {
     let mut entries = Vec::new();
     for field in &object.fields {
         if let Some(kind) = field_key_kind(field) {

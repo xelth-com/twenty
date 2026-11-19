@@ -73,6 +73,18 @@ pub fn compile(
     filter: Option<&Value>,
     binds: &mut Binds,
 ) -> Result<Compiled, Unsupported> {
+    compile_with(object, filter, binds, true)
+}
+
+/// Like [`compile`], with the soft-delete rule left out when `soft_delete_rule` is false: a bulk mutation
+/// matches the rows its filter names, deleted ones included (WP-037); the filter's own words about
+/// `deletedAt` count as they are.
+pub fn compile_with(
+    object: &ObjectMetadata,
+    filter: Option<&Value>,
+    binds: &mut Binds,
+    soft_delete_rule: bool,
+) -> Result<Compiled, Unsupported> {
     let mut ctx = Ctx {
         object,
         binds,
@@ -86,7 +98,7 @@ pub fn compile(
     if let Some(tri) = tri {
         parts.push(tri.t);
     }
-    if !ctx.names_deleted_at {
+    if soft_delete_rule && !ctx.names_deleted_at {
         if let Ok(leaf) = resolve_leaf(object, "deletedAt", None) {
             let p = leaf.expr();
             parts.push(format!("({p} = NONE OR {p} = NULL)"));

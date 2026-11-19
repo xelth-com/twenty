@@ -14,6 +14,12 @@
 
 #![forbid(unsafe_code)]
 
+mod phone;
+mod write;
+
+pub use phone::ProductionPhones;
+pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
+
 use std::collections::{HashMap, HashSet};
 
 use crm_core::aggregate::AggregateOp;
