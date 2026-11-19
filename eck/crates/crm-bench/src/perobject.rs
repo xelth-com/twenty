@@ -25,8 +25,8 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use crm_store::{
-    Applied, Bindings, Change, ConflictReason, Data, Event, RecordKey, Store, StoreError,
-    WriteBatch,
+    Applied, Bindings, Change, ConflictReason, Data, Event, IndexSpec, IndexState, RecordKey,
+    Store, StoreError, WriteBatch,
 };
 use surrealdb::engine::local::{Db, SurrealKv};
 use surrealdb::types::{Number, Object, RecordId, SurrealValue, Value};
@@ -430,6 +430,28 @@ impl Store for PerStore {
     async fn events_after(&self, _after: u64, _limit: usize) -> Result<Vec<Event>, StoreError> {
         Err(StoreError::Invalid(
             "events_after is not benchmarked in layout D".into(),
+        ))
+    }
+
+    async fn ensure_object(&self, _workspace: Uuid, _object: Uuid) -> Result<(), StoreError> {
+        Err(StoreError::Invalid(
+            "ensure_object is not benchmarked in layout D (use create_table)".into(),
+        ))
+    }
+
+    async fn ensure_index(
+        &self,
+        _object: Uuid,
+        _index: &IndexSpec,
+    ) -> Result<IndexState, StoreError> {
+        Err(StoreError::Invalid(
+            "ensure_index is not benchmarked in layout D (use ddl)".into(),
+        ))
+    }
+
+    async fn indexes(&self, _object: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+        Err(StoreError::Invalid(
+            "indexes is not benchmarked in layout D".into(),
         ))
     }
 

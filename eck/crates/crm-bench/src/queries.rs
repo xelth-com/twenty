@@ -10,7 +10,9 @@
 //! purpose (the ordered keys here are never null), and a comparison is only
 //! ever used on keys that no row of the measured object leaves empty.
 
-use crm_store::{key, Bindings, KEY_PROJECTION};
+use crm_store::{Bindings, KEY_PROJECTION};
+
+use crate::onetable::{self, ToId};
 use serde_json::{json, Value};
 
 use crate::generate::{
@@ -213,7 +215,7 @@ fn compose(
     let obj = generate::object(object);
     match variant.form() {
         Form::Range => {
-            let (source, b) = key::object_source(ws, obj);
+            let (source, b) = onetable::object_source(ws, obj);
             let mut text = format!("SELECT {what} FROM {source}");
             if let Some(c) = cond {
                 text.push_str(&format!(" WHERE {c}"));

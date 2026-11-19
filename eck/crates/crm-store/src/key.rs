@@ -1,95 +1,63 @@
-//! Record keys, key ranges, and the two SurrealQL fragments the query
-//! compiler builds on: "all rows of one object" (after `FROM`) and "the
-//! record id as a plain string" (in the projection).
+//! Record keys and the two SurrealQL fragments the query compiler builds on:
+//! "all rows of one object" (after `FROM`) and "the record id as a plain
+//! string" (in the projection).
 //!
-//! A row of `crm_record` has the string id `<workspace>/<object>/<id>`: three
-//! lower-case hyphenated UUIDs joined by `/`, 110 characters. The records of
-//! one object in one workspace are exactly the ids in
-//! `[ "<workspace>/<object>/", "<workspace>/<object>0" )` - `0` is the
-//! character after `/`.
+//! A record lives in the table of its object, `crm_r_<object id as 32
+//! lower-case hex digits>`, under the record id `<record UUID, lower-case,
+//! hyphenated>`. The table says the object, the key says the record: a row
+//! does not repeat either. The workspace is a field of the row (an object's id
+//! belongs to one workspace).
 
 use uuid::Uuid;
 
 use crate::{Bindings, RecordKey};
 
-/// Length of a record id string: three 36-character UUIDs and two `/`.
-pub const KEY_LEN: usize = 110;
+/// Every record table's name starts with this.
+pub const TABLE_PREFIX: &str = "crm_r_";
 
-/// The table every record lives in.
-pub const RECORD_TABLE: &str = "crm_record";
-
-/// The projection that turns a row's record id into the plain key string
-/// (`<workspace>/<object>/<id>`), under the name `id`. Without it the id
-/// comes back as a database-specific value (see the observations file).
+/// The projection that turns a row's record id into the plain key string, the
+/// record's UUID, under the name `id`. Without it the id comes back as a
+/// database-specific value (see the observations file).
 ///
 /// Use it in place of `id` in a projection: `SELECT {KEY_PROJECTION}, data FROM ...`.
 pub const KEY_PROJECTION: &str = "record::id(id) AS id";
 
+/// The name of the table of an object: [`TABLE_PREFIX`] and the object id as
+/// 32 lower-case hex digits.
+pub fn table_of(object: Uuid) -> String {
+    format!("{TABLE_PREFIX}{}", object.simple())
+}
+
 impl RecordKey {
-    /// The row's string id, `<workspace>/<object>/<id>`.
-    pub fn to_id(&self) -> String {
-        format!("{}/{}/{}", self.workspace, self.object, self.id)
+    /// The table of the record's object, `crm_r_<32 hex digits>`.
+    pub fn table(&self) -> String {
+        table_of(self.object)
     }
 
-    /// The inverse of [`RecordKey::to_id`]. Accepts only the exact form it
-    /// produces: three lower-case hyphenated UUIDs joined by `/`.
-    pub fn parse(s: &str) -> Option<RecordKey> {
-        if s.len() != KEY_LEN {
-            return None;
-        }
-        let mut parts = s.split('/');
-        let workspace = strict_uuid(parts.next()?)?;
-        let object = strict_uuid(parts.next()?)?;
-        let id = strict_uuid(parts.next()?)?;
-        if parts.next().is_some() {
-            return None;
-        }
-        Some(RecordKey {
-            workspace,
-            object,
-            id,
-        })
+    /// The record's id inside its table: the record UUID, lower-case,
+    /// hyphenated.
+    pub fn record_id(&self) -> String {
+        self.id.hyphenated().to_string()
     }
 }
 
-/// A UUID in exactly the lower-case hyphenated form (`Uuid::parse_str` also
-/// takes upper case, braces and the simple form).
-fn strict_uuid(s: &str) -> Option<Uuid> {
-    let uuid = Uuid::parse_str(s).ok()?;
-    (uuid.hyphenated().to_string() == s).then_some(uuid)
-}
-
-/// The half-open range of ids holding every record of one object in one
-/// workspace: `("<workspace>/<object>/", "<workspace>/<object>0")`.
-pub fn object_range(workspace: Uuid, object: Uuid) -> (String, String) {
-    (
-        format!("{workspace}/{object}/"),
-        format!("{workspace}/{object}0"),
-    )
-}
-
-/// Names of the two bindings [`object_source`] returns. A query holds at
-/// most one such source; the layer above loads related records with one
-/// further query per nesting level (ARCHITECTURE section 8).
-pub const RANGE_START: &str = "crm_range_start";
-pub const RANGE_END: &str = "crm_range_end";
+/// Name of the one binding [`object_source`] returns.
+pub const TABLE_BINDING: &str = "crm_table";
 
 /// The SurrealQL source for "all rows of one object", to be placed after
-/// `FROM`: a range over record ids, `[start, end)`, scanned in key order
-/// without an index.
+/// `FROM`: the object's table, `type::table($crm_table)`, with the table name
+/// as a binding. A query holds at most one such source; the layer above loads
+/// related records with one further query per nesting level (ARCHITECTURE
+/// section 8).
 ///
-/// The key strings travel as bindings: SurrealDB 4.0.0 accepts
-/// `type::record('crm_record', $a..$b)` with bound strings (see the
-/// observations file), so nothing is written into the text.
-pub fn object_source(workspace: Uuid, object: Uuid) -> (String, Bindings) {
-    let (start, end) = object_range(workspace, object);
+/// The table name travels as a binding, not as text: `type::table($t)` works
+/// in `FROM` and the planner uses the table's indexes through it (see the
+/// observations file). The table must have been defined (`ensure_object`); a
+/// read of an object whose table is not defined is an error of that statement.
+pub fn object_source(object: Uuid) -> (String, Bindings) {
     let mut bindings = Bindings::new();
-    bindings.insert(RANGE_START.into(), start.into());
-    bindings.insert(RANGE_END.into(), end.into());
-    (
-        format!("type::record('{RECORD_TABLE}', ${RANGE_START}..${RANGE_END})"),
-        bindings,
-    )
+    bindings.insert(TABLE_BINDING.into(), table_of(object).into());
+    (format!("type::table(${TABLE_BINDING})"), bindings)
 }
 
 #[cfg(test)]
@@ -98,7 +66,7 @@ mod tests {
 
     const W: &str = "20202020-0000-4000-8000-000000000001";
     const O: &str = "20202020-0000-4000-8000-000000000002";
-    const I: &str = "20202020-0000-4000-8000-000000000003";
+    const I: &str = "ABCDEF01-0000-4000-8000-0000000000AB";
 
     fn key() -> RecordKey {
         RecordKey {
@@ -109,37 +77,23 @@ mod tests {
     }
 
     #[test]
-    fn to_id_and_parse_round_trip() {
-        let id = key().to_id();
-        assert_eq!(id, format!("{W}/{O}/{I}"));
-        assert_eq!(id.len(), KEY_LEN);
-        assert_eq!(RecordKey::parse(&id), Some(key()));
-    }
-
-    #[test]
-    fn parse_refuses_other_forms() {
-        let lower = "abcdef01-0000-4000-8000-0000000000ab";
-        assert!(RecordKey::parse(&format!("{W}/{O}/{lower}")).is_some());
-        let upper = lower.to_uppercase();
-        assert_eq!(RecordKey::parse(&format!("{W}/{O}/{upper}")), None);
-        assert_eq!(RecordKey::parse(&format!("{W}/{O}")), None);
-        assert_eq!(RecordKey::parse(&format!("{W}/{O}/{I}/")), None);
-        assert_eq!(RecordKey::parse(&format!("{W}:{O}/{I}")), None);
-        let simple = I.replace('-', "");
-        assert_eq!(RecordKey::parse(&format!("{W}/{O}/{{{simple}}}xx")), None);
-    }
-
-    #[test]
-    fn range_brackets_exactly_one_object() {
+    fn table_and_record_id_have_the_specified_form() {
         let k = key();
-        let (start, end) = object_range(k.workspace, k.object);
-        let id = k.to_id();
-        assert!(start.as_str() <= id.as_str() && id.as_str() < end.as_str());
-        let other = RecordKey {
-            object: "20202020-0000-4000-8000-000000000020".parse().unwrap(),
-            ..k
-        };
-        let other = other.to_id();
-        assert!(!(start.as_str() <= other.as_str() && other.as_str() < end.as_str()));
+        assert_eq!(k.table(), "crm_r_20202020000040008000000000000002");
+        assert_eq!(k.table().len(), TABLE_PREFIX.len() + 32);
+        // Lower case, hyphenated, whatever the case it was parsed from.
+        assert_eq!(k.record_id(), "abcdef01-0000-4000-8000-0000000000ab");
+        assert_eq!(table_of(k.object), k.table());
+    }
+
+    #[test]
+    fn object_source_binds_the_table() {
+        let (text, bindings) = object_source(O.parse().unwrap());
+        assert_eq!(text, "type::table($crm_table)");
+        assert_eq!(bindings.len(), 1);
+        assert_eq!(
+            bindings[TABLE_BINDING],
+            serde_json::json!("crm_r_20202020000040008000000000000002")
+        );
     }
 }

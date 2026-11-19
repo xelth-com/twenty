@@ -1,11 +1,15 @@
-//! Table definitions, applied every time a store is opened.
+//! Table definitions: the store's own tables, applied every time a store is
+//! opened, and the table of an object, applied when the object is first used.
 //!
 //! Every statement is `IF NOT EXISTS`, so applying them to an existing store
 //! changes nothing. Top-level fields are typed; `data`, `before`, `after` and
 //! `actor` accept any nested content (`FLEXIBLE`, or `any`).
+//!
+//! Schema 1 was one shared `crm_record` table (rows with `object` and `rid`);
+//! schema 2 is a table per object (`key.rs`). There is no migration.
 
 /// The schema version this code writes and understands (`crm_meta:store.schema`).
-pub(crate) const SCHEMA_VERSION: i64 = 1;
+pub(crate) const SCHEMA_VERSION: i64 = 2;
 
 /// Namespace and database of every store.
 pub(crate) const NAMESPACE: &str = "eck";
@@ -23,13 +27,6 @@ DEFINE FIELD IF NOT EXISTS seq ON crm_meta TYPE int;
 /// Applied once the stored schema version is known to be one this code
 /// understands.
 pub(crate) const DEFINITIONS: &str = "
-DEFINE TABLE IF NOT EXISTS crm_record SCHEMAFULL;
-DEFINE FIELD IF NOT EXISTS workspace ON crm_record TYPE string;
-DEFINE FIELD IF NOT EXISTS object ON crm_record TYPE string;
-DEFINE FIELD IF NOT EXISTS rid ON crm_record TYPE string;
-DEFINE FIELD IF NOT EXISTS data ON crm_record TYPE object FLEXIBLE;
-DEFINE FIELD IF NOT EXISTS rev ON crm_record TYPE int;
-
 DEFINE TABLE IF NOT EXISTS crm_event SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS origin ON crm_event TYPE string;
 DEFINE FIELD IF NOT EXISTS seq ON crm_event TYPE int;
@@ -43,4 +40,19 @@ DEFINE FIELD IF NOT EXISTS before ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS after ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS actor ON crm_event TYPE any;
 DEFINE FIELD IF NOT EXISTS at ON crm_event TYPE string;
+";
+
+/// The tables of objects, for every name in the binding `$tables` (an array
+/// of strings, each built from an object's `Uuid` by `key::table_of`): the
+/// table name is a bound value in `DEFINE TABLE` and `DEFINE FIELD`, so the
+/// text is fixed. Run inside `apply`'s transaction (a definition takes part in
+/// a transaction: a batch that fails leaves no table behind) or alone by
+/// `ensure_object`.
+pub(crate) const OBJECT_TABLES: &str = "
+FOR $t IN $tables {
+    DEFINE TABLE IF NOT EXISTS $t SCHEMAFULL;
+    DEFINE FIELD IF NOT EXISTS workspace ON $t TYPE string;
+    DEFINE FIELD IF NOT EXISTS data ON $t TYPE object FLEXIBLE;
+    DEFINE FIELD IF NOT EXISTS rev ON $t TYPE int;
+}
 ";

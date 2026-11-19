@@ -1,8 +1,9 @@
 //! The embedded implementation: our service's own SurrealDB, in memory or in
 //! a SurrealKV directory on disk (ARCHITECTURE D10, "standalone").
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
+use std::sync::Mutex as StdMutex;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -14,11 +15,14 @@ use surrealdb::Surreal;
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
-use crate::key::RECORD_TABLE;
-use crate::schema::{DATABASE, DEFINITIONS, META_DEFINITIONS, NAMESPACE, SCHEMA_VERSION};
+use crate::index;
+use crate::key::table_of;
+use crate::schema::{
+    DATABASE, DEFINITIONS, META_DEFINITIONS, NAMESPACE, OBJECT_TABLES, SCHEMA_VERSION,
+};
 use crate::{
-    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, RecordKey, Store,
-    StoreError, WriteBatch,
+    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, IndexSpec,
+    IndexState, RecordKey, Store, StoreError, WriteBatch,
 };
 
 const EVENT_TABLE: &str = "crm_event";
@@ -45,6 +49,11 @@ pub struct StandaloneStore {
     /// Serialises `apply` from the start of its transaction to its commit,
     /// so that `seq` order is commit order (see `apply`).
     apply_lock: Mutex<()>,
+    /// Tables of objects this store has seen defined (by `ensure_object`, by
+    /// a committed `apply`, or by a look at the database), so that the
+    /// idempotent definition runs once per table, not once per batch. Only a
+    /// cache: the database is the truth, and a definition is `IF NOT EXISTS`.
+    known_tables: StdMutex<HashSet<String>>,
 }
 
 impl std::fmt::Debug for StandaloneStore {
@@ -90,6 +99,13 @@ impl StandaloneStore {
                         "the store has schema {schema}; this code knows up to {SCHEMA_VERSION}"
                     )));
                 }
+                if schema < SCHEMA_VERSION {
+                    return Err(StoreError::Unavailable(format!(
+                        "the store has schema {schema}, the layout with one shared crm_record \
+                         table; this code writes schema {SCHEMA_VERSION}, a table per object, \
+                         and does not migrate"
+                    )));
+                }
                 get_string(&row, "origin")?
             }
             Some(other) => {
@@ -120,18 +136,92 @@ impl StandaloneStore {
             origin,
             options,
             apply_lock: Mutex::new(()),
+            known_tables: StdMutex::new(HashSet::new()),
         })
     }
 
-    /// Runs definition statements (`DEFINE INDEX`, `REMOVE INDEX`, ...) on the
-    /// writing session, which `read` - a read-only transaction since WP-045 -
-    /// refuses. For benchmarks and tests that build indexes (WP-043, WP-046);
-    /// not part of [`Store`], and not for the layers above. Every statement
-    /// is checked; the first refusal is an error. A long `DEFINE INDEX` is
-    /// not bounded by `query_timeout`.
-    #[doc(hidden)]
-    pub async fn define(&self, statements: &str) -> Result<(), StoreError> {
-        define(&self.db, statements).await
+    fn is_known(&self, table: &str) -> bool {
+        self.known_tables
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .contains(table)
+    }
+
+    fn remember(&self, tables: impl IntoIterator<Item = String>) {
+        self.known_tables
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .extend(tables);
+    }
+
+    /// Is the table of an object defined? The cache first, then the database
+    /// (`INFO FOR DB` lists the tables; `INFO FOR TABLE` of a missing table
+    /// answers with empty lists, not an error).
+    async fn table_defined(&self, table: &str) -> Result<bool, StoreError> {
+        if self.is_known(table) {
+            return Ok(true);
+        }
+        let mut info = self.db.query("INFO FOR DB").await.map_err(db_error)?;
+        let info = info.take::<Value>(0).map_err(db_error)?.into_json_value();
+        let defined = info["tables"].get(table).is_some();
+        if defined {
+            self.remember([table.to_string()]);
+        }
+        Ok(defined)
+    }
+
+    /// The indexes of a table that this crate defined, with their states,
+    /// read from the database.
+    async fn table_indexes(&self, table: &str) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+        let mut info = self
+            .db
+            .query("INFO FOR TABLE $t STRUCTURE")
+            .bind(("t", table.to_string()))
+            .await
+            .map_err(db_error)?;
+        let info = info.take::<Value>(0).map_err(db_error)?.into_json_value();
+        let mut found = Vec::new();
+        for ix in info["indexes"].as_array().into_iter().flatten() {
+            let (Some(name), Some(cols)) = (ix["name"].as_str(), ix["cols"].as_array()) else {
+                continue;
+            };
+            let cols: Option<Vec<String>> = cols
+                .iter()
+                .map(|c| c.as_str().map(str::to_string))
+                .collect();
+            let Some(spec) =
+                cols.and_then(|cols| index::recognise(name, ix["comment"].as_str(), &cols))
+            else {
+                continue;
+            };
+            let state = self.index_state(table, name).await?;
+            found.push((spec, state));
+        }
+        Ok(found)
+    }
+
+    /// `INFO FOR INDEX`: `building.status` is `started` and `indexing` while
+    /// the build runs, `ready` when it is over, `error` if it failed.
+    async fn index_state(&self, table: &str, name: &str) -> Result<IndexState, StoreError> {
+        let mut info = self
+            .db
+            .query("INFO FOR INDEX $n ON $t")
+            .bind(("n", name.to_string()))
+            .bind(("t", table.to_string()))
+            .await
+            .map_err(db_error)?;
+        let info = info.take::<Value>(0).map_err(db_error)?.into_json_value();
+        match info["building"]["status"].as_str() {
+            Some("ready") => Ok(IndexState::Ready),
+            Some("error") => Err(StoreError::Unavailable(format!(
+                "the build of index {name} failed: {}",
+                info["building"]
+            ))),
+            Some(_) => Ok(IndexState::Building),
+            None => Err(StoreError::Unavailable(format!(
+                "INFO FOR INDEX {name} has no status: {info}"
+            ))),
+        }
     }
 
     /// Runs a query of `apply` or `events_after`. These are not bounded by
@@ -141,6 +231,20 @@ impl StandaloneStore {
         query: surrealdb::method::Query<'_, Db>,
     ) -> Result<surrealdb::IndexedResults, StoreError> {
         query.await.map_err(db_error)
+    }
+
+    /// Runs definition statements and checks every one of them.
+    async fn run_checked<C>(&self, query: surrealdb::method::Query<'_, C>) -> Result<(), StoreError>
+    where
+        C: surrealdb::Connection,
+    {
+        let mut defined = query.await.map_err(db_error)?;
+        for index in 0..defined.num_statements() {
+            defined
+                .take::<Value>(index)
+                .map_err(|e| StoreError::Unavailable(format!("definition {index} refused: {e}")))?;
+        }
+        Ok(())
     }
 }
 
@@ -234,7 +338,34 @@ impl Store for StandaloneStore {
 
         let tx = self.db.clone().begin().await.map_err(db_error)?;
 
-        // 1. Read the current sequence and every addressed row, inside the
+        // 1. Define the tables this batch addresses that are not known to
+        //    exist, inside the transaction: a definition takes part in it
+        //    (shown by `a_definition_takes_part_in_the_transaction`), so a
+        //    batch that fails leaves no table behind. The table names are
+        //    bound values; the text is fixed.
+        let mut tables: Vec<String> = Vec::new();
+        for change in &batch.changes {
+            let table = change.key().table();
+            if !tables.contains(&table) {
+                tables.push(table);
+            }
+        }
+        let unknown: Vec<String> = tables
+            .iter()
+            .filter(|t| !self.is_known(t))
+            .cloned()
+            .collect();
+        if !unknown.is_empty() {
+            let define = tx.query(OBJECT_TABLES).bind((
+                "tables",
+                Value::Array(unknown.iter().cloned().map(Value::String).collect()),
+            ));
+            if let Err(e) = self.run_checked(define).await {
+                return abandon(tx, e).await;
+            }
+        }
+
+        // 2. Read the current sequence and every addressed row, inside the
         //    transaction.
         let ids: Vec<Value> = batch
             .changes
@@ -243,7 +374,10 @@ impl Store for StandaloneStore {
             .collect();
         let read = tx
             .query("SELECT VALUE seq FROM crm_meta:store")
-            .query("SELECT record::id(id) AS id, rev, data FROM $ids")
+            .query(
+                "SELECT record::tb(id) AS tb, record::id(id) AS id, rev, workspace, data \
+                 FROM $ids",
+            )
             .bind(("ids", Value::Array(ids.clone().into())));
         let stored = match self.run(read).await {
             Ok(mut read) => stored_state(&mut read),
@@ -254,11 +388,31 @@ impl Store for StandaloneStore {
             Err(e) => return abandon(tx, e).await,
         };
 
-        // 2. Check every change against the rows just read; collect every
+        // 3. A Replace or Remove of a row that belongs to another workspace
+        //    than its key names is refused as invalid, not reported as a
+        //    conflict: an object's id belongs to one workspace, so a
+        //    mismatch is a caller's bug or an attack.
+        for (index, change) in batch.changes.iter().enumerate() {
+            if let Change::Replace { key, .. } | Change::Remove { key, .. } = change {
+                if let Some(row) = rows.get(&row_key(key)) {
+                    if row.workspace != key.workspace.to_string() {
+                        let refusal = StoreError::Invalid(format!(
+                            "change {index}: the row {} of {} belongs to another workspace \
+                             than the key's",
+                            key.record_id(),
+                            key.table()
+                        ));
+                        return abandon(tx, refusal).await;
+                    }
+                }
+            }
+        }
+
+        // 4. Check every change against the rows just read; collect every
         //    failure, not only the first.
         let mut conflicts = Vec::new();
         for (index, change) in batch.changes.iter().enumerate() {
-            let found = rows.get(&change.key().to_id()).map(|(rev, _)| *rev);
+            let found = rows.get(&row_key(change.key())).map(|row| row.rev);
             let reason = match (change, found) {
                 (Change::Create { .. }, Some(_)) => Some(ConflictReason::AlreadyExists),
                 (Change::Create { .. }, None) => None,
@@ -284,17 +438,18 @@ impl Store for StandaloneStore {
             return abandon(tx, StoreError::Conflict(conflicts)).await;
         }
 
-        // 3. Write every row, one event per change, and the new sequence -
+        // 5. Write every row, one event per change, and the new sequence -
         //    one set-based statement per kind of write (a statement costs a
-        //    fixed overhead in this engine, see the observations file), then
+        //    fixed overhead in this engine, see the observations file; the
+        //    creates are grouped per table, one `INSERT` for each), then
         //    read back what the transaction now holds and compare it with
-        //    what was meant. The statement text is fixed; every value is a
-        //    binding.
+        //    what was meant. The statement text is fixed; every value,
+        //    table names included, is a binding.
         let batch_id = Uuid::new_v4().to_string();
         let first_seq = last_seq_before + 1;
         let last_seq = last_seq_before + batch.changes.len() as u64;
         let actor = batch.actor.clone().into_value();
-        let mut creates = Vec::new();
+        let mut creates: BTreeMap<String, Vec<Value>> = BTreeMap::new();
         let mut replaces = Vec::new();
         let mut removes = Vec::new();
         let mut events = Vec::with_capacity(batch.changes.len());
@@ -303,14 +458,17 @@ impl Store for StandaloneStore {
         for (index, change) in batch.changes.iter().enumerate() {
             let key = change.key();
             let seq = first_seq + index as u64;
-            let before = rows.get(&key.to_id()).map(|(_, data)| data.clone());
+            let before = rows.get(&row_key(key)).map(|row| row.data.clone());
             let (kind, after, rev) = match change {
                 Change::Create { key, data } => {
                     let Value::Object(mut row) = row_content(key, data, 1) else {
                         unreachable!("row_content builds an object")
                     };
                     row.insert("id", Value::RecordId(record_id(key)));
-                    creates.push(Value::Object(row));
+                    creates
+                        .entry(key.table())
+                        .or_default()
+                        .push(Value::Object(row));
                     (EventKind::Created, Some(data), Some(1))
                 }
                 Change::Replace {
@@ -359,8 +517,19 @@ impl Store for StandaloneStore {
         let mut statements: Vec<&str> = Vec::new();
         let mut vars = Object::new();
         if !creates.is_empty() {
-            statements.push("INSERT INTO crm_record $creates RETURN NONE");
-            vars.insert("creates", Value::Array(creates.into()));
+            statements.push(
+                "FOR $g IN $creates { LET $tb = $g.t; INSERT INTO $tb $g.rows RETURN NONE; }",
+            );
+            let groups: Vec<Value> = creates
+                .into_iter()
+                .map(|(table, rows)| {
+                    let mut group = Object::new();
+                    group.insert("t", table);
+                    group.insert("rows", Value::Array(rows.into()));
+                    Value::Object(group)
+                })
+                .collect();
+            vars.insert("creates", Value::Array(groups.into()));
         }
         if !replaces.is_empty() {
             statements.push("FOR $x IN $replaces { UPDATE $x.id CONTENT $x.row RETURN NONE; }");
@@ -375,19 +544,14 @@ impl Store for StandaloneStore {
         // Read back, in the same transaction: the rows' revisions, the
         // events, and the sequence. `check_written` relies on these three
         // being last.
-        statements.push("SELECT record::id(id) AS id, rev FROM $ids");
+        statements.push("SELECT record::tb(id) AS tb, record::id(id) AS id, rev FROM $ids");
         statements.push("SELECT seq, batch FROM $event_ids");
         statements.push("SELECT VALUE seq FROM crm_meta:store");
         vars.insert("events", Value::Array(events.into()));
         vars.insert("seq", last_seq as i64);
         vars.insert("ids", Value::Array(ids.into()));
         vars.insert("event_ids", Value::Array(event_ids.into()));
-        let writes = tx
-            .query(statements.join(
-                ";
-",
-            ))
-            .bind(Value::Object(vars));
+        let writes = tx.query(statements.join(";\n")).bind(Value::Object(vars));
         let checked = match self.run(writes).await {
             Ok(mut written) => check_written(
                 &mut written,
@@ -405,6 +569,8 @@ impl Store for StandaloneStore {
         }
 
         tx.commit().await.map_err(db_error)?;
+        // Only now are the tables certain to exist.
+        self.remember(unknown);
         Ok(Applied {
             revisions,
             first_seq,
@@ -446,6 +612,73 @@ impl Store for StandaloneStore {
         rows.into_iter().map(event_from_row).collect()
     }
 
+    async fn ensure_object(&self, _workspace: Uuid, object: Uuid) -> Result<(), StoreError> {
+        let table = table_of(object);
+        if self.is_known(&table) {
+            return Ok(());
+        }
+        // One definition at a time with `apply`, whose transaction defines
+        // tables too.
+        let _serial = self.apply_lock.lock().await;
+        let define = self.db.query(OBJECT_TABLES).bind((
+            "tables",
+            Value::Array(vec![Value::String(table.clone())].into()),
+        ));
+        self.run_checked(define).await?;
+        self.remember([table]);
+        Ok(())
+    }
+
+    async fn ensure_index(&self, object: Uuid, spec: &IndexSpec) -> Result<IndexState, StoreError> {
+        // Before anything is sent: the paths are the one text written into a
+        // statement.
+        index::validate(spec)?;
+        let table = table_of(object);
+        // `DEFINE INDEX` on a table that does not exist would define the
+        // table, without its fields: the table is defined by `ensure_object`
+        // or by a write, not here.
+        if !self.table_defined(&table).await? {
+            return Err(StoreError::Invalid(format!(
+                "object {object} has no table; call ensure_object first"
+            )));
+        }
+        let name = index::name_of(spec);
+        // The columns are the only formatted text, and passed `validate`;
+        // the table, the index name and its comment are bindings. The engine
+        // builds the index in the background (`CONCURRENTLY`): the statement
+        // returns at once and writes go on.
+        let define = format!(
+            "DEFINE INDEX IF NOT EXISTS $n ON $t FIELDS {} COMMENT $c CONCURRENTLY",
+            index::columns(spec)
+        );
+        {
+            let _serial = self.apply_lock.lock().await;
+            let query = self
+                .db
+                .query(define)
+                .bind(("n", name.clone()))
+                .bind(("t", table.clone()))
+                .bind(("c", index::comment_of(spec)));
+            self.run_checked(query).await?;
+        }
+        // What the database has under that name, not what was asked for: an
+        // index of that name that is not this one is not ours to report.
+        self.table_indexes(&table)
+            .await?
+            .into_iter()
+            .find(|(found, _)| index::name_of(found) == name)
+            .map(|(_, state)| state)
+            .ok_or_else(|| {
+                StoreError::Unavailable(format!(
+                    "index {name} exists on {table} with another definition"
+                ))
+            })
+    }
+
+    async fn indexes(&self, object: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+        self.table_indexes(&table_of(object)).await
+    }
+
     fn origin(&self) -> &str {
         &self.origin
     }
@@ -462,12 +695,32 @@ async fn define(db: &Surreal<Db>, definitions: &str) -> Result<(), StoreError> {
     Ok(())
 }
 
+/// A row as `apply` found it.
+struct StoredRow {
+    rev: u64,
+    workspace: String,
+    data: Value,
+}
+
+/// A row's place in the database: its table and its id in it. The record id
+/// alone does not say which row: two objects may hold the same UUID.
+fn row_key(key: &RecordKey) -> (String, String) {
+    (key.table(), key.record_id())
+}
+
+/// The table and id of a row read back with `record::tb(id) AS tb,
+/// record::id(id) AS id`.
+fn read_key(row: &Object) -> Result<(String, String), StoreError> {
+    Ok((get_string(row, "tb")?, get_string(row, "id")?))
+}
+
 /// The first query of `apply`: the last `seq` given out, and every
-/// addressed row that exists, by key string, with its revision and data.
+/// addressed row that exists, by table and id, with its revision, workspace
+/// and data.
 #[allow(clippy::type_complexity)]
 fn stored_state(
     read: &mut surrealdb::IndexedResults,
-) -> Result<(u64, HashMap<String, (u64, Value)>), StoreError> {
+) -> Result<(u64, HashMap<(String, String), StoredRow>), StoreError> {
     let seq = into_rows(read.take::<Value>(0).map_err(db_error)?)?
         .into_iter()
         .next()
@@ -478,10 +731,18 @@ fn stored_state(
         let Value::Object(row) = row else {
             return Err(StoreError::Unavailable("a row is not an object".into()));
         };
-        let id = get_string(&row, "id")?;
-        let rev = as_u64(row.get("rev").unwrap_or(&Value::None), "crm_record.rev")?;
+        let id = read_key(&row)?;
+        let rev = as_u64(row.get("rev").unwrap_or(&Value::None), "row.rev")?;
+        let workspace = get_string(&row, "workspace")?;
         let data = row.get("data").cloned().unwrap_or(Value::None);
-        rows.insert(id, (rev, data));
+        rows.insert(
+            id,
+            StoredRow {
+                rev,
+                workspace,
+                data,
+            },
+        );
     }
     Ok((seq, rows))
 }
@@ -521,11 +782,11 @@ fn check_written(
         let Value::Object(row) = row else {
             return Err(failed("a row read back is not an object".into()));
         };
-        let rev = as_u64(row.get("rev").unwrap_or(&Value::None), "crm_record.rev")?;
-        revs.insert(get_string(&row, "id")?, rev);
+        let rev = as_u64(row.get("rev").unwrap_or(&Value::None), "row.rev")?;
+        revs.insert(read_key(&row)?, rev);
     }
     for (index, (change, rev)) in changes.iter().zip(revisions).enumerate() {
-        let found = revs.get(&change.key().to_id()).copied();
+        let found = revs.get(&row_key(change.key())).copied();
         if found != *rev {
             return Err(failed(format!(
                 "change {index}: the row is at revision {found:?} after the writes, expected {rev:?}"
@@ -572,10 +833,13 @@ fn validate(batch: &WriteBatch) -> Result<(), StoreError> {
     }
     let mut seen = HashSet::with_capacity(batch.changes.len());
     for (index, change) in batch.changes.iter().enumerate() {
-        if !seen.insert(*change.key()) {
+        // A row is its table and its id: the workspace is not part of its
+        // address, so two keys that differ only in workspace are one row.
+        if !seen.insert((change.key().object, change.key().id)) {
             return Err(StoreError::Invalid(format!(
-                "change {index}: key {} occurs twice in the batch",
-                change.key().to_id()
+                "change {index}: row {} of object {} occurs twice in the batch",
+                change.key().record_id(),
+                change.key().object
             )));
         }
         if let Change::Replace { expect: 0, .. } | Change::Remove { expect: 0, .. } = change {
@@ -614,7 +878,7 @@ fn valid_instant(at: &str) -> bool {
 }
 
 fn record_id(key: &RecordKey) -> RecordId {
-    RecordId::new(RECORD_TABLE, key.to_id())
+    RecordId::new(key.table(), key.record_id())
 }
 
 fn event_key(origin: &str, seq: u64) -> String {
@@ -628,8 +892,6 @@ fn event_id(origin: &str, seq: u64) -> RecordId {
 fn row_content(key: &RecordKey, data: &Data, rev: u64) -> Value {
     let mut row = Object::new();
     row.insert("workspace", key.workspace.to_string());
-    row.insert("object", key.object.to_string());
-    row.insert("rid", key.id.to_string());
     row.insert("data", serde_json::Value::Object(data.clone()).into_value());
     row.insert("rev", rev as i64);
     Value::Object(row)
