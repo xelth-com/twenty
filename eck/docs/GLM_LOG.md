@@ -34,12 +34,15 @@ doubts: `NotFoundError(error)` upstream keeps message=exception.message with sub
 ## Q-002 query_constants
 status: done
 upstream: packages/twenty-shared/src/constants/{QueryMaxRecords,QueryDefaultLimitRecords,QueryMaxRecordsFromRelation,MutationMaxMergeRecords,DefaultNumberOfGroupsLimit,FieldForTotalCountAggregateOperation}.ts, packages/twenty-shared/src/types/ObjectRecordGroupBy.ts, packages/twenty-server/src/engine/api/common/constants/default-id-order-by-tiebreaker.constant.ts, packages/twenty-server/src/engine/api/common/common-select-fields/constants/max-selection-depth.constant.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/constants/connection-max-depth.constant.ts, packages/twenty-server/src/engine/api/common/common-query-runners/utils/get-find-many-page-size.util.ts, packages/twenty-server/src/engine/api/utils/is-ascending-order.util.ts, packages/twenty-server/src/engine/api/utils/get-effective-scan-order.util.ts, packages/twenty-server/src/engine/api/graphql/graphql-query-runner/graphql-query-parsers/graphql-query-order/utils/is-order-by-direction.util.ts
-tests: 4 of 4 upstream cases (get-find-many-page-size.util.spec.ts); 7 own
+tests: 4 of 4 upstream cases (get-find-many-page-size.util.spec.ts); golden query-getFindManyPageSize.json 1200 rows replayed (golden_query_get_find_many_page_size); 9 own (8 behaviour tests incl. the NaN one + the golden test)
 not ported: nothing (the type-only parts of ObjectRecordGroupBy.ts stay in TS)
 doubts: the record-count constants are f64 (upstream compares parsed JS
   numbers such as Number('2.5') against them, so integers would lose cases);
   depths stay u32. default_id_order_by_tiebreaker returns a serde_json entry
   because every upstream caller appends it to a JSON order-by list.
+  Math.min NaN fixed (review 01): `Math.min(NaN, 200)` is NaN
+  (get-find-many-page-size.util.ts:16) while `f64::min` ignores the NaN; 44 golden rows (`last: NaN` with no `first`) failed before.
+rules: regexes=none; js-runtime=Math.min NaN branch (query-getFindManyPageSize.json replayed); fixes=none pending
 
 ## Q-003 shared_basics
 status: partial

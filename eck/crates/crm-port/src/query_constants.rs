@@ -122,6 +122,10 @@ pub fn get_find_many_page_size(
     let page_size = first.or(last).unwrap_or(QUERY_MAX_RECORDS);
     if should_bypass_query_max_records {
         page_size
+    } else if page_size.is_nan() {
+        // `Math.min(NaN, n)` is NaN (get-find-many-page-size.util.ts:16);
+        // `f64::min` would ignore the NaN and return `n`.
+        f64::NAN
     } else {
         page_size.min(QUERY_MAX_RECORDS)
     }
@@ -300,5 +304,48 @@ mod tests {
         assert!(!is_order_by_direction("ascNullsFirst"));
         assert!(!is_order_by_direction("Asc"));
         assert!(!is_order_by_direction("AscNullsFirst "));
+    }
+
+    #[test]
+    fn get_find_many_page_size_returns_nan_for_a_nan_page_size() {
+        // get-find-many-page-size.util.ts:16, `Math.min(NaN, 200)` is NaN
+        assert!(get_find_many_page_size(None, Some(f64::NAN), false).is_nan());
+        assert!(get_find_many_page_size(Some(f64::NAN), None, false).is_nan());
+        // bypassed: the page size is returned as it is
+        assert!(get_find_many_page_size(None, Some(f64::NAN), true).is_nan());
+    }
+
+    // ---- golden replay (eck/contract/js-golden/query-getFindManyPageSize.json)
+
+    #[test]
+    fn golden_query_get_find_many_page_size() {
+        use crate::golden::{self, as_f64_tagged, num, tag, Outcome};
+
+        let golden = golden::load(include_str!(
+            "../../../contract/js-golden/query-getFindManyPageSize.json"
+        ));
+        let stats = golden::replay("query-getFindManyPageSize", &golden, |row| {
+            // `undefined` and `null` both fall through `??`: None
+            let operand = |key: &str| -> Result<Option<f64>, Outcome> {
+                match row.input.get(key) {
+                    None => Ok(None),
+                    Some(v) if tag(v) == Some("undefined") || v.is_null() => Ok(None),
+                    Some(v) => as_f64_tagged(v)
+                        .map(Some)
+                        .ok_or_else(|| Outcome::Unsupported(format!("{key}: not a number"))),
+                }
+            };
+            let (first, last) = match (operand("first"), operand("last")) {
+                (Ok(first), Ok(last)) => (first, last),
+                (Err(outcome), _) | (_, Err(outcome)) => return outcome,
+            };
+            let bypass = row
+                .input
+                .get("shouldBypassQueryMaxRecords")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            Outcome::Output(num(get_find_many_page_size(first, last, bypass)))
+        });
+        assert_eq!(stats.replayed, 1200);
     }
 }
