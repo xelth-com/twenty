@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod composite_type_definitions;
 pub mod error_mapping;
 pub mod port_errors;
 pub mod query_constants;
