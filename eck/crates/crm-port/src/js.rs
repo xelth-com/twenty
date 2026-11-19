@@ -2,7 +2,7 @@
 //! 2). One helper per JavaScript built-in, written once and reused by every
 //! module; do not re-derive them per module.
 
-use serde_json::Value;
+use serde_json::{Map, Number, Value};
 
 /// The length of the longest numeric prefix (digits with optional fraction
 /// and exponent) of `chars`, which the caller has already stripped of a
@@ -253,6 +253,134 @@ fn signed(negative: bool, value: f64) -> f64 {
         -value
     } else {
         value
+    }
+}
+
+/// A JavaScript value as the ported validators see it: JSON cannot express
+/// `undefined` or `NaN`, which these branches need, so the validators take
+/// this small enum instead of `serde_json::Value`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum JsValue<'a> {
+    Undefined,
+    Null,
+    Bool(bool),
+    /// May be NaN or infinite.
+    Number(f64),
+    String(&'a str),
+    Array(&'a [Value]),
+    Object(&'a Map<String, Value>),
+}
+
+impl<'a> JsValue<'a> {
+    /// The JSON view: `Undefined` and non-finite numbers become null.
+    pub fn to_json(&self) -> Value {
+        match self {
+            JsValue::Undefined | JsValue::Null => Value::Null,
+            JsValue::Bool(boolean) => Value::Bool(*boolean),
+            JsValue::Number(number) => {
+                if number.is_finite() && number.fract() == 0.0 && number.abs() < 1e21 {
+                    Value::from(*number as i64)
+                } else {
+                    Number::from_f64(*number)
+                        .map(Value::Number)
+                        .unwrap_or(Value::Null)
+                }
+            }
+            JsValue::String(text) => Value::String(text.to_string()),
+            JsValue::Array(items) => Value::Array(items.to_vec()),
+            JsValue::Object(map) => Value::Object((*map).clone()),
+        }
+    }
+
+    /// JavaScript `typeof`.
+    pub fn typeof_str(&self) -> &'static str {
+        match self {
+            JsValue::Undefined => "undefined",
+            JsValue::Null | JsValue::Array(_) | JsValue::Object(_) => "object",
+            JsValue::Bool(_) => "boolean",
+            JsValue::Number(_) => "number",
+            JsValue::String(_) => "string",
+        }
+    }
+
+    /// Node `util.inspect` formatting, as the validator error messages
+    /// interpolate it.
+    pub fn inspect(&self) -> String {
+        match self {
+            JsValue::Undefined => "undefined".to_string(),
+            JsValue::Null => "null".to_string(),
+            JsValue::Bool(boolean) => boolean.to_string(),
+            JsValue::Number(number) => js_number_to_string(*number),
+            JsValue::String(text) => js_inspect_string(text),
+            JsValue::Array(items) => {
+                let rendered: Vec<String> = items.iter().map(js_inspect).collect();
+                if rendered.is_empty() {
+                    "[]".to_string()
+                } else {
+                    format!("[ {} ]", rendered.join(", "))
+                }
+            }
+            JsValue::Object(map) => {
+                let rendered: Vec<String> = map
+                    .iter()
+                    .map(|(key, value)| format!("{}: {}", js_inspect_key(key), js_inspect(value)))
+                    .collect();
+                if rendered.is_empty() {
+                    "{}".to_string()
+                } else {
+                    format!("{{ {} }}", rendered.join(", "))
+                }
+            }
+        }
+    }
+}
+
+impl<'a> From<Option<&'a Value>> for JsValue<'a> {
+    fn from(value: Option<&'a Value>) -> Self {
+        match value {
+            None => JsValue::Undefined,
+            Some(Value::Null) => JsValue::Null,
+            Some(Value::Bool(boolean)) => JsValue::Bool(*boolean),
+            Some(Value::Number(number)) => JsValue::Number(number.as_f64().unwrap_or(f64::NAN)),
+            Some(Value::String(text)) => JsValue::String(text),
+            Some(Value::Array(items)) => JsValue::Array(items),
+            Some(Value::Object(map)) => JsValue::Object(map),
+        }
+    }
+}
+
+/// Node `util.inspect` of a JSON value (no undefined/NaN possible).
+pub fn js_inspect(value: &Value) -> String {
+    JsValue::from(Some(value)).inspect()
+}
+
+/// A single-quoted JS string with backslash and quote escaping.
+fn js_inspect_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('\'');
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\'' => out.push_str("\\'"),
+            '\n' => out.push_str("\\n"),
+            _ => out.push(c),
+        }
+    }
+    out.push('\'');
+    out
+}
+
+/// Object keys print bare when they are valid identifiers.
+fn js_inspect_key(key: &str) -> String {
+    let valid = !key.is_empty()
+        && key.chars().enumerate().all(|(index, c)| {
+            c.is_ascii_alphanumeric() || c == '_' || c == '$' || (index > 0 && c.is_ascii_digit())
+        })
+        && !key.chars().next().is_some_and(|c| c.is_ascii_digit());
+    if valid {
+        key.to_string()
+    } else {
+        js_inspect_string(key)
     }
 }
 
