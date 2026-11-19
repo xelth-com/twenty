@@ -4,7 +4,7 @@
 // 200 records a page, ordered by id, and the answers are compared page by page.
 //
 //   node eck/corpus/tools/scan-native.mjs --key-file <api key file> --store <store dir> [--definitions <file>]
-//        [--objects person,company] [--page 200] [--port 3410] [--relations | --only-relations]
+//        [--objects person,company] [--page 200] [--port 3410] [--relations | --only-relations] [--created-before <iso instant>]
 //
 // `--relations` (WP-049) adds, for every object, the relations of every record: the to-one relations and their join columns, the
 // `totalCount` of every to-many relation, and the records of a to-many relation for the records that have at most one.
@@ -28,6 +28,9 @@ const PAGE = Number(opt('page', '200'));
 const PORT = opt('port', '3410');
 const only = opt('objects', '').split(',').map((x) => x.trim()).filter(Boolean);
 const onlyRelations = args.includes('--only-relations');
+// A reference that other work writes to grows records the store (an import of an earlier day) does not have: `--created-before <iso>`
+// limits the relation scan to records created before that instant, on both sides.
+const CREATED_BEFORE = opt('created-before', '');
 const withRelations = onlyRelations || args.includes('--relations');
 const REF = 'http://127.0.0.1:3411';
 const GW = `http://127.0.0.1:${PORT}`;
@@ -116,6 +119,7 @@ const scanWith = async (object, label, build, { pageSize = PAGE, ids = null } = 
     const parts = [];
     if (hasDeletedAt) parts.push('or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]');
     if (idList) parts.push(`id: {in: ${JSON.stringify(idList)}}`);
+    if (CREATED_BEFORE && fieldsOf(object).some((f) => f.name === 'createdAt')) parts.push(`createdAt: {lt: "${CREATED_BEFORE}"}`);
     return parts.length ? `, filter: {${parts.join(', ')}}` : '';
   };
   const chunks = ids ? Array.from({ length: Math.ceil(ids.length / pageSize) }, (_, i) => ids.slice(i * pageSize, (i + 1) * pageSize)) : [null];
