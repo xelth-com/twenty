@@ -28,6 +28,7 @@ pub mod rest_order_by_parser;
 pub mod rest_pagination_params;
 pub mod rest_path_parser;
 pub mod shared_basics;
+pub mod tail_metadata;
 pub mod tail_support;
 pub mod tail_zoned;
 pub mod validate_simple_fields;
