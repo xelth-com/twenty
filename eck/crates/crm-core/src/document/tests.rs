@@ -12,6 +12,9 @@ fn field(id: u128, name: &str, field_type: FieldType) -> FieldMetadata {
         field_type,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: None,
     }
 }
@@ -24,6 +27,9 @@ fn relation_field(id: u128, name: &str, relation_type: Option<RelationType>) -> 
         field_type: FieldType::Relation,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: Some(RelationInfo {
             relation_type,
             target_object_id: None,
@@ -47,6 +53,9 @@ fn morph_field(
         field_type: FieldType::MorphRelation,
         is_nullable: true,
         is_active: true,
+        default_value: None,
+        options: None,
+        settings: None,
         relation: Some(RelationInfo {
             relation_type,
             target_object_id: None,
@@ -421,7 +430,8 @@ fn canonicalize_is_idempotent_for_every_field_type() {
         Some(&json!("2024-05-01T12:00:00.123456Z"))
     );
     assert_eq!(once.get("fText"), Some(&Value::Null));
-    assert_eq!(once.get("fRawJson"), Some(&Value::Null));
+    // WP-031, amended 2026-11-19: `{}` is kept for a RawJson field.
+    assert_eq!(once.get("fRawJson"), Some(&json!({})));
     assert_eq!(
         once.get("fUuid"),
         Some(&json!("20202020-1c25-4d02-bf25-6aeccf7ea419"))
@@ -491,8 +501,108 @@ fn present_of_the_other_composites() {
     assert_eq!(shown["where"]["addressLat"], Value::Null);
     assert_eq!(shown["where"]["addressLng"], Value::Null);
     assert_eq!(shown["who"]["source"], Value::Null);
-    assert_eq!(shown["who"]["name"], Value::Null);
+    // WP-031, amended 2026-11-19: an actor's name is shown like a text part.
+    assert_eq!(shown["who"]["name"], json!(""));
+    assert_eq!(shown["who"]["workspaceMemberId"], Value::Null);
     assert_eq!(shown["who"]["context"], Value::Null);
+}
+
+#[test]
+fn raw_json_and_files_keep_their_empty_forms() {
+    let object = object(vec![
+        field(1, "j", FieldType::RawJson),
+        field(2, "k", FieldType::RawJson),
+        field(3, "f", FieldType::Files),
+        field(4, "g", FieldType::Files),
+        field(5, "a", FieldType::Array),
+        field(6, "m", FieldType::MultiSelect),
+    ]);
+    let mut input = Data::new();
+    input.insert("j".into(), json!({}));
+    input.insert("k".into(), json!([]));
+    input.insert("f".into(), json!([]));
+    input.insert("a".into(), json!([]));
+    input.insert("m".into(), json!([]));
+    let stored = canonicalize(&object, &input).unwrap();
+    assert_eq!(stored["j"], json!({}));
+    assert_eq!(stored["k"], json!([]));
+    assert_eq!(stored["f"], json!([]));
+    assert_eq!(stored["g"], Value::Null, "absent stays null");
+    // Array and MultiSelect: the API shows the same for both, so `[]` is null.
+    assert_eq!(stored["a"], Value::Null);
+    assert_eq!(stored["m"], Value::Null);
+    assert_eq!(canonicalize(&object, &stored).unwrap(), stored);
+    let shown = present(&object, &stored);
+    assert_eq!(shown["j"], json!({}));
+    assert_eq!(shown["k"], json!([]));
+    assert_eq!(shown["f"], json!([]));
+    assert_eq!(shown["g"], Value::Null);
+    assert_eq!(shown["a"], json!([]));
+}
+
+#[test]
+fn numeric_takes_a_number_or_a_decimal_string_and_keeps_either() {
+    let object = object(vec![
+        field(1, "n", FieldType::Numeric),
+        field(2, "x", FieldType::Number),
+    ]);
+    let numeric = |value: Value| {
+        let mut input = Data::new();
+        input.insert("n".into(), value);
+        canonicalize(&object, &input).map(|d| d["n"].clone())
+    };
+    for text in [
+        "0",
+        "12",
+        "-7",
+        "+7",
+        "0.5",
+        "-12.340",
+        "007",
+        "123456789012345678901234567890.5",
+    ] {
+        assert_eq!(numeric(json!(text)), Ok(json!(text)), "{text}");
+    }
+    assert_eq!(numeric(json!(42)), Ok(json!(42)));
+    assert_eq!(numeric(json!(2.5)), Ok(json!(2.5)));
+    assert_eq!(numeric(Value::Null), Ok(Value::Null));
+    let wrong = ShapeError::WrongType {
+        path: "n".to_string(),
+        expected: "number or decimal string",
+    };
+    for bad in [
+        json!(""),
+        json!("abc"),
+        json!("1e5"),
+        json!(" 1"),
+        json!("1 "),
+        json!("1."),
+        json!(".5"),
+        json!("+"),
+        json!("-"),
+        json!("--1"),
+        json!("1,5"),
+        json!(true),
+        json!([1]),
+    ] {
+        assert_eq!(numeric(bad.clone()), Err(wrong.clone()), "{bad}");
+    }
+    // A plain Number field still takes numbers only.
+    let mut input = Data::new();
+    input.insert("x".into(), json!("1"));
+    assert_eq!(
+        canonicalize(&object, &input).unwrap_err(),
+        ShapeError::WrongType {
+            path: "x".to_string(),
+            expected: "number"
+        }
+    );
+    // Shown unchanged, string or number.
+    let mut stored = empty_document(&object);
+    stored.insert("n".into(), json!("-12.340"));
+    assert_eq!(present(&object, &stored)["n"], json!("-12.340"));
+    stored.insert("n".into(), json!(42));
+    assert_eq!(present(&object, &stored)["n"], json!(42));
 }
 
 #[test]
