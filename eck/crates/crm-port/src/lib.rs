@@ -40,4 +40,5 @@ mod url_idna_table;
 mod url_nfc_table;
 pub mod validate_composite_fields;
 pub mod validate_date_fields;
+pub mod validate_links_and_files;
 pub mod validate_simple_fields;

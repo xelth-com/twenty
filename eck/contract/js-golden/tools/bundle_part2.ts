@@ -15,8 +15,12 @@ import { validateEmailsPrimaryEmailSubfieldOrThrow } from 'src/engine/api/common
 import { validateEmailsAdditionalEmailsSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-additional-emails-subfield-or-throw.util';
 import { validatePhonesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-phones-field-or-throw.util';
 import { emailSchema } from 'twenty-shared/utils';
+import { validateLinksFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-links-field-or-throw.util';
+import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
+import { parseArrayOrJsonStringToArray } from 'src/engine/api/graphql/graphql-query-runner/utils/parse-additional-items.util';
 export {
   dfIsValid, dfParse, Temporal, ACCEPTED_DATE_FORMATS, ACCEPTED_DATE_TIME_FORMATS, NON_ISO_DATE_FORMATS, parseToInstantOrThrow,
   emailSchema, validateFullNameFieldOrThrow, validateAddressFieldOrThrow, validateActorFieldOrThrow, validateCurrencyFieldOrThrow, validateEmailsFieldOrThrow, validateEmailsPrimaryEmailSubfieldOrThrow, validateEmailsAdditionalEmailsSubfieldOrThrow, validatePhonesFieldOrThrow,
+  validateLinksFieldOrThrow, validateFilesFieldOrThrow, parseArrayOrJsonStringToArray,
   validateDateFieldOrThrow, validateDateTimeFieldOrThrow, validateDateTimeFieldOrThrowFilter,
 };

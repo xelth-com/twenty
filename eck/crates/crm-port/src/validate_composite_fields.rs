@@ -48,7 +48,12 @@ const CODE: CommonQueryRunnerExceptionCode = CommonQueryRunnerExceptionCode::Inv
 
 type Exception = CommonQueryRunnerException;
 
-fn invalid_subfield(sub_field: &str, kind: &str, field_name: &str, friendly: &str) -> Exception {
+pub(crate) fn invalid_subfield(
+    sub_field: &str,
+    kind: &str,
+    field_name: &str,
+    friendly: &str,
+) -> Exception {
     CommonQueryRunnerException::new(
         format!("Invalid subfield {sub_field} for {kind} field \"{field_name}\""),
         CODE,
@@ -62,15 +67,16 @@ type Dispatch = Result<bool, Exception>;
 
 /// The shared walk of the six composite validators: raw-JSON pre-check, `Object.entries`, dispatch,
 /// original value back.
-fn walk_composite<F>(
+pub(crate) fn walk_composite<E, F>(
     value: JsValue<'_>,
     field_name: &str,
     kind: &str,
     friendly: &str,
     mut dispatch: F,
-) -> Result<Value, Exception>
+) -> Result<Value, E>
 where
-    F: FnMut(&str, &Value, &str) -> Dispatch,
+    E: From<Exception>,
+    F: FnMut(&str, &Value, &str) -> Result<bool, E>,
 {
     let pre_validated_value = validate_raw_json_field_or_throw(value, field_name, CODE)?;
     let entries: Vec<(String, Value)> = match &pre_validated_value {
@@ -98,7 +104,7 @@ where
     for (sub_field, sub_field_value) in &entries {
         let dotted = format!("{field_name}.{sub_field}");
         if !dispatch(sub_field, sub_field_value, &dotted)? {
-            return Err(invalid_subfield(sub_field, kind, field_name, friendly));
+            return Err(invalid_subfield(sub_field, kind, field_name, friendly).into());
         }
     }
     Ok(pre_validated_value)
