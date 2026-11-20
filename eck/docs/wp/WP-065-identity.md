@@ -220,3 +220,114 @@ gateway and the store:
    command that reads the password from standard input (never an argument,
    never an environment variable, never a file in the repository). The
    import creates users without passwords.
+
+## Stage 2 (WP-065b): what is built
+
+Read `eck/docs/upstream/12-sign-in-observed.md` and `eck/docs/notes/identity.md`
+first; the pure crate is not changed by this stage except where a decision
+above says so (a change to `crm-auth` is listed in the report with its
+reason).
+
+### The store
+
+Tables of our own, written only through one new interface of `crm-store`
+(an `AuthStore` trait beside `Store`): users (the e-mail lower-cased and
+unique; the password hash; no password is a valid state), memberships (user,
+workspace, the reference's user-workspace id, the workspace-member record's
+id, the role's id), sessions, login tokens, API keys, attempt counters.
+Lookups are by the secret's hash. Each of `crm-auth`'s write values is
+applied in one transaction with what it accompanies, the compare-and-set
+ones as compare-and-set (decision 5 of the review). Nothing secret is ever
+in a table, a log line or an error.
+
+### The import
+
+`crm-import --identity`: users and memberships from what the API key can
+read - the workspace-member records, and the roles with their members
+(`getRoles`; find in `eck/contract/v2.59.3/non-record-state/` which fields
+carry the user's id, the user-workspace id and the role). No password is
+imported; `--verify` compares the counts and every member's role with the
+reference. The import mark says the identity was imported.
+
+### The local commands
+
+The gateway's binary gains subcommands, each working on a store directory
+and never over the network: `user set-password` (the password from standard
+input, read without echo when it is a terminal), `user list` (e-mails and
+whether a password is set - never a hash), `key issue` (prints the secret
+once), `key revoke`, `session revoke-all` for a user.
+
+### The gateway: `ECK_CRM_NATIVE_IDENTITY=on`
+
+Needs `ECK_CRM_PUBLIC_ORIGINS` (decision 2); start-up fails without it, and
+on a store whose mark has no identity.
+
+1. **Answered natively**: `getPublicWorkspaceDataByDomain` and
+   `checkUserExists` (from the workspace state of WP-062 and the user
+   table), `getLoginTokenFromCredentials`, `getAuthTokensFromLoginToken`,
+   `signOut`, `currentUserSessions`; `renewToken` is refused by name
+   (decision 3). Each answers what the reference answers in the recorded
+   case of document 12 - status, code, message, the cookies with their
+   attributes (`Secure` exactly when the public origin is https), the
+   clearing cookies.
+2. **Every natively served request passes `check_request`** - records,
+   workspace state, everything. No caller, no answer: the refusal is the
+   reference's for that case. The caller's member is what `createdBy` and
+   `updatedBy` are made from; the development-mode module that asked the
+   reference who the caller is (`caller.rs`) is not used when native
+   identity is on.
+3. **Throttling** of sign-in: counters per account and per address in the
+   store, limits configurable (defaults: 10 failures per account and 50 per
+   address in 15 minutes). The reference was never seen to throttle, so the
+   refusal is ours: a GraphQL error with `extensions.code`
+   `eck_throttled`, the message "Too many attempts. Try again later.", and
+   a `Retry-After` header. A throttled attempt runs no password check and
+   is itself counted.
+4. **The bridge to the reference, development mode only.** While operations
+   are still forwarded (until WP-066 and after), a forwarded request must
+   reach the reference as the same person. So when native identity is on
+   and an upstream is configured: at a successful native exchange the
+   gateway performs the reference's exchange with the same credentials and
+   keeps the reference's session cookie **in memory only**, keyed by the
+   hash of our session; a forwarded request carries that cookie in place of
+   ours (our cookie and our tokens are never sent to the reference); at our
+   sign-out the reference's session is signed out too. After a restart the
+   bridge is empty: a forwarded request then gets the reference's own
+   "session invalid" answer and the user signs in again. This lives in one
+   module, says it is development-only, and is refused at start-up unless
+   the gateway listens on a loopback address.
+5. Mutations only on POST (decision 1); cross-origin answers carry no
+   credentials permission for an origin that is not configured.
+
+### Proof
+
+- Unit and executed tests for every table operation; the race of two
+  exchanges of one login token on the real store - exactly one session.
+- **The twin run of the exchange**: every case of document 12's refusal
+  table and the good path, sent to the reference and to us, compared after
+  redaction - status, code, message, cookie names and attributes. The
+  by-design differences are a short list in the notes (decisions 1, 3, 4
+  and the throttle); everything else `different 0`. At most ten failed
+  sign-ins against the reference in total.
+- With native identity on and a session signed in **through our gateway**:
+  the record replay, the workspace-state replay and the twin-write run of
+  WP-037 are still `different 0` (the tools sign in through the gateway;
+  the bridge carries the forwarded part).
+- A request without the cookie, with a foreign origin, after sign-out: each
+  refused before any store read of records (a test that counts the reads).
+- `fmt`; `clippy -D warnings`; `check-fork-diff.sh`; a pattern search for
+  secrets over everything committed.
+
+### Notes
+
+`eck/docs/notes/identity.md` continued: the tables; the twin table per
+case; the by-design differences; the bridge and its limits; what a role
+does **not** yet do (permissions are WP-067: until then every signed-in
+caller of the workspace is served alike, which the notes must say in their
+first paragraph).
+
+### Out of scope
+
+`GetCurrentUser` and the other caller operations (WP-066). Permissions
+(WP-067). Single sign-on, two-factor, invitations, password reset by
+e-mail, impersonation. The WMS's users.
