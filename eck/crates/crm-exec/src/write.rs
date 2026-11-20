@@ -565,6 +565,9 @@ impl Executor<'_> {
         let Some(object) = self.workspace.object_by_id(operation.object_id) else {
             return unsupported("an object that is not in the workspace's definitions");
         };
+        if let Some(why) = self.options.viewer_scope_refusal(object) {
+            return unsupported(why);
+        }
         if !self.options.served.contains(&object.id) {
             return unsupported(format!(
                 "records of `{}` are not served natively",
@@ -1321,6 +1324,9 @@ impl Executor<'_> {
                         "the target of `{name}` is not in the definitions"
                     ));
                 };
+                if let Some(why) = self.options.viewer_scope_refusal(target_object) {
+                    return unsupported(format!("the relation `{name}`: {why}"));
+                }
                 if !self.options.served.contains(&target) {
                     return unsupported(format!(
                         "the relation `{name}` to `{}`: records of it are not served natively",
@@ -1387,6 +1393,9 @@ impl Executor<'_> {
                     field.name
                 ));
             };
+            if let Some(why) = self.options.viewer_scope_refusal(target_object) {
+                return unsupported(format!("the relation `{}`: {why}", field.name));
+            }
             if !self.options.served.contains(&target) {
                 return unsupported(format!(
                     "the relation `{}` to `{}`: records of it are not served natively, so the foreign key cannot be checked",
@@ -1616,7 +1625,8 @@ impl Executor<'_> {
                 ));
             }
         }
-        // The NOT NULL columns, judged before the empty text becomes the stored null: a default of `''` satisfies the column.
+        // The NOT NULL columns: a default of `''` satisfies the column (and is stored as the `''`, WP-052); a client's `""` reached here as a null,
+        // `crm-port`'s text transformers having turned it into one, so it does not.
         // An update is judged on the columns it names (the rows already there were valid).
         let violated: Vec<String> = key_entries(object)
             .into_iter()

@@ -14,6 +14,7 @@ use crm_core::metadata::{FieldType, ObjectMetadata};
 use crm_store::{Bindings, Change, RecordKey, ReplaceKind, Store, StoreError, WriteBatch};
 
 use crate::api::TwentyApi;
+use crate::empty_text::find_empties;
 use crate::fetch::{Pager, ReadFailure};
 use crate::selection::{records_query, selection_of, Selection};
 
@@ -43,6 +44,10 @@ pub struct ObjectReport {
     pub api_total: Option<u64>,
     /// Fields the record API cannot show.
     pub left_out: Vec<(String, &'static str)>,
+    /// Per text field that holds an empty text (`''`, not null) in the reference: how many records do (WP-052).
+    pub empty_text: Vec<(String, u64)>,
+    /// Text fields the API refused the question "which records hold `''`" for; they stay null.
+    pub empty_text_unasked: Vec<(String, String)>,
 }
 
 impl ObjectReport {
@@ -59,6 +64,8 @@ impl ObjectReport {
             seconds: 0.0,
             api_total: None,
             left_out: Vec::new(),
+            empty_text: Vec::new(),
+            empty_text_unasked: Vec::new(),
         }
     }
 }
@@ -246,6 +253,11 @@ pub async fn import_object(
         return report;
     }
 
+    // Which records hold `''` where: the API shows `""` for that and for a null (WP-052).
+    let empties = find_empties(ctx.api, object).await;
+    report.empty_text = empties.counts();
+    report.empty_text_unasked = empties.unasked.clone();
+
     let query = records_query(object, &selection, ctx.page);
     let mut pager = Pager::new(ctx.api, object, query);
     let mut seen: HashSet<Uuid> = HashSet::new();
@@ -269,7 +281,8 @@ pub async fn import_object(
         let mut accepted: Vec<(Uuid, Data)> = Vec::new();
         for node in &nodes {
             match canonical_record(object, node) {
-                Ok((id, document)) => {
+                Ok((id, mut document)) => {
+                    empties.localize(id, &mut document);
                     if seen.insert(id) {
                         accepted.push((id, document));
                     } else {

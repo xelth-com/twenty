@@ -11,6 +11,7 @@ use crm_core::metadata::ObjectMetadata;
 use crm_store::{Bindings, Store};
 
 use crate::api::TwentyApi;
+use crate::empty_text::{check_empty_text, tally, text_leaves, EmptyTextChecks, Tally};
 use crate::fetch::{Pager, ReadFailure};
 use crate::import::{canonical_record, drop_unstored, stored_rows};
 use crate::selection::{records_query, selection_of, Selection};
@@ -52,6 +53,9 @@ pub struct ObjectVerify {
     /// True when the reason is that the key may not read the object (not a
     /// failure of the check: the import listed it as not readable too).
     pub not_readable: bool,
+    /// Per text field, the store's number of empty texts and nulls against
+    /// the reference's (WP-052).
+    pub empty_text: EmptyTextChecks,
 }
 
 impl ObjectVerify {
@@ -60,6 +64,7 @@ impl ObjectVerify {
             && self.differences == 0
             && self.missing_in_store == 0
             && self.extra_in_store == 0
+            && self.empty_text.wrong().next().is_none()
     }
 }
 
@@ -168,7 +173,10 @@ pub async fn verify_object(
         seconds: 0.0,
         unread: None,
         not_readable: false,
+        empty_text: EmptyTextChecks::default(),
     };
+    let leaves = text_leaves(object);
+    let mut tallies = vec![Tally::default(); leaves.len()];
     let selection = selection_of(object);
     let mut pager = Pager::new(api, object, records_query(object, &selection, page));
     let mut seen: HashSet<Uuid> = HashSet::new();
@@ -225,6 +233,7 @@ pub async fn verify_object(
                 }
                 Some(row) => {
                     result.compared += 1;
+                    tally(&leaves, &mut tallies, &row.data);
                     // The same exclusions as the import's: the API adds a
                     // file's signed `url` even when it is not selected.
                     let mut api_record = api_record.clone();
@@ -273,6 +282,24 @@ pub async fn verify_object(
                 }
             }
             Err(e) => result.unread = Some(format!("listing the store: {e}")),
+        }
+    }
+    // The empty texts: `''` and null told apart, field by field (the API shows both as `""`, so the comparison
+    // above cannot see them).
+    if result.unread.is_none() && result.missing_in_store == 0 && result.extra_in_store == 0 {
+        if let Some(total) = pager.total {
+            result.empty_text = check_empty_text(api, object, total, &tallies).await;
+            for check in result.empty_text.wrong() {
+                let counts = |t: Tally| serde_json::json!({"empty": t.empty, "null": t.null});
+                findings.add(Difference {
+                    object: object.name_singular.clone(),
+                    id: "<counts>".into(),
+                    key: format!("{} (empty text, null)", check.leaf),
+                    stored: counts(check.store),
+                    shown: counts(check.store),
+                    api: counts(check.reference),
+                });
+            }
         }
     }
     result.seconds = started.elapsed().as_secs_f64();

@@ -404,6 +404,7 @@ fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store:
         source: "http://127.0.0.1:3411".into(),
         at: "2026-11-19T10:00:00.000000Z".into(),
         objects,
+        viewer_scoped: Vec::new(),
     }
 }
 
@@ -682,6 +683,62 @@ fn a_marked_store_starts_serves_what_is_marked_and_never_what_is_not() {
             }
             other => panic!("{other:?}"),
         }
+    });
+}
+
+/// WP-052: the objects the mark lists as viewer-scoped are refused by name with a start-up from the mark, and a
+/// mark that lists one the definitions do not have is the mark of other definitions.
+#[test]
+fn a_viewer_scoped_object_of_the_mark_is_refused_by_name_and_the_others_are_served() {
+    run(async {
+        let mut mark = mark_of(
+            WORKSPACE,
+            vec![marked(PERSON, "person", 0), marked(COMPANY, "company", 0)],
+        );
+        mark.viewer_scoped = vec![Uuid::from_u128(COMPANY)];
+        let (_dir, config) = imported(WORKSPACE, Some(Some(mark.clone()))).await;
+        let native = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .unwrap();
+        let body = |text: &str| serde_json::to_vec(&json!({"query": text})).unwrap();
+        match native
+            .handle(&body("query Q { companies { totalCount } }"))
+            .await
+        {
+            crm_gateway::native::Verdict::Refused(answer) => {
+                let message = answer["errors"][0]["message"].as_str().unwrap();
+                assert!(
+                    message.contains(
+                        "records of `company` depend on who asks; sessions are not built yet"
+                    ),
+                    "{message}"
+                );
+                assert_eq!(answer["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+            }
+            other => panic!("{other:?}"),
+        }
+        match native
+            .handle(&body("query Q { people { totalCount } }"))
+            .await
+        {
+            crm_gateway::native::Verdict::Answer(answer) => {
+                assert_eq!(answer["data"]["people"]["totalCount"], 0);
+            }
+            other => panic!("{other:?}"),
+        }
+        drop(native);
+        // an id the definitions do not have
+        mark.viewer_scoped = vec![Uuid::from_u128(0x9999)];
+        let (_dir, config) = imported(WORKSPACE, Some(Some(mark))).await;
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("viewer-scoped") && text.contains("definitions"),
+            "{text}"
+        );
     });
 }
 

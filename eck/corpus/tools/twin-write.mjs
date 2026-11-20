@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { Ids, makeServer, firstDiff, mapIdsToA, wellFormedRecent, isUuidShaped } from './twin-lib.mjs';
+import { Ids, makeServer, firstDiff, mapIdsToA, wellFormedRecent, isUuidShaped, textLeaves } from './twin-lib.mjs';
 import { loadDefinitions, recordedSteps, generatedSteps, selectionOf, textOf, upperFirst, MARKER, SIDE } from './twin-cases.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -65,7 +65,7 @@ if (SETS.includes('recorded')) {
 }
 if (SETS.includes('many')) {
   const probe = lib.object('eckProbe');
-  steps.push(...generatedSteps(lib, probe, { source: 'many', selection: selectionOf(lib, probe), targets: new Map(), prefix: 'many', sections: 'CDEF' }));
+  steps.push(...generatedSteps(lib, probe, { source: 'many', selection: selectionOf(lib, probe), targets: new Map(), prefix: 'many', sections: 'CDEFG' }));
 }
 let selected = steps.filter((s) => TAGS.length === 0 || TAGS.includes(s.tag));
 
@@ -137,6 +137,7 @@ const resolveValue = (value, side) => {
 };
 const labelOfAId = (() => { let cache = null; let size = -1; return (id) => { if (size !== ids.bToA.size) { cache = new Map(); for (const [k, v] of ids.byLabel) if (k.startsWith('A/')) cache.set(v.toLowerCase(), k.slice(2)); size = ids.bToA.size; } return cache.get(id); }; })();
 
+const deletedOrNotText = '{or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}';
 const IS_REFUSAL = (r) => r.json?.errors?.[0]?.extensions?.code === 'eck_unsupported';
 const refusalReason = (r) => String(r.json.errors[0].message).replace(/^not served natively: /, '');
 
@@ -268,6 +269,37 @@ const runStep = async (s) => {
   if (sinceReadback.length >= 40) await readBack();
 };
 
+/** WP-052: of the records of `chunk`, which hold an `''` (not a null) in which text, on each side; a Map from the A id of a record
+ *  to a description of the disagreement. One question per side for the chunk (any text field holds `''`); only when the two answers
+ *  differ, one per text field. A side that refuses the question (`eck_unsupported`) is not compared (counted in `emptyTextRefused`). */
+const emptyTextRefused = { n: 0 };
+const emptyTextDifferences = async (object, chunk) => {
+  const differing = new Map();
+  const leaves = textLeaves(lib.fieldsOf(object));
+  if (!leaves.length) return differing;
+  const asked = async (side, conditions) => {
+    const server = side === 'A' ? A : B;
+    const idsOfSide = chunk.map((l) => ids.of(l, side));
+    const q = `query { ${object.namePlural}(filter: {and: [{id: {in: ${JSON.stringify(idsOfSide)}}}, ${deletedOrNotText}, {or: [${conditions.join(', ')}]}]}, first: 200, orderBy: [{ id: AscNullsFirst }]) { edges { node { id } } } }`;
+    const r = await server.gql(q, undefined, KEY);
+    if (IS_REFUSAL(r)) return null;
+    if (!r.json?.data) throw new Error(`the empty-text question failed on ${side}: ${JSON.stringify(r.json).slice(0, 200)}`);
+    return new Set(r.json.data[object.namePlural].edges.map((e) => (side === 'B' ? (ids.bToA.get(e.node.id.toLowerCase()) ?? e.node.id.toLowerCase()) : e.node.id.toLowerCase())));
+  };
+  const sameSet = (x, y) => x.size === y.size && [...x].every((v) => y.has(v));
+  const use = leaves;
+  const [a, b] = [await asked('A', use.map((l) => l.filter)), await asked('B', use.map((l) => l.filter))];
+  if (b === null || a === null) { emptyTextRefused.n++; return differing; }
+  if (sameSet(a, b)) return differing;
+  for (const leaf of use) {
+    const [la, lb] = [await asked('A', [leaf.filter]), await asked('B', [leaf.filter])];
+    if (la === null || lb === null) continue;
+    for (const id of new Set([...la, ...lb])) if (la.has(id) !== lb.has(id)) differing.set(id, `${leaf.display}: ${la.has(id) ? "''" : 'null or a value'} on the reference, ${lb.has(id) ? "''" : 'null or a value'} on the gateway`);
+  }
+  for (const id of new Set([...a, ...b])) if (a.has(id) !== b.has(id) && !differing.has(id)) differing.set(id, 'an empty text in some field');
+  return differing;
+};
+
 /** Read every record touched since the last read-back from both sides and compare them (soft-deleted ones included). */
 const readBack = async (labels = null) => {
   const wanted = [...new Set(labels ?? sinceReadback)].filter((l) => known.has(l) && !dead.has(l));
@@ -300,12 +332,13 @@ const readBack = async (labels = null) => {
         for (const l of chunk) readbacks.push({ label: l, object: name, outcome: 'different', diff: { path: '/', a: JSON.stringify(ra.json).slice(0, 200), b: JSON.stringify(rb.json).slice(0, 200) } });
         continue;
       }
+      const empties = await emptyTextDifferences(object, chunk);
       for (const l of chunk) {
         const idA = ids.of(l, 'A').toLowerCase();
         const issuesA = []; const issuesB = [];
         const a = na.has(idA) ? normaliseRecord(na.get(idA), l, issuesA) : null;
         const b = nb.has(idA) ? normaliseRecord(nb.get(idA), l, issuesB) : null;
-        const diff = firstDiff(a, b);
+        const diff = firstDiff(a, b) ?? (empties.get(idA) ? { path: `(empty text) ${empties.get(idA)}`, a: 'see the reference', b: 'see the gateway' } : null);
         readbacks.push(diff || issuesA.length || issuesB.length
           ? { label: l, object: name, outcome: 'different', diff: diff ?? { path: '(instant)', a: issuesA.join('; '), b: issuesB.join('; ') } }
           : { label: l, object: name, outcome: 'equal', present: a !== null });
@@ -383,6 +416,7 @@ table('per object (answers)', (r) => [r.object], results);
 const rb = { equal: readbacks.filter((r) => r.outcome === 'equal').length, refused: readbacks.filter((r) => r.outcome === 'refused').length, different: readbacks.filter((r) => r.outcome === 'different').length };
 log(`\nread-backs: ${readbacks.length} records; equal ${rb.equal} (of which absent on both: ${readbacks.filter((r) => r.outcome === 'equal' && !r.present).length}), refused ${rb.refused}, different ${rb.different}`);
 log(`skipped (their record's create was refused): ${skipped}`);
+log(`empty text ('' and null told apart by filter): asked once per read-back chunk of each object, the two sides' sets compared; chunks the gateway refused to answer: ${emptyTextRefused.n}`);
 log(`cleanup: ${cleanup.destroyedCalls} destroy calls; records left on either side afterwards: ${cleanup.left}; destroys or checks that failed: ${cleanup.failed}`);
 const reasons = new Map();
 for (const r of results.filter((x) => x.outcome === 'refused')) reasons.set(r.reason, (reasons.get(r.reason) ?? 0) + 1);

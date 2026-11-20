@@ -121,6 +121,25 @@ pub struct Options {
     /// some records: the import mark's `withheld`). A request that selects,
     /// filters, orders or aggregates by one of them is refused by name.
     pub withheld: HashMap<Uuid, HashSet<String>>,
+    /// The objects whose records depend on who asks (the import mark's
+    /// `viewer_scoped`, WP-052): the store holds the rows one viewer saw, and
+    /// in development mode the caller of a request is not known, so every
+    /// answer about such an object would be a guess. A read or write whose
+    /// root, relation, ordering or filter reaches one is refused by name,
+    /// before the object's being served is even asked.
+    pub viewer_scoped: HashSet<Uuid>,
+}
+
+impl Options {
+    /// The refusal text when `object` is viewer-scoped.
+    pub fn viewer_scope_refusal(&self, object: &ObjectMetadata) -> Option<String> {
+        self.viewer_scoped.contains(&object.id).then(|| {
+            format!(
+                "records of `{}` depend on who asks; sessions are not built yet",
+                object.name_singular
+            )
+        })
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -280,6 +299,9 @@ impl Executor<'_> {
         let Some(object) = self.workspace.object_by_id(operation.object_id) else {
             return unsupported("an object that is not in the workspace's definitions");
         };
+        if let Some(why) = self.options.viewer_scope_refusal(object) {
+            return unsupported(why);
+        }
         if !self.options.served.contains(&object.id) {
             return unsupported(format!(
                 "records of `{}` are not served natively",
@@ -380,6 +402,9 @@ impl Executor<'_> {
                 let Some(target) = self.workspace.object_by_id(via.target) else {
                     return unsupported("an object that is not in the workspace's definitions");
                 };
+                if let Some(why) = self.options.viewer_scope_refusal(target) {
+                    return unsupported(format!("`orderBy` on `{}`: {why}", term.leaf.display));
+                }
                 if !self.options.served.contains(&target.id) {
                     return unsupported(format!(
                         "`orderBy` on `{}`: records of `{}` are not served natively",
@@ -655,6 +680,25 @@ impl Executor<'_> {
         Ok(())
     }
 
+    /// A key of a filter or an ordering that names a relation to an object whose records depend on who asks
+    /// reaches that object's records: refused by name (WP-052). (Any other relation in a filter is refused by the
+    /// compiler, with its own words.)
+    fn guard_viewer_scope(&self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
+        let target = object
+            .field_by_name(key)
+            .filter(|field| field.field_type.is_relation())
+            .and_then(|field| field.relation.as_ref())
+            .and_then(|relation| relation.target_object_id)
+            .and_then(|id| self.workspace.object_by_id(id));
+        if let Some(why) = target.and_then(|target| self.options.viewer_scope_refusal(target)) {
+            return unsupported(format!(
+                "`{key}` of `{}` in a filter or an ordering: {why}",
+                object.name_singular
+            ));
+        }
+        Ok(())
+    }
+
     /// Every name used as a key in a filter or an ordering (field names, parts,
     /// operators - an operator is never a withheld key, and a key that is
     /// only an operand's name cannot occur: operands are values).
@@ -663,6 +707,7 @@ impl Executor<'_> {
             Value::Object(map) => {
                 for (key, inner) in map {
                     self.guard_key(object, key)?;
+                    self.guard_viewer_scope(object, key)?;
                     self.guard_arguments(object, inner)?;
                 }
             }
@@ -693,6 +738,16 @@ impl Executor<'_> {
                     join_key, target, ..
                 } => {
                     self.guard_key(object, join_key)?;
+                    if let Some(why) = self
+                        .workspace
+                        .object_by_id(target.object_id)
+                        .and_then(|target| self.options.viewer_scope_refusal(target))
+                    {
+                        return unsupported(format!(
+                            "the relation selected in `{}`: {why}",
+                            object.name_singular
+                        ));
+                    }
                     if !self.options.served.contains(&target.object_id) {
                         let name = self
                             .workspace
@@ -709,6 +764,12 @@ impl Executor<'_> {
                     let Some(target) = self.workspace.object_by_id(many.target) else {
                         return unsupported("an object that is not in the workspace's definitions");
                     };
+                    if let Some(why) = self.options.viewer_scope_refusal(target) {
+                        return unsupported(format!(
+                            "the relation `{}` selected in `{}`: {why}",
+                            many.field, object.name_singular
+                        ));
+                    }
                     if !self.options.served.contains(&target.id) {
                         return unsupported(format!(
                             "the relation `{}` selected in `{}`: records of `{}` are not served natively",

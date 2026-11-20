@@ -275,6 +275,7 @@ async fn fixture_with(extra: Vec<Change>) -> Fixture {
         served: HashSet::from([Uuid::from_u128(PERSON), Uuid::from_u128(COMPANY)]),
         text_order: TextOrder::CodePoint,
         withheld: Default::default(),
+        viewer_scoped: Default::default(),
     };
     Fixture {
         store: Recording {
@@ -1071,6 +1072,7 @@ test!(an_object_that_is_not_served_is_refused, |f| {
             served: HashSet::from([Uuid::from_u128(PERSON)]),
             text_order: TextOrder::CodePoint,
             withheld: Default::default(),
+            viewer_scoped: Default::default(),
         },
         ..fixture().await
     };
@@ -1791,5 +1793,225 @@ test!(
             Err(ExecError::Unsupported(m)) => assert!(m.contains("`position` of `company`"), "{m}"),
             other => panic!("{other:?}"),
         }
+    }
+);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// WP-052, part B: an empty text is not a null. Every expected answer below is what the reference answered, asked on
+// 2026-11-20 and recorded in `eck/contract/v2.59.3/empty-text/` (`summary.json`, `mixed.classes` and `mixed.order`):
+// on `person.avatarUrl`, which holds `''` (seeded) and nulls (records made for the question) and values. Here the
+// text field is `jobTitle`; people 1, 3 and 6 hold a value, 2 and 5 a null, 7 and 8 an empty text (4 is deleted).
+// ---------------------------------------------------------------------------------------------------------------------
+
+fn empty_and_null_people(ws: &WorkspaceMetadata) -> Vec<Change> {
+    vec![
+        create(ws, PERSON, 7, json!({"jobTitle": "", "position": 7})),
+        create(ws, PERSON, 8, json!({"jobTitle": "", "position": 8})),
+    ]
+}
+
+test_with!(
+    the_filters_tell_an_empty_text_from_a_null_as_the_reference_does,
+    empty_and_null_people,
+    |f| {
+        let by = |operator: &str, operand: &str| json!({"jobTitle": {operator: serde_json::from_str::<Value>(operand).unwrap()}});
+        // (operator, operand, the people it picks): the table of the reference on a column with all three kinds
+        let table: [(&str, &str, &[&str]); 11] = [
+            // `is NULL` picks the nulls and the empty texts; `is NOT_NULL` the values and the empty texts
+            ("is", "\"NULL\"", &["2", "5", "7", "8"]),
+            ("is", "\"NOT_NULL\"", &["1", "3", "6", "7", "8"]),
+            // `eq ""` picks both, `neq ""` neither, `in [""]` only the empty texts
+            ("eq", "\"\"", &["2", "5", "7", "8"]),
+            ("neq", "\"\"", &["1", "3", "6"]),
+            ("in", "[\"\"]", &["7", "8"]),
+            // a pattern with a character-less match: every text, the empty one included, never a null
+            ("ilike", "\"%%\"", &["1", "3", "6", "7", "8"]),
+            ("like", "\"%%\"", &["1", "3", "6", "7", "8"]),
+            // the empty pattern is the null-equivalent one: both
+            ("ilike", "\"\"", &["2", "5", "7", "8"]),
+            ("like", "\"\"", &["2", "5", "7", "8"]),
+            // a value nobody holds: nobody; `neq` of it picks every record (a null and an empty text are not that value)
+            ("eq", "\"x\"", &[]),
+            ("neq", "\"x\"", &["1", "2", "3", "5", "6", "7", "8"]),
+        ];
+        for (operator, operand, expected) in table {
+            let picked = filtered(&f, by(operator, operand)).await;
+            assert_eq!(picked, expected, "jobTitle {operator} {operand}");
+        }
+        // a negation is unknown for a null (Kleene), and an empty text is not null
+        assert_eq!(
+            filtered(&f, json!({"not": {"jobTitle": {"in": [""]}}})).await,
+            ["1", "3", "6"],
+            "a null is neither in [\"\"] nor not in it"
+        );
+        // and a composite part: the full name's last name, absent -> null
+        assert_eq!(
+            filtered(&f, json!({"name": {"lastName": {"is": "NULL"}}})).await,
+            ["3", "5", "6", "7", "8"]
+        );
+    }
+);
+
+test_with!(
+    the_four_placements_put_an_empty_text_between_the_nulls_and_the_values,
+    empty_and_null_people,
+    |f| {
+        // jobTitle: nulls 2, 5; empty texts 7, 8; values 6 ("Eng 2"), 1 ("Engineer"), 3 ("engineer"), by code point.
+        // The reference, on person.avatarUrl: AscNullsFirst nulls, '', values; AscNullsLast '', values, nulls;
+        // DescNullsFirst nulls, values, ''; DescNullsLast values, '', nulls - equal ids in id order.
+        let order = |dir: &str| json!({"orderBy": [{"jobTitle": dir}]});
+        assert_eq!(
+            people(&f, order("AscNullsFirst")).await,
+            ["2", "5", "7", "8", "6", "1", "3"]
+        );
+        assert_eq!(
+            people(&f, order("AscNullsLast")).await,
+            ["7", "8", "6", "1", "3", "2", "5"]
+        );
+        assert_eq!(
+            people(&f, order("DescNullsFirst")).await,
+            ["2", "5", "3", "1", "6", "7", "8"]
+        );
+        assert_eq!(
+            people(&f, order("DescNullsLast")).await,
+            ["3", "1", "6", "7", "8", "2", "5"]
+        );
+    }
+);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// WP-052, part A: an object whose records depend on who asks is refused by name wherever it is reached.
+// ---------------------------------------------------------------------------------------------------------------------
+
+async fn viewer_scoped(f: &Fixture, object: u128) -> Fixture {
+    Fixture {
+        options: Options {
+            viewer_scoped: HashSet::from([Uuid::from_u128(object)]),
+            ..f.options.clone()
+        },
+        ..fixture().await
+    }
+}
+
+async fn viewer_refusal(f: &Fixture, query: &str) -> String {
+    match answer(f, query, json!({})).await {
+        Err(ExecError::Unsupported(message)) => message,
+        other => panic!("{query}: expected a refusal, got {other:?}"),
+    }
+}
+
+test!(
+    an_object_whose_records_depend_on_who_asks_is_refused_at_the_root_the_relation_the_ordering_and_the_filter,
+    |f| {
+        let companies = viewer_scoped(&f, COMPANY).await;
+        // the root, as a list, a single record and an aggregate
+        for query in [
+            "query Q { companies { edges { node { id } } } }",
+            "query Q { companies { totalCount } }",
+            "query Q { company(filter: {id: {eq: \"00000000-0000-4000-8000-0000000000c1\"}}) { id } }",
+        ] {
+            let why = viewer_refusal(&companies, query).await;
+            assert!(
+                why.contains("records of `company` depend on who asks; sessions are not built yet"),
+                "{query}: {why}"
+            );
+        }
+        // a to-one relation selected in another object's records
+        let why = viewer_refusal(
+            &companies,
+            "query Q { people { edges { node { id company { id name } } } } }",
+        )
+        .await;
+        assert!(
+            why.contains("depend on who asks") && why.contains("company"),
+            "{why}"
+        );
+        // a to-many relation selected in another object's records
+        let scoped_people = viewer_scoped(&f, PERSON).await;
+        let why = viewer_refusal(
+            &scoped_people,
+            "query Q { companies { edges { node { id people { totalCount } } } } }",
+        )
+        .await;
+        assert!(
+            why.contains("`people`") && why.contains("depend on who asks"),
+            "{why}"
+        );
+        // an ordering by a field of the related record
+        let why = viewer_refusal(
+            &companies,
+            "query Q { people(orderBy: [{company: {position: AscNullsLast}}]) { edges { node { id } } } }",
+        )
+        .await;
+        assert!(
+            why.contains("ordering") && why.contains("depend on who asks"),
+            "{why}"
+        );
+        // a filter through the relation
+        let why = viewer_refusal(
+            &companies,
+            "query Q { people(filter: {company: {name: {eq: \"x\"}}}) { edges { node { id } } } }",
+        )
+        .await;
+        assert!(
+            why.contains("filter") && why.contains("depend on who asks"),
+            "{why}"
+        );
+        let why = viewer_refusal(
+            &companies,
+            "query Q { people(filter: {and: [{vip: {eq: true}}, {not: {company: {name: {eq: \"x\"}}}}]}) { totalCount } }",
+        )
+        .await;
+        assert!(why.contains("depend on who asks"), "{why}");
+        // it is checked before the object's being served is: an object left out of `served` says why it is scoped
+        let both = Fixture {
+            options: Options {
+                served: HashSet::from([Uuid::from_u128(PERSON)]),
+                ..companies.options.clone()
+            },
+            ..viewer_scoped(&f, COMPANY).await
+        };
+        let why = viewer_refusal(&both, "query Q { companies { totalCount } }").await;
+        assert!(why.contains("depend on who asks"), "{why}");
+        // what does not reach it is served: the other object, and its join column (a filter on `companyId` and the
+        // column selected read the person's own record, not the company's)
+        assert_eq!(people(&companies, json!({})).await, ["1", "2", "3", "5", "6"]);
+        assert_eq!(
+            filtered(&companies, json!({"companyId": {"eq": uuid(0xc1)}})).await,
+            ["1", "2"]
+        );
+        let data = answer(
+            &companies,
+            "query Q { people { edges { node { id companyId } } } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(data["people"]["edges"].as_array().unwrap().len(), 5);
+        // with nothing viewer-scoped the same requests are answered
+        assert!(answer(&f, "query Q { companies { totalCount } }", json!({}))
+            .await
+            .is_ok());
+    }
+);
+
+test_with!(
+    the_aggregates_count_an_empty_text_as_empty_as_the_reference_does,
+    empty_and_null_people,
+    |f| {
+        // the reference, on person.avatarUrl (245 '' and 955 values among 1200) and company.tagline (599 '', nothing else):
+        // countNotEmpty 955 / 0, countEmpty 245 / 599, countUniqueValues 99 / 0 - an '' is no value
+        let data = answer(
+            &f,
+            "query Q { people { totalCount countNotEmptyJobTitle countEmptyJobTitle countUniqueValuesJobTitle } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        // live people: values 1, 3, 6; nulls 2, 5; empty texts 7, 8
+        assert_eq!(data["people"]["totalCount"], 7);
+        assert_eq!(data["people"]["countNotEmptyJobTitle"], 3);
+        assert_eq!(data["people"]["countEmptyJobTitle"], 4);
+        assert_eq!(data["people"]["countUniqueValuesJobTitle"], 3);
     }
 );

@@ -12,8 +12,8 @@ use crm_import::mark::{describe_mark, write_mark};
 use crm_import::verify::Findings;
 use crm_import::{
     beside, import_all, import_exit_code, imported_objects, load_workspace, objects_to_copy,
-    parse_args, summary, verified_objects, verify_all, verify_exit_code, verify_report, Config,
-    USAGE,
+    parse_args, read_viewer_scoped, summary, verified_objects, verify_all, verify_exit_code,
+    verify_report, Config, USAGE,
 };
 use crm_store::{Options, StandaloneStore};
 
@@ -67,6 +67,10 @@ async fn mark_only(config: &Config) -> Result<i32> {
     let workspace = crm_core::metadata::workspace_from_api_json(&document)
         .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
     let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
+    let viewer_scoped = match &config.viewer_scoped {
+        Some(path) => Some(read_viewer_scoped(path, &workspace)?),
+        None => None,
+    };
     let store = StandaloneStore::open_existing(
         &config.to,
         Options {
@@ -82,6 +86,7 @@ async fn mark_only(config: &Config) -> Result<i32> {
         &now(),
         &objects,
         true,
+        viewer_scoped.as_deref(),
     )
     .await?;
     eprintln!("{}", describe_mark(&mark));
@@ -114,6 +119,10 @@ async fn run(config: Config) -> Result<i32> {
         workspace.objects().iter().filter(|o| o.is_active).count()
     );
     let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
+    let viewer_scoped = match &config.viewer_scoped {
+        Some(path) => Some(read_viewer_scoped(path, &workspace)?),
+        None => None,
+    };
 
     if config.verify && !config.to.exists() {
         bail!("there is no store at {}", config.to.display());
@@ -143,6 +152,7 @@ async fn run(config: Config) -> Result<i32> {
                 &now(),
                 &clean,
                 false,
+                viewer_scoped.as_deref(),
             )
             .await?;
             eprintln!("{}", describe_mark(&mark));
@@ -169,6 +179,7 @@ async fn run(config: Config) -> Result<i32> {
                 &now(),
                 &copied,
                 false,
+                viewer_scoped.as_deref(),
             )
             .await?;
             eprintln!("{}", describe_mark(&mark));

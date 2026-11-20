@@ -207,9 +207,20 @@ impl Native {
             .filter(|marked| !marked.withheld.is_empty())
             .map(|marked| (marked.id, marked.withheld.iter().cloned().collect()))
             .collect();
-        Ok(Native::assemble(
-            store, workspace, served, withheld, unserved, text_order,
-        ))
+        // The objects whose records depend on who asks (WP-052). An id the definitions do not have is a mark of other
+        // definitions, like a marked object they do not have.
+        let mut viewer_scoped = HashSet::new();
+        for id in &mark.viewer_scoped {
+            if workspace.object_by_id(*id).is_none() {
+                bail!(
+                    "native serving: the import mark of the store at {at} lists the viewer-scoped object {id},                      which the definitions do not have: they are not the definitions this store was imported                      with. Point ECK_CRM_NATIVE_DEFINITIONS at the definitions.json written beside the store"
+                );
+            }
+            viewer_scoped.insert(*id);
+        }
+        let mut native = Native::assemble(store, workspace, served, withheld, unserved, text_order);
+        native.options.viewer_scoped = viewer_scoped;
+        Ok(native)
     }
 
     fn assemble(
@@ -227,6 +238,7 @@ impl Native {
                 served,
                 text_order,
                 withheld,
+                viewer_scoped: HashSet::new(),
             },
             unserved,
             writes: None,
@@ -299,6 +311,12 @@ impl Native {
             unserved,
             text_order,
         ))
+    }
+
+    /// Marks the objects whose records depend on who asks (WP-052). [`Native::from_mark`] takes them from the import
+    /// mark; this is for a state built without one (tests).
+    pub fn set_viewer_scoped(&mut self, objects: HashSet<Uuid>) {
+        self.options.viewer_scoped = objects;
     }
 
     /// Defines the table of every object at start-up.

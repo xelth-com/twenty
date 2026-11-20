@@ -12,6 +12,7 @@ use crm_core::metadata::{
     WORKSPACE_QUERY,
 };
 use crm_import::api::{ApiError, Endpoint, HttpApi, RetryPolicy, Secret, TwentyApi};
+use crm_import::empty_text::TextLeaf;
 use crm_import::fetch::fetch_definitions;
 use crm_import::import::{ImportContext, Outcome, Rejects};
 use crm_import::mark::{describe_mark, write_mark, WITHHELD_MARKER};
@@ -121,6 +122,32 @@ fn fields_of(object: &str, base: u64) -> Vec<Value> {
 struct MockTwenty {
     notes: Mutex<Vec<Value>>,
     page_requests: Mutex<Vec<(String, Value)>>,
+    /// WP-052: per text leaf of the notes (`name`, `fullName.firstName`, `fullName.lastName`), the ids of the records
+    /// that hold `''` in the reference, and those that hold null (every other record holds a value there).
+    empties: Mutex<std::collections::HashMap<&'static str, Vec<String>>>,
+    nulls: Mutex<std::collections::HashMap<&'static str, Vec<String>>>,
+    /// Leaves whose question the API answers with an error (an operator it does not offer).
+    unaskable: Mutex<Vec<&'static str>>,
+    /// The questions asked about empty texts (the text of each query).
+    questions: Mutex<Vec<String>>,
+}
+
+/// The three text leaves of the mock's notes, as the importer names them.
+fn mock_leaves() -> Vec<(&'static str, TextLeaf)> {
+    let leaf = |display: &'static str, path: &[&str]| {
+        (
+            display,
+            TextLeaf {
+                path: path.iter().map(|s| s.to_string()).collect(),
+                display: display.to_string(),
+            },
+        )
+    };
+    vec![
+        leaf("name", &["name"]),
+        leaf("fullName.firstName", &["fullName", "firstName"]),
+        leaf("fullName.lastName", &["fullName", "lastName"]),
+    ]
 }
 
 impl MockTwenty {
@@ -128,7 +155,71 @@ impl MockTwenty {
         MockTwenty {
             notes: Mutex::new(notes),
             page_requests: Mutex::new(Vec::new()),
+            empties: Mutex::new(Default::default()),
+            nulls: Mutex::new(Default::default()),
+            unaskable: Mutex::new(Vec::new()),
+            questions: Mutex::new(Vec::new()),
         }
+    }
+
+    /// The answer to one of the importer's questions about empty texts: the records that satisfy the condition the
+    /// query holds, as `{id}` nodes (a condition the mock does not know satisfies nobody).
+    fn question(&self, query: &str, first: usize, after: &Value) -> Value {
+        self.questions.lock().unwrap().push(query.to_string());
+        let ids: Vec<String> = self
+            .notes
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|n| n["id"].as_str().unwrap().to_string())
+            .collect();
+        for (display, leaf) in mock_leaves() {
+            let asked =
+                query.contains(&leaf.empty_filter()) || query.contains(&leaf.non_null_filter());
+            if asked && self.unaskable.lock().unwrap().contains(&display) {
+                return json!({"errors": [{"message": format!("Field \"{display}\" does not offer this operator"), "extensions": {"code": "BAD_USER_INPUT"}}], "data": null});
+            }
+        }
+        let mut matched: Vec<String> = Vec::new();
+        for (display, leaf) in mock_leaves() {
+            if query.contains(&leaf.empty_filter()) {
+                if let Some(held) = self.empties.lock().unwrap().get(display) {
+                    matched.extend(held.iter().cloned());
+                }
+            }
+            if query.contains(&leaf.non_null_filter()) {
+                // the nulls the test names; else every record shown "" here that the reference does not hold an `''` for
+                let named = self.nulls.lock().unwrap().get(display).cloned();
+                let nulls = named.unwrap_or_else(|| {
+                    let empties = self
+                        .empties
+                        .lock()
+                        .unwrap()
+                        .get(display)
+                        .cloned()
+                        .unwrap_or_default();
+                    self.notes
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .filter(|note| {
+                            let mut shown: &Value = note;
+                            for key in &leaf.path {
+                                shown = &shown[key.as_str()];
+                            }
+                            (shown.is_null() || *shown == "")
+                                && !empties.contains(&note["id"].as_str().unwrap().to_string())
+                        })
+                        .map(|note| note["id"].as_str().unwrap().to_string())
+                        .collect()
+                });
+                matched.extend(ids.iter().filter(|id| !nulls.contains(id)).cloned());
+            }
+        }
+        matched.sort();
+        matched.dedup();
+        let nodes: Vec<Value> = matched.iter().map(|id| json!({"id": id})).collect();
+        json!({"data": {"notes": Self::connection(&nodes, first, after, Some(nodes.len()))}})
     }
 
     fn connection(nodes: &[Value], first: usize, after: &Value, total: Option<usize>) -> Value {
@@ -217,6 +308,10 @@ impl TwentyApi for MockTwenty {
                     .and_then(|rest| rest.split(',').next())
                     .and_then(|n| n.trim().parse::<usize>().ok())
                     .expect("a page size");
+                // the questions of WP-052 carry their condition in an `and`; the records' query in an `or`
+                if query.contains("filter: {and:") {
+                    return Ok(self.question(query, first, &after));
+                }
                 // The server adds a file's signed url even when it is not
                 // selected (seen on the reference).
                 let mut notes = self.notes.lock().unwrap().clone();
@@ -486,6 +581,9 @@ tests!(
     http_client_paces_retries_and_sends_the_key,
     the_import_mark_counts_the_store_and_lists_only_what_was_copied,
     verified_objects_are_the_clean_ones,
+    an_empty_text_is_kept_apart_from_null_and_verified_field_by_field,
+    a_text_the_api_will_not_be_asked_about_stays_null_and_is_listed,
+    the_mark_carries_the_viewer_scoped_objects,
 );
 
 /// The mark lists the objects that were copied (not the one the key could not
@@ -521,6 +619,7 @@ async fn the_import_mark_counts_the_store_and_lists_only_what_was_copied() {
         at,
         &copied,
         false,
+        None,
     )
     .await
     .unwrap();
@@ -549,6 +648,7 @@ async fn the_import_mark_counts_the_store_and_lists_only_what_was_copied() {
         at,
         &secrets,
         false,
+        None,
     )
     .await
     .unwrap();
@@ -577,15 +677,24 @@ async fn the_import_mark_counts_the_store_and_lists_only_what_was_copied() {
         at,
         &secrets,
         true,
+        None,
     )
     .await
     .unwrap();
     assert_eq!(replaced.objects.len(), 1);
     // a mark of another workspace is never merged
     let other = Uuid::from_u128(77);
-    let other_mark = write_mark(&store, other, "http://127.0.0.1:3411", at, &copied, false)
-        .await
-        .unwrap();
+    let other_mark = write_mark(
+        &store,
+        other,
+        "http://127.0.0.1:3411",
+        at,
+        &copied,
+        false,
+        None,
+    )
+    .await
+    .unwrap();
     assert_eq!(other_mark.objects.len(), 1);
     assert_eq!(other_mark.workspace, other);
 }
@@ -604,6 +713,260 @@ async fn verified_objects_are_the_clean_ones() {
     let clean = verified_objects(&objects, &results);
     assert_eq!(clean.len(), 1);
     assert_eq!(clean[0].name_singular, "note");
+}
+
+/// WP-052: the API shows `""` for an empty text and for a null; the reference's filters tell them apart, and the
+/// store keeps what they say. Here `name` holds `''` in record 2 and null in record 3 (both shown `""`), `lastName`
+/// holds `''` in records 1 and 4 and null in 2, 3 and 5. The second import changes nothing, `--verify` counts both
+/// kinds per field and agrees, and a reference that says otherwise is a difference.
+async fn an_empty_text_is_kept_apart_from_null_and_verified_field_by_field() {
+    let mut records = notes(5);
+    records[1]["name"] = json!(""); // 2: '' in the reference
+    records[2]["name"] = json!(""); // 3: null in the reference, shown ""
+    let api = MockTwenty::new(records);
+    api.empties.lock().unwrap().insert("name", vec![uuid(2)]);
+    api.empties
+        .lock()
+        .unwrap()
+        .insert("fullName.lastName", vec![uuid(1), uuid(4)]);
+    api.nulls.lock().unwrap().insert("name", vec![uuid(3)]);
+    api.nulls
+        .lock()
+        .unwrap()
+        .insert("fullName.lastName", vec![uuid(2), uuid(3), uuid(5)]);
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    assert_eq!(import_exit_code(&reports), 0);
+    assert_eq!(
+        reports[0].empty_text,
+        [
+            ("name".to_string(), 1),
+            ("fullName.lastName".to_string(), 2)
+        ]
+    );
+    assert!(reports[0].empty_text_unasked.is_empty());
+    let object = workspace.object_by_name_singular("note").unwrap();
+    let rows =
+        crm_import::import::stored_rows(&store, object.id, &(1..=5).map(uuid).collect::<Vec<_>>())
+            .await
+            .unwrap();
+    let name = |n: u64| rows[&uuid(n)].data["name"].clone();
+    let last = |n: u64| rows[&uuid(n)].data["fullName"]["lastName"].clone();
+    assert_eq!(
+        name(2),
+        json!(""),
+        "the record the reference named holds ''"
+    );
+    assert_eq!(
+        name(3),
+        Value::Null,
+        "shown \"\", but a null in the reference"
+    );
+    assert_eq!(name(1), json!("note 1"));
+    assert_eq!(
+        [last(1), last(2), last(3), last(4), last(5)],
+        [json!(""), Value::Null, Value::Null, json!(""), Value::Null]
+    );
+    // what the API shows of the two is the same
+    assert_eq!(present(object, &rows[&uuid(2)].data)["name"], json!(""));
+    assert_eq!(present(object, &rows[&uuid(3)].data)["name"], json!(""));
+    let text = summary(&reports);
+    assert!(text.contains("notes.name: 1"), "{text}");
+    assert!(text.contains("notes.fullName.lastName: 2"), "{text}");
+
+    // the same import again changes nothing
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    assert_eq!(
+        (
+            reports[0].created,
+            reports[0].unchanged,
+            reports[0].replaced
+        ),
+        (0, 5, 0)
+    );
+
+    // --verify: the counts of '' and of null per field, the store against the reference
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 3, &mut findings).await;
+    let report = verify_report(&results, &findings);
+    assert_eq!(verify_exit_code(&results), 0, "{report}");
+    assert!(
+        report.contains(
+            "notes.name: '' in the store 1, in the reference 1; null in the store 1, in the reference 1"
+        ),
+        "{report}"
+    );
+    assert!(
+        report.contains(
+            "notes.fullName.lastName: '' in the store 2, in the reference 2; null in the store 3, in the reference 3"
+        ),
+        "{report}"
+    );
+    assert!(report.contains("3 text fields checked"), "{report}");
+
+    // a reference that holds a null where the store holds '' (it changed after the import)
+    api.empties.lock().unwrap().insert("name", vec![]);
+    api.nulls
+        .lock()
+        .unwrap()
+        .insert("name", vec![uuid(2), uuid(3)]);
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 3, &mut findings).await;
+    let report = verify_report(&results, &findings);
+    assert_eq!(verify_exit_code(&results), 1, "{report}");
+    assert!(report.contains("1 counts differ"), "{report}");
+    assert!(report.contains("name (empty text, null)"), "{report}");
+    assert!(verified_objects(&objects, &results).is_empty());
+}
+
+/// A text the API will not answer the question for (an operator it does not offer) is listed, stays null whatever
+/// it is shown as, and the other fields are still kept apart; `--verify` lists it as not askable, not as a difference.
+async fn a_text_the_api_will_not_be_asked_about_stays_null_and_is_listed() {
+    let api = MockTwenty::new(notes(3));
+    api.empties.lock().unwrap().insert("name", vec![uuid(1)]);
+    api.empties
+        .lock()
+        .unwrap()
+        .insert("fullName.lastName", vec![uuid(2)]);
+    api.unaskable.lock().unwrap().push("fullName.firstName");
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    let reports = import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    assert_eq!(reports[0].outcome, Outcome::Done);
+    assert_eq!(reports[0].empty_text_unasked.len(), 1);
+    assert_eq!(reports[0].empty_text_unasked[0].0, "fullName.firstName");
+    assert_eq!(
+        reports[0].empty_text,
+        [
+            ("name".to_string(), 1),
+            ("fullName.lastName".to_string(), 1)
+        ]
+    );
+    let text = summary(&reports);
+    assert!(text.contains("notes.fullName.firstName"), "{text}");
+    // the question was asked as one for the object first, and (it failed) leaf by leaf
+    assert!(api.questions.lock().unwrap().len() >= 4);
+    let mut findings = Findings::new(10);
+    let results = verify_all(&api, &store, &objects, 3, &mut findings).await;
+    let report = verify_report(&results, &findings);
+    assert_eq!(results[0].empty_text.unchecked.len(), 1, "{report}");
+    assert!(report.contains("1 not askable"), "{report}");
+}
+
+/// WP-052: the mark carries the objects whose records depend on who asks, from the file the importer is given;
+/// `None` keeps what the mark held, a mark without the key reads as an empty list, a file naming an object the
+/// definitions do not have is refused.
+async fn the_mark_carries_the_viewer_scoped_objects() {
+    let api = MockTwenty::new(notes(2));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    import_all(&ctx(&api, &store, 3), &objects, &mut rejects).await;
+    let at = "2026-11-19T10:00:00.000000Z";
+    let workspace_id = workspace.workspace_id();
+    let note = objects[0].id;
+
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("viewer-scope.json");
+    let write = |value: Value| std::fs::write(&file, value.to_string()).unwrap();
+    write(json!({"taken": "x", "viewer_scoped": [note.to_string(), note.to_string()]}));
+    assert_eq!(
+        crm_import::read_viewer_scoped(&file, &workspace).unwrap(),
+        [note],
+        "sorted and without repeats"
+    );
+    write(json!([note.to_string()]));
+    assert_eq!(
+        crm_import::read_viewer_scoped(&file, &workspace).unwrap(),
+        [note]
+    );
+    write(json!({"viewer_scoped": [uuid(999)]}));
+    let error = crm_import::read_viewer_scoped(&file, &workspace)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("no object of these definitions"), "{error}");
+    write(json!({"viewer_scoped": ["nope"]}));
+    assert!(crm_import::read_viewer_scoped(&file, &workspace).is_err());
+    write(json!({"other": []}));
+    assert!(crm_import::read_viewer_scoped(&file, &workspace).is_err());
+
+    let origin = "http://127.0.0.1:3411";
+    let written = write_mark(
+        &store,
+        workspace_id,
+        origin,
+        at,
+        &objects,
+        false,
+        Some(&[note]),
+    )
+    .await
+    .unwrap();
+    assert_eq!(written.viewer_scoped, [note]);
+    assert_eq!(
+        read_import_mark(&store)
+            .await
+            .unwrap()
+            .unwrap()
+            .viewer_scoped,
+        [note]
+    );
+    assert!(describe_mark(&written).contains("viewer-scoped objects (note)"));
+    // a later run that is given no file keeps the list (also one that replaces the objects); an empty list clears it
+    let kept = write_mark(&store, workspace_id, origin, at, &objects, false, None)
+        .await
+        .unwrap();
+    assert_eq!(kept.viewer_scoped, [note]);
+    let by_mark_only = write_mark(&store, workspace_id, origin, at, &objects, true, None)
+        .await
+        .unwrap();
+    assert_eq!(by_mark_only.viewer_scoped, [note]);
+    let cleared = write_mark(&store, workspace_id, origin, at, &objects, false, Some(&[]))
+        .await
+        .unwrap();
+    assert!(cleared.viewer_scoped.is_empty());
+    // the option parses, with and without --mark-only
+    let config = parse_args(&args(&[
+        "--from",
+        "http://x:1",
+        "--key-file",
+        "k",
+        "--to",
+        "/s/store",
+        "--viewer-scoped",
+        "v.json",
+    ]))
+    .unwrap();
+    assert_eq!(config.viewer_scoped.unwrap().to_str(), Some("v.json"));
+    let config = parse_args(&args(&[
+        "--mark-only",
+        "--from",
+        "http://x:1",
+        "--to",
+        "/s/store",
+        "--objects",
+        "a",
+        "--viewer-scoped",
+        "v.json",
+    ]))
+    .unwrap();
+    assert!(config.viewer_scoped.is_some());
+    let config = parse_args(&args(&[
+        "--from",
+        "http://x:1",
+        "--key-file",
+        "k",
+        "--to",
+        "/s/store",
+    ]))
+    .unwrap();
+    assert!(config.viewer_scoped.is_none());
 }
 
 fn args(list: &[&str]) -> Vec<String> {

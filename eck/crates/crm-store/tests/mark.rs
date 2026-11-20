@@ -56,6 +56,7 @@ fn mark(workspace: u128, records: u64) -> ImportMark {
             records,
             withheld: vec!["title".into()],
         }],
+        viewer_scoped: Vec::new(),
     }
 }
 

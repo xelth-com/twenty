@@ -244,14 +244,15 @@ impl Aggregate {
         }
     }
 
-    /// The condition that is true for a row that has a value in any column.
+    /// The condition that is true for a row that has a value in any column. An empty text is no value: the reference
+    /// reads each column as `NULLIF(CONCAT(columns), '')`, and the store keeps an `''` apart from a null (WP-052).
     pub fn non_empty_condition(&self) -> String {
         let parts: Vec<String> = self
             .columns
             .iter()
             .map(|column| {
                 let p = Self::leaf(column).expr();
-                format!("({p} != NONE AND {p} != NULL)")
+                format!("({p} != NONE AND {p} != NULL AND {p} != '')")
             })
             .collect();
         format!("({})", parts.join(" OR "))
@@ -381,8 +382,8 @@ mod tests {
         let a = parse(&p, "countNotEmptyName").unwrap();
         assert_eq!(
             a.non_empty_condition(),
-            "((data.name.firstName != NONE AND data.name.firstName != NULL) OR \
-             (data.name.lastName != NONE AND data.name.lastName != NULL))"
+            "((data.name.firstName != NONE AND data.name.firstName != NULL AND data.name.firstName != '') OR \
+             (data.name.lastName != NONE AND data.name.lastName != NULL AND data.name.lastName != ''))"
         );
     }
 

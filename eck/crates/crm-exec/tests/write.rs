@@ -4,6 +4,7 @@
 //! What the reference answers is taken from `eck/docs/upstream/08` and `eck/docs/notes/native-writes.md` (each a request
 //! that was sent to it, and the twin-write run that compares the two).
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -145,6 +146,14 @@ fn definitions() -> Value {
     })));
     fields.extend(system_fields(COMPANY));
     fields.push(field(COMPANY, "name", "TEXT", true, json!({})));
+    // NOT NULL with a default of `''`, like company.tagline of the reference (WP-052)
+    fields.push(field(
+        COMPANY,
+        "tagline",
+        "TEXT",
+        false,
+        json!({"defaultValue": "''"}),
+    ));
     fields.push(field(
         COMPANY,
         "domainName",
@@ -211,6 +220,7 @@ async fn rig_with(wrap: impl FnOnce(StandaloneStore) -> Arc<dyn Store>) -> Rig {
         served: workspace.objects().iter().map(|o| o.id).collect(),
         text_order: TextOrder::Refuse,
         withheld: Default::default(),
+        viewer_scoped: Default::default(),
     };
     for object in workspace.objects() {
         store
@@ -1081,5 +1091,135 @@ fn a_member_is_the_actor_with_source_manual_and_their_name() {
             .unwrap();
         assert_eq!(body["data"]["createThing"]["createdBy"]["source"], "IMPORT");
         assert_eq!(body["data"]["createThing"]["createdBy"]["name"], "twin-key");
+    });
+}
+
+// ---- WP-052 ---------------------------------------------------------------------------------------------------------
+
+const CREATE_COMPANY: &str =
+    "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id name tagline } }";
+const CREATE_PERSON: &str = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id jobTitle name { firstName lastName } } }";
+const UPDATE_PERSON: &str = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id jobTitle name { firstName lastName } } }";
+
+/// What the reference was seen to store (eck/contract/v2.59.3/empty-text/, `probe` and `company`): a client's `""` and a
+/// client's null in a text field or in a text part of a composite are both stored as null, on create and on update; a
+/// column NOT NULL with a default of `''` gets the `''` when the client says nothing, and refuses a client's `""`.
+/// The answer shows `""` for each, so only the stored row tells them apart.
+#[test]
+fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty() {
+    run(async {
+        let rig = rig().await;
+        // the default `''`
+        let body = rig
+            .run(CREATE_COMPANY, json!({"data": {"id": id(1), "name": "a"}}))
+            .await
+            .unwrap();
+        assert_eq!(body["data"]["createCompany"]["tagline"], "");
+        let rows = rig.rows(COMPANY).await;
+        assert_eq!(
+            rows[0]["data"]["tagline"],
+            json!(""),
+            "the default is stored as the empty text"
+        );
+        // a client's "" in the NOT NULL column is a null, which the column refuses
+        let body = rig
+            .run(
+                CREATE_COMPANY,
+                json!({"data": {"id": id(2), "tagline": ""}}),
+            )
+            .await
+            .unwrap();
+        let message = body["errors"][0]["message"].as_str().unwrap();
+        assert!(
+            message.contains("tagline") && message.contains("not-null"),
+            "{body}"
+        );
+        assert_eq!(rig.rows(COMPANY).await.len(), 1);
+        // a text field and a text part: "" and null are stored null
+        let body = rig
+            .run(
+                CREATE_PERSON,
+                json!({"data": {"id": id(10), "jobTitle": "", "name": {"firstName": "", "lastName": "x"}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(body["data"]["createPerson"]["jobTitle"], "");
+        assert_eq!(
+            body["data"]["createPerson"]["name"],
+            json!({"firstName": "", "lastName": "x"})
+        );
+        let person = |rows: &[Value]| {
+            rows.iter().find(|row| row["data"]["id"] == id(10)).unwrap()["data"].clone()
+        };
+        let data = person(&rig.rows(PERSON).await);
+        assert_eq!(data["jobTitle"], Value::Null);
+        assert_eq!(data["name"]["firstName"], Value::Null);
+        assert_eq!(data["name"]["lastName"], json!("x"));
+        // an update to a value, then to "", then to null
+        for (value, stored) in [
+            (json!("v"), json!("v")),
+            (json!(""), Value::Null),
+            (json!("v"), json!("v")),
+            (Value::Null, Value::Null),
+        ] {
+            rig.run(UPDATE_PERSON, json!({"id": id(10), "data": {"jobTitle": value, "name": {"firstName": value, "lastName": "x"}}}))
+                .await
+                .unwrap();
+            let data = person(&rig.rows(PERSON).await);
+            assert_eq!(data["jobTitle"], stored, "jobTitle after {value}");
+            assert_eq!(data["name"]["firstName"], stored, "firstName after {value}");
+        }
+        // a field the client did not name keeps its default text, and one that has no default is null
+        rig.run(CREATE_PERSON, json!({"data": {"id": id(11)}}))
+            .await
+            .unwrap();
+        let data = rig
+            .rows(PERSON)
+            .await
+            .iter()
+            .find(|row| row["data"]["id"] == id(11))
+            .unwrap()["data"]
+            .clone();
+        assert_eq!(data["city"], json!("Berlin"));
+        assert_eq!(data["jobTitle"], Value::Null);
+    });
+}
+
+/// WP-052: an object whose records depend on who asks is refused for a write at its root, and a write that names a
+/// record of it through a relation (a nested `connect`, the join column) is refused too; nothing is written.
+#[test]
+fn a_write_that_reaches_a_viewer_scoped_object_is_refused_and_writes_nothing() {
+    run(async {
+        let mut rig = rig().await;
+        rig.options.viewer_scoped = HashSet::from([COMPANY.parse().unwrap()]);
+        let why = rig
+            .run(CREATE_COMPANY, json!({"data": {"id": id(1), "name": "a"}}))
+            .await
+            .unwrap_err();
+        assert!(
+            why.contains("records of `company` depend on who asks; sessions are not built yet"),
+            "{why}"
+        );
+        for data in [
+            json!({"id": id(2), "company": {"connect": {"where": {"id": id(100)}}}}),
+            json!({"id": id(3), "companyId": id(100)}),
+        ] {
+            let why = rig
+                .run(CREATE_PERSON, json!({"data": data}))
+                .await
+                .unwrap_err();
+            assert!(
+                why.contains("company") && why.contains("depend on who asks"),
+                "{why}"
+            );
+        }
+        assert!(rig.rows(COMPANY).await.is_empty());
+        assert!(rig.rows(PERSON).await.is_empty());
+        assert!(rig.events().await.is_empty());
+        // a write that does not reach it is served
+        rig.run(CREATE_PERSON, json!({"data": {"id": id(4)}}))
+            .await
+            .unwrap();
+        assert_eq!(rig.rows(PERSON).await.len(), 1);
     });
 }
