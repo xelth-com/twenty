@@ -1,0 +1,49 @@
+{
+  "case": "56-key-on-metadata",
+  "title": "the key as a Bearer on /metadata (currentUser)",
+  "taken": "2026-11-20T07:32:53.365Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "authorization": "Bearer <jwt id=9 len=444 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"sub\",\"type\",\"workspaceId\",\"iat\",\"exp\",\"jti\"]>",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "GetCurrentUser",
+      "query": "query GetCurrentUser { currentUser { id email } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "193",
+      "date": "Fri, 20 Nov 2026 07:32:53 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "This endpoint is not available to this caller",
+          "extensions": {
+            "code": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this action."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

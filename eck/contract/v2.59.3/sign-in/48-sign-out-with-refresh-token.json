@@ -1,0 +1,49 @@
+{
+  "case": "48-sign-out-with-refresh-token",
+  "title": "signOut of B with its refresh token as the argument and the cookie",
+  "taken": "2026-11-20T06:33:07.885Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=27 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "SignOut",
+      "query": "mutation SignOut($refreshToken: String) { signOut(refreshToken: $refreshToken) }",
+      "variables": {
+        "refreshToken": "<jwt id=29 len=582 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"userId\",\"workspaceId\",\"authProvider\",\"targetedTokenType\",\"sub\",\"type\",\"iat\",\"exp\",\"jti\"]>"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "set-cookie": [
+        "__Host-twenty-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax",
+        "twenty-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax"
+      ],
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "25",
+      "date": "Fri, 20 Nov 2026 06:33:08 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "signOut": true
+      }
+    }
+  }
+}

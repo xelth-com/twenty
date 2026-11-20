@@ -1,0 +1,52 @@
+{
+  "case": "18-session-token-as-bearer",
+  "title": "the session cookie value presented as a Bearer",
+  "taken": "2026-11-20T06:29:58.611Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "authorization": "Bearer <token id=2 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "GetCurrentUser",
+      "query": "query GetCurrentUser { currentUser { id email } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "*",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json",
+      "date": "Fri, 20 Nov 2026 06:29:58 GMT",
+      "connection": "close",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Session tokens are only accepted from the session cookie",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  }
+}

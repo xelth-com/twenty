@@ -1,0 +1,44 @@
+{
+  "case": "65-second-token-still-works",
+  "title": "a second token of the same key before the key is revoked",
+  "taken": "2026-11-20T07:34:27.911Z",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "authorization": "Bearer <jwt id=15 len=444 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"sub\",\"type\",\"workspaceId\",\"iat\",\"exp\",\"jti\"]>",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "People",
+      "query": "query People { people(first: 1) { totalCount } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json",
+      "date": "Fri, 20 Nov 2026 07:34:28 GMT",
+      "connection": "close",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1200
+        }
+      }
+    }
+  }
+}

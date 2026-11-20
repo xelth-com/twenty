@@ -1,0 +1,46 @@
+{
+  "case": "15-post-origin-null",
+  "title": "a POST with the cookie and the marker, Origin: null",
+  "taken": "2026-11-20T06:29:40.592Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=2 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "null"
+    },
+    "body": {
+      "operationName": "GetCurrentUser",
+      "query": "query GetCurrentUser { currentUser { id email } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "*",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json; charset=utf-8",
+      "content-length": "128",
+      "etag": "W/\"80-7TcE2M4Dfieh0t9WdQw8SumTrZI\"",
+      "date": "Fri, 20 Nov 2026 06:29:40 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "statusCode": 403,
+      "messages": [
+        "Request origin is not allowed for cookie-authenticated requests"
+      ],
+      "error": "CSRF_ORIGIN_MISMATCH"
+    }
+  }
+}

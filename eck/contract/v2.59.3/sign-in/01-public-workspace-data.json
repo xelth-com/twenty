@@ -1,0 +1,50 @@
+{
+  "case": "01-public-workspace-data",
+  "title": "step 1: the sign-in page asks which workspace this origin is (no credential)",
+  "taken": "2026-11-20T06:28:16.453Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "GetPublicWorkspaceDataByDomain",
+      "query": "query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName authProviders { password } } }",
+      "variables": {
+        "origin": "http://localhost:3410"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "145",
+      "date": "Fri, 20 Nov 2026 06:28:17 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "getPublicWorkspaceDataByDomain": {
+          "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "displayName": "Apple",
+          "authProviders": {
+            "password": true
+          }
+        }
+      }
+    }
+  }
+}

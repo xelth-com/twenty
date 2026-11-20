@@ -1,0 +1,59 @@
+{
+  "case": "32-exchange-for-renewal",
+  "title": "exchange for the renewal session",
+  "taken": "2026-11-20T06:31:31.782Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "getAuthTokensFromLoginToken",
+      "query": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token expiresAt } refreshToken { token expiresAt } } } }",
+      "variables": {
+        "loginToken": "<jwt id=12 len=446 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"type\",\"sub\",\"workspaceId\",\"authProvider\",\"jti\",\"iat\",\"exp\"]>",
+        "origin": "http://localhost:3410"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "set-cookie": [
+        "twenty-session=<cookie id=13 len=48 alphabet=base64url parts=1 prefix=\"sess_\">; Path=/; Expires=Wed, 19 May 2027 06:31:32 GMT; HttpOnly; SameSite=Lax"
+      ],
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "1455",
+      "date": "Fri, 20 Nov 2026 06:31:32 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "getAuthTokensFromLoginToken": {
+          "tokens": {
+            "accessOrWorkspaceAgnosticToken": {
+              "token": "<jwt id=14 len=668 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"sub\",\"userId\",\"workspaceId\",\"workspaceMemberId\",\"userWorkspaceId\",\"type\",\"authProvider\",\"isImpersonating\",\"iat\",\"exp\"]>",
+              "expiresAt": "2026-11-20T07:01:32.188Z"
+            },
+            "refreshToken": {
+              "token": "<jwt id=15 len=582 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"userId\",\"workspaceId\",\"authProvider\",\"targetedTokenType\",\"sub\",\"type\",\"iat\",\"exp\",\"jti\"]>",
+              "expiresAt": "2027-01-19T06:31:32.205Z"
+            }
+          }
+        }
+      }
+    }
+  }
+}
