@@ -1,0 +1,24 @@
+# query field: barChartData
+# arguments: input: BarChartDataInput!
+# returns: BarChartData!
+# needs an argument: yes (input)
+# selected leaves: 13; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullBarChartData($input: BarChartDataInput!) {
+  barChartData(input: $input) {
+    data
+    indexBy
+    keys
+    series {
+      key
+      label
+    }
+    xAxisLabel
+    yAxisLabel
+    showLegend
+    showDataLabels
+    layout
+    groupMode
+    hasTooManyGroups
+    formattedToRawLookup
+  }
+}

@@ -1,0 +1,21 @@
+# query field: agentRunInsights
+# arguments: agentId: UUID!, timeZone: String!
+# returns: AgentRunInsights!
+# needs an argument: yes (agentId, timeZone)
+# selected leaves: 10; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullAgentRunInsights($agentId: UUID!, $timeZone: String!) {
+  agentRunInsights(agentId: $agentId, timeZone: $timeZone) {
+    agentId
+    runCount
+    tokenCount
+    credits
+    averageDurationInMs
+    dailyRunCounts {
+      day
+      completedRunCount
+      failedRunCount
+      otherRunCount
+      credits
+    }
+  }
+}

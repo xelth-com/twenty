@@ -1,0 +1,17 @@
+# query field: getJobs
+# arguments: jobIds: [String!]!
+# returns: [JobStatus!]!
+# needs an argument: yes (jobIds)
+# selected leaves: 8; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetJobs($jobIds: [String!]!) {
+  getJobs(jobIds: $jobIds) {
+    jobId
+    state
+    attemptsMade
+    failedReason
+    progress
+    enqueuedAt
+    startedAt
+    finishedAt
+  }
+}

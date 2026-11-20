@@ -1,0 +1,52 @@
+# a part of findWorkspaceFromInviteHash: the full selection is 2081 fields, over the server's limit of 2000; this part is 46 fields
+# arguments: inviteHash: String!
+
+query FullFindWorkspaceFromInviteHashScalars($inviteHash: String!) {
+  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
+    id
+    displayName
+    logo
+    logoFileId
+    inviteHash
+    deletedAt
+    createdAt
+    updatedAt
+    allowImpersonation
+    isPublicInviteLinkEnabled
+    isCampaignClickTrackingEnabled
+    isCampaignOpenTrackingEnabled
+    workspaceDiscoverability
+    trashRetentionDays
+    eventLogRetentionDays
+    workspaceMembersCount
+    activationStatus
+    metadataVersion
+    databaseSchema
+    subdomain
+    customDomain
+    isGoogleAuthEnabled
+    isGoogleAuthBypassEnabled
+    isTwoFactorAuthenticationEnforced
+    isPasswordAuthEnabled
+    isPasswordAuthBypassEnabled
+    isMicrosoftAuthEnabled
+    isMicrosoftAuthBypassEnabled
+    isCustomDomainEnabled
+    isInternalMessagesImportEnabled
+    allowedEmbeddingOrigins
+    editableProfileFields
+    aiChatModelTier
+    aiAgentModelTier
+    isAutoModelSelectionEnabled
+    aiModelIdByTier
+    aiEvaluationModelId
+    aiChatDirectMessageAssistantMode
+    aiChatInboxAssistantMode
+    aiAdditionalInstructions
+    isInternalImportEnabled
+    isTrialAvailable
+    hasValidSignedEnterpriseKey
+    hasValidEnterpriseValidityToken
+    workspaceCustomApplicationId
+  }
+}

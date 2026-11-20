@@ -1,0 +1,3523 @@
+{
+ "reference": "Twenty v2.59.3",
+ "schema": "metadata.json",
+ "root_mutation_fields": 307,
+ "grouped": 307,
+ "families": 93,
+ "upstream": {
+  "checkout": "v2.60 (the reference is v2.59.3)",
+  "resolver_and_controller_files": 200,
+  "listed_enterprise_not_opened": 15,
+  "enterprise_header_not_opened": [],
+  "opened": 185
+ },
+ "groups": [
+  {
+   "family": "admin-panel",
+   "file": "packages/twenty-server/src/engine/core-modules/admin-panel/admin-panel.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "syncMarketplaceCatalog",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "Boolean!",
+     "also_in": [
+      "packages/twenty-server/src/engine/core-modules/application/application-marketplace/marketplace.resolver.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "family": "api-key",
+   "file": "packages/twenty-server/src/engine/core-modules/api-key/api-key.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createApiKey",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateApiKeyInput!"
+     ],
+     "returns": "ApiKey!",
+     "also_in": []
+    },
+    {
+     "field": "updateApiKey",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateApiKeyInput!"
+     ],
+     "returns": "ApiKey",
+     "also_in": []
+    },
+    {
+     "field": "revokeApiKey",
+     "deprecated": false,
+     "arguments": [
+      "input: RevokeApiKeyInput!"
+     ],
+     "returns": "ApiKey",
+     "also_in": []
+    },
+    {
+     "field": "assignRoleToApiKey",
+     "deprecated": false,
+     "arguments": [
+      "apiKeyId: UUID!",
+      "roleId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-authorization",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-authorization/application-authorization.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "revokeApplicationAuthorization",
+     "deprecated": false,
+     "arguments": [
+      "applicationAuthorizationId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "workspace-application-authorization",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-authorization/workspace-application-authorization.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "revokeWorkspaceApplicationAuthorization",
+     "deprecated": false,
+     "arguments": [
+      "applicationAuthorizationId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-development",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-development/application-development.resolver.ts",
+   "fields": 5,
+   "mutations": [
+    {
+     "field": "createDevelopmentApplication",
+     "deprecated": false,
+     "arguments": [
+      "universalIdentifier: String!",
+      "name: String!"
+     ],
+     "returns": "DevelopmentApplication!",
+     "also_in": []
+    },
+    {
+     "field": "syncApplication",
+     "deprecated": false,
+     "arguments": [
+      "manifest: JSON!",
+      "dryRun: Boolean",
+      "inferDeletionFromMissingEntities: Boolean"
+     ],
+     "returns": "WorkspaceMigration!",
+     "also_in": []
+    },
+    {
+     "field": "uploadApplicationFile",
+     "deprecated": true,
+     "arguments": [
+      "file: Upload!",
+      "applicationUniversalIdentifier: String!",
+      "fileFolder: FileFolder!",
+      "filePath: String!"
+     ],
+     "returns": "File!",
+     "also_in": []
+    },
+    {
+     "field": "createApplicationFileUploads",
+     "deprecated": false,
+     "arguments": [
+      "applicationUniversalIdentifier: String!",
+      "files: [ApplicationFileUploadRequestInput!]!"
+     ],
+     "returns": "CreateApplicationFileUploadsResult!",
+     "also_in": []
+    },
+    {
+     "field": "completeApplicationFileUploads",
+     "deprecated": false,
+     "arguments": [
+      "applicationUniversalIdentifier: String!",
+      "fileIds: [UUID!]!"
+     ],
+     "returns": "CompleteApplicationFileUploadsResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-health",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-health/application-health.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "runApplicationHealthCheck",
+     "deprecated": false,
+     "arguments": [
+      "applicationId: UUID!"
+     ],
+     "returns": "ApplicationHealthCheckResult",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-capability",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-install/application-capability.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "grantApplicationCapabilities",
+     "deprecated": false,
+     "arguments": [
+      "input: GrantApplicationCapabilitiesInput!"
+     ],
+     "returns": "ApplicationCapabilityGrant!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-iframe-media-permission",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-install/application-iframe-media-permission.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "approveApplicationIframeMediaPermissions",
+     "deprecated": false,
+     "arguments": [
+      "applicationId: UUID!",
+      "approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!"
+     ],
+     "returns": "Application!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-install",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-install/application-install.resolver.ts",
+   "fields": 8,
+   "mutations": [
+    {
+     "field": "installMarketplaceApp",
+     "deprecated": true,
+     "arguments": [
+      "universalIdentifier: String!",
+      "version: String"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "installApplication",
+     "deprecated": false,
+     "arguments": [
+      "universalIdentifier: String!",
+      "version: String"
+     ],
+     "returns": "Application!",
+     "also_in": []
+    },
+    {
+     "field": "triggerInstallApplication",
+     "deprecated": false,
+     "arguments": [
+      "input: TriggerInstallApplicationInput!"
+     ],
+     "returns": "TriggerInstallApplicationResult!",
+     "also_in": []
+    },
+    {
+     "field": "triggerUninstallApplication",
+     "deprecated": false,
+     "arguments": [
+      "input: TriggerUninstallApplicationInput!"
+     ],
+     "returns": "TriggerUninstallApplicationResult!",
+     "also_in": []
+    },
+    {
+     "field": "triggerInstallApplicationJob",
+     "deprecated": true,
+     "arguments": [
+      "input: TriggerInstallApplicationJobInput!"
+     ],
+     "returns": "TriggerInstallApplicationJobResult!",
+     "also_in": []
+    },
+    {
+     "field": "triggerUninstallApplicationJob",
+     "deprecated": true,
+     "arguments": [
+      "input: TriggerUninstallApplicationJobInput!"
+     ],
+     "returns": "TriggerUninstallApplicationJobResult!",
+     "also_in": []
+    },
+    {
+     "field": "updateApplication",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!",
+      "input: UpdateApplicationInput!"
+     ],
+     "returns": "Application!",
+     "also_in": []
+    },
+    {
+     "field": "uninstallApplication",
+     "deprecated": false,
+     "arguments": [
+      "universalIdentifier: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-job",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-job/application-job.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "enqueueJob",
+     "deprecated": true,
+     "arguments": [
+      "input: EnqueueJobInput!"
+     ],
+     "returns": "EnqueueJobResult!",
+     "also_in": []
+    },
+    {
+     "field": "enqueueJobs",
+     "deprecated": false,
+     "arguments": [
+      "input: EnqueueJobsInput!"
+     ],
+     "returns": "EnqueueJobsResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-key-value",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-key-value/application-key-value.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "setAppKeyValue",
+     "deprecated": false,
+     "arguments": [
+      "input: SetAppKeyValueInput!"
+     ],
+     "returns": "AppKeyValue!",
+     "also_in": []
+    },
+    {
+     "field": "deleteAppKeyValue",
+     "deprecated": false,
+     "arguments": [
+      "key: String!",
+      "scope: AppKeyValueScope"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-oauth",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-oauth/application-oauth.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "renewApplicationToken",
+     "deprecated": false,
+     "arguments": [
+      "applicationRefreshToken: String!"
+     ],
+     "returns": "ApplicationTokenPair!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-preferences",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-preferences/application-preferences.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "runMyApplicationHealthCheck",
+     "deprecated": false,
+     "arguments": [
+      "applicationId: UUID!"
+     ],
+     "returns": "ApplicationHealthCheckResult",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-registration",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-registration/application-registration.resolver.ts",
+   "fields": 9,
+   "mutations": [
+    {
+     "field": "createApplicationRegistration",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateApplicationRegistrationInput!"
+     ],
+     "returns": "CreateApplicationRegistration!",
+     "also_in": []
+    },
+    {
+     "field": "updateApplicationRegistration",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateApplicationRegistrationInput!"
+     ],
+     "returns": "ApplicationRegistration!",
+     "also_in": []
+    },
+    {
+     "field": "deleteApplicationRegistration",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "rotateApplicationRegistrationClientSecret",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "RotateClientSecret!",
+     "also_in": []
+    },
+    {
+     "field": "updateApplicationRegistrationVariable",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateApplicationRegistrationVariableInput!"
+     ],
+     "returns": "ApplicationRegistrationVariable!",
+     "also_in": []
+    },
+    {
+     "field": "completeAppTarballUpload",
+     "deprecated": false,
+     "arguments": [
+      "fileId: UUID!"
+     ],
+     "returns": "ApplicationRegistration!",
+     "also_in": []
+    },
+    {
+     "field": "uploadAppTarball",
+     "deprecated": true,
+     "arguments": [
+      "file: Upload!",
+      "universalIdentifier: String"
+     ],
+     "returns": "ApplicationRegistration!",
+     "also_in": []
+    },
+    {
+     "field": "claimApplicationRegistrationOwnership",
+     "deprecated": false,
+     "arguments": [
+      "applicationRegistrationId: String!"
+     ],
+     "returns": "ApplicationRegistration!",
+     "also_in": []
+    },
+    {
+     "field": "transferApplicationRegistrationOwnership",
+     "deprecated": false,
+     "arguments": [
+      "applicationRegistrationId: String!",
+      "targetWorkspaceSubdomain: String!"
+     ],
+     "returns": "ApplicationRegistration!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-upgrade",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-upgrade/application-upgrade.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "triggerUpgradeApplication",
+     "deprecated": false,
+     "arguments": [
+      "input: TriggerUpgradeApplicationInput!"
+     ],
+     "returns": "TriggerUpgradeApplicationResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-variable",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-variable/application-variable.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "updateOneApplicationVariable",
+     "deprecated": false,
+     "arguments": [
+      "key: String!",
+      "value: String!",
+      "applicationId: UUID"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "user-application-variable-value",
+   "file": "packages/twenty-server/src/engine/core-modules/application/application-variable/user-application-variable-value.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "updateMyUserApplicationVariable",
+     "deprecated": false,
+     "arguments": [
+      "applicationUniversalIdentifier: String!",
+      "key: String!",
+      "value: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "connection-provider-api-key",
+   "file": "packages/twenty-server/src/engine/core-modules/application/connection-provider/connection-provider-api-key.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "connectApplicationWithApiKey",
+     "deprecated": false,
+     "arguments": [
+      "input: ConnectApplicationWithApiKeyInput!"
+     ],
+     "returns": "UUID!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-connections",
+   "file": "packages/twenty-server/src/engine/core-modules/application/connection-provider/connections/application-connections.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "reportAppConnectionAuthFailure",
+     "deprecated": false,
+     "arguments": [
+      "input: ReportAppConnectionAuthFailureInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "approved-access-domain",
+   "file": "packages/twenty-server/src/engine/core-modules/approved-access-domain/approved-access-domain.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createApprovedAccessDomain",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateApprovedAccessDomainInput!"
+     ],
+     "returns": "ApprovedAccessDomain!",
+     "also_in": []
+    },
+    {
+     "field": "deleteApprovedAccessDomain",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteApprovedAccessDomainInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "validateApprovedAccessDomain",
+     "deprecated": false,
+     "arguments": [
+      "input: ValidateApprovedAccessDomainInput!"
+     ],
+     "returns": "ApprovedAccessDomain!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "auth",
+   "file": "packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts",
+   "fields": 23,
+   "mutations": [
+    {
+     "field": "getAuthorizationUrlForSSO",
+     "deprecated": false,
+     "arguments": [
+      "input: GetAuthorizationUrlForSSOInput!"
+     ],
+     "returns": "GetAuthorizationUrlForSSO!",
+     "also_in": []
+    },
+    {
+     "field": "getLoginTokenFromCredentials",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "password: String!",
+      "captchaToken: String",
+      "locale: String",
+      "verifyEmailRedirectPath: String",
+      "origin: String!"
+     ],
+     "returns": "LoginToken!",
+     "also_in": []
+    },
+    {
+     "field": "signIn",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "password: String!",
+      "captchaToken: String",
+      "locale: String",
+      "verifyEmailRedirectPath: String"
+     ],
+     "returns": "AvailableWorkspacesAndAccessTokens!",
+     "also_in": []
+    },
+    {
+     "field": "verifyEmailAndGetLoginToken",
+     "deprecated": false,
+     "arguments": [
+      "emailVerificationToken: String!",
+      "email: String!",
+      "captchaToken: String",
+      "origin: String!"
+     ],
+     "returns": "VerifyEmailAndGetLoginToken!",
+     "also_in": []
+    },
+    {
+     "field": "verifyEmailAndGetWorkspaceAgnosticToken",
+     "deprecated": false,
+     "arguments": [
+      "emailVerificationToken: String!",
+      "email: String!",
+      "captchaToken: String"
+     ],
+     "returns": "AvailableWorkspacesAndAccessTokens!",
+     "also_in": []
+    },
+    {
+     "field": "getAuthTokensFromOTP",
+     "deprecated": false,
+     "arguments": [
+      "otp: String!",
+      "loginToken: String!",
+      "captchaToken: String",
+      "origin: String!"
+     ],
+     "returns": "AuthTokens!",
+     "also_in": []
+    },
+    {
+     "field": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+     "deprecated": false,
+     "arguments": [
+      "recoveryCode: String!",
+      "loginToken: String!",
+      "captchaToken: String",
+      "origin: String!"
+     ],
+     "returns": "TwoFactorAuthenticationRecoveryCodeRedemption!",
+     "also_in": []
+    },
+    {
+     "field": "signUp",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "password: String!",
+      "captchaToken: String",
+      "locale: String",
+      "verifyEmailRedirectPath: String",
+      "affiliatePartnerName: String"
+     ],
+     "returns": "AvailableWorkspacesAndAccessTokens!",
+     "also_in": []
+    },
+    {
+     "field": "signUpInWorkspace",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "password: String!",
+      "workspaceId: UUID",
+      "workspaceInviteHash: String",
+      "workspacePersonalInviteToken: String",
+      "captchaToken: String",
+      "locale: String",
+      "verifyEmailRedirectPath: String"
+     ],
+     "returns": "SignUp!",
+     "also_in": []
+    },
+    {
+     "field": "signUpInNewWorkspace",
+     "deprecated": false,
+     "arguments": [
+      "input: SignUpInNewWorkspaceInput"
+     ],
+     "returns": "SignUp!",
+     "also_in": []
+    },
+    {
+     "field": "uploadNewWorkspaceLogo",
+     "deprecated": true,
+     "arguments": [
+      "workspaceId: String!",
+      "file: Upload!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    },
+    {
+     "field": "createNewWorkspaceLogoUpload",
+     "deprecated": false,
+     "arguments": [
+      "workspaceId: String!",
+      "filename: String!",
+      "size: Float!"
+     ],
+     "returns": "FileUploadTarget!",
+     "also_in": []
+    },
+    {
+     "field": "completeNewWorkspaceLogoUpload",
+     "deprecated": false,
+     "arguments": [
+      "workspaceId: String!",
+      "fileId: String!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    },
+    {
+     "field": "generateTransientToken",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "TransientToken!",
+     "also_in": []
+    },
+    {
+     "field": "getAuthTokensFromLoginToken",
+     "deprecated": false,
+     "arguments": [
+      "loginToken: String!",
+      "origin: String!"
+     ],
+     "returns": "AuthTokens!",
+     "also_in": []
+    },
+    {
+     "field": "getAuthTokensFromSSOExchangeToken",
+     "deprecated": false,
+     "arguments": [
+      "ssoExchangeToken: String!"
+     ],
+     "returns": "AuthTokens!",
+     "also_in": []
+    },
+    {
+     "field": "authorizeApp",
+     "deprecated": false,
+     "arguments": [
+      "clientId: String!",
+      "codeChallenge: String",
+      "redirectUrl: String!",
+      "state: String",
+      "scope: String",
+      "issuer: String",
+      "resource: String"
+     ],
+     "returns": "AuthorizeApp!",
+     "also_in": []
+    },
+    {
+     "field": "renewToken",
+     "deprecated": false,
+     "arguments": [
+      "appToken: String!"
+     ],
+     "returns": "AuthTokens!",
+     "also_in": []
+    },
+    {
+     "field": "signOut",
+     "deprecated": false,
+     "arguments": [
+      "refreshToken: String"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "generateApiKeyToken",
+     "deprecated": false,
+     "arguments": [
+      "apiKeyId: UUID!",
+      "expiresAt: String!"
+     ],
+     "returns": "ApiKeyToken!",
+     "also_in": []
+    },
+    {
+     "field": "generatePlaygroundToken",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "AuthToken!",
+     "also_in": []
+    },
+    {
+     "field": "emailPasswordResetLink",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "workspaceId: UUID",
+      "captchaToken: String"
+     ],
+     "returns": "EmailPasswordResetLink!",
+     "also_in": []
+    },
+    {
+     "field": "updatePasswordViaResetToken",
+     "deprecated": false,
+     "arguments": [
+      "passwordResetToken: String!",
+      "newPassword: String!"
+     ],
+     "returns": "InvalidatePassword!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "company-enrichment",
+   "file": "packages/twenty-server/src/engine/core-modules/company-enrichment/resolvers/company-enrichment.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "enrichWorkspaceCompany",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "WorkspaceCompanyEnrichmentResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "email-verification",
+   "file": "packages/twenty-server/src/engine/core-modules/email-verification/email-verification.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "resendEmailVerificationToken",
+     "deprecated": false,
+     "arguments": [
+      "email: String!",
+      "affiliatePartnerName: String",
+      "origin: String!"
+     ],
+     "returns": "ResendEmailVerificationToken!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "emailing-domain",
+   "file": "packages/twenty-server/src/engine/core-modules/emailing-domain/emailing-domain.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createEmailingDomain",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateEmailingDomainInput!"
+     ],
+     "returns": "EmailingDomain!",
+     "also_in": []
+    },
+    {
+     "field": "deleteEmailingDomain",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "verifyEmailingDomain",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "EmailingDomain!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "event-log-emitter",
+   "file": "packages/twenty-server/src/engine/core-modules/event-logs/emit/event-log-emitter.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "createObjectEvent",
+     "deprecated": false,
+     "arguments": [
+      "event: String!",
+      "recordId: UUID!",
+      "objectMetadataId: UUID!",
+      "properties: JSON"
+     ],
+     "returns": "Analytics!",
+     "also_in": []
+    },
+    {
+     "field": "trackAnalytics",
+     "deprecated": false,
+     "arguments": [
+      "type: AnalyticsType!",
+      "name: String",
+      "event: String",
+      "properties: JSON"
+     ],
+     "returns": "Analytics!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "file-core-picture",
+   "file": "packages/twenty-server/src/engine/core-modules/file/file-core-picture/resolvers/file-core-picture.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "uploadWorkspaceLogo",
+     "deprecated": true,
+     "arguments": [
+      "file: Upload!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    },
+    {
+     "field": "uploadWorkspaceMemberProfilePicture",
+     "deprecated": true,
+     "arguments": [
+      "file: Upload!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    },
+    {
+     "field": "completeWorkspaceLogoUpload",
+     "deprecated": false,
+     "arguments": [
+      "fileId: String!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    },
+    {
+     "field": "completeWorkspaceMemberProfilePictureUpload",
+     "deprecated": false,
+     "arguments": [
+      "fileId: String!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "file-upload",
+   "file": "packages/twenty-server/src/engine/core-modules/file/file-upload/resolvers/file-upload.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "createFileUpload",
+     "deprecated": false,
+     "arguments": [
+      "filename: String!",
+      "size: Float!",
+      "fileFolder: FileFolder!",
+      "fieldMetadataId: String",
+      "fieldMetadataUniversalIdentifier: String"
+     ],
+     "returns": "FileUploadTarget!",
+     "also_in": []
+    },
+    {
+     "field": "completeFileUpload",
+     "deprecated": false,
+     "arguments": [
+      "fileId: String!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "files-field",
+   "file": "packages/twenty-server/src/engine/core-modules/file/files-field/resolvers/files-field.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "uploadFilesFieldFileByUniversalIdentifier",
+     "deprecated": true,
+     "arguments": [
+      "file: Upload!",
+      "fieldMetadataUniversalIdentifier: String!"
+     ],
+     "returns": "FileWithSignedUrl!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "getting-started-workflow",
+   "file": "packages/twenty-server/src/engine/core-modules/getting-started/getting-started-workflow.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "prepareGettingStartedWorkflow",
+     "deprecated": false,
+     "arguments": [
+      "stepActionKey: GettingStartedStepActionKey!"
+     ],
+     "returns": "GettingStartedWorkflow!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "getting-started",
+   "file": "packages/twenty-server/src/engine/core-modules/getting-started/getting-started.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "updateGettingStarted",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateGettingStartedInput!"
+     ],
+     "returns": "GettingStartedProgress!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "imap-smtp-caldav-connection",
+   "file": "packages/twenty-server/src/engine/core-modules/imap-smtp-caldav-connection/imap-smtp-caldav-connection.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "saveImapSmtpCaldavAccount",
+     "deprecated": false,
+     "arguments": [
+      "handle: String!",
+      "connectionParameters: EmailAccountConnectionParameters!",
+      "id: UUID"
+     ],
+     "returns": "ImapSmtpCaldavConnectionSuccess!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "impersonation",
+   "file": "packages/twenty-server/src/engine/core-modules/impersonation/impersonation.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "impersonate",
+     "deprecated": false,
+     "arguments": [
+      "userId: UUID!",
+      "workspaceId: UUID!"
+     ],
+     "returns": "Impersonate!",
+     "also_in": []
+    },
+    {
+     "field": "stopImpersonation",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "StopImpersonation!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "lab",
+   "file": "packages/twenty-server/src/engine/core-modules/lab/lab.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "updateLabPublicFeatureFlag",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateLabPublicFeatureFlagInput!"
+     ],
+     "returns": "FeatureFlag!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "onboarding",
+   "file": "packages/twenty-server/src/engine/core-modules/onboarding/onboarding.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "skipSyncEmailOnboardingStep",
+     "deprecated": false,
+     "arguments": [
+      "isAutoSkipped: Boolean!"
+     ],
+     "returns": "OnboardingStepSuccess!",
+     "also_in": []
+    },
+    {
+     "field": "completeBookCallOnboardingStep",
+     "deprecated": false,
+     "arguments": [
+      "hasBookedCall: Boolean!",
+      "isAutoSkipped: Boolean!"
+     ],
+     "returns": "OnboardingStepSuccess!",
+     "also_in": []
+    },
+    {
+     "field": "goBackToPreviousOnboardingStep",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "OnboardingStepNavigation!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "public-domain",
+   "file": "packages/twenty-server/src/engine/core-modules/public-domain/public-domain.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createPublicDomain",
+     "deprecated": false,
+     "arguments": [
+      "domain: String!",
+      "applicationId: String!"
+     ],
+     "returns": "PublicDomain!",
+     "also_in": []
+    },
+    {
+     "field": "deletePublicDomain",
+     "deprecated": false,
+     "arguments": [
+      "domain: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "checkPublicDomainValidRecords",
+     "deprecated": false,
+     "arguments": [
+      "domain: String!"
+     ],
+     "returns": "DomainValidRecords",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "two-factor-authentication",
+   "file": "packages/twenty-server/src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts",
+   "fields": 7,
+   "mutations": [
+    {
+     "field": "initiateOTPProvisioning",
+     "deprecated": false,
+     "arguments": [
+      "loginToken: String!",
+      "origin: String!"
+     ],
+     "returns": "InitiateTwoFactorAuthenticationProvisioning!",
+     "also_in": []
+    },
+    {
+     "field": "initiateOTPProvisioningForAuthenticatedUser",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "InitiateTwoFactorAuthenticationProvisioning!",
+     "also_in": []
+    },
+    {
+     "field": "deleteTwoFactorAuthenticationMethod",
+     "deprecated": false,
+     "arguments": [
+      "twoFactorAuthenticationMethodId: UUID!"
+     ],
+     "returns": "DeleteTwoFactorAuthenticationMethod!",
+     "also_in": []
+    },
+    {
+     "field": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+     "deprecated": false,
+     "arguments": [
+      "otp: String!"
+     ],
+     "returns": "VerifyTwoFactorAuthenticationMethod!",
+     "also_in": []
+    },
+    {
+     "field": "generateTwoFactorAuthenticationBackupCodes",
+     "deprecated": false,
+     "arguments": [
+      "otp: String"
+     ],
+     "returns": "TwoFactorAuthenticationBackupCodes!",
+     "also_in": []
+    },
+    {
+     "field": "generateTwoFactorAuthenticationRecoveryCode",
+     "deprecated": false,
+     "arguments": [
+      "userId: UUID!",
+      "otp: String"
+     ],
+     "returns": "TwoFactorAuthenticationRecoveryCode!",
+     "also_in": []
+    },
+    {
+     "field": "revokeTwoFactorAuthenticationRecoveryCode",
+     "deprecated": false,
+     "arguments": [
+      "userId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "usage-limit",
+   "file": "packages/twenty-server/src/engine/core-modules/usage-limit/usage-limit.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createUsageLimit",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateUsageLimitInput!"
+     ],
+     "returns": "UsageLimit!",
+     "also_in": []
+    },
+    {
+     "field": "updateUsageLimit",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateUsageLimitInput!"
+     ],
+     "returns": "UsageLimit!",
+     "also_in": []
+    },
+    {
+     "field": "deleteUsageLimit",
+     "deprecated": false,
+     "arguments": [
+      "usageLimitId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "user-session",
+   "file": "packages/twenty-server/src/engine/core-modules/user-session/user-session.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "revokeUserSession",
+     "deprecated": false,
+     "arguments": [
+      "userSessionId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "revokeAllOtherUserSessions",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "Int!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "user",
+   "file": "packages/twenty-server/src/engine/core-modules/user/user.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "deleteUser",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "User!",
+     "also_in": []
+    },
+    {
+     "field": "deleteUserFromWorkspace",
+     "deprecated": false,
+     "arguments": [
+      "workspaceMemberIdToDelete: String!"
+     ],
+     "returns": "UserWorkspace!",
+     "also_in": []
+    },
+    {
+     "field": "updateWorkspaceMemberSettings",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateWorkspaceMemberSettingsInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "updateUserEmail",
+     "deprecated": false,
+     "arguments": [
+      "newEmail: String!",
+      "verifyEmailRedirectPath: String"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "workspace-invitation",
+   "file": "packages/twenty-server/src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "deleteWorkspaceInvitation",
+     "deprecated": false,
+     "arguments": [
+      "appTokenId: String!"
+     ],
+     "returns": "String!",
+     "also_in": []
+    },
+    {
+     "field": "resendWorkspaceInvitation",
+     "deprecated": false,
+     "arguments": [
+      "appTokenId: String!"
+     ],
+     "returns": "SendInvitations!",
+     "also_in": []
+    },
+    {
+     "field": "sendInvitations",
+     "deprecated": false,
+     "arguments": [
+      "emails: [String!]!",
+      "roleId: UUID"
+     ],
+     "returns": "SendInvitations!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "workspace-assistant-profile",
+   "file": "packages/twenty-server/src/engine/core-modules/workspace/workspace-assistant-profile.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "resetAiChatAssistantProfile",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "AiChatAssistantProfile!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "workspace",
+   "file": "packages/twenty-server/src/engine/core-modules/workspace/workspace.resolver.ts",
+   "fields": 6,
+   "mutations": [
+    {
+     "field": "activateWorkspace",
+     "deprecated": false,
+     "arguments": [
+      "data: ActivateWorkspaceInput!"
+     ],
+     "returns": "Workspace!",
+     "also_in": []
+    },
+    {
+     "field": "updateWorkspace",
+     "deprecated": false,
+     "arguments": [
+      "data: UpdateWorkspaceInput!"
+     ],
+     "returns": "Workspace!",
+     "also_in": []
+    },
+    {
+     "field": "updateWorkspaceAllowedEmbeddingOrigins",
+     "deprecated": false,
+     "arguments": [
+      "data: UpdateWorkspaceAllowedEmbeddingOriginsInput!"
+     ],
+     "returns": "Workspace!",
+     "also_in": []
+    },
+    {
+     "field": "updateWorkspaceIframeMediaPermissions",
+     "deprecated": false,
+     "arguments": [
+      "data: UpdateWorkspaceIframeMediaPermissionsInput!"
+     ],
+     "returns": "Workspace!",
+     "also_in": []
+    },
+    {
+     "field": "deleteCurrentWorkspace",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "Workspace!",
+     "also_in": []
+    },
+    {
+     "field": "checkCustomDomainValidRecords",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "DomainValidRecords",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-run",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent-execution/resolvers/agent-run.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "runAgent",
+     "deprecated": false,
+     "arguments": [
+      "input: RunAgentInput!"
+     ],
+     "returns": "RunAgentResult!",
+     "also_in": []
+    },
+    {
+     "field": "generate",
+     "deprecated": false,
+     "arguments": [
+      "input: GenerateInput!"
+     ],
+     "returns": "GenerateResult!",
+     "also_in": []
+    },
+    {
+     "field": "stopGenerate",
+     "deprecated": false,
+     "arguments": [
+      "input: StopGenerateInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-agent/agent.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createOneAgent",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateAgentInput!"
+     ],
+     "returns": "Agent!",
+     "also_in": []
+    },
+    {
+     "field": "updateOneAgent",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateAgentInput!"
+     ],
+     "returns": "Agent!",
+     "also_in": []
+    },
+    {
+     "field": "deleteOneAgent",
+     "deprecated": false,
+     "arguments": [
+      "input: AgentIdInput!"
+     ],
+     "returns": "Agent!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-chat-channel",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts",
+   "fields": 7,
+   "mutations": [
+    {
+     "field": "createAgentChatChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateAgentChatChannelInput!"
+     ],
+     "returns": "AgentChatChannel!",
+     "also_in": []
+    },
+    {
+     "field": "updateAgentChatChannel",
+     "deprecated": false,
+     "arguments": [
+      "channelId: UUID!",
+      "input: UpdateAgentChatChannelInput!"
+     ],
+     "returns": "AgentChatChannel!",
+     "also_in": []
+    },
+    {
+     "field": "deleteAgentChatChannel",
+     "deprecated": false,
+     "arguments": [
+      "channelId: UUID!",
+      "destinationChannelId: UUID"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "moveAgentChatThreadToChannel",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!",
+      "channelId: UUID"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "markAgentChatThreadAsDoneInChannel",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "snoozeAgentChatThreadInChannel",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!",
+      "snoozedUntil: DateTime!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "reopenAgentChatThreadInChannel",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-chat-message-reaction",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-message-reaction.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "addAgentChatMessageReaction",
+     "deprecated": false,
+     "arguments": [
+      "messageId: UUID!",
+      "emoji: String!"
+     ],
+     "returns": "[AgentMessageReactionSummary!]!",
+     "also_in": []
+    },
+    {
+     "field": "removeAgentChatMessageReaction",
+     "deprecated": false,
+     "arguments": [
+      "messageId: UUID!",
+      "emoji: String!"
+     ],
+     "returns": "[AgentMessageReactionSummary!]!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-chat-thread-participant",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-thread-participant.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "updateAgentChatThreadInboxState",
+     "deprecated": false,
+     "arguments": [
+      "threadIds: [UUID!]!",
+      "action: AgentChatInboxAction!",
+      "snoozedUntil: DateTime"
+     ],
+     "returns": "[AgentChatThreadParticipant!]!",
+     "also_in": []
+    },
+    {
+     "field": "assignAgentChatThread",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!",
+      "assigneeWorkspaceMemberId: UUID"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-chat",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-chat.resolver.ts",
+   "fields": 6,
+   "mutations": [
+    {
+     "field": "openDirectMessage",
+     "deprecated": false,
+     "arguments": [
+      "workspaceMemberId: UUID!"
+     ],
+     "returns": "UUID!",
+     "also_in": []
+    },
+    {
+     "field": "createChatThread",
+     "deprecated": false,
+     "arguments": [
+      "channelId: UUID"
+     ],
+     "returns": "AgentChatThread!",
+     "also_in": []
+    },
+    {
+     "field": "sendChatMessage",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!",
+      "text: String!",
+      "messageId: UUID!",
+      "browsingContext: JSON",
+      "modelId: String",
+      "fileAttachments: [FileAttachmentInput!]",
+      "mentionedWorkspaceMemberIds: [UUID!]",
+      "channelId: UUID",
+      "shouldAssistantReply: Boolean",
+      "isAssistantParticipant: Boolean",
+      "isAssistantMentioned: Boolean",
+      "recipientWorkspaceMemberIds: [UUID!]"
+     ],
+     "returns": "SendChatMessageResult!",
+     "also_in": []
+    },
+    {
+     "field": "retryChatMessage",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!",
+      "modelId: String"
+     ],
+     "returns": "SendChatMessageResult!",
+     "also_in": []
+    },
+    {
+     "field": "stopAgentChatStream",
+     "deprecated": false,
+     "arguments": [
+      "threadId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "deleteQueuedChatMessage",
+     "deprecated": false,
+     "arguments": [
+      "messageId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-inbox-thread",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "attachRecordToInboxThread",
+     "deprecated": false,
+     "arguments": [
+      "input: InboxThreadRecordInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "detachRecordFromInboxThread",
+     "deprecated": false,
+     "arguments": [
+      "input: InboxThreadRecordInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "agent-inbox",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "sendInboxMessage",
+     "deprecated": false,
+     "arguments": [
+      "input: SendInboxMessageInput!"
+     ],
+     "returns": "SendInboxMessageResult!",
+     "also_in": []
+    },
+    {
+     "field": "archiveInboxThread",
+     "deprecated": false,
+     "arguments": [
+      "input: ArchiveInboxThreadInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "workspace-setup-chat",
+   "file": "packages/twenty-server/src/engine/metadata-modules/ai/ai-chat/resolvers/workspace-setup-chat.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "startWorkspaceSetupChat",
+     "deprecated": false,
+     "arguments": [
+      "companyContext: JSON",
+      "personContext: JSON"
+     ],
+     "returns": "StartWorkspaceSetupChatResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "calendar-channel",
+   "file": "packages/twenty-server/src/engine/metadata-modules/calendar-channel/resolvers/calendar-channel.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "updateCalendarChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateCalendarChannelInput!"
+     ],
+     "returns": "CalendarChannel!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "command-menu-item",
+   "file": "packages/twenty-server/src/engine/metadata-modules/command-menu-item/command-menu-item.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createCommandMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateCommandMenuItemInput!"
+     ],
+     "returns": "CommandMenuItem!",
+     "also_in": []
+    },
+    {
+     "field": "updateCommandMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateCommandMenuItemInput!"
+     ],
+     "returns": "CommandMenuItem!",
+     "also_in": []
+    },
+    {
+     "field": "resetCommandMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "CommandMenuItem!",
+     "also_in": []
+    },
+    {
+     "field": "deleteCommandMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "CommandMenuItem!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "connected-account",
+   "file": "packages/twenty-server/src/engine/metadata-modules/connected-account/resolvers/connected-account.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "deleteConnectedAccount",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "ConnectedAccountPublicDTO!",
+     "also_in": []
+    },
+    {
+     "field": "disconnectConnectedAccount",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "ConnectedAccountPublicDTO!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "field-metadata",
+   "file": "packages/twenty-server/src/engine/metadata-modules/field-metadata/field-metadata.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createOneField",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateOneFieldMetadataInput!"
+     ],
+     "returns": "Field!",
+     "also_in": []
+    },
+    {
+     "field": "updateOneField",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateOneFieldMetadataInput!"
+     ],
+     "returns": "Field!",
+     "also_in": []
+    },
+    {
+     "field": "deleteOneField",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteOneFieldInput!"
+     ],
+     "returns": "Field!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "front-component",
+   "file": "packages/twenty-server/src/engine/metadata-modules/front-component/front-component.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "generateFrontComponentApplicationTokenPair",
+     "deprecated": false,
+     "arguments": [
+      "applicationId: UUID!"
+     ],
+     "returns": "ApplicationTokenPair!",
+     "also_in": []
+    },
+    {
+     "field": "createFrontComponent",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateFrontComponentInput!"
+     ],
+     "returns": "FrontComponent!",
+     "also_in": []
+    },
+    {
+     "field": "updateFrontComponent",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateFrontComponentInput!"
+     ],
+     "returns": "FrontComponent!",
+     "also_in": []
+    },
+    {
+     "field": "deleteFrontComponent",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "FrontComponent!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "index-metadata",
+   "file": "packages/twenty-server/src/engine/metadata-modules/index-metadata/index-metadata.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "createOneIndex",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateOneIndexInput!"
+     ],
+     "returns": "Index!",
+     "also_in": []
+    },
+    {
+     "field": "deleteOneIndex",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteOneIndexInput!"
+     ],
+     "returns": "Index!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "logic-function",
+   "file": "packages/twenty-server/src/engine/metadata-modules/logic-function/logic-function.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "deleteOneLogicFunction",
+     "deprecated": false,
+     "arguments": [
+      "input: LogicFunctionIdInput!"
+     ],
+     "returns": "LogicFunction!",
+     "also_in": []
+    },
+    {
+     "field": "createOneLogicFunction",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateLogicFunctionFromSourceInput!"
+     ],
+     "returns": "LogicFunction!",
+     "also_in": []
+    },
+    {
+     "field": "executeOneLogicFunction",
+     "deprecated": false,
+     "arguments": [
+      "input: ExecuteOneLogicFunctionInput!"
+     ],
+     "returns": "LogicFunctionExecutionResult!",
+     "also_in": []
+    },
+    {
+     "field": "updateOneLogicFunction",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateLogicFunctionFromSourceInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "mcp-server",
+   "file": "packages/twenty-server/src/engine/metadata-modules/mcp-server/mcp-server.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createMcpServer",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateMcpServerInput!"
+     ],
+     "returns": "McpServer!",
+     "also_in": []
+    },
+    {
+     "field": "updateMcpServer",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateMcpServerInput!"
+     ],
+     "returns": "McpServer!",
+     "also_in": []
+    },
+    {
+     "field": "syncMcpServerTools",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "McpServer!",
+     "also_in": []
+    },
+    {
+     "field": "deleteMcpServer",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "McpServer!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-message-channels",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/application-message-channels.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createAppMessageChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateAppMessageChannelInput!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    },
+    {
+     "field": "updateAppMessageChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateAppMessageChannelInput!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    },
+    {
+     "field": "deleteAppMessageChannel",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-message-folders",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/application-message-folders.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "syncAppMessageFolders",
+     "deprecated": false,
+     "arguments": [
+      "input: SyncAppMessageFoldersInput!"
+     ],
+     "returns": "[MessageFolder!]!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-message-ingestion",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/application-message-ingestion.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "ingestAppMessages",
+     "deprecated": false,
+     "arguments": [
+      "input: IngestAppMessagesInput!"
+     ],
+     "returns": "IngestAppMessagesOutput!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-message-read",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/application-message-read.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "markAppChannelThreadAsRead",
+     "deprecated": false,
+     "arguments": [
+      "input: MarkAppChannelThreadAsReadInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "application-message-send",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/application-message-send.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "sendAppChannelMessage",
+     "deprecated": false,
+     "arguments": [
+      "input: SendAppChannelMessageInput!"
+     ],
+     "returns": "SendAppChannelMessageOutput!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "message-channel",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-channel/resolvers/message-channel.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "updateMessageChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateMessageChannelInput!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    },
+    {
+     "field": "createEmailGroupChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateEmailGroupChannelInput!"
+     ],
+     "returns": "CreateEmailGroupChannelOutput!",
+     "also_in": []
+    },
+    {
+     "field": "updateEmailGroupChannel",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateEmailGroupChannelInput!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    },
+    {
+     "field": "deleteEmailGroupChannel",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "MessageChannel!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "message-folder",
+   "file": "packages/twenty-server/src/engine/metadata-modules/message-folder/resolvers/message-folder.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "updateMessageFolder",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateMessageFolderInput!"
+     ],
+     "returns": "MessageFolder!",
+     "also_in": []
+    },
+    {
+     "field": "updateMessageFolders",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateMessageFoldersInput!"
+     ],
+     "returns": "[MessageFolder!]!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "navigation-menu-item",
+   "file": "packages/twenty-server/src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.resolver.ts",
+   "fields": 6,
+   "mutations": [
+    {
+     "field": "createManyNavigationMenuItems",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [CreateNavigationMenuItemInput!]!"
+     ],
+     "returns": "[NavigationMenuItem!]!",
+     "also_in": []
+    },
+    {
+     "field": "createNavigationMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateNavigationMenuItemInput!"
+     ],
+     "returns": "NavigationMenuItem!",
+     "also_in": []
+    },
+    {
+     "field": "updateManyNavigationMenuItems",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [UpdateOneNavigationMenuItemInput!]!"
+     ],
+     "returns": "[NavigationMenuItem!]!",
+     "also_in": []
+    },
+    {
+     "field": "updateNavigationMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateOneNavigationMenuItemInput!"
+     ],
+     "returns": "NavigationMenuItem!",
+     "also_in": []
+    },
+    {
+     "field": "deleteManyNavigationMenuItems",
+     "deprecated": false,
+     "arguments": [
+      "ids: [UUID!]!"
+     ],
+     "returns": "[NavigationMenuItem!]!",
+     "also_in": []
+    },
+    {
+     "field": "deleteNavigationMenuItem",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "NavigationMenuItem!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "object-metadata",
+   "file": "packages/twenty-server/src/engine/metadata-modules/object-metadata/object-metadata.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createOneObject",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateOneObjectInput!"
+     ],
+     "returns": "Object!",
+     "also_in": []
+    },
+    {
+     "field": "deleteOneObject",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteOneObjectInput!"
+     ],
+     "returns": "Object!",
+     "also_in": []
+    },
+    {
+     "field": "updateOneObject",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateOneObjectInput!"
+     ],
+     "returns": "Object!",
+     "also_in": []
+    },
+    {
+     "field": "updateManyObjects",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [UpdateOneObjectInput!]!"
+     ],
+     "returns": "[Object!]!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "page-layout-tab",
+   "file": "packages/twenty-server/src/engine/metadata-modules/page-layout-tab/resolvers/page-layout-tab.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createPageLayoutTab",
+     "deprecated": false,
+     "arguments": [
+      "input: CreatePageLayoutTabInput!"
+     ],
+     "returns": "PageLayoutTab!",
+     "also_in": []
+    },
+    {
+     "field": "updatePageLayoutTab",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdatePageLayoutTabInput!"
+     ],
+     "returns": "PageLayoutTab!",
+     "also_in": []
+    },
+    {
+     "field": "destroyPageLayoutTab",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "page-layout-widget",
+   "file": "packages/twenty-server/src/engine/metadata-modules/page-layout-widget/resolvers/page-layout-widget.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createPageLayoutWidget",
+     "deprecated": false,
+     "arguments": [
+      "input: CreatePageLayoutWidgetInput!"
+     ],
+     "returns": "PageLayoutWidget!",
+     "also_in": []
+    },
+    {
+     "field": "updatePageLayoutWidget",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdatePageLayoutWidgetInput!"
+     ],
+     "returns": "PageLayoutWidget!",
+     "also_in": []
+    },
+    {
+     "field": "destroyPageLayoutWidget",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "page-layout",
+   "file": "packages/twenty-server/src/engine/metadata-modules/page-layout/resolvers/page-layout.resolver.ts",
+   "fields": 7,
+   "mutations": [
+    {
+     "field": "createPageLayout",
+     "deprecated": false,
+     "arguments": [
+      "input: CreatePageLayoutInput!"
+     ],
+     "returns": "PageLayout!",
+     "also_in": []
+    },
+    {
+     "field": "updatePageLayout",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdatePageLayoutInput!"
+     ],
+     "returns": "PageLayout!",
+     "also_in": []
+    },
+    {
+     "field": "destroyPageLayout",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "updatePageLayoutWithTabsAndWidgets",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdatePageLayoutWithTabsInput!"
+     ],
+     "returns": "PageLayout!",
+     "also_in": []
+    },
+    {
+     "field": "resetPageLayoutToDefault",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "PageLayout!",
+     "also_in": []
+    },
+    {
+     "field": "resetPageLayoutWidgetToDefault",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "PageLayoutWidget!",
+     "also_in": []
+    },
+    {
+     "field": "resetPageLayoutTabToDefault",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "PageLayoutTab!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "role",
+   "file": "packages/twenty-server/src/engine/metadata-modules/role/role.resolver.ts",
+   "fields": 9,
+   "mutations": [
+    {
+     "field": "updateWorkspaceMemberRole",
+     "deprecated": false,
+     "arguments": [
+      "workspaceMemberId: UUID!",
+      "roleId: UUID!"
+     ],
+     "returns": "WorkspaceMember!",
+     "also_in": []
+    },
+    {
+     "field": "createOneRole",
+     "deprecated": false,
+     "arguments": [
+      "createRoleInput: CreateRoleInput!"
+     ],
+     "returns": "Role!",
+     "also_in": []
+    },
+    {
+     "field": "updateOneRole",
+     "deprecated": false,
+     "arguments": [
+      "updateRoleInput: UpdateRoleInput!"
+     ],
+     "returns": "Role!",
+     "also_in": []
+    },
+    {
+     "field": "deleteOneRole",
+     "deprecated": false,
+     "arguments": [
+      "roleId: UUID!"
+     ],
+     "returns": "String!",
+     "also_in": []
+    },
+    {
+     "field": "upsertObjectPermissions",
+     "deprecated": false,
+     "arguments": [
+      "upsertObjectPermissionsInput: UpsertObjectPermissionsInput!"
+     ],
+     "returns": "[ObjectPermission!]!",
+     "also_in": []
+    },
+    {
+     "field": "upsertPermissionFlags",
+     "deprecated": false,
+     "arguments": [
+      "upsertPermissionFlagsInput: UpsertPermissionFlagsInput!"
+     ],
+     "returns": "[RolePermissionFlag!]!",
+     "also_in": []
+    },
+    {
+     "field": "upsertFieldPermissions",
+     "deprecated": false,
+     "arguments": [
+      "upsertFieldPermissionsInput: UpsertFieldPermissionsInput!"
+     ],
+     "returns": "[FieldPermission!]!",
+     "also_in": []
+    },
+    {
+     "field": "assignRoleToAgent",
+     "deprecated": false,
+     "arguments": [
+      "agentId: UUID!",
+      "roleId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "removeRoleFromAgent",
+     "deprecated": false,
+     "arguments": [
+      "agentId: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "skill",
+   "file": "packages/twenty-server/src/engine/metadata-modules/skill/skill.resolver.ts",
+   "fields": 5,
+   "mutations": [
+    {
+     "field": "createSkill",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateSkillInput!"
+     ],
+     "returns": "Skill!",
+     "also_in": []
+    },
+    {
+     "field": "updateSkill",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateSkillInput!"
+     ],
+     "returns": "Skill!",
+     "also_in": []
+    },
+    {
+     "field": "deleteSkill",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "Skill!",
+     "also_in": []
+    },
+    {
+     "field": "activateSkill",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "Skill!",
+     "also_in": []
+    },
+    {
+     "field": "deactivateSkill",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "Skill!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "timeline-activity-type",
+   "file": "packages/twenty-server/src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "updateTimelineActivityType",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateTimelineActivityTypeInput!"
+     ],
+     "returns": "TimelineActivityType!",
+     "also_in": []
+    },
+    {
+     "field": "resetTimelineActivityType",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "TimelineActivityType!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-field-group",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-field-group/resolvers/view-field-group.resolver.ts",
+   "fields": 6,
+   "mutations": [
+    {
+     "field": "updateViewFieldGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateViewFieldGroupInput!"
+     ],
+     "returns": "ViewFieldGroup!",
+     "also_in": []
+    },
+    {
+     "field": "createViewFieldGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewFieldGroupInput!"
+     ],
+     "returns": "ViewFieldGroup!",
+     "also_in": []
+    },
+    {
+     "field": "createManyViewFieldGroups",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [CreateViewFieldGroupInput!]!"
+     ],
+     "returns": "[ViewFieldGroup!]!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewFieldGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteViewFieldGroupInput!"
+     ],
+     "returns": "ViewFieldGroup!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewFieldGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: DestroyViewFieldGroupInput!"
+     ],
+     "returns": "ViewFieldGroup!",
+     "also_in": []
+    },
+    {
+     "field": "upsertFieldsWidget",
+     "deprecated": false,
+     "arguments": [
+      "input: UpsertFieldsWidgetInput!"
+     ],
+     "returns": "View!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-field",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-field/resolvers/view-field.resolver.ts",
+   "fields": 5,
+   "mutations": [
+    {
+     "field": "updateViewField",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateViewFieldInput!"
+     ],
+     "returns": "ViewField!",
+     "also_in": []
+    },
+    {
+     "field": "createViewField",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewFieldInput!"
+     ],
+     "returns": "ViewField!",
+     "also_in": []
+    },
+    {
+     "field": "createManyViewFields",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [CreateViewFieldInput!]!"
+     ],
+     "returns": "[ViewField!]!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewField",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteViewFieldInput!"
+     ],
+     "returns": "ViewField!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewField",
+     "deprecated": false,
+     "arguments": [
+      "input: DestroyViewFieldInput!"
+     ],
+     "returns": "ViewField!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-filter-group",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-filter-group/resolvers/view-filter-group.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createViewFilterGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewFilterGroupInput!"
+     ],
+     "returns": "ViewFilterGroup!",
+     "also_in": []
+    },
+    {
+     "field": "updateViewFilterGroup",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdateViewFilterGroupInput!"
+     ],
+     "returns": "ViewFilterGroup!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewFilterGroup",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewFilterGroup",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-filter",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-filter/resolvers/view-filter.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createViewFilter",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewFilterInput!"
+     ],
+     "returns": "ViewFilter!",
+     "also_in": []
+    },
+    {
+     "field": "updateViewFilter",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateViewFilterInput!"
+     ],
+     "returns": "ViewFilter!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewFilter",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteViewFilterInput!"
+     ],
+     "returns": "ViewFilter!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewFilter",
+     "deprecated": false,
+     "arguments": [
+      "input: DestroyViewFilterInput!"
+     ],
+     "returns": "ViewFilter!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-group",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-group/resolvers/view-group.resolver.ts",
+   "fields": 6,
+   "mutations": [
+    {
+     "field": "createViewGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewGroupInput!"
+     ],
+     "returns": "ViewGroup!",
+     "also_in": []
+    },
+    {
+     "field": "createManyViewGroups",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [CreateViewGroupInput!]!"
+     ],
+     "returns": "[ViewGroup!]!",
+     "also_in": []
+    },
+    {
+     "field": "updateViewGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateViewGroupInput!"
+     ],
+     "returns": "ViewGroup!",
+     "also_in": []
+    },
+    {
+     "field": "updateManyViewGroups",
+     "deprecated": false,
+     "arguments": [
+      "inputs: [UpdateViewGroupInput!]!"
+     ],
+     "returns": "[ViewGroup!]!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteViewGroupInput!"
+     ],
+     "returns": "ViewGroup!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewGroup",
+     "deprecated": false,
+     "arguments": [
+      "input: DestroyViewGroupInput!"
+     ],
+     "returns": "ViewGroup!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view-sort",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view-sort/resolvers/view-sort.resolver.ts",
+   "fields": 4,
+   "mutations": [
+    {
+     "field": "createViewSort",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewSortInput!"
+     ],
+     "returns": "ViewSort!",
+     "also_in": []
+    },
+    {
+     "field": "updateViewSort",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateViewSortInput!"
+     ],
+     "returns": "ViewSort!",
+     "also_in": []
+    },
+    {
+     "field": "deleteViewSort",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteViewSortInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "destroyViewSort",
+     "deprecated": false,
+     "arguments": [
+      "input: DestroyViewSortInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "view",
+   "file": "packages/twenty-server/src/engine/metadata-modules/view/resolvers/view.resolver.ts",
+   "fields": 5,
+   "mutations": [
+    {
+     "field": "createView",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateViewInput!"
+     ],
+     "returns": "View!",
+     "also_in": []
+    },
+    {
+     "field": "updateView",
+     "deprecated": false,
+     "arguments": [
+      "id: String!",
+      "input: UpdateViewInput!"
+     ],
+     "returns": "View!",
+     "also_in": []
+    },
+    {
+     "field": "deleteView",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "destroyView",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "upsertViewWidget",
+     "deprecated": false,
+     "arguments": [
+      "input: UpsertViewWidgetInput!"
+     ],
+     "returns": "View!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "webhook",
+   "file": "packages/twenty-server/src/engine/metadata-modules/webhook/webhook.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createWebhook",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateWebhookInput!"
+     ],
+     "returns": "Webhook!",
+     "also_in": []
+    },
+    {
+     "field": "updateWebhook",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateWebhookInput!"
+     ],
+     "returns": "Webhook!",
+     "also_in": []
+    },
+    {
+     "field": "deleteWebhook",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "Webhook!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "record-sharing",
+   "file": "packages/twenty-server/src/engine/permissions/record-share/resolvers/record-sharing.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "setRecordPrivate",
+     "deprecated": false,
+     "arguments": [
+      "target: RecordTargetInput!",
+      "isPrivate: Boolean!"
+     ],
+     "returns": "RecordSharingDTO!",
+     "also_in": []
+    },
+    {
+     "field": "setRecordShare",
+     "deprecated": false,
+     "arguments": [
+      "target: RecordTargetInput!",
+      "principal: RecordSharePrincipalInput!",
+      "accessLevel: RecordShareAccessLevel!"
+     ],
+     "returns": "RecordSharingDTO!",
+     "also_in": []
+    },
+    {
+     "field": "removeRecordShare",
+     "deprecated": false,
+     "arguments": [
+      "target: RecordTargetInput!",
+      "principal: RecordSharePrincipalInput!"
+     ],
+     "returns": "RecordSharingDTO!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "event-stream",
+   "file": "packages/twenty-server/src/engine/subscriptions/event-stream.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "addQueryToEventStream",
+     "deprecated": false,
+     "arguments": [
+      "input: AddQuerySubscriptionInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "removeQueryFromEventStream",
+     "deprecated": false,
+     "arguments": [
+      "input: RemoveQueryFromEventStreamInput!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "create-calendar-event",
+   "file": "packages/twenty-server/src/modules/calendar/calendar-event-creation-manager/resolvers/create-calendar-event.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "createCalendarEvent",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateCalendarEventInput!"
+     ],
+     "returns": "CreateCalendarEventOutput!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "channel-sync",
+   "file": "packages/twenty-server/src/modules/connected-account/channel-sync/channel-sync.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "startChannelSync",
+     "deprecated": false,
+     "arguments": [
+      "connectedAccountId: UUID!"
+     ],
+     "returns": "ChannelSyncSuccess!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "dashboard",
+   "file": "packages/twenty-server/src/modules/dashboard/resolvers/dashboard.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "duplicateDashboard",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "DuplicatedDashboard!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "emailing-send",
+   "file": "packages/twenty-server/src/modules/emailing/resolvers/emailing-send.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "sendMessageCampaign",
+     "deprecated": false,
+     "arguments": [
+      "input: SendMessageCampaignInput!"
+     ],
+     "returns": "SendMessageCampaignOutputDTO!",
+     "also_in": []
+    },
+    {
+     "field": "cancelMessageCampaign",
+     "deprecated": false,
+     "arguments": [
+      "input: CancelMessageCampaignInput!"
+     ],
+     "returns": "CancelMessageCampaignOutputDTO!",
+     "also_in": []
+    },
+    {
+     "field": "sendMessageCampaignTest",
+     "deprecated": false,
+     "arguments": [
+      "input: SendMessageCampaignTestInput!"
+     ],
+     "returns": "SendEmailViaDomainOutput!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "message-list",
+   "file": "packages/twenty-server/src/modules/emailing/resolvers/message-list.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "duplicateMessageList",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "DuplicatedMessageList!",
+     "also_in": []
+    },
+    {
+     "field": "triggerAddPeopleToMessageListJob",
+     "deprecated": false,
+     "arguments": [
+      "input: TriggerAddPeopleToMessageListJobInput!"
+     ],
+     "returns": "TriggerAddPeopleToMessageListJobResult!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "message-suppression",
+   "file": "packages/twenty-server/src/modules/emailing/resolvers/message-suppression.resolver.ts",
+   "fields": 2,
+   "mutations": [
+    {
+     "field": "createMessageSuppression",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateMessageSuppressionInput!"
+     ],
+     "returns": "MessageSuppression!",
+     "also_in": []
+    },
+    {
+     "field": "deleteMessageSuppression",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "unsubscribe-topic",
+   "file": "packages/twenty-server/src/modules/emailing/resolvers/unsubscribe-topic.resolver.ts",
+   "fields": 3,
+   "mutations": [
+    {
+     "field": "createUnsubscribeTopic",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateUnsubscribeTopicInput!"
+     ],
+     "returns": "UnsubscribeTopic!",
+     "also_in": []
+    },
+    {
+     "field": "updateUnsubscribeTopic",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateUnsubscribeTopicInput!"
+     ],
+     "returns": "UnsubscribeTopic!",
+     "also_in": []
+    },
+    {
+     "field": "deleteUnsubscribeTopic",
+     "deprecated": false,
+     "arguments": [
+      "id: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "send-email",
+   "file": "packages/twenty-server/src/modules/messaging/message-outbound-manager/resolvers/send-email.resolver.ts",
+   "fields": 1,
+   "mutations": [
+    {
+     "field": "sendEmail",
+     "deprecated": false,
+     "arguments": [
+      "input: SendEmailInput!"
+     ],
+     "returns": "SendEmailOutput!",
+     "also_in": []
+    }
+   ]
+  },
+  {
+   "family": "(not found in a non-Enterprise resolver file of the checkout)",
+   "file": null,
+   "fields": 26,
+   "mutations": [
+    {
+     "field": "refreshEnterpriseValidityToken",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "releaseEnterpriseServerBinding",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "EnterpriseLicenseInfoDTO!",
+     "also_in": []
+    },
+    {
+     "field": "setEnterpriseKey",
+     "deprecated": false,
+     "arguments": [
+      "enterpriseKey: String!"
+     ],
+     "returns": "EnterpriseLicenseInfoDTO!",
+     "also_in": []
+    },
+    {
+     "field": "setBillingPartnerCode",
+     "deprecated": false,
+     "arguments": [
+      "partnerCode: String!"
+     ],
+     "returns": "BillingPartnerCode!",
+     "also_in": []
+    },
+    {
+     "field": "checkoutSession",
+     "deprecated": false,
+     "arguments": [
+      "recurringInterval: SubscriptionInterval!",
+      "plan: BillingPlanKey!",
+      "requirePaymentMethod: Boolean!",
+      "successUrlPath: String"
+     ],
+     "returns": "BillingSession!",
+     "also_in": []
+    },
+    {
+     "field": "createSubscriptionPaymentIntent",
+     "deprecated": false,
+     "arguments": [
+      "recurringInterval: SubscriptionInterval!",
+      "plan: BillingPlanKey!",
+      "requirePaymentMethod: Boolean!",
+      "successUrlPath: String",
+      "idempotencyKey: String!"
+     ],
+     "returns": "BillingPaymentIntent!",
+     "also_in": []
+    },
+    {
+     "field": "createBillingPaymentMethodSetupIntent",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingPaymentIntent!",
+     "also_in": []
+    },
+    {
+     "field": "switchSubscriptionInterval",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "switchBillingPlan",
+     "deprecated": false,
+     "arguments": [
+      "plan: BillingPlanKey"
+     ],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "cancelSwitchBillingPlan",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "cancelSwitchBillingInterval",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "setResourceCreditSubscriptionPrice",
+     "deprecated": false,
+     "arguments": [
+      "priceId: String!"
+     ],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "updateUserCreditsFallback",
+     "deprecated": false,
+     "arguments": [
+      "userCreditsFallback: UserCreditsFallback!"
+     ],
+     "returns": "BillingCustomer!",
+     "also_in": []
+    },
+    {
+     "field": "endSubscriptionTrialPeriod",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingEndTrialPeriod!",
+     "also_in": []
+    },
+    {
+     "field": "cancelSwitchResourceCreditPrice",
+     "deprecated": false,
+     "arguments": [],
+     "returns": "BillingUpdate!",
+     "also_in": []
+    },
+    {
+     "field": "createValidationRule",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateValidationRuleInput!"
+     ],
+     "returns": "ValidationRule!",
+     "also_in": []
+    },
+    {
+     "field": "updateValidationRule",
+     "deprecated": false,
+     "arguments": [
+      "input: UpdateValidationRuleInput!"
+     ],
+     "returns": "ValidationRule!",
+     "also_in": []
+    },
+    {
+     "field": "deleteValidationRule",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "ValidationRule!",
+     "also_in": []
+    },
+    {
+     "field": "upsertRowLevelPermissionPredicates",
+     "deprecated": false,
+     "arguments": [
+      "input: UpsertRowLevelPermissionPredicatesInput!"
+     ],
+     "returns": "UpsertRowLevelPermissionPredicatesResult!",
+     "also_in": []
+    },
+    {
+     "field": "createRelatedRecordPath",
+     "deprecated": false,
+     "arguments": [
+      "input: CreateRelatedRecordPathInput!"
+     ],
+     "returns": "RelatedRecordPath!",
+     "also_in": []
+    },
+    {
+     "field": "deleteRelatedRecordPath",
+     "deprecated": false,
+     "arguments": [
+      "id: UUID!"
+     ],
+     "returns": "RelatedRecordPath!",
+     "also_in": []
+    },
+    {
+     "field": "upgradeApplication",
+     "deprecated": false,
+     "arguments": [
+      "appRegistrationId: String!",
+      "targetVersion: String!"
+     ],
+     "returns": "Boolean!",
+     "also_in": []
+    },
+    {
+     "field": "createOIDCIdentityProvider",
+     "deprecated": false,
+     "arguments": [
+      "input: SetupOIDCSsoInput!"
+     ],
+     "returns": "SetupSso!",
+     "also_in": []
+    },
+    {
+     "field": "createSAMLIdentityProvider",
+     "deprecated": false,
+     "arguments": [
+      "input: SetupSAMLSsoInput!"
+     ],
+     "returns": "SetupSso!",
+     "also_in": []
+    },
+    {
+     "field": "deleteSSOIdentityProvider",
+     "deprecated": false,
+     "arguments": [
+      "input: DeleteSsoInput!"
+     ],
+     "returns": "DeleteSso!",
+     "also_in": []
+    },
+    {
+     "field": "editSSOIdentityProvider",
+     "deprecated": false,
+     "arguments": [
+      "input: EditSsoInput!"
+     ],
+     "returns": "EditSso!",
+     "also_in": []
+    }
+   ]
+  }
+ ]
+}

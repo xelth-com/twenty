@@ -1,0 +1,18 @@
+# query field: getAddressDetails
+# arguments: placeId: String!, token: String!
+# returns: PlaceDetailsResult!
+# needs an argument: yes (placeId, token)
+# selected leaves: 7; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetAddressDetails($placeId: String!, $token: String!) {
+  getAddressDetails(placeId: $placeId, token: $token) {
+    street
+    state
+    postcode
+    city
+    country
+    location {
+      lat
+      lng
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# query field: findOneApplicationRegistration
+# arguments: id: String!
+# returns: ApplicationRegistration!
+# needs an argument: yes (id)
+# selected leaves: 17; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindOneApplicationRegistration($id: String!) {
+  findOneApplicationRegistration(id: $id) {
+    id
+    universalIdentifier
+    name
+    oAuthClientId
+    oAuthRedirectUris
+    oAuthScopes
+    ownerWorkspaceId
+    sourceType
+    sourcePackage
+    latestAvailableVersion
+    isListed
+    isPreInstalled
+    createdAt
+    updatedAt
+    isConfigured
+    logoUrl
+    galleryImagesUrls
+  }
+}

@@ -1,0 +1,143 @@
+# query field: getViews
+# arguments: objectMetadataId: String, viewTypes: [ViewType!]
+# returns: [View!]!
+# needs an argument: no
+# selected leaves: 120; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetViews {
+  getViews {
+    id
+    universalIdentifier
+    applicationId
+    isSystemSideEffect
+    name
+    objectMetadataId
+    type
+    key
+    icon
+    position
+    isCompact
+    openRecordIn
+    kanbanAggregateOperation
+    kanbanAggregateOperationFieldMetadataId
+    mainGroupByFieldMetadataId
+    shouldHideEmptyGroups
+    shouldDisplayGroupsAsTabs
+    kanbanColumnWidth
+    groupLoadLimit
+    calendarFieldMetadataId
+    calendarEndFieldMetadataId
+    workspaceId
+    anyFieldFilterValue
+    calendarLayout
+    createdAt
+    updatedAt
+    deletedAt
+    viewFields {
+      id
+      universalIdentifier
+      applicationId
+      isSystemSideEffect
+      isCanonical
+      fieldMetadataId
+      isVisible
+      size
+      position
+      aggregateOperation
+      viewId
+      viewFieldGroupId
+      relationTargetFieldMetadataId
+      workspaceId
+      createdAt
+      updatedAt
+      isActive
+      deletedAt
+      isOverridden
+    }
+    viewFilters {
+      id
+      fieldMetadataId
+      operand
+      value
+      viewFilterGroupId
+      positionInViewFilterGroup
+      subFieldName
+      relationTargetFieldMetadataId
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    viewFilterGroups {
+      id
+      parentViewFilterGroupId
+      logicalOperator
+      positionInViewFilterGroup
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    viewSorts {
+      id
+      fieldMetadataId
+      direction
+      subFieldName
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    viewGroups {
+      id
+      isVisible
+      fieldValue
+      position
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    viewFieldGroups {
+      id
+      name
+      position
+      isVisible
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      isActive
+      deletedAt
+      viewFields {
+        id
+        universalIdentifier
+        applicationId
+        isSystemSideEffect
+        isCanonical
+        fieldMetadataId
+        isVisible
+        size
+        position
+        aggregateOperation
+        viewId
+        viewFieldGroupId
+        relationTargetFieldMetadataId
+        workspaceId
+        createdAt
+        updatedAt
+        isActive
+        deletedAt
+        isOverridden
+      }
+      isOverridden
+    }
+    visibility
+    createdByUserWorkspaceId
+    isActive
+    isCustom
+  }
+}
