@@ -182,3 +182,41 @@ nothing secret.
 The store's tables, the gateway, cookies on the wire, throttling's state,
 `GetCurrentUser`, permissions, single sign-on, two-factor authentication,
 invitations, password reset by e-mail, impersonation, the WMS's users.
+
+## Stage 2 (WP-065b): decisions added after the review of 065a (2026-11-20)
+
+The supervisor read `crm-auth` line by line and merged it. What the review
+and the observation (`eck/docs/upstream/12-sign-in-observed.md`) add for the
+gateway and the store:
+
+1. **No mutation ever runs on a GET.** The reference reads the session
+   cookie on a top-level navigation (`Sec-Fetch-Mode: navigate`) without the
+   marker header, and `crm-auth` follows it; a navigation is a GET, and the
+   cross-site check covers only the other methods. So the gateway executes a
+   GraphQL mutation only on POST, whatever the reference does with a
+   mutation sent by GET (ask once and record it; if it differs, ours is the
+   stricter one by design and is listed as such).
+2. **The request's own origin comes from configuration**, not from the
+   `Host` header: the workspace's public origins are a configured list, the
+   `Origin` header of a non-GET cookie request must equal one of them, and
+   cross-origin answers carry no credentials permission for any other
+   origin.
+3. **`renewToken` is not served** (refused by name): the stock frontend
+   never calls it, and the reference's own behaviour - a new session on
+   every call, a refresh token that still works after sign-out - is not
+   something to reproduce. `crm-auth::renew` stays in the crate, unused,
+   until a client needs it; when it is switched on it first gains reuse
+   detection (a refresh token presented after it was rotated out revokes the
+   session).
+4. **Stricter than the reference, on purpose, and listed in the notes as
+   such**: an access token stops working at sign-out (the reference keeps
+   accepting it); a login token is bound to the origin it was issued for
+   (the reference does not bind it).
+5. The store applies the three compare-and-set writes (`LoginTokenConsumption`,
+   `SessionRotation`, `SessionRevocation`) inside one transaction with what
+   they accompany; a test races two exchanges of one login token against the
+   real store and exactly one wins.
+6. Passwords enter our store only through `set_password`, from a local
+   command that reads the password from standard input (never an argument,
+   never an environment variable, never a file in the repository). The
+   import creates users without passwords.
