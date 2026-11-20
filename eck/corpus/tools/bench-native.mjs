@@ -63,7 +63,7 @@ const countsOnly = (query, names) => names.reduce((q, n) => {
   const span = fieldSpan(q, n);
   return span ? `${q.slice(0, span[0])}${n} { totalCount }${q.slice(span[1])}` : q;
 }, query);
-const TIMELINE = 'query T($orderBy: [TimelineActivityOrderByInput], $limit: Int, $offset: Int) { timelineActivities(orderBy: $orderBy first: $limit offset: $offset) { edges { node { id name createdAt happensAt linkedRecordCachedName } } pageInfo { hasNextPage } totalCount } }';
+const TIMELINE = 'query T($orderBy: [TimelineActivityOrderByInput], $limit: Int, $offset: Int) { timelineActivities(orderBy: $orderBy first: $limit offset: $offset) { edges { node { id createdAt happensAt linkedRecordCachedName } } pageInfo { hasNextPage } totalCount } }';
 const textRequests = [
   ['People, first page by position (not text)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ position: 'AscNullsFirst' }] }],
   ['People, first page by name.firstName (text)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ name: { firstName: 'AscNullsLast' } }] }],
