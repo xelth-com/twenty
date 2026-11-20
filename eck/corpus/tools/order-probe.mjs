@@ -6,7 +6,7 @@
 //
 //   node eck/corpus/tools/order-probe.mjs --key-file <api key file> --store <store dir> [--definitions <file>]
 //        [--objects person,company,opportunity,note,task,timelineActivity] [--cache <dir>] [--port 3420]
-//        [--report <file.json>] [--per-minute 50] [--only <substring of a case name>] [--leaves <substring>] [--show-equal]
+//        [--report <file.json>] [--per-minute 50] [--only <substring of a case name>] [--leaves <substring>] [--no-relations <objects>] [--show-equal]
 //
 // Reads only. The reference's answers are kept in --cache (one file per question), so a second run, after a change to the
 // gateway, asks the reference nothing it was asked before; delete the cache to ask again (a store that drifted from the
@@ -33,6 +33,7 @@ const CACHE = path.resolve(opt('cache', path.join(path.dirname(STORE), 'order-pr
 const PORT = opt('port', '3420');
 const ONLY = opt('only', '');
 const LEAVES = opt('leaves', '');
+const NO_RELATIONS = opt('no-relations', '').split(',').filter(Boolean); // objects whose through-relation cases are left out (the largest table: they only repeat 106 pages each)
 const PAGE = 200;
 const REF = makeServer({ name: 'reference', base: opt('reference', 'http://127.0.0.1:3411'), host: 'localhost:3410', limited: true, perMinute: Number(opt('per-minute', '50')) });
 fs.mkdirSync(CACHE, { recursive: true });
@@ -163,7 +164,7 @@ try {
       }
     }
     // B. a text term through each to-one relation: the target's `name`
-    for (const f of fieldsOf(o).filter((x) => x.type === 'RELATION' && (x.settings?.relationType ?? x.relation?.type) === 'MANY_TO_ONE')) {
+    for (const f of fieldsOf(o).filter((x) => !NO_RELATIONS.includes(o.nameSingular) && x.type === 'RELATION' && (x.settings?.relationType ?? x.relation?.type) === 'MANY_TO_ONE')) {
       const target = defs.objects.find((x) => x.id === f.relation?.targetObjectMetadata?.id && x.isActive);
       if (!target) continue;
       const nameField = fieldsOf(target).find((x) => x.name === 'name' && (x.type === 'TEXT' || x.type === 'FULL_NAME'));

@@ -2112,7 +2112,11 @@ collate_test!(
             json!(crm_exec::TEXT_ORDER_SCAN_MAX + 1)
         );
         let (page_read, page_bindings) = &statements[1];
-        assert!(page_read.contains("data.id IN $crm_pids"), "{page_read}");
+        assert!(
+            page_read.contains("array::map($crm_pids")
+                && page_read.contains("type::record($crm_table"),
+            "{page_read}"
+        );
         assert_eq!(page_bindings["crm_pids"].as_array().unwrap().len(), 2);
     }
 );

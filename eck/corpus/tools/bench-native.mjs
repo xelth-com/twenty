@@ -70,7 +70,7 @@ const textRequests = [
   ['People, offset 600 by name.lastName (text)', PEOPLE, { filter: {}, limit: 60, offset: 600, orderBy: [{ name: { lastName: 'AscNullsLast' } }] }],
   ['People, two text terms (lastName, firstName)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ name: { lastName: 'AscNullsLast' } }, { name: { firstName: 'DescNullsFirst' } }] }],
   ['Timeline (21,000), first page by createdAt (not text)', TIMELINE, { limit: 60, orderBy: [{ createdAt: 'DescNullsLast' }] }],
-  ['Timeline (21,000), first page by name (text)', TIMELINE, { limit: 60, orderBy: [{ name: 'AscNullsLast' }] }],
+  ['Timeline (21,000), first page by linkedRecordCachedName (text)', TIMELINE, { limit: 60, orderBy: [{ linkedRecordCachedName: 'AscNullsLast' }] }],
   ['Timeline (21,000), offset 10000 by linkedRecordCachedName (text)', TIMELINE, { limit: 60, offset: 10000, orderBy: [{ linkedRecordCachedName: 'AscNullsLast' }] }],
 ];
 const requests = textOrder ? textRequests : relations ? [] : [
