@@ -474,8 +474,8 @@ impl Executor<'_> {
                 .any(|(_, aggregate)| aggregate.op == AggregateOp::CountUniqueValues);
         let mut statements = String::new();
         let mut slots: Vec<Slot> = Vec::new();
-        if plan.wants_rows() && text_keys.is_some() {
-            let keys = text_keys.as_ref().expect("a text ordering");
+        let text_read = text_keys.as_ref().filter(|_| plan.wants_rows());
+        if let Some(keys) = text_read {
             bindings.insert(
                 "crm_scan".into(),
                 Value::from(self.options.text_scan_max + 1),
