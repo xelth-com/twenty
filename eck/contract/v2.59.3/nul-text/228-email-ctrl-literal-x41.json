@@ -1,0 +1,34 @@
+{
+  "label": "email-ctrl-literal-x41",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id } }",
+    "variables": {
+      "data": {
+        "id": "b1e6f98b-cd7c-4981-a425-02978c4a649d",
+        "fEmails": {
+          "primaryEmail": "a\\x41b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 'a\\\\x41b' for email field \"fEmails.primaryEmail\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"'a\\Ab'\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

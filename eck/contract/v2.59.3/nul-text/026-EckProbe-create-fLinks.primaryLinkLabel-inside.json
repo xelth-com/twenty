@@ -1,0 +1,39 @@
+{
+  "label": "EckProbe-create-fLinks.primaryLinkLabel-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } }",
+    "variables": {
+      "data": {
+        "id": "280c9587-f8be-4405-9534-febfbaf05ff5",
+        "fLinks": {
+          "primaryLinkLabel": "a\u0000b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": {
+          "id": "280c9587-f8be-4405-9534-febfbaf05ff5",
+          "fText": "",
+          "fFullName": {
+            "firstName": ""
+          },
+          "fLinks": {
+            "primaryLinkLabel": ""
+          },
+          "fAddress": {
+            "addressCity": ""
+          },
+          "fEmails": {
+            "primaryEmail": ""
+          }
+        }
+      }
+    }
+  }
+}

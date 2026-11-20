@@ -571,7 +571,72 @@ async fn verify_compares_present_stored_with_the_api() {
     assert!(text.contains("note.<record>: 2"), "{text}");
 }
 
+/// WP-053: the mark carries the format of the import. A run that covers every object of the mark writes the current
+/// format; a run on a few objects cannot vouch for the others and keeps the older format of a store that was not
+/// imported anew; `--mark-only` (`replace`) says the store as a whole is current, which is how an older store is
+/// re-marked without a re-import.
+async fn the_mark_carries_the_import_format() {
+    let api = MockTwenty::new(notes(2));
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let all = objects_to_copy(&workspace, None).unwrap();
+    let some = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    let mut rejects = Rejects::discard();
+    import_all(&ctx(&api, &store, 3), &some, &mut rejects).await;
+    let at = "2026-11-19T10:00:00.000000Z";
+    let origin = "http://127.0.0.1:3411";
+    let id = workspace.workspace_id();
+    let fresh = write_mark(&store, id, origin, at, &all, false, None)
+        .await
+        .unwrap();
+    assert_eq!(fresh.format, crm_store::IMPORT_FORMAT);
+    assert!(
+        fresh.objects.len() > some.len(),
+        "the test needs an untouched object"
+    );
+    assert!(describe_mark(&fresh).contains(&format!("format {}", crm_store::IMPORT_FORMAT)));
+    assert_eq!(
+        read_import_mark(&store).await.unwrap().unwrap().format,
+        crm_store::IMPORT_FORMAT
+    );
+
+    // a store marked before the format existed (it reads as format 1)
+    let old = crm_store::ImportMark { format: 1, ..fresh };
+    store.set_import_mark(&old).await.unwrap();
+    // a run on one object cannot vouch for the rest: the older format stays
+    let partial = write_mark(&store, id, origin, at, &some, false, None)
+        .await
+        .unwrap();
+    assert_eq!(partial.format, 1);
+    assert_eq!(read_import_mark(&store).await.unwrap().unwrap().format, 1);
+    // a run over every object of the mark (a full import, a full --verify) writes the current format
+    let whole = write_mark(&store, id, origin, at, &all, false, None)
+        .await
+        .unwrap();
+    assert_eq!(whole.format, crm_store::IMPORT_FORMAT);
+    // --mark-only: the objects it names replace the mark, and the format is the current one; what the mark held
+    // (the viewer-scoped list) is kept
+    let note = whole.objects[0].id;
+    write_mark(&store, id, origin, at, &all, false, Some(&[note]))
+        .await
+        .unwrap();
+    store
+        .set_import_mark(&crm_store::ImportMark {
+            format: 1,
+            ..read_import_mark(&store).await.unwrap().unwrap()
+        })
+        .await
+        .unwrap();
+    let remarked = write_mark(&store, id, origin, at, &some, true, None)
+        .await
+        .unwrap();
+    assert_eq!(remarked.format, crm_store::IMPORT_FORMAT);
+    assert_eq!(remarked.viewer_scoped, [note]);
+    assert_eq!(remarked.objects.len(), some.len());
+}
+
 tests!(
+    the_mark_carries_the_import_format,
     definitions_are_fetched_page_by_page,
     import_pages_creates_rejects_and_is_repeatable,
     a_changed_record_is_replaced,

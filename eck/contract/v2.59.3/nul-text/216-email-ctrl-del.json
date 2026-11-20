@@ -1,0 +1,34 @@
+{
+  "label": "email-ctrl-del",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id } }",
+    "variables": {
+      "data": {
+        "id": "4d1a064a-7f8d-497b-bb11-e80b521bc8a3",
+        "fEmails": {
+          "primaryEmail": "ab"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 'a\\x7Fb' for email field \"fEmails.primaryEmail\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"'ab'\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

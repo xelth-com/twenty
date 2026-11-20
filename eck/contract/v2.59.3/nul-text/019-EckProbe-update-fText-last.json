@@ -1,0 +1,30 @@
+{
+  "label": "EckProbe-update-fText-last",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!, $data: EckProbeUpdateInput!) { updateEckProbe(id: $id, data: $data) { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } }",
+    "variables": {
+      "id": "5bc6ef17-bbbb-425f-bda5-4111ad9c38cd",
+      "data": {
+        "fText": "ab\u0000"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "updateEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

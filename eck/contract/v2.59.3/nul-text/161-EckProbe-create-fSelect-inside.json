@@ -1,0 +1,32 @@
+{
+  "label": "EckProbe-create-fSelect-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } }",
+    "variables": {
+      "data": {
+        "id": "0bfcf896-6762-437f-9250-a2abe799b267",
+        "fSelect": "a\u0000b"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid value \"a\u0000b\" for field \"fSelect\". Valid values are: ONE, TWO, THREE",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value for field \"fSelect\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

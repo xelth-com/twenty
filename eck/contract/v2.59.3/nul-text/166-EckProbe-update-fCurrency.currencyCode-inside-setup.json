@@ -1,0 +1,35 @@
+{
+  "label": "EckProbe-update-fCurrency.currencyCode-inside-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } }",
+    "variables": {
+      "data": {
+        "id": "7a0da166-4131-4ceb-855b-5e341b3360d5",
+        "fCurrency": {
+          "amountMicros": 1000000,
+          "currencyCode": "plain"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid currency code \"plain\" for currency field \"fCurrency\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value for currency.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

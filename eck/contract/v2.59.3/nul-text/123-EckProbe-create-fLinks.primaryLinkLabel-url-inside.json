@@ -1,0 +1,33 @@
+{
+  "label": "EckProbe-create-fLinks.primaryLinkLabel+url-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } }",
+    "variables": {
+      "data": {
+        "id": "54b5261f-e809-4305-bc23-e46f2ec55221",
+        "fLinks": {
+          "primaryLinkUrl": "https://example.com",
+          "primaryLinkLabel": "a\u0000b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

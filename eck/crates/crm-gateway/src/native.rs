@@ -19,7 +19,10 @@ use crm_core::classify::{
 use crm_core::metadata::{workspace_from_api_json, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor, Options, ProductionPhones, WriteSetup};
-use crm_store::{read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store};
+use crm_store::{
+    read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store,
+    MIN_NATIVE_IMPORT_FORMAT,
+};
 use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
@@ -151,6 +154,17 @@ impl Native {
                  ECK_CRM_NATIVE_STORE at the store directory itself, not above it"
             );
         };
+        if mark.format < MIN_NATIVE_IMPORT_FORMAT {
+            bail!(
+                "native serving: the store at {at} is import format {}, and this code needs format {} or newer: \
+                 a store imported before WP-052 holds null where the reference holds an empty text, so some \
+                 filters (`in: [\"\"]`, `ilike \"%%\"`, `is: NOT_NULL`) would answer wrongly. Import again \
+                 (`crm-import --from <reference> --key-file <key> --to <store directory>`, then `--verify`, which \
+                 writes the mark), and point ECK_CRM_NATIVE_STORE at the new store",
+                mark.format,
+                MIN_NATIVE_IMPORT_FORMAT
+            );
+        }
         if mark.workspace != workspace.workspace_id() {
             bail!(
                 "native serving: the store at {at} is the import of workspace {}, but the \
@@ -239,6 +253,7 @@ impl Native {
                 text_order,
                 withheld,
                 viewer_scoped: HashSet::new(),
+                text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
             },
             unserved,
             writes: None,

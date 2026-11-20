@@ -16,6 +16,7 @@ use crm_core::document::Data;
 use crm_core::metadata::ObjectMetadata;
 use crm_store::{
     count_records, object_source, read_import_mark, Bindings, ImportMark, MarkedObject, Store,
+    IMPORT_FORMAT,
 };
 
 /// What the reference answers in place of a field's value when the viewer
@@ -141,8 +142,22 @@ pub async fn write_mark(
         _ => None,
     };
     let mut kept_viewer_scoped = Vec::new();
+    // The format of the data the mark vouches for. This run writes the current format (`IMPORT_FORMAT`) for the
+    // objects it covers; a mark that keeps objects of an earlier import it did not touch (`replace` false) cannot
+    // vouch for them, so it keeps their older format. `--mark-only` (`replace` true) says the store as a whole is the
+    // current format: it is the one way an older store is re-marked without a re-import.
+    let mut format = IMPORT_FORMAT;
     if let Some(previous) = previous {
         kept_viewer_scoped = previous.viewer_scoped;
+        if !replace {
+            let untouched = previous
+                .objects
+                .iter()
+                .any(|old| !marked.iter().any(|object| object.id == old.id));
+            if untouched {
+                format = format.min(previous.format);
+            }
+        }
         if !replace {
             for old in previous.objects {
                 if !marked.iter().any(|object| object.id == old.id) {
@@ -163,6 +178,7 @@ pub async fn write_mark(
         at: at.to_owned(),
         objects: marked,
         viewer_scoped,
+        format,
     };
     store
         .set_import_mark(&mark)
@@ -181,9 +197,10 @@ pub fn describe_mark(mark: &ImportMark) -> String {
         .map(|object| format!("{}: {}", object.name, object.withheld.join(", ")))
         .collect::<Vec<_>>();
     format!(
-        "import mark written: workspace {}, from {}, {} objects, {records} records{}{}",
+        "import mark written: workspace {}, from {}, format {}, {} objects, {records} records{}{}",
         mark.workspace,
         mark.source,
+        mark.format,
         mark.objects.len(),
         if withheld.is_empty() {
             String::new()

@@ -1,0 +1,41 @@
+{
+  "label": "EckProbe-update-fText-alone-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { eckProbes(filter: { id: { eq: $id } }) { totalCount edges { node { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } } } }",
+    "variables": {
+      "id": "bdf853e5-5623-4bd2-9741-f805585057f7"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "bdf853e5-5623-4bd2-9741-f805585057f7",
+                "fText": "plain",
+                "fFullName": {
+                  "firstName": ""
+                },
+                "fLinks": {
+                  "primaryLinkLabel": ""
+                },
+                "fAddress": {
+                  "addressCity": ""
+                },
+                "fEmails": {
+                  "primaryEmail": ""
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

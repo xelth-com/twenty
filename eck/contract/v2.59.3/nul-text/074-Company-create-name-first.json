@@ -1,0 +1,30 @@
+{
+  "label": "Company-create-name-first",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id name } }",
+    "variables": {
+      "data": {
+        "id": "211cbfa2-9b86-4ae1-b4ca-923272e46df6",
+        "name": "\u0000ab"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createCompany": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

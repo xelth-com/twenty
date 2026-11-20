@@ -1,0 +1,39 @@
+{
+  "label": "EckProbe-update-fAddress.addressCity-inside-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } }",
+    "variables": {
+      "data": {
+        "id": "82a497eb-cffd-40c8-8e00-e9f8360b8e2f",
+        "fAddress": {
+          "addressCity": "plain"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": {
+          "id": "82a497eb-cffd-40c8-8e00-e9f8360b8e2f",
+          "fText": "",
+          "fFullName": {
+            "firstName": ""
+          },
+          "fLinks": {
+            "primaryLinkLabel": ""
+          },
+          "fAddress": {
+            "addressCity": "plain"
+          },
+          "fEmails": {
+            "primaryEmail": ""
+          }
+        }
+      }
+    }
+  }
+}

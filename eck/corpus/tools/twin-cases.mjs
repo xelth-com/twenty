@@ -263,7 +263,7 @@ export { MARKER };
 const step = (base, over) => ({ source: base.source, tag: base.tag, caller: 'key', object: base.object, selection: base.selection, makes: [], touches: [], ...over });
 
 /** The cases of one object: per field create / update / null / bad value, lifecycle, many-forms. */
-export const generatedSteps = (lib, object, { source, selection, targets, prefix, sections = 'ABCDEFG' }) => {
+export const generatedSteps = (lib, object, { source, selection, targets, prefix, sections = 'ABCDEFGH' }) => {
   const has = (c) => sections.includes(c);
   const base = { source, object, selection, tag: `${source}:${object.nameSingular}` };
   const out = [];
@@ -396,6 +396,44 @@ export const generatedSteps = (lib, object, { source, selection, targets, prefix
     update(label2, { [k.key]: wrap('') });
     update(label2, { [k.key]: sample });
     update(label2, { [k.key]: wrap(null) });
+  }
+  }
+  if (has('H')) {
+  // H. U+0000 where a text goes (WP-053): Postgres text cannot hold it, so the reference cannot store it. What it answers
+  // (eck/contract/v2.59.3/nul-text/): `Data validation error.` / INTERNAL_SERVER_ERROR for a plain text, a text part, rich
+  // text, JSON, a list of text; its own validator's message (with the text quoted) where a field has one (email, phone, url,
+  // currency, select, uuid, date, number). A create and an update, each in the plain text fields and in a text part of
+  // every composite; nothing is stored either way, and the read-back says so.
+  const NUL_VALUE = 'a\u0000b';
+  const nulOf = (t) => {
+    switch (t) {
+      case 'TEXT': return NUL_VALUE;
+      case 'FULL_NAME': return { firstName: NUL_VALUE };
+      case 'LINKS': return { primaryLinkUrl: 'https://example.com', primaryLinkLabel: NUL_VALUE };
+      case 'ADDRESS': return { addressCity: NUL_VALUE };
+      case 'EMAILS': return { primaryEmail: NUL_VALUE };
+      case 'PHONES': return { primaryPhoneNumber: NUL_VALUE, primaryPhoneCountryCode: 'DE', primaryPhoneCallingCode: '+49' };
+      case 'CURRENCY': return { amountMicros: 1000000, currencyCode: NUL_VALUE };
+      case 'RICH_TEXT': return { markdown: NUL_VALUE };
+      case 'RAW_JSON': return { a: NUL_VALUE };
+      case 'ARRAY': return [NUL_VALUE];
+      default: return undefined;
+    }
+  };
+  for (const k of keys) {
+    if (markerKeys.has(k.key) || k.relation) continue;
+    const bad = nulOf(k.field.type);
+    if (bad === undefined) continue;
+    create(L(`h-${k.key}`), { ...marker, [k.key]: bad });
+    const label = L(`h2-${k.key}`);
+    create(label, { ...marker, [k.key]: k.values[0] });
+    update(label, { [k.key]: bad });
+    update(label, { [k.key]: k.values[1] });
+    // an email is refused with the value quoted twice (the message keeps `\x00`, the friendly message shows the character): other
+    // shapes of the quoted text, the literal text `\x41` among them
+    if (k.field.type === 'EMAILS') {
+      [['x41', 'a\\x41b'], ['c1', 'a\u0085b'], ['soh', 'a\u0001b']].forEach(([name, text]) => create(L(`h3-${name}-${k.key}`), { ...marker, [k.key]: { primaryEmail: text } }));
+    }
   }
   }
   // the mutation text

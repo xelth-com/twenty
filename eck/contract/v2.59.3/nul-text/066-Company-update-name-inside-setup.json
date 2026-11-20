@@ -1,0 +1,25 @@
+{
+  "label": "Company-update-name-inside-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id name } }",
+    "variables": {
+      "data": {
+        "id": "7a7336f4-d62a-4ef6-afaf-745135bd370f",
+        "name": "plain"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "7a7336f4-d62a-4ef6-afaf-745135bd370f",
+          "name": "plain"
+        }
+      }
+    }
+  }
+}

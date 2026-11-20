@@ -10,7 +10,11 @@
 //! crm_o<n>`), and the other two are the database's own order.
 //!
 //! Text is the known risk: Postgres orders it by the database's collation,
-//! SurrealDB by code points. [`TextOrder`] says what to do about it.
+//! SurrealDB by code points. [`TextOrder`] says what to do about it. With
+//! [`TextOrder::Collate`] (WP-053) a text term is not put into the statement:
+//! the executor reads the text terms' values with the ids, in the order of the
+//! remaining terms ([`text_plan`], [`text_keys_sql`]), and [`sort_by_text`]
+//! sorts them in Rust by the reference's collation (`crm-collate`).
 
 use serde_json::Value;
 use uuid::Uuid;
@@ -25,10 +29,14 @@ use crate::Unsupported;
 /// What the ordering does with text columns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextOrder {
-    /// Order text by code point (the database's order).
+    /// Order text by code point (the database's order): a measuring aid, NOT the
+    /// reference's order.
     CodePoint,
     /// Refuse any ordering by a text column, by name.
     Refuse,
+    /// Order text in the reference's order (glibc 2.41 `en_US.utf8`, through
+    /// `crm-collate`): the text terms are sorted in Rust ([`text_plan`]).
+    Collate,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,8 +107,8 @@ pub fn compile(
 }
 
 /// As [`compile`], knowing the workspace: an ordering by a field of the
-/// record a many-to-one relation points at is served (not for text, whose
-/// collation is another package).
+/// record a many-to-one relation points at is served (a text field of it
+/// too, under [`TextOrder::Collate`]).
 pub fn compile_in(
     workspace: &WorkspaceMetadata,
     object: &ObjectMetadata,
@@ -290,7 +298,7 @@ fn check_orderable(leaf: &Leaf, options: &OrderOptions) -> Result<(), Unsupporte
     match leaf.kind {
         LeafKind::Uuid | LeafKind::Number | LeafKind::Boolean | LeafKind::DateTime => Ok(()),
         LeafKind::Text => match options.text {
-            TextOrder::CodePoint => Ok(()),
+            TextOrder::CodePoint | TextOrder::Collate => Ok(()),
             TextOrder::Refuse => Err(Unsupported::new(format!(
                 "`orderBy` on the text field `{}`: Postgres orders text by collation, \
                  this store by code point, and the two orders are not equal",
@@ -345,10 +353,19 @@ fn term_expr(term: &Term, index: usize, bindings: &mut Vec<(String, Uuid)>) -> S
 }
 
 pub fn to_sql(terms: &[Term]) -> OrderSql {
+    to_sql_from(terms, 0)
+}
+
+/// As [`to_sql`] for the terms that come after `start` others: the names of the
+/// extra columns and of the bindings are numbered from `start`, so they never
+/// collide with those of the first `start` terms (which a text ordering writes
+/// with [`text_keys_sql`]).
+pub fn to_sql_from(terms: &[Term], start: usize) -> OrderSql {
     let mut extra = String::new();
     let mut keys: Vec<String> = Vec::with_capacity(terms.len() * 2);
     let mut bindings: Vec<(String, Uuid)> = Vec::new();
-    for (index, term) in terms.iter().enumerate() {
+    for (position, term) in terms.iter().enumerate() {
+        let index = start + position;
         let p = term_expr(term, index, &mut bindings);
         let dir = if term.direction.ascending() {
             "ASC"
@@ -386,6 +403,117 @@ pub fn to_sql(terms: &[Term]) -> OrderSql {
         order_by: keys.join(", "),
         bindings,
     }
+}
+
+/// The number of leading text terms of an ordering, `None` when it has no text
+/// term. The text terms must come first: one or more, then terms the database
+/// orders by itself (numbers, dates, booleans, ids), then the tie-break. A text
+/// term after a term that is not text is refused by name: its order within the
+/// groups the earlier terms leave could not be read as one sort of the keys.
+pub fn text_plan(terms: &[Term]) -> Result<Option<usize>, Unsupported> {
+    let is_text = |term: &Term| term.leaf.kind == LeafKind::Text;
+    let leading = terms.iter().take_while(|term| is_text(term)).count();
+    if leading == 0 && !terms.iter().any(is_text) {
+        return Ok(None);
+    }
+    if let Some(late) = terms[leading..].iter().find(|term| is_text(term)) {
+        let before = &terms[leading];
+        return Err(Unsupported::new(format!(
+            "`orderBy` on the text field `{}` after `{}`: a text ordering is served only when the text              fields come first, then the fields the database orders itself",
+            late.leaf.display, before.leaf.display
+        )));
+    }
+    Ok(Some(leading))
+}
+
+/// The statement text of the key read of a text ordering: the columns that carry
+/// the text terms' values (`crm_t<index>`), and the ordering of the remaining
+/// terms (those after the first `text_terms`) with the columns it needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextKeysSql {
+    /// `, (<value>) AS crm_t0, ...` for the projection, then the extra columns
+    /// of the remaining ordering.
+    pub columns: String,
+    /// The text after `ORDER BY`: the remaining terms, the tie-break included.
+    pub order_by: String,
+    /// The bindings it uses (a related record's table, by the index of its term).
+    pub bindings: Vec<(String, Uuid)>,
+}
+
+/// The key read of a text ordering over `terms`, whose first `text_terms` are text.
+pub fn text_keys_sql(terms: &[Term], text_terms: usize) -> TextKeysSql {
+    let mut columns = String::new();
+    let mut bindings: Vec<(String, Uuid)> = Vec::new();
+    for (index, term) in terms[..text_terms].iter().enumerate() {
+        let value = term_expr(term, index, &mut bindings);
+        columns.push_str(&format!(", ({value}) AS crm_t{index}"));
+    }
+    let rest = to_sql_from(&terms[text_terms..], text_terms);
+    columns.push_str(&rest.extra_columns);
+    bindings.extend(rest.bindings);
+    TextKeysSql {
+        columns,
+        order_by: rest.order_by,
+        bindings,
+    }
+}
+
+/// One record of a text ordering: its id and the value of each text term (`None`
+/// for a null or an absent value; `Some("")` is an empty text, which is a text).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeyRow {
+    pub id: String,
+    pub values: Vec<Option<String>>,
+}
+
+/// Sorts `rows` by the text terms, each in its direction, in the reference's
+/// collation. The sort is stable: rows equal in every text term keep the order
+/// they came in, which is the database's order of the remaining terms.
+///
+/// A null goes where the term's placement says; an empty text is the lowest
+/// text, so it follows the direction like any other text (reference: nulls,
+/// `''`, values for `AscNullsFirst`; `''`, values, nulls for `AscNullsLast`;
+/// nulls, values, `''` for `DescNullsFirst`; values, `''`, nulls for
+/// `DescNullsLast`, `eck/docs/notes/viewer-scope-and-empty-text.md` 2.3).
+/// A text the collation does not cover (one that holds U+0000) refuses the
+/// ordering by name.
+pub fn sort_by_text(
+    directions: &[Direction],
+    rows: Vec<KeyRow>,
+) -> Result<Vec<KeyRow>, Unsupported> {
+    let mut keyed: Vec<(Vec<Option<Vec<u8>>>, KeyRow)> = Vec::with_capacity(rows.len());
+    for row in rows {
+        let mut keys = Vec::with_capacity(directions.len());
+        for value in &row.values {
+            keys.push(match value {
+                None => None,
+                Some(text) => Some(crm_collate::sort_key(text).map_err(|why| {
+                    Unsupported::new(format!(
+                        "`orderBy` on a text that the collation does not cover: {why}"
+                    ))
+                })?),
+            });
+        }
+        keyed.push((keys, row));
+    }
+    keyed.sort_by(|(a, _), (b, _)| {
+        for (index, direction) in directions.iter().enumerate() {
+            let ordering = match (&a[index], &b[index]) {
+                (None, None) => std::cmp::Ordering::Equal,
+                (None, Some(_)) if direction.nulls_first() => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (Some(_), None) if direction.nulls_first() => std::cmp::Ordering::Greater,
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (Some(x), Some(y)) if direction.ascending() => x.cmp(y),
+                (Some(x), Some(y)) => y.cmp(x),
+            };
+            if ordering != std::cmp::Ordering::Equal {
+                return ordering;
+            }
+        }
+        std::cmp::Ordering::Equal
+    });
+    Ok(keyed.into_iter().map(|(_, row)| row).collect())
 }
 
 #[cfg(test)]
@@ -632,5 +760,171 @@ mod tests {
                 "{bad} must be refused"
             );
         }
+    }
+
+    const COLLATE: OrderOptions = OrderOptions {
+        text: TextOrder::Collate,
+    };
+
+    fn collate_terms(order_by: Value) -> Vec<Term> {
+        compile(&person(), Some(&order_by), &COLLATE).unwrap()
+    }
+
+    fn row(id: &str, values: &[Option<&str>]) -> KeyRow {
+        KeyRow {
+            id: id.into(),
+            values: values.iter().map(|v| v.map(str::to_owned)).collect(),
+        }
+    }
+
+    fn ids(rows: &[KeyRow]) -> Vec<&str> {
+        rows.iter().map(|r| r.id.as_str()).collect()
+    }
+
+    #[test]
+    fn collate_serves_text_terms_and_the_shape_is_text_first() {
+        // text, then a number, then the tie-break: served
+        let t = collate_terms(json!([
+            {"jobTitle": "AscNullsLast"},
+            {"name": {"firstName": "DescNullsFirst"}},
+            {"position": "AscNullsFirst"}
+        ]));
+        assert_eq!(text_plan(&t).unwrap(), Some(2));
+        // no text term: not a text ordering
+        let t = collate_terms(json!([{"position": "AscNullsFirst"}]));
+        assert_eq!(text_plan(&t).unwrap(), None);
+        // only text and the tie-break
+        let t = collate_terms(json!([{"jobTitle": "AscNullsLast"}]));
+        assert_eq!(text_plan(&t).unwrap(), Some(1));
+        // a text term after a non-text term: refused by name
+        let t = collate_terms(json!([
+            {"position": "AscNullsFirst"},
+            {"jobTitle": "AscNullsLast"}
+        ]));
+        let m = text_plan(&t).unwrap_err().0;
+        assert!(
+            m.contains("jobTitle") && m.contains("position") && m.contains("after"),
+            "{m}"
+        );
+        // after the id too
+        let t = collate_terms(json!([{"id": "AscNullsFirst"}, {"jobTitle": "AscNullsLast"}]));
+        assert!(text_plan(&t).is_err());
+    }
+
+    #[test]
+    fn the_key_read_orders_by_the_remaining_terms_and_carries_the_text_values() {
+        let t = collate_terms(json!([
+            {"jobTitle": "DescNullsFirst"},
+            {"position": "AscNullsLast"}
+        ]));
+        let sql = text_keys_sql(&t, 1);
+        assert_eq!(
+            sql.columns,
+            ", (data.jobTitle) AS crm_t0, (data.position = NONE OR data.position = NULL) AS crm_o1"
+        );
+        assert_eq!(sql.order_by, "crm_o1 ASC, data.position ASC, data.id ASC");
+        assert!(sql.bindings.is_empty());
+        // only the tie-break remains
+        let t = collate_terms(json!([{"name": {"firstName": "AscNullsFirst"}}]));
+        let sql = text_keys_sql(&t, 1);
+        assert_eq!(sql.columns, ", (data.name.firstName) AS crm_t0");
+        assert_eq!(sql.order_by, "data.id ASC");
+    }
+
+    #[test]
+    fn a_text_term_through_a_relation_is_a_column_of_its_own_with_its_own_binding() {
+        use crate::test_support::{workspace, COMPANY_ID, PERSON_ID};
+        let ws = workspace();
+        let person = ws.object_by_id(Uuid::from_u128(PERSON_ID)).unwrap();
+        let t = compile_in(
+            &ws,
+            person,
+            Some(&json!([{"company": {"name": "AscNullsLast"}}, {"position": "AscNullsFirst"}])),
+            &COLLATE,
+        )
+        .unwrap();
+        assert_eq!(text_plan(&t).unwrap(), Some(1));
+        let sql = text_keys_sql(&t, 1);
+        assert_eq!(
+            sql.bindings,
+            vec![("crm_ot0".to_string(), Uuid::from_u128(COMPANY_ID))]
+        );
+        assert!(sql.columns.contains("AS crm_t0"), "{}", sql.columns);
+        assert!(sql
+            .columns
+            .contains("type::record($crm_ot0, data.companyId)"));
+        // the remaining terms are numbered after the text ones: no name is used twice
+        assert_eq!(sql.order_by, "data.position ASC, data.id ASC");
+    }
+
+    #[test]
+    fn null_and_empty_text_under_the_four_placements() {
+        // ids: n = null, e = '', a/b = values
+        let rows = || {
+            vec![
+                row("b", &[Some("b")]),
+                row("n", &[None]),
+                row("a", &[Some("a")]),
+                row("e", &[Some("")]),
+            ]
+        };
+        let sort = |d| ids(&sort_by_text(&[d], rows()).unwrap()).join("");
+        assert_eq!(sort(Direction::AscNullsFirst), "neab");
+        assert_eq!(sort(Direction::AscNullsLast), "eabn");
+        assert_eq!(sort(Direction::DescNullsFirst), "nbae");
+        assert_eq!(sort(Direction::DescNullsLast), "baen");
+    }
+
+    #[test]
+    fn text_is_ordered_by_the_collation_not_by_code_point() {
+        let rows = vec![
+            row("3p", &[Some("3Pillar Global")]),
+            row("br", &[Some("[24]7.ai")]),
+            row("ac", &[Some("ACS Technologies")]),
+            row("ai", &[Some("airSlate")]),
+            row("ab", &[Some("Airtable")]),
+        ];
+        let sorted = sort_by_text(&[Direction::AscNullsFirst], rows).unwrap();
+        // punctuation does not count before the last level; case is ignored at the first
+        assert_eq!(ids(&sorted), ["br", "3p", "ac", "ai", "ab"]);
+    }
+
+    #[test]
+    fn several_text_terms_with_mixed_directions_and_a_stable_tie() {
+        let rows = vec![
+            row("1", &[Some("a"), Some("x")]),
+            row("2", &[Some("b"), Some("x")]),
+            row("3", &[Some("a"), Some("y")]),
+            row("4", &[Some("b"), None]),
+            row("5", &[Some("a"), Some("x")]),
+            row("6", &[None, Some("x")]),
+        ];
+        // first ascending nulls last, second descending nulls first
+        let sorted = sort_by_text(
+            &[Direction::AscNullsLast, Direction::DescNullsFirst],
+            rows.clone(),
+        )
+        .unwrap();
+        // a: y(3), x(1, 5 in the order they came); b: null(4), x(2); null first term last (6)
+        assert_eq!(ids(&sorted), ["3", "1", "5", "4", "2", "6"]);
+        // records equal in every text term keep the order they arrived in (the
+        // database's order of the remaining terms): reversed input, reversed tie
+        let mut reversed = rows;
+        reversed.reverse();
+        let sorted = sort_by_text(
+            &[Direction::AscNullsLast, Direction::DescNullsFirst],
+            reversed,
+        )
+        .unwrap();
+        assert_eq!(ids(&sorted), ["3", "5", "1", "4", "2", "6"]);
+    }
+
+    #[test]
+    fn a_text_with_nul_refuses_the_ordering_by_name() {
+        let rows = vec![row("1", &[Some("a")]), row("2", &[Some("a\u{0}b")])];
+        let m = sort_by_text(&[Direction::AscNullsFirst], rows)
+            .unwrap_err()
+            .0;
+        assert!(m.contains("U+0000") && m.contains("collation"), "{m}");
     }
 }
