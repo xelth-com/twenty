@@ -263,7 +263,7 @@ export { MARKER };
 const step = (base, over) => ({ source: base.source, tag: base.tag, caller: 'key', object: base.object, selection: base.selection, makes: [], touches: [], ...over });
 
 /** The cases of one object: per field create / update / null / bad value, lifecycle, many-forms. */
-export const generatedSteps = (lib, object, { source, selection, targets, prefix, sections = 'ABCDEF' }) => {
+export const generatedSteps = (lib, object, { source, selection, targets, prefix, sections = 'ABCDEFG' }) => {
   const has = (c) => sections.includes(c);
   const base = { source, object, selection, tag: `${source}:${object.nameSingular}` };
   const out = [];
@@ -378,6 +378,25 @@ export const generatedSteps = (lib, object, { source, selection, targets, prefix
   update(who, { ...marker }, { caller: 'member' });
   one('deleteOne', who, { caller: 'member' });
   one('restoreOne', who, { caller: 'key' });
+  }
+  if (has('G')) {
+  // G. an empty text where a text goes (WP-052): the reference stores a null for it (or refuses it for a NOT NULL column), never an `''`;
+  // the read-back's empty-text question (twin-write.mjs) is what tells a null from an `''`, the answers show `""` for both
+  const PART = { FULL_NAME: 'firstName', LINKS: 'primaryLinkLabel', ADDRESS: 'addressCity', EMAILS: 'primaryEmail', PHONES: 'primaryPhoneNumber' };
+  for (const k of keys) {
+    if (markerKeys.has(k.key) || k.relation) continue;
+    const t = k.field.type;
+    if (t !== 'TEXT' && !PART[t]) continue;
+    const wrap = (v) => (t === 'TEXT' ? v : { [PART[t]]: v });
+    const sample = k.values[0];
+    const label = L(`g-${k.key}`);
+    create(label, { ...marker, [k.key]: wrap('') });
+    const label2 = L(`g2-${k.key}`);
+    create(label2, { ...marker, [k.key]: sample });
+    update(label2, { [k.key]: wrap('') });
+    update(label2, { [k.key]: sample });
+    update(label2, { [k.key]: wrap(null) });
+  }
   }
   // the mutation text
   // A member's role limits what it may read (the reference answers `no permission to read field ...` for a selection that names a

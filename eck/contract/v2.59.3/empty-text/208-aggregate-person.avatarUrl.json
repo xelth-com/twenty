@@ -1,0 +1,21 @@
+{
+  "label": "aggregate-person.avatarUrl",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people { totalCount countNotEmptyAvatarUrl countEmptyAvatarUrl countUniqueValuesAvatarUrl } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1200,
+          "countNotEmptyAvatarUrl": 955,
+          "countEmptyAvatarUrl": 245,
+          "countUniqueValuesAvatarUrl": 99
+        }
+      }
+    }
+  }
+}

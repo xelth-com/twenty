@@ -29,6 +29,12 @@ pub struct ImportMark {
     pub at: String,
     /// Only the objects the importer could read and copy.
     pub objects: Vec<MarkedObject>,
+    /// The ids of the objects whose records depend on who asks (WP-052): the
+    /// reference shows a session of a user other rows than the key that
+    /// imported, so the store holds one viewer's rows and never answers for
+    /// this object. A mark without the key (written before WP-052) reads as
+    /// an empty list. Sorted.
+    pub viewer_scoped: Vec<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,6 +66,7 @@ impl ImportMark {
             "workspace": self.workspace.to_string(),
             "source": self.source,
             "at": self.at,
+            "viewer_scoped": self.viewer_scoped.iter().map(Uuid::to_string).collect::<Vec<_>>(),
             "objects": self.objects.iter().map(|object| json!({
                 "id": object.id.to_string(),
                 "name": object.name,
@@ -119,11 +126,20 @@ impl ImportMark {
                 },
             });
         }
+        let viewer_scoped = match data.get("viewer_scoped") {
+            None | Some(Value::Null) => Vec::new(),
+            Some(Value::Array(ids)) => ids
+                .iter()
+                .map(|id| uuid(id, "viewer_scoped[]"))
+                .collect::<Result<Vec<_>, _>>()?,
+            Some(_) => return Err("the import mark's `viewer_scoped` is not a list".into()),
+        };
         Ok(ImportMark {
             workspace: uuid(field("workspace")?, "workspace")?,
             source: text(field("source")?, "source")?,
             at: text(field("at")?, "at")?,
             objects,
+            viewer_scoped,
         })
     }
 }
@@ -196,6 +212,7 @@ mod tests {
                     withheld: vec!["title".into()],
                 },
             ],
+            viewer_scoped: vec![Uuid::from_u128(3)],
         }
     }
 
@@ -205,6 +222,26 @@ mod tests {
         assert_eq!(ImportMark::from_data(&mark.to_data()).unwrap(), mark);
         assert_eq!(mark.object(Uuid::from_u128(3)).unwrap().records, 0);
         assert!(mark.object(Uuid::from_u128(4)).is_none());
+    }
+
+    #[test]
+    fn a_mark_without_the_viewer_scoped_key_reads_as_an_empty_list() {
+        let mut data = mark().to_data();
+        assert_eq!(
+            data["viewer_scoped"],
+            json!([Uuid::from_u128(3).to_string()])
+        );
+        data.remove("viewer_scoped");
+        assert!(ImportMark::from_data(&data)
+            .unwrap()
+            .viewer_scoped
+            .is_empty());
+        data.insert("viewer_scoped".into(), json!("x"));
+        assert!(ImportMark::from_data(&data)
+            .unwrap_err()
+            .contains("viewer_scoped"));
+        data.insert("viewer_scoped".into(), json!(["nope"]));
+        assert!(ImportMark::from_data(&data).unwrap_err().contains("UUID"));
     }
 
     #[test]

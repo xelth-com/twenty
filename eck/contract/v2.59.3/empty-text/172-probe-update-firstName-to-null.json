@@ -1,0 +1,22 @@
+{
+  "label": "probe-update-firstName-to-null",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation { updateEckProbe(id: \"e5c2e959-3827-4e81-8044-5b19b38e48ad\", data: {fFullName: {firstName: null}}) { id fFullName { firstName lastName } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "updateEckProbe": {
+          "id": "e5c2e959-3827-4e81-8044-5b19b38e48ad",
+          "fFullName": {
+            "firstName": "",
+            "lastName": "b"
+          }
+        }
+      }
+    }
+  }
+}

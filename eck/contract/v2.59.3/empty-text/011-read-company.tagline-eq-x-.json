@@ -1,0 +1,18 @@
+{
+  "label": "read-company.tagline-eq \"x\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ companies(filter: {tagline: {eq: \"x\"}}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

@@ -162,6 +162,21 @@ import (WP-041, `eck/docs/notes/import-observed.md`), which compared
    shows it unchanged. `amountMicros`, `addressLat`, `addressLng` are not
    affected.
 
+**Amended 2026-11-20 (fourth, WP-052).** `canonicalize` keeps `""` for `Text` and for every text part of a composite, so the
+stored form tells an empty text from a null; null stays null, and `present` is unchanged (a null shows as `""`). The first three
+amendments were found by comparing records; this one is found by filtering: the API shows `""` for both, but the reference's
+filters tell them apart (`in: [""]` picks an `''` and never a null; `is: NOT_NULL` and `ilike: "%%"` pick the empty texts and not
+the nulls; `eq: ""` and `is: NULL` pick both; the four null placements put the nulls apart from the `''`, which sorts first
+among the texts - `eck/contract/v2.59.3/empty-text/`, summarised in `eck/docs/notes/viewer-scope-and-empty-text.md`). Rule 3's
+"a text value `""` -> `null`" is therefore not a rule of the stored form any more; it is what the reference does to what a
+**client** writes (a `""` or a null in a text field or a text part is stored as a null, on create and on update - asked, same
+file; a column NOT NULL with a default of `''`, `company.tagline`, gets the `''` when the client names nothing and refuses a
+client's `""`). That conversion belongs to the write path, where `crm-port`'s transformers do it before the document is made
+(`transform_text_field`, the composite transformers) and a default's `''` is kept; `crm-exec` has a test of each and the
+twin-write oracle a case for each, read back through the filters that tell the two apart. The importer asks the reference which
+records hold an `''` where (`eck/docs/notes/viewer-scope-and-empty-text.md`) and stores `""` for exactly those. List parts and
+`RawJson` / `Files` are as the earlier amendments left them.
+
 ## Acceptance
 
 `cargo test -p crm-core` from `eck/`, plus `fmt`, `clippy -D warnings`,

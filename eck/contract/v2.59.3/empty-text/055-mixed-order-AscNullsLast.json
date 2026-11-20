@@ -1,0 +1,67 @@
+{
+  "label": "mixed-order-AscNullsLast",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {id: {in: [\"728b7a7b-c941-4140-ab86-77341e77cf9b\",\"853bb4c2-bc99-4f62-b4b1-f925379e425d\",\"64e105af-78b1-4c89-9a22-caf63a843c77\",\"cdc82d01-0616-4b87-9acd-4baee8790792\",\"20202020-b01b-46cc-85b9-93b884b7cebe\",\"20202020-b01e-4011-979d-33f260f97529\",\"20202020-b023-4180-9da1-6b417beacf0e\",\"20202020-b000-4485-94de-70c2a98daef2\"]}}, orderBy: [{avatarUrl: AscNullsLast}, {id: AscNullsFirst}], first: 60) { edges { node { id avatarUrl } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-b01b-46cc-85b9-93b884b7cebe",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b01e-4011-979d-33f260f97529",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b023-4180-9da1-6b417beacf0e",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b000-4485-94de-70c2a98daef2",
+                "avatarUrl": "https://twentyhq.github.io/placeholder-images/people/image-88.png"
+              }
+            },
+            {
+              "node": {
+                "id": "cdc82d01-0616-4b87-9acd-4baee8790792",
+                "avatarUrl": "https://wp052.invalid/a.png"
+              }
+            },
+            {
+              "node": {
+                "id": "64e105af-78b1-4c89-9a22-caf63a843c77",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "728b7a7b-c941-4140-ab86-77341e77cf9b",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "853bb4c2-bc99-4f62-b4b1-f925379e425d",
+                "avatarUrl": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

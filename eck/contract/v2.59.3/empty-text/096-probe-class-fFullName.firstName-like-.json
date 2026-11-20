@@ -1,0 +1,29 @@
+{
+  "label": "probe-class-fFullName.firstName-like \"\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"4d9351d1-a328-4f47-bf99-0843d6808e28\",\"fc8658fc-f8ac-4fbd-a69e-08bc0258817f\",\"e5c2e959-3827-4e81-8044-5b19b38e48ad\"]}}, {fFullName: {firstName: {like: \"\"}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "4d9351d1-a328-4f47-bf99-0843d6808e28"
+              }
+            },
+            {
+              "node": {
+                "id": "fc8658fc-f8ac-4fbd-a69e-08bc0258817f"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

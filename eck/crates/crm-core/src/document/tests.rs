@@ -205,8 +205,10 @@ fn canonicalize_of_the_empty_input_is_the_empty_document() {
     );
 }
 
+/// WP-031, fourth amendment (WP-052): the stored form keeps what the API can tell apart through a filter - an
+/// empty text is not a null. Null stays null, a missing part is null, and the empty text is kept.
 #[test]
-fn empty_text_becomes_null() {
+fn empty_text_is_kept_and_null_stays_null() {
     let object = basic_object();
     let mut input = Data::new();
     input.insert("t".into(), json!(""));
@@ -214,10 +216,23 @@ fn empty_text_becomes_null() {
     name.insert("firstName".into(), json!(""));
     input.insert("n".into(), Value::Object(name));
     let document = canonicalize(&object, &input).unwrap();
-    assert_eq!(document.get("t"), Some(&Value::Null));
-    assert_eq!(document["n"]["firstName"], Value::Null);
+    assert_eq!(document.get("t"), Some(&json!("")));
+    assert_eq!(document["n"]["firstName"], json!(""));
     assert_eq!(document["n"]["lastName"], Value::Null);
     assert_eq!(document.get("companyId"), Some(&Value::Null));
+    // null in, null out; the empty document has no empty text
+    let mut input = Data::new();
+    input.insert("t".into(), Value::Null);
+    let document = canonicalize(&object, &input).unwrap();
+    assert_eq!(document.get("t"), Some(&Value::Null));
+    assert_eq!(canonicalize(&object, &document).unwrap(), document);
+    // what `present` shows of the two is the same: the API cannot tell them apart by reading
+    let mut kept = Data::new();
+    kept.insert("t".into(), json!(""));
+    let shown_kept = present(&object, &canonicalize(&object, &kept).unwrap());
+    let shown_null = present(&object, &document);
+    assert_eq!(shown_kept["t"], json!(""));
+    assert_eq!(shown_null["t"], json!(""));
 }
 
 #[test]
@@ -429,7 +444,8 @@ fn canonicalize_is_idempotent_for_every_field_type() {
         once.get("fDateTime"),
         Some(&json!("2024-05-01T12:00:00.123456Z"))
     );
-    assert_eq!(once.get("fText"), Some(&Value::Null));
+    assert_eq!(once.get("fText"), Some(&json!("")), "an empty text is kept");
+    assert_eq!(once["fAddress"]["addressStreet2"], json!(""));
     // WP-031, amended 2026-11-19: `{}` is kept for a RawJson field.
     assert_eq!(once.get("fRawJson"), Some(&json!({})));
     assert_eq!(

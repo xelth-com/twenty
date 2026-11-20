@@ -1,0 +1,25 @@
+{
+  "label": "mixed-seeded-value-person",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {avatarUrl: {neq: \"\"}}, orderBy: [{id: AscNullsFirst}], first: 1) { edges { node { id avatarUrl } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-b000-4485-94de-70c2a98daef2",
+                "avatarUrl": "https://twentyhq.github.io/placeholder-images/people/image-88.png"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

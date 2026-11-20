@@ -1,0 +1,18 @@
+{
+  "label": "read-person.avatarUrl-like \"%%\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {avatarUrl: {like: \"%%\"}}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1200
+        }
+      }
+    }
+  }
+}

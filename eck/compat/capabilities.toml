@@ -13,6 +13,11 @@
 # threads than the importing key (note, 2a), and the three eckProbe objects' second run differs because other
 # work wrote to the reference meanwhile (note, 2b).
 #
+# WP-052: the objects whose records depend on who asks (found by asking the reference as the importing key and as a
+# session of the demo user: eck/contract/v2.59.3/viewer-scope.json - `agentChatThread` and `agentChatThreadParticipant`)
+# are `off` in every kind, and the gateway refuses them by name from the import mark's `viewer_scoped` list; the list
+# comes from the importer's `--viewer-scoped`, not from this file.
+#
 # `state = "on"`: every corpus request (or probe case) of that kind is answered natively and equal, or refused by
 # name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
 # (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
@@ -39,27 +44,27 @@ corpus = "the importing API key could not read this object: it is not in the imp
 
 [agentChatThread.find_many]
 state = "off"
-corpus = "FindManyAgentChatThreads: 5 requests, 0 answered natively and equal, 0 refused, 5 different (second run: 5 / 0 / 0 / 5)"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThread.find_one]
 state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThread.aggregate]
 state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadParticipant.find_many]
 state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
+corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadParticipant.find_one]
 state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadParticipant.aggregate]
 state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
+corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadTarget.find_many]
 state = "on"
@@ -610,8 +615,8 @@ state = "off"
 corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
 
 [agentChatThread.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 6 records equal; the records of 3 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
+state = "off"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 relations = ["participants", "messages", "recordTargets", "turns", "attachments"]
 
 [agentMessage.to_many]
@@ -747,15 +752,19 @@ state = "off"
 
 [agentChatThread.group_by]
 state = "off"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThread.writes]
 state = "off"
+corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadParticipant.group_by]
 state = "off"
+corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadParticipant.writes]
 state = "off"
+corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
 
 [agentChatThreadTarget.group_by]
 state = "off"

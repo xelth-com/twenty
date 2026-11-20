@@ -470,6 +470,35 @@ mod tests {
         assert_eq!(s.order_by, "crm_o0 DESC, data.position DESC, data.id ASC");
     }
 
+    /// WP-052: only a null moves with `NULLS FIRST / LAST`; an empty text is the lowest text. The reference, on a column
+    /// holding nulls, empty texts and values (`eck/contract/v2.59.3/empty-text/`, `mixed.order`): `AscNullsFirst` nulls, `''`,
+    /// values; `AscNullsLast` `''`, values, nulls; `DescNullsFirst` nulls, values, `''`; `DescNullsLast` values, `''`, nulls.
+    /// The database's own order is absent, null, then the strings with `''` first, descending the reverse, so the first and
+    /// last placements need nothing, and the other two a key that is true for a real null only - never for an `''`.
+    #[test]
+    fn an_empty_text_is_a_text_and_only_a_null_moves_with_the_null_placements() {
+        let sql = |dir: &str| {
+            to_sql(&compile(&person(), Some(&json!([{"jobTitle": dir}])), &CODE_POINT).unwrap())
+        };
+        let s = sql("AscNullsFirst");
+        assert_eq!(s.extra_columns, "");
+        assert_eq!(s.order_by, "data.jobTitle ASC, data.id ASC");
+        let s = sql("DescNullsLast");
+        assert_eq!(s.extra_columns, "");
+        assert_eq!(s.order_by, "data.jobTitle DESC, data.id ASC");
+        for (dir, key) in [("AscNullsLast", "ASC"), ("DescNullsFirst", "DESC")] {
+            let s = sql(dir);
+            assert_eq!(
+                s.extra_columns, ", (data.jobTitle = NONE OR data.jobTitle = NULL) AS crm_o0",
+                "{dir}: the null test is for a null, not for an empty text"
+            );
+            assert_eq!(
+                s.order_by,
+                format!("crm_o0 {key}, data.jobTitle {key}, data.id ASC")
+            );
+        }
+    }
+
     #[test]
     fn a_field_of_a_related_record_is_ordered_by_through_its_join_column() {
         use crate::test_support::{workspace, COMPANY_ID, PERSON_ID};

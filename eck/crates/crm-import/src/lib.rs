@@ -8,6 +8,7 @@
 //! shows).
 
 pub mod api;
+pub mod empty_text;
 pub mod fetch;
 pub mod import;
 pub mod mark;
@@ -42,10 +43,15 @@ pub struct Config {
     pub mark_only: bool,
     /// How many differences `--verify` prints.
     pub limit: usize,
+    /// The file that names the objects whose records depend on who asks
+    /// (`eck/contract/v2.59.3/viewer-scope.json`): the mark carries them
+    /// (WP-052). Works with `--mark-only` too.
+    pub viewer_scoped: Option<PathBuf>,
 }
 
-pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--verify [--limit 50]]
-       crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c   (no API call: the mark of an existing store, by counting)";
+pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--viewer-scoped <file>] [--verify [--limit 50]]
+       crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c [--viewer-scoped <file>]   (no API call: the mark of an existing store, by counting)
+       --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut from = None;
@@ -57,6 +63,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut verify = false;
     let mut mark_only = false;
     let mut limit = 50usize;
+    let mut viewer_scoped = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -92,6 +99,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                     .parse()
                     .map_err(|_| "--limit is a number".to_string())?
             }
+            "--viewer-scoped" => viewer_scoped = Some(PathBuf::from(value("--viewer-scoped")?)),
             "--verify" => verify = true,
             "--mark-only" => mark_only = true,
             other => return Err(format!("unknown argument {other}")),
@@ -125,7 +133,38 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         verify,
         mark_only,
         limit,
+        viewer_scoped,
     })
+}
+
+/// The object ids of a viewer-scope file: `{"viewer_scoped": [ids]}`, or a bare list of ids. Every id must be an
+/// object of the workspace, and the list is sorted and without repeats.
+pub fn read_viewer_scoped(path: &Path, workspace: &WorkspaceMetadata) -> Result<Vec<uuid::Uuid>> {
+    let text = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    let document: Value =
+        serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))?;
+    let list = match &document {
+        Value::Array(list) => list,
+        Value::Object(map) => map
+            .get("viewer_scoped")
+            .and_then(Value::as_array)
+            .ok_or_else(|| anyhow!("{} has no `viewer_scoped` list", path.display()))?,
+        _ => bail!("{} is neither a list nor an object", path.display()),
+    };
+    let mut ids = Vec::new();
+    for item in list {
+        let id = item
+            .as_str()
+            .and_then(|text| uuid::Uuid::parse_str(text).ok())
+            .ok_or_else(|| anyhow!("`viewer_scoped` holds {item}, which is not an object id"))?;
+        if workspace.object_by_id(id).is_none() {
+            bail!("`viewer_scoped` names {id}, which is no object of these definitions");
+        }
+        ids.push(id);
+    }
+    ids.sort();
+    ids.dedup();
+    Ok(ids)
 }
 
 /// The directory `definitions.json` and `rejected.jsonl` go to: beside the
@@ -221,6 +260,40 @@ pub fn summary(reports: &[ObjectReport]) -> String {
         sum(|r| r.pages),
         reports.iter().map(|r| r.seconds).sum::<f64>(),
     ));
+    let holding: Vec<String> = reports
+        .iter()
+        .flat_map(|r| {
+            r.empty_text
+                .iter()
+                .map(move |(leaf, n)| format!("  {}.{leaf}: {n}", r.object))
+        })
+        .collect();
+    out.push_str(&format!(
+        "empty texts kept apart from null (text fields that hold '' in the reference, records each): {}\n",
+        holding.len()
+    ));
+    for line in holding {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    let unasked: Vec<String> = reports
+        .iter()
+        .flat_map(|r| {
+            r.empty_text_unasked
+                .iter()
+                .map(move |(leaf, why)| format!("  {}.{leaf} ({why})", r.object))
+        })
+        .collect();
+    if !unasked.is_empty() {
+        out.push_str(&format!(
+            "text fields the API would not say which records hold '' for (left null): {}\n",
+            unasked.len()
+        ));
+        for line in unasked {
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
     let not_readable: Vec<_> = reports
         .iter()
         .filter_map(|r| match &r.outcome {
@@ -351,6 +424,40 @@ pub fn verify_report(results: &[ObjectVerify], findings: &Findings) -> String {
         "verify: {} objects, {} records compared; {} value differences, {} records missing in the store, {} extra in the store, {} records the API shows that do not canonicalize, {} objects not readable, {} objects unread\n",
         results.len(), compared, differences, missing, extra, rejected, not_readable, unread
     ));
+    // WP-052: the empty texts and the nulls, per text field, the store against the reference
+    let checked: usize = results.iter().map(|r| r.empty_text.checked.len()).sum();
+    let wrong: usize = results.iter().map(|r| r.empty_text.wrong().count()).sum();
+    let unchecked: Vec<String> = results
+        .iter()
+        .flat_map(|r| {
+            r.empty_text
+                .unchecked
+                .iter()
+                .map(move |(leaf, why)| format!("  {}.{leaf} ({why})", r.object))
+        })
+        .collect();
+    let holding: Vec<String> = results
+        .iter()
+        .flat_map(|r| {
+            crate::empty_text::holders(&r.empty_text)
+                .into_iter()
+                .map(move |(leaf, (store, reference))| {
+                    format!(
+                        "  {}.{leaf}: '' in the store {}, in the reference {}; null in the store {}, in the reference {}",
+                        r.object, store.empty, reference.empty, store.null, reference.null
+                    )
+                })
+        })
+        .collect();
+    out.push_str(&format!(
+        "verify empty text: {checked} text fields checked ('' and null counted in the store and in the reference), {} hold an empty text, {wrong} counts differ, {} not askable\n",
+        holding.len(),
+        unchecked.len()
+    ));
+    for line in holding.iter().chain(&unchecked) {
+        out.push_str(line);
+        out.push('\n');
+    }
     if !findings.by_cause.is_empty() {
         out.push_str("differences by cause (object, key: count, first example):\n");
         for ((object, key), (count, example)) in &findings.by_cause {

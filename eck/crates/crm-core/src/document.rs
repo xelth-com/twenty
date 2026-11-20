@@ -175,7 +175,7 @@ fn canonical_scalar(
     };
     match field_type {
         FieldType::Text => match value {
-            Value::String(text) => Ok(empty_to_null(text)),
+            Value::String(text) => Ok(Value::String(text.clone())),
             _ => Err(wrong_type("string")),
         },
         FieldType::Select | FieldType::Rating => match value {
@@ -258,14 +258,6 @@ fn is_decimal_string(text: &str) -> bool {
     all_digits(whole) && fraction.is_none_or(all_digits)
 }
 
-fn empty_to_null(text: &str) -> Value {
-    if text.is_empty() {
-        Value::Null
-    } else {
-        Value::String(text.to_string())
-    }
-}
-
 fn canonical_composite(field: &FieldMetadata, value: Option<&Value>) -> Result<Value, ShapeError> {
     let parts = match value {
         None | Some(Value::Null) => None,
@@ -292,7 +284,7 @@ fn canonical_composite(field: &FieldMetadata, value: Option<&Value>) -> Result<V
 /// model's `SubField::kind`, which is not faithful to the reference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PartKind {
-    /// A JSON string; the empty string becomes null.
+    /// A JSON string; the empty string is kept (WP-031, fourth amendment).
     Text,
     /// A JSON number, kept exactly as given.
     Number,
@@ -318,7 +310,7 @@ fn canonical_part(field_name: &str, part: &str, value: &Value) -> Result<Value, 
     let path = format!("{}.{}", field_name, part);
     match part_kind(part) {
         PartKind::Text => match value {
-            Value::String(text) => Ok(empty_to_null(text)),
+            Value::String(text) => Ok(Value::String(text.clone())),
             _ => Err(ShapeError::WrongType {
                 path,
                 expected: "string",

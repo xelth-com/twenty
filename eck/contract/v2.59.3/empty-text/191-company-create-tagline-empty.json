@@ -1,0 +1,25 @@
+{
+  "label": "company-create-tagline-empty",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation { createCompany(data: {name: \"wp052-et-f52ea1-tagline-empty\", tagline: \"\"}) { id tagline } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createCompany": null
+      },
+      "errors": [
+        {
+          "message": "null value in column \"tagline\" of relation \"company\" violates not-null constraint",
+          "extensions": {
+            "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

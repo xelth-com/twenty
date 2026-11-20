@@ -104,3 +104,27 @@ export const mapIdsToA = (value, ids) =>
       .split(ids.prefixes.B)
       .join(ids.prefixes.A), // what is left of B's prefix is a `§SIDE§` token the case sent
   );
+
+// ---- empty text (WP-052) ------------------------------------------------------------------------------------------------
+// The record API shows `""` for a null and for an `''`, so a read-back that compares what both sides show cannot see which
+// one a write stored. The reference's filters can: `in: [""]` picks an `''` and never a null (eck/contract/v2.59.3/empty-text/).
+// So a read-back also asks, of both sides, which of its records hold an `''` in some text field, and compares those ids.
+const TEXT_PARTS = {
+  FULL_NAME: ['firstName', 'lastName'],
+  EMAILS: ['primaryEmail'],
+  PHONES: ['primaryPhoneNumber', 'primaryPhoneCountryCode', 'primaryPhoneCallingCode'],
+  LINKS: ['primaryLinkLabel', 'primaryLinkUrl'],
+  ADDRESS: ['addressStreet1', 'addressStreet2', 'addressCity', 'addressState', 'addressCountry', 'addressPostcode'],
+  CURRENCY: ['currencyCode'],
+  ACTOR: ['name'],
+  RICH_TEXT: ['markdown'],
+};
+/** The text fields and text parts of a list of field definitions: [{ display, filter }], `filter` true for an `''` there. */
+export const textLeaves = (fields) => {
+  const out = [];
+  for (const f of fields) {
+    if (f.type === 'TEXT') out.push({ display: f.name, filter: `{${f.name}: {in: [""]}}` });
+    for (const part of TEXT_PARTS[f.type] ?? []) out.push({ display: `${f.name}.${part}`, filter: `{${f.name}: {${part}: {in: [""]}}}` });
+  }
+  return out;
+};

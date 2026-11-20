@@ -1,0 +1,24 @@
+{
+  "label": "probe-update-firstName-to-empty-class-neq \"x\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"e5c2e959-3827-4e81-8044-5b19b38e48ad\"]}}, {fFullName: {firstName: {neq: \"x\"}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "e5c2e959-3827-4e81-8044-5b19b38e48ad"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

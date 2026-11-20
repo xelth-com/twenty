@@ -1,0 +1,29 @@
+{
+  "label": "cleanup-destroy-people",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation { destroyPeople(filter: {id: {in: [\"728b7a7b-c941-4140-ab86-77341e77cf9b\",\"853bb4c2-bc99-4f62-b4b1-f925379e425d\",\"64e105af-78b1-4c89-9a22-caf63a843c77\",\"cdc82d01-0616-4b87-9acd-4baee8790792\"]}}) { id } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyPeople": [
+          {
+            "id": "64e105af-78b1-4c89-9a22-caf63a843c77"
+          },
+          {
+            "id": "728b7a7b-c941-4140-ab86-77341e77cf9b"
+          },
+          {
+            "id": "853bb4c2-bc99-4f62-b4b1-f925379e425d"
+          },
+          {
+            "id": "cdc82d01-0616-4b87-9acd-4baee8790792"
+          }
+        ]
+      }
+    }
+  }
+}

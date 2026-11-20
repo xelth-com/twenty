@@ -118,7 +118,10 @@ pub async fn describe_object(
 /// Writes the mark for `objects`. With `replace` the mark is exactly these
 /// objects; otherwise the objects of a mark already in the store (of the
 /// same workspace) that are not among them are kept, so an import of a few
-/// objects does not take the others out of the mark. Returns what was
+/// objects does not take the others out of the mark. `viewer_scoped` is the
+/// list of objects whose records depend on who asks (WP-052): `Some` writes
+/// exactly that list, `None` keeps the list of a mark already in the store
+/// (of the same workspace; none gives an empty list). Returns what was
 /// written.
 pub async fn write_mark(
     store: &dyn Store,
@@ -127,27 +130,39 @@ pub async fn write_mark(
     at: &str,
     objects: &[&ObjectMetadata],
     replace: bool,
+    viewer_scoped: Option<&[Uuid]>,
 ) -> Result<ImportMark> {
     let mut marked = Vec::with_capacity(objects.len());
     for object in objects {
         marked.push(describe_object(store, workspace, object).await?);
     }
-    if !replace {
-        if let Some(previous) = read_import_mark(store).await? {
-            if previous.workspace == workspace {
-                for old in previous.objects {
-                    if !marked.iter().any(|object| object.id == old.id) {
-                        marked.push(old);
-                    }
+    let previous = match read_import_mark(store).await? {
+        Some(previous) if previous.workspace == workspace => Some(previous),
+        _ => None,
+    };
+    let mut kept_viewer_scoped = Vec::new();
+    if let Some(previous) = previous {
+        kept_viewer_scoped = previous.viewer_scoped;
+        if !replace {
+            for old in previous.objects {
+                if !marked.iter().any(|object| object.id == old.id) {
+                    marked.push(old);
                 }
             }
         }
     }
+    let mut viewer_scoped = match viewer_scoped {
+        Some(list) => list.to_vec(),
+        None => kept_viewer_scoped,
+    };
+    viewer_scoped.sort();
+    viewer_scoped.dedup();
     let mark = ImportMark {
         workspace,
         source: origin_of(source_url)?,
         at: at.to_owned(),
         objects: marked,
+        viewer_scoped,
     };
     store
         .set_import_mark(&mark)
@@ -166,7 +181,7 @@ pub fn describe_mark(mark: &ImportMark) -> String {
         .map(|object| format!("{}: {}", object.name, object.withheld.join(", ")))
         .collect::<Vec<_>>();
     format!(
-        "import mark written: workspace {}, from {}, {} objects, {records} records{}",
+        "import mark written: workspace {}, from {}, {} objects, {records} records{}{}",
         mark.workspace,
         mark.source,
         mark.objects.len(),
@@ -174,6 +189,20 @@ pub fn describe_mark(mark: &ImportMark) -> String {
             String::new()
         } else {
             format!("; fields withheld from the key ({})", withheld.join("; "))
+        },
+        if mark.viewer_scoped.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "; viewer-scoped objects ({})",
+                mark.viewer_scoped
+                    .iter()
+                    .map(|id| mark
+                        .object(*id)
+                        .map_or_else(|| id.to_string(), |object| object.name.clone()))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
         }
     )
 }

@@ -1,0 +1,18 @@
+{
+  "label": "read-person.avatarUrl-neq \"x\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {avatarUrl: {neq: \"x\"}}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1200
+        }
+      }
+    }
+  }
+}

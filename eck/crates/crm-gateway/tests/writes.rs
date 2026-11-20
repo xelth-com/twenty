@@ -114,6 +114,11 @@ struct Rig {
 }
 
 async fn rig(writes: bool, unserved: Unserved) -> Rig {
+    rig_scoped(writes, unserved, false).await
+}
+
+/// `viewer_scoped`: the object is one whose records depend on who asks (the import mark's list, WP-052).
+async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Rig {
     let defs = definitions();
     let dir = tempfile::tempdir().unwrap();
     let defs_path = dir.path().join("definitions.json");
@@ -132,6 +137,9 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
         TextOrder::Refuse,
     )
     .unwrap();
+    if viewer_scoped {
+        native.set_viewer_scoped(std::collections::HashSet::from([THING.parse().unwrap()]));
+    }
     native.ensure_objects().await.unwrap();
     let upstream = Upstream::default();
     let upstream_addr = serve(
@@ -328,5 +336,59 @@ fn native_writes_refuse_to_start_without_a_reachable_reference() {
             .await
             .unwrap_err();
         assert!(format!("{error:#}").contains("reference"), "{error:#}");
+    });
+}
+
+/// WP-052: an object whose records depend on who asks. A read is refused by name, or forwarded like any unserved one
+/// when `ECK_CRM_UNSERVED=forward`; a write is refused by name and never forwarded, whatever `unserved` says, and
+/// nothing is written.
+#[test]
+fn a_viewer_scoped_object_is_refused_for_a_read_forwarded_when_unserved_says_so_and_never_written()
+{
+    run(async {
+        let token = api_key_token();
+        let read = json!({"query": "{ things { totalCount } }"});
+        // refuse: by name
+        let refuse = rig_scoped(true, Unserved::Refuse, true).await;
+        let (headers, body) = post(&refuse, read.clone(), Some(&token)).await;
+        assert!(headers.get(SERVED_HEADER).is_none());
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        assert!(
+            body["errors"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains("records of `thing` depend on who asks; sessions are not built yet"),
+            "{body}"
+        );
+        assert_eq!(refuse.upstream.graphql_requests(), 0);
+        // forward: the read goes to the reference like any unserved read
+        let forward = rig_scoped(true, Unserved::Forward, true).await;
+        let (headers, body) = post(&forward, read, Some(&token)).await;
+        assert!(headers.get(SERVED_HEADER).is_none());
+        assert_eq!(body, json!({"data": {"from": "upstream"}}));
+        assert_eq!(forward.upstream.graphql_requests(), 1);
+        // a write is refused by name, never forwarded, and writes nothing, in both modes
+        for rig in [&refuse, &forward] {
+            let before = rig.upstream.graphql_requests();
+            let (headers, body) = post(rig, json!({"query": CREATE}), Some(&token)).await;
+            assert!(headers.get(SERVED_HEADER).is_none());
+            assert_eq!(
+                body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE,
+                "{body}"
+            );
+            assert!(body["errors"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains("depend on who asks"));
+            assert_eq!(
+                rig.upstream.graphql_requests(),
+                before,
+                "a write is never forwarded"
+            );
+        }
+        // with nothing scoped the same object is served, and the write is performed
+        let open = rig_scoped(true, Unserved::Refuse, false).await;
+        let (headers, _) = post(&open, json!({"query": CREATE}), Some(&token)).await;
+        assert_eq!(headers.get(SERVED_HEADER).unwrap(), "native");
     });
 }
