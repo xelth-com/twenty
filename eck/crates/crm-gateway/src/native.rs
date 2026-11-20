@@ -13,16 +13,18 @@ use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context};
 use crm_core::classify::{
-    classify, parse, Classification, ClassifyOptions, RefuseReason, DEFAULT_MAX_ROOT_FIELDS,
+    classify, parse, Classification, ClassifyOptions, OperationKind, RefuseReason,
+    DEFAULT_MAX_ROOT_FIELDS,
 };
 use crm_core::metadata::{workspace_from_api_json, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
-use crm_exec::{ExecError, Executor, Options};
+use crm_exec::{ExecError, Executor, Options, ProductionPhones, WriteSetup};
 use crm_store::{read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store};
 use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
 
+use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
 
 /// The header of a natively answered response.
@@ -45,11 +47,19 @@ pub enum Verdict {
     Forward,
 }
 
+/// Native writes (WP-037): the write definitions and the development-mode caller resolution.
+struct Writes {
+    setup: WriteSetup,
+    resolver: CallerResolver,
+}
+
 pub struct Native {
     store: Arc<dyn Store>,
     workspace: WorkspaceMetadata,
     options: Options,
     unserved: Unserved,
+    /// `None` unless `ECK_CRM_NATIVE_WRITES=on`.
+    writes: Option<Writes>,
 }
 
 impl Native {
@@ -219,7 +229,44 @@ impl Native {
                 withheld,
             },
             unserved,
+            writes: None,
         }
+    }
+
+    /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the write definitions are read from the definitions file,
+    /// and the reference - which tells who is calling, in development mode - has to be reachable.
+    pub async fn enable_writes(
+        &mut self,
+        config: &NativeConfig,
+        upstream: &str,
+    ) -> anyhow::Result<()> {
+        let text = std::fs::read(&config.definitions)
+            .with_context(|| format!("reading {}", config.definitions.display()))?;
+        let definitions: Value = serde_json::from_slice(&text)
+            .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
+        let setup =
+            WriteSetup::from_definitions(&definitions, ProductionPhones::new()).map_err(|e| {
+                anyhow::anyhow!("native writes: the definitions do not serve writes: {e}")
+            })?;
+        let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .no_proxy()
+            .build()
+            .context("native writes: cannot build the HTTP client")?;
+        let resolver = CallerResolver::new(client, upstream);
+        if !resolver.reference_reachable().await {
+            bail!(
+                "native writes (ECK_CRM_NATIVE_WRITES=on) need the reference at {upstream}: in development mode it \
+                 tells who is calling (createdBy / updatedBy), and it did not answer"
+            );
+        }
+        warn!(
+            "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
+             and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
+             webhooks); nothing here does yet. Who is calling is asked of the reference (development mode)."
+        );
+        self.writes = Some(Writes { setup, resolver });
+        Ok(())
     }
 
     /// Builds the serving state from an opened store **with no import mark
@@ -283,8 +330,19 @@ impl Native {
         }
     }
 
-    /// Decides one request body of `POST /graphql`.
+    /// Decides one request body of `POST /graphql` (no credential: a mutation cannot be performed).
     pub async fn handle(&self, body: &[u8]) -> Verdict {
+        self.handle_with(body, None, None).await
+    }
+
+    /// Decides one request body of `POST /graphql`; `authorization` and `host` are the request's headers, used only to
+    /// ask the reference who is calling when a mutation is performed natively.
+    pub async fn handle_with(
+        &self,
+        body: &[u8],
+        authorization: Option<&str>,
+        host: Option<&str>,
+    ) -> Verdict {
         let started = Instant::now();
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             // Not a single JSON request object (a batch, a malformed body):
@@ -311,9 +369,31 @@ impl Native {
         };
         let request = match classify(&document, operation_name, &self.workspace, &options) {
             Classification::Forward => return Verdict::Forward,
-            Classification::Refuse(reason) => return self.unserved_verdict(describe(&reason)),
+            Classification::Refuse(reason) => {
+                // with native writes on, a mutation is never forwarded: a write that reached the reference instead
+                // of this store would silently split the data
+                if self.writes.is_some() && mutates(&document, operation_name) {
+                    let why = describe(&reason);
+                    info!(%why, "refused: a mutation, never forwarded");
+                    return Verdict::Refused(refusal(&why));
+                }
+                return self.unserved_verdict(describe(&reason));
+            }
             Classification::Records(request) => request,
         };
+        if request.kind == OperationKind::Mutation {
+            return self
+                .handle_mutation(
+                    &request,
+                    &document,
+                    &variables,
+                    operation_name,
+                    authorization,
+                    host,
+                    started,
+                )
+                .await;
+        }
         for operation in &request.operations {
             if !matches!(
                 operation.method,
@@ -363,6 +443,96 @@ impl Native {
             }
         }
     }
+}
+
+impl Native {
+    /// A mutation of imported objects: performed here, or refused; with native writes on it is never forwarded.
+    #[allow(clippy::too_many_arguments)]
+    async fn handle_mutation(
+        &self,
+        request: &crm_core::classify::RecordRequest,
+        document: &crm_core::classify::Document,
+        variables: &Map<String, Value>,
+        operation_name: Option<&str>,
+        authorization: Option<&str>,
+        host: Option<&str>,
+        started: Instant,
+    ) -> Verdict {
+        let label = request
+            .operations
+            .iter()
+            .map(|operation| operation.field_name.as_str())
+            .collect::<Vec<_>>()
+            .join(",");
+        let Some(writes) = &self.writes else {
+            let first = &request.operations[0];
+            return self.unserved_verdict(format!(
+                "the {:?} operation `{}`",
+                first.method, first.field_name
+            ));
+        };
+        let caller = match writes.resolver.resolve(authorization, host).await {
+            Ok(caller) => caller,
+            Err(error) => {
+                warn!(%error, "refused: the caller could not be resolved");
+                return Verdict::Refused(json!({
+                    "errors": [{
+                        "message": format!("not served natively: {error}"),
+                        "extensions": { "code": "eck_caller_unresolved" }
+                    }],
+                    "data": null
+                }));
+            }
+        };
+        match self
+            .executor()
+            .execute_write(&writes.setup, request, document, variables, &caller)
+            .await
+        {
+            Ok(executed) => {
+                info!(
+                    operation = operation_name.unwrap_or(""),
+                    roots = %label,
+                    ms = started.elapsed().as_millis() as u64,
+                    "written natively"
+                );
+                let mut body = Map::new();
+                body.insert("data".into(), executed.data);
+                if !executed.errors.is_empty() {
+                    body.insert("errors".into(), Value::Array(executed.errors));
+                }
+                Verdict::Answer(Value::Object(body))
+            }
+            Err(ExecError::Unsupported(why)) => {
+                info!(%why, "refused: a mutation, not served natively and never forwarded");
+                Verdict::Refused(refusal(&why))
+            }
+            Err(ExecError::Store(error)) => {
+                warn!(%error, "the store failed");
+                Verdict::Refused(json!({
+                    "errors": [{
+                        "message": format!("the store failed: {error}"),
+                        "extensions": { "code": "eck_store_error" }
+                    }],
+                    "data": null
+                }))
+            }
+        }
+    }
+}
+
+/// Whether the operation a request names (or, when it names none, any operation of the document) is a mutation.
+fn mutates(document: &crm_core::classify::Document, operation_name: Option<&str>) -> bool {
+    use graphql_parser::query::{Definition, OperationDefinition};
+    document
+        .definitions
+        .iter()
+        .any(|definition| match definition {
+            Definition::Operation(OperationDefinition::Mutation(mutation)) => {
+                operation_name.is_none_or(|name| mutation.name.as_deref() == Some(name))
+            }
+            _ => false,
+        })
 }
 
 /// Native serving only starts where the gateway cannot be reached from

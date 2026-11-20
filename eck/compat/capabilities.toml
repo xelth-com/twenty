@@ -17,7 +17,13 @@
 # name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
 # (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
 # mark, so set ECK_CRM_NATIVE_OBJECTS to the verified objects to serve only them), or the object was not imported
-# (the key could not read it: it is never served). Writes and group-by are `off` for every object.
+# (the key could not read it: it is never served). Group-by is `off` for every object.
+#
+# Writes (WP-037): `<object>.<kind>` sections (`create_one` ... `destroy_many`) for the objects the twin-write oracle ran on - `state = "on"` when
+# every mutation of that kind sent to that object was answered equal to the reference's (or refused by name), the answers and the
+# read-backs of the object equal, in two runs with `different 0` (eck/docs/notes/native-writes.md). An object with only a `writes`
+# section has not been run: its writes are `off` (they are performed natively when `ECK_CRM_NATIVE_WRITES=on` and the object is in the
+# import mark, unverified). Native writes are off by default and never forward a mutation when on.
 
 [accessGroup.find_many]
 state = "off"
@@ -832,9 +838,6 @@ state = "off"
 [company.group_by]
 state = "off"
 
-[company.writes]
-state = "off"
-
 [dashboard.group_by]
 state = "off"
 
@@ -850,13 +853,7 @@ state = "off"
 [eckProbe.group_by]
 state = "off"
 
-[eckProbe.writes]
-state = "off"
-
 [eckProbeReq.group_by]
-state = "off"
-
-[eckProbeReq.writes]
 state = "off"
 
 [employmentHistory.group_by]
@@ -928,9 +925,6 @@ state = "off"
 [note.group_by]
 state = "off"
 
-[note.writes]
-state = "off"
-
 [noteTarget.group_by]
 state = "off"
 
@@ -944,9 +938,6 @@ state = "off"
 state = "off"
 
 [person.group_by]
-state = "off"
-
-[person.writes]
 state = "off"
 
 [pet.group_by]
@@ -988,9 +979,6 @@ state = "off"
 [task.group_by]
 state = "off"
 
-[task.writes]
-state = "off"
-
 [taskTarget.group_by]
 state = "off"
 
@@ -1021,3 +1009,211 @@ state = "off"
 [workspaceMember.writes]
 state = "off"
 
+# ---- writes: the twin-write runs of WP-037 (objects person, company, task, note, eckProbe, eckProbeReq) ----
+
+[company.create_one]
+state = "on"
+twin = "twin-write against the reference: 45 sent, 44 equal (15 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[company.create_many]
+state = "on"
+twin = "twin-write against the reference: 5 sent, 4 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[company.update_one]
+state = "on"
+twin = "twin-write against the reference: 41 sent, 41 equal (12 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.update_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.delete_one]
+state = "on"
+twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.delete_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.restore_one]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.restore_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.destroy_one]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[company.destroy_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.create_one]
+state = "on"
+twin = "twin-write against the reference: 780 sent, 625 equal (287 the same error), 155 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`fRelationId` names a record of `company` that does not exist: the reference answers with a foreign-key constraint whose name is a hash this store does not hold","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)","a nested `create` in the relation `fRelation`","a `disconnect` of `fRelation` that is not `true`","a `disconnect` of `fMorphRelationCompany` that is not `true`"]
+
+[eckProbe.create_many]
+state = "on"
+twin = "twin-write against the reference: 6 sent, 5 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[eckProbe.update_one]
+state = "on"
+twin = "twin-write against the reference: 23 sent, 23 equal (8 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.update_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.delete_one]
+state = "on"
+twin = "twin-write against the reference: 11 sent, 11 equal (4 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.delete_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.restore_one]
+state = "on"
+twin = "twin-write against the reference: 6 sent, 6 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.restore_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.destroy_one]
+state = "on"
+twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbe.destroy_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[eckProbeReq.create_one]
+state = "on"
+twin = "twin-write against the reference: 15 sent, 14 equal (10 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["several NOT NULL columns of `eckProbeReq` are null at once (fReqNumber, fReqBoolean, fReqText, fReqSelect): the reference names the first in the order of its table's columns"]
+
+[eckProbeReq.update_one]
+state = "on"
+twin = "twin-write against the reference: 6 sent, 6 equal (6 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[note.create_one]
+state = "on"
+twin = "twin-write against the reference: 19 sent, 15 equal (5 the same error), 4 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[note.create_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+
+[note.update_one]
+state = "on"
+twin = "twin-write against the reference: 9 sent, 8 equal (3 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+
+[note.update_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[note.delete_one]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[note.delete_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[note.restore_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[note.destroy_one]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.create_one]
+state = "on"
+twin = "twin-write against the reference: 45 sent, 44 equal (15 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[person.create_many]
+state = "on"
+twin = "twin-write against the reference: 5 sent, 4 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[person.update_one]
+state = "on"
+twin = "twin-write against the reference: 41 sent, 40 equal (11 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["the value of the unique field `emails` of `person` is already held by another record: the reference answers with a unique-index violation named by a hash this store does not hold"]
+
+[person.update_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["the value of the unique field `emails` of `person` is already held by another record: the reference answers with a unique-index violation named by a hash this store does not hold"]
+
+[person.delete_one]
+state = "on"
+twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.delete_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.restore_one]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.restore_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.destroy_one]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[person.destroy_many]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[task.create_one]
+state = "on"
+twin = "twin-write against the reference: 28 sent, 24 equal (8 the same error), 4 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+
+[task.create_many]
+state = "on"
+twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+
+[task.update_one]
+state = "on"
+twin = "twin-write against the reference: 18 sent, 17 equal (6 the same error), 1 refused, 0 different; read-backs of the object different 0"
+refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+
+[task.update_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[task.delete_one]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[task.delete_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[task.restore_many]
+state = "on"
+twin = "twin-write against the reference: 1 sent, 1 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+
+[task.destroy_one]
+state = "on"
+twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"

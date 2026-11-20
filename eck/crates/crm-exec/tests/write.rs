@@ -1,0 +1,1085 @@
+//! Executed tests of the write path (WP-037): a small store is built in each test (in memory), the mutations run
+//! through `Executor::execute_write` against the real embedded database, and the rows and the event log are read back.
+//!
+//! What the reference answers is taken from `eck/docs/upstream/08` and `eck/docs/notes/native-writes.md` (each a request
+//! that was sent to it, and the twin-write run that compares the two).
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use crm_core::classify::{
+    classify, parse, Classification, ClassifyOptions, DEFAULT_MAX_ROOT_FIELDS,
+};
+use crm_core::metadata::workspace_from_api_json;
+use crm_core::order::TextOrder;
+use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_store::{
+    Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
+    Options as StoreOptions, StandaloneStore, Store, StoreError, WriteBatch,
+};
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+const WORKSPACE: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+const PERSON: &str = "10000000-0000-4000-8000-000000000001";
+const COMPANY: &str = "10000000-0000-4000-8000-000000000002";
+const THING: &str = "10000000-0000-4000-8000-000000000003";
+const STANDARD_APP: &str = "20202020-64aa-4b6f-b003-9c74b97cee20";
+const OTHER_APP: &str = "30303030-64aa-4b6f-b003-9c74b97cee20";
+
+static NEXT: AtomicUsize = AtomicUsize::new(1);
+
+/// Runs on a worker thread of a runtime with 10 MiB stacks (the embedded engine overflows an ordinary test thread's).
+fn run<F>(future: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async move { tokio::spawn(future).await.unwrap() });
+}
+
+fn field(object: &str, name: &str, kind: &str, nullable: bool, extra: Value) -> Value {
+    let n = NEXT.fetch_add(1, Ordering::SeqCst);
+    let mut f = json!({
+        "id": format!("20000000-0000-4000-8000-{n:012}"),
+        "universalIdentifier": format!("30000000-0000-4000-8000-{n:012}"),
+        "name": name, "type": kind, "isNullable": nullable, "isUnique": false, "isActive": true, "isSystem": false,
+        "defaultValue": null, "options": null, "settings": null, "morphId": null,
+        "objectMetadataId": object, "relation": null, "morphRelations": null,
+    });
+    for (k, v) in extra.as_object().unwrap() {
+        f[k] = v.clone();
+    }
+    f
+}
+
+fn system_fields(object: &str) -> Vec<Value> {
+    let actor = json!({"name": "''", "source": "'MANUAL'"});
+    vec![
+        field(object, "id", "UUID", false, json!({"defaultValue": "uuid"})),
+        field(
+            object,
+            "position",
+            "POSITION",
+            false,
+            json!({"defaultValue": 0}),
+        ),
+        field(
+            object,
+            "createdAt",
+            "DATE_TIME",
+            false,
+            json!({"defaultValue": "now"}),
+        ),
+        field(
+            object,
+            "updatedAt",
+            "DATE_TIME",
+            false,
+            json!({"defaultValue": "now"}),
+        ),
+        field(object, "deletedAt", "DATE_TIME", true, json!({})),
+        field(
+            object,
+            "createdBy",
+            "ACTOR",
+            false,
+            json!({"defaultValue": actor}),
+        ),
+        field(
+            object,
+            "updatedBy",
+            "ACTOR",
+            false,
+            json!({"defaultValue": actor}),
+        ),
+    ]
+}
+
+fn definitions() -> Value {
+    let object = |id: &str, singular: &str, plural: &str, app: &str| {
+        json!({"id": id, "universalIdentifier": id, "nameSingular": singular, "namePlural": plural,
+               "isActive": true, "isSystem": false, "isRemote": false, "applicationId": app})
+    };
+    let mut fields = Vec::new();
+    fields.extend(system_fields(PERSON));
+    fields.push(field(PERSON, "name", "FULL_NAME", true, json!({})));
+    fields.push(field(PERSON, "jobTitle", "TEXT", true, json!({})));
+    fields.push(field(
+        PERSON,
+        "city",
+        "TEXT",
+        true,
+        json!({"defaultValue": "'Berlin'"}),
+    ));
+    fields.push(field(PERSON, "vip", "BOOLEAN", true, json!({})));
+    fields.push(field(
+        PERSON,
+        "emails",
+        "EMAILS",
+        true,
+        json!({"isUnique": true}),
+    ));
+    fields.push(field(PERSON, "links", "LINKS", true, json!({})));
+    fields.push(field(
+        PERSON,
+        "tags",
+        "MULTI_SELECT",
+        true,
+        json!({"options": [
+        {"id": "a", "value": "RED", "label": "red", "position": 0, "color": "red"},
+        {"id": "b", "value": "BLUE", "label": "blue", "position": 1, "color": "blue"}]}),
+    ));
+    fields.push(field(PERSON, "bio", "RICH_TEXT", true, json!({})));
+    fields.push(field(PERSON, "whatsapp", "PHONES", true, json!({})));
+    let company_people_field = "20000000-0000-4000-8000-0000000fffff";
+    fields.push(field(PERSON, "company", "RELATION", true, json!({
+        "settings": {"onDelete": "SET_NULL", "relationType": "MANY_TO_ONE", "joinColumnName": "companyId"},
+        "relation": {"type": "MANY_TO_ONE", "targetObjectMetadata": {"id": COMPANY}, "targetFieldMetadata": {"id": company_people_field}},
+    })));
+    fields.extend(system_fields(COMPANY));
+    fields.push(field(COMPANY, "name", "TEXT", true, json!({})));
+    fields.push(field(
+        COMPANY,
+        "domainName",
+        "LINKS",
+        true,
+        json!({"isUnique": true}),
+    ));
+    let mut people = field(
+        COMPANY,
+        "people",
+        "RELATION",
+        true,
+        json!({
+            "settings": {"relationType": "ONE_TO_MANY"},
+            "relation": {"type": "ONE_TO_MANY", "targetObjectMetadata": {"id": PERSON}, "targetFieldMetadata": {"id": "20000000-0000-4000-8000-0000000eeeee"}},
+        }),
+    );
+    people["id"] = json!(company_people_field);
+    fields.push(people);
+    fields.extend(system_fields(THING));
+    fields.push(field(THING, "name", "TEXT", true, json!({})));
+    fields.push(field(THING, "amount", "NUMBER", true, json!({})));
+    fields.push(field(
+        THING,
+        "needed",
+        "TEXT",
+        false,
+        json!({"defaultValue": "'dflt'"}),
+    ));
+    fields.push(field(
+        THING,
+        "stage",
+        "SELECT",
+        true,
+        json!({"options": [
+        {"id": "a", "value": "NEW", "label": "new", "position": 0, "color": "red"},
+        {"id": "b", "value": "DONE", "label": "done", "position": 1, "color": "blue"}]}),
+    ));
+    json!({
+        "workspaceId": WORKSPACE,
+        "objects": [object(PERSON, "person", "people", STANDARD_APP), object(COMPANY, "company", "companies", STANDARD_APP),
+                    object(THING, "thing", "things", OTHER_APP)],
+        "fields": fields,
+        "applications": [{"id": STANDARD_APP, "universalIdentifier": STANDARD_APP, "name": "standard"}],
+    })
+}
+
+struct Rig {
+    store: Arc<dyn Store>,
+    workspace: crm_core::metadata::WorkspaceMetadata,
+    options: Options,
+    setup: WriteSetup,
+}
+
+async fn rig_with(wrap: impl FnOnce(StandaloneStore) -> Arc<dyn Store>) -> Rig {
+    let defs = definitions();
+    let workspace = workspace_from_api_json(&defs).unwrap();
+    let store = wrap(
+        StandaloneStore::in_memory(StoreOptions::default())
+            .await
+            .unwrap(),
+    );
+    let options = Options {
+        served: workspace.objects().iter().map(|o| o.id).collect(),
+        text_order: TextOrder::Refuse,
+        withheld: Default::default(),
+    };
+    for object in workspace.objects() {
+        store
+            .ensure_object(workspace.workspace_id(), object.id)
+            .await
+            .unwrap();
+    }
+    let setup = WriteSetup::from_definitions(&defs, ProductionPhones::new()).unwrap();
+    Rig {
+        store,
+        workspace,
+        options,
+        setup,
+    }
+}
+
+async fn rig() -> Rig {
+    rig_with(|s| Arc::new(s)).await
+}
+
+impl Rig {
+    /// Runs one request as the API key `twin-key`; the body as the gateway would answer it, or the refusal.
+    async fn run(&self, query: &str, variables: Value) -> Result<Value, String> {
+        self.run_as(query, variables, &Caller::api_key("twin-key"))
+            .await
+    }
+
+    async fn run_as(
+        &self,
+        query: &str,
+        variables: Value,
+        caller: &Caller,
+    ) -> Result<Value, String> {
+        let document = parse(query).unwrap();
+        let options = ClassifyOptions {
+            max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
+            record_derived_static_fields: &[],
+        };
+        let Classification::Records(request) = classify(&document, None, &self.workspace, &options)
+        else {
+            panic!("not a record request");
+        };
+        let executor = Executor {
+            store: self.store.as_ref(),
+            workspace: &self.workspace,
+            options: &self.options,
+        };
+        match executor
+            .execute_write(
+                &self.setup,
+                &request,
+                &document,
+                variables.as_object().unwrap(),
+                caller,
+            )
+            .await
+        {
+            Ok(executed) => {
+                let mut body = json!({"data": executed.data});
+                if !executed.errors.is_empty() {
+                    body["errors"] = Value::Array(executed.errors);
+                }
+                Ok(body)
+            }
+            Err(ExecError::Unsupported(why)) => Err(why),
+            Err(ExecError::Store(e)) => panic!("the store failed: {e}"),
+        }
+    }
+
+    async fn events(&self) -> Vec<Event> {
+        self.store.events_after(0, 1000).await.unwrap()
+    }
+
+    async fn rows(&self, object: &str) -> Vec<Value> {
+        let (source, mut bindings) = crm_store::object_source(object.parse().unwrap());
+        bindings.insert("n".into(), json!(1000));
+        let r = self
+            .store
+            .read(
+                &format!("SELECT rev, data FROM {source} ORDER BY data.id ASC LIMIT $n;"),
+                bindings,
+            )
+            .await
+            .unwrap();
+        r[0].as_array().unwrap().clone()
+    }
+}
+
+fn id(n: u128) -> String {
+    Uuid::from_u128(0x4000_0000_0000_4000_8000_0000_0000_0000 + n).to_string()
+}
+
+const CREATE_THING: &str = "mutation($data: ThingCreateInput!) { createThing(data: $data) { id name amount needed stage position createdAt deletedAt createdBy { source name workspaceMemberId } updatedBy { source name } } }";
+const UPDATE_THING: &str = "mutation($id: UUID!, $data: ThingUpdateInput!) { updateThing(id: $id, data: $data) { id name amount stage updatedAt updatedBy { source name } } }";
+
+// ---- create ---------------------------------------------------------------------------------------------------------
+
+#[test]
+fn a_created_record_has_the_defaults_the_actor_and_one_event() {
+    run(async {
+        let rig = rig().await;
+        let body = rig
+            .run(
+                CREATE_THING,
+                json!({"data": {"id": id(1), "name": "first", "amount": 4}}),
+            )
+            .await
+            .unwrap();
+        assert!(body.get("errors").is_none(), "{body}");
+        let thing = &body["data"]["createThing"];
+        assert_eq!(thing["id"], id(1));
+        assert_eq!(thing["name"], "first");
+        assert_eq!(thing["needed"], "dflt", "a default of the field");
+        assert_eq!(thing["stage"], Value::Null);
+        assert_eq!(
+            thing["position"], 0,
+            "the first record of an empty table: upstream's `first` is minimum 1, minus 1"
+        );
+        assert_eq!(
+            thing["createdBy"],
+            json!({"source": "API", "name": "twin-key", "workspaceMemberId": null})
+        );
+        assert_eq!(
+            thing["updatedBy"],
+            json!({"source": "API", "name": "twin-key"})
+        );
+        let events = rig.events().await;
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].kind, EventKind::Created);
+        assert_eq!(events[0].actor["name"], "twin-key");
+        let at = &events[0].at;
+        assert_eq!(at.len(), 27, "microseconds: {at}");
+        assert_eq!(
+            thing["createdAt"],
+            format!("{}Z", &at[..23]),
+            "one instant per request"
+        );
+    });
+}
+
+#[test]
+fn positions_count_down_from_the_live_minimum() {
+    run(async {
+        let rig = rig().await;
+        let q = "mutation($data: ThingCreateInput!) { createThing(data: $data) { position } }";
+        let p = |n: u128| json!({"data": {"id": id(n), "name": "x"}});
+        assert_eq!(
+            rig.run(q, p(1)).await.unwrap()["data"]["createThing"]["position"],
+            0
+        );
+        assert_eq!(
+            rig.run(q, p(2)).await.unwrap()["data"]["createThing"]["position"],
+            -1
+        );
+        assert_eq!(
+            rig.run(q, p(3)).await.unwrap()["data"]["createThing"]["position"],
+            -2
+        );
+        rig.run(
+            "mutation($id: UUID!) { deleteThing(id: $id) { id } }",
+            json!({"id": id(3)}),
+        )
+        .await
+        .unwrap();
+        // the soft-deleted minimum is not counted
+        assert_eq!(
+            rig.run(q, p(4)).await.unwrap()["data"]["createThing"]["position"],
+            -2
+        );
+        let given = json!({"data": {"id": id(5), "position": 10}});
+        assert_eq!(
+            rig.run(q, given).await.unwrap()["data"]["createThing"]["position"],
+            10
+        );
+        let last = json!({"data": {"id": id(6), "position": "last"}});
+        assert_eq!(
+            rig.run(q, last).await.unwrap()["data"]["createThing"]["position"],
+            11
+        );
+    });
+}
+
+#[test]
+fn a_batch_is_all_or_nothing_and_every_record_has_one_event_in_order() {
+    run(async {
+        let rig = rig().await;
+        let q = "mutation($data: [ThingCreateInput!]!) { createThings(data: $data) { id name } }";
+        let bad = rig
+            .run(
+                q,
+                json!({"data": [{"id": id(1), "name": "a"}, {"id": id(2), "amount": "x"}]}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(bad["data"]["createThings"], Value::Null);
+        assert_eq!(
+            bad["errors"][0]["message"],
+            "Invalid number value 'x' for field \"amount\""
+        );
+        assert_eq!(
+            bad["errors"][0]["extensions"]["subCode"],
+            "INVALID_ARGS_DATA"
+        );
+        assert_eq!(bad["errors"][0]["extensions"]["code"], "BAD_USER_INPUT");
+        assert!(
+            rig.rows(THING).await.is_empty() && rig.events().await.is_empty(),
+            "nothing was stored"
+        );
+        let ok = rig.run(q, json!({"data": [{"id": id(1), "name": "a"}, {"id": id(2), "name": "b"}, {"id": id(3), "name": "c"}]})).await.unwrap();
+        assert_eq!(ok["data"]["createThings"].as_array().unwrap().len(), 3);
+        let events = rig.events().await;
+        assert_eq!(events.len(), 3);
+        assert!(events.iter().all(|e| e.kind == EventKind::Created));
+        let names: Vec<_> = events
+            .iter()
+            .map(|e| {
+                e.after.as_ref().unwrap()["name"]
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        assert_eq!(names, ["a", "b", "c"], "the order of the records");
+        assert!(
+            events
+                .iter()
+                .all(|e| e.batch == events[0].batch && e.at == events[0].at),
+            "one batch, one instant"
+        );
+        let positions: Vec<_> = events
+            .iter()
+            .map(|e| e.after.as_ref().unwrap()["position"].as_i64().unwrap())
+            .collect();
+        assert_eq!(
+            positions,
+            [0, -1, -2],
+            "consecutive positions: the minimum minus one, minus two..."
+        );
+    });
+}
+
+#[test]
+fn a_duplicate_id_is_the_reference_error_for_a_custom_and_a_standard_object() {
+    run(async {
+        let rig = rig().await;
+        rig.run(CREATE_THING, json!({"data": {"id": id(1)}}))
+            .await
+            .unwrap();
+        let dup = rig
+            .run(CREATE_THING, json!({"data": {"id": id(1)}}))
+            .await
+            .unwrap();
+        assert_eq!(
+            dup["errors"][0]["message"],
+            "A duplicate entry was detected: unique constraint _thing._thing_pkey was violated"
+        );
+        assert_eq!(dup["errors"][0]["extensions"]["code"], "BAD_USER_INPUT");
+        assert!(dup["errors"][0]["extensions"].get("subCode").is_none());
+        let twice = rig
+            .run(
+                "mutation($data: [ThingCreateInput!]!) { createThings(data: $data) { id } }",
+                json!({"data": [{"id": id(2)}, {"id": id(2)}]}),
+            )
+            .await
+            .unwrap();
+        assert!(twice["errors"][0]["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("A duplicate entry"));
+        assert_eq!(
+            rig.rows(THING).await.len(),
+            1,
+            "the failed batch stored nothing"
+        );
+        let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+        rig.run(q, json!({"data": {"id": id(10)}})).await.unwrap();
+        let dup = rig.run(q, json!({"data": {"id": id(10)}})).await.unwrap();
+        assert_eq!(
+            dup["errors"][0]["message"],
+            "A duplicate entry was detected: unique constraint person.person_pkey was violated"
+        );
+    });
+}
+
+#[test]
+fn input_that_crm_port_refuses_is_answered_with_its_message_and_nothing_is_stored() {
+    run(async {
+        let rig = rig().await;
+        for (data, message, sub) in [
+            (
+                json!({"amount": "7"}),
+                "Invalid number value '7' for field \"amount\"",
+                "INVALID_ARGS_DATA",
+            ),
+            (
+                json!({"stage": "NOPE"}),
+                "Invalid value \"NOPE\" for field \"stage\". Valid values are: NEW, DONE",
+                "INVALID_ARGS_DATA",
+            ),
+            (
+                json!({"zzz": 1}),
+                "Object thing doesn't have any \"zzz\" field.",
+                "INVALID_ARGS_DATA",
+            ),
+            (
+                json!({"zzz": 1, "amount": "x"}),
+                "Object thing doesn't have any \"zzz\" field.",
+                "INVALID_ARGS_DATA",
+            ),
+            (
+                json!({"amount": "x", "zzz": 1}),
+                "Invalid number value 'x' for field \"amount\"",
+                "INVALID_ARGS_DATA",
+            ),
+            (
+                json!({"id": "nope"}),
+                "Value \"nope\" is not a valid UUID",
+                "INVALID_QUERY_INPUT",
+            ),
+        ] {
+            let body = rig.run(CREATE_THING, json!({"data": data})).await.unwrap();
+            assert_eq!(body["errors"][0]["message"], message, "{data}");
+            assert_eq!(body["errors"][0]["extensions"]["subCode"], sub, "{data}");
+            assert_eq!(body["errors"][0]["extensions"]["code"], "BAD_USER_INPUT");
+        }
+        // a NOT NULL column given null or an empty text
+        let body = rig
+            .run(CREATE_THING, json!({"data": {"needed": ""}}))
+            .await
+            .unwrap();
+        assert_eq!(
+            body["errors"][0]["message"],
+            "null value in column \"needed\" of relation \"_thing\" violates not-null constraint"
+        );
+        assert!(rig.rows(THING).await.is_empty());
+    });
+}
+
+#[test]
+fn what_cannot_be_done_exactly_is_refused_by_name_before_anything_is_written() {
+    run(async {
+        let rig = rig().await;
+        let upsert = rig.run("mutation($data: ThingCreateInput!) { createThing(data: $data, upsert: true) { id } }", json!({"data": {"id": id(1)}})).await.unwrap_err();
+        assert!(upsert.contains("upsert"), "{upsert}");
+        let markdown = rig
+            .run(
+                "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }",
+                json!({"data": {"bio": {"markdown": "# Title"}}}),
+            )
+            .await
+            .unwrap_err();
+        assert!(markdown.contains("Markdown"), "{markdown}");
+        // a phone number of an ordinary shape is judged as `libphonenumber-js` does (the calling code is derived from the country)...
+        let phones_query = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode } } }";
+        let ok = rig
+        .run(phones_query, json!({"data": {"id": id(1), "whatsapp": {"primaryPhoneNumber": "301234567", "primaryPhoneCountryCode": "DE"}}}))
+        .await
+        .unwrap();
+        assert_eq!(
+            ok["data"]["createPerson"]["whatsapp"],
+            json!({"primaryPhoneNumber": "301234567", "primaryPhoneCountryCode": "DE", "primaryPhoneCallingCode": "+49"}),
+            "{ok}"
+        );
+        // ...one it cannot judge as the reference does is refused by name, and one that is invalid is the reference's error
+        let exotic = rig
+        .run(phones_query, json!({"data": {"id": id(2), "whatsapp": {"primaryPhoneNumber": "\u{0663}\u{0660}1234567", "primaryPhoneCountryCode": "DE"}}}))
+        .await
+        .unwrap_err();
+        assert!(exotic.contains("phone"), "{exotic}");
+        let invalid = rig
+            .run(
+                phones_query,
+                json!({"data": {"id": id(3), "whatsapp": {"primaryPhoneNumber": "999"}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            invalid["errors"][0]["message"],
+            "Provided phone number is invalid 999"
+        );
+        assert_eq!(
+            invalid["errors"][0]["extensions"]["subCode"],
+            "INVALID_PHONE_NUMBER"
+        );
+        let two = rig
+        .run("mutation { a: createThing(data: {name: \"x\"}) { id } b: createPerson(data: {}) { id } }", json!({}))
+        .await;
+        assert!(
+            two.unwrap_err().contains("several mutations"),
+            "two mutations in one request would not be all or none"
+        );
+        assert!(
+            rig.rows(THING).await.is_empty() && rig.rows(PERSON).await.len() == 1,
+            "only the one person that was judged and valid"
+        );
+        assert_eq!(rig.events().await.len(), 1);
+    });
+}
+
+// ---- update ------------------------------------------------------------------------------------------------------------
+
+#[test]
+fn an_update_overlays_the_parts_sent_sets_updated_by_and_has_one_event() {
+    run(async {
+        let rig = rig().await;
+        let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+        rig.run(q, json!({"data": {"id": id(1), "name": {"firstName": "Ada", "lastName": "Lovelace"}, "jobTitle": "x"}})).await.unwrap();
+        let upd = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id name { firstName lastName } jobTitle updatedBy { name } } }";
+        let body = rig
+            .run_as(
+                upd,
+                json!({"id": id(1), "data": {"name": {"firstName": "Augusta"}}}),
+                &Caller::member("20202020-0687-4c41-b707-ed1bfca972a7", "Tim", "Apple"),
+            )
+            .await
+            .unwrap();
+        let person = &body["data"]["updatePerson"];
+        assert_eq!(
+            person["name"],
+            json!({"firstName": "Augusta", "lastName": "Lovelace"}),
+            "the part not sent is kept"
+        );
+        assert_eq!(person["jobTitle"], "x");
+        assert_eq!(person["updatedBy"]["name"], "Tim Apple");
+        // a whole null on a composite changes nothing; null on a scalar clears it
+        let body = rig
+            .run(
+                upd,
+                json!({"id": id(1), "data": {"name": null, "jobTitle": null}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            body["data"]["updatePerson"]["name"],
+            json!({"firstName": "Augusta", "lastName": "Lovelace"})
+        );
+        assert_eq!(body["data"]["updatePerson"]["jobTitle"], "");
+        let events = rig.events().await;
+        assert_eq!(
+            events.iter().map(|e| e.kind).collect::<Vec<_>>(),
+            [EventKind::Created, EventKind::Updated, EventKind::Updated]
+        );
+        assert_eq!(
+            events[1].before.as_ref().unwrap()["name"]["firstName"],
+            "Ada"
+        );
+        assert_eq!(
+            events[1].after.as_ref().unwrap()["name"]["firstName"],
+            "Augusta"
+        );
+        let missing = rig
+            .run(upd, json!({"id": id(99), "data": {}}))
+            .await
+            .unwrap();
+        assert_eq!(missing["errors"][0]["extensions"]["code"], "NOT_FOUND");
+        assert_eq!(missing["errors"][0]["message"], "Record not found");
+    });
+}
+
+#[test]
+fn links_updates_are_not_partial_as_in_the_reference() {
+    run(async {
+        let rig = rig().await;
+        rig.run("mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }", json!({"data": {"id": id(1), "links": {"primaryLinkLabel": "Home", "primaryLinkUrl": "https://example.com", "secondaryLinks": [{"label": "Docs", "url": "https://example.com/docs"}]}}})).await.unwrap();
+        let upd = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { links { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } } }";
+        let body = rig
+            .run(
+                upd,
+                json!({"id": id(1), "data": {"links": {"primaryLinkLabel": "Only a label"}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            body["data"]["updatePerson"]["links"],
+            json!({"primaryLinkLabel": "", "primaryLinkUrl": "", "secondaryLinks": []}),
+            "{body}"
+        );
+    });
+}
+
+#[test]
+fn a_revision_conflict_reads_again_and_repeats_a_bounded_number_of_times() {
+    run(async {
+        // a store whose first `apply` finds the row changed (the revision it expected is gone)
+        struct Flaky {
+            inner: StandaloneStore,
+            conflicts: Arc<AtomicUsize>,
+        }
+        #[async_trait]
+        impl Store for Flaky {
+            async fn read(&self, q: &str, b: Bindings) -> Result<Vec<Value>, StoreError> {
+                self.inner.read(q, b).await
+            }
+            async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
+                if batch
+                    .changes
+                    .iter()
+                    .any(|c| matches!(c, crm_store::Change::Replace { .. }))
+                    && self.conflicts.load(Ordering::SeqCst) > 0
+                {
+                    self.conflicts.fetch_sub(1, Ordering::SeqCst);
+                    let key = *batch.changes[0].key();
+                    return Err(StoreError::Conflict(vec![Conflict {
+                        index: 0,
+                        key,
+                        reason: ConflictReason::RevisionMismatch {
+                            expected: 1,
+                            found: 2,
+                        },
+                    }]));
+                }
+                self.inner.apply(batch).await
+            }
+            async fn events_after(&self, a: u64, l: usize) -> Result<Vec<Event>, StoreError> {
+                self.inner.events_after(a, l).await
+            }
+            async fn ensure_object(&self, w: Uuid, o: Uuid) -> Result<(), StoreError> {
+                self.inner.ensure_object(w, o).await
+            }
+            async fn ensure_index(&self, o: Uuid, i: &IndexSpec) -> Result<IndexState, StoreError> {
+                self.inner.ensure_index(o, i).await
+            }
+            async fn indexes(&self, o: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+                self.inner.indexes(o).await
+            }
+            fn origin(&self) -> &str {
+                self.inner.origin()
+            }
+        }
+        for (armed, answered) in [(2, true), (crm_exec::MAX_ATTEMPTS + 3, false)] {
+            let conflicts = Arc::new(AtomicUsize::new(0));
+            let shared = conflicts.clone();
+            let rig = rig_with(move |s| {
+                Arc::new(Flaky {
+                    inner: s,
+                    conflicts: shared,
+                })
+            })
+            .await;
+            rig.run(CREATE_THING, json!({"data": {"id": id(1), "name": "a"}}))
+                .await
+                .unwrap();
+            conflicts.store(armed, Ordering::SeqCst);
+            let body = rig
+                .run(UPDATE_THING, json!({"id": id(1), "data": {"name": "b"}}))
+                .await
+                .unwrap();
+            if answered {
+                assert_eq!(body["data"]["updateThing"]["name"], "b", "{body}");
+                assert_eq!(
+                    conflicts.load(Ordering::SeqCst),
+                    0,
+                    "two conflicts were retried"
+                );
+            } else {
+                assert_eq!(body["data"]["updateThing"], Value::Null);
+                assert_eq!(
+                    body["errors"][0]["extensions"]["code"], "eck_conflict",
+                    "{body}"
+                );
+                assert_eq!(
+                    rig.events().await.len(),
+                    1,
+                    "only the create: the update was never applied"
+                );
+                assert_eq!(
+                    conflicts.load(Ordering::SeqCst),
+                    armed - crm_exec::MAX_ATTEMPTS,
+                    "the retries are bounded"
+                );
+            }
+        }
+    });
+}
+
+// ---- soft delete, restore, destroy ---------------------------------------------------------------------------------------------
+
+#[test]
+fn the_life_of_a_record_soft_delete_restore_destroy_and_what_each_answers() {
+    run(async {
+        let rig = rig().await;
+        rig.run(CREATE_THING, json!({"data": {"id": id(1), "name": "a"}}))
+            .await
+            .unwrap();
+        let del = "mutation($id: UUID!) { deleteThing(id: $id) { id deletedAt updatedAt } }";
+        let res = "mutation($id: UUID!) { restoreThing(id: $id) { id deletedAt } }";
+        let des = "mutation($id: UUID!) { destroyThing(id: $id) { id deletedAt } }";
+        let a = rig.run(del, json!({"id": id(1)})).await.unwrap();
+        assert!(a["data"]["deleteThing"]["deletedAt"].is_string());
+        assert_eq!(
+            a["data"]["deleteThing"]["deletedAt"],
+            a["data"]["deleteThing"]["updatedAt"]
+        );
+        let again = rig.run(del, json!({"id": id(1)})).await.unwrap();
+        assert_eq!(
+            again["errors"][0]["extensions"]["code"], "NOT_FOUND",
+            "a soft delete of a soft-deleted record"
+        );
+        let r = rig.run(res, json!({"id": id(1)})).await.unwrap();
+        assert_eq!(r["data"]["restoreThing"]["deletedAt"], Value::Null);
+        rig.run(del, json!({"id": id(1)})).await.unwrap();
+        let d = rig.run(des, json!({"id": id(1)})).await.unwrap();
+        assert!(
+            d["data"]["destroyThing"]["deletedAt"].is_string(),
+            "the record as it was when it was destroyed"
+        );
+        assert!(rig.rows(THING).await.is_empty());
+        for q in [des, res, del] {
+            assert_eq!(
+                rig.run(q, json!({"id": id(1)})).await.unwrap()["errors"][0]["extensions"]["code"],
+                "NOT_FOUND"
+            );
+        }
+        assert_eq!(
+            rig.events()
+                .await
+                .iter()
+                .map(|e| e.kind)
+                .collect::<Vec<_>>(),
+            [
+                EventKind::Created,
+                EventKind::Deleted,
+                EventKind::Restored,
+                EventKind::Deleted,
+                EventKind::Destroyed
+            ],
+            "exactly one event per change, in order"
+        );
+        // a destroy of a record that is not soft-deleted works
+        rig.run(CREATE_THING, json!({"data": {"id": id(2)}}))
+            .await
+            .unwrap();
+        assert!(
+            rig.run(des, json!({"id": id(2)})).await.unwrap()["data"]["destroyThing"]["id"]
+                .is_string()
+        );
+    });
+}
+
+#[test]
+fn bulk_mutations_match_by_filter_are_one_batch_and_need_a_filter() {
+    run(async {
+        let rig = rig().await;
+        let create = "mutation($data: [ThingCreateInput!]!) { createThings(data: $data) { id } }";
+        rig.run(create, json!({"data": [{"id": id(1), "name": "a"}, {"id": id(2), "name": "b"}, {"id": id(3), "name": "c"}]})).await.unwrap();
+        let filter = json!({"id": {"in": [id(1), id(2)]}});
+        let upd = "mutation($f: ThingFilterInput!, $d: ThingUpdateInput!) { updateThings(filter: $f, data: $d) { id name } }";
+        let body = rig
+            .run(upd, json!({"f": filter, "d": {"name": "z"}}))
+            .await
+            .unwrap();
+        assert_eq!(body["data"]["updateThings"].as_array().unwrap().len(), 2);
+        let del = "mutation($f: ThingFilterInput!) { deleteThings(filter: $f) { id deletedAt } }";
+        assert_eq!(
+            rig.run(del, json!({"f": filter})).await.unwrap()["data"]["deleteThings"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            rig.run(del, json!({"f": filter})).await.unwrap()["data"]["deleteThings"],
+            json!([]),
+            "already soft-deleted: nothing matches"
+        );
+        let res = "mutation($f: ThingFilterInput!) { restoreThings(filter: $f) { id deletedAt } }";
+        let both = json!({"id": {"in": [id(1), id(3)]}});
+        let restored = rig.run(res, json!({"f": both})).await.unwrap();
+        assert_eq!(
+            restored["data"]["restoreThings"].as_array().unwrap().len(),
+            2,
+            "a restore matches deleted and live rows alike"
+        );
+        let des = "mutation($f: ThingFilterInput!) { destroyThings(filter: $f) { id } }";
+        assert_eq!(
+            rig.run(
+                des,
+                json!({"f": json!({"id": {"in": [id(1), id(2), id(3)]}})})
+            )
+            .await
+            .unwrap()["data"]["destroyThings"]
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
+        assert!(rig.rows(THING).await.is_empty());
+        let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind).collect();
+        assert_eq!(
+            kinds.len(),
+            3 + 2 + 2 + 2 + 3,
+            "one event per record changed"
+        );
+        for filter in [json!({}), json!({"and": []})] {
+            let body = rig.run(del, json!({"f": filter})).await.unwrap();
+            assert_eq!(
+                body["errors"][0]["message"],
+                "A non-empty filter is required for a bulk mutation"
+            );
+            assert_eq!(
+                body["errors"][0]["extensions"]["subCode"],
+                "INVALID_ARGS_FILTER"
+            );
+        }
+        let bad = rig
+            .run(del, json!({"f": {"id": {"in": ["nope"]}}}))
+            .await
+            .unwrap();
+        assert_eq!(
+            bad["errors"][0]["message"],
+            "Value \"nope\" is not a valid UUID"
+        );
+    });
+}
+
+// ---- relations and unique fields ---------------------------------------------------------------------------------------------------
+
+#[test]
+fn relation_inputs_connect_by_id_disconnect_and_the_rest_is_refused() {
+    run(async {
+        let rig = rig().await;
+        rig.run(
+            "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id } }",
+            json!({"data": {"id": id(100), "name": "acme"}}),
+        )
+        .await
+        .unwrap();
+        let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id companyId company { id name } } }";
+        let ok = rig
+            .run(q, json!({"data": {"id": id(1), "companyId": id(100)}}))
+            .await
+            .unwrap();
+        assert_eq!(ok["data"]["createPerson"]["company"]["name"], "acme");
+        let connect = rig
+            .run(
+                q,
+                json!({"data": {"id": id(2), "company": {"connect": {"where": {"id": id(100)}}}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(connect["data"]["createPerson"]["companyId"], id(100));
+        let missing = rig
+            .run(
+                q,
+                json!({"data": {"id": id(3), "company": {"connect": {"where": {"id": id(101)}}}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            missing["errors"][0]["message"],
+            format!(
+                "Expected 1 record to connect to company, but found 0 for id = {}",
+                id(101)
+            )
+        );
+        let both = rig.run(q, json!({"data": {"id": id(3), "company": {"connect": {"where": {"id": id(100)}}}, "companyId": id(100)}})).await.unwrap();
+        assert_eq!(
+            both["errors"][0]["message"],
+            "company and companyId cannot be both provided."
+        );
+        let nested = rig
+            .run(
+                q,
+                json!({"data": {"id": id(3), "company": {"create": {"name": "new"}}}}),
+            )
+            .await
+            .unwrap_err();
+        assert!(nested.contains("create"), "{nested}");
+        let fk = rig
+            .run(q, json!({"data": {"id": id(3), "companyId": id(101)}}))
+            .await
+            .unwrap_err();
+        assert!(fk.contains("foreign-key"), "{fk}");
+        let upd = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { companyId } }";
+        let gone = rig
+            .run(
+                upd,
+                json!({"id": id(1), "data": {"company": {"disconnect": true}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(gone["data"]["updatePerson"]["companyId"], Value::Null);
+        let many = rig
+            .run(
+                "mutation($id: UUID!) { updateCompany(id: $id, data: {}) { people { id } } }",
+                json!({"id": id(100)}),
+            )
+            .await;
+        assert!(
+            many.is_err(),
+            "a to-many relation in the answer is refused by the read side's rules"
+        );
+    });
+}
+
+#[test]
+fn a_unique_value_nobody_else_holds_is_written_and_a_clash_is_refused_by_name() {
+    run(async {
+        let rig = rig().await;
+        let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+        rig.run(
+            q,
+            json!({"data": {"id": id(1), "emails": {"primaryEmail": "ada@example.com"}}}),
+        )
+        .await
+        .unwrap();
+        rig.run(
+            q,
+            json!({"data": {"id": id(2), "emails": {"primaryEmail": "bob@example.com"}}}),
+        )
+        .await
+        .unwrap();
+        let clash = rig
+            .run(
+                q,
+                json!({"data": {"id": id(3), "emails": {"primaryEmail": "ada@example.com"}}}),
+            )
+            .await
+            .unwrap_err();
+        assert!(clash.contains("unique"), "{clash}");
+        // an empty value is never a clash; a soft-deleted holder does not count
+        rig.run(q, json!({"data": {"id": id(4)}})).await.unwrap();
+        rig.run(q, json!({"data": {"id": id(5)}})).await.unwrap();
+        rig.run(
+            "mutation($id: UUID!) { deletePerson(id: $id) { id } }",
+            json!({"id": id(1)}),
+        )
+        .await
+        .unwrap();
+        rig.run(
+            q,
+            json!({"data": {"id": id(6), "emails": {"primaryEmail": "ada@example.com"}}}),
+        )
+        .await
+        .unwrap();
+        // restoring the soft-deleted holder would make two live records hold the value
+        let restore = rig
+            .run(
+                "mutation($id: UUID!) { restorePerson(id: $id) { id } }",
+                json!({"id": id(1)}),
+            )
+            .await
+            .unwrap_err();
+        assert!(restore.contains("unique"), "{restore}");
+    });
+}
+
+#[test]
+fn a_member_is_the_actor_with_source_manual_and_their_name() {
+    run(async {
+        let rig = rig().await;
+        let member = Caller::member("20202020-0687-4c41-b707-ed1bfca972a7", "Tim", "Apple");
+        let body = rig
+            .run_as(CREATE_THING, json!({"data": {"id": id(1)}}), &member)
+            .await
+            .unwrap();
+        assert_eq!(
+            body["data"]["createThing"]["createdBy"],
+            json!({"source": "MANUAL", "name": "Tim Apple", "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7"})
+        );
+        // a client's source is kept, its name is not (it is the caller's), unless the client names one
+        let body = rig
+            .run(
+                CREATE_THING,
+                json!({"data": {"id": id(2), "createdBy": {"source": "IMPORT"}}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(body["data"]["createThing"]["createdBy"]["source"], "IMPORT");
+        assert_eq!(body["data"]["createThing"]["createdBy"]["name"], "twin-key");
+    });
+}

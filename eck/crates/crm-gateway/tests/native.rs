@@ -435,6 +435,7 @@ async fn imported(
         objects: None,
         unserved: Unserved::Refuse,
         text_order: TextOrder::Refuse,
+        writes: false,
     };
     (dir, config)
 }
