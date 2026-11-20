@@ -280,3 +280,28 @@ never with a value); the maps are in memory, capped at 1,024 entries, and gone a
 5. `check_request` knows no API key (`key_` is `WrongCredentialKind` there); the gateway routes a `key_` Bearer to `check_api_key` first. The crate was not changed.
 6. "Needs ... an upstream configured": `Config::upstream` always has a default, so "configured" is read as "`ECK_CRM_UPSTREAM` is set".
 7. The specification's decision 1 says to ask what the reference does with a mutation by GET: it refuses (405 on `/metadata`, and on `/graphql` with a session), so there is no difference to list.
+
+## The supervisor's review of WP-065b (2026-11-20)
+
+Read by the supervisor: the gate and the credential check (`identity.rs`), the operations (`ops.rs`), the
+cookies and the cross-origin rule (`reply.rs`), the bridge (`bridge.rs`), and how the store applies the
+writes (`standalone/auth.rs`). Accepted and merged. What stays open, none of it a defect of this package,
+all of it to be closed before the gateway is put on anything but a loopback address:
+
+1. **The per-account limit can lock a person out.** Ten wrong passwords for an e-mail from anywhere block
+   that account for the window, and whoever repeats them keeps it blocked. Before a non-loopback
+   deployment the counters become per account-and-address pair, with a much higher ceiling per account
+   alone.
+2. **The address is the TCP peer.** Behind a reverse proxy every caller is one address. A configured list of
+   trusted proxies, and only then a forwarded address, belongs to the deployment package.
+3. **Under https the session cookie should carry the `__Host-` name** (a cookie of that name cannot be set
+   from a sibling domain). The reference clears that name, so it presumably sets it under https; it was only
+   observed over http. Ask an https reference before deciding.
+4. **A request body that is a JSON array (a batch) is not looked into by the gate.** It needs a caller like
+   any other request and is then forwarded; with no reference configured it is refused. Native serving of
+   batches, if ever wanted, must gate each element.
+5. **The store's lock is one process.** Two processes on one store rely on the database's transactions alone;
+   the race test must be repeated across processes when a second node serves identity.
+6. **The user-workspace id of the reference is not readable by a key.** A membership's id is the workspace
+   member's id. Where the frontend sends that id back is established in WP-066.
+
