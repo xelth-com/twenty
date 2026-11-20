@@ -35,7 +35,7 @@ use crate::native::refusal;
 
 /// The schema snapshot and the data file the gateway is built with: fixed by the reference it
 /// serves (Twenty v2.59.3), so they are in the binary.
-const SCHEMA: &str = include_str!("../../../contract/v2.59.3/schema/metadata.json");
+pub(crate) const SCHEMA: &str = include_str!("../../../contract/v2.59.3/schema/metadata.json");
 const CONFIG: &str = include_str!("../../../compat/workspace-state.json");
 
 /// What the gateway does with one `POST /metadata`.

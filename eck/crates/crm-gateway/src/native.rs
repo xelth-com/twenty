@@ -27,8 +27,12 @@ use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
 
+use crm_exec::Caller;
+use crm_store::AuthStore;
+
 use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
+use crate::identity::{Authenticated, Identity, IdentityConfig};
 use crate::state::StateServing;
 
 /// The header of a natively answered response.
@@ -51,10 +55,22 @@ pub enum Verdict {
     Forward,
 }
 
-/// Native writes (WP-037): the write definitions and the development-mode caller resolution.
+/// Native writes (WP-037): the write definitions and the development-mode caller resolution (none when
+/// native identity is on: the caller is then the one the gateway authenticated).
 struct Writes {
     setup: WriteSetup,
-    resolver: CallerResolver,
+    resolver: Option<CallerResolver>,
+}
+
+/// Where the caller of a mutation comes from.
+enum CallerSource<'a> {
+    /// Development mode without identity: the reference tells (`caller.rs`).
+    Reference {
+        authorization: Option<&'a str>,
+        host: Option<&'a str>,
+    },
+    /// Native identity: the gateway authenticated the request (WP-065b).
+    Authenticated(&'a Authenticated),
 }
 
 pub struct Native {
@@ -67,6 +83,10 @@ pub struct Native {
     /// Native serving of workspace state on `/metadata` (WP-062); `None` unless
     /// `ECK_CRM_NATIVE_STATE=on`.
     state: Option<Arc<StateServing>>,
+    /// The store as the interface of identity; set by [`Native::open`].
+    auth_handle: Option<Arc<dyn AuthStore>>,
+    /// Native identity (WP-065b); `None` unless `ECK_CRM_NATIVE_IDENTITY=on`.
+    identity: Option<Arc<Identity>>,
 }
 
 impl Native {
@@ -100,8 +120,10 @@ impl Native {
         let mark = read_import_mark(&store)
             .await
             .with_context(|| format!("reading the import mark of {}", config.store.display()))?;
-        let native = Native::from_mark(
-            Arc::new(store),
+        let store = Arc::new(store);
+        let auth_handle: Arc<dyn AuthStore> = store.clone();
+        let mut native = Native::from_mark(
+            store,
             workspace,
             mark.as_ref(),
             config.objects.as_deref(),
@@ -109,6 +131,7 @@ impl Native {
             config.text_order,
             &config.store,
         )?;
+        native.auth_handle = Some(auth_handle);
         if config.text_order == TextOrder::CodePoint {
             warn!(
                 "ECK_CRM_TEXT_ORDER=code-point: text columns are ordered by code point, which is NOT the                  reference's order (Postgres collation). For measuring that difference only."
@@ -262,7 +285,48 @@ impl Native {
             unserved,
             writes: None,
             state: None,
+            auth_handle: None,
+            identity: None,
         }
+    }
+
+    /// Turns native identity on (`ECK_CRM_NATIVE_IDENTITY=on`): the store must hold the identity of the
+    /// definitions' workspace (`crm-import --identity`). Call it before [`Native::enable_writes`], which
+    /// then asks nothing of the reference.
+    pub async fn enable_identity(
+        &mut self,
+        config: IdentityConfig,
+        listen: SocketAddr,
+    ) -> anyhow::Result<()> {
+        let auth = self
+            .auth_handle
+            .clone()
+            .context("native identity needs the store opened by Native::open")?;
+        let workspace = self.workspace.workspace_id().to_string();
+        let identity = Identity::open(auth, config, &workspace, listen).await?;
+        info!(
+            bridge = identity.bridge().is_some(),
+            "native identity is on: every request to /graphql and /metadata needs a caller"
+        );
+        if identity.bridge().is_some() {
+            warn!(
+                "DEVELOPMENT MODE: the bridge to the reference is on - at sign-in the same credentials are signed in at \
+                 the reference, whose session cookie is kept in memory so that forwarded requests reach it as the same \
+                 person. Our cookie, tokens and keys are never sent to it."
+            );
+        }
+        self.identity = Some(Arc::new(identity));
+        Ok(())
+    }
+
+    /// Native identity, when it is on.
+    pub fn identity(&self) -> Option<&Arc<Identity>> {
+        self.identity.as_ref()
+    }
+
+    /// Native identity from parts (tests).
+    pub fn set_identity(&mut self, identity: Arc<Identity>) {
+        self.identity = Some(identity);
     }
 
     /// Turns native serving of workspace state on (`ECK_CRM_NATIVE_STATE=on`): the store must hold an
@@ -300,18 +364,28 @@ impl Native {
             .no_proxy()
             .build()
             .context("native writes: cannot build the HTTP client")?;
-        let resolver = CallerResolver::new(client, upstream);
-        if !resolver.reference_reachable().await {
-            bail!(
-                "native writes (ECK_CRM_NATIVE_WRITES=on) need the reference at {upstream}: in development mode it \
-                 tells who is calling (createdBy / updatedBy), and it did not answer"
+        let resolver = if self.identity.is_some() {
+            warn!(
+                "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
+                 and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
+                 webhooks); nothing here does yet. Who is calling is the member (or key) native identity authenticated."
             );
-        }
-        warn!(
-            "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
-             and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
-             webhooks); nothing here does yet. Who is calling is asked of the reference (development mode)."
-        );
+            None
+        } else {
+            let resolver = CallerResolver::new(client, upstream);
+            if !resolver.reference_reachable().await {
+                bail!(
+                    "native writes (ECK_CRM_NATIVE_WRITES=on) need the reference at {upstream}: in development mode it \
+                     tells who is calling (createdBy / updatedBy), and it did not answer"
+                );
+            }
+            warn!(
+                "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
+                 and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
+                 webhooks); nothing here does yet. Who is calling is asked of the reference (development mode)."
+            );
+            Some(resolver)
+        };
         self.writes = Some(Writes { setup, resolver });
         Ok(())
     }
@@ -396,6 +470,24 @@ impl Native {
         authorization: Option<&str>,
         host: Option<&str>,
     ) -> Verdict {
+        self.handle_from(
+            body,
+            CallerSource::Reference {
+                authorization,
+                host,
+            },
+        )
+        .await
+    }
+
+    /// Decides one request body of `POST /graphql` for a caller native identity has authenticated: a mutation
+    /// is performed as that member (or key).
+    pub async fn handle_authenticated(&self, body: &[u8], caller: &Authenticated) -> Verdict {
+        self.handle_from(body, CallerSource::Authenticated(caller))
+            .await
+    }
+
+    async fn handle_from(&self, body: &[u8], source: CallerSource<'_>) -> Verdict {
         let started = Instant::now();
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             // Not a single JSON request object (a batch, a malformed body):
@@ -441,8 +533,7 @@ impl Native {
                     &document,
                     &variables,
                     operation_name,
-                    authorization,
-                    host,
+                    &source,
                     started,
                 )
                 .await;
@@ -507,8 +598,7 @@ impl Native {
         document: &crm_core::classify::Document,
         variables: &Map<String, Value>,
         operation_name: Option<&str>,
-        authorization: Option<&str>,
-        host: Option<&str>,
+        source: &CallerSource<'_>,
         started: Instant,
     ) -> Verdict {
         let label = request
@@ -524,7 +614,7 @@ impl Native {
                 first.method, first.field_name
             ));
         };
-        let caller = match writes.resolver.resolve(authorization, host).await {
+        let caller = match self.caller_of(writes, source).await {
             Ok(caller) => caller,
             Err(error) => {
                 warn!(%error, "refused: the caller could not be resolved");
@@ -569,6 +659,70 @@ impl Native {
                     }],
                     "data": null
                 }))
+            }
+        }
+    }
+}
+
+impl Native {
+    /// Who a mutation is performed as: the member or key native identity authenticated, or - in development
+    /// mode without identity - whoever the reference says.
+    async fn caller_of(
+        &self,
+        writes: &Writes,
+        source: &CallerSource<'_>,
+    ) -> Result<Caller, String> {
+        match source {
+            CallerSource::Reference {
+                authorization,
+                host,
+            } => match &writes.resolver {
+                Some(resolver) => resolver
+                    .resolve(*authorization, *host)
+                    .await
+                    .map_err(|e| e.to_string()),
+                None => Err(
+                    "native identity is on and the request carries no authenticated caller".into(),
+                ),
+            },
+            CallerSource::Authenticated(Authenticated::ApiKey { key }) => {
+                Ok(Caller::api_key(&key.name))
+            }
+            CallerSource::Authenticated(Authenticated::Session { session, .. }) => {
+                let identity = self.identity.as_ref().ok_or("native identity is not on")?;
+                let membership = identity
+                    .store()
+                    .membership_by_id(&session.membership_id)
+                    .await
+                    .map_err(|e| e.to_string())?
+                    .ok_or("the session's membership is gone")?;
+                let object = self
+                    .workspace
+                    .object_by_name_singular("workspaceMember")
+                    .ok_or("the workspace has no workspaceMember object")?;
+                let mut bindings = crm_store::Bindings::new();
+                bindings.insert("t".into(), crm_store::table_of(object.id).into());
+                bindings.insert("id".into(), membership.member_id.clone().into());
+                let answers = self
+                    .store
+                    .read("SELECT data FROM type::record($t, $id)", bindings)
+                    .await
+                    .map_err(|e| e.to_string())?;
+                let name = |part: &str| {
+                    answers
+                        .first()
+                        .and_then(Value::as_array)
+                        .and_then(|rows| rows.first())
+                        .and_then(|row| row.pointer(&format!("/data/name/{part}")))
+                        .and_then(Value::as_str)
+                        .map(str::to_owned)
+                };
+                match (name("firstName"), name("lastName")) {
+                    (Some(first), Some(last)) => {
+                        Ok(Caller::member(&membership.member_id, &first, &last))
+                    }
+                    _ => Err("the member's record is not in the store".into()),
+                }
             }
         }
     }

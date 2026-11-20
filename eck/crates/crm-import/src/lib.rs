@@ -10,6 +10,7 @@
 pub mod api;
 pub mod empty_text;
 pub mod fetch;
+pub mod identity;
 pub mod import;
 pub mod mark;
 pub mod selection;
@@ -52,6 +53,9 @@ pub struct Config {
     pub state: bool,
     /// `--state-only`: only the workspace state, no records, no definitions.
     pub state_only: bool,
+    /// `--identity`: only the identity (WP-065b): the users, memberships and roles a key can read, into
+    /// the store's identity tables, with no password; with `--verify`, compare them with the reference.
+    pub identity: bool,
     /// The `eck` directory of a checkout: the schema snapshot, the full-selection queries and the data
     /// file of the state import are read from it. Default `eck`.
     pub eck: PathBuf,
@@ -60,6 +64,7 @@ pub struct Config {
 pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--viewer-scoped <file>] [--verify [--limit 50]]
        crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c [--viewer-scoped <file>]   (no API call: the mark of an existing store, by counting)
        crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
+       crm-import --identity --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify [--limit 50]]   (the identity only: users, memberships and roles, never a password)
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
@@ -75,6 +80,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut viewer_scoped = None;
     let mut state = false;
     let mut state_only = false;
+    let mut identity = false;
     let mut eck = PathBuf::from("eck");
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -116,6 +122,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--mark-only" => mark_only = true,
             "--state" => state = true,
             "--state-only" => state_only = true,
+            "--identity" => identity = true,
             "--eck" => eck = PathBuf::from(value("--eck")?),
             other => return Err(format!("unknown argument {other}")),
         }
@@ -126,6 +133,12 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     if state_only && (mark_only || objects.is_some()) {
         return Err(
             "--state-only imports no records: it takes neither --mark-only nor --objects".into(),
+        );
+    }
+    if identity && (mark_only || state || state_only || objects.is_some()) {
+        return Err(
+            "--identity imports the identity only: it takes neither --mark-only, --state, --state-only nor --objects"
+                .into(),
         );
     }
     if mark_only && state {
@@ -159,6 +172,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         viewer_scoped,
         state,
         state_only,
+        identity,
         eck,
     })
 }
