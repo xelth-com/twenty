@@ -1,0 +1,36 @@
+{
+  "label": "EckProbe-create-fPhones.primaryPhoneNumber-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } }",
+    "variables": {
+      "data": {
+        "id": "bdddc0b4-895a-4960-a9f5-12c577150c4c",
+        "fPhones": {
+          "primaryPhoneNumber": "a\u0000b",
+          "primaryPhoneCountryCode": "DE",
+          "primaryPhoneCallingCode": "+49"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Provided phone number is invalid a\u0000b",
+          "extensions": {
+            "subCode": "INVALID_PHONE_NUMBER",
+            "userFriendlyMessage": "Provided phone number is invalid a\u0000b",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

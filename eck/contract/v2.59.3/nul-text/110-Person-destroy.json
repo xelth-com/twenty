@@ -1,0 +1,21 @@
+{
+  "label": "Person-destroy",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!) { destroyPerson(id: $id) { id } }",
+    "variables": {
+      "id": "29c1ea15-5372-4046-87d9-fd811f1121d7"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyPerson": {
+          "id": "29c1ea15-5372-4046-87d9-fd811f1121d7"
+        }
+      }
+    }
+  }
+}

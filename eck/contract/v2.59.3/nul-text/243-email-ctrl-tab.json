@@ -1,0 +1,34 @@
+{
+  "label": "email-ctrl-tab",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id } }",
+    "variables": {
+      "data": {
+        "id": "29a3d257-2c0a-4564-b6e0-0212e4d3ac96",
+        "fEmails": {
+          "primaryEmail": "a\tb"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 'a\\tb' for email field \"fEmails.primaryEmail\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"'a\\tb'\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

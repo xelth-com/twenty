@@ -1,0 +1,22 @@
+{
+  "label": "EckProbe-create-fNumber-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { eckProbes(filter: { id: { eq: $id } }) { totalCount edges { node { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } } } }",
+    "variables": {
+      "id": "acaf1e20-0bec-4ec0-a00e-bda880c6aded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

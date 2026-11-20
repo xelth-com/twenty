@@ -221,6 +221,7 @@ async fn rig_with(wrap: impl FnOnce(StandaloneStore) -> Arc<dyn Store>) -> Rig {
         text_order: TextOrder::Refuse,
         withheld: Default::default(),
         viewer_scoped: Default::default(),
+        text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
     };
     for object in workspace.objects() {
         store

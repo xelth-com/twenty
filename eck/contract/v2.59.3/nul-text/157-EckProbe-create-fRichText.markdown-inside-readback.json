@@ -1,0 +1,22 @@
+{
+  "label": "EckProbe-create-fRichText.markdown-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { eckProbes(filter: { id: { eq: $id } }) { totalCount edges { node { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } } } }",
+    "variables": {
+      "id": "d1bebd7d-6409-4987-b6f9-d6052d68ffbb"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

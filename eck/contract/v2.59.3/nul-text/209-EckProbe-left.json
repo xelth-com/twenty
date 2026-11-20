@@ -1,0 +1,50 @@
+{
+  "label": "EckProbe-left",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($ids: [UUID!]) { eckProbes(filter: { or: [{ id: { in: $ids } }, { and: [{ id: { in: $ids } }, { deletedAt: { is: NOT_NULL } }] }] }) { totalCount } }",
+    "variables": {
+      "ids": [
+        "54b5261f-e809-4305-bc23-e46f2ec55221",
+        "f34141c6-4178-4515-924d-648625f8258e",
+        "80172f03-3204-4051-9e61-cf4ce8109fa6",
+        "44b7ec6a-f13e-46ac-8833-1dd7c56ac0bb",
+        "1e732783-aa9b-4d4a-b299-4a3e9a2304a8",
+        "32dbabd9-2d45-4a6d-83ea-82e5240980ae",
+        "6642def4-5b81-4e1c-a5e4-aacedbf6ea1e",
+        "e7c63ccc-b03e-44ba-b1a4-61a156acf1f0",
+        "bdddc0b4-895a-4960-a9f5-12c577150c4c",
+        "694a929d-39b7-4693-bbce-1aa66fa6d865",
+        "76b924db-1312-4fba-9a2a-eced59046457",
+        "d4197b34-adf0-40a3-825d-768ea61dcb6c",
+        "7df23f98-3511-4de2-b0ed-b1d8d43df1d0",
+        "955d5569-e4bf-461e-ace3-0ef3d1e7b290",
+        "d1bebd7d-6409-4987-b6f9-d6052d68ffbb",
+        "29033184-d00d-4f5f-9b3f-5bd5b771f318",
+        "0bfcf896-6762-437f-9250-a2abe799b267",
+        "b935982a-ff66-4de8-ab89-cde984a6198c",
+        "47fb88a5-aab6-4853-b986-1f845064b3ac",
+        "7a0da166-4131-4ceb-855b-5e341b3360d5",
+        "833b7e98-a855-41c0-a41d-4ef2fc4c7172",
+        "7d1155e9-36bc-4436-8b1c-e798835ef299",
+        "fac1ba64-ba04-4cf3-9b0e-034550883d47",
+        "7a25b0aa-226e-43a8-9eda-883d9136a297",
+        "acaf1e20-0bec-4ec0-a00e-bda880c6aded",
+        "f30272c1-1a01-4895-9785-a5aafdcec663",
+        "33f5b53e-8c2a-4417-9281-2dc6a62f5170",
+        "63bfc19e-c46e-41dc-ad4e-442343bf85d0"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

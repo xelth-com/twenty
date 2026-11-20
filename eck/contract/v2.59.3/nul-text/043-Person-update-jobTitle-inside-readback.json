@@ -1,0 +1,33 @@
+{
+  "label": "Person-update-jobTitle-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { people(filter: { id: { eq: $id } }) { totalCount edges { node { id jobTitle name { firstName lastName } } } } }",
+    "variables": {
+      "id": "46ed87e5-dbe2-4484-b5a9-ad40872be382"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "46ed87e5-dbe2-4484-b5a9-ad40872be382",
+                "jobTitle": "plain",
+                "name": {
+                  "firstName": "",
+                  "lastName": ""
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

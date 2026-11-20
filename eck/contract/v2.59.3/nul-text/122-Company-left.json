@@ -1,0 +1,30 @@
+{
+  "label": "Company-left",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($ids: [UUID!]) { companies(filter: { or: [{ id: { in: $ids } }, { and: [{ id: { in: $ids } }, { deletedAt: { is: NOT_NULL } }] }] }) { totalCount } }",
+    "variables": {
+      "ids": [
+        "bff539e9-c52e-428f-ac6d-5bb4181016f9",
+        "7a7336f4-d62a-4ef6-afaf-745135bd370f",
+        "416c4a56-4794-4c62-a7d8-ff13eeca10bc",
+        "0f58825c-05d8-45ad-8ae6-897d98b1ef54",
+        "211cbfa2-9b86-4ae1-b4ca-923272e46df6",
+        "8e282c5e-7cc4-4e1d-bee1-6c147eebb302",
+        "7244439b-5e19-4989-956c-9903c6d63b8b",
+        "33bbe39a-5f62-4513-bad6-534a7a632501"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

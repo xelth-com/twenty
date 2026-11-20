@@ -1,0 +1,22 @@
+{
+  "label": "Company-create-name-alone-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { companies(filter: { id: { eq: $id } }) { totalCount edges { node { id name } } } }",
+    "variables": {
+      "id": "416c4a56-4794-4c62-a7d8-ff13eeca10bc"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

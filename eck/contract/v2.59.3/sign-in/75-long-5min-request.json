@@ -1,0 +1,46 @@
+{
+  "case": "75-long-5min-request",
+  "title": "after 5 minutes 15 seconds: a request (GetCurrentUser)",
+  "taken": "2026-11-20T06:33:30.019Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=2 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "GetCurrentUser",
+      "query": "query GetCurrentUser { currentUser { id email } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "94",
+      "date": "Fri, 20 Nov 2026 06:33:30 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "currentUser": {
+          "id": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+          "email": "tim@apple.dev"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "label": "EckProbe-update-fRichText.markdown-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { eckProbes(filter: { id: { eq: $id } }) { totalCount edges { node { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } } } }",
+    "variables": {
+      "id": "29033184-d00d-4f5f-9b3f-5bd5b771f318"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "29033184-d00d-4f5f-9b3f-5bd5b771f318",
+                "name": "",
+                "fText": "",
+                "fLinks": {
+                  "primaryLinkLabel": "",
+                  "primaryLinkUrl": "",
+                  "secondaryLinks": []
+                },
+                "fEmails": {
+                  "primaryEmail": "",
+                  "additionalEmails": []
+                },
+                "fPhones": {
+                  "primaryPhoneNumber": ""
+                },
+                "fRawJson": null,
+                "fArray": [],
+                "fRichText": {
+                  "markdown": "plain"
+                },
+                "fSelect": null,
+                "fCurrency": {
+                  "currencyCode": null
+                },
+                "fUuid": null,
+                "fDate": null,
+                "fNumber": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

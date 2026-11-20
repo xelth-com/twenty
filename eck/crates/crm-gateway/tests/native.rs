@@ -405,6 +405,7 @@ fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store:
         at: "2026-11-19T10:00:00.000000Z".into(),
         objects,
         viewer_scoped: Vec::new(),
+        format: crm_store::IMPORT_FORMAT,
     }
 }
 
@@ -578,6 +579,47 @@ fn start_up_on_a_store_without_a_mark_is_refused_and_says_what_to_do() {
                 && text.contains("--verify"),
             "{text}"
         );
+    });
+}
+
+#[test]
+fn start_up_on_a_store_of_an_older_import_format_is_refused_and_says_to_import_again() {
+    // a store imported before WP-052 keeps an empty text as null; its mark carries no format, which reads as 1
+    run(async {
+        let old = crm_store::ImportMark {
+            format: 1,
+            ..mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)])
+        };
+        let (_dir, config) = imported(WORKSPACE, Some(Some(old))).await;
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("import format 1")
+                && text.contains("format 2")
+                && text.contains("Import again")
+                && text.contains("--verify"),
+            "{text}"
+        );
+    });
+}
+
+#[test]
+fn start_up_on_a_store_of_the_current_import_format_is_served() {
+    run(async {
+        for format in [crm_store::IMPORT_FORMAT, crm_store::IMPORT_FORMAT + 1] {
+            let current = crm_store::ImportMark {
+                format,
+                ..mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)])
+            };
+            let (_dir, config) = imported(WORKSPACE, Some(Some(current))).await;
+            Native::open(&config, LOOPBACK.parse().unwrap())
+                .await
+                .map(|_| ())
+                .unwrap_or_else(|e| panic!("format {format} must be served: {e:#}"));
+        }
     });
 }
 

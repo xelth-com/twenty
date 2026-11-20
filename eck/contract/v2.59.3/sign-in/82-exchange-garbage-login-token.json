@@ -1,0 +1,53 @@
+{
+  "case": "82-exchange-garbage-login-token",
+  "title": "a login token that is not a token",
+  "taken": "2026-11-20T07:38:21.669Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "getAuthTokensFromLoginToken",
+      "query": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token expiresAt } refreshToken { token expiresAt } } } }",
+      "variables": {
+        "loginToken": "<token id=5 len=24 alphabet=base64url parts=1>",
+        "origin": "http://localhost:3410"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "195",
+      "date": "Fri, 20 Nov 2026 07:38:22 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Token invalid.",
+          "extensions": {
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

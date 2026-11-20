@@ -57,6 +57,7 @@ fn mark(workspace: u128, records: u64) -> ImportMark {
             withheld: vec!["title".into()],
         }],
         viewer_scoped: Vec::new(),
+        format: crm_store::IMPORT_FORMAT,
     }
 }
 
@@ -218,6 +219,33 @@ async fn a_store_opens_and_its_mark_is_written_replaced_and_read_back() {
     assert_eq!(read_import_mark(&store).await.unwrap(), Some(mark(1, 12)));
 }
 
+async fn the_import_format_of_a_mark_is_kept_through_the_store_and_a_reopen() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store");
+    let old = ImportMark {
+        format: 1,
+        ..mark(1, 10)
+    };
+    {
+        let store = StandaloneStore::open(&path, Options::default())
+            .await
+            .unwrap();
+        store.set_import_mark(&old).await.unwrap();
+        let read = read_import_mark(&store).await.unwrap().unwrap();
+        assert_eq!(read.format, 1);
+        assert!(read.format < crm_store::MIN_NATIVE_IMPORT_FORMAT);
+        // the current format replaces it
+        store.set_import_mark(&mark(1, 10)).await.unwrap();
+    }
+    settle().await;
+    let store = StandaloneStore::open_existing(&path, Options::default())
+        .await
+        .unwrap();
+    let read = read_import_mark(&store).await.unwrap().unwrap();
+    assert_eq!(read.format, crm_store::IMPORT_FORMAT);
+    assert!(read.format >= crm_store::MIN_NATIVE_IMPORT_FORMAT);
+}
+
 async fn a_store_without_a_mark_has_none_and_opening_it_adds_no_file() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("store");
@@ -283,6 +311,7 @@ tests!(
     a_file_is_not_a_store,
     a_database_that_is_not_ours_is_refused_and_gets_no_meta_row,
     a_store_opens_and_its_mark_is_written_replaced_and_read_back,
+    the_import_format_of_a_mark_is_kept_through_the_store_and_a_reopen,
     a_store_without_a_mark_has_none_and_opening_it_adds_no_file,
     records_are_counted_soft_deleted_ones_too,
 );

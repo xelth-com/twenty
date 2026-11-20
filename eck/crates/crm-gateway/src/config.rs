@@ -41,13 +41,17 @@ pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
 /// says; with it off mutations go the way every unserved request goes.
 pub const ENV_NATIVE_WRITES: &str = "ECK_CRM_NATIVE_WRITES";
 
-/// `refuse` (the default) or `code-point`: what an ordering by a text column
-/// does. Postgres orders text by collation, this store by code point and the
-/// two orders are not equal (eck/docs/notes/first-native-reads.md), so the
-/// default refuses. `code-point` exists to measure that difference.
 /// `ECK_CRM_NATIVE_STATE`: `on` answers the `/metadata` reads of workspace state from the store (WP-062); `off`
 /// (the default) leaves `/metadata` to the proxy. Needs `ECK_CRM_NATIVE_STORE`.
 pub const ENV_NATIVE_STATE: &str = "ECK_CRM_NATIVE_STATE";
+
+/// `collate` (the default), `refuse` or `code-point`: what an ordering by a text column
+/// does. Postgres orders text by collation, this store by code point and the
+/// two orders are not equal (eck/docs/notes/first-native-reads.md). `collate` orders in
+/// the reference's collation (glibc 2.41 `en_US.utf8`, the crate `crm-collate`): the keys are
+/// read and sorted in Rust (WP-053, eck/docs/notes/text-ordering.md). `refuse` refuses every
+/// ordering by text, by name. `code-point` exists to measure the difference and is NOT the
+/// reference's order.
 pub const ENV_TEXT_ORDER: &str = "ECK_CRM_TEXT_ORDER";
 
 const DEFAULT_RECORD_PRINCIPAL: &str = "unknown";
@@ -250,10 +254,13 @@ impl NativeConfig {
             Some(other) => bail!("{ENV_UNSERVED}: must be `refuse` or `forward`, not {other:?}"),
         };
         let text_order = match non_empty(lookup(ENV_TEXT_ORDER)).as_deref() {
-            None | Some("refuse") => TextOrder::Refuse,
+            None | Some("collate") => TextOrder::Collate,
+            Some("refuse") => TextOrder::Refuse,
             Some("code-point") => TextOrder::CodePoint,
             Some(other) => {
-                bail!("{ENV_TEXT_ORDER}: must be `refuse` or `code-point`, not {other:?}")
+                bail!(
+                    "{ENV_TEXT_ORDER}: must be `collate`, `refuse` or `code-point`, not {other:?}"
+                )
             }
         };
         let writes = match non_empty(lookup(ENV_NATIVE_WRITES)).as_deref() {
@@ -397,7 +404,7 @@ mod tests {
         .unwrap()
         .unwrap();
         assert_eq!(config.unserved, Unserved::Refuse);
-        assert_eq!(config.text_order, TextOrder::Refuse);
+        assert_eq!(config.text_order, TextOrder::Collate);
         assert_eq!(config.objects, None);
         assert_eq!(config.store, PathBuf::from("/s"));
         assert_eq!(config.definitions, PathBuf::from("/d.json"));
@@ -425,6 +432,19 @@ mod tests {
         .unwrap();
         assert_eq!(config.unserved, Unserved::Forward);
         assert_eq!(config.text_order, TextOrder::CodePoint);
+        for (value, expected) in [
+            ("collate", TextOrder::Collate),
+            ("refuse", TextOrder::Refuse),
+        ] {
+            let config = native(&[
+                (ENV_NATIVE_STORE, "/s"),
+                (ENV_NATIVE_DEFINITIONS, "/d.json"),
+                (ENV_TEXT_ORDER, value),
+            ])
+            .unwrap()
+            .unwrap();
+            assert_eq!(config.text_order, expected);
+        }
         assert_eq!(
             config.objects,
             Some(vec!["person".to_owned(), "companies".to_owned()])

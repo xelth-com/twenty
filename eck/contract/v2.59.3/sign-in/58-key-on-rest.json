@@ -1,0 +1,96 @@
+{
+  "case": "58-key-on-rest",
+  "title": "the key as a Bearer on the REST API (GET /rest/people?limit=1)",
+  "taken": "2026-11-20T07:33:05.367Z",
+  "request": {
+    "method": "GET",
+    "route": "/rest/people?limit=1",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "authorization": "Bearer <jwt id=9 len=444 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"sub\",\"type\",\"workspaceId\",\"iat\",\"exp\",\"jti\"]>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "*",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json; charset=utf-8",
+      "content-length": "1584",
+      "etag": "W/\"630-yAhN+B57BCwkHi1TgrzMTL/2S9M\"",
+      "date": "Fri, 20 Nov 2026 07:33:05 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "people": [
+          {
+            "id": "20202020-b000-4485-94de-70c2a98daef2",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "name": {
+              "firstName": "Jeffery",
+              "lastName": "Griffin"
+            },
+            "emails": {
+              "primaryEmail": "jeffery.griffin@example.com",
+              "additionalEmails": []
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://linkedin.com/in/person-442",
+              "secondaryLinks": []
+            },
+            "jobTitle": "Embryologist, clinical",
+            "phones": {
+              "primaryPhoneNumber": "7114567890",
+              "primaryPhoneCountryCode": "DE",
+              "primaryPhoneCallingCode": "+49",
+              "additionalPhones": []
+            },
+            "avatarUrl": "https://twentyhq.github.io/placeholder-images/people/image-88.png",
+            "avatarFile": null,
+            "position": 442,
+            "createdBy": {
+              "source": "WEBHOOK",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "WEBHOOK",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": null
+            },
+            "searchVector": "'+49':6 '+497114567890':7 '07114567890':9 '497114567890':8 '7114567890':5 'clinical':11 'embryologist':10 'example.com':4 'griffin':2 'jeffery':1 'jeffery.griffin@example.com':3",
+            "companyId": "20202020-aa0b-48a9-85ba-e223975696ea",
+            "intro": "",
+            "whatsapp": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "FR",
+              "primaryPhoneCallingCode": "+33",
+              "additionalPhones": []
+            },
+            "workPreference": [],
+            "performanceRating": null
+          }
+        ]
+      },
+      "totalCount": 1200,
+      "pageInfo": {
+        "startCursor": "<jwt id=10 len=60 alphabet=base64url parts=1>",
+        "endCursor": "<secret id=10 len=60 alphabet=base64url parts=1>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

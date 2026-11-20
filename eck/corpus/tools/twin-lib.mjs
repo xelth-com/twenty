@@ -43,8 +43,9 @@ export const makeServer = ({ name, base, host, limited, perMinute }) => ({
         if (limited && /Rate limit exceeded|Too many requests/i.test(text) && attempt < 20) { await sleep(10000); continue; }
         return { status: res.status, served: res.headers.get('x-eck-served'), json };
       } catch (e) {
-        if (attempt >= 6) throw new Error(`${name}: ${pathname} failed: ${e.cause?.code ?? e.message}`);
-        await sleep(2000);
+        // the tunnel to the reference can drop for a minute (a run of WP-053 lost it once): wait it out, up to three minutes, before giving up
+        if (attempt >= 60) throw new Error(`${name}: ${pathname} failed: ${e.cause?.code ?? e.message}`);
+        await sleep(3000);
       }
     }
   },

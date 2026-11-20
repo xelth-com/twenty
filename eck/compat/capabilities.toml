@@ -18,6 +18,13 @@
 # are `off` in every kind, and the gateway refuses them by name from the import mark's `viewer_scoped` list; the list
 # comes from the importer's `--viewer-scoped`, not from this file.
 #
+# WP-053 (eck/docs/notes/text-ordering.md): an `orderBy` on a text field - of the object or of a to-one relation's target -
+# is answered in the reference's collation (glibc 2.41 `en_US.utf8`, the crate `crm-collate`): the text terms must come
+# first, the executor reads their values for every matching record (at most 50,000), sorts them in Rust and reads the page by
+# id. Refused by name: a text term after a term that is not text, and more than 50,000 matching records (a stored sort key
+# is not built). It applies to every object's `find_many`; the corpus text of `person` and `company` is its run on the default
+# configuration, the whole-order probe is in the note.
+#
 # `state = "on"`: every corpus request (or probe case) of that kind is answered natively and equal, or refused by
 # name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
 # (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
@@ -225,8 +232,8 @@ corpus = "the importing API key could not read this object: it is not in the imp
 
 [company.find_many]
 state = "on"
-corpus = "FindManyCompanies: 49 requests, 35 answered natively and equal, 14 refused, 0 different (second run: 49 / 35 / 14 / 0)"
-refuses = ["orderBy on a text field (collation)"]
+corpus = "FindManyCompanies: 49 requests, 49 answered natively and equal, 0 refused, 0 different (second run: 49 / 49 / 0 / 0); the 14 text-ordered requests are answered (WP-053)"
+refuses = ["orderBy with a text field after a field that is not text", "orderBy on a text field over more than 50,000 matching records (a stored sort key is not built)"]
 
 [company.find_one]
 state = "on"
@@ -457,8 +464,8 @@ corpus = "AggregateOpportunities: 12 requests, 12 answered natively and equal, 0
 
 [person.find_many]
 state = "on"
-corpus = "FindManyPeople: 60 requests, 56 answered natively and equal, 4 refused, 0 different (second run: 60 / 56 / 4 / 0)"
-refuses = ["orderBy on a text field (collation)"]
+corpus = "FindManyPeople: 60 requests, 60 answered natively and equal, 0 refused, 0 different (second run: 60 / 60 / 0 / 0); the 4 text-ordered requests are answered (WP-053)"
+refuses = ["orderBy with a text field after a field that is not text", "orderBy on a text field over more than 50,000 matching records (a stored sort key is not built)"]
 
 [person.find_one]
 state = "on"

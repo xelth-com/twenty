@@ -1,0 +1,22 @@
+{
+  "label": "Person-create-jobTitle-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { people(filter: { id: { eq: $id } }) { totalCount edges { node { id jobTitle name { firstName lastName } } } } }",
+    "variables": {
+      "id": "bc4a1778-9431-4384-98d4-8aef4dca6877"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

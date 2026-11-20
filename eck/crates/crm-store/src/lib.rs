@@ -40,7 +40,10 @@ mod standalone;
 pub mod state;
 
 pub use key::{object_source, table_of, KEY_PROJECTION};
-pub use mark::{count_records, read_import_mark, ImportMark, MarkedObject};
+pub use mark::{
+    count_records, read_import_mark, ImportMark, MarkedObject, IMPORT_FORMAT,
+    MIN_NATIVE_IMPORT_FORMAT,
+};
 pub use standalone::{Options, StandaloneStore};
 pub use state::{
     read_state_mark, read_state_rows, StateImport, StateMark, StateStale, StateWritten,
