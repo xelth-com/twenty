@@ -133,6 +133,17 @@ try {
   const run = spawnSync(exe, cliArgs, { stdio: 'inherit', env: { ...process.env, RUST_LOG: 'warn' } });
   code = run.status ?? 1;
 } finally {
+  // the sessions this run opened are signed out again: the reference's (A) and, with --identity, ours (B, which also signs out the
+  // reference session the bridge opened for it)
+  const signOut = (base, host, origin, file) => new Promise((resolve) => {
+    try {
+      const body = JSON.stringify({ query: 'mutation { signOut }' });
+      const req = http.request(`${base}/metadata`, { method: 'POST', headers: { 'content-type': 'application/json', host, origin, 'x-twenty-session-cookie': '1', cookie: fs.readFileSync(file, 'utf8').trim(), 'content-length': Buffer.byteLength(body) } }, (res) => { res.resume(); res.on('end', resolve); });
+      req.on('error', resolve); req.end(body);
+    } catch { resolve(); }
+  });
+  if (bCookieFile) await signOut(B, REPLAY_HOST, REPLAY_ORIGIN, bCookieFile);
+  await signOut(A, REPLAY_HOST, REPLAY_ORIGIN, cookieFile);
   await gateway.stop();
 }
 process.exit(code);
