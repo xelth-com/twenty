@@ -25,6 +25,9 @@ const flag = (name) => args.includes(`--${name}`);
 const keyFile = opt('key-file');
 if (!keyFile) { console.error('usage: native-state-replay.mjs --key-file <file> [--gateway host:port] ...'); process.exit(2); }
 const key = fs.readFileSync(keyFile, 'utf8').trim();
+// WP-065b: with native identity on, the gateway (B) knows only credentials of its own: `--b-key-file` is a key issued by
+// `eck-crm key issue`, sent to B as its Bearer. Without it B is asked with no credential, as before.
+const bKey = opt('b-key-file') ? fs.readFileSync(opt('b-key-file'), 'utf8').trim() : '';
 const [gwHost, gwPort] = opt('gateway', '127.0.0.1:3450').split(':');
 const [refHost, refPort] = opt('reference', '127.0.0.1:3411').split(':');
 const perMinute = Math.min(60, Number(opt('per-minute', '30')));
@@ -36,7 +39,7 @@ let last = 0;
 const post = (host, port, body, { auth, paced } = {}) => new Promise(async (resolve, reject) => {
   if (paced) { const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now(); }
   const started = process.hrtime.bigint();
-  const req = http.request({ host, port, path: '/metadata', method: 'POST', headers: { 'content-type': 'application/json', 'x-locale': 'en', host: HOST, origin: `http://${HOST}`, ...(auth ? { authorization: `Bearer ${key}` } : {}) } }, (res) => {
+  const req = http.request({ host, port, path: '/metadata', method: 'POST', headers: { 'content-type': 'application/json', 'x-locale': 'en', host: HOST, origin: `http://${HOST}`, ...(auth ? { authorization: `Bearer ${key}` } : (host === gwHost && port === gwPort && bKey ? { authorization: `Bearer ${bKey}` } : {})) } }, (res) => {
     const chunks = [];
     res.on('data', (c) => chunks.push(c));
     res.on('end', () => {

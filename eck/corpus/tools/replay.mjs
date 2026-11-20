@@ -3,6 +3,9 @@
 //   node eck/corpus/tools/replay.mjs [--corpus eck/corpus/v2.59.3] [--rec-dir <dir>] [--report <file.json>] [--max-diffs 20]
 //        [--operations FindManyPeople,AggregatePeople] [--native-store <dir> --native-definitions <file> [--native-objects person,company] [--unserved refuse|forward] [--text-order refuse|code-point]]
 //        [--port 3410] [--only-path /graphql]   (the gateway's port; the Host sent to both servers is always the reference's)
+//   --identity (WP-065b): the gateway runs with native identity on (`ECK_CRM_NATIVE_IDENTITY=on`, its public origin the replay's own
+//   `http://127.0.0.1:3411`) and the replay signs in THROUGH it, with the demo member's password set in the store by `eck-crm user
+//   set-password`: the cookie B is sent is the gateway's own session (`--b-cookie-file`), A's is the reference's.
 //   With --native-store the gateway answers the record requests it can from that store (WP-036);
 //   --operations replays only those operation names and prints a table per operation.
 //
@@ -31,6 +34,7 @@ const ORIGIN = 'http://localhost:3410'; // the address the server was told is it
 // B is reached at the gateway's own address with this Host sent explicitly, which the gateway forwards unchanged.
 const REPLAY_HOST = '127.0.0.1:3411';
 const REPLAY_ORIGIN = `http://${REPLAY_HOST}`;
+const IDENTITY = args.includes('--identity');
 
 const post = (body) => new Promise((resolve, reject) => {
   const req = http.request(`${A}/metadata`, {
@@ -76,6 +80,25 @@ const assertSessionWorks = (cookieFile) => new Promise((resolve, reject) => {
   req.end(JSON.stringify({ query: '{ currentUser { email } }' }));
 });
 
+/** Signs the demo member in at the gateway (native identity) and keeps its session cookie beside the other one. */
+const signInGateway = async () => {
+  const call = (body) => new Promise((resolve, reject) => {
+    const req = http.request(`${B}/metadata`, { method: 'POST', headers: { 'content-type': 'application/json', host: REPLAY_HOST, origin: REPLAY_ORIGIN, 'x-twenty-session-cookie': '1' } }, (res) => {
+      let data = ''; res.on('data', (c) => { data += c; }); res.on('end', () => resolve({ headers: res.headers, json: JSON.parse(data) }));
+    });
+    req.on('error', reject); req.end(JSON.stringify(body));
+  });
+  const login = await call({ query: `mutation { getLoginTokenFromCredentials(email: "${DEMO_EMAIL}", password: "${DEMO_PASSWORD}", origin: "${REPLAY_ORIGIN}") { loginToken { token } } }` });
+  const loginToken = login.json.data?.getLoginTokenFromCredentials?.loginToken?.token;
+  if (!loginToken) throw new Error(`sign-in at the gateway: ${login.json.errors?.[0]?.message ?? 'no login token'}`);
+  const auth = await call({ query: `mutation { getAuthTokensFromLoginToken(loginToken: "${loginToken}", origin: "${REPLAY_ORIGIN}") { tokens { accessOrWorkspaceAgnosticToken { token } } } }` });
+  const cookies = (auth.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]).filter((c) => c.startsWith('twenty-session='));
+  if (cookies.length !== 1) throw new Error('sign-in at the gateway: no session cookie in the answer');
+  const file = path.join(REC_DIR, 'b-session-cookie.txt');
+  fs.writeFileSync(file, cookies[0]);
+  return file;
+};
+
 const files = fs.readdirSync(CORPUS).filter((f) => f.endsWith('.jsonl')).sort().map((f) => path.join(CORPUS, f));
 if (files.length === 0) throw new Error(`no .jsonl files in ${CORPUS}`);
 const cookieFile = await signIn();
@@ -87,12 +110,21 @@ if (opt('native-store', '')) {
   if (opt('native-objects', '')) nativeEnv.ECK_CRM_NATIVE_OBJECTS = opt('native-objects', '');
 }
 if (opt('unserved', '')) nativeEnv.ECK_CRM_UNSERVED = opt('unserved', '');
+if (IDENTITY) {
+  nativeEnv.ECK_CRM_NATIVE_IDENTITY = 'on';
+  nativeEnv.ECK_CRM_PUBLIC_ORIGINS = REPLAY_ORIGIN;
+  if (opt('native-state', '') === 'on') nativeEnv.ECK_CRM_NATIVE_STATE = 'on';
+}
 if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
 const gateway = await startGateway({ recordDir: '', listen: `127.0.0.1:${PORT}`, logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
 let code = 1;
+let bCookieFile = '';
 try {
-  const exe = path.join(targetDir(), 'debug', process.platform === 'win32' ? 'crm-difftest.exe' : 'crm-difftest');
+  if (IDENTITY) bCookieFile = await signInGateway();
+  const exe = process.env.ECK_DIFFTEST_BIN ?? path.join(targetDir(), 'debug', process.platform === 'win32' ? 'crm-difftest.exe' : 'crm-difftest');
   const cliArgs = ['--corpus', ...files, '--a', A, '--b', B, '--cookie-file', cookieFile, '--origin', REPLAY_ORIGIN, '--b-header', `host=${REPLAY_HOST}`, '--max-diffs', opt('max-diffs', '20')];
+  if (bCookieFile) cliArgs.push('--b-cookie-file', bCookieFile);
+  if (opt('a-gap-ms', '')) cliArgs.push('--a-gap-ms', opt('a-gap-ms', '')); // pace the requests to the reference (it is shared)
   if (fs.existsSync(IGNORE)) cliArgs.push('--ignore-file', IGNORE);
   if (opt('operations', '')) cliArgs.push('--operations', opt('operations', ''));
   if (opt('only-path', '')) cliArgs.push('--only-path', opt('only-path', ''));

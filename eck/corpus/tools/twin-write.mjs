@@ -49,6 +49,13 @@ const LIMIT = Number(opt('limit', '0'));
 const SECTIONS = opt('sections', ''); // letters of twin-cases.mjs's generated sections to run (default: all); e.g. H for the U+0000 cases only
 const SAME_SERVER = A_URL === B_URL;
 const KEY = keyFile ? fs.readFileSync(keyFile, 'utf8').trim() : '';
+// With native identity on, B is a gateway that knows only credentials of its own (WP-065b): `--b-key-file` is a key issued by
+// `eck-crm key issue`, and the member steps sign the demo member in at B (`--b-origin` is B's public origin). Without them B is
+// asked with the same credential as A, as before.
+const B_KEY_FILE = opt('b-key-file', '');
+const KEY_B = B_KEY_FILE ? fs.readFileSync(B_KEY_FILE, 'utf8').trim() : KEY;
+const B_ORIGIN = opt('b-origin', 'http://127.0.0.1:3460');
+const SIGN_IN_B = flag('sign-in-b') || !!B_KEY_FILE;
 
 const lib = loadDefinitions(path.resolve(defsFile));
 const A = makeServer({ name: 'A', base: A_URL, host: HOST, limited: true, perMinute: PER_MINUTE });
@@ -101,9 +108,8 @@ if (flag('list')) {
 if (LIMIT) selected = selected.slice(0, LIMIT);
 
 // ---- the demo member's session (for the steps that name a member) -------------------------------------------------------
-const memberToken = async () => {
-  const origin = 'http://localhost:3410';
-  const call = async (query, variables) => (await A.post('/metadata', { query, variables }, '')).json;
+const memberToken = async (server, origin) => {
+  const call = async (query, variables) => (await server.post('/metadata', { query, variables }, '')).json;
   const a = await call('mutation($e:String!,$p:String!,$o:String!){ getLoginTokenFromCredentials(email:$e,password:$p,origin:$o){ loginToken { token } } }', { e: 'tim@apple.dev', p: 'tim@apple.dev', o: origin });
   const lt = a?.data?.getLoginTokenFromCredentials?.loginToken?.token;
   if (!lt) throw new Error(`the demo member cannot sign in: ${a?.errors?.[0]?.message ?? 'no login token'}`);
@@ -112,12 +118,15 @@ const memberToken = async () => {
   if (!at) throw new Error(`no access token for the demo member: ${b?.errors?.[0]?.message ?? ''}`);
   return at;
 };
-let MEMBER = null;
-const tokenFor = async (caller) => {
-  if (caller !== 'member') return KEY;
-  MEMBER ??= await memberToken();
-  return MEMBER;
+const MEMBER = { A: null, B: null };
+/** The credential of a step for one side: the key, or the demo member's access token signed in at that side. */
+const tokenFor = async (caller, side) => {
+  if (caller !== 'member') return side === 'B' ? KEY_B : KEY;
+  if (side === 'B' && !SIGN_IN_B) return tokenFor(caller, 'A');
+  MEMBER[side] ??= side === 'B' ? await memberToken(B, B_ORIGIN) : await memberToken(A, 'http://localhost:3410');
+  return MEMBER[side];
 };
+const keyOf = (server) => (server === B ? KEY_B : KEY);
 
 // ---- state -------------------------------------------------------------------------------------------------------------
 /** label -> { object, made (created on both sides), createdSupplied, updatedSupplied, deletedSupplied, positionSupplied } */
@@ -233,9 +242,8 @@ const runStep = async (s) => {
   const gone = s.touches.find((l) => dead.has(l));
   if (gone !== undefined) { skipped++; return; }
   const types = typesOf(s);
-  const token = await tokenFor(s.caller);
   const sub = (side) => resolveValue(s.variables, side); // a label no step made has a random id: NOT_FOUND on both sides
-  const rb = await B.gql(s.query, sub('B'), token);
+  const rb = await B.gql(s.query, sub('B'), await tokenFor(s.caller, 'B'));
   const result = { tag: s.tag, source: s.source, file: s.file ?? null, kind: s.kind, object: s.object.nameSingular, types, caller: s.caller, outcome: null };
   results.push(result);
   if (IS_REFUSAL(rb)) {
@@ -244,7 +252,7 @@ const runStep = async (s) => {
     for (const l of s.makes) dead.add(l);
     return;
   }
-  const ra = await A.gql(s.query, sub('A'), token);
+  const ra = await A.gql(s.query, sub('A'), await tokenFor(s.caller, 'A'));
   for (const l of s.makes) known.set(l, s.object);
   const isCreate = s.kind === 'createOne' || s.kind === 'createMany';
   const succeeded = (r) => !r.json?.errors?.length;
@@ -281,7 +289,7 @@ const askable = async (object) => {
   if (askableLeaves.has(object.nameSingular)) return askableLeaves.get(object.nameSingular);
   const ok = [];
   for (const leaf of textLeaves(lib.fieldsOf(object))) {
-    const r = await B.gql(`query { ${object.namePlural}(filter: {and: [${deletedOrNotText}, ${leaf.filter}]}, first: 1) { totalCount } }`, undefined, KEY);
+    const r = await B.gql(`query { ${object.namePlural}(filter: {and: [${deletedOrNotText}, ${leaf.filter}]}, first: 1) { totalCount } }`, undefined, KEY_B);
     if (!IS_REFUSAL(r) && r.json?.data) ok.push(leaf);
     else emptyTextRefused.leftOut.set(`${object.nameSingular}.${leaf.display}`, IS_REFUSAL(r) ? refusalReason(r) : 'not answered');
   }
@@ -296,7 +304,7 @@ const emptyTextDifferences = async (object, chunk) => {
     const server = side === 'A' ? A : B;
     const idsOfSide = chunk.map((l) => ids.of(l, side));
     const q = `query { ${object.namePlural}(filter: {and: [{id: {in: ${JSON.stringify(idsOfSide)}}}, ${deletedOrNotText}, {or: [${conditions.join(', ')}]}]}, first: 200, orderBy: [{ id: AscNullsFirst }]) { edges { node { id } } } }`;
-    const r = await server.gql(q, undefined, KEY);
+    const r = await server.gql(q, undefined, keyOf(server));
     if (IS_REFUSAL(r)) return null;
     if (!r.json?.data) throw new Error(`the empty-text question failed on ${side}: ${JSON.stringify(r.json).slice(0, 200)}`);
     return new Set(r.json.data[object.namePlural].edges.map((e) => (side === 'B' ? (ids.bToA.get(e.node.id.toLowerCase()) ?? e.node.id.toLowerCase()) : e.node.id.toLowerCase())));
@@ -334,7 +342,7 @@ const readBack = async (labels = null) => {
       const chunk = strictLabels.slice(i, i + 40);
       const q = `query($f: ${upperFirst(object.nameSingular)}FilterInput) { ${object.namePlural}(filter: $f, first: 200, orderBy: [{ id: AscNullsFirst }]) { edges { node { ${selection} } } } }`;
       const filterFor = (side) => ({ and: [{ id: { in: chunk.map((l) => ids.of(l, side)) } }, { or: [{ deletedAt: { is: 'NULL' } }, { deletedAt: { is: 'NOT_NULL' } }] }] });
-      const rb = await B.gql(q, { f: filterFor('B') }, KEY);
+      const rb = await B.gql(q, { f: filterFor('B') }, KEY_B);
       if (IS_REFUSAL(rb)) { for (const l of chunk) readbacks.push({ label: l, object: name, outcome: 'refused', reason: refusalReason(rb) }); continue; }
       const ra = await A.gql(q, { f: filterFor('A') }, KEY);
       const nodes = (json) => {
@@ -393,16 +401,16 @@ for (const [name, labels] of byObject) {
     const mine = labels.map((l) => ids.of(l, side)).filter((id) => STRICT.test(id));
     for (let i = 0; i < mine.length; i += 40) {
       const chunk = mine.slice(i, i + 40);
-      const r = await server.gql(textOf(object, 'destroyMany', 'id'), { filter: { id: { in: chunk } } }, KEY);
+      const r = await server.gql(textOf(object, 'destroyMany', 'id'), { filter: { id: { in: chunk } } }, keyOf(server));
       cleanup.destroyedCalls++;
       if (r.json?.errors?.length) {
         for (const id of chunk) {
-          const one = await server.gql(textOf(object, 'destroyMany', 'id'), { filter: { id: { in: [id] } } }, KEY);
+          const one = await server.gql(textOf(object, 'destroyMany', 'id'), { filter: { id: { in: [id] } } }, keyOf(server));
           cleanup.destroyedCalls++;
           if (one.json?.errors?.length) cleanup.failed++;
         }
       }
-      const check = await server.gql(`query($f: ${upperFirst(object.nameSingular)}FilterInput) { ${object.namePlural}(filter: $f, first: 200) { totalCount } }`, { f: { and: [{ id: { in: chunk } }, deletedOrNot] } }, KEY);
+      const check = await server.gql(`query($f: ${upperFirst(object.nameSingular)}FilterInput) { ${object.namePlural}(filter: $f, first: 200) { totalCount } }`, { f: { and: [{ id: { in: chunk } }, deletedOrNot] } }, keyOf(server));
       if (typeof check.json?.data?.[object.namePlural]?.totalCount === 'number') cleanup.left += check.json.data[object.namePlural].totalCount;
       else cleanup.failed++;
     }
