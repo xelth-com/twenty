@@ -177,8 +177,10 @@ try {
         record(o.nameSingular, 'through-relation', label, await compareWhole(o, [entry], null, ''));
       }
     }
-    if (leaves.length === 0) continue;
-    const [one, two] = [leaves[0], leaves[1] ?? leaves[0]];
+    // the combined cases use leaves the gateway can serve (rich text is refused, and counted by the single cases above)
+    const plain = leaves.filter((l) => !l.display.endsWith('.markdown'));
+    if (plain.length === 0) continue;
+    const [one, two] = [plain[0], plain[1] ?? plain[0]];
     const sel = [one.select, two.select].join(' ');
     // C. two text terms, mixed directions
     for (const [d1, d2] of [['AscNullsLast', 'DescNullsFirst'], ['DescNullsLast', 'AscNullsFirst']]) {
@@ -196,7 +198,7 @@ try {
       if (wanted(label)) record(o.nameSingular, 'text-after-date', label, await compareWhole(o, [{ createdAt: 'AscNullsFirst' }, one.order('AscNullsLast')], null, one.select));
     }
     // F. a filtered subset: a text leaf that holds an `e` somewhere, ordered by another leaf
-    const filterLeaf = leaves.find((l) => !l.display.includes('.') && l.display !== one.display) ?? leaves[0];
+    const filterLeaf = plain.find((l) => !l.display.includes('.') && l.display !== one.display) ?? plain[0];
     const filterPath = filterLeaf.display.split('.');
     const filter = filterPath.length === 1 ? { [filterPath[0]]: { ilike: '%e%' } } : { [filterPath[0]]: { [filterPath[1]]: { ilike: '%e%' } } };
     for (const dir of ['AscNullsLast', 'DescNullsFirst']) {

@@ -1,0 +1,37 @@
+{
+  "label": "additionalEmails-array-entry-number",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id } }",
+    "variables": {
+      "data": {
+        "id": "952019a6-dbf4-4d71-bf18-f775e085e324",
+        "fEmails": {
+          "primaryEmail": "a@example.com",
+          "additionalEmails": [
+            5
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 5 for email field \"fEmails.additionalEmails\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"5\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

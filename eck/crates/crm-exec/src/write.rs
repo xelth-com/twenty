@@ -239,6 +239,42 @@ fn unsupported<T>(message: impl Into<String>) -> Result<T, Fail> {
     Err(Fail::Unsupported(message.into()))
 }
 
+/// The reference shows a `userFriendlyMessage` with every `\xHH` and `\uHHHH` sequence turned back into its character, left to
+/// right, whatever stands before the backslash, while `message` keeps the sequence: an email `a<U+0000>b` is refused with
+/// `message` `Invalid string value 'a\x00b' ...` and `userFriendlyMessage` `Invalid value: "'a<U+0000>b'"`; the text `a\x41b`
+/// (inspected as `'a\\x41b'`) shows as `'a\Ab'`. The named escapes (`\t`, `\n`, `\b`, `\f`, `\r`, `\\`) stay. The validator
+/// functions of `crm-port` keep the sequence (their golden rows are upstream's own code, which does not do this): the step is
+/// the reference's later one, so it is taken here, where an error becomes an answer. Asked of the reference with an email of
+/// every one of these shapes (`eck/contract/v2.59.3/nul-text/`, `nul-text.mjs --ctrl`); seen on the email validator's messages,
+/// the only ones that quote a value, and applied to every friendly message, where a text without such a sequence is unchanged.
+fn friendly_text(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '\\' {
+            let digits = match chars.get(i + 1) {
+                Some('x') => 2,
+                Some('u') => 4,
+                _ => 0,
+            };
+            if digits > 0 && i + 2 + digits <= chars.len() {
+                let hex: String = chars[i + 2..i + 2 + digits].iter().collect();
+                if hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                    if let Some(c) = u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32) {
+                        out.push(c);
+                        i += 2 + digits;
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
 /// A GraphQL error in the reference's key order: `message`, then `extensions` with `subCode`, `userFriendlyMessage`, `code`.
 fn gql_error(message: &str, code: &str, sub_code: Option<&str>, friendly: Option<&str>) -> Value {
     let mut extensions = Map::new();
@@ -246,7 +282,7 @@ fn gql_error(message: &str, code: &str, sub_code: Option<&str>, friendly: Option
         extensions.insert("subCode".into(), sub_code.into());
     }
     if let Some(friendly) = friendly {
-        extensions.insert("userFriendlyMessage".into(), friendly.into());
+        extensions.insert("userFriendlyMessage".into(), friendly_text(friendly).into());
     }
     extensions.insert("code".into(), code.into());
     json!({ "message": message, "extensions": Value::Object(extensions) })
@@ -1706,4 +1742,67 @@ enum Kind {
     SoftDelete,
     Restore,
     Destroy,
+}
+
+#[cfg(test)]
+mod friendly_tests {
+    use super::*;
+
+    /// WP-053: the pairs the reference gave for an email that is refused - the inspected value of `message` and the value in
+    /// `userFriendlyMessage` (`nul-text.mjs --ctrl`, recorded in `eck/contract/v2.59.3/nul-text/`; U+0000 first).
+    #[test]
+    fn a_friendly_message_turns_hex_escapes_back_into_characters() {
+        for (inspected, friendly) in [
+            (r"'a\x00b'", "'a\u{0}b'"),
+            (r"'a\x01b'", "'a\u{1}b'"),
+            (r"'a\x7Fb'", "'a\u{7f}b'"),
+            (r"'a\x85b'", "'a\u{85}b'"),
+            (r"'a\x9Fb'", "'a\u{9f}b'"),
+            (r"'a\x0Bb'", "'a\u{b}b'"),
+            (r"'a\x1Bb'", "'a\u{1b}b'"),
+            (r"'\x00\x00'", "'\u{0}\u{0}'"),
+            // the inspection of the text `a\x41b` doubles the backslash; the second one starts the sequence
+            (r"'a\\x41b'", r"'a\Ab'"),
+            (r"'a\\\\x41b'", r"'a\\\Ab'"),
+            (r"'a\\x4fb'", r"'a\Ob'"),
+            (r"'a\\u0000b'", "'a\\\u{0}b'"),
+            (r"'a\\x\x00b'", "'a\\\\x\u{0}b'"),
+            (r"'a\\\x00b'", "'a\\\\\u{0}b'"),
+            // the named escapes, a quote and plain text stay
+            (r"'a\tb'", r"'a\tb'"),
+            (r"'a\nb'", r"'a\nb'"),
+            (r"'a\\b'", r"'a\\b'"),
+            (r"'a\bb'", r"'a\bb'"),
+            (r"'a\fb'", r"'a\fb'"),
+            (r"'a\rb'", r"'a\rb'"),
+            ("\"a'b\"", "\"a'b\""),
+            (r"{ a: 'x\x00y' }", "{ a: 'x\u{0}y' }"),
+            ("5", "5"),
+            // not a sequence: too few digits, not hex, a lone backslash
+            (r"'a\x4'", r"'a\x4'"),
+            (r"'a\xZZb'", r"'a\xZZb'"),
+            (r"'a\u00'", r"'a\u00'"),
+            ("'a\\", "'a\\"),
+        ] {
+            assert_eq!(friendly_text(inspected), friendly, "{inspected}");
+        }
+    }
+
+    #[test]
+    fn only_the_friendly_message_is_turned_back_the_message_keeps_the_sequence() {
+        let error = gql_error(
+            r"Invalid string value 'a\x00b' for email field",
+            "BAD_USER_INPUT",
+            Some("INVALID_ARGS_DATA"),
+            Some(r#"Invalid value: "'a\x00b'""#),
+        );
+        assert_eq!(
+            error["message"],
+            r"Invalid string value 'a\x00b' for email field"
+        );
+        assert_eq!(
+            error["extensions"]["userFriendlyMessage"],
+            "Invalid value: \"'a\u{0}b'\""
+        );
+    }
 }

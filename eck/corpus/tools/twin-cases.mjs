@@ -429,6 +429,11 @@ export const generatedSteps = (lib, object, { source, selection, targets, prefix
     create(label, { ...marker, [k.key]: k.values[0] });
     update(label, { [k.key]: bad });
     update(label, { [k.key]: k.values[1] });
+    // an email is refused with the value quoted twice (the message keeps `\x00`, the friendly message shows the character): other
+    // shapes of the quoted text, the literal text `\x41` among them
+    if (k.field.type === 'EMAILS') {
+      [['x41', 'a\\x41b'], ['c1', 'a\u0085b'], ['soh', 'a\u0001b']].forEach(([name, text]) => create(L(`h3-${name}-${k.key}`), { ...marker, [k.key]: { primaryEmail: text } }));
+    }
   }
   }
   // the mutation text
