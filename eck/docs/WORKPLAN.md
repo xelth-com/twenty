@@ -256,19 +256,37 @@ opaque, so matching upstream byte for byte is not required. The codec keeps
 upstream's format anyway, and the differential tester ignores cursor values
 by rule.
 
-### Phase 3 - sign-in and members
+### Phases 3 and 4 - everything that is not a record (cut 2026-11-20)
 
-Users, workspaces, members, sessions, the sign-in exchange, roles and
-permissions, natively (ARCHITECTURE section 6). All of it is security code:
-stronger workers, supervisor review. Not yet cut into packages; its
-specification comes from the recorded corpus and
-`eck/docs/upstream/01` section 3 and `05` section 5.
+Cut from the inventory `eck/docs/upstream/10-non-record-surface-observed.md`
+(WP-060): 576 of the 1,078 recorded requests are not record operations, in 47
+distinct operations, and every session begins with the same 24 of them before
+the first list is asked for. The milestone these packages lead to: **the
+stock frontend signs in and shows a table with no Node server behind the
+gateway.**
 
-### Phase 4 - definitions
+The operations fall into six groups, and each group is one mechanism:
 
-The metadata API the frontend uses, and the settings screens' operations
-(ARCHITECTURE section 7). Not yet cut; its order of work comes from the
-recorded corpus.
+| Group | Operations (requests in the corpus) | Mechanism |
+|---|---|---|
+| Workspace state that is read | definitions with labels, icons and indexes; views; page layouts; navigation and command-menu items; applications and their components; channels (about 95) | imported through the metadata API into tables of their own, answered by projecting the stored documents through the selection, validated against a snapshot of the schema |
+| Workspace state that is written | `UpdateView`, `UpdateViewField` and the rest of view editing (11 in the corpus) | one mutation at a time, each proved by a twin write on a scratch view |
+| The caller | the sign-in exchange, `GetCurrentUser`, the caller's accounts, channels, sessions and permissions (about 150) | users, memberships, roles and sessions of our own; security code |
+| Sinks and registries | page-view analytics, the live-update registrations (245) | answered as the reference does; live updates themselves are phase 5 |
+| Computed from records | search, the three timelines, the agent-chat counts, the REST record API (about 40) | phase 5, after permissions |
+| The application runtime | front components, logic functions, the token pair of an application (about 20) | with the reach (R3), since our own warehouse shell runs on it |
+
+| ID | Title | Depends on | Executor | Status |
+|---|---|---|---|---|
+| WP-060 | The non-record surface observed: every operation, whether its answer changes, where it comes from, the start-up sequence (`eck/docs/upstream/10-non-record-surface-observed.md`) | 007 | Sonnet worker | done 2026-11-20 |
+| WP-061 | What phases 3 and 4 are specified from: the schema of `/metadata` and `/graphql` by introspection, a full-selection query per root field and what a key and a session may read with it, and the same sessions recorded for two more callers (`eck/docs/wp/WP-061-schema-and-callers.md`) | 060 | Sonnet worker | in work |
+| WP-062 | Import of the workspace state that is read: each collection through the metadata API with its full selection, into tables of its own, verified by asking again | 061, 050 | Sonnet worker | drafting |
+| WP-063 | `/metadata` answered natively for the read operations: validated against the schema snapshot, projected from the stored documents; the cache hashes of `FindMinimalMetadata` | 062 | Sonnet worker | drafting |
+| WP-064 | View editing: `UpdateView`, `UpdateViewField` and what else the table and board screens write, each by twin write, each with its event | 063 | Sonnet worker | drafting |
+| WP-065 | Identity of our own: users, memberships, roles, sessions; the sign-in exchange and token renewal. Security code: specified by the supervisor line by line, reviewed by the supervisor | 061 | stronger worker, supervisor review | drafting |
+| WP-066 | `GetCurrentUser` and the other caller operations, natively | 065, 063 | Sonnet worker, supervisor review | drafting |
+| WP-067 | Permissions on records: object and field rules of a role applied to reads and writes; the viewer-scoped objects served per caller (83 refusals today); the withheld calendar fields | 065 | stronger worker, supervisor review | drafting |
+| WP-068 | Sinks, registries and static files: analytics, the live-update registry, the frontend bundle and its manifest served by the gateway | 063 | Sonnet worker | drafting |
 
 ### Phase 5 - search, files, live updates: the first release
 
