@@ -1,0 +1,20 @@
+# query field: currentUserApplicationAuthorizations
+# arguments: (none)
+# returns: [ApplicationAuthorization!]!
+# needs an argument: no
+# selected leaves: 11; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCurrentUserApplicationAuthorizations {
+  currentUserApplicationAuthorizations {
+    id
+    applicationId
+    workspaceId
+    userId
+    applicationName
+    applicationUniversalIdentifier
+    marketplaceAppUniversalIdentifier
+    scopes
+    lastAuthorizedAt
+    lastUsedAt
+    createdAt
+  }
+}

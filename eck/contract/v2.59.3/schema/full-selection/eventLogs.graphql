@@ -1,0 +1,23 @@
+# query field: eventLogs
+# arguments: input: EventLogQueryInput!
+# returns: EventLogQueryResult!
+# needs an argument: yes (input)
+# selected leaves: 10; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullEventLogs($input: EventLogQueryInput!) {
+  eventLogs(input: $input) {
+    records {
+      event
+      timestamp
+      userId
+      properties
+      recordId
+      objectMetadataId
+      isCustom
+    }
+    totalCount
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+  }
+}

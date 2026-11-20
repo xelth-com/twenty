@@ -1,0 +1,21 @@
+# query field: skill
+# arguments: id: UUID!
+# returns: Skill
+# needs an argument: yes (id)
+# selected leaves: 12; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullSkill($id: UUID!) {
+  skill(id: $id) {
+    id
+    name
+    label
+    icon
+    description
+    content
+    isSystem
+    isActive
+    applicationId
+    createdAt
+    updatedAt
+    isCustom
+  }
+}

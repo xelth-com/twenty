@@ -1,0 +1,16 @@
+# query field: findApplicationRegistrationByClientId
+# arguments: clientId: String!
+# returns: PublicApplicationRegistration
+# needs an argument: yes (clientId)
+# selected leaves: 7; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindApplicationRegistrationByClientId($clientId: String!) {
+  findApplicationRegistrationByClientId(clientId: $clientId) {
+    id
+    name
+    logoUrl
+    websiteUrl
+    oAuthScopes
+    isVerified
+    isClaimingVerifiedClientName
+  }
+}

@@ -1,0 +1,12 @@
+# query field: getPublicWorkspaceDataById
+# arguments: id: UUID!
+# returns: PublicWorkspaceDataSummary!
+# needs an argument: yes (id)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetPublicWorkspaceDataById($id: UUID!) {
+  getPublicWorkspaceDataById(id: $id) {
+    id
+    logo
+    displayName
+  }
+}

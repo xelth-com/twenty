@@ -1,0 +1,18 @@
+# a part of findWorkspaceFromInviteHash: the full selection is 2081 fields, over the server's limit of 2000; this part is 11 fields
+# arguments: inviteHash: String!
+
+query FullFindWorkspaceFromInviteHashViewSorts($inviteHash: String!) {
+  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
+    viewSorts {
+      id
+      fieldMetadataId
+      direction
+      subFieldName
+      viewId
+      workspaceId
+      createdAt
+      updatedAt
+      deletedAt
+    }
+  }
+}

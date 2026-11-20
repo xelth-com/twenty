@@ -1,0 +1,25 @@
+# query field: findApplicationRegistrationStats
+# arguments: id: String!, periodStart: DateTime, periodEnd: DateTime
+# returns: ApplicationRegistrationStats!
+# needs an argument: yes (id)
+# selected leaves: 12; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindApplicationRegistrationStats($id: String!) {
+  findApplicationRegistrationStats(id: $id) {
+    totalCreditsUsed
+    creditsUsedBreakdown {
+      resource
+      operation
+      label
+      icon
+      creditsUsed
+    }
+    activeInstalls
+    autoUpdateEnabled
+    suspendedInstalls
+    mostInstalledVersion
+    versionDistribution {
+      version
+      count
+    }
+  }
+}

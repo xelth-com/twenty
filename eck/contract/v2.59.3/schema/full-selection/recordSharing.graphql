@@ -1,0 +1,33 @@
+# query field: recordSharing
+# arguments: target: RecordTargetInput!
+# returns: RecordSharingDTO!
+# needs an argument: yes (target)
+# selected leaves: 18; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullRecordSharing($target: RecordTargetInput!) {
+  recordSharing(target: $target) {
+    isShareable
+    isPrivate
+    canManageSharing
+    permissions {
+      canRead
+      canUpdate
+      canDelete
+      canSoftDelete
+    }
+    hasManagedGeneralAccess
+    roles {
+      id
+      label
+      canRead
+      canUpdate
+    }
+    shares {
+      id
+      principalType
+      principalId
+      principalRoleId
+      accessLevel
+      rowCause
+    }
+  }
+}

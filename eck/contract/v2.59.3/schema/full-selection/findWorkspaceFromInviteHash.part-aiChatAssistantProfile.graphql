@@ -1,0 +1,14 @@
+# a part of findWorkspaceFromInviteHash: the full selection is 2081 fields, over the server's limit of 2000; this part is 7 fields
+# arguments: inviteHash: String!
+
+query FullFindWorkspaceFromInviteHashAiChatAssistantProfile($inviteHash: String!) {
+  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
+    aiChatAssistantProfile {
+      displayName
+      avatarShape
+      avatarColor
+      avatarFace
+      isAvatarAnimated
+    }
+  }
+}

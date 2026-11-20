@@ -1,0 +1,26 @@
+# query field: mcpServer
+# arguments: id: UUID!
+# returns: McpServer
+# needs an argument: yes (id)
+# selected leaves: 15; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullMcpServer($id: UUID!) {
+  mcpServer(id: $id) {
+    id
+    name
+    label
+    url
+    connectionProviderId
+    isActive
+    tools {
+      name
+      description
+      inputSchema
+      annotations
+    }
+    toolsSyncedAt
+    toolsSyncError
+    applicationId
+    createdAt
+    updatedAt
+  }
+}
