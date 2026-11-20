@@ -1,0 +1,47 @@
+{
+  "case": "59c-key-changed-claims",
+  "title": "the reference key with one character of its claims changed (the signature as it was)",
+  "taken": "2026-11-20T07:35:54.545Z",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "authorization": "Bearer <token id=3 len=444 alphabet=other parts=3>",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "People",
+      "query": "query People { people(first: 1) { totalCount } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "*",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json",
+      "date": "Fri, 20 Nov 2026 07:35:54 GMT",
+      "connection": "close",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Internal Server Error",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

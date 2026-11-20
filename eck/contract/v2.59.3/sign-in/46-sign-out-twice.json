@@ -1,0 +1,57 @@
+{
+  "case": "46-sign-out-twice",
+  "title": "signOut again with the dead cookie",
+  "taken": "2026-11-20T06:32:55.880Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=23 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "SignOut",
+      "query": "mutation SignOut($refreshToken: String) { signOut(refreshToken: $refreshToken) }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "*",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "set-cookie": [
+        "__Host-twenty-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax",
+        "twenty-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax"
+      ],
+      "content-type": "application/json",
+      "date": "Fri, 20 Nov 2026 06:32:56 GMT",
+      "connection": "close",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Session is invalid or has expired.",
+          "extensions": {
+            "userFriendlyMessage": {
+              "id": "z+7x/s",
+              "message": "You must be authenticated to perform this action."
+            },
+            "subCode": "UNAUTHENTICATED",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ]
+    }
+  }
+}

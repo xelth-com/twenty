@@ -1,0 +1,45 @@
+{
+  "case": "69-revoke-user-session",
+  "title": "revokeUserSession by id, from another session of the same user",
+  "taken": "2026-11-20T07:34:57.960Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=2 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "RevokeUserSession",
+      "query": "mutation RevokeUserSession($userSessionId: UUID!) { revokeUserSession(userSessionId: $userSessionId) }",
+      "variables": {
+        "userSessionId": "2b8f1f2e-b445-46aa-882c-e3e193d6646f"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "35",
+      "date": "Fri, 20 Nov 2026 07:34:58 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "revokeUserSession": true
+      }
+    }
+  }
+}

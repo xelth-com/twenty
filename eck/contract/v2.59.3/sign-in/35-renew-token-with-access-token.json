@@ -1,0 +1,52 @@
+{
+  "case": "35-renew-token-with-access-token",
+  "title": "renewToken given an ACCESS token instead of a refresh token",
+  "taken": "2026-11-20T06:31:49.798Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "RenewToken",
+      "query": "mutation RenewToken($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token expiresAt } refreshToken { token expiresAt } } } }",
+      "variables": {
+        "appToken": "<jwt id=14 len=668 parts=3 alphabet=base64url header={\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"<kid>\"} claims=[\"sub\",\"userId\",\"workspaceId\",\"workspaceMemberId\",\"userWorkspaceId\",\"type\",\"authProvider\",\"isImpersonating\",\"iat\",\"exp\"]>"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "175",
+      "date": "Fri, 20 Nov 2026 06:31:50 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Expected a refresh token",
+          "extensions": {
+            "subCode": "INVALID_JWT_TOKEN_TYPE",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case": "23-graphql-by-cookie",
+  "title": "the records endpoint (/graphql) by the cookie",
+  "taken": "2026-11-20T07:32:11.254Z",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=2 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "People",
+      "query": "query People { people(first: 1) { totalCount } }",
+      "variables": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/json",
+      "date": "Fri, 20 Nov 2026 07:32:11 GMT",
+      "connection": "close",
+      "transfer-encoding": "chunked"
+    },
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1200
+        }
+      }
+    }
+  }
+}

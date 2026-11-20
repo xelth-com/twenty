@@ -1,0 +1,50 @@
+{
+  "case": "66-revoke-api-key",
+  "title": "revokeApiKey with the demo session",
+  "taken": "2026-11-20T07:34:33.922Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "cookie": "twenty-session=<cookie id=6 len=48 alphabet=base64url parts=1 prefix=\"sess_\">",
+      "x-twenty-session-cookie": "1",
+      "origin": "http://localhost:3410"
+    },
+    "body": {
+      "operationName": "RevokeApiKey",
+      "query": "mutation RevokeApiKey($input: RevokeApiKeyInput!) { revokeApiKey(input: $input) { id revokedAt } }",
+      "variables": {
+        "input": {
+          "id": "81a215b0-95f8-41bd-8b40-03335edc6a5b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "110",
+      "date": "Fri, 20 Nov 2026 07:34:34 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "revokeApiKey": {
+          "id": "81a215b0-95f8-41bd-8b40-03335edc6a5b",
+          "revokedAt": "2026-11-20T07:34:34.299Z"
+        }
+      }
+    }
+  }
+}

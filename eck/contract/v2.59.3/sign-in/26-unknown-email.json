@@ -1,0 +1,54 @@
+{
+  "case": "26-unknown-email",
+  "title": "unknown e-mail (failed sign-in 2)",
+  "taken": "2026-11-20T06:30:55.746Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "GetLoginTokenFromCredentials",
+      "query": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) { getLoginTokenFromCredentials(email: $email, password: $password, captchaToken: $captchaToken, origin: $origin) { loginToken { token expiresAt } } }",
+      "variables": {
+        "email": "nobody.wp065a@apple.dev",
+        "password": "<password>",
+        "origin": "http://localhost:3410"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "160",
+      "date": "Fri, 20 Nov 2026 06:30:56 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "User not found",
+          "extensions": {
+            "subCode": "USER_NOT_FOUND",
+            "userFriendlyMessage": "User not found.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

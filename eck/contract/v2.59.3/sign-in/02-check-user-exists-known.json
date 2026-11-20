@@ -1,0 +1,48 @@
+{
+  "case": "02-check-user-exists-known",
+  "title": "step 2: CheckUserExists, a seeded member",
+  "taken": "2026-11-20T06:28:22.462Z",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "headers": {
+      "host": "localhost:3410",
+      "accept": "application/graphql-response+json,application/json;q=0.9",
+      "x-locale": "en",
+      "x-app-version": "v2.59.3",
+      "content-type": "application/json",
+      "origin": "http://localhost:3410",
+      "x-twenty-session-cookie": "1"
+    },
+    "body": {
+      "operationName": "CheckUserExists",
+      "query": "query CheckUserExists($email: String!) { checkUserExists(email: $email) { exists availableWorkspacesCount isEmailVerified } }",
+      "variables": {
+        "email": "tim@apple.dev"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "x-powered-by": "Express",
+      "vary": "Origin",
+      "access-control-allow-origin": "http://localhost:3410",
+      "access-control-allow-credentials": "true",
+      "access-control-expose-headers": "WWW-Authenticate",
+      "content-type": "application/graphql-response+json; charset=utf-8",
+      "content-length": "96",
+      "date": "Fri, 20 Nov 2026 06:28:22 GMT",
+      "connection": "close"
+    },
+    "body": {
+      "data": {
+        "checkUserExists": {
+          "exists": true,
+          "availableWorkspacesCount": 2,
+          "isEmailVerified": true
+        }
+      }
+    }
+  }
+}
