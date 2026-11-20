@@ -11,13 +11,13 @@
 //! without one. It goes away with the reference.
 
 use std::collections::HashMap;
-use std::hash::{Hash, Hasher};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use base64::Engine;
 use crm_exec::Caller;
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 
 /// How long an answer is kept per credential.
 pub const CACHE_FOR: Duration = Duration::from_secs(60);
@@ -56,13 +56,16 @@ impl std::fmt::Display for CallerError {
 pub struct CallerResolver {
     client: reqwest::Client,
     upstream: String,
-    cache: Mutex<HashMap<u64, (Instant, Caller)>>,
+    cache: Mutex<HashMap<CacheKey, (Instant, Caller)>>,
 }
 
-fn key_of(token: &str) -> u64 {
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    token.hash(&mut hasher);
-    hasher.finish()
+/// What the cache is keyed by: the SHA-256 of the credential. The cache decides who the caller is, so the key must
+/// not be a short or non-cryptographic hash (two credentials sharing a key would share a caller); and the credential
+/// itself is not kept.
+type CacheKey = [u8; 32];
+
+fn key_of(token: &str) -> CacheKey {
+    Sha256::digest(token.as_bytes()).into()
 }
 
 /// The claims of a JWT, read without verifying it: the reference verifies the same token when it is asked.
@@ -227,6 +230,19 @@ mod tests {
         assert_eq!(claims["type"], "API_KEY");
         assert!(claims_of("not-a-token").is_none());
         assert_ne!(key_of(&token), key_of("another"));
+        // the key is the SHA-256 of the credential (the digest of "abc" is the standard test vector), the same for the
+        // same credential, and it does not hold the credential
+        assert_eq!(
+            key_of("abc")
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert_eq!(key_of(&token), key_of(&token));
+        assert!(!key_of(&token)
+            .windows(8)
+            .any(|window| token.as_bytes().windows(8).any(|part| part == window)));
     }
 
     #[tokio::test]
