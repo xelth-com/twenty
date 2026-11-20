@@ -263,11 +263,20 @@ reference      58.4     64.3        125.6
 native        306.2    128.0        566.9
 ```
 
-**Native writes are slower than the reference here**, by 2x (update) to 5x (create) in a debug build: a create makes four reads (the two position extremes, the id, the unique fields) and one `apply` (a transaction, the row, its event), each a statement of the embedded engine, and a batch of 60 does its relation, unique and id checks per record. No optimisation was attempted (WP-037 asks for correctness first); the reads can be one statement and the checks can be batched.
+**Native writes are slower than the reference here**, by 2x (update) to 5x (create) in a debug build: a create reads the two position extremes, looks the id up, checks the unique and relation fields, and then makes one `apply` (a transaction: the row and its event) - each a call into the embedded engine, in a debug build - and a batch of 60 does its id, unique and relation checks per record. No optimisation was attempted (WP-037 asks for correctness first); the reads can be one statement and the checks can be batched.
 
 ## 9. The read oracle still equal
 
-ORACLE
+`node eck/corpus/tools/native-replay.mjs` (all record reads of the corpus, 484 requests) on a **fresh copy** of the import (`native-store-051` copied to `native-store-037-oracle`, `LOCK` left out), from a copy of the binary whose build had just finished: `gw037-oracle.exe`, SHA-256 beginning `8348e019384e3c5e` (`crm-difftest` rebuilt in the same session), with `ECK_CRM_NATIVE_WRITES` unset, writes off:
+
+```
+replayed 484   equal 374   key_order 0   unsupported 110   different 0   errors 0
+```
+
+Two things had to be done to get there, neither of them a defect of the read path:
+
+1. **The reference had moved on since the import**: the twin runs made it create 172 `workflowRun` rows (the standard workflows reacting to the changes of seeded records), so `AggregateWorkflowRuns` and `FindManyWorkflowRuns` differed from a store imported before them (`different 7` on the first replay). The copy was brought up to date with `crm-import --objects workflowRun,agentChatThread` (172 created, 8 unchanged; the mark is rewritten: 39 objects, 40,387 records) and the two operations are equal.
+2. **`FindManyAgentChatThreads` (5 requests) differs and is WP-049's open question 2a / WP-052**: the object is viewer-scoped, the importing key sees six threads, the demo session fewer, and the five requests are answered from the key's six. The replay above names every marked object but `agentChatThread` in `ECK_CRM_NATIVE_OBJECTS`, as WP-049 does, so the five are refused by name (they are among the 110); with the object served, the same run is `equal 380, unsupported 99, different 5`, all five that request. This package neither caused nor changes it.
 
 ## 10. Where the documents and `crm-port` were wrong or silent
 
