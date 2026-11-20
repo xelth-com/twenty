@@ -73,6 +73,12 @@ Nothing below needs a rebuild: the release binaries are in
 3. The stand-in warehouse service of the thin shell (port 3470):
    `cd eck/wms-app/stand-in && PORT=3470 REQUIRE_CALLER=1 TWENTY_URL=http://127.0.0.1:3410 node server.mjs`.
 
+The API key of the reference that the tools read (`<key file>` above) was in
+a session scratchpad that a reboot may clear. A copy is kept at
+`C:\Users\Dmytro\twenty-crm-wt\private\ref-api-key.txt` - outside every
+repository; never printed, committed or put on a command line. Briefs and
+commands should name that path from now on.
+
 ## Things to know before the first build
 
 - `eck/target` is empty: it was deleted whole for disk space. The first
