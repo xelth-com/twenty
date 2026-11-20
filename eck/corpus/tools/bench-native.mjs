@@ -6,6 +6,9 @@
 // with its nodes' to-one relations) for an opportunity whose relations hold at most one record each, without the one relation
 // the store cannot answer (`calendarEventTargets`: a withheld field), and the same page counting only (`totalCount` of every relation).
 //
+// `--text-order` (WP-053) times a text-ordered first page of People (about 1,200 records) and of the largest imported table (the
+// timeline, about 21,000), beside the same page ordered by a field that is not text, and a scrolled window.
+//
 // The requests are the corpus's: the first page of the seeded People view (FindManyPeople, limit 60, ordered by
 // position, the most frequent selection) and the count under it (AggregatePeople). The reference is asked with the
 // API key (never printed) at most once a second, from this machine through the tunnel the other tools use, so its
@@ -24,6 +27,7 @@ const REF = 'http://127.0.0.1:3411';
 const PORT = opt('port', '3410');
 const GW = `http://127.0.0.1:${PORT}`;
 const relations = args.includes('--relations');
+const textOrder = args.includes('--text-order');
 
 const PEOPLE = `query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { __typename avatarFile { fileId label extension url __typename } company { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } companyId createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } deletedAt emails { primaryEmail additionalEmails __typename } id jobTitle linkedinLink { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } name { firstName lastName __typename } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode __typename } __typename } position updatedAt } cursor __typename } pageInfo { hasNextPage hasPreviousPage startCursor endCursor __typename } totalCount __typename } }`;
 const COUNT = 'query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }';
@@ -59,7 +63,17 @@ const countsOnly = (query, names) => names.reduce((q, n) => {
   const span = fieldSpan(q, n);
   return span ? `${q.slice(0, span[0])}${n} { totalCount }${q.slice(span[1])}` : q;
 }, query);
-const requests = relations ? [] : [
+const TIMELINE = 'query T($orderBy: [TimelineActivityOrderByInput], $limit: Int, $offset: Int) { timelineActivities(orderBy: $orderBy first: $limit offset: $offset) { edges { node { id name createdAt happensAt linkedRecordCachedName } } pageInfo { hasNextPage } totalCount } }';
+const textRequests = [
+  ['People, first page by position (not text)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ position: 'AscNullsFirst' }] }],
+  ['People, first page by name.firstName (text)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ name: { firstName: 'AscNullsLast' } }] }],
+  ['People, offset 600 by name.lastName (text)', PEOPLE, { filter: {}, limit: 60, offset: 600, orderBy: [{ name: { lastName: 'AscNullsLast' } }] }],
+  ['People, two text terms (lastName, firstName)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ name: { lastName: 'AscNullsLast' } }, { name: { firstName: 'DescNullsFirst' } }] }],
+  ['Timeline (21,000), first page by createdAt (not text)', TIMELINE, { limit: 60, orderBy: [{ createdAt: 'DescNullsLast' }] }],
+  ['Timeline (21,000), first page by name (text)', TIMELINE, { limit: 60, orderBy: [{ name: 'AscNullsLast' }] }],
+  ['Timeline (21,000), offset 10000 by linkedRecordCachedName (text)', TIMELINE, { limit: 60, offset: 10000, orderBy: [{ linkedRecordCachedName: 'AscNullsLast' }] }],
+];
+const requests = textOrder ? textRequests : relations ? [] : [
   ['FindManyPeople, first page (limit 60, by position)', PEOPLE, { filter: {}, limit: 60, orderBy: [{ position: 'AscNullsFirst' }] }],
   ['FindManyPeople, a scrolled window (limit 60, offset 600)', PEOPLE, { filter: {}, limit: 60, offset: 600, orderBy: [{ position: 'AscNullsFirst' }] }],
   ['AggregatePeople, no filter (totalCount)', COUNT, { filter: {} }],

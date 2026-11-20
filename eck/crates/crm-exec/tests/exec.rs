@@ -2253,3 +2253,65 @@ fn a_stored_text_with_nul_refuses_the_ordering_by_name() {
         assert!(message.contains("U+0000"), "{message}");
     });
 }
+
+/// The real limit: 50,001 matching records are refused by name and 50,000 are sorted. Slow (about 100,000 rows are written), so
+/// it is ignored by default; run it with `cargo test -p crm-exec --test exec -- --ignored the_real_scan_limit`.
+#[test]
+#[ignore]
+fn the_real_scan_limit_refuses_fifty_thousand_and_one_and_sorts_fifty_thousand() {
+    run(async {
+        let f = collating(Vec::new(), crm_exec::TEXT_ORDER_SCAN_MAX).await;
+        let ws = workspace();
+        // the fixture already holds 5 live people (and one deleted); add 49,995 live ones: 50,000 in all
+        let mut n: u128 = 100;
+        for _ in 0..10 {
+            let mut changes = Vec::new();
+            for _ in 0..5_000 {
+                if n >= 100 + 49_995 {
+                    break;
+                }
+                changes.push(create(
+                    &ws,
+                    PERSON,
+                    n,
+                    json!({"jobTitle": format!("title {:06}", n % 1000)}),
+                ));
+                n += 1;
+            }
+            if changes.is_empty() {
+                break;
+            }
+            f.store
+                .apply(WriteBatch {
+                    at: "2026-11-19T00:00:00.000000Z".into(),
+                    actor: json!({"test": true}),
+                    changes,
+                })
+                .await
+                .unwrap();
+        }
+        let ordering = json!({"orderBy": [{"jobTitle": "AscNullsLast"}], "limit": 3});
+        let data = page(&f, ordering.clone()).await;
+        assert_eq!(data["people"]["totalCount"], 50_000);
+        assert_eq!(numbers(&data, "people").len(), 3);
+        // one more makes 50,001 matching records: refused by name, never cut
+        f.store
+            .apply(WriteBatch {
+                at: "2026-11-19T00:00:00.000000Z".into(),
+                actor: json!({"test": true}),
+                changes: vec![create(
+                    &ws,
+                    PERSON,
+                    99_999_999,
+                    json!({"jobTitle": "one more"}),
+                )],
+            })
+            .await
+            .unwrap();
+        let message = refused(&f, ordering).await;
+        assert!(
+            message.contains("more than 50000 records") && message.contains("stored sort key"),
+            "{message}"
+        );
+    });
+}
