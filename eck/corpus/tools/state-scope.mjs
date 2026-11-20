@@ -66,6 +66,10 @@ for (const i of ids) if (!rootNames.has(i.field)) throw new Error(`id source for
 
 const out = {
   reference: 'Twenty v2.59.3',
+  locale: {
+    value: 'en',
+    evidence: 'asked of the reference (2026-11-20): the labels of objects and the names of views come back translated by x-locale (de-DE: "Reaktion auf Chat-Nachricht", "Alle Aufgaben"); no x-locale answers as en; the frontend of the corpus sends x-locale: en. The copy is imported with x-locale: en and answers a request only when it asks for en or for none',
+  },
   roots,
   forms: [
     {
@@ -97,11 +101,17 @@ const out = {
   paging: [
     {
       field: 'objects', arg: 'paging', import_args: { paging: { first: 1000 } },
-      evidence: 'corpus ObjectMetadataItems asks first: 1000; a page of the first N with N at least the number of stored edges, the last page, is the whole stored list (checked live against the reference with other values of N)',
+      evidence: 'corpus ObjectMetadataItems asks first: 1000. Asked of the reference (2026-11-20, 48 objects): first 48, 49, 100 and 1000 answer the same body, hasNextPage false, the same cursors; first 47 answers 47 edges and hasNextPage true. So a page of the first N with N at least the number of stored edges is the whole stored list',
     },
   ],
   only_null: [
     { type: 'NavigationMenuItem', field: 'targetRecordIdentifier', reason: 'the label and image of the record a menu item points at are read from that record (derived from records); served only where the item points at none, i.e. where it is null' },
+  ],
+  frontend_queries: [
+    {
+      operation: 'ObjectMetadataItems',
+      evidence: 'the full-selection query of `objects` does not enter Object twice on a path, so it has no Relation.sourceObjectMetadata / targetObjectMetadata below Object.fieldsList, which ObjectMetadataItems selects (crates/crm-state: the corpus query read from the state of the committed answers is refused with "Relation.sourceObjectMetadata is not in the imported state"); the importer asks the frontend own query as well',
+    },
   ],
   no_state_operations: [
     { operation: 'trackAnalytics', evidence: 'document 10, section 5: page-view analytics, answered {"success":true}, an analytics sink (class 5)' },

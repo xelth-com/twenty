@@ -19,6 +19,7 @@ use tracing::debug;
 
 use crate::app::AppState;
 use crate::native::{Verdict, SERVED_HEADER};
+use crate::state::StateVerdict;
 
 /// Timeout of the gateway's own `GET /healthz` probe to the Node server.
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -95,6 +96,48 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
         }
         Verdict::Answer(body) => json_response(&body, true),
         Verdict::Refused(body) => json_response(&body, false),
+    }
+}
+
+/// `/metadata` with native state serving on (WP-062): a POST of a JSON document is read and either answered
+/// from the stored state, refused, or forwarded with its body unchanged - and a mutation that is forwarded
+/// marks the stored state stale first. Any other body (a file upload) is forwarded as a stream after the
+/// state has been marked stale; every other method goes straight to the proxy.
+pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
+    let Some(serving) = state.native.as_ref().and_then(|n| n.state()).cloned() else {
+        return forward(State(state), req).await;
+    };
+    if req.method() != axum::http::Method::POST {
+        return forward(State(state), req).await;
+    }
+    let is_json = req
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.to_ascii_lowercase().contains("json"));
+    if !is_json {
+        return match serving.note_unreadable("not JSON").await {
+            StateVerdict::Refused(body) => json_response(&body, false),
+            _ => forward(State(state), req).await,
+        };
+    }
+    let (parts, body) = req.into_parts();
+    let bytes = match axum::body::to_bytes(body, MAX_GRAPHQL_BODY).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    let locale = parts
+        .headers
+        .get("x-locale")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    match serving.handle(&bytes, locale.as_deref()).await {
+        StateVerdict::Forward => {
+            let req = Request::from_parts(parts, Body::from(bytes));
+            forward(State(state), req).await
+        }
+        StateVerdict::Answer(body) => json_response(&body, true),
+        StateVerdict::Refused(body) => json_response(&body, false),
     }
 }
 

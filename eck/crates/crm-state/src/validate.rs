@@ -127,19 +127,23 @@ pub fn check(
     for d in &doc.definitions {
         if let gql::Definition::Fragment(f) = d {
             if !c.used_fragments.contains(&f.name) {
-                return Err(Refusal::new(
-                    "validation",
-                    format!("fragment {} is never used", f.name),
-                ));
+                c.error(
+                    format!("Fragment \"{}\" is never used.", f.name),
+                    f.position,
+                );
             }
         }
     }
     for def in op.variables {
         if !c.used_vars.contains(&def.name) {
-            return Err(Refusal::new(
-                "validation",
-                format!("variable ${} is never used", def.name),
-            ));
+            let message = match op.name {
+                Some(n) => format!(
+                    "Variable \"${}\" is never used in operation \"{n}\".",
+                    def.name
+                ),
+                None => format!("Variable \"${}\" is never used.", def.name),
+            };
+            c.error(message, def.position);
         }
     }
     for (name, ty) in &c.var_types {
@@ -696,6 +700,26 @@ mod tests {
     }
 
     #[test]
+    fn an_unused_variable_and_an_unused_fragment_are_the_references_errors() {
+        // as the reference words and places them (probed: `query Q($a: Int) { getViews { id } }` -> column 9;
+        // `{ getViews { id } } fragment F on View { id }` -> column 21)
+        let e = run("query Q($a: Int) { items { id } }", Value::Null)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (e.message.as_str(), e.line, e.column),
+            ("Variable \"$a\" is never used in operation \"Q\".", 1, 9)
+        );
+        let e = run("{ items { id } } fragment F on Item { id }", Value::Null)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (e.message.as_str(), e.line, e.column),
+            ("Fragment \"F\" is never used.", 1, 18)
+        );
+    }
+
+    #[test]
     fn selection_rules_for_leaves_and_objects() {
         let e = run("{ items { id { x } } }", Value::Null).unwrap().unwrap();
         assert_eq!(
@@ -715,15 +739,18 @@ mod tests {
             "validation"
         );
         assert_eq!(
-            run("query Q($a: Int) { items { id } }", Value::Null)
+            run("query Q($a: Int, $b: Int) { items { id } }", Value::Null)
                 .unwrap_err()
                 .kind,
             "validation"
         );
         assert_eq!(
-            run("{ items { id } } fragment F on Item { id }", Value::Null)
-                .unwrap_err()
-                .kind,
+            run(
+                "{ items { id nmae } } fragment F on Item { id }",
+                Value::Null
+            )
+            .unwrap_err()
+            .kind,
             "validation"
         );
     }

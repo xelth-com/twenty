@@ -417,7 +417,7 @@ mod tests {
     fn config() -> Config {
         Config::parse(
             &json!({
-                "reference": "test",
+                "reference": "test", "locale": {"value": "en", "evidence": "t"},
                 "roots": [
                     {"field": "items", "import": true, "serve": true, "evidence": "t"},
                     {"field": "item", "import": true, "serve": true, "evidence": "t"},
@@ -425,7 +425,7 @@ mod tests {
                 ],
                 "forms": [], "ids": [], "omit": [], "secret_words": [], "asked_by_the_frontend": [],
                 "derived": [{"field": "items", "arg": "owner", "item_field": "name", "op": "eq", "evidence": "t"}],
-                "paging": [], "only_null": [], "no_state_operations": []
+                "paging": [], "only_null": [], "frontend_queries": [], "no_state_operations": []
             })
             .to_string(),
         )

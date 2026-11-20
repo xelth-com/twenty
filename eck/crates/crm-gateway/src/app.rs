@@ -73,5 +73,8 @@ pub fn router_with(
     if state.native.is_some() {
         router = router.route("/graphql", any(proxy::graphql));
     }
+    if state.native.as_ref().is_some_and(|n| n.state().is_some()) {
+        router = router.route("/metadata", any(proxy::metadata));
+    }
     Ok(router.fallback(proxy::forward).with_state(state))
 }

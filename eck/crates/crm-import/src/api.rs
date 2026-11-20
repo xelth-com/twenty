@@ -112,6 +112,8 @@ pub struct HttpApi {
     retry: RetryPolicy,
     sent: Mutex<VecDeque<Instant>>,
     requests: AtomicU64,
+    /// `x-locale` of the requests to `/metadata`, when set (the workspace state is imported in one).
+    locale: Option<String>,
 }
 
 impl HttpApi {
@@ -136,7 +138,15 @@ impl HttpApi {
             retry,
             sent: Mutex::new(VecDeque::new()),
             requests: AtomicU64::new(0),
+            locale: None,
         })
+    }
+
+    /// Send `x-locale: <locale>` with every request to `/metadata`: the reference translates the
+    /// labels and names of the workspace by it.
+    pub fn with_locale(mut self, locale: &str) -> Self {
+        self.locale = Some(locale.to_string());
+        self
     }
 
     /// How many requests were sent, retries included.
@@ -188,13 +198,13 @@ impl TwentyApi for HttpApi {
         let mut rate_tries = 0u32;
         loop {
             self.throttle().await;
-            let sent = self
-                .client
-                .post(&url)
-                .bearer_auth(&self.key.0)
-                .json(&body)
-                .send()
-                .await;
+            let mut request = self.client.post(&url).bearer_auth(&self.key.0).json(&body);
+            if let Some(locale) = &self.locale {
+                if endpoint == Endpoint::Metadata {
+                    request = request.header("x-locale", locale);
+                }
+            }
+            let sent = request.send().await;
             let (status, text) = match sent {
                 Ok(response) => {
                     let status = response.status().as_u16();

@@ -103,3 +103,96 @@ fn prune_set(
     set.items = keep;
     Ok(())
 }
+
+/// The query with the arguments `args` put on the root field `field` (a form of the field that the
+/// full-selection query, which asks for no arguments, does not ask): `objects` becomes
+/// `objects(paging: {first: 1000})`. A value is a JSON value of the kinds an argument takes; an
+/// integer has to fit 32 bits, which is all the parser's number type is built from.
+pub fn with_arguments(
+    query_text: &str,
+    field: &str,
+    args: &serde_json::Map<String, serde_json::Value>,
+) -> Result<String, Refusal> {
+    let mut doc = query::parse(query_text)?;
+    let mut found = false;
+    for def in &mut doc.definitions {
+        let set = match def {
+            Definition::Operation(OperationDefinition::Query(q)) => &mut q.selection_set,
+            Definition::Operation(OperationDefinition::SelectionSet(s)) => s,
+            _ => continue,
+        };
+        for item in &mut set.items {
+            if let Selection::Field(f) = item {
+                if f.name == field {
+                    f.arguments = args
+                        .iter()
+                        .map(|(k, v)| Ok((k.clone(), to_value(v)?)))
+                        .collect::<Result<_, Refusal>>()?;
+                    found = true;
+                }
+            }
+        }
+    }
+    if !found {
+        return Err(Refusal::new(
+            "validation",
+            format!("the query has no root field {field}"),
+        ));
+    }
+    Ok(doc.to_string())
+}
+
+fn to_value(v: &serde_json::Value) -> Result<gql::Value<'static, String>, Refusal> {
+    use serde_json::Value as J;
+    Ok(match v {
+        J::Null => gql::Value::Null,
+        J::Bool(b) => gql::Value::Boolean(*b),
+        J::String(s) => gql::Value::String(s.clone()),
+        J::Number(n) => match n.as_i64().and_then(|i| i32::try_from(i).ok()) {
+            Some(i) => gql::Value::Int(i.into()),
+            None => match n.as_f64() {
+                Some(f) if !n.is_i64() && !n.is_u64() => gql::Value::Float(f),
+                _ => {
+                    return Err(Refusal::new(
+                        "argument-form",
+                        "an integer that does not fit 32 bits",
+                    ))
+                }
+            },
+        },
+        J::Array(a) => gql::Value::List(a.iter().map(to_value).collect::<Result<_, _>>()?),
+        J::Object(m) => gql::Value::Object(
+            m.iter()
+                .map(|(k, v)| Ok((k.clone(), to_value(v)?)))
+                .collect::<Result<_, Refusal>>()?,
+        ),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_form_of_a_root_field_is_put_into_the_query() {
+        let q = with_arguments(
+            "query Q { objects { edges { node { id } } } other { id } }",
+            "objects",
+            json!({"paging": {"first": 1000}}).as_object().unwrap(),
+        )
+        .unwrap();
+        let doc = query::parse(&q).unwrap();
+        let op = query::pick_operation(&doc, None).unwrap();
+        let Selection::Field(f) = &op.selection.items[0] else {
+            panic!()
+        };
+        let vars = serde_json::Map::new();
+        let args = query::resolve_args(&f.arguments, &vars).unwrap();
+        assert_eq!(
+            crate::canonical(&serde_json::Value::Object(args)),
+            r#"{"paging":{"first":1000}}"#
+        );
+        assert!(with_arguments("{ a }", "b", &serde_json::Map::new()).is_err());
+    }
+}

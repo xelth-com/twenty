@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// WP-062 acceptance 3: replays the `/metadata` state reads of the corpus against the reference (A, with the API key,
+// queries only) and against the gateway (B, `ECK_CRM_NATIVE_STATE=on`), and prints, per operation: requests, equal,
+// refused (eck_unsupported, with the reason), forwarded, different - and, with --startup, which operations of the
+// 24-request start-up sequence of a session are answered natively.
+//
+//   node eck/corpus/tools/native-state-replay.mjs --key-file <file> [--gateway 127.0.0.1:3450] [--reference 127.0.0.1:3411]
+//        [--per-minute 30] [--report <file.json>] [--startup] [--time] [--max-diffs 10]
+//
+// - The state reads are the operations of document 10 (`non-record-inventory.json`) that are queries whose every root field
+//   `compat/workspace-state.json` serves. Mutations are never sent: not to A, and not to B (a mutation would be forwarded).
+// - B is asked first. A request B refuses by name is counted and not sent to A; one B answers natively is sent to A and the two
+//   answers are compared as text (key order included); one B forwarded is counted (it went to the reference, without a credential).
+// - The key is read inside this program and sent only in an Authorization header; it is never printed or written.
+// - A is paced at --per-minute (default 30, never more than 60).
+// - --time: ObjectMetadataItems and FindAllViews, 5 asks each, the median in ms of B (native) beside A.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { ECK, sleep } from './lib.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
+const flag = (name) => args.includes(`--${name}`);
+const keyFile = opt('key-file');
+if (!keyFile) { console.error('usage: native-state-replay.mjs --key-file <file> [--gateway host:port] ...'); process.exit(2); }
+const key = fs.readFileSync(keyFile, 'utf8').trim();
+const [gwHost, gwPort] = opt('gateway', '127.0.0.1:3450').split(':');
+const [refHost, refPort] = opt('reference', '127.0.0.1:3411').split(':');
+const perMinute = Math.min(60, Number(opt('per-minute', '30')));
+const gap = Math.ceil(60000 / perMinute);
+const maxDiffs = Number(opt('max-diffs', '10'));
+const HOST = 'localhost:3410';
+
+let last = 0;
+const post = (host, port, body, { auth, paced } = {}) => new Promise(async (resolve, reject) => {
+  if (paced) { const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now(); }
+  const started = process.hrtime.bigint();
+  const req = http.request({ host, port, path: '/metadata', method: 'POST', headers: { 'content-type': 'application/json', 'x-locale': 'en', host: HOST, origin: `http://${HOST}`, ...(auth ? { authorization: `Bearer ${key}` } : {}) } }, (res) => {
+    const chunks = [];
+    res.on('data', (c) => chunks.push(c));
+    res.on('end', () => {
+      const text = Buffer.concat(chunks).toString('utf8');
+      let json; try { json = JSON.parse(text); } catch { json = { notJson: text.slice(0, 200) }; }
+      resolve({ status: res.statusCode, native: res.headers['x-eck-served'] === 'native', json, text, ms: Number(process.hrtime.bigint() - started) / 1e6 });
+    });
+  });
+  req.on('error', reject);
+  req.end(JSON.stringify(body));
+});
+
+const inventory = JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/non-record-inventory.json'), 'utf8'));
+const config = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/workspace-state.json'), 'utf8'));
+const served = new Set(config.roots.filter((r) => r.serve).map((r) => r.field));
+const opInfo = new Map(inventory.operations.filter((o) => o.endpoint === '/metadata').map((o) => [o.name, o]));
+const isStateRead = (name) => { const o = opInfo.get(name); return o && o.kind === 'query' && o.root_fields.length > 0 && o.root_fields.every((f) => served.has(f)); };
+
+const corpus = path.join(ECK, 'corpus/v2.59.3');
+const sessions = fs.readdirSync(corpus).filter((f) => f.endsWith('.jsonl')).sort();
+const requests = [];
+for (const file of sessions) {
+  for (const line of fs.readFileSync(path.join(corpus, file), 'utf8').split('\n').filter(Boolean)) {
+    const rec = JSON.parse(line);
+    if (rec.request.path !== '/metadata' || !rec.request.body?.query) continue;
+    requests.push({ session: file.replace('.jsonl', ''), seq: rec.seq, name: rec.request.body.operationName ?? '(anonymous)', body: rec.request.body });
+  }
+}
+const reads = requests.filter((r) => isStateRead(r.name));
+
+const stats = new Map();
+const get = (name) => { if (!stats.has(name)) stats.set(name, { requests: 0, equal: 0, refused: new Map(), forwarded: 0, different: [], equalIgnoringOrder: 0 }); return stats.get(name); };
+const diffPath = (a, b, p = '') => {
+  if (JSON.stringify(a) === JSON.stringify(b)) return null;
+  if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) {
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of keys) { const d = diffPath(a[k], b[k], `${p}/${k}`); if (d) return d; }
+    return `${p}: key order`;
+  }
+  return `${p}: ${JSON.stringify(a)?.slice(0, 60)} against ${JSON.stringify(b)?.slice(0, 60)}`;
+};
+const sortedText = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
+
+for (const r of reads) {
+  const s = get(r.name);
+  s.requests += 1;
+  const b = await post(gwHost, gwPort, r.body);
+  if (b.json?.errors?.[0]?.extensions?.code === 'eck_unsupported') {
+    const why = String(b.json.errors[0].message).replace(/^not served natively: /, '').slice(0, 200);
+    s.refused.set(why, (s.refused.get(why) ?? 0) + 1);
+    continue;
+  }
+  if (!b.native) { s.forwarded += 1; continue; }
+  const a = await post(refHost, refPort, r.body, { auth: true, paced: true });
+  if (a.text === b.text) { s.equal += 1; s.equalIgnoringOrder += 1; continue; }
+  if (sortedText(a.json) === sortedText(b.json)) { s.equalIgnoringOrder += 1; }
+  s.different.push(`${r.session} #${r.seq}: ${diffPath(a.json, b.json)}`);
+}
+
+let total = { requests: 0, equal: 0, refused: 0, forwarded: 0, different: 0 };
+console.log('operation\trequests\tequal\trefused\tforwarded\tdifferent');
+for (const [name, s] of [...stats].sort(([x], [y]) => x.localeCompare(y))) {
+  const refused = [...s.refused.values()].reduce((x, y) => x + y, 0);
+  console.log(`${name}\t${s.requests}\t${s.equal}\t${refused}\t${s.forwarded}\t${s.different.length}`);
+  for (const [why, n] of s.refused) console.log(`    refused x${n}: ${why}`);
+  for (const d of s.different.slice(0, maxDiffs)) console.log(`    DIFFERENT ${d}`);
+  total = { requests: total.requests + s.requests, equal: total.equal + s.equal, refused: total.refused + refused, forwarded: total.forwarded + s.forwarded, different: total.different + s.different.length };
+}
+console.log(`TOTAL requests ${total.requests}, equal ${total.equal}, refused ${total.refused}, forwarded ${total.forwarded}, different ${total.different}`);
+
+if (flag('startup')) {
+  // the first 24 requests of session 02: which are state reads, and what the gateway did with each
+  const first = [];
+  for (const line of fs.readFileSync(path.join(corpus, '02-table-views.jsonl'), 'utf8').split('\n').filter(Boolean)) {
+    const rec = JSON.parse(line);
+    first.push({ name: rec.request.body?.operationName ?? `${rec.request.method} ${rec.request.path}`, path: rec.request.path, op: rec.request.path === '/metadata' ? opInfo.get(rec.request.body?.operationName ?? '(anonymous)') : null });
+    if (first.length === 24) break;
+  }
+  console.log('\nthe 24-request start-up sequence (session 02):');
+  first.forEach((f, i) => {
+    const s = stats.get(f.name);
+    let verdict;
+    if (!f.op) verdict = 'not /metadata';
+    else if (f.op.kind !== 'query') verdict = `${f.op.kind}: forwarded`;
+    else if (!isStateRead(f.name)) verdict = `not workspace state (${f.op.root_fields.join(',')})`;
+    else if (s && s.equal === s.requests) verdict = 'ANSWERED NATIVELY, equal';
+    else if (s) verdict = `state read: ${s.equal} of ${s.requests} native and equal, ${[...s.refused.values()].reduce((x, y) => x + y, 0)} refused`;
+    else verdict = 'state read';
+    console.log(`${String(i + 1).padStart(2)} ${f.name}\t${verdict}`);
+  });
+}
+
+if (flag('time')) {
+  console.log('\ntimings (median of 5, ms):');
+  for (const name of ['ObjectMetadataItems', 'FindAllViews']) {
+    const r = reads.find((x) => x.name === name);
+    if (!r) continue;
+    const gwTimes = [], refTimes = [];
+    for (let i = 0; i < 5; i++) {
+      gwTimes.push((await post(gwHost, gwPort, r.body)).ms);
+      refTimes.push((await post(refHost, refPort, r.body, { auth: true, paced: true })).ms);
+    }
+    const med = (xs) => xs.sort((a, b) => a - b)[2].toFixed(1);
+    console.log(`${name}: gateway ${med(gwTimes)} ms, reference ${med(refTimes)} ms`);
+  }
+}
+
+if (opt('report')) fs.writeFileSync(opt('report'), JSON.stringify({ total, operations: Object.fromEntries([...stats].map(([n, s]) => [n, { requests: s.requests, equal: s.equal, refused: Object.fromEntries(s.refused), forwarded: s.forwarded, different: s.different }])) }, null, 1));
+process.exit(total.different === 0 ? 0 : 1);

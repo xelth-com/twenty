@@ -82,6 +82,10 @@ pub struct OnlyNull {
 #[derive(Debug, Clone)]
 pub struct Config {
     pub reference: String,
+    /// The language the state is imported in (`x-locale` of the import's requests). The reference
+    /// translates the labels and names of the workspace by the request's `x-locale`, so the copy
+    /// answers a request only when it asks for this one (or none).
+    pub locale: String,
     pub roots: Vec<RootEntry>,
     pub forms: Vec<ImportForm>,
     pub ids: Vec<IdSource>,
@@ -93,6 +97,11 @@ pub struct Config {
     pub derived: Vec<Derived>,
     pub paging: Vec<PagingRule>,
     pub only_null: Vec<OnlyNull>,
+    /// Operations of the frontend (by name; their text and variables are the corpus's first recorded
+    /// request of that name) that the importer asks as they are, besides the full-selection queries: the
+    /// full selection does not enter a type twice on a path, so a field the frontend selects below such a
+    /// path is only in the copy if its own query was asked. (operation name, evidence)
+    pub frontend_queries: Vec<(String, String)>,
     /// Operations of `/metadata` that change no workspace state: a forwarded mutation of one of
     /// these does not mark the stored state stale. (operation name, evidence)
     pub no_state_operations: Vec<(String, String)>,
@@ -123,6 +132,10 @@ impl Config {
         let v: Value = serde_json::from_str(text).map_err(|e| StateError::Config(e.to_string()))?;
         let mut cfg = Config {
             reference: s(&v, "reference", "file")?,
+            locale: v
+                .get("locale")
+                .ok_or_else(|| StateError::Config("no locale".into()))
+                .and_then(|l| s(l, "value", "locale"))?,
             roots: Vec::new(),
             forms: Vec::new(),
             ids: Vec::new(),
@@ -132,6 +145,7 @@ impl Config {
             derived: Vec::new(),
             paging: Vec::new(),
             only_null: Vec::new(),
+            frontend_queries: Vec::new(),
             no_state_operations: Vec::new(),
         };
         for r in list(&v, "roots")? {
@@ -212,6 +226,12 @@ impl Config {
                 reason: s(r, "reason", "only_null")?,
             });
         }
+        for r in list(&v, "frontend_queries")? {
+            cfg.frontend_queries.push((
+                s(r, "operation", "frontend_queries")?,
+                s(r, "evidence", "frontend_queries")?,
+            ));
+        }
         for r in list(&v, "no_state_operations")? {
             cfg.no_state_operations.push((
                 s(r, "operation", "no_state_operations")?,
@@ -245,6 +265,16 @@ impl Config {
                 .asked_by_the_frontend
                 .iter()
                 .any(|(t, f)| t == type_name && f == field)
+    }
+
+    /// Whether `field(args)` is a form the reader derives from another root (a derivation rule), so
+    /// that storing it would only hide the rule: the importer leaves such roots out.
+    pub fn derives(&self, field: &str, args: &Map<String, Value>) -> bool {
+        args.len() == 1
+            && self
+                .derived
+                .iter()
+                .any(|d| d.field == field && args.contains_key(&d.arg))
     }
 
     pub fn only_null(&self, type_name: &str, field: &str) -> Option<&OnlyNull> {

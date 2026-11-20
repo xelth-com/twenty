@@ -42,6 +42,28 @@ DEFINE FIELD IF NOT EXISTS actor ON crm_event TYPE any;
 DEFINE FIELD IF NOT EXISTS at ON crm_event TYPE string;
 DEFINE TABLE IF NOT EXISTS crm_import_mark SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS data ON crm_import_mark TYPE object FLEXIBLE;
+DEFINE TABLE IF NOT EXISTS crm_state_entity SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS type_name ON crm_state_entity TYPE string;
+DEFINE FIELD IF NOT EXISTS entity_id ON crm_state_entity TYPE string;
+DEFINE FIELD IF NOT EXISTS doc ON crm_state_entity TYPE string;
+DEFINE TABLE IF NOT EXISTS crm_state_root SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS field ON crm_state_root TYPE string;
+DEFINE FIELD IF NOT EXISTS args ON crm_state_root TYPE string;
+DEFINE FIELD IF NOT EXISTS top ON crm_state_root TYPE string;
+DEFINE TABLE IF NOT EXISTS crm_state_mark SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS data ON crm_state_mark TYPE object FLEXIBLE;
+DEFINE TABLE IF NOT EXISTS crm_state_seq SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS seq ON crm_state_seq TYPE int;
+DEFINE TABLE IF NOT EXISTS crm_state_event SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS seq ON crm_state_event TYPE int;
+DEFINE FIELD IF NOT EXISTS batch ON crm_state_event TYPE string;
+DEFINE FIELD IF NOT EXISTS kind ON crm_state_event TYPE string
+    ASSERT $value IN ['created', 'updated', 'destroyed'];
+DEFINE FIELD IF NOT EXISTS what ON crm_state_event TYPE string ASSERT $value IN ['entity', 'root'];
+DEFINE FIELD IF NOT EXISTS name ON crm_state_event TYPE string;
+DEFINE FIELD IF NOT EXISTS before ON crm_state_event TYPE null | string;
+DEFINE FIELD IF NOT EXISTS after ON crm_state_event TYPE null | string;
+DEFINE FIELD IF NOT EXISTS at ON crm_state_event TYPE string;
 ";
 
 /// The tables of objects, for every name in the binding `$tables` (an array
