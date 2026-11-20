@@ -197,13 +197,13 @@ try {
       const label = `createdAt AscNullsFirst, ${one.display} AscNullsLast`;
       if (wanted(label)) record(o.nameSingular, 'text-after-date', label, await compareWhole(o, [{ createdAt: 'AscNullsFirst' }, one.order('AscNullsLast')], null, one.select));
     }
-    // F. a filtered subset: a text leaf that holds an `e` somewhere, ordered by another leaf
-    const filterLeaf = plain.find((l) => !l.display.includes('.') && l.display !== one.display) ?? plain[0];
-    const filterPath = filterLeaf.display.split('.');
-    const filter = filterPath.length === 1 ? { [filterPath[0]]: { ilike: '%e%' } } : { [filterPath[0]]: { [filterPath[1]]: { ilike: '%e%' } } };
+    // F. a filtered subset: the records whose first text leaf holds an `a`, ordered by the second (the same one when there is only
+    // one); a case that selects no record at all says so (`records 0`) - a filter that picks nothing proves nothing
+    const filterPath = one.display.split('.');
+    const filter = filterPath.length === 1 ? { [filterPath[0]]: { ilike: '%a%' } } : { [filterPath[0]]: { [filterPath[1]]: { ilike: '%a%' } } };
     for (const dir of ['AscNullsLast', 'DescNullsFirst']) {
-      const label = `filter ${filterLeaf.display} ilike %e%, ${one.display} ${dir}`;
-      if (wanted(label)) record(o.nameSingular, 'filtered', label, await compareWhole(o, [one.order(dir)], filter, one.select));
+      const label = `filter ${one.display} ilike %a%, ${two.display} ${dir}`;
+      if (wanted(label)) record(o.nameSingular, 'filtered', label, await compareWhole(o, [two.order(dir)], filter, two.select));
     }
   }
 } finally {
