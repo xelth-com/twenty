@@ -52,6 +52,16 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
             continue;
         }
         let file = r["file"].as_str().unwrap();
+        // a root asked in parts (WP-066: `currentWorkspace`): the answer of a part, with the query of that part
+        let part = file
+            .strip_prefix(&format!("{field}.part-"))
+            .and_then(|rest| rest.split('.').next());
+        let root = cfg.root(field).unwrap();
+        match part {
+            Some(p) if !root.parts.iter().any(|x| x == p) => continue,
+            None if !root.parts.is_empty() => continue,
+            _ => {}
+        }
         let response = read_json(&format!("contract/v2.59.3/non-record-state/{file}"));
         if response.get("errors").is_some()
             || response["data"].get(field).is_none_or(Value::is_null) && r["variables"].is_null()
@@ -59,8 +69,12 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
             // answered to the key without data: not a run of the scope
             continue;
         }
+        let query_file = match part {
+            Some(p) => format!("{field}.part-{p}.graphql"),
+            None => format!("{field}.graphql"),
+        };
         let query = fs::read_to_string(eck().join(format!(
-            "contract/v2.59.3/schema/full-selection/{field}.graphql"
+            "contract/v2.59.3/schema/full-selection/{query_file}"
         )))
         .unwrap();
         out.push(Run {

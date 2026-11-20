@@ -17,10 +17,20 @@ fn the_import_queries_leave_out_secrets_and_what_is_derived_from_records() {
     let cfg = common::config();
     let mut omitted: BTreeSet<(String, String)> = BTreeSet::new();
     let mut queries = 0;
-    for root in cfg.roots.iter().filter(|r| r.import) {
+    // a root asked in parts is asked by the part files (WP-066: `currentWorkspace`)
+    let files = cfg.roots.iter().filter(|r| r.import).flat_map(|root| {
+        if root.parts.is_empty() {
+            vec![(root, format!("{}.graphql", root.field))]
+        } else {
+            root.parts
+                .iter()
+                .map(|p| (root, format!("{}.part-{p}.graphql", root.field)))
+                .collect()
+        }
+    });
+    for (root, file) in files {
         let text = fs::read_to_string(common::eck().join(format!(
-            "contract/v2.59.3/schema/full-selection/{}.graphql",
-            root.field
+            "contract/v2.59.3/schema/full-selection/{file}"
         )))
         .unwrap();
         let p = prune(&schema, &cfg, &text).unwrap();
@@ -65,6 +75,7 @@ fn the_import_queries_leave_out_secrets_and_what_is_derived_from_records() {
         ("FrontComponent", "applicationTokenPair"),
         ("Role", "workspaceMembers"),
         ("Webhook", "secret"),
+        ("Workspace", "databaseSchema"),
     ]
     .into_iter()
     .map(|(a, b)| (a.to_string(), b.to_string()))
