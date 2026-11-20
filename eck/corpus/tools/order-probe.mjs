@@ -197,13 +197,23 @@ try {
       const label = `createdAt AscNullsFirst, ${one.display} AscNullsLast`;
       if (wanted(label)) record(o.nameSingular, 'text-after-date', label, await compareWhole(o, [{ createdAt: 'AscNullsFirst' }, one.order('AscNullsLast')], null, one.select));
     }
-    // F. a filtered subset: the records whose first text leaf holds an `a`, ordered by the second (the same one when there is only
-    // one); a case that selects no record at all says so (`records 0`) - a filter that picks nothing proves nothing
-    const filterPath = one.display.split('.');
-    const filter = filterPath.length === 1 ? { [filterPath[0]]: { ilike: '%a%' } } : { [filterPath[0]]: { [filterPath[1]]: { ilike: '%a%' } } };
+    // F. a filtered subset: a text leaf and a needle that select some of the records but not all (found by asking the gateway's own
+    // counts, which cost the reference nothing), ordered by the first leaf; a case that selects no record says so (`records 0`)
+    const total = (await askGateway(`{ ${o.namePlural} { totalCount } }`, {})).json?.data?.[o.namePlural]?.totalCount ?? 0;
+    let chosen = null;
+    for (const leaf of plain) {
+      for (const needle of ['%a%', '%e%', '%o%', '%n%', '%1%', '%t%', '%s%']) {
+        const path = leaf.display.split('.');
+        const f = path.length === 1 ? { [path[0]]: { ilike: needle } } : { [path[0]]: { [path[1]]: { ilike: needle } } };
+        const n = (await askGateway(`query($f: ${upper(o.nameSingular)}FilterInput) { ${o.namePlural}(filter: $f) { totalCount } }`, { f })).json?.data?.[o.namePlural]?.totalCount ?? 0;
+        if (n > total * 0.1 && n < total * 0.9) { chosen = { leaf, needle, f, n }; break; }
+      }
+      if (chosen) break;
+    }
+    if (!chosen) { console.log(`(no text leaf of ${o.nameSingular} selects between 10% and 90% of its ${total} records: no filtered case)`); continue; }
     for (const dir of ['AscNullsLast', 'DescNullsFirst']) {
-      const label = `filter ${one.display} ilike %a%, ${two.display} ${dir}`;
-      if (wanted(label)) record(o.nameSingular, 'filtered', label, await compareWhole(o, [two.order(dir)], filter, two.select));
+      const label = `filter ${chosen.leaf.display} ilike ${chosen.needle} (${chosen.n} of ${total}), ${one.display} ${dir}`;
+      if (wanted(label)) record(o.nameSingular, 'filtered', label, await compareWhole(o, [one.order(dir)], chosen.f, one.select));
     }
   }
 } finally {
