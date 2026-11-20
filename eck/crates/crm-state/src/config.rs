@@ -1,0 +1,255 @@
+//! The data file `eck/compat/workspace-state.json`: which root fields are workspace state, what is
+//! imported and what is served, which forms of a root field's arguments are served and how, and
+//! what is never imported. Nothing in the code names a type, a field or an operation: all of it is
+//! here, and every entry carries the evidence it stands on.
+
+use serde_json::{Map, Value};
+
+use crate::StateError;
+
+/// One root query field.
+#[derive(Debug, Clone)]
+pub struct RootEntry {
+    pub field: String,
+    /// The importer reads it.
+    pub import: bool,
+    /// The gateway answers it from the stored state.
+    pub serve: bool,
+    pub evidence: String,
+}
+
+/// A form of a root field's arguments the importer asks for besides the plain one (the form the
+/// frontend asks).
+#[derive(Debug, Clone)]
+pub struct ImportForm {
+    pub field: String,
+    pub args: Map<String, Value>,
+    pub evidence: String,
+}
+
+/// A root field whose only argument is an id: asked once per entity of a type.
+#[derive(Debug, Clone)]
+pub struct IdSource {
+    pub field: String,
+    pub arg: String,
+    pub entity: String,
+    pub evidence: String,
+}
+
+/// A field of a type that is never imported.
+#[derive(Debug, Clone)]
+pub struct Omitted {
+    pub type_name: String,
+    pub field: String,
+    pub reason: String,
+}
+
+/// `field(arg: V)` is the items of the stored `field()` whose `item_field` is V (`eq`) or is one of
+/// V (`in`).
+#[derive(Debug, Clone)]
+pub struct Derived {
+    pub field: String,
+    pub arg: String,
+    pub item_field: String,
+    pub op: DerivedOp,
+    pub evidence: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DerivedOp {
+    Eq,
+    In,
+}
+
+/// `field(arg: {first: N})` is the stored `import_args` answer when it holds every edge: N is at
+/// least the number of its edges and `hasNextPage` is false.
+#[derive(Debug, Clone)]
+pub struct PagingRule {
+    pub field: String,
+    pub arg: String,
+    pub import_args: Map<String, Value>,
+    pub evidence: String,
+}
+
+/// A field that is derived from records: served only when its stored value is null.
+#[derive(Debug, Clone)]
+pub struct OnlyNull {
+    pub type_name: String,
+    pub field: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct Config {
+    pub reference: String,
+    pub roots: Vec<RootEntry>,
+    pub forms: Vec<ImportForm>,
+    pub ids: Vec<IdSource>,
+    pub omit: Vec<Omitted>,
+    /// A field whose name contains one of these (case-insensitively) is never imported ...
+    pub secret_words: Vec<String>,
+    /// ... unless the frontend's own queries ask for it: (type, field).
+    pub asked_by_the_frontend: Vec<(String, String)>,
+    pub derived: Vec<Derived>,
+    pub paging: Vec<PagingRule>,
+    pub only_null: Vec<OnlyNull>,
+    /// Operations of `/metadata` that change no workspace state: a forwarded mutation of one of
+    /// these does not mark the stored state stale. (operation name, evidence)
+    pub no_state_operations: Vec<(String, String)>,
+}
+
+fn s(v: &Value, key: &str, what: &str) -> Result<String, StateError> {
+    v.get(key)
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .ok_or_else(|| StateError::Config(format!("{what}: no string {key}")))
+}
+
+fn list<'a>(v: &'a Value, key: &str) -> Result<&'a Vec<Value>, StateError> {
+    v.get(key)
+        .and_then(Value::as_array)
+        .ok_or_else(|| StateError::Config(format!("no list {key}")))
+}
+
+fn obj(v: &Value, key: &str, what: &str) -> Result<Map<String, Value>, StateError> {
+    v.get(key)
+        .and_then(Value::as_object)
+        .cloned()
+        .ok_or_else(|| StateError::Config(format!("{what}: no object {key}")))
+}
+
+impl Config {
+    pub fn parse(text: &str) -> Result<Config, StateError> {
+        let v: Value = serde_json::from_str(text).map_err(|e| StateError::Config(e.to_string()))?;
+        let mut cfg = Config {
+            reference: s(&v, "reference", "file")?,
+            roots: Vec::new(),
+            forms: Vec::new(),
+            ids: Vec::new(),
+            omit: Vec::new(),
+            secret_words: Vec::new(),
+            asked_by_the_frontend: Vec::new(),
+            derived: Vec::new(),
+            paging: Vec::new(),
+            only_null: Vec::new(),
+            no_state_operations: Vec::new(),
+        };
+        for r in list(&v, "roots")? {
+            cfg.roots.push(RootEntry {
+                field: s(r, "field", "roots")?,
+                import: r
+                    .get("import")
+                    .and_then(Value::as_bool)
+                    .ok_or_else(|| StateError::Config("roots: no import flag".into()))?,
+                serve: r
+                    .get("serve")
+                    .and_then(Value::as_bool)
+                    .ok_or_else(|| StateError::Config("roots: no serve flag".into()))?,
+                evidence: s(r, "evidence", "roots")?,
+            });
+        }
+        for r in list(&v, "forms")? {
+            cfg.forms.push(ImportForm {
+                field: s(r, "field", "forms")?,
+                args: obj(r, "args", "forms")?,
+                evidence: s(r, "evidence", "forms")?,
+            });
+        }
+        for r in list(&v, "ids")? {
+            cfg.ids.push(IdSource {
+                field: s(r, "field", "ids")?,
+                arg: s(r, "arg", "ids")?,
+                entity: s(r, "entity", "ids")?,
+                evidence: s(r, "evidence", "ids")?,
+            });
+        }
+        for r in list(&v, "omit")? {
+            cfg.omit.push(Omitted {
+                type_name: s(r, "type", "omit")?,
+                field: s(r, "field", "omit")?,
+                reason: s(r, "reason", "omit")?,
+            });
+        }
+        for w in list(&v, "secret_words")? {
+            cfg.secret_words.push(
+                w.as_str()
+                    .ok_or_else(|| StateError::Config("secret_words".into()))?
+                    .to_lowercase(),
+            );
+        }
+        for r in list(&v, "asked_by_the_frontend")? {
+            cfg.asked_by_the_frontend.push((
+                s(r, "type", "asked_by_the_frontend")?,
+                s(r, "field", "asked_by_the_frontend")?,
+            ));
+        }
+        for r in list(&v, "derived")? {
+            let op = match s(r, "op", "derived")?.as_str() {
+                "eq" => DerivedOp::Eq,
+                "in" => DerivedOp::In,
+                other => return Err(StateError::Config(format!("derived: op {other}"))),
+            };
+            cfg.derived.push(Derived {
+                field: s(r, "field", "derived")?,
+                arg: s(r, "arg", "derived")?,
+                item_field: s(r, "item_field", "derived")?,
+                op,
+                evidence: s(r, "evidence", "derived")?,
+            });
+        }
+        for r in list(&v, "paging")? {
+            cfg.paging.push(PagingRule {
+                field: s(r, "field", "paging")?,
+                arg: s(r, "arg", "paging")?,
+                import_args: obj(r, "import_args", "paging")?,
+                evidence: s(r, "evidence", "paging")?,
+            });
+        }
+        for r in list(&v, "only_null")? {
+            cfg.only_null.push(OnlyNull {
+                type_name: s(r, "type", "only_null")?,
+                field: s(r, "field", "only_null")?,
+                reason: s(r, "reason", "only_null")?,
+            });
+        }
+        for r in list(&v, "no_state_operations")? {
+            cfg.no_state_operations.push((
+                s(r, "operation", "no_state_operations")?,
+                s(r, "evidence", "no_state_operations")?,
+            ));
+        }
+        Ok(cfg)
+    }
+
+    pub fn root(&self, field: &str) -> Option<&RootEntry> {
+        self.roots.iter().find(|r| r.field == field)
+    }
+
+    pub fn is_served(&self, field: &str) -> bool {
+        self.root(field).is_some_and(|r| r.serve)
+    }
+
+    /// Whether (type, field) is left out of the import: listed, or its name says secret and the
+    /// frontend does not ask for it.
+    pub fn is_omitted(&self, type_name: &str, field: &str) -> bool {
+        if self
+            .omit
+            .iter()
+            .any(|o| o.type_name == type_name && o.field == field)
+        {
+            return true;
+        }
+        let lower = field.to_lowercase();
+        self.secret_words.iter().any(|w| lower.contains(w.as_str()))
+            && !self
+                .asked_by_the_frontend
+                .iter()
+                .any(|(t, f)| t == type_name && f == field)
+    }
+
+    pub fn only_null(&self, type_name: &str, field: &str) -> Option<&OnlyNull> {
+        self.only_null
+            .iter()
+            .find(|o| o.type_name == type_name && o.field == field)
+    }
+}
