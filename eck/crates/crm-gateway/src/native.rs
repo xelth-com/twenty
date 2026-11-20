@@ -29,6 +29,7 @@ use uuid::Uuid;
 
 use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
+use crate::state::StateServing;
 
 /// The header of a natively answered response.
 pub const SERVED_HEADER: &str = "x-eck-served";
@@ -63,6 +64,9 @@ pub struct Native {
     unserved: Unserved,
     /// `None` unless `ECK_CRM_NATIVE_WRITES=on`.
     writes: Option<Writes>,
+    /// Native serving of workspace state on `/metadata` (WP-062); `None` unless
+    /// `ECK_CRM_NATIVE_STATE=on`.
+    state: Option<Arc<StateServing>>,
 }
 
 impl Native {
@@ -257,7 +261,23 @@ impl Native {
             },
             unserved,
             writes: None,
+            state: None,
         }
+    }
+
+    /// Turns native serving of workspace state on (`ECK_CRM_NATIVE_STATE=on`): the store must hold an
+    /// import of it (`crm-import --state-only`). Its own check of the loopback address is this
+    /// type's: [`Native::open`] has made it.
+    pub async fn enable_state(&mut self) -> anyhow::Result<()> {
+        self.state = Some(Arc::new(
+            StateServing::open(self.store.clone(), self.unserved).await?,
+        ));
+        Ok(())
+    }
+
+    /// The serving of workspace state, when it is on.
+    pub fn state(&self) -> Option<&Arc<StateServing>> {
+        self.state.as_ref()
     }
 
     /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the write definitions are read from the definitions file,

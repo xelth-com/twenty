@@ -13,6 +13,7 @@ pub mod fetch;
 pub mod import;
 pub mod mark;
 pub mod selection;
+pub mod state;
 pub mod verify;
 
 use std::path::{Path, PathBuf};
@@ -47,10 +48,18 @@ pub struct Config {
     /// (`eck/contract/v2.59.3/viewer-scope.json`): the mark carries them
     /// (WP-052). Works with `--mark-only` too.
     pub viewer_scoped: Option<PathBuf>,
+    /// `--state`: also import the workspace state (WP-062); with `--verify`, verify it too.
+    pub state: bool,
+    /// `--state-only`: only the workspace state, no records, no definitions.
+    pub state_only: bool,
+    /// The `eck` directory of a checkout: the schema snapshot, the full-selection queries and the data
+    /// file of the state import are read from it. Default `eck`.
+    pub eck: PathBuf,
 }
 
 pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--viewer-scoped <file>] [--verify [--limit 50]]
        crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c [--viewer-scoped <file>]   (no API call: the mark of an existing store, by counting)
+       crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
@@ -64,6 +73,9 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut mark_only = false;
     let mut limit = 50usize;
     let mut viewer_scoped = None;
+    let mut state = false;
+    let mut state_only = false;
+    let mut eck = PathBuf::from("eck");
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -102,11 +114,22 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--viewer-scoped" => viewer_scoped = Some(PathBuf::from(value("--viewer-scoped")?)),
             "--verify" => verify = true,
             "--mark-only" => mark_only = true,
+            "--state" => state = true,
+            "--state-only" => state_only = true,
+            "--eck" => eck = PathBuf::from(value("--eck")?),
             other => return Err(format!("unknown argument {other}")),
         }
     }
     if page == 0 || rate == 0 {
         return Err("--page and --rate are at least 1".into());
+    }
+    if state_only && (mark_only || objects.is_some()) {
+        return Err(
+            "--state-only imports no records: it takes neither --mark-only nor --objects".into(),
+        );
+    }
+    if mark_only && state {
+        return Err("--mark-only and --state are two different runs".into());
     }
     if mark_only {
         if verify {
@@ -134,6 +157,9 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         mark_only,
         limit,
         viewer_scoped,
+        state,
+        state_only,
+        eck,
     })
 }
 

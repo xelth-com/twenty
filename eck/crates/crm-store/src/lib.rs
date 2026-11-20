@@ -37,6 +37,7 @@ pub mod key;
 pub mod mark;
 mod schema;
 mod standalone;
+pub mod state;
 
 pub use key::{object_source, table_of, KEY_PROJECTION};
 pub use mark::{
@@ -44,6 +45,9 @@ pub use mark::{
     MIN_NATIVE_IMPORT_FORMAT,
 };
 pub use standalone::{Options, StandaloneStore};
+pub use state::{
+    read_state_mark, read_state_rows, StateImport, StateMark, StateStale, StateWritten,
+};
 
 /// Named parameters of a read statement.
 pub type Bindings = serde_json::Map<String, serde_json::Value>;
@@ -100,6 +104,25 @@ pub trait Store: Send + Sync {
     async fn set_import_mark(&self, _mark: &ImportMark) -> Result<(), StoreError> {
         Err(StoreError::Unavailable(
             "this store keeps no import mark".into(),
+        ))
+    }
+
+    /// Replace the stored workspace state (WP-062, see [`state`]) by `import`, in one transaction:
+    /// every row that is new, changed or gone with its event, and the state mark with a new
+    /// generation and no stale flag. The default refuses: a store that cannot keep the state
+    /// cannot serve it.
+    async fn replace_state(&self, _import: StateImport) -> Result<StateWritten, StoreError> {
+        Err(StoreError::Unavailable(
+            "this store keeps no workspace state".into(),
+        ))
+    }
+
+    /// Say that the stored workspace state is no longer the reference's (a mutation was forwarded
+    /// to it): sets the stale flag of the state mark, with the instant and the reason. Does
+    /// nothing when the store holds no state. Cleared by the next [`Store::replace_state`].
+    async fn mark_state_stale(&self, _at: &str, _reason: &str) -> Result<(), StoreError> {
+        Err(StoreError::Unavailable(
+            "this store keeps no workspace state".into(),
         ))
     }
 

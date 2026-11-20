@@ -1,0 +1,355 @@
+//! Native serving of workspace state (WP-062): a `POST /metadata` whose every root field is a
+//! served state read - definitions with their labels and icons, views, page layouts, navigation and
+//! command-menu items, applications and their components - is answered from the stored copy
+//! (`crm-state`), equal to the reference, with `x-eck-served: native`. Everything else goes the way
+//! it goes without this layer. Off by default (`ECK_CRM_NATIVE_STATE=on`), and, like native records,
+//! only on a loopback address.
+//!
+//! **Never a stale answer.** Until view editing is native (WP-064) a mutation on `/metadata` still
+//! goes to the reference, and then the reference has moved and the copy has not. So a mutation that
+//! is forwarded **marks the stored state stale**, in the store, first - unless every root field of it
+//! is on the data file's list of operations that change no workspace state (page-view analytics, the
+//! live-update registrations, the sign-in exchange, the application token pair; each with its
+//! evidence). While the mark is set every state read is forwarded (or refused, per
+//! `ECK_CRM_UNSERVED`) and the log says why. `crm-import --state` imports again and clears it. A
+//! request that cannot be told apart from a mutation (not one JSON object with a query, a file
+//! upload) marks the state stale too; one that the reference would reject at once (a document that
+//! does not parse) does not.
+
+use std::sync::Arc;
+use std::time::SystemTime;
+
+use anyhow::{bail, Context};
+use crm_state::config::Config as StateConfig;
+use crm_state::norm::State;
+use crm_state::query::{collect_fields, parse, pick_operation, OpKind};
+use crm_state::reader::{Outcome, Reader};
+use crm_state::schema::Schema;
+use crm_store::{read_state_mark, read_state_rows, StateMark, StateStale, Store};
+use serde_json::{json, Value};
+use tokio::sync::RwLock;
+use tracing::{info, warn};
+
+use crate::config::Unserved;
+use crate::native::refusal;
+
+/// The schema snapshot and the data file the gateway is built with: fixed by the reference it
+/// serves (Twenty v2.59.3), so they are in the binary.
+const SCHEMA: &str = include_str!("../../../contract/v2.59.3/schema/metadata.json");
+const CONFIG: &str = include_str!("../../../compat/workspace-state.json");
+
+/// What the gateway does with one `POST /metadata`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StateVerdict {
+    /// Answered from the stored state: the JSON body of the response.
+    Answer(Value),
+    /// A state read that is not served: the JSON body of the refusal.
+    Refused(Value),
+    /// Not ours (or not served and `ECK_CRM_UNSERVED=forward`): the proxy.
+    Forward,
+}
+
+struct Loaded {
+    generation: String,
+    state: Arc<State>,
+}
+
+pub struct StateServing {
+    store: Arc<dyn Store>,
+    schema: Schema,
+    config: StateConfig,
+    unserved: Unserved,
+    loaded: RwLock<Option<Loaded>>,
+}
+
+impl StateServing {
+    /// Opens the serving state from a store: the store must hold an import of the workspace state
+    /// of the reference the data file is for.
+    pub async fn open(store: Arc<dyn Store>, unserved: Unserved) -> anyhow::Result<StateServing> {
+        let schema = Schema::from_introspection(
+            &serde_json::from_str::<Value>(SCHEMA).context("the schema snapshot is not JSON")?,
+        )
+        .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let config = StateConfig::parse(CONFIG).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let serving = StateServing {
+            store,
+            schema,
+            config,
+            unserved,
+            loaded: RwLock::new(None),
+        };
+        let Some(mark) = read_state_mark(serving.store.as_ref())
+            .await
+            .context("reading the state mark")?
+        else {
+            bail!(
+                "native state: the store holds no imported workspace state. Run `crm-import --state-only \
+                 --from <the reference> --key-file <file> --to <store directory>` first"
+            );
+        };
+        if mark.reference != serving.config.reference {
+            bail!(
+                "native state: the stored state is of {}, this gateway serves {}",
+                mark.reference,
+                serving.config.reference
+            );
+        }
+        let (state, _) = serving
+            .current()
+            .await
+            .context("loading the stored state")?;
+        info!(
+            entities = state.entities.len(),
+            roots = state.roots.len(),
+            at = %mark.at,
+            stale = mark.stale.is_some(),
+            "native state is on"
+        );
+        if let Some(s) = &mark.stale {
+            warn!(at = %s.at, reason = %s.reason, "the stored workspace state is marked stale: state reads are not served until it is imported again");
+        }
+        Ok(serving)
+    }
+
+    /// The stored state (loaded again when an import replaced it) and the stale flag.
+    async fn current(&self) -> anyhow::Result<(Arc<State>, Option<StateStale>)> {
+        let mark: StateMark = read_state_mark(self.store.as_ref())
+            .await?
+            .ok_or_else(|| anyhow::anyhow!("the store holds no workspace state"))?;
+        {
+            let loaded = self.loaded.read().await;
+            if let Some(l) = loaded.as_ref().filter(|l| l.generation == mark.generation) {
+                return Ok((l.state.clone(), mark.stale));
+            }
+        }
+        let mut loaded = self.loaded.write().await;
+        if let Some(l) = loaded.as_ref().filter(|l| l.generation == mark.generation) {
+            return Ok((l.state.clone(), mark.stale));
+        }
+        let (entities, roots) = read_state_rows(self.store.as_ref()).await?;
+        let state = Arc::new(State::from_rows(entities, roots)?);
+        *loaded = Some(Loaded {
+            generation: mark.generation,
+            state: state.clone(),
+        });
+        Ok((state, mark.stale))
+    }
+
+    fn unserved_verdict(&self, why: String) -> StateVerdict {
+        match self.unserved {
+            Unserved::Forward => {
+                info!(%why, "forwarded: state read not served natively");
+                StateVerdict::Forward
+            }
+            Unserved::Refuse => {
+                info!(%why, "refused: state read not served natively");
+                StateVerdict::Refused(refusal(&why))
+            }
+        }
+    }
+
+    /// The stored state may no longer be the reference's: say so, in the store, before the request
+    /// goes on. When the mark cannot be written the request must not go on: `Err` is the refusal.
+    async fn stale(&self, reason: String) -> Result<(), StateVerdict> {
+        match self.store.mark_state_stale(&timestamp(), &reason).await {
+            Ok(()) => {
+                warn!(%reason, "the stored workspace state is marked stale");
+                Ok(())
+            }
+            Err(error) => {
+                warn!(%error, %reason, "the stale mark could not be written");
+                Err(StateVerdict::Refused(json!({
+                    "errors": [{
+                        "message": format!("the stored workspace state could not be marked stale, so the request is not forwarded: {error}"),
+                        "extensions": { "code": "eck_store_error" }
+                    }],
+                    "data": null
+                })))
+            }
+        }
+    }
+
+    /// A `POST /metadata` that is not a JSON document the layer can read (a file upload, a batch):
+    /// it may change state, so the state is marked stale; the request is forwarded.
+    pub async fn note_unreadable(&self, what: &str) -> StateVerdict {
+        match self
+            .stale(format!(
+                "a /metadata request that is {what} may change workspace state"
+            ))
+            .await
+        {
+            Ok(()) => StateVerdict::Forward,
+            Err(refused) => refused,
+        }
+    }
+
+    /// Decides one JSON body of `POST /metadata`.
+    ///
+    /// `locale` is the request's `x-locale`: the reference translates the labels and names of the
+    /// workspace by it, and the copy is in one language (the data file's), so a request that asks for
+    /// another is not served from it.
+    pub async fn handle(&self, body: &[u8], locale: Option<&str>) -> StateVerdict {
+        let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
+            return self.note_unreadable("not one JSON object").await;
+        };
+        let Some(query) = request.get("query").and_then(Value::as_str) else {
+            return self.note_unreadable("not a GraphQL document").await;
+        };
+        let operation_name = request.get("operationName").and_then(Value::as_str);
+        let variables = request.get("variables").cloned().unwrap_or(Value::Null);
+        // A document the reference rejects before running anything changes nothing.
+        let Ok(doc) = parse(query) else {
+            return StateVerdict::Forward;
+        };
+        let Ok(op) = pick_operation(&doc, operation_name) else {
+            return StateVerdict::Forward;
+        };
+        match op.kind {
+            OpKind::Subscription => StateVerdict::Forward,
+            OpKind::Mutation => {
+                let roots = self
+                    .schema
+                    .mutation
+                    .as_deref()
+                    .and_then(|m| {
+                        collect_fields(&self.schema, &op.fragments, &[op.selection], m).ok()
+                    })
+                    .map(|c| c.into_iter().map(|c| c.name).collect::<Vec<_>>());
+                match roots {
+                    Some(names)
+                        if !names.is_empty()
+                            && names.iter().all(|n| {
+                                self.config.no_state_operations.iter().any(|(o, _)| o == n)
+                            }) =>
+                    {
+                        info!(operations = %names.join(","), "forwarded: a mutation that changes no workspace state");
+                        StateVerdict::Forward
+                    }
+                    Some(names) => match self
+                        .stale(format!(
+                            "a forwarded /metadata mutation: {}",
+                            names.join(",")
+                        ))
+                        .await
+                    {
+                        Ok(()) => StateVerdict::Forward,
+                        Err(refused) => refused,
+                    },
+                    None => match self
+                        .stale(
+                            "a forwarded /metadata mutation whose root fields could not be told"
+                                .into(),
+                        )
+                        .await
+                    {
+                        Ok(()) => StateVerdict::Forward,
+                        Err(refused) => refused,
+                    },
+                }
+            }
+            OpKind::Query => {
+                let ours = match collect_fields(
+                    &self.schema,
+                    &op.fragments,
+                    &[op.selection],
+                    &self.schema.query,
+                ) {
+                    Ok(roots) => {
+                        !roots.is_empty() && roots.iter().all(|c| self.config.is_served(&c.name))
+                    }
+                    Err(_) => false,
+                };
+                if !ours {
+                    return StateVerdict::Forward;
+                }
+                if let Some(asked) = locale
+                    .map(str::trim)
+                    .filter(|l| !l.eq_ignore_ascii_case(&self.config.locale))
+                {
+                    return self.unserved_verdict(format!(
+                        "the request asks for the locale {asked:?}; the stored workspace state is in {:?}",
+                        self.config.locale
+                    ));
+                }
+                let started = std::time::Instant::now();
+                let (state, stale) = match self.current().await {
+                    Ok(s) => s,
+                    Err(e) => {
+                        return self.unserved_verdict(format!(
+                            "the stored workspace state cannot be read: {e}"
+                        ))
+                    }
+                };
+                if let Some(s) = stale {
+                    return self.unserved_verdict(format!(
+                        "the stored workspace state is stale since {}: {}",
+                        s.at, s.reason
+                    ));
+                }
+                let reader = Reader::new(&self.schema, &self.config, &state);
+                match reader.read(query, operation_name, &variables) {
+                    Ok(Outcome::Answered(data)) => {
+                        info!(
+                            operation = operation_name.unwrap_or(""),
+                            ms = started.elapsed().as_millis() as u64,
+                            "state read served natively"
+                        );
+                        StateVerdict::Answer(json!({ "data": data }))
+                    }
+                    Ok(Outcome::Invalid(e)) => {
+                        info!(
+                            operation = operation_name.unwrap_or(""),
+                            "state read is invalid: answered with the reference's validation error"
+                        );
+                        StateVerdict::Answer(json!({ "errors": [e.to_json()] }))
+                    }
+                    Err(refusal) => self.unserved_verdict(refusal.to_string()),
+                }
+            }
+        }
+    }
+}
+
+/// An instant as the store takes it: `2026-11-18T09:30:00.000000Z`.
+fn timestamp() -> String {
+    let since = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default();
+    let secs = since.as_secs() as i64;
+    let (year, month, day) = civil_from_days(secs.div_euclid(86_400));
+    let in_day = secs.rem_euclid(86_400);
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:06}Z",
+        in_day / 3_600,
+        in_day % 3_600 / 60,
+        in_day % 60,
+        since.subsec_micros()
+    )
+}
+
+fn civil_from_days(days: i64) -> (i64, u32, u32) {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    (if month <= 2 { year + 1 } else { year }, month, day)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_timestamp_has_the_stores_form() {
+        let t = timestamp();
+        assert_eq!(t.len(), "2026-11-18T09:30:00.000000Z".len());
+        assert!(t.ends_with('Z') && &t[10..11] == "T");
+        assert_eq!(civil_from_days(0), (1970, 1, 1));
+        assert_eq!(civil_from_days(20_453), (2025, 12, 31));
+    }
+}

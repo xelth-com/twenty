@@ -9,6 +9,10 @@ use anyhow::{bail, Context, Result};
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
 use crm_import::import::{now, ImportContext, Rejects};
 use crm_import::mark::{describe_mark, write_mark};
+use crm_import::state::{
+    import_state, require_eck, state_import_exit_code, state_report, state_verify_exit_code,
+    verify_state, StateFiles,
+};
 use crm_import::verify::Findings;
 use crm_import::{
     beside, import_all, import_exit_code, imported_objects, load_workspace, objects_to_copy,
@@ -110,6 +114,17 @@ async fn run(config: Config) -> Result<i32> {
         Duration::from_secs(60),
         RetryPolicy::default(),
     )?;
+    // The workspace state is imported in one language: the reference translates labels and names by
+    // the request's `x-locale` (the data file says which).
+    let api = if config.state || config.state_only {
+        require_eck(&config.eck)?;
+        api.with_locale(&StateFiles::load(&config.eck)?.config.locale)
+    } else {
+        api
+    };
+    if config.state_only {
+        return run_state_only(&config, &api).await;
+    }
     let beside_dir = beside(&config.to);
     let (workspace, _) = load_workspace(&api, &beside_dir).await?;
     eprintln!(
@@ -186,10 +201,57 @@ async fn run(config: Config) -> Result<i32> {
         }
         code
     };
+    let code = if config.state {
+        let state_code = run_state(&config, &api, &store).await?;
+        code.max(state_code)
+    } else {
+        code
+    };
     eprintln!(
         "{} requests, {:.1}s",
         api.requests_sent(),
         started.elapsed().as_secs_f64()
     );
     Ok(code)
+}
+
+/// `--state-only`: the workspace state, nothing else; the store is made if it is not there.
+async fn run_state_only(config: &Config, api: &HttpApi) -> Result<i32> {
+    if config.verify && !config.to.exists() {
+        bail!("there is no store at {}", config.to.display());
+    }
+    if let Some(parent) = config.to.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent)?;
+    }
+    let store = StandaloneStore::open(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let started = std::time::Instant::now();
+    let code = run_state(config, api, &store).await?;
+    eprintln!(
+        "{} requests, {:.1}s",
+        api.requests_sent(),
+        started.elapsed().as_secs_f64()
+    );
+    Ok(code)
+}
+
+/// The workspace state: imported, or with `--verify` compared with the store.
+async fn run_state(config: &Config, api: &HttpApi, store: &StandaloneStore) -> Result<i32> {
+    require_eck(&config.eck)?;
+    let files = StateFiles::load(&config.eck)?;
+    if config.verify {
+        let (fetch, verified) = verify_state(api, store, &files, true).await?;
+        print!("{}", state_report(&fetch, None, Some(&verified)));
+        Ok(state_verify_exit_code(&fetch, &verified))
+    } else {
+        let done = import_state(api, store, &files, &config.from, &now(), true).await?;
+        print!("{}", state_report(&done.fetch, done.written.as_ref(), None));
+        Ok(state_import_exit_code(&done))
+    }
 }

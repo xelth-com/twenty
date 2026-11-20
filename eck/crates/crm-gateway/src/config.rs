@@ -41,6 +41,10 @@ pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
 /// says; with it off mutations go the way every unserved request goes.
 pub const ENV_NATIVE_WRITES: &str = "ECK_CRM_NATIVE_WRITES";
 
+/// `ECK_CRM_NATIVE_STATE`: `on` answers the `/metadata` reads of workspace state from the store (WP-062); `off`
+/// (the default) leaves `/metadata` to the proxy. Needs `ECK_CRM_NATIVE_STORE`.
+pub const ENV_NATIVE_STATE: &str = "ECK_CRM_NATIVE_STATE";
+
 /// `collate` (the default), `refuse` or `code-point`: what an ordering by a text column
 /// does. Postgres orders text by collation, this store by code point and the
 /// two orders are not equal (eck/docs/notes/first-native-reads.md). `collate` orders in
@@ -273,6 +277,26 @@ impl NativeConfig {
             writes,
         }))
     }
+}
+
+/// Whether `ECK_CRM_NATIVE_STATE` asks for native serving of workspace state: unset, empty or `off` is no,
+/// `on` is yes, anything else is an error that names the variable.
+pub fn native_state_from_lookup(
+    mut lookup: impl FnMut(&str) -> Option<String>,
+) -> anyhow::Result<bool> {
+    match lookup(ENV_NATIVE_STATE)
+        .map(|v| v.trim().to_owned())
+        .as_deref()
+    {
+        None | Some("") | Some("off") => Ok(false),
+        Some("on") => Ok(true),
+        Some(other) => bail!("{ENV_NATIVE_STATE}: must be `off` or `on`, not {other:?}"),
+    }
+}
+
+/// [`native_state_from_lookup`] over the process environment.
+pub fn native_state_from_env() -> anyhow::Result<bool> {
+    native_state_from_lookup(|name| std::env::var(name).ok())
 }
 
 /// Validates the upstream base URL: `http` or `https`, a host, no query, no

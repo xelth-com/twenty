@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use anyhow::Context;
-use crm_gateway::config::{Config, NativeConfig, RecordConfig};
+use crm_gateway::config::{self, Config, NativeConfig, RecordConfig};
 use crm_gateway::native::Native;
 use crm_gateway::{app, record::Recorder};
 use tracing::info;
@@ -46,6 +46,9 @@ async fn run() -> anyhow::Result<()> {
     let native = match &native_config {
         Some(native_config) => {
             let mut native = Native::open(native_config, config.listen).await?;
+            if config::native_state_from_env()? {
+                native.enable_state().await?;
+            }
             if native_config.writes {
                 native
                     .enable_writes(native_config, &config.upstream)
@@ -53,7 +56,15 @@ async fn run() -> anyhow::Result<()> {
             }
             Some(Arc::new(native))
         }
-        None => None,
+        None => {
+            if config::native_state_from_env()? {
+                anyhow::bail!(
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    config::ENV_NATIVE_STATE
+                );
+            }
+            None
+        }
     };
 
     let (recorder, writer) = match RecordConfig::from_env()? {
