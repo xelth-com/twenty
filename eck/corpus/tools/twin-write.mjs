@@ -272,10 +272,24 @@ const runStep = async (s) => {
 /** WP-052: of the records of `chunk`, which hold an `''` (not a null) in which text, on each side; a Map from the A id of a record
  *  to a description of the disagreement. One question per side for the chunk (any text field holds `''`); only when the two answers
  *  differ, one per text field. A side that refuses the question (`eck_unsupported`) is not compared (counted in `emptyTextRefused`). */
-const emptyTextRefused = { n: 0 };
+const emptyTextRefused = { n: 0, compared: 0, leftOut: new Map() };
+/** The text leaves of an object the gateway answers a question about (it refuses by name a filter it cannot make exact, for example
+ *  one on a rich text's markdown); asked once per object, `first: 1`, and the leaves it refuses are counted by name. */
+const askableLeaves = new Map();
+const askable = async (object) => {
+  if (askableLeaves.has(object.nameSingular)) return askableLeaves.get(object.nameSingular);
+  const ok = [];
+  for (const leaf of textLeaves(lib.fieldsOf(object))) {
+    const r = await B.gql(`query { ${object.namePlural}(filter: {and: [${deletedOrNotText}, ${leaf.filter}]}, first: 1) { totalCount } }`, undefined, KEY);
+    if (!IS_REFUSAL(r) && r.json?.data) ok.push(leaf);
+    else emptyTextRefused.leftOut.set(`${object.nameSingular}.${leaf.display}`, IS_REFUSAL(r) ? refusalReason(r) : 'not answered');
+  }
+  askableLeaves.set(object.nameSingular, ok);
+  return ok;
+};
 const emptyTextDifferences = async (object, chunk) => {
   const differing = new Map();
-  const leaves = textLeaves(lib.fieldsOf(object));
+  const leaves = await askable(object);
   if (!leaves.length) return differing;
   const asked = async (side, conditions) => {
     const server = side === 'A' ? A : B;
@@ -290,6 +304,7 @@ const emptyTextDifferences = async (object, chunk) => {
   const use = leaves;
   const [a, b] = [await asked('A', use.map((l) => l.filter)), await asked('B', use.map((l) => l.filter))];
   if (b === null || a === null) { emptyTextRefused.n++; return differing; }
+  emptyTextRefused.compared++;
   if (sameSet(a, b)) return differing;
   for (const leaf of use) {
     const [la, lb] = [await asked('A', [leaf.filter]), await asked('B', [leaf.filter])];
@@ -416,7 +431,8 @@ table('per object (answers)', (r) => [r.object], results);
 const rb = { equal: readbacks.filter((r) => r.outcome === 'equal').length, refused: readbacks.filter((r) => r.outcome === 'refused').length, different: readbacks.filter((r) => r.outcome === 'different').length };
 log(`\nread-backs: ${readbacks.length} records; equal ${rb.equal} (of which absent on both: ${readbacks.filter((r) => r.outcome === 'equal' && !r.present).length}), refused ${rb.refused}, different ${rb.different}`);
 log(`skipped (their record's create was refused): ${skipped}`);
-log(`empty text ('' and null told apart by filter): asked once per read-back chunk of each object, the two sides' sets compared; chunks the gateway refused to answer: ${emptyTextRefused.n}`);
+log(`empty text ('' and null told apart by filter): asked once per read-back chunk of each object, the two sides' sets of records holding an '' compared; chunks compared ${emptyTextRefused.compared}, chunks the gateway refused to answer ${emptyTextRefused.n}`);
+for (const [leaf, why] of emptyTextRefused.leftOut) log(`  left out of the question (the gateway refuses it by name): ${leaf}: ${String(why).slice(0, 140)}`);
 log(`cleanup: ${cleanup.destroyedCalls} destroy calls; records left on either side afterwards: ${cleanup.left}; destroys or checks that failed: ${cleanup.failed}`);
 const reasons = new Map();
 for (const r of results.filter((x) => x.outcome === 'refused')) reasons.set(r.reason, (reasons.get(r.reason) ?? 0) + 1);

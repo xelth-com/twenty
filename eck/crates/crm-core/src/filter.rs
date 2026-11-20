@@ -867,6 +867,61 @@ mod tests {
         assert_eq!(binds["crm_f1"], json!("2026-11-17T23:00:00.120999Z"));
     }
 
+    /// WP-052: the store keeps an `''` apart from a null, and each filter picks what the reference's picks
+    /// (`eck/contract/v2.59.3/empty-text/`, `mixed.classes`): over a column holding a null, an `''` and a value,
+    /// `is NULL` / `eq ""` / `ilike ""` pick the null and the `''`; `is NOT_NULL` the `''` and the value (not the null);
+    /// `neq ""` the value; `in [""]` the `''`; `ilike "%%"` the `''` and the value; `neq "x"` all three.
+    #[test]
+    fn an_empty_text_and_a_null_are_told_apart_by_each_filter() {
+        let null = "(data.jobTitle = NONE OR data.jobTitle = NULL)";
+        let not_null = "(data.jobTitle != NONE AND data.jobTitle != NULL)";
+        // picks the null and the '': the null test, widened with the empty text
+        for filter in [
+            json!({"jobTitle": {"is": "NULL"}}),
+            json!({"jobTitle": {"eq": ""}}),
+            json!({"jobTitle": {"ilike": ""}}),
+            json!({"jobTitle": {"like": ""}}),
+        ] {
+            let (text, binds) = compiled(filter.clone()).unwrap();
+            assert!(
+                text.contains(&format!("({null} OR data.jobTitle = $crm_f0)")),
+                "{filter}: {text}"
+            );
+            assert_eq!(binds["crm_f0"], json!(""), "{filter}");
+        }
+        // picks the '' and the value, never a null: not null (an `''` is stored as `""`, which is not null)
+        let (text, _) = compiled(json!({"jobTitle": {"is": "NOT_NULL"}})).unwrap();
+        assert!(
+            text.contains(not_null) && !text.contains("= $crm_f"),
+            "{text}"
+        );
+        // picks the value only: not null and not the empty text
+        let (text, _) = compiled(json!({"jobTitle": {"neq": ""}})).unwrap();
+        assert!(
+            text.contains(&format!("({not_null} AND data.jobTitle != $crm_f0)")),
+            "{text}"
+        );
+        // picks the '' only: not null and in the list
+        let (text, binds) = compiled(json!({"jobTitle": {"in": [""]}})).unwrap();
+        assert!(
+            text.contains(&format!("({not_null} AND data.jobTitle IN $crm_f0)")),
+            "{text}"
+        );
+        assert_eq!(binds["crm_f0"], json!([""]));
+        // picks the '' and the value: a text, whatever it holds
+        for operator in ["ilike", "like"] {
+            let (text, _) = compiled(json!({"jobTitle": {operator: "%%"}})).unwrap();
+            assert!(text.contains("type::is_string(data.jobTitle)"), "{text}");
+        }
+        // picks all three: not the value `x` (a null and an empty text are not that value)
+        let (text, binds) = compiled(json!({"jobTitle": {"neq": "x"}})).unwrap();
+        assert!(
+            text.contains(&format!("({null} OR data.jobTitle != $crm_f0)")),
+            "{text}"
+        );
+        assert_eq!(binds["crm_f0"], json!("x"));
+    }
+
     #[test]
     fn null_equivalent_text_widens_as_the_reference_does() {
         let (text, _) = compiled(json!({"jobTitle":{"eq":""}})).unwrap();
