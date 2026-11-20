@@ -1,0 +1,24 @@
+{
+  "label": "probe-class-fText-neq \"\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"0e6a5ce8-9016-430a-b6b9-f5d56295fd0b\",\"d33e6021-0743-45c9-9677-1305404596cf\",\"9a838305-3d3b-41eb-88a9-66b9a5bd30f5\",\"05c63de8-45f6-400b-9550-6ab0937c62bd\"]}}, {fText: {neq: \"\"}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "05c63de8-45f6-400b-9550-6ab0937c62bd"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

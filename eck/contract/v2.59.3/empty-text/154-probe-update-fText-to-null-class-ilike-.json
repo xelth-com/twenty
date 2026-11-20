@@ -1,0 +1,24 @@
+{
+  "label": "probe-update-fText-to-null-class-ilike \"\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"05c63de8-45f6-400b-9550-6ab0937c62bd\"]}}, {fText: {ilike: \"\"}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "05c63de8-45f6-400b-9550-6ab0937c62bd"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

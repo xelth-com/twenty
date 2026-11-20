@@ -1,0 +1,24 @@
+{
+  "label": "probe-class-fAddress.addressCity-like \"\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"cb347972-b0e8-44d2-b075-fda0bd0197ac\",\"7ae850cc-8d22-4fce-bf2f-d7215a8b5fb3\"]}}, {fAddress: {addressCity: {like: \"\"}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "cb347972-b0e8-44d2-b075-fda0bd0197ac"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

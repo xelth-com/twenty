@@ -1,0 +1,18 @@
+{
+  "label": "cleanup-check-eckProbes-by-name",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{name: {like: \"wp052-et-eb76c4%\"}}, {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}]}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

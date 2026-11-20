@@ -1,0 +1,18 @@
+{
+  "label": "probe-update-firstName-to-null-class-like \"%%\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"e5c2e959-3827-4e81-8044-5b19b38e48ad\"]}}, {fFullName: {firstName: {like: \"%%\"}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": []
+        }
+      }
+    }
+  }
+}

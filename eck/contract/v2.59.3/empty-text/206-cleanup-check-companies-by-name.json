@@ -1,0 +1,18 @@
+{
+  "label": "cleanup-check-companies-by-name",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ companies(filter: {and: [{name: {like: \"wp052-et-f52ea1%\"}}, {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}]}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

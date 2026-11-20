@@ -1,0 +1,21 @@
+{
+  "label": "aggregate-company.tagline",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ companies { totalCount countNotEmptyTagline countEmptyTagline countUniqueValuesTagline } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 599,
+          "countNotEmptyTagline": 0,
+          "countEmptyTagline": 599,
+          "countUniqueValuesTagline": 0
+        }
+      }
+    }
+  }
+}

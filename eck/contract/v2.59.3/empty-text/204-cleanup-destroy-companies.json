@@ -1,0 +1,23 @@
+{
+  "label": "cleanup-destroy-companies",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation { destroyCompanies(filter: {id: {in: [\"57c5797d-4bf7-47ff-b2f2-e553b159afbf\",\"db6c771d-9ec2-48ea-b930-db152ad26671\"]}}) { id } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyCompanies": [
+          {
+            "id": "57c5797d-4bf7-47ff-b2f2-e553b159afbf"
+          },
+          {
+            "id": "db6c771d-9ec2-48ea-b930-db152ad26671"
+          }
+        ]
+      }
+    }
+  }
+}

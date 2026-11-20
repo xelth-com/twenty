@@ -1,0 +1,18 @@
+{
+  "label": "probe-class-fEmails.primaryEmail-in [\"\"]",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"8a580124-4e44-4221-bc28-f39e020b9887\",\"cb6201d9-b845-4d3a-9dc4-ac6b6951d1e9\"]}}, {fEmails: {primaryEmail: {in: [\"\"]}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": []
+        }
+      }
+    }
+  }
+}

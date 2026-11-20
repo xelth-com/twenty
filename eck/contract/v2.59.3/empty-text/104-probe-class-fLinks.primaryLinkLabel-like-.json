@@ -1,0 +1,24 @@
+{
+  "label": "probe-class-fLinks.primaryLinkLabel-like \"%%\"",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ eckProbes(filter: {and: [{id: {in: [\"1503ce98-1d68-4c0d-842d-ba586b255eea\",\"5884c34a-21b3-40ef-99af-1d322433f1ec\"]}}, {fLinks: {primaryLinkLabel: {like: \"%%\"}}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "edges": [
+            {
+              "node": {
+                "id": "5884c34a-21b3-40ef-99af-1d322433f1ec"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

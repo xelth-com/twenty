@@ -1,0 +1,18 @@
+{
+  "label": "mixed-update-to-null-notnull",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {and: [{id: {in: [\"cdc82d01-0616-4b87-9acd-4baee8790792\"]}}, {avatarUrl: {is: NOT_NULL}}]}, first: 60) { edges { node { id } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "edges": []
+        }
+      }
+    }
+  }
+}

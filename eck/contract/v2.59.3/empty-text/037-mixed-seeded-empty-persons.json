@@ -1,0 +1,37 @@
+{
+  "label": "mixed-seeded-empty-persons",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ people(filter: {avatarUrl: {ilike: \"%%\"}, and: [{avatarUrl: {eq: \"\"}}]}, orderBy: [{id: AscNullsFirst}], first: 3) { edges { node { id avatarUrl } } } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-b01b-46cc-85b9-93b884b7cebe",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b01e-4011-979d-33f260f97529",
+                "avatarUrl": ""
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b023-4180-9da1-6b417beacf0e",
+                "avatarUrl": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

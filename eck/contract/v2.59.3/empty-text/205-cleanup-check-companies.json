@@ -1,0 +1,18 @@
+{
+  "label": "cleanup-check-companies",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "{ companies(filter: {and: [{id: {in: [\"57c5797d-4bf7-47ff-b2f2-e553b159afbf\",\"db6c771d-9ec2-48ea-b930-db152ad26671\"]}}, {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}]}, first: 1) { totalCount } }"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}
