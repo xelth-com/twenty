@@ -7,6 +7,10 @@ use std::time::Duration;
 use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
+use crm_import::identity::{
+    identity_import_exit_code, identity_report, identity_verify_exit_code, identity_verify_report,
+    import_identity, verify_identity,
+};
 use crm_import::import::{now, ImportContext, Rejects};
 use crm_import::mark::{describe_mark, write_mark};
 use crm_import::state::{
@@ -125,6 +129,9 @@ async fn run(config: Config) -> Result<i32> {
     if config.state_only {
         return run_state_only(&config, &api).await;
     }
+    if config.identity {
+        return run_identity(&config, &api).await;
+    }
     let beside_dir = beside(&config.to);
     let (workspace, _) = load_workspace(&api, &beside_dir).await?;
     eprintln!(
@@ -206,6 +213,58 @@ async fn run(config: Config) -> Result<i32> {
         code.max(state_code)
     } else {
         code
+    };
+    eprintln!(
+        "{} requests, {:.1}s",
+        api.requests_sent(),
+        started.elapsed().as_secs_f64()
+    );
+    Ok(code)
+}
+
+/// `--identity`: users, memberships and roles, nothing else. The workspace is the one of the
+/// `definitions.json` beside the store; the store is made if it is not there (`--verify` needs it).
+async fn run_identity(config: &Config, api: &HttpApi) -> Result<i32> {
+    if config.verify && !config.to.exists() {
+        bail!("there is no store at {}", config.to.display());
+    }
+    let path = beside(&config.to).join("definitions.json");
+    let text = std::fs::read(&path).with_context(|| {
+        format!(
+            "reading {} (the workspace's id is read from it; import the records first)",
+            path.display()
+        )
+    })?;
+    let document: serde_json::Value =
+        serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))?;
+    let workspace = crm_auth::WorkspaceId::new(
+        document
+            .get("workspaceId")
+            .and_then(serde_json::Value::as_str)
+            .context("definitions.json has no workspaceId")?,
+    )
+    .map_err(|_| anyhow::anyhow!("the workspace id of definitions.json is not an id"))?;
+    require_eck(&config.eck)?;
+    let reference = StateFiles::load(&config.eck)?.config.reference;
+    let store = StandaloneStore::open(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let started = std::time::Instant::now();
+    let code = if config.verify {
+        let source = crm_import::mark::origin_of(&config.from)?;
+        let verified = verify_identity(api, &store, &workspace, &source, config.limit).await?;
+        print!("{}", identity_verify_report(&verified));
+        identity_verify_exit_code(&verified)
+    } else {
+        let source = crm_import::mark::origin_of(&config.from)?;
+        let done = import_identity(api, &store, &workspace, &reference, &source, &now()).await?;
+        print!("{}", identity_report(&done));
+        identity_import_exit_code(&done)
     };
     eprintln!(
         "{} requests, {:.1}s",

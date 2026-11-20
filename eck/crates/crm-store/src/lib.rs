@@ -32,6 +32,7 @@
 use async_trait::async_trait;
 use uuid::Uuid;
 
+pub mod auth;
 mod index;
 pub mod key;
 pub mod mark;
@@ -39,6 +40,10 @@ mod schema;
 mod standalone;
 pub mod state;
 
+pub use auth::{
+    normalise_email, AttemptKeys, AuthStore, IdentityImport, IdentityMark, IdentityWritten,
+    ImportedUser, MembershipRecord, SessionBy,
+};
 pub use key::{object_source, table_of, KEY_PROJECTION};
 pub use mark::{
     count_records, read_import_mark, ImportMark, MarkedObject, IMPORT_FORMAT,

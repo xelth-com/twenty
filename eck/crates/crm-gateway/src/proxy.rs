@@ -18,6 +18,7 @@ use serde_json::json;
 use tracing::debug;
 
 use crate::app::AppState;
+use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
 use crate::native::{Verdict, SERVED_HEADER};
 use crate::state::StateVerdict;
 
@@ -69,9 +70,21 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     let Some(native) = state.native.clone() else {
         return forward(State(state), req).await;
     };
+    let identity = native.identity().cloned();
     if req.method() != axum::http::Method::POST {
+        // no mutation ever runs on a GET (WP-065 review, decision 1)
+        if let Some(identity) = &identity {
+            if let Some(reply) = identity.gate_get(req.uri().query(), req.headers()) {
+                let cors = identity.cors_for(req.headers());
+                return reply.into_response(&cors);
+            }
+        }
         return forward(State(state), req).await;
     }
+    let peer = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ConnectInfo(addr)| *addr);
     let (parts, body) = req.into_parts();
     let bytes = match axum::body::to_bytes(body, MAX_GRAPHQL_BODY).await {
         Ok(bytes) => bytes,
@@ -86,16 +99,65 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     };
     let authorization = header(header::AUTHORIZATION);
     let host = header(header::HOST);
-    match native
-        .handle_with(&bytes, authorization.as_deref(), host.as_deref())
-        .await
-    {
+    // native identity: no caller, no answer (and an identity operation is answered here)
+    let mut authenticated = None;
+    if let Some(identity) = &identity {
+        match gate(identity, &parts, peer, &bytes, Endpoint::Graphql).await {
+            Gated::Respond(response) => return response,
+            Gated::Pass(auth) => authenticated = Some(auth),
+        }
+    }
+    let verdict = match &authenticated {
+        Some(auth) => native.handle_authenticated(&bytes, auth).await,
+        None => {
+            native
+                .handle_with(&bytes, authorization.as_deref(), host.as_deref())
+                .await
+        }
+    };
+    let mut response = match verdict {
         Verdict::Forward => {
             let req = Request::from_parts(parts, Body::from(bytes));
-            forward(State(state), req).await
+            return forward(State(state), req).await;
         }
         Verdict::Answer(body) => json_response(&body, true),
         Verdict::Refused(body) => json_response(&body, false),
+    };
+    if let Some(identity) = &identity {
+        crate::identity::reply::apply_cors(
+            response.headers_mut(),
+            &identity.cors_for(&parts.headers),
+        );
+    }
+    response
+}
+
+/// What the gate of native identity decided, with a reply already turned into the HTTP response.
+enum Gated {
+    Respond(Response),
+    Pass(Authenticated),
+}
+
+/// Runs the gate of native identity on a POST.
+async fn gate(
+    identity: &Identity,
+    parts: &axum::http::request::Parts,
+    peer: Option<SocketAddr>,
+    body: &[u8],
+    endpoint: Endpoint,
+) -> Gated {
+    let ctx = RequestCtx {
+        method: parts.method.as_str(),
+        headers: &parts.headers,
+        peer,
+        endpoint,
+    };
+    match identity.gate(&ctx, body).await {
+        Gate::Reply(reply) => {
+            let cors = identity.cors_for(&parts.headers);
+            Gated::Respond(reply.into_response(&cors))
+        }
+        Gate::Pass(auth) => Gated::Pass(auth),
     }
 }
 
@@ -104,12 +166,71 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
 /// marks the stored state stale first. Any other body (a file upload) is forwarded as a stream after the
 /// state has been marked stale; every other method goes straight to the proxy.
 pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
-    let Some(serving) = state.native.as_ref().and_then(|n| n.state()).cloned() else {
-        return forward(State(state), req).await;
-    };
+    let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
+    let serving = state.native.as_ref().and_then(|n| n.state()).cloned();
     if req.method() != axum::http::Method::POST {
+        // no mutation ever runs on a GET (WP-065 review, decision 1)
+        if let Some(identity) = &identity {
+            if let Some(reply) = identity.gate_get(req.uri().query(), req.headers()) {
+                let cors = identity.cors_for(req.headers());
+                return reply.into_response(&cors);
+            }
+        }
         return forward(State(state), req).await;
     }
+    if let Some(identity) = &identity {
+        // native identity: an identity operation is answered here, anything else needs a caller
+        let peer = req
+            .extensions()
+            .get::<ConnectInfo<SocketAddr>>()
+            .map(|ConnectInfo(addr)| *addr);
+        let is_json = req
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.to_ascii_lowercase().contains("json"));
+        let (parts, body) = req.into_parts();
+        let bytes = match axum::body::to_bytes(body, MAX_GRAPHQL_BODY).await {
+            Ok(bytes) => bytes,
+            Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+        };
+        if !is_json {
+            // a body that is not JSON (a file upload) cannot be an identity operation; it needs a caller
+            let ctx = RequestCtx {
+                method: parts.method.as_str(),
+                headers: &parts.headers,
+                peer,
+                endpoint: Endpoint::Metadata,
+            };
+            match identity.gate(&ctx, &[]).await {
+                Gate::Reply(reply) => {
+                    return reply.into_response(&identity.cors_for(&parts.headers));
+                }
+                Gate::Pass(_) => {}
+            }
+        } else {
+            match gate(identity, &parts, peer, &bytes, Endpoint::Metadata).await {
+                Gated::Respond(response) => return response,
+                Gated::Pass(_) => {}
+            }
+        }
+        let req = Request::from_parts(parts, Body::from(bytes));
+        return metadata_authenticated(state, serving, req).await;
+    }
+    metadata_authenticated(state, serving, req).await
+}
+
+/// The rest of `/metadata` once there is a caller (or identity is off): the stored state answers what it
+/// can, anything else goes to the proxy.
+async fn metadata_authenticated(
+    state: AppState,
+    serving: Option<std::sync::Arc<crate::state::StateServing>>,
+    req: Request,
+) -> Response {
+    let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
+    let Some(serving) = serving else {
+        return forward(State(state), req).await;
+    };
     let is_json = req
         .headers()
         .get(header::CONTENT_TYPE)
@@ -131,14 +252,21 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
         .get("x-locale")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
-    match serving.handle(&bytes, locale.as_deref()).await {
+    let mut response = match serving.handle(&bytes, locale.as_deref()).await {
         StateVerdict::Forward => {
             let req = Request::from_parts(parts, Body::from(bytes));
-            forward(State(state), req).await
+            return forward(State(state), req).await;
         }
         StateVerdict::Answer(body) => json_response(&body, true),
         StateVerdict::Refused(body) => json_response(&body, false),
+    };
+    if let Some(identity) = &identity {
+        crate::identity::reply::apply_cors(
+            response.headers_mut(),
+            &identity.cors_for(&parts.headers),
+        );
     }
+    response
 }
 
 fn json_response(body: &serde_json::Value, native: bool) -> Response {
@@ -162,6 +290,31 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     let (parts, body) = req.into_parts();
     let method = parts.method;
     let path = parts.uri.path().to_owned();
+
+    // Native identity: the two GraphQL endpoints have one door each (`graphql`, `metadata`). Another spelling
+    // of either - a trailing slash, other letters - would reach the reference without that door, so it is
+    // not forwarded at all.
+    if state
+        .native
+        .as_ref()
+        .is_some_and(|n| n.identity().is_some())
+    {
+        let normal = path.trim_matches('/').to_ascii_lowercase();
+        if (normal == "graphql" || normal == "metadata")
+            && path != "/graphql"
+            && path != "/metadata"
+        {
+            return (
+                StatusCode::NOT_FOUND,
+                [(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_static("application/json"),
+                )],
+                r#"{"error":"not_found"}"#,
+            )
+                .into_response();
+        }
+    }
 
     // Recording (WP-005): with no recorder nothing below is added to the
     // request. The session copies only allow-listed headers, and it is taken
@@ -196,6 +349,15 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
         .get::<ConnectInfo<SocketAddr>>()
         .map(|ConnectInfo(addr)| *addr);
     let mut headers = parts.headers;
+    // Native identity (development mode bridge): our credentials never leave, the reference's session
+    // cookie for this caller is put in their place, and the client's own headers are kept to shape the answer.
+    let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
+    let request_headers = identity.as_ref().map(|_| headers.clone());
+    if let Some(identity) = &identity {
+        identity
+            .forward_headers(method.as_str(), &mut headers, client_addr)
+            .await;
+    }
     remove_hop_by_hop(&mut headers);
     add_forwarded_headers(&mut headers, client_addr, parts.uri.authority());
 
@@ -237,6 +399,9 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     let status = upstream_resp.status();
     let mut resp_headers = upstream_resp.headers().clone();
     remove_hop_by_hop(&mut resp_headers);
+    if let (Some(identity), Some(request_headers)) = (&identity, &request_headers) {
+        identity.rewrite_response(request_headers, &mut resp_headers);
+    }
 
     debug!(
         %method,

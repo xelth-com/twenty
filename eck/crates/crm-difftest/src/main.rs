@@ -83,6 +83,9 @@ async fn run(args: Args) -> Result<ExitCode> {
         a: args.a.clone(),
         b: args.b.clone(),
         cookie: read_secret(&args.cookie_file, "cookie")?,
+        b_cookie: read_secret(&args.b_cookie_file, "cookie")?,
+        a_gap: std::time::Duration::from_millis(args.a_gap_ms),
+        last_a: tokio::sync::Mutex::new(None),
         bearer: read_secret(&args.bearer_file, "bearer")?,
         origin: args.origin.clone(),
         b_headers: args.b_headers.clone(),
@@ -187,6 +190,11 @@ struct Replayer {
     a: String,
     b: String,
     cookie: Option<String>,
+    /// The cookie B is sent when it differs from A's (a gateway with native identity knows only its own sessions).
+    b_cookie: Option<String>,
+    /// The least time between two requests to A (the reference is shared and limits its callers).
+    a_gap: std::time::Duration,
+    last_a: tokio::sync::Mutex<Option<std::time::Instant>>,
     bearer: Option<String>,
     origin: Option<String>,
     b_headers: Vec<(String, String)>,
@@ -204,6 +212,15 @@ impl Replayer {
         extra: &[(String, String)],
     ) -> std::result::Result<Reply, String> {
         let request = &entry.record.request;
+        if label == "A" && !self.a_gap.is_zero() {
+            let mut last = self.last_a.lock().await;
+            if let Some(at) = *last {
+                if let Some(wait) = self.a_gap.checked_sub(at.elapsed()) {
+                    tokio::time::sleep(wait).await;
+                }
+            }
+            *last = Some(std::time::Instant::now());
+        }
         let url = format!("{}{}", base.trim_end_matches('/'), request.target());
         let method = reqwest::Method::from_str(&request.method)
             .map_err(|err| format!("{label}: invalid method `{}`: {err}", request.method))?;
@@ -214,7 +231,12 @@ impl Replayer {
         if let Some(origin) = &self.origin {
             req = req.header("Origin", origin.as_str());
         }
-        if let Some(cookie) = &self.cookie {
+        let cookie = if label == "B" {
+            self.b_cookie.as_ref().or(self.cookie.as_ref())
+        } else {
+            self.cookie.as_ref()
+        };
+        if let Some(cookie) = cookie {
             req = req.header("Cookie", cookie.as_str());
         }
         if let Some(bearer) = &self.bearer {
@@ -401,6 +423,8 @@ struct Args {
     a: String,
     b: String,
     cookie_file: Option<String>,
+    b_cookie_file: Option<String>,
+    a_gap_ms: u64,
     bearer_file: Option<String>,
     origin: Option<String>,
     b_headers: Vec<(String, String)>,
@@ -423,6 +447,8 @@ impl Args {
             a: String::new(),
             b: String::new(),
             cookie_file: None,
+            b_cookie_file: None,
+            a_gap_ms: 0,
             bearer_file: None,
             origin: None,
             b_headers: Vec::new(),
@@ -451,6 +477,13 @@ impl Args {
                 "--a" => args.a = take_value(&argv, &mut i, flag)?,
                 "--b" => args.b = take_value(&argv, &mut i, flag)?,
                 "--cookie-file" => args.cookie_file = Some(take_value(&argv, &mut i, flag)?),
+                "--a-gap-ms" => {
+                    let raw = take_value(&argv, &mut i, flag)?;
+                    args.a_gap_ms = raw
+                        .parse()
+                        .with_context(|| format!("--a-gap-ms expects a number, got `{raw}`"))?;
+                }
+                "--b-cookie-file" => args.b_cookie_file = Some(take_value(&argv, &mut i, flag)?),
                 "--bearer-file" => args.bearer_file = Some(take_value(&argv, &mut i, flag)?),
                 "--origin" => args.origin = Some(take_value(&argv, &mut i, flag)?),
                 "--ignore-file" => args.ignore_file = Some(take_value(&argv, &mut i, flag)?),
@@ -511,7 +544,7 @@ fn take_value(argv: &[String], i: &mut usize, flag: &str) -> Result<String> {
 fn usage() -> &'static str {
     concat!(
         "usage: crm-difftest --corpus <file.jsonl>... --a <base-url> --b <base-url>\n",
-        "                    [--cookie-file <path>] [--bearer-file <path>] [--origin <url>]\n",
+        "                    [--cookie-file <path>] [--b-cookie-file <path>] [--a-gap-ms <n>] [--bearer-file <path>] [--origin <url>]\n",
         "                    [--b-header <name>=<value>]... [--include-mutations]\n",
         "                    [--ignore-file <path.toml>] [--report <path.json>] [--max-diffs <n>]\n",
     )

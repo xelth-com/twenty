@@ -15,6 +15,8 @@ use surrealdb::Surreal;
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
+mod auth;
+
 use crate::index;
 use crate::key::table_of;
 use crate::schema::{
@@ -50,6 +52,9 @@ pub struct StandaloneStore {
     /// Serialises `apply` from the start of its transaction to its commit,
     /// so that `seq` order is commit order (see `apply`).
     apply_lock: Mutex<()>,
+    /// Serialises every write of the identity tables (`AuthStore`) from the start of its transaction
+    /// to its commit, so a compare-and-set is applied to the row as the last commit left it.
+    auth_lock: Mutex<()>,
     /// Tables of objects this store has seen defined (by `ensure_object`, by
     /// a committed `apply`, or by a look at the database), so that the
     /// idempotent definition runs once per table, not once per batch. Only a
@@ -181,6 +186,7 @@ impl StandaloneStore {
             origin,
             options,
             apply_lock: Mutex::new(()),
+            auth_lock: Mutex::new(()),
             known_tables: StdMutex::new(HashSet::new()),
         })
     }

@@ -6,7 +6,9 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use anyhow::Context;
+use crm_gateway::commands;
 use crm_gateway::config::{self, Config, NativeConfig, RecordConfig};
+use crm_gateway::identity::IdentityConfig;
 use crm_gateway::native::Native;
 use crm_gateway::{app, record::Recorder};
 use tracing::info;
@@ -16,6 +18,20 @@ use tracing::info;
 const WORKER_STACK_BYTES: usize = 10 * 1024 * 1024;
 
 fn main() -> anyhow::Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if commands::is_command(&args) {
+        // a local command (`user set-password`, `key issue`, ...): works on a store directory, no server
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .thread_stack_size(WORKER_STACK_BYTES)
+            .enable_all()
+            .build()
+            .context("cannot start the runtime")?;
+        return runtime.block_on(async move {
+            tokio::spawn(async move { commands::run(&args).await })
+                .await
+                .context("the command panicked")?
+        });
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .thread_stack_size(WORKER_STACK_BYTES)
         .enable_all()
@@ -33,6 +49,7 @@ async fn run() -> anyhow::Result<()> {
 
     let config = Config::from_env()?;
     let native_config = NativeConfig::from_env()?;
+    let identity_config = IdentityConfig::from_lookup(|name| std::env::var(name).ok())?;
 
     info!(
         name = env!("CARGO_BIN_NAME"),
@@ -49,6 +66,11 @@ async fn run() -> anyhow::Result<()> {
             if config::native_state_from_env()? {
                 native.enable_state().await?;
             }
+            if let Some(identity_config) = identity_config {
+                native
+                    .enable_identity(identity_config, config.listen)
+                    .await?;
+            }
             if native_config.writes {
                 native
                     .enable_writes(native_config, &config.upstream)
@@ -57,6 +79,12 @@ async fn run() -> anyhow::Result<()> {
             Some(Arc::new(native))
         }
         None => {
+            if identity_config.is_some() {
+                anyhow::bail!(
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    crm_gateway::identity::ENV_NATIVE_IDENTITY
+                );
+            }
             if config::native_state_from_env()? {
                 anyhow::bail!(
                     "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
