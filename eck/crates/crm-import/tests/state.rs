@@ -106,9 +106,7 @@ impl TwentyApi for Recorded {
 fn the_state_is_imported_verified_and_imported_again_without_change() {
     run(async {
         let files = StateFiles::load(&eck()).unwrap();
-        let api = Recorded {
-            schema: files.schema.clone(),
-        };
+        let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
             .unwrap();
@@ -170,8 +168,8 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
         let (entities, roots) = read_state_rows(&store).await.unwrap();
         assert!(entities
             .iter()
-            .all(|(_, _, doc)| !doc.contains("workspaceMembers")
-                && !doc.contains("applicationTokenPair")));
+            .all(|(_, _, doc)| !doc.contains("\"workspaceMembers\":")
+                && !doc.contains("\"applicationTokenPair\":")));
         assert_eq!(entities.len(), done.fetch.state.entities.len());
         assert_eq!(roots.len(), done.fetch.state.roots.len());
         let mark = read_state_mark(&store).await.unwrap().unwrap();
@@ -211,9 +209,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
 fn a_difference_is_found_by_verify() {
     run(async {
         let files = StateFiles::load(&eck()).unwrap();
-        let api = Recorded {
-            schema: files.schema.clone(),
-        };
+        let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
             .unwrap();

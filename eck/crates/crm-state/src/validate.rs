@@ -312,7 +312,8 @@ impl Checker<'_, '_> {
                     f.name,
                     ty.render()
                 );
-                self.error(message, f.position);
+                // placed at the selection set, not at the field (probed: `{ getViews { id { x } } }` is column 17)
+                self.error(message, f.selection_set.span.0);
             }
         } else if f.selection_set.items.is_empty() {
             let message = format!("Field \"{}\" of type \"{}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?", f.name, ty.render(), f.name);
@@ -726,6 +727,7 @@ mod tests {
             e.message,
             "Field \"id\" must not have a selection since type \"ID!\" has no subfields."
         );
+        assert_eq!((e.line, e.column), (1, 14));
         let e = run("{ items { owner } }", Value::Null).unwrap().unwrap();
         assert_eq!(e.message, "Field \"owner\" of type \"Owner\" must have a selection of subfields. Did you mean \"owner { ... }\"?");
     }

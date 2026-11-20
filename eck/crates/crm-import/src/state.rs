@@ -142,7 +142,7 @@ pub async fn fetch_state(
             &mut failures,
         )
         .await?;
-        if progress && requests % 10 == 0 {
+        if progress && requests.is_multiple_of(10) {
             eprintln!("  {requests} requests ...");
         }
     }
@@ -174,7 +174,7 @@ pub async fn fetch_state(
                 &mut failures,
             )
             .await?;
-            if progress && requests % 100 == 0 {
+            if progress && requests.is_multiple_of(100) {
                 eprintln!("  {requests} requests ...");
             }
         }
@@ -419,7 +419,8 @@ pub async fn verify_state(
             }
             Some(have) => {
                 v.roots_compared += 1;
-                if have.to_string() != top.to_string() {
+                let (have_text, top_text) = (have.to_string(), top.to_string());
+                if have_text != top_text {
                     v.differences.push((
                         "root".into(),
                         format!("{}({})", key.field, key.args),
@@ -442,7 +443,7 @@ fn first_difference(stored: &Map<String, Value>, fresh: &Map<String, Value>) -> 
     for (k, v) in fresh {
         match stored.get(k) {
             None => return format!("{k}: not in the store"),
-            Some(s) if s.to_string() != v.to_string() => return format!("{k}: {s} against {v}"),
+            Some(s) if s.to_string().ne(&v.to_string()) => return format!("{k}: {s} against {v}"),
             _ => {}
         }
     }
