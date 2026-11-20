@@ -1,0 +1,29 @@
+{
+  "label": "EckProbe-destroy",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!) { destroyEckProbe(id: $id) { id } }",
+    "variables": {
+      "id": "d6f3b582-2990-4ebf-8ec3-7659c1e8242d"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

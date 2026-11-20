@@ -1,0 +1,29 @@
+{
+  "label": "Person-destroy",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!) { destroyPerson(id: $id) { id } }",
+    "variables": {
+      "id": "a6885224-d139-48a6-a98b-d4169ae499d0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyPerson": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

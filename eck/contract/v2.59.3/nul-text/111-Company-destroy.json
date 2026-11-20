@@ -1,0 +1,29 @@
+{
+  "label": "Company-destroy",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!) { destroyCompany(id: $id) { id } }",
+    "variables": {
+      "id": "bff539e9-c52e-428f-ac6d-5bb4181016f9"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "destroyCompany": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

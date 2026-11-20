@@ -3,7 +3,7 @@
 //
 //   node eck/corpus/tools/twin-write.mjs --key-file <api key file> --definitions <definitions.json> \
 //        [--a http://127.0.0.1:3411] [--b http://127.0.0.1:3430] [--host localhost:3410] [--sets recorded,many,seeded] \
-//        [--objects person,company,task,note] [--tags A3,C1] [--report out.json] [--per-minute 55] [--limit N] [--list]
+//        [--objects person,company,task,note] [--tags A3,C1] [--sections H] [--report out.json] [--per-minute 55] [--limit N] [--list]
 //
 // Both servers get the same credential (the API key, or the demo member's session for the steps that name a member).
 // With `--a` and `--b` the same URL the tool compares the reference with itself: the control that has to say `different 0`.
@@ -46,6 +46,7 @@ const SETS = opt('sets', 'recorded,many,seeded').split(',');
 const SEEDED = opt('objects', 'person,company,task,note').split(',');
 const TAGS = opt('tags', '').split(',').filter(Boolean);
 const LIMIT = Number(opt('limit', '0'));
+const SECTIONS = opt('sections', ''); // letters of twin-cases.mjs's generated sections to run (default: all); e.g. H for the U+0000 cases only
 const SAME_SERVER = A_URL === B_URL;
 const KEY = keyFile ? fs.readFileSync(keyFile, 'utf8').trim() : '';
 
@@ -65,7 +66,7 @@ if (SETS.includes('recorded')) {
 }
 if (SETS.includes('many')) {
   const probe = lib.object('eckProbe');
-  steps.push(...generatedSteps(lib, probe, { source: 'many', selection: selectionOf(lib, probe), targets: new Map(), prefix: 'many', sections: 'CDEFG' }));
+  steps.push(...generatedSteps(lib, probe, { source: 'many', selection: selectionOf(lib, probe), targets: new Map(), prefix: 'many', sections: SECTIONS || 'CDEFGH' }));
 }
 let selected = steps.filter((s) => TAGS.length === 0 || TAGS.includes(s.tag));
 
@@ -88,7 +89,7 @@ if (SETS.includes('seeded') && !flag('list')) {
     const object = lib.object(name);
     if (!object) { log(`(no object ${name} in the definitions)`); continue; }
     await resolveTargets(object);
-    selected.push(...generatedSteps(lib, object, { source: 'seeded', selection: selectionOf(lib, object), targets, prefix: `seeded` }));
+    selected.push(...generatedSteps(lib, object, { source: 'seeded', selection: selectionOf(lib, object), targets, prefix: `seeded`, ...(SECTIONS ? { sections: SECTIONS } : {}) }));
   }
 }
 if (flag('list')) {

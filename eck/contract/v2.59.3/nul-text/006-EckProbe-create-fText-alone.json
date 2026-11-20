@@ -1,0 +1,30 @@
+{
+  "label": "EckProbe-create-fText-alone",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } }",
+    "variables": {
+      "data": {
+        "id": "e20e94f2-dd3c-4bf7-8807-363c0381bf1a",
+        "fText": "\u0000"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

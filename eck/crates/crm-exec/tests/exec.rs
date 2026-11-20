@@ -276,6 +276,7 @@ async fn fixture_with(extra: Vec<Change>) -> Fixture {
         text_order: TextOrder::CodePoint,
         withheld: Default::default(),
         viewer_scoped: Default::default(),
+        text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
     };
     Fixture {
         store: Recording {
@@ -1073,6 +1074,7 @@ test!(an_object_that_is_not_served_is_refused, |f| {
             text_order: TextOrder::CodePoint,
             withheld: Default::default(),
             viewer_scoped: Default::default(),
+            text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
         },
         ..fixture().await
     };
@@ -2015,3 +2017,239 @@ test_with!(
         assert_eq!(data["people"]["countUniqueValuesJobTitle"], 3);
     }
 );
+
+// ---------------------------------------------------------------------------------------------------------------------
+// WP-053: text ordering in the reference's collation. The key read is one statement, the sort is in Rust, the page is
+// read by id. Expected orders are the reference's (glibc en_US.utf8: case does not count before the last level, a
+// lower case letter comes first on a tie, punctuation and spaces are ignored at the first level; asked of the reference
+// in eck/docs/notes/text-collation.md and compared whole in eck/docs/notes/text-ordering.md).
+// ---------------------------------------------------------------------------------------------------------------------
+
+async fn collating(extra: Vec<Change>, scan_max: u64) -> Fixture {
+    let f = fixture_with(extra).await;
+    Fixture {
+        options: Options {
+            text_order: TextOrder::Collate,
+            text_scan_max: scan_max,
+            ..f.options.clone()
+        },
+        ..f
+    }
+}
+
+macro_rules! collate_test {
+    ($name:ident, |$f:ident| $body:block) => {
+        #[test]
+        fn $name() {
+            run(async {
+                let $f = collating(Vec::new(), crm_exec::TEXT_ORDER_SCAN_MAX).await;
+                $body
+            });
+        }
+    };
+}
+
+collate_test!(
+    a_text_term_is_ordered_by_the_collation_with_both_nulls_placements,
+    |f| {
+        // first names: Ada(1) bob(2) Cy(3) Ed(5), person 6 has none. By code point it would be 1 3 5 2 6.
+        let by = |dir: &str| json!({"orderBy": [{"name": {"firstName": dir}}]});
+        assert_eq!(
+            people(&f, by("AscNullsLast")).await,
+            ["1", "2", "3", "5", "6"]
+        );
+        assert_eq!(
+            people(&f, by("AscNullsFirst")).await,
+            ["6", "1", "2", "3", "5"]
+        );
+        assert_eq!(
+            people(&f, by("DescNullsFirst")).await,
+            ["6", "5", "3", "2", "1"]
+        );
+        assert_eq!(
+            people(&f, by("DescNullsLast")).await,
+            ["5", "3", "2", "1", "6"]
+        );
+    }
+);
+
+collate_test!(
+    a_page_in_the_middle_of_the_sorted_list_with_its_total,
+    |f| {
+        let order = json!([{"name": {"firstName": "AscNullsLast"}}]);
+        let data = page(&f, json!({"orderBy": order, "limit": 2, "offset": 1})).await;
+        assert_eq!(numbers(&data, "people"), ["2", "3"]);
+        assert_eq!(data["people"]["totalCount"], 5);
+        assert_eq!(data["people"]["pageInfo"]["hasNextPage"], true);
+        // the last page, and one past the end
+        let data = page(&f, json!({"orderBy": order, "limit": 2, "offset": 4})).await;
+        assert_eq!(numbers(&data, "people"), ["6"]);
+        assert_eq!(data["people"]["pageInfo"]["hasNextPage"], false);
+        let data = page(&f, json!({"orderBy": order, "limit": 2, "offset": 9})).await;
+        assert!(numbers(&data, "people").is_empty());
+        assert_eq!(data["people"]["totalCount"], 5);
+        assert_eq!(data["people"]["pageInfo"]["startCursor"], Value::Null);
+    }
+);
+
+collate_test!(
+    the_key_read_is_one_statement_with_a_limit_and_the_page_is_one_more,
+    |f| {
+        f.store.statements.lock().unwrap().clear();
+        let order = json!({"orderBy": [{"jobTitle": "AscNullsLast"}], "limit": 2});
+        let ids = people(&f, order).await;
+        assert_eq!(ids, ["6", "3"]);
+        let statements = f.store.statements.lock().unwrap().clone();
+        // one read for the keys and the count, one for the page's documents
+        assert_eq!(statements.len(), 2, "{statements:#?}");
+        let (keys, bindings) = &statements[0];
+        assert!(
+            keys.contains("AS crm_t0") && keys.contains("LIMIT $crm_scan"),
+            "{keys}"
+        );
+        assert_eq!(
+            bindings["crm_scan"],
+            json!(crm_exec::TEXT_ORDER_SCAN_MAX + 1)
+        );
+        let (page_read, page_bindings) = &statements[1];
+        assert!(page_read.contains("data.id IN $crm_pids"), "{page_read}");
+        assert_eq!(page_bindings["crm_pids"].as_array().unwrap().len(), 2);
+    }
+);
+
+collate_test!(several_text_terms_a_text_then_a_number_and_a_filter, |f| {
+    // job titles: Engineer(1) engineer(3) "Eng 2"(6); 2 and 5 have none.
+    // "Eng 2" < "engineer" < "Engineer": the space is ignored but a digit is before a letter, and lower case first on a tie.
+    let one = json!({"orderBy": [{"jobTitle": "AscNullsLast"}]});
+    assert_eq!(people(&f, one).await, ["6", "3", "1", "2", "5"]);
+    // two text terms, mixed directions: the nulls of the first are told apart by the second (Ed before bob, descending)
+    let two = json!({"orderBy": [{"jobTitle": "AscNullsLast"}, {"name": {"firstName": "DescNullsLast"}}]});
+    assert_eq!(people(&f, two).await, ["6", "3", "1", "5", "2"]);
+    // a text term, then a number the database orders: position 2 (person 2) before the null position (5)
+    let text_then_number =
+        json!({"orderBy": [{"jobTitle": "AscNullsLast"}, {"position": "DescNullsLast"}]});
+    assert_eq!(
+        people(&f, text_then_number).await,
+        ["6", "3", "1", "2", "5"]
+    );
+    let text_then_number =
+        json!({"orderBy": [{"jobTitle": "AscNullsLast"}, {"position": "AscNullsFirst"}]});
+    assert_eq!(
+        people(&f, text_then_number).await,
+        ["6", "3", "1", "5", "2"]
+    );
+    // a filter keeps its meaning: the deleted person 4 stays out, and the count is the filtered one
+    let filtered_page = page(
+        &f,
+        json!({"filter": {"position": {"lt": 3}}, "orderBy": [{"name": {"firstName": "DescNullsLast"}}]}),
+    )
+    .await;
+    assert_eq!(numbers(&filtered_page, "people"), ["2", "1", "6"]);
+    assert_eq!(filtered_page["people"]["totalCount"], 3);
+});
+
+collate_test!(
+    a_text_term_through_a_relation_reads_its_value_through_the_join_column,
+    |f| {
+        // companies: c1 Acme (1, 2); c2 Zeta, soft-deleted (3) reads as no target; 5 and 6 have no company
+        let by = |dir: &str| json!({"orderBy": [{"company": {"name": dir}}]});
+        assert_eq!(
+            people(&f, by("AscNullsFirst")).await,
+            ["3", "5", "6", "1", "2"]
+        );
+        assert_eq!(
+            people(&f, by("AscNullsLast")).await,
+            ["1", "2", "3", "5", "6"]
+        );
+        assert_eq!(
+            people(&f, by("DescNullsFirst")).await,
+            ["3", "5", "6", "1", "2"]
+        );
+    }
+);
+
+collate_test!(a_text_after_a_number_is_refused_by_name, |f| {
+    let message = refused(
+        &f,
+        json!({"orderBy": [{"position": "AscNullsFirst"}, {"jobTitle": "AscNullsLast"}]}),
+    )
+    .await;
+    assert!(
+        message.contains("jobTitle") && message.contains("position") && message.contains("after"),
+        "{message}"
+    );
+    // nothing else changed: an ordering with no text term is the database's
+    assert_eq!(
+        people(&f, json!({"orderBy": [{"position": "DescNullsLast"}]})).await,
+        ["3", "2", "6", "1", "5"]
+    );
+});
+
+#[test]
+fn more_matching_records_than_the_scan_holds_is_refused_by_name_never_cut() {
+    run(async {
+        let f = collating(Vec::new(), 4).await;
+        // five live people match, the scan holds four
+        let message = refused(&f, json!({"orderBy": [{"jobTitle": "AscNullsLast"}]})).await;
+        assert!(
+            message.contains("more than 4 records")
+                && message.contains("stored sort key")
+                && message.contains("people"),
+            "{message}"
+        );
+        // a filter that leaves fewer is served
+        let ids = people(
+            &f,
+            json!({"filter": {"position": {"lt": 3}}, "orderBy": [{"jobTitle": "AscNullsLast"}]}),
+        )
+        .await;
+        assert_eq!(ids, ["6", "1", "2"]);
+        // exactly at the limit is served
+        let at_limit = people(
+            &f,
+            json!({"filter": {"id": {"neq": uuid(6)}}, "orderBy": [{"jobTitle": "AscNullsLast"}]}),
+        )
+        .await;
+        assert_eq!(at_limit, ["3", "1", "2", "5"]);
+    });
+}
+
+#[test]
+fn a_count_that_shows_no_rows_does_not_sort_and_is_not_refused_for_size() {
+    run(async {
+        let f = collating(Vec::new(), 1).await;
+        let data = answer(
+            &f,
+            "query Q { people(orderBy: [{jobTitle: AscNullsLast}]) { totalCount } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(data["people"]["totalCount"], 5);
+    });
+}
+
+#[test]
+fn a_stored_text_with_nul_refuses_the_ordering_by_name() {
+    run(async {
+        let ws = workspace();
+        let mut nul = serde_json::Map::new();
+        nul.insert("id".into(), json!(uuid(7)));
+        nul.insert("jobTitle".into(), json!("a\u{0}b"));
+        let object = ws.object_by_id(Uuid::from_u128(PERSON)).unwrap();
+        // the write path keeps U+0000 out; the store is made to hold one only to see the read refuse it
+        let Ok(data) = canonicalize(object, &nul) else {
+            return;
+        };
+        let f = collating(
+            vec![Change::Create {
+                key: key(PERSON, 7),
+                data,
+            }],
+            crm_exec::TEXT_ORDER_SCAN_MAX,
+        )
+        .await;
+        let message = refused(&f, json!({"orderBy": [{"jobTitle": "AscNullsLast"}]})).await;
+        assert!(message.contains("U+0000"), "{message}");
+    });
+}

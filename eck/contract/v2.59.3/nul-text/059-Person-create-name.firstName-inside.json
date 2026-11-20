@@ -1,0 +1,32 @@
+{
+  "label": "Person-create-name.firstName-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id jobTitle name { firstName lastName } } }",
+    "variables": {
+      "data": {
+        "id": "1a300323-edeb-4571-b2e7-a865b6929456",
+        "name": {
+          "firstName": "a\u0000b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createPerson": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

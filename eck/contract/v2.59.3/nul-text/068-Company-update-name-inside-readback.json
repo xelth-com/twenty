@@ -1,0 +1,29 @@
+{
+  "label": "Company-update-name-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { companies(filter: { id: { eq: $id } }) { totalCount edges { node { id name } } } }",
+    "variables": {
+      "id": "7a7336f4-d62a-4ef6-afaf-745135bd370f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "7a7336f4-d62a-4ef6-afaf-745135bd370f",
+                "name": "plain"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -18,6 +18,16 @@ use crate::{Bindings, Data, Store, StoreError};
 /// The version of the mark's JSON form.
 pub const MARK_VERSION: u64 = 1;
 
+/// The format of the import a store holds, written by the importer into the mark. Format 1 is every import
+/// before WP-052, which stored the reference's empty text (`''`) as null; format 2 keeps `''` apart from null.
+/// A mark without the number reads as format 1. This is a number of the *data*; [`MARK_VERSION`] is the form of
+/// the mark's own JSON.
+pub const IMPORT_FORMAT: u64 = 2;
+
+/// The oldest import format native serving answers from: a store of an older format holds null where the
+/// reference holds `''`, so some filters (`in: [""]`, `ilike "%%"`, `is: NOT_NULL`) would answer wrongly.
+pub const MIN_NATIVE_IMPORT_FORMAT: u64 = 2;
+
 /// The mark: the workspace the store was imported from, where from, when,
 /// and per object how many records the store holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,6 +45,8 @@ pub struct ImportMark {
     /// this object. A mark without the key (written before WP-052) reads as
     /// an empty list. Sorted.
     pub viewer_scoped: Vec<Uuid>,
+    /// The format of the import (see [`IMPORT_FORMAT`]); a mark without it reads as 1.
+    pub format: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +78,7 @@ impl ImportMark {
             "workspace": self.workspace.to_string(),
             "source": self.source,
             "at": self.at,
+            "format": self.format,
             "viewer_scoped": self.viewer_scoped.iter().map(Uuid::to_string).collect::<Vec<_>>(),
             "objects": self.objects.iter().map(|object| json!({
                 "id": object.id.to_string(),
@@ -134,12 +147,24 @@ impl ImportMark {
                 .collect::<Result<Vec<_>, _>>()?,
             Some(_) => return Err("the import mark's `viewer_scoped` is not a list".into()),
         };
+        let format = match data.get("format") {
+            None | Some(Value::Null) => 1,
+            Some(value) => match value.as_u64() {
+                Some(n) if n >= 1 => n,
+                _ => {
+                    return Err(
+                        "the import mark's `format` is not a whole number of 1 or more".into(),
+                    )
+                }
+            },
+        };
         Ok(ImportMark {
             workspace: uuid(field("workspace")?, "workspace")?,
             source: text(field("source")?, "source")?,
             at: text(field("at")?, "at")?,
             objects,
             viewer_scoped,
+            format,
         })
     }
 }
@@ -213,7 +238,32 @@ mod tests {
                 },
             ],
             viewer_scoped: vec![Uuid::from_u128(3)],
+            format: IMPORT_FORMAT,
         }
+    }
+
+    #[test]
+    fn the_import_format_is_written_and_a_mark_without_it_is_the_old_format() {
+        let mark = mark();
+        let mut data = mark.to_data();
+        assert_eq!(data["format"], json!(IMPORT_FORMAT));
+        assert_eq!(ImportMark::from_data(&data).unwrap().format, IMPORT_FORMAT);
+        // a mark written before the number existed
+        data.remove("format");
+        let old = ImportMark::from_data(&data).unwrap();
+        assert_eq!(old.format, 1);
+        assert!(old.format < MIN_NATIVE_IMPORT_FORMAT);
+        // a number that is not one
+        for bad in [json!("2"), json!(0), json!(-1), json!(1.5), json!([2])] {
+            data.insert("format".into(), bad.clone());
+            assert!(
+                ImportMark::from_data(&data).unwrap_err().contains("format"),
+                "{bad}"
+            );
+        }
+        // a newer format than this code writes still reads, and is served
+        data.insert("format".into(), json!(IMPORT_FORMAT + 1));
+        assert!(ImportMark::from_data(&data).unwrap().format >= MIN_NATIVE_IMPORT_FORMAT);
     }
 
     #[test]

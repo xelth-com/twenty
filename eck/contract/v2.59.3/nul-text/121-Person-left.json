@@ -1,0 +1,32 @@
+{
+  "label": "Person-left",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($ids: [UUID!]) { people(filter: { or: [{ id: { in: $ids } }, { and: [{ id: { in: $ids } }, { deletedAt: { is: NOT_NULL } }] }] }) { totalCount } }",
+    "variables": {
+      "ids": [
+        "bc4a1778-9431-4384-98d4-8aef4dca6877",
+        "46ed87e5-dbe2-4484-b5a9-ad40872be382",
+        "a6885224-d139-48a6-a98b-d4169ae499d0",
+        "45ba347e-1689-4560-a954-400d1b45689f",
+        "0bcd7070-8fcc-4144-9993-490ba1e944d1",
+        "aae1e9bf-dd41-4d70-b1f0-152df151ac3b",
+        "48f4020a-90de-4cf6-b84d-946a4701fe87",
+        "909b5bbe-ed8c-45bc-a58b-61b4773a1413",
+        "1a300323-edeb-4571-b2e7-a865b6929456",
+        "29c1ea15-5372-4046-87d9-fd811f1121d7"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 0
+        }
+      }
+    }
+  }
+}

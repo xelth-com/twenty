@@ -1,0 +1,32 @@
+{
+  "label": "Person-update-name.firstName-inside",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id jobTitle name { firstName lastName } } }",
+    "variables": {
+      "id": "29c1ea15-5372-4046-87d9-fd811f1121d7",
+      "data": {
+        "name": {
+          "firstName": "a\u0000b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "updatePerson": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

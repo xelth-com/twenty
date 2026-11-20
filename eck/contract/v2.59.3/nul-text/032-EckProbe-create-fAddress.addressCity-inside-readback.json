@@ -1,0 +1,22 @@
+{
+  "label": "EckProbe-create-fAddress.addressCity-inside-readback",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "query($id: UUID!) { eckProbes(filter: { id: { eq: $id } }) { totalCount edges { node { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } } } }",
+    "variables": {
+      "id": "d6f3b582-2990-4ebf-8ec3-7659c1e8242d"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "eckProbes": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

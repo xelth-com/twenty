@@ -39,7 +39,10 @@ mod schema;
 mod standalone;
 
 pub use key::{object_source, table_of, KEY_PROJECTION};
-pub use mark::{count_records, read_import_mark, ImportMark, MarkedObject};
+pub use mark::{
+    count_records, read_import_mark, ImportMark, MarkedObject, IMPORT_FORMAT,
+    MIN_NATIVE_IMPORT_FORMAT,
+};
 pub use standalone::{Options, StandaloneStore};
 
 /// Named parameters of a read statement.

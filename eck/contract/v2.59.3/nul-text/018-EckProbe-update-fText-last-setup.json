@@ -1,0 +1,37 @@
+{
+  "label": "EckProbe-update-fText-last-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id fText fFullName { firstName } fLinks { primaryLinkLabel } fAddress { addressCity } fEmails { primaryEmail } } }",
+    "variables": {
+      "data": {
+        "id": "5bc6ef17-bbbb-425f-bda5-4111ad9c38cd",
+        "fText": "plain"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": {
+          "id": "5bc6ef17-bbbb-425f-bda5-4111ad9c38cd",
+          "fText": "plain",
+          "fFullName": {
+            "firstName": ""
+          },
+          "fLinks": {
+            "primaryLinkLabel": ""
+          },
+          "fAddress": {
+            "addressCity": ""
+          },
+          "fEmails": {
+            "primaryEmail": ""
+          }
+        }
+      }
+    }
+  }
+}

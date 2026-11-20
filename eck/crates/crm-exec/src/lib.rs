@@ -51,9 +51,17 @@ pub const QUERY_MAX_RECORDS: u64 = 200;
 /// one row per distinct value, bounded by this (plus one, to see the excess).
 const DISTINCT_CAP: u64 = 50_000;
 
+/// The most records a text ordering sorts: the key read carries a limit of this
+/// plus one, and more matching records than that is refused by name, never
+/// sorted in part (a text ordering above it needs a stored sort key, which is not
+/// built - WP-053).
+pub const TEXT_ORDER_SCAN_MAX: u64 = 50_000;
+
 /// What a statement of a find-many read answers, in order.
 enum Slot {
     Rows,
+    /// The ids and text values of every matching record (a text ordering).
+    TextKeys,
     Count,
     /// `countUniqueValues` of the aggregate at that index.
     Distinct(usize),
@@ -128,6 +136,9 @@ pub struct Options {
     /// root, relation, ordering or filter reaches one is refused by name,
     /// before the object's being served is even asked.
     pub viewer_scoped: HashSet<Uuid>,
+    /// How many matching records a text ordering sorts at most
+    /// ([`TEXT_ORDER_SCAN_MAX`]; a test may set it lower).
+    pub text_scan_max: u64,
 }
 
 impl Options {
@@ -416,6 +427,14 @@ impl Executor<'_> {
                 }
             }
         }
+        // A text ordering (WP-053): the text terms lead the ordering; the database orders by
+        // the remaining terms and the executor sorts the text keys in Rust.
+        let text_terms = if self.options.text_order == TextOrder::Collate {
+            order::text_plan(&terms)?
+        } else {
+            None
+        };
+        let text_keys = text_terms.map(|n| order::text_keys_sql(&terms, n));
         let ordering = order::to_sql(&terms);
         if let Some(rejection) = rejection {
             return Ok(Root::Rejected(rejection));
@@ -424,7 +443,11 @@ impl Executor<'_> {
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
-        for (name, object_id) in &ordering.bindings {
+        let ordering_bindings = match &text_keys {
+            Some(keys) => &keys.bindings,
+            None => &ordering.bindings,
+        };
+        for (name, object_id) in ordering_bindings {
             bindings.insert(name.clone(), Value::from(table_of(*object_id)));
         }
 
@@ -451,7 +474,18 @@ impl Executor<'_> {
                 .any(|(_, aggregate)| aggregate.op == AggregateOp::CountUniqueValues);
         let mut statements = String::new();
         let mut slots: Vec<Slot> = Vec::new();
-        if plan.wants_rows() {
+        if plan.wants_rows() && text_keys.is_some() {
+            let keys = text_keys.as_ref().expect("a text ordering");
+            bindings.insert(
+                "crm_scan".into(),
+                Value::from(self.options.text_scan_max + 1),
+            );
+            statements.push_str(&format!(
+                "SELECT data.id AS crm_id{} FROM {source} WHERE {} ORDER BY {} LIMIT $crm_scan;\n",
+                keys.columns, filtered.condition, keys.order_by
+            ));
+            slots.push(Slot::TextKeys);
+        } else if plan.wants_rows() {
             bindings.insert("crm_limit".into(), Value::from(page_size + 1));
             bindings.insert("crm_offset".into(), Value::from(offset));
             statements.push_str(&format!(
@@ -503,6 +537,7 @@ impl Executor<'_> {
                 _ => {}
             }
         }
+        let (_, source_only) = object_source(object.id);
         let results = if statements.is_empty() {
             Vec::new()
         } else {
@@ -524,6 +559,20 @@ impl Executor<'_> {
                         has_next_page = true;
                         stored_rows.truncate(page_size as usize);
                     }
+                }
+                Slot::TextKeys => {
+                    let text_terms = text_terms.expect("a text ordering");
+                    let sorted = self.sort_text_keys(
+                        object,
+                        &terms[..text_terms],
+                        rows_of(&results, index)?,
+                    )?;
+                    let from = (offset as usize).min(sorted.len());
+                    let to = from.saturating_add(page_size as usize).min(sorted.len());
+                    has_next_page = sorted.len() > to;
+                    stored_rows = self
+                        .read_page(object, &source_only, &sorted[from..to])
+                        .await?;
                 }
                 Slot::Count => {
                     let rows = rows_of(&results, index)?;
@@ -576,7 +625,7 @@ impl Executor<'_> {
                     };
                     aggregate_values.insert(key.to_string(), value);
                 }
-                Slot::Rows | Slot::Count => {}
+                Slot::Rows | Slot::TextKeys | Slot::Count => {}
             }
         }
         let total_count = if plan.wants_total_count() {
@@ -660,6 +709,90 @@ impl Executor<'_> {
                 object.name_singular
             )),
         }
+    }
+
+    /// The ids of a text ordering's key read, sorted by the text terms (`terms`): refuses by
+    /// name when more records matched than the scan holds, or when a value is not text.
+    fn sort_text_keys(
+        &self,
+        object: &ObjectMetadata,
+        terms: &[Term],
+        rows: &[Value],
+    ) -> Result<Vec<String>, ExecError> {
+        if rows.len() as u64 > self.options.text_scan_max {
+            return unsupported(format!(
+                "ordering more than {} records of `{}` by text needs a stored sort key, which is not built",
+                self.options.text_scan_max, object.name_plural
+            ));
+        }
+        let mut keyed = Vec::with_capacity(rows.len());
+        for row in rows {
+            let Some(id) = row.get("crm_id").and_then(Value::as_str) else {
+                return Err(ExecError::Store(StoreError::Unavailable(
+                    "a key row without an id".into(),
+                )));
+            };
+            let mut values = Vec::with_capacity(terms.len());
+            for (index, term) in terms.iter().enumerate() {
+                values.push(match row.get(format!("crm_t{index}")) {
+                    None | Some(Value::Null) => None,
+                    Some(Value::String(text)) => Some(text.clone()),
+                    Some(_) => {
+                        return unsupported(format!(
+                            "`orderBy` on `{}`: a stored value that is not text",
+                            term.leaf.display
+                        ))
+                    }
+                });
+            }
+            keyed.push(order::KeyRow {
+                id: id.to_owned(),
+                values,
+            });
+        }
+        let directions: Vec<order::Direction> = terms.iter().map(|term| term.direction).collect();
+        let sorted = order::sort_by_text(&directions, keyed)?;
+        Ok(sorted.into_iter().map(|row| row.id).collect())
+    }
+
+    /// The documents of a page of ids, in the order of the ids (one statement).
+    async fn read_page(
+        &self,
+        object: &ObjectMetadata,
+        source_bindings: &Bindings,
+        ids: &[String],
+    ) -> Result<Vec<Data>, ExecError> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut bindings: Bindings = source_bindings.clone();
+        bindings.insert("crm_pids".into(), Value::from(ids.to_vec()));
+        bindings.insert("crm_pn".into(), Value::from(ids.len() as u64));
+        let results = self
+            .store
+            .read(
+                "SELECT data FROM type::table($crm_table) WHERE data.id IN $crm_pids LIMIT $crm_pn;",
+                bindings,
+            )
+            .await?;
+        let mut by_id: HashMap<String, Data> = HashMap::new();
+        for row in rows_of(&results, 0)? {
+            let data = data_of(row)?;
+            if let Some(Value::String(id)) = data.get("id") {
+                by_id.insert(id.clone(), data.clone());
+            }
+        }
+        let mut page = Vec::with_capacity(ids.len());
+        for id in ids {
+            let Some(data) = by_id.remove(id) else {
+                return Err(ExecError::Store(StoreError::Unavailable(format!(
+                    "a record of `{}` changed between the key read and the page read; ask again",
+                    object.name_singular
+                ))));
+            };
+            page.push(data);
+        }
+        Ok(page)
     }
 
     /// Refuses a key whose values the store does not hold truly.

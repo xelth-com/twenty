@@ -1,0 +1,30 @@
+{
+  "label": "Company-update-name-first",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($id: UUID!, $data: CompanyUpdateInput!) { updateCompany(id: $id, data: $data) { id name } }",
+    "variables": {
+      "id": "8e282c5e-7cc4-4e1d-bee1-6c147eebb302",
+      "data": {
+        "name": "\u0000ab"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "updateCompany": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

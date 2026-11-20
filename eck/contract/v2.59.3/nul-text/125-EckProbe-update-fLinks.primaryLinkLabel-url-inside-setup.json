@@ -1,0 +1,53 @@
+{
+  "label": "EckProbe-update-fLinks.primaryLinkLabel+url-inside-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: EckProbeCreateInput!) { createEckProbe(data: $data) { id name fText fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber } fRawJson fArray fRichText { markdown } fSelect fCurrency { currencyCode } fUuid fDate fNumber } }",
+    "variables": {
+      "data": {
+        "id": "f34141c6-4178-4515-924d-648625f8258e",
+        "fLinks": {
+          "primaryLinkUrl": "https://example.com",
+          "primaryLinkLabel": "plain"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createEckProbe": {
+          "id": "f34141c6-4178-4515-924d-648625f8258e",
+          "name": "",
+          "fText": "",
+          "fLinks": {
+            "primaryLinkLabel": "plain",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": []
+          },
+          "fEmails": {
+            "primaryEmail": "",
+            "additionalEmails": []
+          },
+          "fPhones": {
+            "primaryPhoneNumber": ""
+          },
+          "fRawJson": null,
+          "fArray": [],
+          "fRichText": {
+            "markdown": ""
+          },
+          "fSelect": null,
+          "fCurrency": {
+            "currencyCode": null
+          },
+          "fUuid": null,
+          "fDate": null,
+          "fNumber": null
+        }
+      }
+    }
+  }
+}

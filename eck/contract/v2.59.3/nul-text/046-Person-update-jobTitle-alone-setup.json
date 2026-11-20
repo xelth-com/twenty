@@ -1,0 +1,29 @@
+{
+  "label": "Person-update-jobTitle-alone-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id jobTitle name { firstName lastName } } }",
+    "variables": {
+      "data": {
+        "id": "45ba347e-1689-4560-a954-400d1b45689f",
+        "jobTitle": "plain"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "45ba347e-1689-4560-a954-400d1b45689f",
+          "jobTitle": "plain",
+          "name": {
+            "firstName": "",
+            "lastName": ""
+          }
+        }
+      }
+    }
+  }
+}

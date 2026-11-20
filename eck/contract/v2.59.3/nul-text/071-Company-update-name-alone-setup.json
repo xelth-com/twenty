@@ -1,0 +1,25 @@
+{
+  "label": "Company-update-name-alone-setup",
+  "request": {
+    "endpoint": "/graphql",
+    "as": "api key",
+    "query": "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id name } }",
+    "variables": {
+      "data": {
+        "id": "0f58825c-05d8-45ad-8ae6-897d98b1ef54",
+        "name": "plain"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "0f58825c-05d8-45ad-8ae6-897d98b1ef54",
+          "name": "plain"
+        }
+      }
+    }
+  }
+}
