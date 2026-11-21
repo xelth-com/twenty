@@ -5,7 +5,32 @@ reference. Nothing here needs a rebuild: the release binaries of the
 demonstration are in `C:\Users\Dmytro\twenty-crm-wt\demo` (outside the
 repository).
 
-## The three processes
+## The demonstration without Node (since WP-066)
+
+Needs nothing but the gateway: no tunnel, no reference, no Node, Postgres or
+Redis. A debug build of the merged code is kept as `demo/eck-crm-066.exe`;
+its store is `demo-store-066` (a copy of the store WP-066 prepared: records,
+workspace state, identity, the four seeded callers' passwords set).
+
+```
+cd /c/Users/Dmytro/twenty-crm-wt
+ECK_CRM_LISTEN=127.0.0.1:3410 ECK_CRM_PUBLIC_ORIGINS=http://localhost:3410 \
+ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\demo-store-066\store' \
+ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\demo-store-066\definitions.json' \
+ECK_CRM_UNSERVED=refuse ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on \
+ECK_CRM_NATIVE_WRITES=on ECK_CRM_STARTUP=on \
+ECK_CRM_FRONT_DIR='C:\Users\Dmytro\twenty-crm-wt\front-2.59.3' RUST_LOG=warn demo/eck-crm-066.exe
+```
+
+Open exactly `http://localhost:3410` (the configured public origin; another
+spelling of the address is another origin and the session cookie will not
+follow) and sign in as the seed's demo user. The page lands on Warehouse
+with a red toast (the thin shell's page needs the application runtime, which
+is not built); People, Companies and the other record pages work, and what
+is not served says so by name. A check of the whole path in a headless
+browser: `node eck/corpus/tools/first-boot.mjs --base http://localhost:3410 --out <dir> --password-file <file>`.
+
+## The three processes of the development mode (a reference behind the gateway)
 
 1. The tunnel to the reference (local port 3411), in Git Bash. The reference
    stack itself runs on the server in `/opt/eck-crm-ref/stack` and holds demo
