@@ -1,0 +1,38 @@
+{
+  "case": "S.messageList.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of messageList (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageList:{id:\"d46f47b2-9292-4d72-834..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageList(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageList": {
+          "id": "d46f47b2-9292-4d72-8341-a3dc31a9e4c3"
+        }
+      }
+    }
+  }
+}

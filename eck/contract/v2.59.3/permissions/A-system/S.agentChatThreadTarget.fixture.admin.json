@@ -1,0 +1,38 @@
+{
+  "case": "S.agentChatThreadTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of agentChatThreadTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAgentChatThreadTarget:{id:\"3c72f86d-bea2-4bb3-807..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAgentChatThreadTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAgentChatThreadTarget": {
+          "id": "3c72f86d-bea2-4bb3-8072-b68e710eb6cc"
+        }
+      }
+    }
+  }
+}

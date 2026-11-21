@@ -1,0 +1,40 @@
+{
+  "case": "S.callRecording.write.delete.member",
+  "caller": "member (Member)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCallRecording:{id:\"cae1d3f5-54f5-41f5-9c0..\", deletedAt:\"2026-11-21T21:53:18.481Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteCallRecording(id:\"cae1d3f5-54f5-41f5-9c00-57e4b899d508\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteCallRecording": {
+          "id": "cae1d3f5-54f5-41f5-9c00-57e4b899d508",
+          "deletedAt": "2026-11-21T21:53:18.481Z"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.messageSuppression.write.mergedry.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "messageSuppression",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'messageSuppression'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeMessageSuppressions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeMessageSuppressions(ids:[\"a965f1b0-5722-4d62-a2a7-53e808a75312\",\"e80614a6-1b19-4b81-b359-8122266230ff\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeMessageSuppressions": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'messageSuppression'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

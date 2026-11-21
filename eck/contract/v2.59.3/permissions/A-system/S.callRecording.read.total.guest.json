@@ -1,0 +1,39 @@
+{
+  "case": "S.callRecording.read.total.guest",
+  "caller": "guest (Guest)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{callRecordings:{totalCount:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ callRecordings { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "callRecordings": {
+          "totalCount": 5
+        }
+      }
+    }
+  }
+}

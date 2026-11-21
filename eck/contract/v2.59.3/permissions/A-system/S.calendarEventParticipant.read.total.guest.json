@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEventParticipant.read.total.guest",
+  "caller": "guest (Guest)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventParticipants:{totalCount:2064}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEventParticipants { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEventParticipants": {
+          "totalCount": 2064
+        }
+      }
+    }
+  }
+}

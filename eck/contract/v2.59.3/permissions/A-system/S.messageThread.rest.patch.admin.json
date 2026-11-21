@@ -1,0 +1,40 @@
+{
+  "case": "S.messageThread.rest.patch.admin",
+  "caller": "admin (Admin)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/messageThreads/0c9e40ef-4f36-46e3-ab71-43f43e529f60",
+    "body": {
+      "subject": "WP067A upd-r-admin"
+    }
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "S.messageCampaign.read.aggregate.admin",
+  "caller": "admin (Admin)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageCampaigns:{totalCount:2, countNotEmptyId:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageCampaigns { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageCampaigns": {
+          "totalCount": 2,
+          "countNotEmptyId": 2
+        }
+      }
+    }
+  }
+}

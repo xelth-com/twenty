@@ -1,0 +1,39 @@
+{
+  "case": "S.messageThread.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThread:{id:\"6c149c7d-0f43-4d9e-aaa..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThread(data:{subject:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThread": {
+          "id": "6c149c7d-0f43-4d9e-aaaf-620368918fef"
+        }
+      }
+    }
+  }
+}

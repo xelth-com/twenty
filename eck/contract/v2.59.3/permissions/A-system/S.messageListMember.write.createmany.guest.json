@@ -1,0 +1,41 @@
+{
+  "case": "S.messageListMember.write.createmany.guest",
+  "caller": "guest (Guest)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageListMembers:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageListMembers(data:[{id:\"de7001fe-62b7-4efa-a57a-131890e847c6\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageListMembers": [
+          {
+            "id": "de7001fe-62b7-4efa-a57a-131890e847c6"
+          }
+        ]
+      }
+    }
+  }
+}

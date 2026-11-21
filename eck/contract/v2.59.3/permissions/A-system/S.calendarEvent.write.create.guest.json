@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEvent.write.create.guest",
+  "caller": "guest (Guest)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEvent:{id:\"93afcd88-230c-4d83-995..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEvent(data:{title:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEvent": {
+          "id": "93afcd88-230c-4d83-995b-66765fcca8a5"
+        }
+      }
+    }
+  }
+}

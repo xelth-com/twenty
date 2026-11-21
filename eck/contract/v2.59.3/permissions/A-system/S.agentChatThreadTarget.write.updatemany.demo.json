@@ -1,0 +1,37 @@
+{
+  "case": "S.agentChatThreadTarget.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateAgentChatThreadTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThreadTargets(data:{}, filter:{id:{in:[\"bf651bb4-daae-416a-9d86-2efb734afc52\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThreadTargets": []
+      }
+    }
+  }
+}

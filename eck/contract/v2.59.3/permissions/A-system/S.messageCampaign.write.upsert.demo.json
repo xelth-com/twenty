@@ -1,0 +1,39 @@
+{
+  "case": "S.messageCampaign.write.upsert.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageCampaign:{id:\"2252a03d-92f8-40de-8bb..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageCampaign(data:{id:\"2252a03d-92f8-40de-8bb9-a5c77d39f2fd\",name:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageCampaign": {
+          "id": "2252a03d-92f8-40de-8bb9-a5c77d39f2fd"
+        }
+      }
+    }
+  }
+}

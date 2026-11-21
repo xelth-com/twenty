@@ -1,0 +1,39 @@
+{
+  "case": "S.messageListMember.write.create.guest",
+  "caller": "guest (Guest)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageListMember:{id:\"7592c80d-4aa5-412b-aff..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageListMember(data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageListMember": {
+          "id": "7592c80d-4aa5-412b-affa-f9cf0cb73842"
+        }
+      }
+    }
+  }
+}

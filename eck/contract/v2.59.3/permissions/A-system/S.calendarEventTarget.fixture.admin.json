@@ -1,0 +1,38 @@
+{
+  "case": "S.calendarEventTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of calendarEventTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEventTarget:{id:\"f5e516d9-018d-494b-8dc..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEventTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEventTarget": {
+          "id": "f5e516d9-018d-494b-8dca-e2e3fe9a83da"
+        }
+      }
+    }
+  }
+}

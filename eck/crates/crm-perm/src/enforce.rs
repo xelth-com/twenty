@@ -1,0 +1,719 @@
+//! What a role lets a caller do with records, **enforced** (WP-067, part B): the pure rule `enforce`.
+//!
+//! [`compute`](crate::compute) says what the frontend is told; this decides one request. It does no I/O and holds no state:
+//! the caller of [`enforce`] gives it the role's [`Computed`] answer, the enforcement table ([`Enforcement`], data keyed by
+//! `universalIdentifier`, `compat/permission-intrinsics.json`) and the [`Access`] one compiled request makes, and gets a
+//! [`Decision`].
+//!
+//! **The rule is what a reference server was observed to do** (`docs/upstream/13-permissions-observed.md`, the recordings under
+//! `contract/v2.59.3/permissions/`); the reference's own permission code is Enterprise-licensed and was never opened.
+//! `docs/notes/permissions-enforced.md` gives every clause with its recordings. **What the recordings do not settle is
+//! [`Decision::Unsupported`]**, never a guess: the engine refuses it by name. No object, role, field or flag is named here.
+//!
+//! # The clauses
+//!
+//! 1. **Shape.** A search names no root object and a scope of objects; every other request names a root object. Anything else
+//!    is unsupported.
+//! 2. **One table, one rule per kind of operation.** The kinds: read (every read, the aggregate, the search, the duplicates
+//!    read), create, create-many, update, update-many, upsert, soft-delete, restore, destroy, dry-run merge, merge (the other
+//!    many forms follow the role on a non-system object and are unsupported on a system one: never recorded there).
+//! 3. **A non-system object follows the role** ([`Computed`]): read needs `can_read`; create, update and upsert need
+//!    `can_update` (and `can_create`, which equals it while the create flag is off, a state `compute` insists on);
+//!    soft-delete and restore need `can_soft_delete`; destroy needs `can_destroy`; the dry-run merge needs read; the real
+//!    merge needs update and destroy. A refusal is the object form.
+//! 4. **A system object is the table's**, per kind: `role` (the computed boolean), `open`, `flag:<KEY>` (the role holds the
+//!    flag), `deny-object` (the object form for everybody, whatever the role), `denied-read` / `denied-write` ("not readable /
+//!    not writable through the API", for everybody), `not-allowed` ("Method not allowed.", for everybody), `validation` (refused
+//!    before permission is looked at: a merge of a system object) or a fixed answer. A kind with no rule, a system object with
+//!    no entry, or one marked refused, is unsupported.
+//! 5. **Every object the request touches is checked**, not only the root: an object read through a relation (selected, also in
+//!    the answer of a mutation) or named by a search needs read. One refusal refuses the whole request.
+//! 6. **Fields.** A field read and named anywhere (selected, aggregated, grouped, in the answer of a mutation, on a related
+//!    object) must be readable, and its refusal names it; a field filtered or ordered by must be readable, and its refusal is
+//!    the plain object message; a field written must be editable. A field both written and selected is refused as a read. Two
+//!    fields refused in one request are unsupported.
+//! 7. **A filter that reaches a forbidden object only through a relation matches nothing** (a plain predicate or one under
+//!    `and`, in a read of records); under `or` or `not`, in a write's filter or in an aggregate it is unsupported.
+//! 8. **Two different refusals in one request** (the order the reference reports them in was never recorded) are unsupported.
+
+use std::collections::BTreeMap;
+
+use serde_json::Value;
+
+use crate::{Computed, ObjectPermissions, Refusal};
+
+/// The kind of operation a request makes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OpKind {
+    /// Find-many, find-one, the total count, the trash list: a read of records.
+    Read,
+    /// An aggregate or a group-by: a read, but its filters shape no "match nothing".
+    Aggregate,
+    /// `search`: no root object, a scope of objects.
+    Search,
+    /// The duplicates read.
+    Duplicates,
+    Create,
+    Update,
+    /// Create with `upsert`.
+    Upsert,
+    SoftDelete,
+    Restore,
+    Destroy,
+    /// Merge with `dryRun: true`.
+    MergeDry,
+    /// Merge with `dryRun: false`.
+    Merge,
+}
+
+/// One field of an object a request uses.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldUse {
+    /// The field's id (the one `Computed` lists unreadable and uneditable fields by).
+    pub id: String,
+    /// The field's name, for the answer's message.
+    pub name: String,
+}
+
+/// One object a request touches, with the fields it uses on that object.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ObjectUse {
+    pub id: String,
+    pub universal_identifier: String,
+    /// `nameSingular`, for the answer's message.
+    pub name: String,
+    pub is_system: bool,
+    /// The fields **read and named** on the object in this request: selected, aggregated, grouped, in the answer of a mutation
+    /// (a refusal names the field), each once.
+    pub fields: Vec<FieldUse>,
+    /// The fields the request **filters or orders** the object by (a refusal does not name the field: it is the plain object
+    /// message), each once.
+    pub filtered: Vec<FieldUse>,
+}
+
+/// Where in a filter a relation to another object is crossed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Position {
+    /// A plain predicate, or one under `and`.
+    Conjunctive,
+    /// Under `or`.
+    UnderOr,
+    /// Under `not`.
+    UnderNot,
+}
+
+/// An object a filter reaches through a relation (and the fields it filters that object by).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Crossing {
+    pub object: ObjectUse,
+    pub position: Position,
+}
+
+/// What one compiled request does, as far as permissions are concerned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Access {
+    pub kind: OpKind,
+    /// The operation is the `many` form (create-many, update-many, soft-delete-many ...): the reference's rule for a system
+    /// object differs between the one and the many form (`workspaceMember`), so a system object's table has a rule for each.
+    pub many: bool,
+    /// The object the operation is on; `None` for a search.
+    pub root: Option<ObjectUse>,
+    /// Objects read through relations (selected, also in the answer of a mutation).
+    pub related: Vec<ObjectUse>,
+    /// A search's objects: the ones it names, or every searchable object when it names none.
+    pub scope: Vec<ObjectUse>,
+    /// The fields written on the root object (a foreign-key column is an ordinary field).
+    pub written: Vec<FieldUse>,
+    /// The objects a filter reaches through relations.
+    pub crossings: Vec<Crossing>,
+}
+
+/// How a refusal is wrapped in the answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Envelope {
+    /// `{"errors":[entry],"data":{"<root field>":null}}` (the root field is the operation's).
+    RootNull,
+    /// `{"errors":[entry],"data":null}` (`search`).
+    DataNull,
+}
+
+/// A refusal in the reference's exact words.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Denial {
+    /// The one entry of `errors`, with the reference's key order.
+    pub entry: Value,
+    pub envelope: Envelope,
+}
+
+/// The decision about one request.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Decision {
+    Allow,
+    Refuse(Denial),
+    /// The filter reaches a forbidden object only through a relation: the answer is empty, without an error.
+    MatchNothing,
+    /// The recordings do not settle this request: the engine refuses it by name (`eck_unsupported`).
+    Unsupported(String),
+}
+
+/// The table's kinds of operation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum TableKind {
+    Read,
+    Create,
+    CreateMany,
+    Update,
+    UpdateMany,
+    Upsert,
+    SoftDelete,
+    SoftDeleteMany,
+    Restore,
+    RestoreMany,
+    Destroy,
+    DestroyMany,
+    MergeDry,
+    Merge,
+}
+
+impl TableKind {
+    fn of(kind: OpKind, many: bool) -> TableKind {
+        if many {
+            match kind {
+                OpKind::Create => return TableKind::CreateMany,
+                OpKind::Update => return TableKind::UpdateMany,
+                OpKind::SoftDelete => return TableKind::SoftDeleteMany,
+                OpKind::Restore => return TableKind::RestoreMany,
+                OpKind::Destroy => return TableKind::DestroyMany,
+                _ => {}
+            }
+        }
+        match kind {
+            OpKind::Read | OpKind::Aggregate | OpKind::Search | OpKind::Duplicates => {
+                TableKind::Read
+            }
+            OpKind::Create => TableKind::Create,
+            OpKind::Update => TableKind::Update,
+            OpKind::Upsert => TableKind::Upsert,
+            OpKind::SoftDelete => TableKind::SoftDelete,
+            OpKind::Restore => TableKind::Restore,
+            OpKind::Destroy => TableKind::Destroy,
+            OpKind::MergeDry => TableKind::MergeDry,
+            OpKind::Merge => TableKind::Merge,
+        }
+    }
+
+    fn parse(key: &str) -> Option<TableKind> {
+        Some(match key {
+            "read" => TableKind::Read,
+            "create" => TableKind::Create,
+            "createMany" => TableKind::CreateMany,
+            "update" => TableKind::Update,
+            "updateMany" => TableKind::UpdateMany,
+            "softDeleteMany" => TableKind::SoftDeleteMany,
+            "restoreMany" => TableKind::RestoreMany,
+            "destroyMany" => TableKind::DestroyMany,
+            "upsert" => TableKind::Upsert,
+            "softDelete" => TableKind::SoftDelete,
+            "restore" => TableKind::Restore,
+            "destroy" => TableKind::Destroy,
+            "mergeDry" => TableKind::MergeDry,
+            "merge" => TableKind::Merge,
+            _ => return None,
+        })
+    }
+
+    fn is_read(self) -> bool {
+        matches!(self, TableKind::Read | TableKind::MergeDry)
+    }
+}
+
+/// What the table says about one operation kind of a system object.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Rule {
+    /// The role's computed boolean.
+    Role,
+    Open,
+    /// Refused to everybody with the object form, whatever the role (the told table disagrees).
+    DenyObject,
+    /// "records of <o> are not readable through the API", for everybody.
+    DeniedRead,
+    /// "records of <o> are not writable through the API", for everybody.
+    DeniedWrite,
+    /// "Method not allowed.", for everybody.
+    NotAllowed,
+    /// The role holds the permission flag (the key).
+    Flag(String),
+    /// Refused by validation, before permission is looked at, to everybody alike (a merge of a system object): the compile
+    /// step's refusal, not this rule's.
+    Validation,
+    /// A fixed answer of the table (`answers`), for everybody.
+    Answer(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Entry {
+    /// The whole object is refused by name, with this reason.
+    refused: Option<String>,
+    rules: BTreeMap<TableKind, Rule>,
+}
+
+/// The enforcement table: per system object and operation kind, what the reference does; and the reference's refusals in its
+/// exact words. Data (`compat/permission-intrinsics.json`, derived by `corpus/tools/derive-enforcement.mjs`).
+#[derive(Debug, Clone)]
+pub struct Enforcement {
+    answers: BTreeMap<String, Value>,
+    objects: BTreeMap<String, Entry>,
+}
+
+fn text(v: &Value, key: &str) -> Result<String, Refusal> {
+    v.get(key)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| {
+            Refusal(format!(
+                "the enforcement table: `{key}` is missing or not text"
+            ))
+        })
+}
+
+impl Enforcement {
+    /// Parses the `enforcement` section of `permission-intrinsics.json`.
+    pub fn parse(section: &Value) -> Result<Enforcement, Refusal> {
+        let answers_json = section
+            .get("answers")
+            .and_then(Value::as_object)
+            .ok_or_else(|| Refusal("the enforcement table has no answers".into()))?;
+        let mut answers = BTreeMap::new();
+        for (name, entry) in answers_json {
+            if entry.get("message").and_then(Value::as_str).is_none()
+                || entry.get("extensions").and_then(Value::as_object).is_none()
+            {
+                return Err(Refusal(format!(
+                    "the enforcement table: the answer {name} is not an error entry"
+                )));
+            }
+            answers.insert(name.clone(), entry.clone());
+        }
+        for needed in ["object", "field", "api-read", "api-write"] {
+            if !answers.contains_key(needed) {
+                return Err(Refusal(format!(
+                    "the enforcement table lacks the answer {needed}"
+                )));
+            }
+        }
+        let list = section
+            .get("objects")
+            .and_then(Value::as_array)
+            .ok_or_else(|| Refusal("the enforcement table has no objects".into()))?;
+        let mut objects = BTreeMap::new();
+        for item in list {
+            let uid = text(item, "universalIdentifier")?;
+            let refused = match item.get("refused") {
+                None => None,
+                Some(Value::String(s)) => Some(s.clone()),
+                Some(_) => {
+                    return Err(Refusal(format!(
+                        "the enforcement table: {uid} has a `refused` that is not text"
+                    )))
+                }
+            };
+            let mut rules = BTreeMap::new();
+            let Some(map) = item.as_object() else {
+                return Err(Refusal(
+                    "the enforcement table: an object is not a map".into(),
+                ));
+            };
+            for (key, value) in map {
+                let Some(kind) = TableKind::parse(key) else {
+                    continue;
+                };
+                let Some(s) = value.as_str() else {
+                    return Err(Refusal(format!(
+                        "the enforcement table: {uid} has a rule for {key} that is not text"
+                    )));
+                };
+                let rule = match s {
+                    "role" => Rule::Role,
+                    "open" => Rule::Open,
+                    "deny-object" => Rule::DenyObject,
+                    "denied-read" => Rule::DeniedRead,
+                    "denied-write" => Rule::DeniedWrite,
+                    "not-allowed" => Rule::NotAllowed,
+                    "validation" => Rule::Validation,
+                    other => {
+                        if let Some(flag) = other.strip_prefix("flag:") {
+                            Rule::Flag(flag.to_owned())
+                        } else if let Some(name) = other.strip_prefix("answer:") {
+                            if !answers.contains_key(name) {
+                                return Err(Refusal(format!(
+                                    "the enforcement table: {uid} names the answer {name}, which the table lacks"
+                                )));
+                            }
+                            Rule::Answer(name.to_owned())
+                        } else {
+                            return Err(Refusal(format!(
+                                "the enforcement table: {uid} has the rule {other:?} for {key}"
+                            )));
+                        }
+                    }
+                };
+                rules.insert(kind, rule);
+            }
+            if objects
+                .insert(uid.clone(), Entry { refused, rules })
+                .is_some()
+            {
+                return Err(Refusal(format!("the enforcement table lists {uid} twice")));
+            }
+        }
+        Ok(Enforcement { answers, objects })
+    }
+
+    /// How many system objects the table has an entry for.
+    pub fn len(&self) -> usize {
+        self.objects.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.objects.is_empty()
+    }
+
+    /// Whether the table has an entry (a rule or a named refusal) for the object.
+    pub fn knows(&self, universal_identifier: &str) -> bool {
+        self.objects.contains_key(universal_identifier)
+    }
+
+    /// Why the table refuses the whole object by name, if it does.
+    pub fn refused(&self, universal_identifier: &str) -> Option<&str> {
+        self.objects
+            .get(universal_identifier)
+            .and_then(|e| e.refused.as_deref())
+    }
+
+    fn answer(&self, name: &str) -> Option<&Value> {
+        self.answers.get(name)
+    }
+}
+
+/// What checking one object gave.
+enum Verdict {
+    Pass,
+    Deny(Value),
+    Unsupported(String),
+}
+
+fn fill(template: &Value, object: &str, field: Option<(&str, &str)>) -> Value {
+    let mut entry = template.clone();
+    if let Some(Value::String(m)) = entry.get_mut("message") {
+        let mut s = m.replace("{object}", object);
+        if let Some((access, name)) = field {
+            s = s.replace("{access}", access).replace("{field}", name);
+        }
+        *m = s;
+    }
+    entry
+}
+
+fn permissions_of<'a>(computed: &'a Computed, object: &ObjectUse) -> Option<&'a ObjectPermissions> {
+    computed.objects.iter().find(|p| p.object_id == object.id)
+}
+
+/// The role's boolean for a kind of operation, on an object `computed` lists.
+fn role_allows(p: &ObjectPermissions, kind: TableKind) -> bool {
+    match kind {
+        TableKind::Read | TableKind::MergeDry => p.can_read,
+        TableKind::Create | TableKind::CreateMany | TableKind::Upsert => {
+            p.can_create && p.can_update
+        }
+        TableKind::Update | TableKind::UpdateMany => p.can_update,
+        TableKind::SoftDelete
+        | TableKind::SoftDeleteMany
+        | TableKind::Restore
+        | TableKind::RestoreMany => p.can_soft_delete,
+        TableKind::Destroy | TableKind::DestroyMany => p.can_destroy,
+        TableKind::Merge => p.can_update && p.can_destroy,
+    }
+}
+
+/// Checks the object permission of one object for one kind of operation.
+fn check_object(
+    computed: &Computed,
+    table: &Enforcement,
+    object: &ObjectUse,
+    kind: TableKind,
+) -> Verdict {
+    let Some(p) = permissions_of(computed, object) else {
+        return Verdict::Unsupported(format!(
+            "the role's permissions do not list the object {}",
+            object.name
+        ));
+    };
+    let entry = table.objects.get(&object.universal_identifier);
+    let rule = match (object.is_system, entry) {
+        (false, None) => Rule::Role,
+        (false, Some(_)) => {
+            return Verdict::Unsupported(format!(
+                "the enforcement table makes the non-system object {} a system one",
+                object.name
+            ))
+        }
+        (true, None) => {
+            return Verdict::Unsupported(format!(
+                "the enforcement table has no entry for the system object {}",
+                object.name
+            ))
+        }
+        (true, Some(e)) => {
+            if let Some(why) = &e.refused {
+                return Verdict::Unsupported(format!(
+                    "the system object {} is refused by name: {why}",
+                    object.name
+                ));
+            }
+            match e.rules.get(&kind) {
+                Some(r) => r.clone(),
+                None => {
+                    return Verdict::Unsupported(format!(
+                        "the enforcement table has no rule for this kind of operation on the system object {}",
+                        object.name
+                    ))
+                }
+            }
+        }
+    };
+    let denial = |name: &str| -> Verdict {
+        match table.answer(name) {
+            Some(t) => Verdict::Deny(fill(t, &object.name, None)),
+            None => Verdict::Unsupported(format!("the enforcement table lacks the answer {name}")),
+        }
+    };
+    match rule {
+        Rule::Open => Verdict::Pass,
+        Rule::DenyObject => denial("object"),
+        Rule::Role => {
+            if role_allows(p, kind) {
+                Verdict::Pass
+            } else {
+                denial("object")
+            }
+        }
+        Rule::Flag(flag) => {
+            if computed.permission_flags.contains(&flag) {
+                Verdict::Pass
+            } else {
+                denial("object")
+            }
+        }
+        Rule::DeniedRead => denial("api-read"),
+        Rule::DeniedWrite => denial("api-write"),
+        Rule::NotAllowed => denial("not-allowed"),
+        Rule::Validation => Verdict::Unsupported(format!(
+            "the reference refuses this kind of operation on the system object {} in validation, before permission: the compile step's answer, not this rule's",
+            object.name
+        )),
+        Rule::Answer(name) => denial(&name),
+    }
+}
+
+/// Checks the fields used on an object (it must be one `computed` lists): the fields read and named, the fields filtered or
+/// ordered by, and, for the root, the fields written. Pushes the refusals; a combination the recordings never showed is an
+/// `Err` (unsupported).
+fn check_fields(
+    computed: &Computed,
+    table: &Enforcement,
+    object: &ObjectUse,
+    written: &[FieldUse],
+    is_write_kind: bool,
+    out: &mut Vec<Value>,
+) -> Result<(), String> {
+    let Some(p) = permissions_of(computed, object) else {
+        return Err(format!(
+            "the role's permissions do not list the object {}",
+            object.name
+        ));
+    };
+    let (Some(named), Some(plain)) = (table.answer("field"), table.answer("object")) else {
+        return Err("the enforcement table lacks the answers field and object".into());
+    };
+    let unreadable = |f: &&FieldUse| p.unreadable_fields.contains(&f.id);
+    let named_reads: Vec<&FieldUse> = object.fields.iter().filter(unreadable).collect();
+    let unnamed_reads: Vec<&FieldUse> = object.filtered.iter().filter(unreadable).collect();
+    let writes: Vec<&FieldUse> = written
+        .iter()
+        .filter(|f| p.uneditable_fields.contains(&f.id))
+        .collect();
+    if named_reads.len() > 1 || unnamed_reads.len() > 1 || writes.len() > 1 {
+        return Err(format!(
+            "two unreadable or uneditable fields of {} in one request; the order the reference names them in was never recorded",
+            object.name
+        ));
+    }
+    if is_write_kind && !unnamed_reads.is_empty() {
+        return Err(format!(
+            "a write of {} filters by an unreadable field; only reads were recorded with a filter on one",
+            object.name
+        ));
+    }
+    match (named_reads.first(), writes.first()) {
+        (Some(r), Some(w)) => {
+            // recorded: a field both written and selected in the answer is refused as a read (`create-with-field-select`)
+            if r.id != w.id {
+                return Err(format!(
+                    "an unreadable and an uneditable field of {} in one request; which is named first was never recorded",
+                    object.name
+                ));
+            }
+            out.push(fill(named, &object.name, Some(("read", &r.name))));
+        }
+        (Some(r), None) => out.push(fill(named, &object.name, Some(("read", &r.name)))),
+        (None, Some(w)) => out.push(fill(named, &object.name, Some(("write", &w.name)))),
+        (None, None) => {}
+    }
+    if !unnamed_reads.is_empty() {
+        out.push(fill(plain, &object.name, None));
+    }
+    Ok(())
+}
+
+fn push(v: Value, denials: &mut Vec<Value>) {
+    if !denials.contains(&v) {
+        denials.push(v);
+    }
+}
+
+/// Decides one request. See the module's clauses.
+pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Decision {
+    // clause 1: the shape
+    let search = access.kind == OpKind::Search;
+    match (&access.root, search) {
+        (None, true) => {
+            if access.scope.is_empty() {
+                return Decision::Unsupported("a search that names no object in scope".into());
+            }
+        }
+        (Some(_), false) => {
+            if !access.scope.is_empty() {
+                return Decision::Unsupported("a scope on a request that is not a search".into());
+            }
+        }
+        (None, false) => return Decision::Unsupported("a request without a root object".into()),
+        (Some(_), true) => return Decision::Unsupported("a search with a root object".into()),
+    }
+    let is_write = !TableKind::of(access.kind, access.many).is_read();
+    if !is_write && !access.written.is_empty() {
+        return Decision::Unsupported("fields written by a read".into());
+    }
+    if access.root.is_none() && !access.written.is_empty() {
+        return Decision::Unsupported("fields written without a root object".into());
+    }
+
+    let kind = TableKind::of(access.kind, access.many);
+    let mut denials: Vec<Value> = Vec::new();
+
+    // clauses 3 to 5: the object permission of every object the request touches
+    let mut objects_checked: Vec<(&ObjectUse, TableKind, bool)> = Vec::new(); // (object, kind, is the root)
+    if let Some(root) = &access.root {
+        objects_checked.push((root, kind, true));
+    }
+    for o in &access.related {
+        objects_checked.push((o, TableKind::Read, false));
+    }
+    for o in &access.scope {
+        objects_checked.push((o, TableKind::Read, false));
+    }
+    let mut refused_objects: Vec<&str> = Vec::new();
+    for (object, k, _) in &objects_checked {
+        match check_object(computed, table, object, *k) {
+            Verdict::Pass => {}
+            Verdict::Deny(v) => {
+                refused_objects.push(object.id.as_str());
+                push(v, &mut denials);
+            }
+            Verdict::Unsupported(why) => return Decision::Unsupported(why),
+        }
+    }
+
+    // clause 6: the fields (of the objects that passed)
+    let mut field_denials: Vec<Value> = Vec::new();
+    for (object, _, is_root) in &objects_checked {
+        if refused_objects.contains(&object.id.as_str()) {
+            continue;
+        }
+        let written: &[FieldUse] = if *is_root { &access.written } else { &[] };
+        if let Err(why) = check_fields(
+            computed,
+            table,
+            object,
+            written,
+            is_write,
+            &mut field_denials,
+        ) {
+            return Decision::Unsupported(why);
+        }
+    }
+    for v in field_denials {
+        push(v, &mut denials);
+    }
+
+    // clause 7: the objects a filter reaches through relations
+    let mut matches_nothing = false;
+    for c in &access.crossings {
+        match check_object(computed, table, &c.object, TableKind::Read) {
+            Verdict::Unsupported(why) => return Decision::Unsupported(why),
+            Verdict::Deny(_) => {
+                if access.kind != OpKind::Read {
+                    return Decision::Unsupported(format!(
+                        "a filter of this kind of request reaches the forbidden object {} through a relation; only a read of records was recorded",
+                        c.object.name
+                    ));
+                }
+                if c.position != Position::Conjunctive {
+                    return Decision::Unsupported(format!(
+                        "a filter reaches the forbidden object {} through a relation under `or` or `not`; only a plain predicate or one under `and` was recorded",
+                        c.object.name
+                    ));
+                }
+                matches_nothing = true;
+            }
+            Verdict::Pass => {
+                let mut fd = Vec::new();
+                if let Err(why) = check_fields(computed, table, &c.object, &[], false, &mut fd) {
+                    return Decision::Unsupported(why);
+                }
+                for v in fd {
+                    push(v, &mut denials);
+                }
+            }
+        }
+    }
+
+    // clause 8
+    match denials.len() {
+        0 => {
+            if matches_nothing {
+                Decision::MatchNothing
+            } else {
+                Decision::Allow
+            }
+        }
+        1 => {
+            if matches_nothing {
+                return Decision::Unsupported(
+                    "a request with a refusal and a filter that matches nothing; the order was never recorded".into(),
+                );
+            }
+            let entry = denials.remove(0);
+            Decision::Refuse(Denial {
+                entry,
+                envelope: if search {
+                    Envelope::DataNull
+                } else {
+                    Envelope::RootNull
+                },
+            })
+        }
+        _ => Decision::Unsupported(
+            "a request with two different refusals; the order the reference reports them in was never recorded".into(),
+        ),
+    }
+}

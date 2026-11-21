@@ -1,0 +1,47 @@
+{
+  "case": "S.agentMessagePart.write.updatemany.guest",
+  "caller": "guest (Guest)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentMessagePart",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentMessagePart\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateAgentMessageParts:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentMessageParts(data:{type:\"WP067A upd-guest\"}, filter:{id:{in:[\"caccf0b4-164d-4d75-b579-e73a14844990\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentMessageParts": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentMessagePart\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

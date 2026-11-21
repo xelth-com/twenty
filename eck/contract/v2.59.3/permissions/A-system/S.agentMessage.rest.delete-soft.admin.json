@@ -1,0 +1,38 @@
+{
+  "case": "S.agentMessage.rest.delete-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "agentMessage",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/agentMessages/e4c27ccd-eaa7-4d97-84e2-4ca9c140c35d?soft_delete=true"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"agentMessage\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

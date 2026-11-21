@@ -1,0 +1,39 @@
+{
+  "case": "S.messageParticipant.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageParticipant:{id:\"c0b1fca6-8eb0-4776-ad0..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageParticipant(data:{handle:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageParticipant": {
+          "id": "c0b1fca6-8eb0-4776-ad00-1bff6ac48554"
+        }
+      }
+    }
+  }
+}

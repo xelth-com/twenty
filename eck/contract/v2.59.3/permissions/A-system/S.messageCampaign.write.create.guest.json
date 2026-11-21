@@ -1,0 +1,39 @@
+{
+  "case": "S.messageCampaign.write.create.guest",
+  "caller": "guest (Guest)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageCampaign:{id:\"c070eb6a-03fe-49ca-9d1..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageCampaign(data:{name:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageCampaign": {
+          "id": "c070eb6a-03fe-49ca-9d17-e0d4cd480207"
+        }
+      }
+    }
+  }
+}

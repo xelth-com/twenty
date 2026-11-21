@@ -1,0 +1,39 @@
+{
+  "case": "S.agentChatThreadTarget.write.upsert.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAgentChatThreadTarget:{id:\"9a4e9e32-7efa-43d8-965..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAgentChatThreadTarget(data:{id:\"9a4e9e32-7efa-43d8-9654-9d916adff2b6\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAgentChatThreadTarget": {
+          "id": "9a4e9e32-7efa-43d8-9654-9d916adff2b6"
+        }
+      }
+    }
+  }
+}

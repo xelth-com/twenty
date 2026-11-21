@@ -1,0 +1,39 @@
+{
+  "case": "S.callRecording.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallRecording:{id:\"2760b594-75be-4a34-bfd..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallRecording(data:{id:\"2760b594-75be-4a34-bfd5-f42feaf6caf4\",title:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallRecording": {
+          "id": "2760b594-75be-4a34-bfd5-f42feaf6caf4"
+        }
+      }
+    }
+  }
+}

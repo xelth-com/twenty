@@ -1,0 +1,41 @@
+{
+  "case": "S.attachment.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAttachments:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAttachments(data:[{id:\"f88e02d6-e0f9-4c8b-889c-49dc177627ab\",name:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAttachments": [
+          {
+            "id": "f88e02d6-e0f9-4c8b-889c-49dc177627ab"
+          }
+        ]
+      }
+    }
+  }
+}

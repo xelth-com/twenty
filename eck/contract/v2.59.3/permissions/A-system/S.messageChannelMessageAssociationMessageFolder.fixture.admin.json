@@ -1,0 +1,46 @@
+{
+  "case": "S.messageChannelMessageAssociationMessageFolder.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of messageChannelMessageAssociationMessageFolder (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociationMessageFolder",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createMessageChannelMessageAssociationMessageFolder:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageChannelMessageAssociationMessageFolder(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageChannelMessageAssociationMessageFolder": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

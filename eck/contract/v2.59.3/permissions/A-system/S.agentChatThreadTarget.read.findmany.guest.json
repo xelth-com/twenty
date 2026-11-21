@@ -1,0 +1,46 @@
+{
+  "case": "S.agentChatThreadTarget.read.findmany.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadTargets:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadTargets(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadTargets": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "3c72f86d-bea2-4bb3-8072-b68e710eb6cc"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

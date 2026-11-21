@@ -1,0 +1,40 @@
+{
+  "case": "S.attachment.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreAttachment:{id:\"7d72312c-a6cd-4c9e-abe..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreAttachment(id:\"7d72312c-a6cd-4c9e-abe6-820ea62ad96a\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreAttachment": {
+          "id": "7d72312c-a6cd-4c9e-abe6-820ea62ad96a",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

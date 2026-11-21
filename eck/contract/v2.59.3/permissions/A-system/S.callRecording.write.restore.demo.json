@@ -1,0 +1,40 @@
+{
+  "case": "S.callRecording.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCallRecording:{id:\"cae1d3f5-54f5-41f5-9c0..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCallRecording(id:\"cae1d3f5-54f5-41f5-9c00-57e4b899d508\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCallRecording": {
+          "id": "cae1d3f5-54f5-41f5-9c00-57e4b899d508",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

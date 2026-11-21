@@ -1,0 +1,41 @@
+{
+  "case": "S.calendarEventTarget.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEventTargets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEventTargets(data:[{id:\"942e73b5-0b3d-48bf-92aa-e46f63ac8ab1\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEventTargets": [
+          {
+            "id": "942e73b5-0b3d-48bf-92aa-e46f63ac8ab1"
+          }
+        ]
+      }
+    }
+  }
+}

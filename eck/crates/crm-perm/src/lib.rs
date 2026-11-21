@@ -34,6 +34,13 @@
 
 #![forbid(unsafe_code)]
 
+mod enforce;
+
+pub use enforce::{
+    enforce, Access, Crossing, Decision, Denial, Enforcement, Envelope, FieldUse, ObjectUse,
+    OpKind, Position,
+};
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
@@ -88,6 +95,7 @@ struct Entry {
 pub struct Intrinsics {
     objects: BTreeMap<String, Entry>,
     refused_when_on: Vec<String>,
+    enforcement: Enforcement,
 }
 
 impl Intrinsics {
@@ -179,10 +187,20 @@ impl Intrinsics {
                 .ok_or_else(|| Refusal("the permission table lists no feature flags".into()))?,
             "feature_flags_observed_false",
         )?;
+        let enforcement =
+            Enforcement::parse(root.get("enforcement").ok_or_else(|| {
+                Refusal("the permission table has no enforcement section".into())
+            })?)?;
         Ok(Intrinsics {
             objects,
             refused_when_on,
+            enforcement,
         })
+    }
+
+    /// The enforcement table (WP-067): what the reference does per system object and kind of operation.
+    pub fn enforcement(&self) -> &Enforcement {
+        &self.enforcement
     }
 }
 

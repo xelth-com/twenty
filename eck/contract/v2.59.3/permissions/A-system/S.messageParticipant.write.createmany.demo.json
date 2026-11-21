@@ -1,0 +1,41 @@
+{
+  "case": "S.messageParticipant.write.createmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageParticipants:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageParticipants(data:[{id:\"1f93d739-3765-4dda-b41c-011d7e29e612\",handle:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageParticipants": [
+          {
+            "id": "1f93d739-3765-4dda-b41c-011d7e29e612"
+          }
+        ]
+      }
+    }
+  }
+}

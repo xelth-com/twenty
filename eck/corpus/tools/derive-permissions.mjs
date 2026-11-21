@@ -129,6 +129,9 @@ if (problems.length) {
 const count = (f) => Object.entries(table.reduce((m, e) => { const k = f(e); m[k] = (m[k] ?? 0) + 1; return m; }, {})).map(([k, n]) => `${k} ${n}`).join(', ');
 console.log(`${table.length} standard objects: ${count((e) => e.class)}; uneditable: ${count((e) => (typeof e.uneditable === 'string' ? e.uneditable : 'all-except'))}; ${later.length} later objects in creation order`);
 if (WRITE) {
+  // the enforcement section is derived by derive-enforcement.mjs: keep it
+  const prev = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/permission-intrinsics.json'), 'utf8'));
+  if (prev.enforcement) out.enforcement = prev.enforcement;
   fs.writeFileSync(path.join(ECK, 'compat/permission-intrinsics.json'), `${JSON.stringify(out, null, 2)}\n`);
   console.log('written compat/permission-intrinsics.json');
 }

@@ -1,0 +1,47 @@
+{
+  "case": "S.agentMessagePart.read.findone.member",
+  "caller": "member (Member)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentMessagePart",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentMessagePart\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{agentMessagePart:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentMessagePart(filter:{id:{eq:\"bbc6661b-33ab-453f-ab6a-4e0b0f1c878b\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentMessagePart": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentMessagePart\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

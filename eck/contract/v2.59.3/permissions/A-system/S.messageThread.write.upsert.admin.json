@@ -1,0 +1,39 @@
+{
+  "case": "S.messageThread.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThread:{id:\"776643ff-dfc4-4361-a17..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThread(data:{id:\"776643ff-dfc4-4361-a176-ad49a0134755\",subject:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThread": {
+          "id": "776643ff-dfc4-4361-a176-ad49a0134755"
+        }
+      }
+    }
+  }
+}

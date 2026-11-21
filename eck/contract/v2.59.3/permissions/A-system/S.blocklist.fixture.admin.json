@@ -1,0 +1,46 @@
+{
+  "case": "S.blocklist.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of blocklist (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "BAD_REQUEST",
+    "message": "A workspace-member-scoped blocklist entry must target its own workspace member",
+    "userMessage": "Cannot manage a blocklist entry of another workspace member.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createBlocklist:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createBlocklist(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createBlocklist": null
+      },
+      "errors": [
+        {
+          "message": "A workspace-member-scoped blocklist entry must target its own workspace member",
+          "extensions": {
+            "subCode": "BAD_REQUEST",
+            "userFriendlyMessage": "Cannot manage a blocklist entry of another workspace member.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

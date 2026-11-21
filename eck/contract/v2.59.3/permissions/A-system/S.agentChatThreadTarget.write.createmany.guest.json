@@ -1,0 +1,41 @@
+{
+  "case": "S.agentChatThreadTarget.write.createmany.guest",
+  "caller": "guest (Guest)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAgentChatThreadTargets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAgentChatThreadTargets(data:[{id:\"ce7c9e56-e926-416e-ba28-2426e6beb6c7\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAgentChatThreadTargets": [
+          {
+            "id": "ce7c9e56-e926-416e-ba28-2426e6beb6c7"
+          }
+        ]
+      }
+    }
+  }
+}

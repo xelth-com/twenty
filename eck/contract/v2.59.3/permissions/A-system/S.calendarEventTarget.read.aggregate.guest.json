@@ -1,0 +1,40 @@
+{
+  "case": "S.calendarEventTarget.read.aggregate.guest",
+  "caller": "guest (Guest)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventTargets:{totalCount:1780, countNotEmptyId:1780}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEventTargets { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEventTargets": {
+          "totalCount": 1780,
+          "countNotEmptyId": 1780
+        }
+      }
+    }
+  }
+}

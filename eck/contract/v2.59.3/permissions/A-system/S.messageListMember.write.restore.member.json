@@ -1,0 +1,40 @@
+{
+  "case": "S.messageListMember.write.restore.member",
+  "caller": "member (Member)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreMessageListMember:{id:\"3c1dbf37-de9d-4348-ad2..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageListMember(id:\"3c1dbf37-de9d-4348-ad21-fa195a0edae0\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageListMember": {
+          "id": "3c1dbf37-de9d-4348-ad21-fa195a0edae0",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

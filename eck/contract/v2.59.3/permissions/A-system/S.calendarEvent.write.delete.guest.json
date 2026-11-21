@@ -1,0 +1,40 @@
+{
+  "case": "S.calendarEvent.write.delete.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCalendarEvent:{id:\"b2f9e06c-f9f2-4230-a9c..\", deletedAt:\"2026-11-21T21:45:32.273Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteCalendarEvent(id:\"b2f9e06c-f9f2-4230-a9c8-e066c4578a4f\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteCalendarEvent": {
+          "id": "b2f9e06c-f9f2-4230-a9c8-e066c4578a4f",
+          "deletedAt": "2026-11-21T21:45:32.273Z"
+        }
+      }
+    }
+  }
+}
