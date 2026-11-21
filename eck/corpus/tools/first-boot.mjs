@@ -39,7 +39,7 @@ const drain = async () => {
       requests.push(entry);
     } else if (method === 'Network.responseReceived') {
       const e = pending.get(params.requestId);
-      if (e) { e.status = params.response.status; e.type = String(params.response.mimeType || ''); e.served = params.response.headers?.['x-eck-served'] ?? ''; }
+      if (e) { e.status = params.response.status; e.type = String(params.response.mimeType || ''); e.served = params.response.headers?.['x-eck-served'] ?? ''; if (/event-stream/.test(e.type)) e.kind = 'stream (open)'; }
     } else if (method === 'Network.loadingFinished') {
       const e = pending.get(params.requestId);
       if (e && /^\/(graphql|metadata)$/.test(e.path) && !/event-stream/.test(e.type ?? '')) {
@@ -69,9 +69,15 @@ const shot = async (name, note) => { await drain(); await b.shot(path.join(OUT, 
 try {
   await b.send('Log.enable').catch(() => {});
   await b.send('Page.navigate', { url: BASE });
-  await settle(6000);
-  await shot('01-sign-in-page', 'the gateway\'s own page, before any caller');
   const emailSel = 'input[type=email], input[name=email], input[placeholder=Email]';
+  // the page loads some 2,300 files before it shows the form: wait for the form, not for a fixed time
+  for (let t = Date.now(); Date.now() - t < 90000; ) {
+    await drain();
+    if (await b.evaluate(`!!document.querySelector(${JSON.stringify(emailSel)})`).catch(() => false)) break;
+    await sleep(500);
+  }
+  await settle(2000);
+  await shot('01-sign-in-page', 'the gateway\'s own page, before any caller');
   const hasEmail = await b.evaluate(`!!document.querySelector(${JSON.stringify(emailSel)})`).catch(() => false);
   if (hasEmail) {
     await b.evaluate(`document.querySelector(${JSON.stringify(emailSel)}).focus()`);

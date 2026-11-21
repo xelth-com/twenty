@@ -535,6 +535,8 @@ pub fn value_ok(schema: &Schema, ty: &TypeRef, v: &Value) -> bool {
                 "Float" => v.is_number(),
                 "Boolean" => v.is_boolean(),
                 "UUID" => v.as_str().is_some_and(is_uuid),
+                // the JSON scalar takes any JSON value (`TrackAnalytics.properties`, `operationSignature`: WP-066)
+                "JSON" => true,
                 _ => false,
             },
             Some(Kind::InputObject) => {
@@ -671,6 +673,32 @@ mod tests {
         let op = pick_operation(&doc, None).unwrap();
         let v = effective_variables(&op, &vars).unwrap();
         check(&sch, &doc, &op, &v)
+    }
+
+    #[test]
+    fn the_json_scalar_takes_any_json_value_and_a_string_does_not() {
+        let schema = Schema::from_introspection(
+            &serde_json::from_str::<Value>(include_str!(
+                "../../../contract/v2.59.3/schema/metadata.json"
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        let json_type = TypeRef::Named("JSON".into());
+        for v in [
+            serde_json::json!({"a": [1, {"b": null}]}),
+            serde_json::json!([1, 2]),
+            serde_json::json!("x"),
+            serde_json::json!(3),
+            serde_json::json!(true),
+        ] {
+            assert!(value_ok(&schema, &json_type, &v), "{v}");
+        }
+        assert!(!value_ok(
+            &schema,
+            &TypeRef::Named("String".into()),
+            &serde_json::json!({"a": 1})
+        ));
     }
 
     #[test]

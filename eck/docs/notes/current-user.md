@@ -257,3 +257,33 @@ have one, the stored state): the feature flags that are on in the reference (`IS
 `IS_GETTING_STARTED_ENABLED`, `IS_RECORD_GROUP_TABS_ENABLED`), `billingEntitlements` (`CUSTOM_ROLES` true), `workspaceDiscoverability`, the AI settings of the workspace
 (`aiChat*`, `aiModelIdByTier`...), `isInternalImportEnabled`. **OPEN QUESTION for the supervisor**: whether the workspace state's flags are overridden too. The permission
 computation reads the *stored* flags (it refuses when a permission-related one is on).
+
+## 8. The twin of part A and B, four callers (run 2026-11-21; `corpus/tools/startup-twin.mjs`)
+
+The same person signed in at the reference and at our gateway (native identity, `ECK_CRM_STARTUP=on`), the same operations asked of both with the frontend's own text from
+the corpus; every session signed out. Reference slow answers or timeouts were retried, never recorded.
+
+| caller (role) | `GetCurrentUser`, the frontend's query | other operations |
+|---|---|---|
+| demo user (Object-restricted) | **equal outside the named list** (1,017 differing paths, all by design, see below; 0 other) | `GetAiChatUsage`, `GetApplicationSdkClientChecksums`, `TrackAnalytics`: equal; `availableWorkspaces`, `deletedWorkspaceMembers` parts: equal outside the list; the rest refused by name |
+| Admin | the same | the same |
+| Guest | the same | the same (it asked no `GetAiChatUsage`) |
+| Member | the same | the same |
+
+Total of the run: 14 equal, 8 equal outside the by-design list, 51 refused by name, **0 different**, 0 stopped; 0 failed sign-ins. The permission computation is inside "equal":
+`objectRecordsPermissions` of all 48 objects and the flags are equal to the reference's for the four roles (the answers it was derived from) - through the gateway, from the stored roles.
+
+**By design (the named list; each 1,017-path count is the 1,005 members' `userWorkspaceId` plus the caller's own few):** the user-workspace id (`workspaceMember.userWorkspaceId`,
+`workspaceMembers[].userWorkspaceId`, `currentUserWorkspace.id`: the membership's id); `canAccessFullAdminPanel`, `canImpersonate`, `currentWorkspace.allowImpersonation` (false);
+`isPublicInviteLinkEnabled`, `inviteHash` (false, null); `isWorkspaceCreator` (false); `userVars` (`{}`); `availableWorkspaces` (the one workspace, no login token);
+`workspaceUrls.subdomainUrl` (the configured public origin); the order of `workspaceMembers` (the reference lists them in the order the rows were inserted - the four seeded
+members first, the 1,000 generated ones by number, one more member last - which this store does not hold; ours is by creation time, then id; the lists are equal as sets).
+
+**Refused by name** (51): the full-selection parts of `currentUser` that ask for fields this server cannot say - `User.isEmailVerified`, `User.userWorkspaces`, `User.workspaces`,
+`UserWorkspace.userId`, `Workspace.views` (the six view lists), `WorkspaceMember.roles`, `WorkspaceMember.colorScheme` on the partial members (7 parts x 4 callers); the part-B operations as
+designed (`MyConnectedAccounts`, `MyMessageChannels`, `MyCalendarChannels`, `GetAgentChatChannels`, `GetAgentChatChannelSummaries`, `GetAgentChatOpenThreadsSummary`) and
+`FindOneFrontComponent` (4). The twin therefore compares the frontend's own query in full and, of the full-selection parts, only `availableWorkspaces` and `deletedWorkspaceMembers`.
+
+**Found on the way** (fixed): the schema validator is for queries (it roots a document at `Query`), so a mutation is checked argument by argument in `startup.rs`; the JSON scalar was
+refused as a variable (`TrackAnalytics.properties`), it takes any JSON value now (`crm-state`, tested); a part of `currentWorkspace` must be pruned like the importer prunes it
+(`Workspace.databaseSchema` is not imported).

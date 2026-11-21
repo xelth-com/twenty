@@ -172,6 +172,8 @@ pub struct Startup {
     config: StartupConfig,
     streams: Arc<Streams>,
     intrinsics: Intrinsics,
+    /// The queries of the workspace's parts, pruned as the importer prunes them (what was left out of the import cannot be read).
+    parts: Vec<(&'static str, String)>,
 }
 
 impl Startup {
@@ -181,11 +183,20 @@ impl Startup {
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
         let intrinsics = Intrinsics::builtin().map_err(|e| anyhow::anyhow!("{e}"))?;
         let streams = Streams::new(config.caps);
+        let state_config = crm_state::config::Config::parse(crate::state::CONFIG)
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let mut parts = Vec::new();
+        for (name, text) in WORKSPACE_PARTS {
+            let pruned = crm_state::prune::prune(&schema, &state_config, text)
+                .map_err(|e| anyhow::anyhow!("currentWorkspace part {name}: {e}"))?;
+            parts.push((name, pruned.query));
+        }
         Ok(Startup {
             schema,
             config,
             streams,
             intrinsics,
+            parts,
         })
     }
 
@@ -244,7 +255,20 @@ impl Startup {
             Ok(v) => v,
             Err(r) => return reply(refusal(&r.message), false),
         };
-        if op.kind != OpKind::Subscription {
+        // the schema's validation of a document is for queries (`validate::check` roots a document at Query); a mutation
+        // is checked here argument by argument: only the arguments the field has, every required one, each of its type
+        if op.kind == OpKind::Mutation {
+            for field in &fields {
+                let args = match resolve_args(&field.field.arguments, &variables) {
+                    Ok(a) => a,
+                    Err(r) => return reply(refusal(&r.message), false),
+                };
+                if let Err(why) = self.check_arguments(&root, &field.name, &args) {
+                    return reply(refusal(&why), false);
+                }
+            }
+        }
+        if op.kind == OpKind::Query {
             match validate::check(&self.schema, &doc, &op, &variables) {
                 Ok(None) => {}
                 Ok(Some(invalid)) => return reply(json!({ "errors": [invalid.to_json()] }), true),
@@ -300,6 +324,41 @@ impl Startup {
         }
         info!(operations = %names.join(","), "start-up operation served");
         reply(json!({ "data": Value::Object(data) }), true)
+    }
+
+    /// The arguments of a root field against the schema: no argument it does not have, none missing that it requires, each
+    /// of the type it has.
+    fn check_arguments(
+        &self,
+        root: &str,
+        name: &str,
+        args: &Map<String, Value>,
+    ) -> Result<(), String> {
+        let Some(def) = self.schema.field(root, name) else {
+            return Err(format!("{root} has no field {name}"));
+        };
+        for given in args.keys() {
+            if !def.args.iter().any(|a| &a.name == given) {
+                return Err(format!("{name} has no argument {given}"));
+            }
+        }
+        for arg in &def.args {
+            match args.get(&arg.name) {
+                Some(v) if validate::value_ok(&self.schema, &arg.ty, v) => {}
+                Some(_) => {
+                    return Err(format!(
+                        "the value of {name}({}:) does not fit its type {}",
+                        arg.name,
+                        arg.ty.render()
+                    ))
+                }
+                None if arg.is_required() => {
+                    return Err(format!("{name} needs the argument {}", arg.name))
+                }
+                None => {}
+            }
+        }
+        Ok(())
     }
 
     /// One root field's value, or the reason it is refused.
@@ -468,7 +527,7 @@ impl Startup {
 
         // the workspace: the stored parts, joined
         let mut workspace = Map::new();
-        for (part, query) in WORKSPACE_PARTS {
+        for (part, query) in &self.parts {
             let data = state
                 .ask(query)
                 .await
@@ -517,7 +576,7 @@ impl Startup {
                     native,
                     auth,
                     &format!(
-                        "first: {MEMBERS_PAGE}, offset: {offset}, orderBy: [{{id: AscNullsFirst}}]"
+                        "first: {MEMBERS_PAGE}, offset: {offset}, orderBy: [{{createdAt: AscNullsFirst}}, {{id: AscNullsFirst}}]"
                     ),
                     PARTIAL_MEMBER_FIELDS,
                 )

@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { sleep } from './lib.mjs';
+import { makeClient } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -26,17 +26,27 @@ const CALLERS = {
   member: { email: 'jony.ive@apple.dev', corpus: 'corpus/v2.59.3-callers/member/01-navigation.jsonl', role: 'Member' },
 };
 let failedSignIns = 0;
-const gap = 2200;
-let last = 0;
+// the reference is asked through the corpus tools' paced client (the Host and Origin the reference was told are its own)
+const refClient = makeClient({ reference: REF.href, perMinute: 28 });
 
-const post = async (base, route, body, token, host) => {
-  const wait = last + (base === REF ? gap : 0) - Date.now();
-  if (wait > 0) await sleep(wait);
-  if (base === REF) last = Date.now();
-  const origin = base === REF ? 'http://localhost:3410' : OURS.origin;
+const post = async (base, route, body, token) => {
+  if (base === REF) {
+    // the reference may be slow under load: a timeout or a 5xx is load, not a finding - wait and ask the same thing again
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await refClient.post(route, body, token);
+        if (r.status < 500 && !r.body?.notJson) return { status: r.status, body: r.body, served: null };
+        if (attempt >= 8) return { status: r.status, body: r.body, served: null };
+      } catch (e) {
+        if (attempt >= 8) throw e;
+      }
+      await new Promise((r) => setTimeout(r, 20000));
+    }
+  }
+  const origin = OURS.origin;
   const res = await fetch(new URL(route, base), {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin, ...(base === REF ? { host: 'localhost:3410' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    headers: { 'content-type': 'application/json', origin, ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
   });
   const text = await res.text();
@@ -90,6 +100,8 @@ const BY_DESIGN = [
   [/currentWorkspace\/inviteHash$/, 'this server has no invitation links'],
   [/\/isWorkspaceCreator$/, 'nothing in the store says who made the workspace'],
   [/userVars/, 'this server holds no user variables and no connected accounts'],
+  [/workspaceUrls\/subdomainUrl$/, "the workspace address is this gateway's configured public origin"],
+  [/currentUser\/workspaceMembers$/, 'the order of the member list (the reference: the order the rows were inserted; ours: creation time, then id), compared as sets'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
 const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
@@ -97,8 +109,16 @@ const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
 const results = [];
 const note = (caller, name, kind, detail) => { results.push({ caller, name, kind, ...detail }); console.log(`${caller.padEnd(7)} ${name.padEnd(46)} ${kind}${detail.count !== undefined ? ` (${detail.count})` : ''}${detail.why ? ` - ${detail.why}` : ''}`); };
 
+// The list of workspace members: the reference lists them in the order the rows were inserted, which this store does not hold; ours is by
+// creation time, then id. The twin compares the lists as sets (by id) and names the order as by design.
+const unorder = (j) => {
+  const list = j?.data?.currentUser?.workspaceMembers;
+  if (Array.isArray(list)) j.data.currentUser.workspaceMembers = [...list].sort((x, y) => String(x.id).localeCompare(String(y.id)));
+  return j;
+};
 const compare = async (caller, name, body, tokens) => {
   const [a, b] = [await post(REF, '/metadata', body, tokens.ref), await post(OURS, '/metadata', body, tokens.ours)];
+  unorder(a.body); unorder(b.body);
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
     return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
