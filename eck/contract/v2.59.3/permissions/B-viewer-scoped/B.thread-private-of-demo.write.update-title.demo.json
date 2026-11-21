@@ -1,0 +1,40 @@
+{
+  "case": "B.thread-private-of-demo.write.update-title.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update the title of private-of-demo (its owner)",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-demo",
+    "op": "write.update-title",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateAgentChatThread:{id:\"b3686844-090c-4359-b61..\", title:\"WP067A by demo\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"b3686844-090c-4359-b619-6cb05ae1b784\", data:{title:\"WP067A by demo\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": {
+          "id": "b3686844-090c-4359-b619-6cb05ae1b784",
+          "title": "WP067A by demo"
+        }
+      }
+    }
+  }
+}

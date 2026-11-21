@@ -1,0 +1,92 @@
+{
+  "case": "A.person.rest.patch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST update one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePerson:{id:\"9afd1c10-7943-4c87-a83..\", createdAt:\"2026-11-21T20:30:40.843Z\", updatedAt:\"2026-11-21T20:31:28.191Z\", deletedAt:null, name:{firstName:\"WP067A\", lastName:\"upd-demo\"}, emails:{primaryEmail:\"\", additionalEmails:[]}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, jobTitle:\"\", phones:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"\", primaryPhoneCallingCode:\"\", additionalPhones:[]}, avatarUrl:\"\", avatarFile:null, position:-3, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, searchVector:\"'demo':4 'upd':3 'upd-..\", companyId:null, intro:\"\", whatsapp:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"FR\", primaryPhoneCallingCode:\"+33\", additionalPhones:[]}, workPreference:[], performanceRating:null}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/9afd1c10-7943-4c87-a83c-d7d8223fdfa1",
+    "body": {
+      "name": {
+        "firstName": "WP067A",
+        "lastName": "upd-demo"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updatePerson": {
+          "id": "9afd1c10-7943-4c87-a83c-d7d8223fdfa1",
+          "createdAt": "2026-11-21T20:30:40.843Z",
+          "updatedAt": "2026-11-21T20:31:28.191Z",
+          "deletedAt": null,
+          "name": {
+            "firstName": "WP067A",
+            "lastName": "upd-demo"
+          },
+          "emails": {
+            "primaryEmail": "",
+            "additionalEmails": []
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "jobTitle": "",
+          "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "additionalPhones": []
+          },
+          "avatarUrl": "",
+          "avatarFile": null,
+          "position": -3,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "searchVector": "'demo':4 'upd':3 'upd-demo':2 'wp067a':1",
+          "companyId": null,
+          "intro": "",
+          "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "additionalPhones": []
+          },
+          "workPreference": [],
+          "performanceRating": null
+        }
+      }
+    }
+  }
+}

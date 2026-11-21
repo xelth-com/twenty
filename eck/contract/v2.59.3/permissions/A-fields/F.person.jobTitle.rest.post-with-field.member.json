@@ -1,0 +1,93 @@
+{
+  "case": "F.person.jobTitle.rest.post-with-field.member",
+  "caller": "member (Member)",
+  "title": "REST create that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "rest.post-with-field",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"59182cfa-aaa6-4993-b82..\", createdAt:\"2026-11-21T20:10:46.993Z\", updatedAt:\"2026-11-21T20:10:46.993Z\", deletedAt:null, name:{firstName:\"WP067A-fjr-member\", lastName:\"x\"}, emails:{primaryEmail:\"\", additionalEmails:[]}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, jobTitle:\"x\", phones:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"\", primaryPhoneCallingCode:\"\", additionalPhones:[]}, avatarUrl:\"\", avatarFile:null, position:-4, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, searchVector:\"'fjr':3 'member':4 'wp..\", companyId:null, intro:\"\", whatsapp:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"FR\", primaryPhoneCallingCode:\"+33\", additionalPhones:[]}, workPreference:[], performanceRating:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/people",
+    "body": {
+      "name": {
+        "firstName": "WP067A-fjr-member",
+        "lastName": "x"
+      },
+      "jobTitle": "x"
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "59182cfa-aaa6-4993-b829-5d3f202f67c5",
+          "createdAt": "2026-11-21T20:10:46.993Z",
+          "updatedAt": "2026-11-21T20:10:46.993Z",
+          "deletedAt": null,
+          "name": {
+            "firstName": "WP067A-fjr-member",
+            "lastName": "x"
+          },
+          "emails": {
+            "primaryEmail": "",
+            "additionalEmails": []
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "jobTitle": "x",
+          "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "additionalPhones": []
+          },
+          "avatarUrl": "",
+          "avatarFile": null,
+          "position": -4,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "searchVector": "'fjr':3 'member':4 'wp067a':2 'wp067a-fjr-member':1 'x':5,6",
+          "companyId": null,
+          "intro": "",
+          "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "additionalPhones": []
+          },
+          "workPreference": [],
+          "performanceRating": null
+        }
+      }
+    }
+  }
+}

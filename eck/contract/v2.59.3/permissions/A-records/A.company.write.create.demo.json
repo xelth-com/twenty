@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"e9cceabb-78c7-4587-886..\", name:\"WP067A company-demo-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A company-demo-g1\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "e9cceabb-78c7-4587-8869-c13f10ea188a",
+          "name": "WP067A company-demo-g1"
+        }
+      }
+    }
+  }
+}

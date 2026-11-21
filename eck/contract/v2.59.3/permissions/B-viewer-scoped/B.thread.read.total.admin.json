@@ -1,0 +1,39 @@
+{
+  "case": "B.thread.read.total.admin",
+  "caller": "admin (Admin)",
+  "title": "the total count",
+  "tags": {
+    "part": "B",
+    "target": "thread",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreads:{totalCount:9}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreads { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreads": {
+          "totalCount": 9
+        }
+      }
+    }
+  }
+}

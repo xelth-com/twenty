@@ -1,0 +1,40 @@
+{
+  "case": "F.person.jobTitle.read.aggregate.member",
+  "caller": "member (Member)",
+  "title": "aggregate over the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{totalCount:1202, countNotEmptyJobTitle:1202}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people { totalCount countNotEmptyJobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1202,
+          "countNotEmptyJobTitle": 1202
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "A.company.rest.delmany-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete many (filter id, soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.delmany-soft",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCompanies:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/companies?filter=id%5Bin%5D%3A%5B%229dfd28d8-9bac-4574-b6c4-f93f11873004%22%5D&soft_delete=true"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteCompanies": [
+          {
+            "id": "9dfd28d8-9bac-4574-b6c4-f93f11873004"
+          }
+        ]
+      }
+    }
+  }
+}

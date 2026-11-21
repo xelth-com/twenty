@@ -1,0 +1,108 @@
+{
+  "case": "A.pet.rest.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "REST merge, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "rest.mergedry",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergePet:{id:\"319b6cee-36a3-4241-8bd..\", name:\"WP067A pet\", createdAt:\"2026-11-21T19:39:17.374Z\", createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, deletedAt:\"2026-11-21T19:40:18.613Z\", position:-4, updatedAt:\"2026-11-21T19:39:17.374Z\", updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, searchVector:\"'pet':2 'wp067a':1\", species:null, traits:[], comments:\"\", age:null, location:{addressStreet1:\"\", addressStreet2:\"\", addressCity:\"\", addressPostcode:\"\", addressState:\"\", addressCountry:\"\", addressLat:null, addressLng:null}, vetPhone:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"\", primaryPhoneCallingCode:\"\", additionalPhones:[]}, vetEmail:{primaryEmail:\"\", additionalEmails:[]}, birthday:null, isGoodWithKids:null, pictures:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, averageCostOfKibblePerMonth:{amountMicros:null, currencyCode:null}, makesOwnerThinkOf:{firstName:\"\", lastName:\"\"}, soundSwag:null, bio:\"\", interestingFacts:[], extraData:null, polymorphicOwnerSurveyResultId:null, polymorphicOwnerRocketId:null}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/pets/merge",
+    "body": {
+      "ids": [
+        "75399ce2-a62a-4204-9019-e4d580032956",
+        "d6db2494-11b8-494e-9b9b-a28f525242cb"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergePet": {
+          "id": "319b6cee-36a3-4241-8bdd-d64a5a2f3eec",
+          "name": "WP067A pet",
+          "createdAt": "2026-11-21T19:39:17.374Z",
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "deletedAt": "2026-11-21T19:40:18.613Z",
+          "position": -4,
+          "updatedAt": "2026-11-21T19:39:17.374Z",
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "searchVector": "'pet':2 'wp067a':1",
+          "species": null,
+          "traits": [],
+          "comments": "",
+          "age": null,
+          "location": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+          },
+          "vetPhone": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "additionalPhones": []
+          },
+          "vetEmail": {
+            "primaryEmail": "",
+            "additionalEmails": []
+          },
+          "birthday": null,
+          "isGoodWithKids": null,
+          "pictures": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "averageCostOfKibblePerMonth": {
+            "amountMicros": null,
+            "currencyCode": null
+          },
+          "makesOwnerThinkOf": {
+            "firstName": "",
+            "lastName": ""
+          },
+          "soundSwag": null,
+          "bio": "",
+          "interestingFacts": [],
+          "extraData": null,
+          "polymorphicOwnerSurveyResultId": null,
+          "polymorphicOwnerRocketId": null
+        }
+      }
+    }
+  }
+}

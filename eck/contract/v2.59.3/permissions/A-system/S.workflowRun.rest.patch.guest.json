@@ -1,0 +1,39 @@
+{
+  "case": "S.workflowRun.rest.patch.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"Error\", messages:[1], code:\"FORBIDDEN\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/workflowRuns/53d696a2-8165-499b-94c2-6a975190d90f",
+    "body": {}
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "Error",
+      "messages": [
+        "Method not allowed."
+      ],
+      "code": "FORBIDDEN"
+    }
+  }
+}

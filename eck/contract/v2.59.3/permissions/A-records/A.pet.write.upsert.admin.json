@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPet:{id:\"2f47e9c3-8e58-4f12-99a..\", name:\"WP067A pet upd-admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPet(data:{id:\"2f47e9c3-8e58-4f12-99ac-64dc5c422fd4\",name:\"WP067A pet upd-admin\"}, upsert:true) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPet": {
+          "id": "2f47e9c3-8e58-4f12-99ac-64dc5c422fd4",
+          "name": "WP067A pet upd-admin"
+        }
+      }
+    }
+  }
+}

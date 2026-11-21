@@ -1,0 +1,94 @@
+{
+  "case": "F.company.linkedinLink.rest.patch-field-only.member",
+  "caller": "member (Member)",
+  "title": "REST update only the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.patch-field-only",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"c00d52e2-1c78-4484-b38..\", createdAt:\"2026-11-21T20:09:37.757Z\", updatedAt:\"2026-11-21T20:10:22.729Z\", deletedAt:null, name:\"WP067A fc upd2-member\", domainName:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, address:{addressStreet1:\"\", addressStreet2:\"\", addressCity:\"\", addressPostcode:\"\", addressState:\"\", addressCountry:\"\", addressLat:null, addressLng:null}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"https://wp067a.example/w\", secondaryLinks:[]}, annualRevenue:{amountMicros:null, currencyCode:null}, position:0, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, searchVector:\"'fc':2 'member':5 'upd..\", accountOwnerId:null, employees:null, tagline:\"\", introVideo:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, workPolicy:[], visaSponsorship:false}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/c00d52e2-1c78-4484-b383-59faae3ac9c6",
+    "body": {
+      "linkedinLink": {
+        "primaryLinkUrl": "https://wp067a.example/w"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "c00d52e2-1c78-4484-b383-59faae3ac9c6",
+          "createdAt": "2026-11-21T20:09:37.757Z",
+          "updatedAt": "2026-11-21T20:10:22.729Z",
+          "deletedAt": null,
+          "name": "WP067A fc upd2-member",
+          "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "https://wp067a.example/w",
+            "secondaryLinks": []
+          },
+          "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+          },
+          "position": 0,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "searchVector": "'fc':2 'member':5 'upd2':4 'upd2-member':3 'wp067a':1",
+          "accountOwnerId": null,
+          "employees": null,
+          "tagline": "",
+          "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "workPolicy": [],
+          "visaSponsorship": false
+        }
+      }
+    }
+  }
+}

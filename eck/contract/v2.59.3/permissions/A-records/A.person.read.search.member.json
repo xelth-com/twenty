@@ -1,0 +1,75 @@
+{
+  "case": "A.person.read.search.member",
+  "caller": "member (Member)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"person\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "3080b202-b71a-4a72-bf62-cc320b3d6e1b",
+                "objectNameSingular": "person",
+                "label": "WP067A-member-r1 row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "32cf1e02-6221-48ab-b391-29f6cde9e20c",
+                "objectNameSingular": "person",
+                "label": "WP067A-member-r2 row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "65a6e66f-322a-4327-bce3-194fb21e3a49",
+                "objectNameSingular": "person",
+                "label": "WP067A-member-g1 row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "af0432fd-32a3-440e-bf75-1f9aba16f003",
+                "objectNameSingular": "person",
+                "label": "WP067A-member-g2 row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "56aa11aa-d968-44c0-9ce9-28fe0ad0075f",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "case": "F.company.linkedinLink.read.findone-select.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one selecting the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.findone-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{company:{id:\"0e709e09-da24-42df-ba4..\", name:\"WP067A fc\", linkedinLink:{primaryLinkUrl:\"https://wp067a.example/c\"}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ company(filter:{id:{eq:\"0e709e09-da24-42df-ba4e-3d71b40a469a\"}}) { id name linkedinLink { primaryLinkUrl } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "company": {
+          "id": "0e709e09-da24-42df-ba4e-3d71b40a469a",
+          "name": "WP067A fc",
+          "linkedinLink": {
+            "primaryLinkUrl": "https://wp067a.example/c"
+          }
+        }
+      }
+    }
+  }
+}

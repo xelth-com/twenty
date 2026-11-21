@@ -1,0 +1,43 @@
+{
+  "case": "F.company.linkedinLink.write.create-without-field-select.member",
+  "caller": "member (Member)",
+  "title": "create without the field but selecting it in the answer",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.create-without-field-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"f5df787c-eafb-4ed2-897..\", name:\"WP067A fcn-member\", linkedinLink:{primaryLinkUrl:\"\"}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A fcn-member\"}) { id name linkedinLink { primaryLinkUrl } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "f5df787c-eafb-4ed2-8973-42638a331ae7",
+          "name": "WP067A fcn-member",
+          "linkedinLink": {
+            "primaryLinkUrl": ""
+          }
+        }
+      }
+    }
+  }
+}

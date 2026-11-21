@@ -1,0 +1,97 @@
+{
+  "case": "A.company.rest.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "REST merge, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.mergedry",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeCompany:{id:\"9d445566-d500-43ff-8ec..\", createdAt:\"2026-11-21T19:44:10.739Z\", updatedAt:\"2026-11-21T19:44:10.739Z\", deletedAt:\"2026-11-21T19:45:11.891Z\", name:\"WP067A company\", domainName:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, address:{addressStreet1:\"\", addressStreet2:\"\", addressCity:\"\", addressPostcode:\"\", addressState:\"\", addressCountry:\"\", addressLat:null, addressLng:null}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, annualRevenue:{amountMicros:null, currencyCode:null}, position:-3, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, searchVector:\"'company':2 'wp067a':1\", accountOwnerId:null, employees:null, tagline:\"\", introVideo:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, workPolicy:[], visaSponsorship:false}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/merge",
+    "body": {
+      "ids": [
+        "62152a13-8cab-4f14-a9d6-efd28c8cb7bc",
+        "1c484df8-e205-4a82-9bc5-42b34f3ea2be"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergeCompany": {
+          "id": "9d445566-d500-43ff-8ec6-3954cf229974",
+          "createdAt": "2026-11-21T19:44:10.739Z",
+          "updatedAt": "2026-11-21T19:44:10.739Z",
+          "deletedAt": "2026-11-21T19:45:11.891Z",
+          "name": "WP067A company",
+          "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+          },
+          "position": -3,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "searchVector": "'company':2 'wp067a':1",
+          "accountOwnerId": null,
+          "employees": null,
+          "tagline": "",
+          "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "workPolicy": [],
+          "visaSponsorship": false
+        }
+      }
+    }
+  }
+}

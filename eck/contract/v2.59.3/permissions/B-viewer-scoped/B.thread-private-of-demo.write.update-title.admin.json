@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-private-of-demo.write.update-title.admin",
+  "caller": "admin (Admin)",
+  "title": "update the title of private-of-demo",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-demo",
+    "op": "write.update-title",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateAgentChatThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"b3686844-090c-4359-b619-6cb05ae1b784\", data:{title:\"WP067A by admin\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

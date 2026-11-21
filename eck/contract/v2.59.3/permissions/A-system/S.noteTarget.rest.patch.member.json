@@ -1,0 +1,38 @@
+{
+  "case": "S.noteTarget.rest.patch.member",
+  "caller": "member (Member)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/noteTargets/19d2d59a-313e-489d-bd68-9fe5ab1d3e46",
+    "body": {}
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

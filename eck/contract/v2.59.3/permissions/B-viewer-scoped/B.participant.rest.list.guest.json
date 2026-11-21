@@ -1,0 +1,57 @@
+{
+  "case": "B.participant.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 60",
+  "tags": {
+    "part": "B",
+    "target": "participant",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:[1]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/agentChatThreadParticipants?limit=60&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": [
+          {
+            "id": "eb532bc4-1c75-44b8-9874-0d951e4fbadf",
+            "createdAt": "2026-11-18T17:06:37.137Z",
+            "updatedAt": "2026-11-18T17:06:37.137Z",
+            "deletedAt": null,
+            "lastReadAt": "2026-11-18T17:06:36.948Z",
+            "archivedAt": null,
+            "snoozedUntil": null,
+            "isSubscribed": true,
+            "lastMentionedAt": null,
+            "mentionsResolvedAt": null,
+            "threadId": "20202020-0000-4000-8000-00000000001f",
+            "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f"
+          }
+        ]
+      },
+      "totalCount": 1,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": false,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

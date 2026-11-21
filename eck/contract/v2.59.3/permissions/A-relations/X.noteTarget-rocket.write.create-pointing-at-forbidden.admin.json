@@ -1,0 +1,40 @@
+{
+  "case": "X.noteTarget-rocket.write.create-pointing-at-forbidden.admin",
+  "caller": "admin (Admin)",
+  "title": "create a noteTarget (open object) whose target is the forbidden rocket",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "write.create-pointing-at-forbidden",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"580817b4-71c2-4a4a-bd5..\", targetRocketId:\"e0b012f2-9709-4e43-b14..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"9606adf4-8bd3-4fa5-b4f2-408cf60cfbe3\", targetRocketId:\"e0b012f2-9709-4e43-b149-0e8f429860f7\"}) { id targetRocketId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "580817b4-71c2-4a4a-bd55-57577f6dac97",
+          "targetRocketId": "e0b012f2-9709-4e43-b149-0e8f429860f7"
+        }
+      }
+    }
+  }
+}

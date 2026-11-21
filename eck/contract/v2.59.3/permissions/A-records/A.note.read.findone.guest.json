@@ -1,0 +1,40 @@
+{
+  "case": "A.note.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{note:{id:\"79653148-b2d9-4477-9ae..\", title:\"WP067A note\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ note(filter:{id:{eq:\"79653148-b2d9-4477-9ae3-73088f12e2c6\"}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "note": {
+          "id": "79653148-b2d9-4477-9ae3-73088f12e2c6",
+          "title": "WP067A note"
+        }
+      }
+    }
+  }
+}

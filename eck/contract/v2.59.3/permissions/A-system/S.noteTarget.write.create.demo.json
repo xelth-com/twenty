@@ -1,0 +1,39 @@
+{
+  "case": "S.noteTarget.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"c0da73ac-a065-435d-881..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"970f211a-d41c-44fd-871b-18a0f69c9fcd\",targetPersonId:\"bf99b5c6-e4cb-4efe-9b6f-95992e58acd6\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "c0da73ac-a065-435d-8815-2b5ddd505fa7"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "case": "A.company.read.groupby.guest",
+  "caller": "guest (Guest)",
+  "title": "group-by",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.groupby",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companiesGroupBy:[2]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{name:true}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "WebPT"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "SailPoint"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

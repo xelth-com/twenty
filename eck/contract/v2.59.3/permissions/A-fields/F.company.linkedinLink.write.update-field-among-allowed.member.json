@@ -1,0 +1,40 @@
+{
+  "case": "F.company.linkedinLink.write.update-field-among-allowed.member",
+  "caller": "member (Member)",
+  "title": "update the field together with an allowed field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.update-field-among-allowed",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"c00d52e2-1c78-4484-b38..\", name:\"WP067A fc upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"c00d52e2-1c78-4484-b383-59faae3ac9c6\", data:{name:\"WP067A fc upd-member\", linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "c00d52e2-1c78-4484-b383-59faae3ac9c6",
+          "name": "WP067A fc upd-member"
+        }
+      }
+    }
+  }
+}

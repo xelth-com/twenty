@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.read.findone-select.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-one selecting the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.findone-select",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{company:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ company(filter:{id:{eq:\"e5af663c-7f78-4dff-8de9-d0b39a6cffe5\"}}) { id name linkedinLink { primaryLinkUrl } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "company": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

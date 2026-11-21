@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-private-of-admin.read.participants.admin",
+  "caller": "admin (Admin)",
+  "title": "the participant rows of private-of-admin",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-admin",
+    "op": "read.participants",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants(first:5, filter:{threadId:{eq:\"786ec7ab-ab2d-4b89-9ef2-3dbc07a13c4e\"}}) { totalCount edges { node { id workspaceMemberId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "4f40f933-b91a-45fe-8d8b-999932c47ee2",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

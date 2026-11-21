@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.updatemany.member",
+  "caller": "member (Member)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNotes(data:{title:\"WP067A upd-member\"}, filter:{id:{in:[\"e71274f4-45c9-49ac-8ee4-5e13197dc442\"]}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNotes": [
+          {
+            "id": "e71274f4-45c9-49ac-8ee4-5e13197dc442",
+            "title": "WP067A upd-member"
+          }
+        ]
+      }
+    }
+  }
+}

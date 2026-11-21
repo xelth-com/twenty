@@ -1,0 +1,40 @@
+{
+  "case": "A.person.read.aggregate.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{totalCount:1206, countNotEmptyId:1206}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1206,
+          "countNotEmptyId": 1206
+        }
+      }
+    }
+  }
+}

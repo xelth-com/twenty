@@ -1,0 +1,45 @@
+{
+  "case": "B.assign.write.assign-admin.member",
+  "caller": "member (Member)",
+  "title": "Member assigns its own private thread to the Admin member (assignAgentChatThread)",
+  "tags": {
+    "part": "B",
+    "target": "assign",
+    "op": "write.assign-admin",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "CHAT_THREAD_ASSIGNEE_CANNOT_REPLY",
+    "message": "The assignee cannot reply in the chat",
+    "userMessage": "This member can't reply in this chat, so it can't be assigned to them.",
+    "data": "null",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "query": "mutation { assignAgentChatThread(threadId:\"8387a3ef-118b-42ef-96db-c8dfea641e29\", assigneeWorkspaceMemberId:\"20202020-463f-435b-828c-107e007a2711\") }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "The assignee cannot reply in the chat",
+          "extensions": {
+            "subCode": "CHAT_THREAD_ASSIGNEE_CANNOT_REPLY",
+            "userFriendlyMessage": "This member can't reply in this chat, so it can't be assigned to them.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

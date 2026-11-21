@@ -1,0 +1,47 @@
+{
+  "case": "A.rocket.invalid.create-unknown-field.guest",
+  "caller": "guest (Guest)",
+  "title": "create one naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "invalid.create-unknown-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Object rocket doesn't have any \"zzUnknown\" field.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createRocket:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createRocket(data:{zzUnknown:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createRocket": null
+      },
+      "errors": [
+        {
+          "message": "Object rocket doesn't have any \"zzUnknown\" field.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

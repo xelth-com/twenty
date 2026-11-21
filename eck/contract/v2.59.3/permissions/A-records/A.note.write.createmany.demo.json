@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.createmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNotes(data:[{title:\"WP067A demo-g2\"}]) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNotes": [
+          {
+            "id": "22111c48-d29d-4fc2-9e6f-df589371be72",
+            "title": "WP067A demo-g2"
+          }
+        ]
+      }
+    }
+  }
+}

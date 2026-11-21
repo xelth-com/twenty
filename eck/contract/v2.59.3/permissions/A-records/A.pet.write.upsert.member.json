@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPet:{id:\"e330b93c-4628-4e9d-986..\", name:\"WP067A pet upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPet(data:{id:\"e330b93c-4628-4e9d-9867-38bf3f1905e5\",name:\"WP067A pet upd-member\"}, upsert:true) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPet": {
+          "id": "e330b93c-4628-4e9d-9867-38bf3f1905e5",
+          "name": "WP067A pet upd-member"
+        }
+      }
+    }
+  }
+}

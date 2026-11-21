@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.delete.member",
+  "caller": "member (Member)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCompany:{id:\"3579a60f-bd65-493d-87b..\", deletedAt:\"2026-11-21T19:11:19.377Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteCompany(id:\"3579a60f-bd65-493d-87b0-0417a83a8b98\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteCompany": {
+          "id": "3579a60f-bd65-493d-87b0-0417a83a8b98",
+          "deletedAt": "2026-11-21T19:11:19.377Z"
+        }
+      }
+    }
+  }
+}

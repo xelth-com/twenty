@@ -1,0 +1,71 @@
+{
+  "case": "S.agentChatThreadParticipant.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadParticipant",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/agentChatThreadParticipants?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": [
+          {
+            "id": "135e28fc-cede-4995-9a38-7ce7ae8d7614",
+            "createdAt": "2026-11-18T17:06:37.137Z",
+            "updatedAt": "2026-11-18T17:06:37.137Z",
+            "deletedAt": null,
+            "lastReadAt": "2026-11-18T17:06:36.137Z",
+            "archivedAt": null,
+            "snoozedUntil": null,
+            "isSubscribed": true,
+            "lastMentionedAt": null,
+            "mentionsResolvedAt": null,
+            "threadId": "20202020-0000-4000-8000-000000000018",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7"
+          },
+          {
+            "id": "16436d40-44c5-44ab-8f8d-a7e950f1c621",
+            "createdAt": "2026-11-18T17:06:37.137Z",
+            "updatedAt": "2026-11-18T17:06:37.137Z",
+            "deletedAt": null,
+            "lastReadAt": "2026-11-18T17:06:35.798Z",
+            "archivedAt": null,
+            "snoozedUntil": null,
+            "isSubscribed": true,
+            "lastMentionedAt": null,
+            "mentionsResolvedAt": null,
+            "threadId": "20202020-0000-4000-8000-000000000015",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7"
+          }
+        ]
+      },
+      "totalCount": 15,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

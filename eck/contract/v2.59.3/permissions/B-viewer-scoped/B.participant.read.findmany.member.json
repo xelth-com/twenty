@@ -1,0 +1,68 @@
+{
+  "case": "B.participant.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many of every participant row the caller sees (first 60)",
+  "tags": {
+    "part": "B",
+    "target": "participant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{total:3, nodes:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants(first:60, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id threadId workspaceMemberId isSubscribed lastMentionedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 3,
+          "edges": [
+            {
+              "node": {
+                "id": "165f6d6b-e86e-4b92-b773-a5d6ada5a3f3",
+                "threadId": "a86c92b2-3d94-4b8a-aa11-0d78b3d09726",
+                "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "isSubscribed": true,
+                "lastMentionedAt": null
+              }
+            },
+            {
+              "node": {
+                "id": "da41c58c-8c0c-451b-8840-1a2507ce37a5",
+                "threadId": "20202020-0000-4000-8000-000000000023",
+                "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "isSubscribed": true,
+                "lastMentionedAt": null
+              }
+            },
+            {
+              "node": {
+                "id": "e9906bf3-0e67-4281-a45c-972a2db0947a",
+                "threadId": "8387a3ef-118b-42ef-96db-c8dfea641e29",
+                "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "isSubscribed": true,
+                "lastMentionedAt": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

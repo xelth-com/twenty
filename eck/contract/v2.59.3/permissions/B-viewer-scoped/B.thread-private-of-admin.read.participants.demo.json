@@ -1,0 +1,40 @@
+{
+  "case": "B.thread-private-of-admin.read.participants.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the participant rows of private-of-admin",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-admin",
+    "op": "read.participants",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{total:0, nodes:0}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants(first:5, filter:{threadId:{eq:\"786ec7ab-ab2d-4b89-9ef2-3dbc07a13c4e\"}}) { totalCount edges { node { id workspaceMemberId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

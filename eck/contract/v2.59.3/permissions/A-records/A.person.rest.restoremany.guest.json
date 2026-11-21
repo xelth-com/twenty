@@ -1,0 +1,38 @@
+{
+  "case": "A.person.rest.restoremany.guest",
+  "caller": "guest (Guest)",
+  "title": "REST restore many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.restoremany",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/restore?filter=id%5Bin%5D%3A%5B%22e31d5944-381a-4c32-adb1-ed80d68ceefb%22%5D"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

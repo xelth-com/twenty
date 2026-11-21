@@ -1,0 +1,40 @@
+{
+  "case": "A.company.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{company:{id:\"aaf35d0b-77a0-4752-997..\", name:\"WP067A company\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ company(filter:{id:{eq:\"aaf35d0b-77a0-4752-997f-1d4aab66eee2\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "company": {
+          "id": "aaf35d0b-77a0-4752-997f-1d4aab66eee2",
+          "name": "WP067A company"
+        }
+      }
+    }
+  }
+}

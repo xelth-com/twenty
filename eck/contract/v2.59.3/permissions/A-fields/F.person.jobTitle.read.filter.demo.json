@@ -1,0 +1,53 @@
+{
+  "case": "F.person.jobTitle.read.filter.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-many filtered by the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "read.filter",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, filter:{jobTitle:{eq:\"WP067A jt\"}}) { totalCount edges { node { id jobTitle } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "09f8b2c2-777d-4a03-9e9f-cefedb0f230f",
+                "jobTitle": "WP067A jt"
+              }
+            },
+            {
+              "node": {
+                "id": "ff4d9834-e539-4633-8c6d-dcbd8146d90e",
+                "jobTitle": "WP067A jt"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

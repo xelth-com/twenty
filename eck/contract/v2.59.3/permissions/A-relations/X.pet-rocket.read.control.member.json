@@ -1,0 +1,40 @@
+{
+  "case": "X.pet-rocket.read.control.member",
+  "caller": "member (Member)",
+  "title": "pet with plain fields only (control)",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "read.control",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pet:{id:\"74b348e9-2246-43cf-8c7..\", name:\"WP067A pet-rel\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pet(filter:{id:{eq:\"74b348e9-2246-43cf-8c75-f8b241b7b5cd\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pet": {
+          "id": "74b348e9-2246-43cf-8c75-f8b241b7b5cd",
+          "name": "WP067A pet-rel"
+        }
+      }
+    }
+  }
+}

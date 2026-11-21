@@ -1,0 +1,51 @@
+{
+  "case": "S.workflowRun.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: gated: WORKFLOWS)",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workflowRuns:{total:757, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ workflowRuns(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "workflowRuns": {
+          "totalCount": 757,
+          "edges": [
+            {
+              "node": {
+                "id": "000f283c-fb44-4043-8c70-1517f8b904de"
+              }
+            },
+            {
+              "node": {
+                "id": "0040d387-5ca5-4905-a21a-0ff69e2c21a5"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

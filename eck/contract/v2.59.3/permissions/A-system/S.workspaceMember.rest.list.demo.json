@@ -1,0 +1,117 @@
+{
+  "case": "S.workspaceMember.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workspaceMembers:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/workspaceMembers?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "workspaceMembers": [
+          {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "position": 0,
+            "name": {
+              "firstName": "Tim",
+              "lastName": "Apple"
+            },
+            "colorScheme": "System",
+            "uiScale": "Default",
+            "openRecordIn": "SIDE_PANEL",
+            "locale": "en",
+            "avatarUrl": "",
+            "userEmail": "tim@apple.dev",
+            "jobTitle": "",
+            "calendarStartDay": 7,
+            "userId": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+            "timeZone": "system",
+            "dateFormat": "SYSTEM",
+            "timeFormat": "SYSTEM",
+            "numberFormat": "SYSTEM",
+            "searchVector": "'apple':2 'tim':1 'tim@apple.dev':3",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            }
+          },
+          {
+            "id": "20202020-1111-4a01-8001-000000000003",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "position": 0,
+            "name": {
+              "firstName": "Scott",
+              "lastName": "Forstall"
+            },
+            "colorScheme": "System",
+            "uiScale": "Default",
+            "openRecordIn": "SIDE_PANEL",
+            "locale": "en",
+            "avatarUrl": "",
+            "userEmail": "scott.forstall@apple.dev",
+            "jobTitle": "",
+            "calendarStartDay": 7,
+            "userId": "20202020-1111-4a01-8001-000000000001",
+            "timeZone": "system",
+            "dateFormat": "SYSTEM",
+            "timeFormat": "SYSTEM",
+            "numberFormat": "SYSTEM",
+            "searchVector": "'forstall':2 'scott':1 'scott.forstall@apple.dev':3",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            }
+          }
+        ]
+      },
+      "totalCount": 1005,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

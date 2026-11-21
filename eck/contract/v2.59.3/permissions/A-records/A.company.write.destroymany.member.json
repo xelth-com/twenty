@@ -1,0 +1,41 @@
+{
+  "case": "A.company.write.destroymany.member",
+  "caller": "member (Member)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCompanies(filter:{id:{in:[\"ecb19f99-8e7f-43e7-ba22-3386d2f25f87\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCompanies": [
+          {
+            "id": "ecb19f99-8e7f-43e7-ba22-3386d2f25f87"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.read.aggregate.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "aggregate over the field (countNotEmpty)",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{companies:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies { totalCount countNotEmptyLinkedinLink } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "B.thread-dm-member-admin.write.destroymany.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy it by filter",
+  "tags": {
+    "part": "B",
+    "target": "thread-dm-member-admin",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyAgentChatThreads:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyAgentChatThreads(filter:{id:{in:[\"3ee7f1ae-91ad-492c-baa4-c1704c811cd1\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyAgentChatThreads": []
+      }
+    }
+  }
+}

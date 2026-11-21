@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.createmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompanies(data:[{name:\"WP067A company-demo-g2\"}]) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompanies": [
+          {
+            "id": "cddf6a4a-3b21-49bc-8117-5ce4cee0dae5",
+            "name": "WP067A company-demo-g2"
+          }
+        ]
+      }
+    }
+  }
+}

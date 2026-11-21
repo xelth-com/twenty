@@ -1,0 +1,46 @@
+{
+  "case": "S.agentChatThreadParticipant.read.findmany.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many, first 2 (class: read-only)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadParticipant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "eb532bc4-1c75-44b8-9874-0d951e4fbadf"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

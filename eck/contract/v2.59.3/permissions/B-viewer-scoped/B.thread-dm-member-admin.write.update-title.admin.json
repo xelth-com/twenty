@@ -1,0 +1,40 @@
+{
+  "case": "B.thread-dm-member-admin.write.update-title.admin",
+  "caller": "admin (Admin)",
+  "title": "update the title of dm-member-admin",
+  "tags": {
+    "part": "B",
+    "target": "thread-dm-member-admin",
+    "op": "write.update-title",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateAgentChatThread:{id:\"3ee7f1ae-91ad-492c-baa..\", title:\"WP067A by admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"3ee7f1ae-91ad-492c-baa4-c1704c811cd1\", data:{title:\"WP067A by admin\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": {
+          "id": "3ee7f1ae-91ad-492c-baa4-c1704c811cd1",
+          "title": "WP067A by admin"
+        }
+      }
+    }
+  }
+}

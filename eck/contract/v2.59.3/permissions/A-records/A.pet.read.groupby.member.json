@@ -1,0 +1,50 @@
+{
+  "case": "A.pet.read.groupby.member",
+  "caller": "member (Member)",
+  "title": "group-by",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "read.groupby",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{petsGroupBy:[2]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{name:true}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Toby"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "WP067A pet"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "case": "B.thread.read.findmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-many of every thread the caller sees (first 60, newest first)",
+  "tags": {
+    "part": "B",
+    "target": "thread",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreads:{total:19, nodes:19}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreads(first:60, orderBy:[{createdAt:DescNullsLast},{id:AscNullsFirst}]) { totalCount edges { node { id title workspaceMemberId assigneeId createdAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreads": {
+          "totalCount": 19,
+          "edges": [
+            {
+              "node": {
+                "id": "a86c92b2-3d94-4b8a-aa11-0d78b3d09726",
+                "title": "",
+                "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "assigneeId": null,
+                "createdAt": "2026-11-21T19:59:11.817Z"
+              }
+            },
+            {
+              "node": {
+                "id": "b3686844-090c-4359-b619-6cb05ae1b784",
+                "title": "",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-21T19:59:10.795Z"
+              }
+            },
+            {
+              "node": {
+                "id": "3316a66e-9a33-5afa-a712-6c3713ee4b11",
+                "title": "Qualify the lead",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:37.511Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000011",
+                "title": "Explore your workspace",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:37.138Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000013",
+                "title": "Prepare a company import",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:37.138Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000014",
+                "title": "Plan customer follow-ups",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:37.138Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000023",
+                "title": "October newsletter",
+                "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "createdAt": "2026-11-18T17:06:37.027Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000020",
+                "title": "This week's new deals",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.956Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001f",
+                "title": "Weekend support coverage",
+                "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdAt": "2026-11-18T17:06:36.853Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001b",
+                "title": "Log the Figma kickoff call",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.646Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001a",
+                "title": "Open the Airbnb expansion deal",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.572Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001e",
+                "title": "Clean up stale deals",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.428Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001d",
+                "title": "Add Google’s new IT director",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.322Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001c",
+                "title": "Close the iPad deployment deal",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.229Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000019",
+                "title": "Welcome this week’s new customers",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.155Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000018",
+                "title": "Assign the Linear onboarding",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.040Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000017",
+                "title": "Send the renewal quote to Stripe",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:35.906Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000016",
+                "title": "Follow up with Airbnb after the demo",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:35.818Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000015",
+                "title": "Plan the Q3 customer webinar",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:35.540Z"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

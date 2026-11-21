@@ -1,0 +1,44 @@
+{
+  "case": "A.person.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"d0daaf3e-2e08-48f8-83b..\", name:{firstName:\"WP067A\", lastName:\"upd-member\"}, jobTitle:\"\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{id:\"d0daaf3e-2e08-48f8-83bf-e6b84f15c3a0\",name:{firstName:\"WP067A\",lastName:\"upd-member\"}}, upsert:true) { id name{firstName lastName} jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "d0daaf3e-2e08-48f8-83bf-e6b84f15c3a0",
+          "name": {
+            "firstName": "WP067A",
+            "lastName": "upd-member"
+          },
+          "jobTitle": ""
+        }
+      }
+    }
+  }
+}

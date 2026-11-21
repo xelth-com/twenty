@@ -1,0 +1,39 @@
+{
+  "case": "A.pet.read.total.guest",
+  "caller": "guest (Guest)",
+  "title": "the total count",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pets:{totalCount:7}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pets { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pets": {
+          "totalCount": 7
+        }
+      }
+    }
+  }
+}

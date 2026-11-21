@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-dm-member-admin.write.update-owner.member",
+  "caller": "member (Member)",
+  "title": "give the thread an owner (workspaceMemberId := the caller's own member)",
+  "tags": {
+    "part": "B",
+    "target": "thread-dm-member-admin",
+    "op": "write.update-owner",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to write field \"workspaceMember\" on \"agentChatThread\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateAgentChatThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"3ee7f1ae-91ad-492c-baa4-c1704c811cd1\", data:{workspaceMemberId:\"20202020-77d5-4cb6-b60a-f4a835a85d61\"}) { id workspaceMemberId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to write field \"workspaceMember\" on \"agentChatThread\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

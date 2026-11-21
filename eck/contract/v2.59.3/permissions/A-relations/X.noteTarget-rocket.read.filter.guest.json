@@ -1,0 +1,56 @@
+{
+  "case": "X.noteTarget-rocket.read.filter.guest",
+  "caller": "guest (Guest)",
+  "title": "noteTargets filtered only through the forbidden relation (targetRocket: {name})",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "read.filter",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:{total:3, nodes:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ noteTargets(first:5, filter:{targetRocket:{name:{eq:\"WP067A rocket-rel\"}}}) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "noteTargets": {
+          "totalCount": 3,
+          "edges": [
+            {
+              "node": {
+                "id": "29b7e8a0-23c6-483c-8fc4-826f1e884d91"
+              }
+            },
+            {
+              "node": {
+                "id": "3584979e-cad7-4ce7-92d3-f10813aec7ba"
+              }
+            },
+            {
+              "node": {
+                "id": "580817b4-71c2-4a4a-bd55-57577f6dac97"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
