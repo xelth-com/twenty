@@ -244,3 +244,20 @@ rebuilt, and a node's store keeps working through the swap. The engine rebuilds 
 engine feature set with three jobs, about 2 GB of target each). Not decided here and not measured: the fleet's own
 rollout order, whether a node should be restarted by hand or by its own update channel, and anything about the 4.0.1 release
 notes (they were not read; the claim of this note is only what the runs showed).
+
+## Reported by the session that works on the WMS (2026-11-21), not yet checked against our store
+
+Measured there on 4.0.1, the same on `mem://` and on-disk SurrealKV, while building an idempotency ledger:
+
+- A `CREATE` of a record that exists, inside `BEGIN ... COMMIT`, fails the whole transaction (`AlreadyExists`, nothing
+  applied). `INSERT IGNORE` does not fail - the transaction goes on. `THROW` rolls everything back.
+- Four concurrent transactions on one record: exactly one commits; the others get `TransactionConflict` at `COMMIT`
+  ("This transaction can be retried").
+- **Through the Rust SDK the `.await` of such a query never returns `Err`**: every failure sits in the response, per
+  statement, and `check()` returns statement 1's "not executed due to a failed transaction", never the cause; the cause
+  is read with `take_errors()`.
+
+Follow-up for this engine: re-read every multi-statement transaction of `crm-store` against the last point - a failure
+is still seen as a failure by `check()`, but any place that classifies the error (a conflict to retry against a real
+fault) must read the per-statement errors. The race tests of the identity store pass on 4.0.1, so the single-use
+writes are right; the classification elsewhere was not re-read.
