@@ -286,3 +286,20 @@ designed (`MyConnectedAccounts`, `MyMessageChannels`, `MyCalendarChannels`, `Get
 **Found on the way** (fixed): the schema validator is for queries (it roots a document at `Query`), so a mutation is checked argument by argument in `startup.rs`; the JSON scalar was
 refused as a variable (`TrackAnalytics.properties`), it takes any JSON value now (`crm-state`, tested); a part of `currentWorkspace` must be pruned like the importer prunes it
 (`Workspace.databaseSchema` is not imported).
+
+## 9. The three oracles with native identity on, and the checks (run 2026-11-21, `wp066-gw.exe` on 127.0.0.1:3480)
+
+Gateway with native identity, native writes, native state and (for the twin of this package and the first boot) the caller's start-up; the store a copy of `native-store-062`
+with the identity import, the state import (parts of `currentWorkspace` included) and, for the record replay, `crm-import --objects workflowRun` (233 created, 376 unchanged: the
+reference had moved since the import - WORKPLAN rule 9). The reference was asked at most 28 requests a minute by every tool; slow answers during another session's deploy were waited out.
+
+| oracle | result |
+|---|---|
+| the workspace-state replay (`native-state-replay.mjs --b-key-file <our key>`) | **93 state reads: equal 93, refused 0, forwarded 0, different 0** |
+| the record replay (`native-replay.mjs --identity`, the corpus's 484 record reads, signed in through the gateway) | first run before the re-import: equal 390, unsupported 92, **different 2** - `FindManyWorkflowRuns` and `AggregateWorkflowRuns`, whose `totalCount` the reference had moved; after `--objects workflowRun`: **equal 392, unsupported 92, different 0** |
+| the twin-write run (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours issued under the name `eck-r1-test`, the member steps signed in at the gateway) | **sent 593, equal 564, refused 29 (by name), different 0; read-backs 261 records, equal 261, different 0; clean-up 16 destroy calls, records left on either side 0** |
+| the twin of part A and B (section 8) | **0 different** outside the named list, 4 callers |
+
+Checks: `cargo test -p crm-gateway -p crm-import -p crm-state -p crm-perm --no-fail-fast`: **207 passed, 0 failed** (of them new: `crm-perm` 23 recorded tests + 1 unit,
+`crm-gateway` unit 54 and `tests/frontend.rs` 5 - the escape attempts on the real file system -, `crm-state` the JSON scalar and `with_root_identity`); `cargo fmt --check`, `cargo clippy --all-targets -D warnings`
+clean on the four crates; `check-fork-diff.sh` OK; the credential scan over everything committed in this package: no hit.
