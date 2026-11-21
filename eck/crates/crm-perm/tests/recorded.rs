@@ -9,7 +9,9 @@ use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, Refusal, RoleD
 use serde_json::Value;
 
 fn eck(path: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(path)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path)
 }
 
 fn recorded(file: &str, operation: &str) -> Value {
@@ -33,20 +35,41 @@ struct Fixtures {
 }
 
 const CALLERS: [(&str, &str, &str); 4] = [
-    ("object-restricted", "Object-restricted", "corpus/v2.59.3/01-navigation.jsonl"),
-    ("admin", "Admin", "corpus/v2.59.3-callers/admin/01-navigation.jsonl"),
-    ("guest", "Guest", "corpus/v2.59.3-callers/guest/01-navigation.jsonl"),
-    ("member", "Member", "corpus/v2.59.3-callers/member/01-navigation.jsonl"),
+    (
+        "object-restricted",
+        "Object-restricted",
+        "corpus/v2.59.3/01-navigation.jsonl",
+    ),
+    (
+        "admin",
+        "Admin",
+        "corpus/v2.59.3-callers/admin/01-navigation.jsonl",
+    ),
+    (
+        "guest",
+        "Guest",
+        "corpus/v2.59.3-callers/guest/01-navigation.jsonl",
+    ),
+    (
+        "member",
+        "Member",
+        "corpus/v2.59.3-callers/member/01-navigation.jsonl",
+    ),
 ];
 
 fn fixtures() -> Fixtures {
     let roles: Value = serde_json::from_str(
-        &std::fs::read_to_string(eck("contract/v2.59.3/non-record-state/getRoles.session.json")).expect("getRoles"),
+        &std::fs::read_to_string(eck(
+            "contract/v2.59.3/non-record-state/getRoles.session.json",
+        ))
+        .expect("getRoles"),
     )
     .expect("json");
     let flags: Value = serde_json::from_str(
-        &std::fs::read_to_string(eck("contract/v2.59.3/non-record-state/getPermissionFlags.session.json"))
-            .expect("getPermissionFlags"),
+        &std::fs::read_to_string(eck(
+            "contract/v2.59.3/non-record-state/getPermissionFlags.session.json",
+        ))
+        .expect("getPermissionFlags"),
     )
     .expect("json");
     let catalogue = flags["data"]["getPermissionFlags"]
@@ -68,7 +91,10 @@ fn fixtures() -> Fixtures {
         let user = recorded(file, "GetCurrentUser");
         let cu = &user["currentUser"];
         if caller == "object-restricted" {
-            for f in cu["currentWorkspace"]["featureFlags"].as_array().expect("flags") {
+            for f in cu["currentWorkspace"]["featureFlags"]
+                .as_array()
+                .expect("flags")
+            {
                 feature_flags.insert(
                     f["key"].as_str().expect("key").to_owned(),
                     f["value"].as_bool().expect("value"),
@@ -105,8 +131,16 @@ fn run(f: &Fixtures, role: &RoleDef) -> Result<Computed, Refusal> {
     )
 }
 
-fn names(f: &Fixtures, c: &Computed, get: impl Fn(&crm_perm::ObjectPermissions) -> bool) -> Vec<String> {
-    let by_id: BTreeMap<&str, &str> = f.objects.iter().map(|o| (o.id.as_str(), o.universal_identifier.as_str())).collect();
+fn names(
+    f: &Fixtures,
+    c: &Computed,
+    get: impl Fn(&crm_perm::ObjectPermissions) -> bool,
+) -> Vec<String> {
+    let by_id: BTreeMap<&str, &str> = f
+        .objects
+        .iter()
+        .map(|o| (o.id.as_str(), o.universal_identifier.as_str()))
+        .collect();
     c.objects
         .iter()
         .filter(|o| get(o))
@@ -115,8 +149,16 @@ fn names(f: &Fixtures, c: &Computed, get: impl Fn(&crm_perm::ObjectPermissions) 
 }
 
 fn by_uid<'a>(f: &Fixtures, c: &'a Computed, uid: &str) -> &'a crm_perm::ObjectPermissions {
-    let id = &f.objects.iter().find(|o| o.universal_identifier == uid).expect("an object").id;
-    c.objects.iter().find(|o| &o.object_id == id).expect("computed")
+    let id = &f
+        .objects
+        .iter()
+        .find(|o| o.universal_identifier == uid)
+        .expect("an object")
+        .id;
+    c.objects
+        .iter()
+        .find(|o| &o.object_id == id)
+        .expect("computed")
 }
 
 /// The first object whose recorded answer is of a class, by the `universalIdentifier` of the table's entry of that class.
@@ -140,16 +182,39 @@ fn the_four_recorded_answers_are_reproduced_exactly() {
     for (caller, label, recorded) in &f.callers {
         let computed = run(&f, &role(&f, label)).unwrap_or_else(|r| panic!("{caller}: {r}"));
         // the flags, in the order recorded
-        let flags: Vec<&str> = recorded["permissionFlags"].as_array().expect("flags").iter().map(|x| x.as_str().expect("flag")).collect();
-        assert_eq!(computed.permission_flags, flags, "{caller}: permission flags");
+        let flags: Vec<&str> = recorded["permissionFlags"]
+            .as_array()
+            .expect("flags")
+            .iter()
+            .map(|x| x.as_str().expect("flag"))
+            .collect();
+        assert_eq!(
+            computed.permission_flags, flags,
+            "{caller}: permission flags"
+        );
         // the objects, in the order recorded, every number and both lists
-        let objects = recorded["objectRecordsPermissions"].as_array().expect("objects");
-        assert_eq!(computed.objects.len(), objects.len(), "{caller}: number of objects");
+        let objects = recorded["objectRecordsPermissions"]
+            .as_array()
+            .expect("objects");
+        assert_eq!(
+            computed.objects.len(),
+            objects.len(),
+            "{caller}: number of objects"
+        );
         for (mine, theirs) in computed.objects.iter().zip(objects) {
             let text = |k: &str| -> Vec<String> {
-                theirs[k].as_array().expect("a list").iter().map(|x| x.as_str().expect("id").to_owned()).collect()
+                theirs[k]
+                    .as_array()
+                    .expect("a list")
+                    .iter()
+                    .map(|x| x.as_str().expect("id").to_owned())
+                    .collect()
             };
-            assert_eq!(mine.object_id, theirs["objectMetadataId"].as_str().expect("id"), "{caller}: order");
+            assert_eq!(
+                mine.object_id,
+                theirs["objectMetadataId"].as_str().expect("id"),
+                "{caller}: order"
+            );
             let five = [
                 (mine.can_create, "canCreateAllRecords"),
                 (mine.can_read, "canReadAllRecords"),
@@ -158,10 +223,25 @@ fn the_four_recorded_answers_are_reproduced_exactly() {
                 (mine.can_destroy, "canDestroyAllRecords"),
             ];
             for (value, key) in five {
-                assert_eq!(value, theirs[key].as_bool().expect("bool"), "{caller}: {} {key}", mine.object_id);
+                assert_eq!(
+                    value,
+                    theirs[key].as_bool().expect("bool"),
+                    "{caller}: {} {key}",
+                    mine.object_id
+                );
             }
-            assert_eq!(mine.unreadable_fields, text("unreadableFields"), "{caller}: {} unreadableFields", mine.object_id);
-            assert_eq!(mine.uneditable_fields, text("uneditableFields"), "{caller}: {} uneditableFields", mine.object_id);
+            assert_eq!(
+                mine.unreadable_fields,
+                text("unreadableFields"),
+                "{caller}: {} unreadableFields",
+                mine.object_id
+            );
+            assert_eq!(
+                mine.uneditable_fields,
+                text("uneditableFields"),
+                "{caller}: {} uneditableFields",
+                mine.object_id
+            );
         }
     }
 }
@@ -169,7 +249,8 @@ fn the_four_recorded_answers_are_reproduced_exactly() {
 // ---- clause 1: the flags --------------------------------------------------------------------------------------------
 
 #[test]
-fn clause_1_settings_flags_follow_can_update_all_settings_and_tool_flags_follow_can_access_all_tools() {
+fn clause_1_settings_flags_follow_can_update_all_settings_and_tool_flags_follow_can_access_all_tools(
+) {
     let f = fixtures();
     let mut r = role(&f, "Member"); // tools only
     let tools = run(&f, &r).unwrap().permission_flags;
@@ -188,7 +269,11 @@ fn clause_1_settings_flags_follow_can_update_all_settings_and_tool_flags_follow_
 #[test]
 fn clause_1_a_role_with_flags_of_its_own_is_refused() {
     let f = fixtures();
-    let v = f.roles.iter().find(|r| r["label"] == "Impersonate-only").expect("the role");
+    let v = f
+        .roles
+        .iter()
+        .find(|r| r["label"] == "Impersonate-only")
+        .expect("the role");
     let err = run(&f, &RoleDef::from_json(v).unwrap()).unwrap_err();
     assert!(err.0.contains("flags of its own"), "{err}");
 }
@@ -203,12 +288,30 @@ fn clause_2_a_non_system_object_follows_the_role_and_create_follows_update() {
     let company = company.as_str();
     let guest = run(&f, &r).unwrap();
     let c = by_uid(&f, &guest, company);
-    assert_eq!((c.can_create, c.can_read, c.can_update, c.can_soft_delete, c.can_destroy), (false, true, false, false, false));
+    assert_eq!(
+        (
+            c.can_create,
+            c.can_read,
+            c.can_update,
+            c.can_soft_delete,
+            c.can_destroy
+        ),
+        (false, true, false, false, false)
+    );
     r.can_update_all = true;
     r.can_soft_delete_all = true;
     r.can_destroy_all = true;
     let c = by_uid(&f, &run(&f, &r).unwrap(), company).clone();
-    assert_eq!((c.can_create, c.can_read, c.can_update, c.can_soft_delete, c.can_destroy), (true, true, true, true, true));
+    assert_eq!(
+        (
+            c.can_create,
+            c.can_read,
+            c.can_update,
+            c.can_soft_delete,
+            c.can_destroy
+        ),
+        (true, true, true, true, true)
+    );
 }
 
 #[test]
@@ -217,20 +320,55 @@ fn clause_2_an_object_permission_replaces_the_roles_values_for_that_object() {
     let r = role(&f, "Object-restricted");
     assert_eq!(r.object_permissions.len(), 2);
     let c = run(&f, &r).unwrap();
-    let rocket = r.object_permissions.iter().find(|p| p.read == Some(false)).expect("rocket");
-    let pet = r.object_permissions.iter().find(|p| p.read == Some(true)).expect("pet");
-    let one = |id: &str| c.objects.iter().find(|o| o.object_id == id).expect("computed");
+    let rocket = r
+        .object_permissions
+        .iter()
+        .find(|p| p.read == Some(false))
+        .expect("rocket");
+    let pet = r
+        .object_permissions
+        .iter()
+        .find(|p| p.read == Some(true))
+        .expect("pet");
+    let one = |id: &str| {
+        c.objects
+            .iter()
+            .find(|o| o.object_id == id)
+            .expect("computed")
+    };
     let (rk, pt) = (one(&rocket.object_id), one(&pet.object_id));
-    assert_eq!((rk.can_create, rk.can_read, rk.can_update, rk.can_soft_delete, rk.can_destroy), (false, false, false, false, false));
-    assert_eq!((pt.can_create, pt.can_read, pt.can_update, pt.can_soft_delete, pt.can_destroy), (false, true, false, false, false));
+    assert_eq!(
+        (
+            rk.can_create,
+            rk.can_read,
+            rk.can_update,
+            rk.can_soft_delete,
+            rk.can_destroy
+        ),
+        (false, false, false, false, false)
+    );
+    assert_eq!(
+        (
+            pt.can_create,
+            pt.can_read,
+            pt.can_update,
+            pt.can_soft_delete,
+            pt.can_destroy
+        ),
+        (false, true, false, false, false)
+    );
 }
 
 #[test]
 fn clause_2_create_follows_update_only_with_the_feature_flag_off() {
     let mut f = fixtures();
-    f.feature_flags.insert("IS_CREATE_RECORDS_PERMISSION_ENABLED".into(), true);
+    f.feature_flags
+        .insert("IS_CREATE_RECORDS_PERMISSION_ENABLED".into(), true);
     let err = run(&f, &role(&f, "Admin")).unwrap_err();
-    assert!(err.0.contains("IS_CREATE_RECORDS_PERMISSION_ENABLED"), "{err}");
+    assert!(
+        err.0.contains("IS_CREATE_RECORDS_PERMISSION_ENABLED"),
+        "{err}"
+    );
 }
 
 // ---- clause 3: a system object is the table's ----------------------------------------------------------------------
@@ -240,11 +378,25 @@ fn clause_3_open_denied_and_read_only_system_objects_ignore_the_role() {
     let f = fixtures();
     let guest = run(&f, &role(&f, "Guest")).unwrap();
     let admin = run(&f, &role(&f, "Admin")).unwrap();
-    for (class, expected) in [("open", (true, true, true, true, true)), ("denied", (false, false, false, false, false)), ("read-only", (false, true, false, false, false))] {
+    for (class, expected) in [
+        ("open", (true, true, true, true, true)),
+        ("denied", (false, false, false, false, false)),
+        ("read-only", (false, true, false, false, false)),
+    ] {
         let uid = uid_of_class(class, 0);
         for c in [&guest, &admin] {
             let o = by_uid(&f, c, &uid);
-            assert_eq!((o.can_create, o.can_read, o.can_update, o.can_soft_delete, o.can_destroy), expected, "{class}");
+            assert_eq!(
+                (
+                    o.can_create,
+                    o.can_read,
+                    o.can_update,
+                    o.can_soft_delete,
+                    o.can_destroy
+                ),
+                expected,
+                "{class}"
+            );
         }
     }
 }
@@ -255,7 +407,13 @@ fn clause_3_a_gated_system_object_needs_its_flag() {
     let mut member = role(&f, "Member");
     let gated: Vec<String> = {
         let table: Value = serde_json::from_str(crm_perm::INTRINSICS).unwrap();
-        table["objects"].as_array().unwrap().iter().filter(|o| o["class"] == "gated").map(|o| o["universalIdentifier"].as_str().unwrap().to_owned()).collect()
+        table["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|o| o["class"] == "gated")
+            .map(|o| o["universalIdentifier"].as_str().unwrap().to_owned())
+            .collect()
     };
     assert_eq!(gated.len(), 4);
     let before = run(&f, &member).unwrap();
@@ -282,30 +440,59 @@ fn clause_3_a_gate_whose_two_candidate_causes_disagree_is_refused() {
     let mut r = role(&f, "Member");
     r.can_access_all_agent_chat_channels = false; // has the AI flag, has not the channels
     let err = run(&f, &r).unwrap_err();
-    assert!(err.0.contains("canAccessAllAgentChatChannels") && err.0.contains("disagree"), "{err}");
+    assert!(
+        err.0.contains("canAccessAllAgentChatChannels") && err.0.contains("disagree"),
+        "{err}"
+    );
 }
 
 // ---- clause 4: fields -----------------------------------------------------------------------------------------------
 
 #[test]
-fn clause_4_field_lists_are_the_roles_field_permissions_and_the_search_vectors_in_the_objects_order() {
+fn clause_4_field_lists_are_the_roles_field_permissions_and_the_search_vectors_in_the_objects_order(
+) {
     let f = fixtures();
     let r = role(&f, "Object-restricted");
     assert_eq!(r.field_permissions.len(), 2);
     let c = run(&f, &r).unwrap();
-    let cannot_read_nor_update = r.field_permissions.iter().find(|p| p.can_read == Some(false)).unwrap();
-    let cannot_update = r.field_permissions.iter().find(|p| p.can_read.is_none()).unwrap();
-    let o = c.objects.iter().find(|o| o.object_id == cannot_read_nor_update.object_id).unwrap();
-    assert_eq!(o.unreadable_fields, vec![cannot_read_nor_update.field_id.clone()]);
-    assert!(o.uneditable_fields.contains(&cannot_read_nor_update.field_id));
-    let o = c.objects.iter().find(|o| o.object_id == cannot_update.object_id).unwrap();
+    let cannot_read_nor_update = r
+        .field_permissions
+        .iter()
+        .find(|p| p.can_read == Some(false))
+        .unwrap();
+    let cannot_update = r
+        .field_permissions
+        .iter()
+        .find(|p| p.can_read.is_none())
+        .unwrap();
+    let o = c
+        .objects
+        .iter()
+        .find(|o| o.object_id == cannot_read_nor_update.object_id)
+        .unwrap();
+    assert_eq!(
+        o.unreadable_fields,
+        vec![cannot_read_nor_update.field_id.clone()]
+    );
+    assert!(o
+        .uneditable_fields
+        .contains(&cannot_read_nor_update.field_id));
+    let o = c
+        .objects
+        .iter()
+        .find(|o| o.object_id == cannot_update.object_id)
+        .unwrap();
     assert!(o.unreadable_fields.is_empty());
     assert!(o.uneditable_fields.contains(&cannot_update.field_id));
     // every object lists its search vector
     for obj in &f.objects {
         let computed = c.objects.iter().find(|x| x.object_id == obj.id).unwrap();
         for field in obj.fields.iter().filter(|x| x.field_type == "TS_VECTOR") {
-            assert!(computed.uneditable_fields.contains(&field.id), "{}", obj.universal_identifier);
+            assert!(
+                computed.uneditable_fields.contains(&field.id),
+                "{}",
+                obj.universal_identifier
+            );
         }
     }
 }
@@ -318,9 +505,22 @@ fn clause_5_the_tables_objects_come_first_and_the_others_by_creation_time() {
     let admin = run(&f, &role(&f, "Admin")).unwrap();
     let uids = names(&f, &admin, |_| true);
     let table: Value = serde_json::from_str(crm_perm::INTRINSICS).unwrap();
-    let in_table: Vec<&str> = table["objects"].as_array().unwrap().iter().map(|o| o["universalIdentifier"].as_str().unwrap()).collect();
+    let in_table: Vec<&str> = table["objects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|o| o["universalIdentifier"].as_str().unwrap())
+        .collect();
     assert_eq!(&uids[..in_table.len()], &in_table[..]);
-    let later: Vec<&ObjectDef> = uids[in_table.len()..].iter().map(|u| f.objects.iter().find(|o| &o.universal_identifier == u).unwrap()).collect();
+    let later: Vec<&ObjectDef> = uids[in_table.len()..]
+        .iter()
+        .map(|u| {
+            f.objects
+                .iter()
+                .find(|o| &o.universal_identifier == u)
+                .unwrap()
+        })
+        .collect();
     assert!(!later.is_empty());
     assert!(later.windows(2).all(|w| w[0].created_at <= w[1].created_at));
 }
@@ -333,7 +533,13 @@ fn refusal_of(f: &Fixtures, r: &RoleDef) -> String {
 
 #[test]
 fn a_permission_related_feature_flag_that_is_on_is_refused() {
-    for flag in ["IS_ACCESS_GROUPS_ENABLED", "IS_PRIVATE_RECORDS_ENABLED", "IS_PERMISSION_TABLES_ENABLED", "IS_RECORD_LEVEL_SHARING_ENABLED", "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED"] {
+    for flag in [
+        "IS_ACCESS_GROUPS_ENABLED",
+        "IS_PRIVATE_RECORDS_ENABLED",
+        "IS_PERMISSION_TABLES_ENABLED",
+        "IS_RECORD_LEVEL_SHARING_ENABLED",
+        "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED",
+    ] {
         let mut f = fixtures();
         f.feature_flags.insert(flag.into(), true);
         assert!(refusal_of(&f, &role(&f, "Admin")).contains(flag));
@@ -346,7 +552,12 @@ fn a_role_with_row_level_permissions_is_refused() {
     let mut r = role(&f, "Admin");
     r.has_row_level = true;
     assert!(refusal_of(&f, &r).contains("row-level"));
-    let mut v = f.roles.iter().find(|x| x["label"] == "Admin").unwrap().clone();
+    let mut v = f
+        .roles
+        .iter()
+        .find(|x| x["label"] == "Admin")
+        .unwrap()
+        .clone();
     v["rowLevelPermissionPredicates"] = serde_json::json!([{ "id": "x" }]);
     assert!(RoleDef::from_json(&v).unwrap().has_row_level);
 }
@@ -370,13 +581,20 @@ fn a_role_whose_write_settings_differ_is_refused() {
 #[test]
 fn an_object_permission_in_a_shape_no_recorded_role_has_is_refused() {
     let f = fixtures();
-    for (read, update) in [(Some(true), Some(true)), (None, Some(false)), (Some(false), Some(true))] {
+    for (read, update) in [
+        (Some(true), Some(true)),
+        (None, Some(false)),
+        (Some(false), Some(true)),
+    ] {
         let mut r = role(&f, "Object-restricted");
         r.object_permissions[0].read = read;
         r.object_permissions[0].update = update;
         r.object_permissions[0].soft_delete = update;
         r.object_permissions[0].destroy = update;
-        assert!(refusal_of(&f, &r).contains("no recorded role has"), "{read:?} {update:?}");
+        assert!(
+            refusal_of(&f, &r).contains("no recorded role has"),
+            "{read:?} {update:?}"
+        );
     }
     let mut r = role(&f, "Object-restricted");
     r.object_permissions[0].carries_more = true;
@@ -386,11 +604,19 @@ fn an_object_permission_in_a_shape_no_recorded_role_has_is_refused() {
 #[test]
 fn a_field_permission_in_a_shape_no_recorded_role_has_is_refused() {
     let f = fixtures();
-    for (read, update) in [(Some(true), Some(false)), (None, Some(true)), (Some(false), None), (None, None)] {
+    for (read, update) in [
+        (Some(true), Some(false)),
+        (None, Some(true)),
+        (Some(false), None),
+        (None, None),
+    ] {
         let mut r = role(&f, "Object-restricted");
         r.field_permissions[0].can_read = read;
         r.field_permissions[0].can_update = update;
-        assert!(refusal_of(&f, &r).contains("shape no recorded role has"), "{read:?} {update:?}");
+        assert!(
+            refusal_of(&f, &r).contains("shape no recorded role has"),
+            "{read:?} {update:?}"
+        );
     }
 }
 
@@ -417,8 +643,19 @@ fn a_system_object_the_table_does_not_know_is_refused() {
     let at = list.iter().position(|o| o["class"] == "open").unwrap();
     list.remove(at);
     let intr = Intrinsics::parse(&table.to_string()).unwrap();
-    let err = compute(&intr, &role(&f, "Admin"), &f.objects, &f.catalogue, &f.feature_flags).unwrap_err();
-    assert!(err.0.contains("system object the recorded answers do not show"), "{err}");
+    let err = compute(
+        &intr,
+        &role(&f, "Admin"),
+        &f.objects,
+        &f.catalogue,
+        &f.feature_flags,
+    )
+    .unwrap_err();
+    assert!(
+        err.0
+            .contains("system object the recorded answers do not show"),
+        "{err}"
+    );
 }
 
 #[test]

@@ -37,6 +37,10 @@ pub struct Run {
     pub variables: Value,
     pub query: String,
     pub response: Value,
+    /// What is normalised: the same, except that a part of a root asked in parts carries the entity's id (the form the
+    /// importer sends: `crm_state::prune::with_root_identity`), in the query and in the answer.
+    pub ingest_query: String,
+    pub ingest_response: Value,
 }
 
 /// Every answer to the key, of the fields the data file imports.
@@ -77,11 +81,31 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
             "contract/v2.59.3/schema/full-selection/{query_file}"
         )))
         .unwrap();
+        let (ingest_query, ingest_response) = match part {
+            None => (query.clone(), response.clone()),
+            Some(_) => {
+                let scalars = read_json(&format!(
+                    "contract/v2.59.3/non-record-state/{field}.part-scalars.key.json"
+                ));
+                let id = scalars["data"][field]["id"].clone();
+                assert!(id.is_string(), "{field}: the scalars part has the id");
+                let mut with_id = response.clone();
+                if let Some(top) = with_id["data"][field].as_object_mut() {
+                    top.insert("id".into(), id);
+                }
+                (
+                    crm_state::prune::with_root_identity(&query, field).unwrap(),
+                    with_id,
+                )
+            }
+        };
         out.push(Run {
             field: field.to_string(),
             variables: r["variables"].clone(),
             query,
             response,
+            ingest_query,
+            ingest_response,
         });
     }
     out
@@ -90,7 +114,7 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
 pub fn normalise(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
     let mut n = Normaliser::new(schema);
     for r in runs {
-        n.ingest_response(&r.query, None, &r.variables, &r.response)
+        n.ingest_response(&r.ingest_query, None, &r.variables, &r.ingest_response)
             .unwrap_or_else(|e| panic!("{} {}: {e}", r.field, r.variables));
     }
     n.finish()

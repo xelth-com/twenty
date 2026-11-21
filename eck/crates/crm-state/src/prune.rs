@@ -142,6 +142,56 @@ pub fn with_arguments(
     Ok(doc.to_string())
 }
 
+/// The query with `id` selected first in the root field `field`, when it is not selected already. A root asked in
+/// parts (`currentWorkspace`) is stored as one entity only if every part carries the entity's id: without it a part is
+/// an embedded value that cannot be merged with the part that has the id. The importer sends this form; an answer to
+/// it is normalised like any other.
+pub fn with_root_identity(query_text: &str, field: &str) -> Result<String, Refusal> {
+    let mut doc = query::parse(query_text)?;
+    let mut found = false;
+    for def in &mut doc.definitions {
+        let set = match def {
+            Definition::Operation(OperationDefinition::Query(q)) => &mut q.selection_set,
+            Definition::Operation(OperationDefinition::SelectionSet(s)) => s,
+            _ => continue,
+        };
+        for item in &mut set.items {
+            let Selection::Field(f) = item else { continue };
+            if f.name != field {
+                continue;
+            }
+            found = true;
+            let has_id =
+                f.selection_set.items.iter().any(
+                    |s| matches!(s, Selection::Field(x) if x.name == "id" && x.alias.is_none()),
+                );
+            if !has_id {
+                f.selection_set.items.insert(
+                    0,
+                    Selection::Field(gql::Field {
+                        position: f.position,
+                        alias: None,
+                        name: "id".to_string(),
+                        arguments: Vec::new(),
+                        directives: Vec::new(),
+                        selection_set: gql::SelectionSet {
+                            span: f.selection_set.span,
+                            items: Vec::new(),
+                        },
+                    }),
+                );
+            }
+        }
+    }
+    if !found {
+        return Err(Refusal::new(
+            "validation",
+            format!("the query has no root field {field}"),
+        ));
+    }
+    Ok(doc.to_string())
+}
+
 fn to_value(v: &serde_json::Value) -> Result<gql::Value<'static, String>, Refusal> {
     use serde_json::Value as J;
     Ok(match v {
@@ -194,5 +244,31 @@ mod tests {
             r#"{"paging":{"first":1000}}"#
         );
         assert!(with_arguments("{ a }", "b", &serde_json::Map::new()).is_err());
+    }
+
+    #[test]
+    fn the_id_is_put_first_into_a_root_field_that_lacks_it_and_only_there() {
+        let q = with_root_identity("query Q { w { name } other { name } }", "w").unwrap();
+        let doc = query::parse(&q).unwrap();
+        let op = query::pick_operation(&doc, None).unwrap();
+        let names = |i: usize| -> Vec<String> {
+            let Selection::Field(f) = &op.selection.items[i] else {
+                panic!()
+            };
+            f.selection_set
+                .items
+                .iter()
+                .map(|s| match s {
+                    Selection::Field(x) => x.name.clone(),
+                    _ => String::new(),
+                })
+                .collect()
+        };
+        assert_eq!(names(0), ["id", "name"]);
+        assert_eq!(names(1), ["name"]);
+        // already there: unchanged
+        let again = with_root_identity(&q, "w").unwrap();
+        assert_eq!(again, q);
+        assert!(with_root_identity("{ a { b } }", "c").is_err());
     }
 }

@@ -118,10 +118,9 @@ impl Intrinsics {
                 Some("denied") => Class::Denied,
                 Some("read-only") => Class::ReadOnly,
                 Some("gated") => {
-                    let gates = item
-                        .get("gates")
-                        .and_then(Value::as_array)
-                        .ok_or_else(|| Refusal(format!("the permission table: {uid} is gated by nothing")))?;
+                    let gates = item.get("gates").and_then(Value::as_array).ok_or_else(|| {
+                        Refusal(format!("the permission table: {uid} is gated by nothing"))
+                    })?;
                     let mut out = Vec::new();
                     for g in gates {
                         out.push(Gate {
@@ -140,7 +139,11 @@ impl Intrinsics {
                     }
                     Class::Gated(out)
                 }
-                other => return refuse(format!("the permission table: {uid} has the class {other:?}")),
+                other => {
+                    return refuse(format!(
+                        "the permission table: {uid} has the class {other:?}"
+                    ))
+                }
             };
             let uneditable = match item.get("uneditable") {
                 Some(Value::String(s)) if s == "text-search-vector" => Uneditable::TextSearchVector,
@@ -148,17 +151,40 @@ impl Intrinsics {
                 Some(Value::Object(o)) => Uneditable::AllExcept(
                     o.get("all_except")
                         .and_then(Value::as_array)
-                        .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect())
-                        .ok_or_else(|| Refusal(format!("the permission table: {uid} has an uneditable rule without fields")))?,
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|x| x.as_str().map(str::to_owned))
+                                .collect()
+                        })
+                        .ok_or_else(|| {
+                            Refusal(format!(
+                                "the permission table: {uid} has an uneditable rule without fields"
+                            ))
+                        })?,
                 ),
-                other => return refuse(format!("the permission table: {uid} has the uneditable rule {other:?}")),
+                other => {
+                    return refuse(format!(
+                        "the permission table: {uid} has the uneditable rule {other:?}"
+                    ))
+                }
             };
-            objects.insert(uid, Entry { order, class, uneditable });
+            objects.insert(
+                uid,
+                Entry {
+                    order,
+                    class,
+                    uneditable,
+                },
+            );
         }
         let refused_when_on = root
             .get("feature_flags_observed_false")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(str::to_owned))
+                    .collect()
+            })
             .ok_or_else(|| Refusal("the permission table lists no feature flags".into()))?;
         Ok(Intrinsics {
             objects,
@@ -256,7 +282,12 @@ pub struct RoleDef {
 impl RoleDef {
     pub fn from_json(v: &Value) -> Result<RoleDef, Refusal> {
         let mut object_permissions = Vec::new();
-        for p in v.get("objectPermissions").and_then(Value::as_array).into_iter().flatten() {
+        for p in v
+            .get("objectPermissions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
             object_permissions.push(ObjectOverride {
                 object_id: text_of(p, "objectMetadataId")?,
                 read: opt_bool(p, "canReadObjectRecords")?,
@@ -275,7 +306,12 @@ impl RoleDef {
             });
         }
         let mut field_permissions = Vec::new();
-        for p in v.get("fieldPermissions").and_then(Value::as_array).into_iter().flatten() {
+        for p in v
+            .get("fieldPermissions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
             field_permissions.push(FieldOverride {
                 object_id: text_of(p, "objectMetadataId")?,
                 field_id: text_of(p, "fieldMetadataId")?,
@@ -284,7 +320,12 @@ impl RoleDef {
             });
         }
         let mut own_flags = Vec::new();
-        for f in v.get("permissionFlags").and_then(Value::as_array).into_iter().flatten() {
+        for f in v
+            .get("permissionFlags")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
             own_flags.push(text_of(f, "flag")?);
         }
         Ok(RoleDef {
@@ -334,7 +375,12 @@ pub struct ObjectDef {
 impl ObjectDef {
     pub fn from_json(v: &Value) -> Result<ObjectDef, Refusal> {
         let mut fields = Vec::new();
-        for f in v.get("fieldsList").and_then(Value::as_array).into_iter().flatten() {
+        for f in v
+            .get("fieldsList")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
             fields.push(FieldDef {
                 id: text_of(f, "id")?,
                 universal_identifier: text_of(f, "universalIdentifier")?,
@@ -460,7 +506,9 @@ pub fn compute(
             "the role cannot read all records; every recorded role can, so what that does to the system objects is not settled",
         );
     }
-    if role.can_update_all != role.can_soft_delete_all || role.can_update_all != role.can_destroy_all {
+    if role.can_update_all != role.can_soft_delete_all
+        || role.can_update_all != role.can_destroy_all
+    {
         return refuse(
             "the role's update, soft-delete and destroy settings differ; in every recorded role they are equal",
         );
@@ -472,21 +520,24 @@ pub fn compute(
     // field permissions and object permissions name objects and fields that exist, on non-system objects
     for p in &role.object_permissions {
         let Some(o) = by_id.get(p.object_id.as_str()) else {
-            return refuse("an object permission of the role names an object the workspace does not have");
+            return refuse(
+                "an object permission of the role names an object the workspace does not have",
+            );
         };
         if o.is_system {
-            return refuse("the role has an object permission on a system object; no recorded role has");
+            return refuse(
+                "the role has an object permission on a system object; no recorded role has",
+            );
         }
         if p.carries_more {
             return refuse("an object permission of the role lists fields or row-level rules; no recorded one does");
         }
         // the two recorded shapes: read allowed and nothing else, or nothing at all
         let write = (p.update, p.soft_delete, p.destroy);
-        let ok = match (p.read, write) {
-            (Some(true), (Some(false), Some(false), Some(false))) => true,
-            (Some(false), (Some(false), Some(false), Some(false))) => true,
-            _ => false,
-        };
+        let ok = matches!(
+            (p.read, write),
+            (Some(_), (Some(false), Some(false), Some(false)))
+        );
         if !ok {
             return refuse(
                 "an object permission of the role is in a shape no recorded role has (only 'read, nothing else' and 'nothing' were seen)",
@@ -497,10 +548,14 @@ pub fn compute(
     let mut uneditable_by_role: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for f in &role.field_permissions {
         let Some(o) = by_id.get(f.object_id.as_str()) else {
-            return refuse("a field permission of the role names an object the workspace does not have");
+            return refuse(
+                "a field permission of the role names an object the workspace does not have",
+            );
         };
         if o.is_system {
-            return refuse("the role has a field permission on a system object; no recorded role has");
+            return refuse(
+                "the role has a field permission on a system object; no recorded role has",
+            );
         }
         if !o.fields.iter().any(|x| x.id == f.field_id) {
             return refuse("a field permission of the role names a field the object does not have");
@@ -540,7 +595,10 @@ pub fn compute(
         (Some(x), Some(y)) => x.order.cmp(&y.order),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
-        (None, None) => a.created_at.cmp(&b.created_at).then_with(|| a.id.cmp(&b.id)),
+        (None, None) => a
+            .created_at
+            .cmp(&b.created_at)
+            .then_with(|| a.id.cmp(&b.id)),
     });
 
     let mut out = Vec::new();
@@ -566,7 +624,11 @@ pub fn compute(
         let five = match &class {
             Class::Role => {
                 let mut five = role_five(role);
-                if let Some(p) = role.object_permissions.iter().find(|p| p.object_id == object.id) {
+                if let Some(p) = role
+                    .object_permissions
+                    .iter()
+                    .find(|p| p.object_id == object.id)
+                {
                     let read = p.read.unwrap_or(false);
                     let write = p.update.unwrap_or(false);
                     five = Five::of(write, read, write, write, write);
@@ -579,7 +641,9 @@ pub fn compute(
             Class::Gated(gates) => {
                 let mut five = Five::ALL;
                 for gate in gates {
-                    if !held.contains(gate.flag.as_str()) && !catalogue.iter().any(|f| f.key == gate.flag) {
+                    if !held.contains(gate.flag.as_str())
+                        && !catalogue.iter().any(|f| f.key == gate.flag)
+                    {
                         return refuse(format!("the permission table gates an object by {}, which the catalogue does not have", gate.flag));
                     }
                     let has = held.contains(gate.flag.as_str());
@@ -657,6 +721,9 @@ mod tests {
     fn the_builtin_table_parses() {
         let t = Intrinsics::builtin().expect("the table the crate is built with parses");
         assert_eq!(t.objects.len(), 40);
-        assert!(t.refused_when_on.iter().any(|f| f == "IS_CREATE_RECORDS_PERMISSION_ENABLED"));
+        assert!(t
+            .refused_when_on
+            .iter()
+            .any(|f| f == "IS_CREATE_RECORDS_PERMISSION_ENABLED"));
     }
 }

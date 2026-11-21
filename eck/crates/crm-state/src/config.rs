@@ -172,9 +172,9 @@ impl Config {
                         .ok_or_else(|| StateError::Config("roots: parts is not a list".into()))?
                         .iter()
                         .map(|x| {
-                            x.as_str()
-                                .map(str::to_string)
-                                .ok_or_else(|| StateError::Config("roots: a part is not text".into()))
+                            x.as_str().map(str::to_string).ok_or_else(|| {
+                                StateError::Config("roots: a part is not text".into())
+                            })
                         })
                         .collect::<Result<Vec<_>, _>>()?,
                 },

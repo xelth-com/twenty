@@ -53,10 +53,14 @@ fn every_recorded_answer_round_trips_exactly() {
     }
     assert!(bad.is_empty(), "not equal: {bad:#?}");
 
-    assert_eq!(runs.len(), 91, "answers");
-    assert_eq!(fields.len(), 55, "root fields");
-    assert_eq!(entities, 4685, "entities");
-    assert_eq!(state.roots.len(), 91, "roots");
+    assert_eq!(
+        runs.len(),
+        104,
+        "answers (91, and the 13 parts of currentWorkspace)"
+    );
+    assert_eq!(fields.len(), 56, "root fields");
+    assert_eq!(entities, 4686, "entities (the workspace is one)");
+    assert_eq!(state.roots.len(), 92, "roots");
     assert_eq!(counts.get("WorkspaceMember"), Some(&1005));
     assert_eq!(counts.get("Field"), Some(&846));
     assert_eq!(counts.get("ViewField"), Some(&663));
@@ -105,12 +109,68 @@ fn every_recorded_answer_round_trips_exactly() {
             ));
         }
     }
+    // WP-066: the same kind of difference once more, between `findManyApplications` and the applications inside
+    // `currentWorkspace`: seven fields of three applications are null on one side and a value on the other.
+    for (id, field, second) in [
+        (
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+            "applicationRegistrationId",
+            "currentWorkspace/workspaceCustomApplication",
+        ),
+        (
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+            "defaultRoleId",
+            "currentWorkspace/workspaceCustomApplication",
+        ),
+        (
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+            "applicationRegistration",
+            "currentWorkspace/workspaceCustomApplication",
+        ),
+        (
+            "d0382887-5f00-4846-8b52-4678fe20d8bf",
+            "defaultRoleId",
+            "currentWorkspace/installedApplications",
+        ),
+        (
+            "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+            "applicationRegistrationId",
+            "currentWorkspace/installedApplications",
+        ),
+        (
+            "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+            "defaultRoleId",
+            "currentWorkspace/installedApplications",
+        ),
+        (
+            "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+            "applicationRegistration",
+            "currentWorkspace/installedApplications",
+        ),
+    ] {
+        want.push((
+            "Application".to_string(),
+            id.to_string(),
+            field.to_string(),
+            "findManyApplications".to_string(),
+            second.to_string(),
+        ));
+    }
     want.sort();
     assert_eq!(found, want);
+    // every disagreement is a resolver that loads a field and one that does not: one side null, the other a value; the
+    // roles' permission lists are null in the first sighting, the applications' fields in `currentWorkspace`'s
     assert!(
         conflicts
             .iter()
-            .all(|c| c.first.is_null() && !c.second.is_null()),
+            .all(|c| c.first.is_null() != c.second.is_null()),
+        "null where the other resolver loaded the field"
+    );
+    assert!(
+        conflicts
+            .iter()
+            .filter(|c| c.type_name == "Role")
+            .all(|c| c.first.is_null()),
         "null where the list loaded the permissions"
     );
     let _ = Value::Null;

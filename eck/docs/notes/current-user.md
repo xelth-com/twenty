@@ -1,0 +1,168 @@
+# The caller's start-up: `GetCurrentUser`, the other caller operations, the sinks, the frontend's files (WP-066)
+
+**What this package's answer to the frontend is, and what it is not.** The permission computation below tells the frontend what
+the signed-in caller may do (which buttons to show, which objects to list, which fields to grey out). **It enforces nothing.**
+Enforcement of an object's or a field's rule on records and on writes is WP-067, and until then **every signed-in caller can read and write
+every record of every served object, whatever `currentUserWorkspace` says** - the Guest, whose answer says "read only", can still send a
+mutation, and the demo user, whose answer says the "rocket" object is unreadable, can still read it by asking for it. The same holds for
+the viewer-scoped objects (`agentChatThread`, `agentChatThreadParticipant`: refused by name, WP-052), for the records' field-level
+withholding (`calendarEvent.title` and others, refused by name), and for the settings flags: a role without `WORKSPACE_MEMBERS` still
+reaches the member list's data through the record path. Authentication is real (identity, WP-065); authorisation is not. Nothing here may
+be put on anything but a loopback address before WP-067.
+
+Status of this file: written in stage 1 of WP-066 (no database engine built); the sections marked **stage 2** are designs that were not yet run.
+
+## 1. Part A - the permission computation (`crates/crm-perm`, pure)
+
+Evidence: the four recorded `GetCurrentUser` answers (`01-navigation` of the demo user "Object-restricted", Admin, Guest, Member; the demo
+user's is `corpus/v2.59.3/`, the others `corpus/v2.59.3-callers/{admin,guest,member}/`), the nine roles of `getRoles`
+(`contract/v2.59.3/non-record-state/getRoles.session.json`), the flag catalogue (`getPermissionFlags`), and the object list
+(`ObjectMetadataItems` of the baseline, 48 objects: 40 of the standard application, 8 later ones). Test: `crates/crm-perm/tests/recorded.rs`
+(21 tests: the four answers reproduced exactly - flags, the five booleans and two field lists of every object, in the recorded order - and
+one test per clause and per refusal). The table that holds what the stored state cannot say is `compat/permission-intrinsics.json`, derived
+by `corpus/tools/derive-permissions.mjs` (offline; `--write` reproduces the committed file byte for byte).
+
+| # | Clause | Shown by |
+|---|---|---|
+| 1 | `permissionFlags` are the catalogue's flags in the catalogue's order: all 14 `settings` flags if the role has `canUpdateAllSettings`, all 12 `tool` flags if it has `canAccessAllTools` | Admin and the demo user: 26 (14+12), Member: 12 (tools only), Guest: 0. A role that lists flags of its own (`permissionFlags` of the role) is **refused** - the only such role, Impersonate-only, was not a recorded caller |
+| 2 | A non-system object follows the role: read, update, soft-delete and destroy are `canRead/Update/SoftDelete/DestroyAllObjectRecords`; **create equals update** | all four callers on the six non-system objects of the standard application. `IS_CREATE_RECORDS_PERMISSION_ENABLED` is off in all four answers; **with it on, the rule is refused** |
+| 2b | An object permission of the role replaces the role's values for that object, in the two shapes recorded: "read, nothing else" and "nothing" | the demo user: two object permissions (one read-only, one all-false); any other shape is refused |
+| 3 | A system object is the table's, not the role's: `open` (everything), `denied` (nothing), `read-only`, or `gated` by a flag | 17 open, 9 denied, 4 read-only, 4 gated; the same for Admin and Guest in the first three classes. Gates: workflow objects by `WORKFLOWS` (all five answers), the workspace member by `WORKSPACE_MEMBERS` (the four writes; read stays), the agent chat thread by `AI` - **where the answers cannot tell whether `AI` or `canAccessAllAgentChatChannels` is the cause (Guest has neither, Member both), a role in which the two disagree is refused** |
+| 4 | `unreadableFields`: the fields of the role's field permissions with `canReadFieldValue` false. `uneditableFields`: the text-search vectors (by type), the table's list for a system object, the fields with `canUpdateFieldValue` false - in the object's field order | the demo user: two field permissions ("cannot update", "cannot read nor update"); other shapes are refused |
+| 5 | The objects are the table's 40 in the table's order, then the others by creation time | all four answers have the same order; the 8 later objects are in creation order |
+
+**What the stored state cannot say, and why a table.** I looked for an attribute of an object that explains the class of a system object
+(`isUIEditable`, `isUICreatable`, `isAuditLogged`, `isSearchable`, `openRecordIn`, `isSystem`...). None does: of the 9 `denied` objects
+all have `isUIEditable` false, but so has one `open` object and one `read-only` object, and the gates are by what a flag allows. The
+upstream server decides this in code, so it cannot be read out of the metadata. The table is therefore **data keyed by the
+`universalIdentifier`** of the object (never its name; the names in the file are for the reader), and **a system object that is not in it
+is refused** ("the workspace has a system object the recorded answers do not show"). No role, object, field or e-mail is named in the code.
+
+**Refused by name** (each has a test): a permission-related feature flag that is on (six are observed false: `IS_CREATE_RECORDS_PERMISSION_ENABLED`,
+`IS_ACCESS_GROUPS_ENABLED`, `IS_PRIVATE_RECORDS_ENABLED`, `IS_PERMISSION_TABLES_ENABLED`, `IS_RECORD_LEVEL_SHARING_ENABLED`,
+`IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED`; checked in all four answers); a role with its own flags; a role with row-level permissions;
+a role that cannot read all records; a role whose update, soft-delete and destroy settings differ; an object or field permission in a
+shape no recorded role has, or on a system object, or naming an object or field the workspace does not have; an inactive or remote object;
+a system object the table does not know. A caller whose role is refused cannot enter (`GetCurrentUser` is refused by name, WP-066 part A, 3).
+
+**Which of the nine roles are computable.** Of nine roles the four recorded ones are; the others are decided by `compute` at run time and
+are listed in the stage 2 report (a role is refused, not guessed).
+
+## 2. `crm-state` side (stage 1)
+
+`currentWorkspace` is a root of the state (WP-062 did not import it: it is a query to a session, and its full selection is 2,081 fields,
+over the server's limit of 2,000). It is asked **in parts** (`currentWorkspace.part-*.graphql`, 13 of the 18 parts the full selection has;
+the six view lists are the stored views and are read from there), `compat/workspace-state.json` says which (`parts`), and it is `composed`:
+the reader may answer it, but the gateway's state serving does not - its `workspaceUrls` (the request's address) and `workspaceMembersCount`
+(the live records) depend on the request. A part carries no `id`, and an embedded value without one cannot be merged with the part that has
+it, so the importer sends each part with `id` selected (`crm_state::prune::with_root_identity`; tested) and the normaliser merges the parts
+into one `Workspace` entity. Round trip: **104 answers (91 + 13 parts), 56 root fields, 4,686 entities (the workspace is the new one), 92
+roots; every full-selection query equals its recorded answer exactly, key order included.** One finding: the applications inside
+`currentWorkspace` (`workspaceCustomApplication`, `installedApplications`) disagree with `findManyApplications` in seven fields of three
+applications (`applicationRegistrationId`, `defaultRoleId`, `applicationRegistration`: a value on one side, null on the other - the
+same kind of resolver difference the roles already show); the reader serves each field only at the paths it was seen at, and the round
+trip's list of conflicts names all seven.
+
+## 3. Part A, stage 2 - composition (design)
+
+`GetCurrentUser` is composed from: the user's scalars from the identity tables (`id`, `firstName`/`lastName` from the member's name,
+`email`, `hasPassword` = a password is set, `canAccessFullAdminPanel` and `canImpersonate` - **true for all four callers, including Guest**:
+a value of the seed, not of the role; there is no source in the store, so they are served only as recorded - see the open question in the
+report), `workspaceMember` (the member's record, all 16 fields of the fragment), `workspaceMembers` (1,005 partial members, from records),
+`deletedWorkspaceMembers` (the soft-deleted members: 0), `currentWorkspace` (the stored state, composed), `currentUserWorkspace` (section 1),
+`availableWorkspaces`, `userVars`. Three things the four recordings show that have **no source in the store**:
+
+- `userVars.ACCOUNTS_TO_RECONNECT_INSUFFICIENT_PERMISSIONS`: the ids of the caller's connected accounts that failed (one per caller). It
+  is derived from `connectedAccount` rows the store does not hold (section 4): it is refused, or `{}` only if the operation switch of
+  section 4 for connected accounts is on.
+- `availableWorkspaces`: the reference lists two workspaces for every caller (Apple and YCombinator, each with a login token) - a
+  multi-workspace seed; the identity import has one. **By-design difference, named**: ours lists the one workspace the caller is a member of.
+- `supportUserHash` is null in all four; `onboardingStatus` is `COMPLETED`; `previousOnboardingStatus` null; `twoFactorAuthenticationMethodSummary`
+  `[]`; `isImpersonating` false. These are stored nowhere; they are served as the constants of a sign-in that is complete and have a test per
+  caller against the recording.
+
+**The user-workspace id.** `currentUserWorkspace.id` equals `workspaceMember.userWorkspaceId` in all four recordings; the record's own
+`userWorkspaceId` is **null when read with the import key** (checked on the reference for two members), and has no pattern with the user's id
+(demo user `...b034` -> `...b035`; Guest `...15264b8` -> `...15264b1`; Member `...a8357` -> `...a8353`; Admin unrelated). It cannot be derived
+or imported, so ours is **the membership's id** (the workspace member's id), the same value in `currentUserWorkspace.id`,
+`workspaceMember.userWorkspaceId` and `myConnectedAccounts[].userWorkspaceId`. Where the frontend uses it: the navigation menu (an item with a
+`userWorkspaceId` is the user's own favourite, one without belongs to the workspace), views added to favourites, the personal-account test
+`account.userWorkspaceId === member.userWorkspaceId` in the settings pages of connected accounts and channels, and the usage pages. All
+that needs is that the three places agree and that stored items that carry an id carry ours: **today none of the 23 stored navigation items
+carries a `userWorkspaceId`** (key and session answers alike), so nothing is orphaned; a favourite created later is created with ours.
+
+## 4. Part B - the other caller operations (design; evidence is the recordings of the four callers)
+
+Recorded per caller (`01-navigation` and `03-record-pages` of each; where several requests of one caller were made their answers are identical):
+
+| operation | what the reference answers | where it would come from | decision |
+|---|---|---|---|
+| `MyConnectedAccounts` | 5 rows for the demo user and Admin, 4 for Guest and Member (providers `google`, `email_group`, `app`), all different per caller, each with the caller's `userWorkspaceId` | the objects `connectedAccount` etc. are **not** among the imported 39 and not in the object list at all; no root of the state | **not built**: refused by name; the empty answer `[]` behind a per-operation switch that is **off**. The reference does NOT answer empty (3-5 rows), so the empty answer is a deliberate difference, listed |
+| `MyMessageChannels` | 5 (demo user), 3 (Admin, Member), the Guest asked it once | same | same |
+| `MyCalendarChannels` | 3 (demo user), 1 (Admin, Member) | same | same |
+| `GetAgentChatChannels` | 1 channel ("General", `isAccessible` true), the same for every caller that asked (3) | `agentChatChannels`: **key refused** (`FORBIDDEN`), answered to a session; not a stored root | not built: refused; the empty list behind a switch, off. The reference shows the one channel - listed |
+| `GetAgentChatChannelSummaries` | counts that depend on the caller (`assignedToMeCount`: 0 for the demo user and Admin, 1 for Member) | agent chat threads: a viewer-scoped object, refused by name since WP-052 | refused by name; no empty answer (it would be a different number) |
+| `GetAgentChatOpenThreadsSummary` | counts per caller (15 / 0 / 1 open threads) | same | refused by name |
+| `GetRecordPermissions` | per target record `canRead/Update/Delete/SoftDelete`; the same object (`agentChatThread`) asked of different callers gives different values per record (the record's owner) | record-level, viewer-scoped | refused by name (WP-067) |
+| `GetAiChatUsage` | `{aiChatUsage: null, aiChatUserCreditsUsage: null}` for the two callers that asked | no source needed | **served**, as recorded - the same constant for both; twin per caller in stage 2 (the key is refused with "requires a token bound to a user workspace": session only) |
+| `CurrentUserSessions` | done (WP-065b) | - | done |
+| `FindManyTimelineActivityTypes` | the same list for every caller | `timelineActivityTypes` is a stored root (`serve` true) | already native; confirmed by the first-boot table in stage 2 |
+| `GetApplicationSdkClientChecksums` | the same two checksums for every caller | `applicationSdkClientChecksums` is a stored root | already native; confirmed in stage 2 |
+| `FindOneFrontComponent` | `frontComponent(id)`: the key is refused, a session is answered (same for every caller) | `frontComponents` (the list) is a stored root; the single form is not | to settle in stage 2 by twin: serve the item of the stored list if every field the frontend asks equals; otherwise refuse |
+
+Rule 3 of the brief applies: no empty answer is switched on by this package.
+
+## 5. Part C - the sinks (design; observed on the reference with `corpus/tools/sse-observe.mjs`, one demo session, signed out afterwards)
+
+- `TrackAnalytics`: the reference answers every distinct request alike; nothing is kept here.
+- `AddQueryToEventStream` answers `true` for a stream that exists and **`false` for an id no open stream has** (observed: a fresh UUID gave
+  `{"addQueryToEventStream": false}`); `RemoveQueryFromEventStream` answered `true`. So the registry must know the open streams: it is per
+  session, in memory, and an unknown stream id answers `false`.
+- **The stream.** The frontend opens it first, as a `POST /metadata` with `Accept: text/event-stream` and the body `subscription OnEventSubscription($eventStreamId: String!)`
+  (a client-generated UUID); the page marks the stream **ready only on the first `next` message** (`sseEventStreamReadyState`) and registers
+  and removes queries around that. The reference answers `200 text/event-stream`, `Cache-Control: no-cache`, chunked, and sends: `:\n\n`
+  at once (a comment), **`event: next` with `{"data":{"onEventSubscription":{"eventStreamId":"<id>","objectRecordEventsWithQueryIds":[],"metadataEvents":[],"queueJobEvents":[]}}}`
+  right after** (60-110 ms), then a comment every ~12 s. Our stream is the same with no event ever in it. **The specification says the
+  stream "stays silent"; the reference's is silent except for that first empty `next`, and the frontend waits for it - the first boot
+  will say whether it still works without it (a run, not a reading).**
+
+## 6. Part D - the frontend's files (design; observed with `curl` on the reference)
+
+The reference serves the frontend with Express's static handler and a fallback. Observed (reference, v2.59.3):
+
+- **A file that exists** (`/manifest.json`, `/assets/index-Hh4R1AsF.js`, `/images/icons/ios/192.png`, `/emojibase/en/data.json`, `/mockServiceWorker.js`):
+  `200`, `Cache-Control: public, max-age=0`, a weak `ETag`, `Last-Modified`, `Accept-Ranges: bytes`, the content type from the extension
+  (`text/javascript; charset=utf-8`, `application/json; charset=utf-8`, `image/png`); `If-None-Match` gives `304`, `Range: bytes=0-99` gives `206`
+  and 100 bytes, `HEAD` gives the headers; `?x=1` is ignored.
+- **The application page** for every GET or HEAD path that is not a file - `/`, a deep link (`/objects/people`), a missing asset
+  (`/assets/nonexistent.js`), `/robots.txt`, `/favicon.ico` (neither is in the directory), a directory (`/assets/`, `/assets`, `/images/`),
+  a different case (`/MANIFEST.JSON`), a trailing slash (`/manifest.json/`) - answers `200 text/html; charset=utf-8`, `Cache-Control: no-store` (+ `CDN-Cache-Control`,
+  `Cloudflare-CDN-Cache-Control: no-store`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy: microphone=(self), camera=(self)`,
+  `Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'` and **the same 97,785 bytes**.
+  Only when the client accepts HTML (`Accept` absent, `text/html`, `text/*`, `*/*` with any q above 0; `application/json`, `text/plain`,
+  `application/*`, or `text/html;q=0` do not): otherwise `404` with `{"message":"Cannot GET /x","error":"Not Found","statusCode":404}`
+  (`application/json`). `POST` / `PUT` to a page path: `404` JSON (`Cannot POST /`). API paths (`/graphql`, `/metadata`, `/rest`, `/healthz`,
+  `/client-config`) are the server's, not the fallback's.
+- **What the reference injects** into `index.html` (95,663 bytes in the directory, 97,785 served - three changes): (1) the block
+  `<!-- BEGIN: Twenty Config --> <script id="twenty-env-config">window._env_ = {...}</script>` is replaced by `<script id="twenty-env-config">window._env_ = {};</script>`
+  - **empty on this reference**; the frontend's server address is `window._env_?.REACT_APP_SERVER_BASE_URL || window.location.origin`
+  (module `config-*.js`), so with an empty `_env_` it is the page's own origin; (2) **`<script id="twenty-client-config" type="application/json">`** + the body of `GET /client-config`
+  (2,096 bytes: `appVersion`, `authProviders` (password only), `serverUrl` (`http://localhost:3410` - the reference's own configured URL), `frontDomain`, `defaultSubdomain`,
+  `isMultiWorkspaceEnabled` false, `isCookieSessionEnabled` true, the billing, support, sentry, api limits...) before `</head>`; (3) `<script id="twenty-iframe-media-permissions" type="application/json">[]</script>`.
+  The frontend fetches `GET {server}/client-config?v=v1` when the script is absent. **So the specification's "inject the server's base URL into
+  `window._env_`" is not what the reference does; ours injects the gateway's public origin as `serverUrl` of the client configuration (the
+  one value that names an address) and keeps `_env_` as the reference has it; the other fields of the client configuration are the recorded ones, from configuration.**
+  `GET /client-config` is served natively with the same body (the page and the frontend both use it).
+- **Strictness (ours; the reference is lenient and is not the model)**: the reference resolves `/assets/..%2findex.html` and `/assets/../index.html`
+  to the *unrendered* `index.html` (95,663 bytes) - the encoded one stays inside its directory only by luck. Ours refuses every path that is not a plain
+  descendant of the directory.
+
+**The escape attempts that become tests** (each one must answer the application page or a 404 and never a byte outside the directory;
+a probe file is placed beside the directory): `..`, `/..`, `/assets/../../secret`, `%2e%2e`, `%2e%2e%2f`, `..%2f`, `..%5c`, `%5c..`, a double
+encoding (`%252e%252e%252f`), an encoded NUL (`%00`) anywhere, a raw NUL, `//secret`, an absolute path (`/etc/passwd`, `/C:/Windows/win.ini`),
+a drive letter (`C:`, `C:\`, `c:/x`), a UNC-looking path (`//host/share`, `\\host\share`), a backslash separator, an alternate data stream
+(`index.html::$DATA`, `index.html:stream`), device names (`CON`, `NUL`, `COM1`, `LPT1`, `CON.txt`, `con/x`, with trailing dots and spaces, `PRN `), 8.3 short names (`INDEX~1.HTM`),
+trailing dot or space (`index.html.`, `index.html `), a symbolic link or a junction inside the directory pointing out (not followed: the
+resolved path is checked against the resolved directory), a path longer than 4 KiB, a segment that is a directory (the page, not a listing),
+a case variant, the same with `?` and `#` tails, `HEAD` and `Range` on each, and every method other than GET and HEAD (404 JSON).
+The tests run on the real filesystem and on the machine's own rules (Windows names are tested on Windows and by name on every platform).
