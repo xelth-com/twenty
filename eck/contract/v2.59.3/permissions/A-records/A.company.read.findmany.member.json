@@ -1,0 +1,53 @@
+{
+  "case": "A.company.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many, first 2 by id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:612, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 612,
+          "edges": [
+            {
+              "node": {
+                "id": "070c3f47-1d99-475c-a2f7-460918069281",
+                "name": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "id": "0c10c1a8-3870-4022-aab8-4ed8005543ab",
+                "name": "WP067A company upd-member"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.restoremany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCompanies(filter:{id:{in:[\"cc7ee713-2737-4f7a-9781-45613496a464\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCompanies": [
+          {
+            "id": "cc7ee713-2737-4f7a-9781-45613496a464",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

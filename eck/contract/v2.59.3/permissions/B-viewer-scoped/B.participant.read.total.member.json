@@ -1,0 +1,39 @@
+{
+  "case": "B.participant.read.total.member",
+  "caller": "member (Member)",
+  "title": "the total count",
+  "tags": {
+    "part": "B",
+    "target": "participant",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{totalCount:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 3
+        }
+      }
+    }
+  }
+}

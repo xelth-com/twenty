@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-dm-member-admin.write.delete.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete the direct-message thread",
+  "tags": {
+    "part": "B",
+    "target": "thread-dm-member-admin",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteAgentChatThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteAgentChatThread(id:\"3ee7f1ae-91ad-492c-baa4-c1704c811cd1\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteAgentChatThread": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

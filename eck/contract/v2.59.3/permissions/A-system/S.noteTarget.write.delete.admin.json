@@ -1,0 +1,40 @@
+{
+  "case": "S.noteTarget.write.delete.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteNoteTarget:{id:\"19d2d59a-313e-489d-bd6..\", deletedAt:\"2026-11-21T20:28:42.950Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteNoteTarget(id:\"19d2d59a-313e-489d-bd68-9fe5ab1d3e46\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteNoteTarget": {
+          "id": "19d2d59a-313e-489d-bd68-9fe5ab1d3e46",
+          "deletedAt": "2026-11-21T20:28:42.950Z"
+        }
+      }
+    }
+  }
+}

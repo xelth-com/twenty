@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-private-of-member.write.update-title.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update the title of private-of-member",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-member",
+    "op": "write.update-title",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateAgentChatThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"8387a3ef-118b-42ef-96db-c8dfea641e29\", data:{title:\"WP067A by demo\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

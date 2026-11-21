@@ -1,0 +1,50 @@
+{
+  "case": "B.participant.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many of every participant row the caller sees (first 60)",
+  "tags": {
+    "part": "B",
+    "target": "participant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadParticipants:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadParticipants(first:60, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id threadId workspaceMemberId isSubscribed lastMentionedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadParticipants": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "4f40f933-b91a-45fe-8d8b-999932c47ee2",
+                "threadId": "786ec7ab-ab2d-4b89-9ef2-3dbc07a13c4e",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "isSubscribed": true,
+                "lastMentionedAt": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

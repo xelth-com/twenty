@@ -1,0 +1,39 @@
+{
+  "case": "A.person.rest.delmany-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete many (filter id, soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.delmany-soft",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deletePeople:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/people?filter=id%5Bin%5D%3A%5B%22dabd9a11-9c08-4290-a5f7-53eb0cb4e6ad%22%5D&soft_delete=true"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deletePeople": [
+          {
+            "id": "dabd9a11-9c08-4290-a5f7-53eb0cb4e6ad"
+          }
+        ]
+      }
+    }
+  }
+}

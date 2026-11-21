@@ -1,0 +1,40 @@
+{
+  "case": "A.note.write.update.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNote:{id:\"96932d88-18fd-48c9-91c..\", title:\"WP067A upd-demo\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNote(id:\"96932d88-18fd-48c9-91cb-b5b7d229d527\", data:{title:\"WP067A upd-demo\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNote": {
+          "id": "96932d88-18fd-48c9-91cb-b5b7d229d527",
+          "title": "WP067A upd-demo"
+        }
+      }
+    }
+  }
+}

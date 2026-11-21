@@ -1,0 +1,40 @@
+{
+  "case": "A.note.read.findone.admin",
+  "caller": "admin (Admin)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{note:{id:\"82aff398-6fb6-49d5-9c3..\", title:\"WP067A note\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ note(filter:{id:{eq:\"82aff398-6fb6-49d5-9c3d-91b26c3c76c0\"}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "note": {
+          "id": "82aff398-6fb6-49d5-9c3d-91b26c3c76c0",
+          "title": "WP067A note"
+        }
+      }
+    }
+  }
+}

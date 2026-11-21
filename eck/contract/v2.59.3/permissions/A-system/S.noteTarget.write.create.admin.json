@@ -1,0 +1,39 @@
+{
+  "case": "S.noteTarget.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"76c254f4-b41e-492a-a38..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"43645382-9b3f-48bf-bff4-b0b6180a4fcc\",targetPersonId:\"bf99b5c6-e4cb-4efe-9b6f-95992e58acd6\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "76c254f4-b41e-492a-a386-6ae16c833fe1"
+        }
+      }
+    }
+  }
+}

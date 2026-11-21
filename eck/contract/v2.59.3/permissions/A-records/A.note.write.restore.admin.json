@@ -1,0 +1,40 @@
+{
+  "case": "A.note.write.restore.admin",
+  "caller": "admin (Admin)",
+  "title": "restore one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreNote:{id:\"82aff398-6fb6-49d5-9c3..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreNote(id:\"82aff398-6fb6-49d5-9c3d-91b26c3c76c0\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreNote": {
+          "id": "82aff398-6fb6-49d5-9c3d-91b26c3c76c0",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

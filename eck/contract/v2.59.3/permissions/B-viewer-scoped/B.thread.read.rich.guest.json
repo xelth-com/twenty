@@ -1,0 +1,105 @@
+{
+  "case": "B.thread.read.rich.guest",
+  "caller": "guest (Guest)",
+  "title": "the same threads with the fields that could decide who sees them (channel, conversation type, direct-message members, writers, creator, assignee)",
+  "tags": {
+    "part": "B",
+    "target": "thread",
+    "op": "read.rich",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreads:{total:4, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreads(first:60, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id conversationType channelId directMessageFirstWorkspaceMemberId directMessageSecondWorkspaceMemberId isAssistantParticipant writerWorkspaceMemberIds workspaceMemberId assigneeId archivedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreads": {
+          "totalCount": 4,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000017",
+                "conversationType": "STANDARD",
+                "channelId": null,
+                "directMessageFirstWorkspaceMemberId": null,
+                "directMessageSecondWorkspaceMemberId": null,
+                "isAssistantParticipant": true,
+                "writerWorkspaceMemberIds": [
+                  "20202020-0687-4c41-b707-ed1bfca972a7"
+                ],
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "archivedAt": null
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000018",
+                "conversationType": "STANDARD",
+                "channelId": null,
+                "directMessageFirstWorkspaceMemberId": null,
+                "directMessageSecondWorkspaceMemberId": null,
+                "isAssistantParticipant": true,
+                "writerWorkspaceMemberIds": [
+                  "20202020-0687-4c41-b707-ed1bfca972a7"
+                ],
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "archivedAt": null
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001c",
+                "conversationType": "STANDARD",
+                "channelId": null,
+                "directMessageFirstWorkspaceMemberId": null,
+                "directMessageSecondWorkspaceMemberId": null,
+                "isAssistantParticipant": true,
+                "writerWorkspaceMemberIds": [
+                  "20202020-0687-4c41-b707-ed1bfca972a7"
+                ],
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "archivedAt": null
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001f",
+                "conversationType": "STANDARD",
+                "channelId": "29b0a05a-6e2a-460c-9800-33ff48fe4da8",
+                "directMessageFirstWorkspaceMemberId": null,
+                "directMessageSecondWorkspaceMemberId": null,
+                "isAssistantParticipant": true,
+                "writerWorkspaceMemberIds": [
+                  "20202020-1553-45c6-a028-5a9064cce07f"
+                ],
+                "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "archivedAt": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

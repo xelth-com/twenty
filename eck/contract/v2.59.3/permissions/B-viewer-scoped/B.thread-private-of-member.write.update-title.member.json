@@ -1,0 +1,40 @@
+{
+  "case": "B.thread-private-of-member.write.update-title.member",
+  "caller": "member (Member)",
+  "title": "update the title of private-of-member (its owner)",
+  "tags": {
+    "part": "B",
+    "target": "thread-private-of-member",
+    "op": "write.update-title",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateAgentChatThread:{id:\"8387a3ef-118b-42ef-96d..\", title:\"WP067A by member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThread(id:\"8387a3ef-118b-42ef-96db-c8dfea641e29\", data:{title:\"WP067A by member\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThread": {
+          "id": "8387a3ef-118b-42ef-96db-c8dfea641e29",
+          "title": "WP067A by member"
+        }
+      }
+    }
+  }
+}

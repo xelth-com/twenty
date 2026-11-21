@@ -1,0 +1,39 @@
+{
+  "case": "A.company.write.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two rows, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeCompanies:{id:\"ff897867-1e79-409f-9a1..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeCompanies(ids:[\"aaf35d0b-77a0-4752-997f-1d4aab66eee2\",\"31c8bff4-f500-4745-8901-0ba6bf4744fc\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeCompanies": {
+          "id": "ff897867-1e79-409f-9a19-40f5c84c2321"
+        }
+      }
+    }
+  }
+}

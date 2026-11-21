@@ -1,0 +1,47 @@
+{
+  "case": "B.thread-channel-of-member.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one of channel-of-member",
+  "tags": {
+    "part": "B",
+    "target": "thread-channel-of-member",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{agentChatThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThread(filter:{id:{eq:\"a86c92b2-3d94-4b8a-aa11-0d78b3d09726\"}}) { id title workspaceMemberId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThread": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

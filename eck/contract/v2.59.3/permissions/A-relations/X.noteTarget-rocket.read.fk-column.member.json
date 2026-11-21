@@ -1,0 +1,61 @@
+{
+  "case": "X.noteTarget-rocket.read.fk-column.member",
+  "caller": "member (Member)",
+  "title": "noteTargets.targetRocketId (the foreign key as a plain column)",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "read.fk-column",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:{total:-, nodes:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ noteTargets(first:5, filter:{noteId:{eq:\"ddf23ba3-f8e2-4dd7-b72f-34d53d78da84\"}}) { edges { node { id targetRocketId targetPetId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "noteTargets": {
+          "edges": [
+            {
+              "node": {
+                "id": "29b7e8a0-23c6-483c-8fc4-826f1e884d91",
+                "targetRocketId": "e0b012f2-9709-4e43-b149-0e8f429860f7",
+                "targetPetId": null
+              }
+            },
+            {
+              "node": {
+                "id": "5d8d48d2-f2ce-47d9-87bb-dec8aff598c5",
+                "targetRocketId": null,
+                "targetPetId": null
+              }
+            },
+            {
+              "node": {
+                "id": "6c51b4b6-358b-4058-b472-b90e24682ca4",
+                "targetRocketId": null,
+                "targetPetId": "74b348e9-2246-43cf-8c75-f8b241b7b5cd"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

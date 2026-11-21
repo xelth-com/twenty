@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNotes(data:{title:\"WP067A upd-admin\"}, filter:{id:{in:[\"82aff398-6fb6-49d5-9c3d-91b26c3c76c0\"]}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNotes": [
+          {
+            "id": "82aff398-6fb6-49d5-9c3d-91b26c3c76c0",
+            "title": "WP067A upd-admin"
+          }
+        ]
+      }
+    }
+  }
+}

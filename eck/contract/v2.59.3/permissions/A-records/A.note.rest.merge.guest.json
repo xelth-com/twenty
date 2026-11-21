@@ -1,0 +1,46 @@
+{
+  "case": "A.note.rest.merge.guest",
+  "caller": "guest (Guest)",
+  "title": "REST merge, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.merge",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes/merge",
+    "body": {
+      "ids": [
+        "468cb586-f8af-4bf4-9b44-28590819fe15",
+        "7a9efb66-f91a-4790-985f-8d4ddf0e85ae"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": false
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

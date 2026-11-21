@@ -1,0 +1,47 @@
+{
+  "case": "S.agentChatThreadParticipant.write.restore.guest",
+  "caller": "guest (Guest)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadParticipant",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentChatThreadParticipant\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreAgentChatThreadParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreAgentChatThreadParticipant(id:\"b198d815-22a7-4ae2-aa88-f2403be6ce44\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreAgentChatThreadParticipant": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentChatThreadParticipant\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

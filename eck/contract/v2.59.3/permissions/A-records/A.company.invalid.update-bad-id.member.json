@@ -1,0 +1,47 @@
+{
+  "case": "A.company.invalid.update-bad-id.member",
+  "caller": "member (Member)",
+  "title": "update one with an id that is not a UUID",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "invalid.update-bad-id",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Missing required argument: \"id\" (UUID)",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateCompany:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"not-a-uuid\", data:{name:\"WP067A company upd-member\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": null
+      },
+      "errors": [
+        {
+          "message": "Missing required argument: \"id\" (UUID)",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

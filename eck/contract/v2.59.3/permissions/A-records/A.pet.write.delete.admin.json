@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.delete.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deletePet:{id:\"2f47e9c3-8e58-4f12-99a..\", deletedAt:\"2026-11-21T19:00:54.690Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deletePet(id:\"2f47e9c3-8e58-4f12-99ac-64dc5c422fd4\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deletePet": {
+          "id": "2f47e9c3-8e58-4f12-99ac-64dc5c422fd4",
+          "deletedAt": "2026-11-21T19:00:54.690Z"
+        }
+      }
+    }
+  }
+}

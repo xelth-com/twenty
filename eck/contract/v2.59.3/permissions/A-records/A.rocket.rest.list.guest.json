@@ -1,0 +1,87 @@
+{
+  "case": "A.rocket.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2, depth 0",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/rockets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "rockets": [
+          {
+            "id": "20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c",
+            "name": "Falcon Heavy",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "deletedAt": null,
+            "position": 0,
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "searchVector": "'falcon':1 'heavy':2",
+            "helpedPetsId": null
+          },
+          {
+            "id": "20202020-77d2-4000-8ce4-6a70b9720b32",
+            "name": "Falcon 9",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "deletedAt": null,
+            "position": 0,
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "searchVector": "'9':2 'falcon':1",
+            "helpedPetsId": null
+          }
+        ]
+      },
+      "totalCount": 9,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

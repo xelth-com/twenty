@@ -1,0 +1,43 @@
+{
+  "case": "F.company.linkedinLink.write.create-with-field-select.member",
+  "caller": "member (Member)",
+  "title": "the same create, selecting the field in the answer",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.create-with-field-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"52166ad5-c4e0-49c2-9df..\", name:\"WP067A fcs-member\", linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A fcs-member\",linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}) { id name linkedinLink { primaryLinkUrl } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "52166ad5-c4e0-49c2-9df3-b6e7ca01b577",
+          "name": "WP067A fcs-member",
+          "linkedinLink": {
+            "primaryLinkUrl": "https://wp067a.example/w"
+          }
+        }
+      }
+    }
+  }
+}

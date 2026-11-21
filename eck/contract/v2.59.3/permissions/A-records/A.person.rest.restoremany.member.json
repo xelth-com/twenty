@@ -1,0 +1,88 @@
+{
+  "case": "A.person.rest.restoremany.member",
+  "caller": "member (Member)",
+  "title": "REST restore many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.restoremany",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restorePeople:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/restore?filter=id%5Bin%5D%3A%5B%2256aa11aa-d968-44c0-9ce9-28fe0ad0075f%22%5D"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "restorePeople": [
+          {
+            "id": "56aa11aa-d968-44c0-9ce9-28fe0ad0075f",
+            "createdAt": "2026-11-21T19:09:04.848Z",
+            "updatedAt": "2026-11-21T19:10:46.782Z",
+            "deletedAt": null,
+            "name": {
+              "firstName": "WP067A",
+              "lastName": "upd-member"
+            },
+            "emails": {
+              "primaryEmail": "",
+              "additionalEmails": []
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "jobTitle": "",
+            "phones": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "additionalPhones": []
+            },
+            "avatarUrl": "",
+            "avatarFile": null,
+            "position": -11,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "searchVector": "'member':4 'upd':3 'upd-member':2 'wp067a':1",
+            "companyId": null,
+            "intro": "",
+            "whatsapp": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "additionalPhones": []
+            },
+            "workPreference": [],
+            "performanceRating": null
+          }
+        ]
+      }
+    }
+  }
+}

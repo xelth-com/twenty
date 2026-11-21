@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.update.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"cc7ee713-2737-4f7a-978..\", name:\"WP067A company upd-demo\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"cc7ee713-2737-4f7a-9781-45613496a464\", data:{name:\"WP067A company upd-demo\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "cc7ee713-2737-4f7a-9781-45613496a464",
+          "name": "WP067A company upd-demo"
+        }
+      }
+    }
+  }
+}

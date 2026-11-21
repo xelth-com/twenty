@@ -1,0 +1,39 @@
+{
+  "case": "A.rocket.write.mergedry.admin",
+  "caller": "admin (Admin)",
+  "title": "merge two rows, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeRockets:{id:\"138d429b-3c98-43ca-a15..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeRockets(ids:[\"83feacc7-c90a-4937-82c9-941ce41b91d7\",\"b2800b14-8279-49a8-b0fb-260aea60e6c1\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeRockets": {
+          "id": "138d429b-3c98-43ca-a15c-edfd449aee69"
+        }
+      }
+    }
+  }
+}

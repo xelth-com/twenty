@@ -1,0 +1,75 @@
+{
+  "case": "A.pet.read.search.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"pet\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "0979363b-c5d9-451c-9bf3-0f85a2080d09",
+                "objectNameSingular": "pet",
+                "label": "WP067A pet"
+              }
+            },
+            {
+              "node": {
+                "recordId": "0cc826b0-f7b4-4577-9353-71cdf42e735f",
+                "objectNameSingular": "pet",
+                "label": "WP067A pet"
+              }
+            },
+            {
+              "node": {
+                "recordId": "0f991378-909d-4dfe-9e56-f3985e846edd",
+                "objectNameSingular": "pet",
+                "label": "WP067A pet"
+              }
+            },
+            {
+              "node": {
+                "recordId": "72ca2d91-30a0-49e7-9efe-c57f3c43a3a4",
+                "objectNameSingular": "pet",
+                "label": "WP067A pet"
+              }
+            },
+            {
+              "node": {
+                "recordId": "87e67ee3-e5bc-41cf-9146-93d3e866cf2c",
+                "objectNameSingular": "pet",
+                "label": "WP067A pet"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

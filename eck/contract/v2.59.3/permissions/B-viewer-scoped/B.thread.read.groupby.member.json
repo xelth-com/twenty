@@ -1,0 +1,47 @@
+{
+  "case": "B.thread.read.groupby.member",
+  "caller": "member (Member)",
+  "title": "group by day of creation",
+  "tags": {
+    "part": "B",
+    "target": "thread",
+    "op": "read.groupby",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+    "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{agentChatThreadsGroupBy:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadsGroupBy(groupBy:[{createdAt:{granularity:DAY}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadsGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+          "extensions": {
+            "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

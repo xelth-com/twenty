@@ -1,0 +1,39 @@
+{
+  "case": "F.company.linkedinLink.write.update-field-only.member",
+  "caller": "member (Member)",
+  "title": "update only the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.update-field-only",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"c00d52e2-1c78-4484-b38..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"c00d52e2-1c78-4484-b383-59faae3ac9c6\", data:{linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "c00d52e2-1c78-4484-b383-59faae3ac9c6"
+        }
+      }
+    }
+  }
+}

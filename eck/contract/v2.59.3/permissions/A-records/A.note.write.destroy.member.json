@@ -1,0 +1,39 @@
+{
+  "case": "A.note.write.destroy.member",
+  "caller": "member (Member)",
+  "title": "destroy one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyNote:{id:\"e71274f4-45c9-49ac-8ee..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyNote(id:\"e71274f4-45c9-49ac-8ee4-5e13197dc442\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyNote": {
+          "id": "e71274f4-45c9-49ac-8ee4-5e13197dc442"
+        }
+      }
+    }
+  }
+}

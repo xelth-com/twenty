@@ -1,0 +1,45 @@
+{
+  "case": "F.person.jobTitle.rest.post-with-field.guest",
+  "caller": "guest (Guest)",
+  "title": "REST create that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "rest.post-with-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/people",
+    "body": {
+      "name": {
+        "firstName": "WP067A-fjr-guest",
+        "lastName": "x"
+      },
+      "jobTitle": "x"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

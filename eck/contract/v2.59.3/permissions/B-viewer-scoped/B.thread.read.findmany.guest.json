@@ -1,0 +1,77 @@
+{
+  "case": "B.thread.read.findmany.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many of every thread the caller sees (first 60, newest first)",
+  "tags": {
+    "part": "B",
+    "target": "thread",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreads:{total:4, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreads(first:60, orderBy:[{createdAt:DescNullsLast},{id:AscNullsFirst}]) { totalCount edges { node { id title workspaceMemberId assigneeId createdAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreads": {
+          "totalCount": 4,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001f",
+                "title": "Weekend support coverage",
+                "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdAt": "2026-11-18T17:06:36.853Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-00000000001c",
+                "title": "Close the iPad deployment deal",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.229Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000018",
+                "title": "Assign the Linear onboarding",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:36.040Z"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0000-4000-8000-000000000017",
+                "title": "Send the renewal quote to Stripe",
+                "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "assigneeId": null,
+                "createdAt": "2026-11-18T17:06:35.906Z"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

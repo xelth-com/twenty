@@ -1,0 +1,55 @@
+{
+  "case": "A.rocket.rest.merge.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "rocket",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rockets(first:10, filter:{id:{in:[\"d3400986-4a65-4c15-ba70-03983a3adb8a\",\"e7c907d3-2fa1-461c-a007-230dd11b9831\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rockets": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "d3400986-4a65-4c15-ba70-03983a3adb8a",
+                "deletedAt": null,
+                "name": "WP067A rocket"
+              }
+            },
+            {
+              "node": {
+                "id": "e7c907d3-2fa1-461c-a007-230dd11b9831",
+                "deletedAt": null,
+                "name": "WP067A rocket"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

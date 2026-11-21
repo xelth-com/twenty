@@ -1,0 +1,53 @@
+{
+  "case": "F.person.jobTitle.read.findmany-select.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many selecting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "read.findmany-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:1202, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id jobTitle } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1202,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-b000-4485-94de-70c2a98daef2",
+                "jobTitle": "Embryologist, clinical"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-b003-415a-9051-133248495f7f",
+                "jobTitle": "Public relations officer"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

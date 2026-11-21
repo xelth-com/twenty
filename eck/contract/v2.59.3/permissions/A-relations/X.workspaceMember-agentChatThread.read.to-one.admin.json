@@ -1,0 +1,40 @@
+{
+  "case": "X.workspaceMember-agentChatThread.read.to-one.admin",
+  "caller": "admin (Admin)",
+  "title": "agentChatThreadTarget -> thread (to-one, to the gated chat-thread object)",
+  "tags": {
+    "part": "X",
+    "target": "workspaceMember-agentChatThread",
+    "op": "read.to-one",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadTargets:{total:0, nodes:0}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadTargets(first:1) { totalCount edges { node { id thread { id } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadTargets": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

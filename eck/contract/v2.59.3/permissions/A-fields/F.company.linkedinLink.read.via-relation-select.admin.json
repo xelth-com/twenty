@@ -1,0 +1,52 @@
+{
+  "case": "F.company.linkedinLink.read.via-relation-select.admin",
+  "caller": "admin (Admin)",
+  "title": "the field read through the to-one relation person.company",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.via-relation-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:-, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:1, filter:{id:{eq:\"72cb8f4c-3ab8-4136-af82-fd2f2e4c24f5\"}}) { edges { node { id company { id name linkedinLink { primaryLinkUrl } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "72cb8f4c-3ab8-4136-af82-fd2f2e4c24f5",
+                "company": {
+                  "id": "fa9a5cd2-7895-405d-a1fe-3cbea0f83c36",
+                  "name": "WP067A fc",
+                  "linkedinLink": {
+                    "primaryLinkUrl": "https://wp067a.example/c"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

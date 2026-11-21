@@ -1,0 +1,40 @@
+{
+  "case": "A.note.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNote:{id:\"e71274f4-45c9-49ac-8ee..\", title:\"WP067A upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNote(data:{id:\"e71274f4-45c9-49ac-8ee4-5e13197dc442\",title:\"WP067A upd-member\"}, upsert:true) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNote": {
+          "id": "e71274f4-45c9-49ac-8ee4-5e13197dc442",
+          "title": "WP067A upd-member"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "A.company.rest.post.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused create",
+  "tags": {
+    "part": "readback",
+    "target": "company",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:0, nodes:0}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:3, filter:{name:{eq:\"WP067A company-guest-r1\"}}) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

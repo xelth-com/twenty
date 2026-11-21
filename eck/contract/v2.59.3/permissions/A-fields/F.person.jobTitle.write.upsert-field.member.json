@@ -1,0 +1,39 @@
+{
+  "case": "F.person.jobTitle.write.upsert-field.member",
+  "caller": "member (Member)",
+  "title": "upsert on an existing id, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.upsert-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"67eac270-24ee-4ba8-ade..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{id:\"67eac270-24ee-4ba8-aded-a7f53f483ea1\",jobTitle:\"ups\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "67eac270-24ee-4ba8-aded-a7f53f483ea1"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "A.person.write.merge.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "merge two rows, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.merge",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergePeople:{id:\"452c9601-aa77-4bb3-bba..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergePeople(ids:[\"452c9601-aa77-4bb3-bba5-389f243b72a6\",\"78581d52-8a77-45b1-b4f3-742e77be51d4\"], conflictPriorityIndex:0, dryRun:false) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergePeople": {
+          "id": "452c9601-aa77-4bb3-bba5-389f243b72a6"
+        }
+      }
+    }
+  }
+}

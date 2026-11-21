@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompanies(data:{name:\"WP067A company upd-demo\"}, filter:{id:{in:[\"cc7ee713-2737-4f7a-9781-45613496a464\"]}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompanies": [
+          {
+            "id": "cc7ee713-2737-4f7a-9781-45613496a464",
+            "name": "WP067A company upd-demo"
+          }
+        ]
+      }
+    }
+  }
+}

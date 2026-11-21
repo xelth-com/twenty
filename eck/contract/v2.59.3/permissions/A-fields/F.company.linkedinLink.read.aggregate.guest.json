@@ -1,0 +1,40 @@
+{
+  "case": "F.company.linkedinLink.read.aggregate.guest",
+  "caller": "guest (Guest)",
+  "title": "aggregate over the field (countNotEmpty)",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{totalCount:601, countNotEmptyLinkedinLink:601}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies { totalCount countNotEmptyLinkedinLink } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 601,
+          "countNotEmptyLinkedinLink": 601
+        }
+      }
+    }
+  }
+}

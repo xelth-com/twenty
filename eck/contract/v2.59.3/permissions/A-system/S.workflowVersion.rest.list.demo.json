@@ -1,0 +1,42 @@
+{
+  "case": "S.workflowVersion.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "workflowVersion",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workflowVersions:[]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/workflowVersions?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "workflowVersions": []
+      },
+      "totalCount": 0,
+      "pageInfo": {
+        "startCursor": null,
+        "endCursor": null,
+        "hasNextPage": false,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

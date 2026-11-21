@@ -1,0 +1,53 @@
+{
+  "case": "A.company.read.findmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-many, first 2 by id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:605, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 605,
+          "edges": [
+            {
+              "node": {
+                "id": "0c36fe56-1e34-42aa-90b5-c0aac2abfc7d",
+                "name": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "id": "1a308c41-f8dd-4eea-a440-e507fea7224c",
+                "name": "WP067A company"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
