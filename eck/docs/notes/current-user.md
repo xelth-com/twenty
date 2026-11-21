@@ -10,7 +10,7 @@ withholding (`calendarEvent.title` and others, refused by name), and for the set
 reaches the member list's data through the record path. Authentication is real (identity, WP-065); authorisation is not. Nothing here may
 be put on anything but a loopback address before WP-067.
 
-Status of this file: written in stage 1 of WP-066 (no database engine built); the sections marked **stage 2** are designs that were not yet run.
+Status of this file: sections 1-6 were written in stage 1 (before the gateway side was built; sections 3-6 are the designs, each now built as section 7 says and run: sections 7 and 8, and `first-boot-without-node.md`); the live-update stream is exercised by `corpus/tools/stream-check.mjs` (own stream `true`, another session's and an unknown one `false`, no caller refused by the gate, the ninth stream of a session a named refusal, the stream ended 12 s after its session was signed out).
 
 ## 1. Part A - the permission computation (`crates/crm-perm`, pure)
 
@@ -45,8 +45,7 @@ a role that cannot read all records; a role whose update, soft-delete and destro
 shape no recorded role has, or on a system object, or naming an object or field the workspace does not have; an inactive or remote object;
 a system object the table does not know. A caller whose role is refused cannot enter (`GetCurrentUser` is refused by name, WP-066 part A, 3).
 
-**Which of the nine roles are computable.** Of nine roles the four recorded ones are; the others are decided by `compute` at run time and
-are listed in the stage 2 report (a role is refused, not guessed).
+**Which of the nine roles are computable** (test `each_of_the_nine_roles_is_computed_or_refused_by_name...`): six - the four recorded ones and, because every setting they have is one of the recorded shapes, `Standard role` and `Workspace Custom Application`; three are refused by name: `Impersonate-only` (it lists permission flags of its own), `Warehouse role` and `Warehouse default function role` (neither can read all records). A member of a refused role cannot enter: `GetCurrentUser` is refused for them.
 
 ## 2. `crm-state` side (stage 1)
 

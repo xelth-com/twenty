@@ -750,3 +750,37 @@ fn a_catalogue_flag_of_an_unknown_type_is_refused_not_skipped() {
     let err = refusal_of(&f, &role(&f, "Admin"));
     assert!(err.contains("neither settings nor tool"), "{err}");
 }
+
+#[test]
+fn each_of_the_nine_roles_is_computed_or_refused_by_name_and_the_four_recorded_ones_are_computed() {
+    let f = fixtures();
+    let mut computed = Vec::new();
+    let mut refused = Vec::new();
+    for v in &f.roles {
+        let label = v["label"].as_str().unwrap().to_owned();
+        let role = RoleDef::from_json(v).unwrap();
+        match run(&f, &role) {
+            Ok(c) => {
+                assert_eq!(
+                    c.objects.len(),
+                    f.objects.len(),
+                    "{label}: one entry per object"
+                );
+                computed.push(label);
+            }
+            Err(r) => {
+                assert!(!r.0.is_empty(), "{label}: a refusal says why");
+                refused.push((label, r.0));
+            }
+        }
+    }
+    for (_, label, _) in &f.callers {
+        assert!(
+            computed.iter().any(|c| c == label),
+            "{label} is a recorded caller and must be computed"
+        );
+    }
+    println!("computed: {computed:?}");
+    println!("refused: {refused:#?}");
+    assert_eq!(computed.len() + refused.len(), 9);
+}
