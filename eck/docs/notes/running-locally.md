@@ -1,0 +1,64 @@
+# Running the development set-up on the laptop
+
+What a session needs to start before it can compare anything with the
+reference. Nothing here needs a rebuild: the release binaries of the
+demonstration are in `C:\Users\Dmytro\twenty-crm-wt\demo` (outside the
+repository).
+
+## The three processes
+
+1. The tunnel to the reference (local port 3411), in Git Bash. The reference
+   stack itself runs on the server in `/opt/eck-crm-ref/stack` and holds demo
+   data only.
+
+   ```
+   while true; do ssh -p 2231 -i ~/.ssh/id_ed25519 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -N -L 3411:127.0.0.1:3410 ubuntu@135.125.222.64; sleep 3; done
+   ```
+
+2. The demonstration gateway (port 3410; record reads and workspace-state
+   reads native, the rest forwarded):
+
+   ```
+   cd /c/Users/Dmytro/twenty-crm-wt
+   ECK_CRM_LISTEN=127.0.0.1:3410 ECK_CRM_UPSTREAM=http://127.0.0.1:3411 \
+   ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\native-store-062\store' \
+   ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\native-store-062\definitions.json' \
+   ECK_CRM_UNSERVED=forward ECK_CRM_NATIVE_STATE=on RUST_LOG=warn demo/eck-crm-062.exe
+   ```
+
+   Then `http://localhost:3410/objects/people`, the demo user of the seed.
+   A check against the reference:
+   `node demo/check.mjs <key file>` and `node demo/check-state.mjs <key file>`.
+   If a view was edited in the browser the stored state is marked stale and
+   `/metadata` goes to the reference again until
+   `demo/crm-import-062.exe --state-only ...` is run (usage: run it with no
+   arguments).
+
+3. The stand-in warehouse service of the thin shell (port 3470):
+   `cd eck/wms-app/stand-in && PORT=3470 REQUIRE_CALLER=1 TWENTY_URL=http://127.0.0.1:3410 node server.mjs`.
+
+The API key of the reference that the tools read (`<key file>` above) is kept
+at `C:\Users\Dmytro\twenty-crm-wt\private\ref-api-key.txt` - outside every
+repository; never printed, committed or put on a command line.
+
+## Building
+
+- The disk is the limit on this machine. A debug build of anything that
+  contains the database engine takes about an hour and several gigabytes;
+  `eck/target/debug` grows past 19 GB within a day of work and is deleted
+  whole between packages. One engine-building package at a time.
+- The pure crates (`crm-collate`, `crm-state`, `crm-auth`, `crm-perm`) do not
+  contain the engine: built alone with `-p` and a target directory of their
+  own they take minutes and well under a gigabyte.
+
+## Before an acceptance run
+
+- The reference keeps moving on its own (workflow runs, timeline entries).
+  Re-import `workflowRun` and `timelineActivity` into the store copy first,
+  as the notes of WP-053 and WP-065b describe.
+- The large recorded set of write cases (980 steps, about an hour of the
+  reference) was last run in WP-053; WP-065b did not repeat it. Run it at
+  the next acceptance that touches the write path.
+- Open follow-ups from the supervisor's review of the identity code are at
+  the end of `identity.md`; they must be closed before the gateway listens
+  on anything but a loopback address.
