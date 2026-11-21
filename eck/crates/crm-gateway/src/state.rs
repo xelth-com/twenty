@@ -36,7 +36,7 @@ use crate::native::refusal;
 /// The schema snapshot and the data file the gateway is built with: fixed by the reference it
 /// serves (Twenty v2.59.3), so they are in the binary.
 pub(crate) const SCHEMA: &str = include_str!("../../../contract/v2.59.3/schema/metadata.json");
-const CONFIG: &str = include_str!("../../../compat/workspace-state.json");
+pub(crate) const CONFIG: &str = include_str!("../../../compat/workspace-state.json");
 
 /// What the gateway does with one `POST /metadata`.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,6 +109,28 @@ impl StateServing {
             warn!(at = %s.at, reason = %s.reason, "the stored workspace state is marked stale: state reads are not served until it is imported again");
         }
         Ok(serving)
+    }
+
+    /// The answer of a read of the stored state that this gateway makes for itself (to compose an answer from
+    /// several state reads, WP-066): the `data` of `query`, or the reason it could not be answered - the state is
+    /// stale, a field was not imported, the query is invalid. The locale is the data file's.
+    pub async fn ask(&self, query: &str) -> Result<Value, String> {
+        let (state, stale) = self.current().await.map_err(|e| e.to_string())?;
+        if let Some(s) = stale {
+            return Err(format!(
+                "the stored workspace state is stale since {}: {}",
+                s.at, s.reason
+            ));
+        }
+        let reader = Reader::new(&self.schema, &self.config, &state);
+        match reader.read(query, None, &Value::Null) {
+            Ok(Outcome::Answered(data)) => Ok(data),
+            Ok(Outcome::Invalid(e)) => Err(format!(
+                "an internal state read is invalid: {}",
+                e.to_json()
+            )),
+            Err(refusal) => Err(refusal.to_string()),
+        }
     }
 
     /// The stored state (loaded again when an import replaced it) and the stale flag.

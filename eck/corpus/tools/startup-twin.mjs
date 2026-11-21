@@ -1,0 +1,165 @@
+// WP-066 part A and B: the twin of the caller's start-up. For each of the four seeded callers (Object-restricted = the demo user, Admin, Guest, Member) the
+// same person is signed in at the reference and at our gateway (native identity on, `eck-crm user set-password` having set the password there), and the
+// same operations are asked of both: `GetCurrentUser` with the frontend's own query text (taken from the corpus) and with each full-selection part of
+// `currentUser`, the other caller operations, the sinks. Every session is signed out at the end.
+//
+//   node eck/corpus/tools/startup-twin.mjs --ours http://127.0.0.1:3480 --password-file <file> [--report <file.json>] [--callers demo,admin,guest,member]
+//
+// The password file holds the demo password (the seed's) - read inside the program, never printed. At most 10 failed sign-ins in all, at most 30 requests a
+// minute to the reference. The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ECK } from './lib.mjs';
+import { makeClient } from './ref-client.mjs';
+
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
+const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
+const REF = new URL(opt('reference', 'http://127.0.0.1:3411'));
+const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
+const REPORT = opt('report', '');
+const WANT = opt('callers', 'demo,admin,guest,member').split(',');
+const CALLERS = {
+  demo: { email: 'tim@apple.dev', corpus: 'corpus/v2.59.3/01-navigation.jsonl', role: 'Object-restricted' },
+  admin: { email: 'jane.austen@apple.dev', corpus: 'corpus/v2.59.3-callers/admin/01-navigation.jsonl', role: 'Admin' },
+  guest: { email: 'phil.schiler@apple.dev', corpus: 'corpus/v2.59.3-callers/guest/01-navigation.jsonl', role: 'Guest' },
+  member: { email: 'jony.ive@apple.dev', corpus: 'corpus/v2.59.3-callers/member/01-navigation.jsonl', role: 'Member' },
+};
+let failedSignIns = 0;
+// the reference is asked through the corpus tools' paced client (the Host and Origin the reference was told are its own)
+const refClient = makeClient({ reference: REF.href, perMinute: 28 });
+
+const post = async (base, route, body, token) => {
+  if (base === REF) {
+    // the reference may be slow under load: a timeout or a 5xx is load, not a finding - wait and ask the same thing again
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await refClient.post(route, body, token);
+        if (r.status < 500 && !r.body?.notJson) return { status: r.status, body: r.body, served: null };
+        if (attempt >= 8) return { status: r.status, body: r.body, served: null };
+      } catch (e) {
+        if (attempt >= 8) throw e;
+      }
+      await new Promise((r) => setTimeout(r, 20000));
+    }
+  }
+  const origin = OURS.origin;
+  const res = await fetch(new URL(route, base), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json; try { json = JSON.parse(text); } catch { json = { notJson: text.slice(0, 200) }; }
+  return { status: res.status, body: json, served: res.headers.get('x-eck-served') };
+};
+
+const signIn = async (base, email) => {
+  const origin = base === REF ? 'http://localhost:3410' : OURS.origin;
+  const a = await post(base, '/metadata', { query: `mutation { getLoginTokenFromCredentials(email: ${JSON.stringify(email)}, password: ${JSON.stringify(PASSWORD)}, origin: ${JSON.stringify(origin)}) { loginToken { token } } }` });
+  const lt = a.body.data?.getLoginTokenFromCredentials?.loginToken?.token;
+  if (!lt) { failedSignIns++; throw new Error(`sign-in failed at ${base === REF ? 'the reference' : 'ours'} for ${email}: ${a.body.errors?.[0]?.message ?? a.status}`); }
+  const b = await post(base, '/metadata', { query: `mutation { getAuthTokensFromLoginToken(loginToken: ${JSON.stringify(lt)}, origin: ${JSON.stringify(origin)}) { tokens { accessOrWorkspaceAgnosticToken { token } } } }` });
+  const token = b.body.data?.getAuthTokensFromLoginToken?.tokens?.accessOrWorkspaceAgnosticToken?.token;
+  if (!token) throw new Error('no access token');
+  return token;
+};
+const signOut = (base, token) => post(base, '/metadata', { query: 'mutation { signOut }' }, token);
+
+const recorded = (file, operation) => {
+  for (const l of fs.readFileSync(path.join(ECK, file), 'utf8').split('\n')) {
+    if (!l.includes(`"${operation}"`)) continue;
+    const r = JSON.parse(l);
+    if (r.request.body?.operationName === operation) return r.request.body;
+  }
+  throw new Error(`no ${operation} in ${file}`);
+};
+
+/** A deep equality that says where it differs: [path, a, b]. Arrays are compared by position. */
+const diff = (a, b, p = '', out = []) => {
+  if (JSON.stringify(a) === JSON.stringify(b)) return out;
+  if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) {
+    if (Array.isArray(a) && a.length !== b.length) out.push([`${p} (length)`, a.length, b.length]);
+    const keys = Array.isArray(a) ? [...Array(Math.min(a.length, b.length)).keys()] : [...new Set([...Object.keys(a), ...Object.keys(b)])];
+    for (const k of keys) diff(a[k], b[k], `${p}/${Array.isArray(a) ? '*' : k}`, out);
+    return out;
+  }
+  out.push([p, a, b]);
+  return out;
+};
+
+// What is ours BY DESIGN (docs/notes/current-user.md): each entry is [path pattern, why].
+const BY_DESIGN = [
+  [/\/userWorkspaceId$/, 'the user-workspace id is the membership id (the reference id is not readable with a key)'],
+  [/currentUserWorkspace\/id$/, 'the user-workspace id is the membership id'],
+  [/myConnectedAccounts\/\*\/userWorkspaceId$/, 'the user-workspace id is the membership id'],
+  [/\/canAccessFullAdminPanel$/, 'this server has no admin panel'],
+  [/\/canImpersonate$/, 'this server has no impersonation'],
+  [/currentWorkspace\/allowImpersonation$/, 'this server has no impersonation'],
+  [/currentWorkspace\/isPublicInviteLinkEnabled$/, 'this server has no invitation links'],
+  [/currentWorkspace\/inviteHash$/, 'this server has no invitation links'],
+  [/\/isWorkspaceCreator$/, 'nothing in the store says who made the workspace'],
+  [/userVars/, 'this server holds no user variables and no connected accounts'],
+  [/workspaceUrls\/subdomainUrl$/, "the workspace address is this gateway's configured public origin"],
+  [/currentUser\/workspaceMembers$/, 'the order of the member list (the reference: the order the rows were inserted; ours: creation time, then id), compared as sets'],
+  [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
+];
+const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
+
+const results = [];
+const note = (caller, name, kind, detail) => { results.push({ caller, name, kind, ...detail }); console.log(`${caller.padEnd(7)} ${name.padEnd(46)} ${kind}${detail.count !== undefined ? ` (${detail.count})` : ''}${detail.why ? ` - ${detail.why}` : ''}`); };
+
+// The list of workspace members: the reference lists them in the order the rows were inserted, which this store does not hold; ours is by
+// creation time, then id. The twin compares the lists as sets (by id) and names the order as by design.
+const unorder = (j) => {
+  const list = j?.data?.currentUser?.workspaceMembers;
+  if (Array.isArray(list)) j.data.currentUser.workspaceMembers = [...list].sort((x, y) => String(x.id).localeCompare(String(y.id)));
+  return j;
+};
+const compare = async (caller, name, body, tokens) => {
+  const [a, b] = [await post(REF, '/metadata', body, tokens.ref), await post(OURS, '/metadata', body, tokens.ours)];
+  unorder(a.body); unorder(b.body);
+  if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
+    return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
+  }
+  const d = diff(a.body, b.body);
+  const designed = d.filter(([p]) => byDesign(p));
+  const different = d.filter(([p]) => !byDesign(p));
+  if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(([p]) => byDesign(p)))] });
+  return note(caller, name, 'DIFFERENT', { count: different.length, first: different.slice(0, 8).map(([p, x, y]) => [p, JSON.stringify(x)?.slice(0, 120), JSON.stringify(y)?.slice(0, 120)]) });
+};
+
+const fullSelectionParts = (field) => fs.readdirSync(path.join(ECK, 'contract/v2.59.3/schema/full-selection')).filter((f) => f.startsWith(`${field}.part-`)).sort();
+
+for (const who of WANT) {
+  const c = CALLERS[who];
+  const tokens = {};
+  try {
+    tokens.ref = await signIn(REF, c.email);
+    tokens.ours = await signIn(OURS, c.email);
+    const gcu = recorded(c.corpus, 'GetCurrentUser');
+    await compare(who, 'GetCurrentUser (the frontend\'s query)', gcu, tokens);
+    for (const f of fullSelectionParts('currentUser')) {
+      const q = fs.readFileSync(path.join(ECK, 'contract/v2.59.3/schema/full-selection', f), 'utf8');
+      await compare(who, `currentUser ${f.replace('currentUser.part-', '').replace('.graphql', '')}`, { query: q }, tokens);
+    }
+    for (const op of ['MyConnectedAccounts', 'MyMessageChannels', 'MyCalendarChannels', 'GetAgentChatChannels', 'GetAgentChatChannelSummaries', 'GetAgentChatOpenThreadsSummary', 'GetAiChatUsage', 'FindManyTimelineActivityTypes', 'GetApplicationSdkClientChecksums']) {
+      let body;
+      try { body = recorded(c.corpus, op); } catch { continue; }
+      await compare(who, op, body, tokens);
+    }
+    try { await compare(who, 'FindOneFrontComponent', recorded(c.corpus, 'FindOneFrontComponent'), tokens); } catch { /* not asked by this caller */ }
+    await compare(who, 'TrackAnalytics', recorded(c.corpus, 'TrackAnalytics'), tokens);
+  } catch (e) {
+    console.log(who, 'stopped:', e.message);
+    results.push({ caller: who, name: 'session', kind: 'STOPPED', why: e.message });
+  } finally {
+    if (tokens.ref) await signOut(REF, tokens.ref).catch(() => {});
+    if (tokens.ours) await signOut(OURS, tokens.ours).catch(() => {});
+  }
+}
+const tally = {};
+for (const r of results) tally[r.kind] = (tally[r.kind] ?? 0) + 1;
+console.log('\nsummary', JSON.stringify(tally), `failed sign-ins: ${failedSignIns}`);
+if (REPORT) fs.writeFileSync(REPORT, JSON.stringify({ tally, results }, null, 1));
+process.exit(tally.DIFFERENT || tally.STOPPED ? 1 : 0);

@@ -20,7 +20,7 @@ use serde_json::{json, Map, Value};
 
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::{Conflict, Normaliser, State};
-use crm_state::prune::{prune, with_arguments};
+use crm_state::prune::{prune, with_arguments, with_root_identity};
 use crm_state::schema::Schema;
 use crm_store::{read_state_rows, StateImport, StateWritten, Store};
 
@@ -94,7 +94,28 @@ pub async fn fetch_state(
 
     let id_fields: Vec<&str> = files.config.ids.iter().map(|i| i.field.as_str()).collect();
     let mut pruned: BTreeMap<String, String> = BTreeMap::new();
+    // a root asked in parts (`currentWorkspace`): the query of each part, with the entity's id selected so that the
+    // parts merge into one entity (WP-066)
+    let mut part_queries: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for root in files.config.roots.iter().filter(|r| r.import) {
+        if !root.parts.is_empty() {
+            let mut queries = Vec::new();
+            for part in &root.parts {
+                let path = files
+                    .queries
+                    .join(format!("{}.part-{part}.graphql", root.field));
+                let text = std::fs::read_to_string(&path)
+                    .with_context(|| format!("reading {}", path.display()))?;
+                let identified = with_root_identity(&text, &root.field)
+                    .map_err(|e| anyhow!("{} part {part}: {e}", root.field))?;
+                let p = prune(&files.schema, &files.config, &identified)
+                    .map_err(|e| anyhow!("{} part {part}: {e}", root.field))?;
+                omitted.extend(p.omitted);
+                queries.push(p.query);
+            }
+            part_queries.insert(root.field.clone(), queries);
+            continue;
+        }
         let path = files.queries.join(format!("{}.graphql", root.field));
         let text = std::fs::read_to_string(&path)
             .with_context(|| format!("reading {}", path.display()))?;
@@ -108,6 +129,16 @@ pub async fn fetch_state(
     let mut plan: Vec<Request> = Vec::new();
     for root in files.config.roots.iter().filter(|r| r.import) {
         if id_fields.contains(&root.field.as_str()) {
+            continue;
+        }
+        if let Some(queries) = part_queries.get(&root.field) {
+            for query in queries {
+                plan.push(Request {
+                    field: root.field.clone(),
+                    query: query.clone(),
+                    variables: json!({}),
+                });
+            }
             continue;
         }
         plan.push(Request {

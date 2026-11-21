@@ -1,0 +1,12 @@
+[package]
+name = "crm-perm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "What a role lets a caller do, as `currentUser.currentUserWorkspace` tells the frontend (WP-066): a pure computation from a role's definition, derived from four recorded answers, that refuses by name what those answers do not settle"
+
+# Pure: no I/O, no database engine, no async runtime, none of the other crates of the workspace.
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true

@@ -15,6 +15,12 @@ pub struct RootEntry {
     pub import: bool,
     /// The gateway answers it from the stored state.
     pub serve: bool,
+    /// A root whose full selection is over the server's limit of fields is asked in parts: the names of the parts
+    /// the importer reads (`<field>.part-<name>.graphql` of the full-selection files). Empty: the plain query.
+    pub parts: Vec<String>,
+    /// The reader may answer it, but the gateway's state serving does not: another layer composes the answer from it
+    /// (`currentWorkspace` carries values of the caller's own request: the address, a live count).
+    pub composed: bool,
     pub evidence: String,
 }
 
@@ -159,6 +165,20 @@ impl Config {
                     .get("serve")
                     .and_then(Value::as_bool)
                     .ok_or_else(|| StateError::Config("roots: no serve flag".into()))?,
+                parts: match r.get("parts") {
+                    None => Vec::new(),
+                    Some(p) => p
+                        .as_array()
+                        .ok_or_else(|| StateError::Config("roots: parts is not a list".into()))?
+                        .iter()
+                        .map(|x| {
+                            x.as_str().map(str::to_string).ok_or_else(|| {
+                                StateError::Config("roots: a part is not text".into())
+                            })
+                        })
+                        .collect::<Result<Vec<_>, _>>()?,
+                },
+                composed: r.get("composed").and_then(Value::as_bool).unwrap_or(false),
                 evidence: s(r, "evidence", "roots")?,
             });
         }
@@ -247,6 +267,11 @@ impl Config {
 
     pub fn is_served(&self, field: &str) -> bool {
         self.root(field).is_some_and(|r| r.serve)
+    }
+
+    /// Whether the gateway's state serving answers the root by itself: served, and not one that another layer composes.
+    pub fn is_state_served(&self, field: &str) -> bool {
+        self.root(field).is_some_and(|r| r.serve && !r.composed)
     }
 
     /// Whether (type, field) is left out of the import: listed, or its name says secret and the

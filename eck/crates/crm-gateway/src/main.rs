@@ -6,10 +6,13 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use anyhow::Context;
+use crm_gateway::clientconfig::ClientConfig;
 use crm_gateway::commands;
 use crm_gateway::config::{self, Config, NativeConfig, RecordConfig};
+use crm_gateway::files::Files;
 use crm_gateway::identity::IdentityConfig;
 use crm_gateway::native::Native;
+use crm_gateway::startup::{Startup, StartupConfig};
 use crm_gateway::{app, record::Recorder};
 use tracing::info;
 
@@ -50,6 +53,11 @@ async fn run() -> anyhow::Result<()> {
     let config = Config::from_env()?;
     let native_config = NativeConfig::from_env()?;
     let identity_config = IdentityConfig::from_lookup(|name| std::env::var(name).ok())?;
+    let wp066 = config::Wp066Config::from_lookup(|name| std::env::var(name).ok())?;
+    // the public origin the frontend is told (the first configured one); None unless native identity is on
+    let primary_origin = identity_config
+        .as_ref()
+        .and_then(|c| c.public_origins.first().cloned());
 
     info!(
         name = env!("CARGO_BIN_NAME"),
@@ -95,6 +103,47 @@ async fn run() -> anyhow::Result<()> {
         }
     };
 
+    // the layers of WP-066: each needs what it stands on, and says what is missing
+    let mut extras = app::Extras::default();
+    if wp066.startup || wp066.front_dir.is_some() {
+        let Some(origin) = primary_origin.as_deref() else {
+            anyhow::bail!(
+                "{} and {} need native identity ({}=on and {}): the address the frontend is told is the configured public origin",
+                config::ENV_STARTUP,
+                config::ENV_FRONT_DIR,
+                crm_gateway::identity::ENV_NATIVE_IDENTITY,
+                crm_gateway::identity::ENV_PUBLIC_ORIGINS
+            );
+        };
+        let client_config = ClientConfig::new(origin, wp066.sign_in_prefilled)
+            .context("the public origin is not an origin")?;
+        if let Some(dir) = &wp066.front_dir {
+            extras.files = Some(Arc::new(Files::open(dir, &client_config.json()).await?));
+            info!(dir = %dir.display(), "serving the frontend's files");
+        }
+        extras.client_config = Some(Arc::new(client_config));
+    }
+    if wp066.startup {
+        let native_ref = native
+            .as_ref()
+            .filter(|n| n.identity().is_some() && n.state().is_some())
+            .context(format!(
+                "{}=on needs native identity and native state ({}=on)",
+                config::ENV_STARTUP,
+                config::ENV_NATIVE_STATE
+            ))?;
+        let _ = native_ref;
+        extras.startup = Some(Arc::new(Startup::new(StartupConfig::from_lookup(
+            |name| std::env::var(name).ok(),
+        )?)?));
+        // no reference is configured unless ECK_CRM_UPSTREAM was set: nothing is forwarded to the default address
+        extras.no_upstream = std::env::var_os(config::ENV_UPSTREAM).is_none();
+        info!(
+            no_upstream = extras.no_upstream,
+            "the caller's start-up is on"
+        );
+    }
+
     let (recorder, writer) = match RecordConfig::from_env()? {
         Some(record) => {
             let (recorder, writer) = Recorder::start(&record).await?;
@@ -108,7 +157,7 @@ async fn run() -> anyhow::Result<()> {
         None => (None, None),
     };
 
-    let router = app::router_with(&config, recorder, native)?;
+    let router = app::router_full(&config, recorder, native, extras)?;
     let listener = tokio::net::TcpListener::bind(config.listen)
         .await
         .with_context(|| format!("cannot listen on {}", config.listen))?;

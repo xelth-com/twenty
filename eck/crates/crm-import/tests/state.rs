@@ -94,6 +94,30 @@ impl TwentyApi for Recorded {
             Some(id) => format!("{field}.{id}.key.json"),
             None => format!("{field}.key.json"),
         };
+        // a root asked in parts (`currentWorkspace`, WP-066): the operation is `FullCurrentWorkspace<Part>`, the answer is that part's
+        // recorded one, and - the importer having asked for the entity's id with every part - it carries the id of the scalars part
+        if field == "currentWorkspace" {
+            let name = op.name.unwrap_or_default();
+            let part = name
+                .strip_prefix("FullCurrentWorkspace")
+                .map(|rest| {
+                    let mut c = rest.chars();
+                    c.next()
+                        .map(|f| f.to_lowercase().collect::<String>() + c.as_str())
+                        .unwrap_or_default()
+                })
+                .unwrap_or_default();
+            let dir = eck().join("contract/v2.59.3/non-record-state");
+            let read = |f: String| -> Value {
+                serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap()
+            };
+            let mut answer = read(format!("currentWorkspace.part-{part}.key.json"));
+            let id = read("currentWorkspace.part-scalars.key.json".to_string())["data"]
+                ["currentWorkspace"]["id"]
+                .clone();
+            answer["data"]["currentWorkspace"]["id"] = id;
+            return Ok(answer);
+        }
         let path = eck().join("contract/v2.59.3/non-record-state").join(file);
         match std::fs::read_to_string(&path) {
             Ok(text) => Ok(serde_json::from_str(&text).unwrap()),
@@ -139,9 +163,21 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             .iter()
             .filter(|r| r.import && !files.config.ids.iter().any(|i| i.field == r.field))
             .count();
+        // a root asked in parts is one request per part (WP-066: `currentWorkspace`)
+        let extra_parts: usize = files
+            .config
+            .roots
+            .iter()
+            .filter(|r| r.import && !r.parts.is_empty())
+            .map(|r| r.parts.len() - 1)
+            .sum();
         assert_eq!(
             done.fetch.requests,
-            plain + files.config.forms.len() + ids + files.config.frontend_queries.len()
+            plain
+                + extra_parts
+                + files.config.forms.len()
+                + ids
+                + files.config.frontend_queries.len()
         );
         assert_eq!(
             done.fetch.per_field.get("objects"),

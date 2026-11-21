@@ -404,6 +404,33 @@ impl Identity {
         })
     }
 
+    /// The first public origin: the address this gateway tells the frontend it has.
+    pub fn primary_origin(&self) -> &str {
+        self.config
+            .public_origins
+            .first()
+            .map_or("", String::as_str)
+    }
+
+    /// Whether a session is still alive: not signed out, not expired (the keep-alive check of an open stream).
+    /// A store that cannot be read says yes: an event stream is not ended by a failure that may pass.
+    pub async fn session_is_live(&self, session: &StoredSession) -> bool {
+        let now = self.now();
+        match self
+            .store
+            .sessions_of_user(&session.user_id, &session.workspace_id)
+            .await
+        {
+            Ok(all) => all
+                .iter()
+                .any(|s| s.id == session.id && s.revoked_at.is_none() && now < s.expires_at),
+            Err(e) => {
+                warn!(error = %e, "the identity store failed while checking an event stream's session");
+                true
+            }
+        }
+    }
+
     /// The store of identity.
     pub fn store(&self) -> &Arc<dyn AuthStore> {
         &self.store

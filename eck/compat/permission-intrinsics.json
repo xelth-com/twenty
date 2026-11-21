@@ -1,0 +1,387 @@
+{
+  "reference": "Twenty v2.59.3",
+  "evidence": "GetCurrentUser answers of four callers (corpus/v2.59.3/01-navigation.jsonl and corpus/v2.59.3-callers/{admin,guest,member}/01-navigation.jsonl), the nine roles of getRoles and the flag catalogue of getPermissionFlags; derived by corpus/tools/derive-permissions.mjs, reproduced exactly by crates/crm-perm/tests",
+  "note": "Keyed by universalIdentifier, never by name: the names are for the reader. A system object that is not in this table is refused by the engine. `order` is the position in the answer; the objects of the table come first, the others after, by creation time.",
+  "flag_catalogue": {
+    "settings": 14,
+    "tool": 12
+  },
+  "feature_flags_observed_false": [
+    "IS_CREATE_RECORDS_PERMISSION_ENABLED",
+    "IS_ACCESS_GROUPS_ENABLED",
+    "IS_PRIVATE_RECORDS_ENABLED",
+    "IS_PERMISSION_TABLES_ENABLED",
+    "IS_RECORD_LEVEL_SHARING_ENABLED",
+    "IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED"
+  ],
+  "observed_roles": {
+    "object-restricted": {
+      "label": "Object-restricted",
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canAccessAllAgentChatChannels": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "objectPermissions": 2,
+      "fieldPermissions": 2,
+      "permissionFlags": 0
+    },
+    "admin": {
+      "label": "Admin",
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canAccessAllAgentChatChannels": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "objectPermissions": 0,
+      "fieldPermissions": 0,
+      "permissionFlags": 0
+    },
+    "guest": {
+      "label": "Guest",
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": false,
+      "canAccessAllAgentChatChannels": false,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": false,
+      "canSoftDeleteAllObjectRecords": false,
+      "canDestroyAllObjectRecords": false,
+      "objectPermissions": 0,
+      "fieldPermissions": 0,
+      "permissionFlags": 0
+    },
+    "member": {
+      "label": "Member",
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": true,
+      "canAccessAllAgentChatChannels": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "objectPermissions": 0,
+      "fieldPermissions": 0,
+      "permissionFlags": 0
+    }
+  },
+  "objects": [
+    {
+      "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
+      "order": 0,
+      "name": "agentChatThread",
+      "class": "gated",
+      "gates": [
+        {
+          "flag": "AI",
+          "applies": "all",
+          "must_agree_with": [
+            "canAccessAllAgentChatChannels"
+          ]
+        }
+      ],
+      "uneditable": {
+        "all_except": [
+          "9283c05e-127c-46ec-82e9-6424a7c0a2f1"
+        ],
+        "all_except_names": [
+          "title"
+        ]
+      }
+    },
+    {
+      "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
+      "order": 1,
+      "name": "agentChatThreadTarget",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "63697477-8606-415e-86cb-be078d7fcf7e",
+      "order": 2,
+      "name": "agentTurn",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "62d0354c-3b99-4769-b0f5-4e2651c2ca7d",
+      "order": 3,
+      "name": "agentMessage",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
+      "order": 4,
+      "name": "agentMessagePart",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
+      "order": 5,
+      "name": "agentMessageReaction",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "a043622a-48ef-426f-b55d-3fdcf4ae52f2",
+      "order": 6,
+      "name": "agentChatThreadParticipant",
+      "class": "read-only",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "0c76066d-26f7-4f57-b0bd-0eb61465fb1a",
+      "order": 7,
+      "name": "campaignDelivery",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "41410724-723c-48ab-8312-9b85131b4d84",
+      "order": 8,
+      "name": "messageSuppression",
+      "class": "denied",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "20202020-bd3d-4c60-8dca-571c71d4447a",
+      "order": 9,
+      "name": "attachment",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-0408-4f38-b8a8-4d5e3e26e24d",
+      "order": 10,
+      "name": "blocklist",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-491b-4aaa-9825-afd1bae6ae00",
+      "order": 11,
+      "name": "calendarChannelEventAssociation",
+      "class": "read-only",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-a1c3-47a6-9732-27e5b1e8436d",
+      "order": 12,
+      "name": "calendarEventParticipant",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-8f1d-4eef-9f85-0d1965e27221",
+      "order": 13,
+      "name": "calendarEvent",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "6a9b9656-3e23-4234-94a4-b913c5dde668",
+      "order": 14,
+      "name": "calendarEventTarget",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "ce19efb9-710f-45b2-b141-473abbeea60b",
+      "order": 15,
+      "name": "callRecording",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-b374-4779-a561-80086cb2e17f",
+      "order": 16,
+      "name": "company",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-3840-4b6d-9425-0c5188b05ca8",
+      "order": 17,
+      "name": "dashboard",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "238acb94-dd4c-4036-bc55-19b99d821efd",
+      "order": 18,
+      "name": "messageCampaign",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "826561ea-4816-411c-baa0-eec5e6ca8866",
+      "order": 19,
+      "name": "messageList",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "27773d24-8ce3-40f8-aa6c-1f590f2c08d2",
+      "order": 20,
+      "name": "messageListMember",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-ad1e-4127-bccb-d83ae04d2ccb",
+      "order": 21,
+      "name": "messageChannelMessageAssociation",
+      "class": "read-only",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-a1b0-40b0-8ab0-5b6c7d8e9f0a",
+      "order": 22,
+      "name": "messageChannelMessageAssociationMessageFolder",
+      "class": "read-only",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-a433-4456-aa2d-fd9cb26b774a",
+      "order": 23,
+      "name": "messageParticipant",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-849a-4c3e-84f5-a25a7d802271",
+      "order": 24,
+      "name": "messageThread",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "378ad1b0-592d-4084-80ee-86fef44725b9",
+      "order": 25,
+      "name": "messageThreadTarget",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-3f6b-4425-80ab-e468899ab4b2",
+      "order": 26,
+      "name": "message",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-0b00-45cd-b6f6-6cd806fc6804",
+      "order": 27,
+      "name": "note",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-fff0-4b44-be82-bda313884400",
+      "order": 28,
+      "name": "noteTarget",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-9549-49dd-b2b2-883999db8938",
+      "order": 29,
+      "name": "opportunity",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-e674-48e5-a542-72570eee7213",
+      "order": 30,
+      "name": "person",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "47f4ed44-4312-467f-b6f5-787f91037a1d",
+      "order": 31,
+      "name": "accessGroup",
+      "class": "denied",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "fecdb92c-d150-4544-81f8-f1158d18a7a2",
+      "order": 32,
+      "name": "recordShare",
+      "class": "denied",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "22c96608-d1b1-49a2-b328-3e738d61d82d",
+      "order": 33,
+      "name": "shortLink",
+      "class": "denied",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-1ba1-48ba-bc83-ef7e5990ed10",
+      "order": 34,
+      "name": "task",
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-5a9a-44e8-95df-771cd06d0fb1",
+      "order": 35,
+      "name": "taskTarget",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-6736-4337-b5c4-8b39fae325a5",
+      "order": 36,
+      "name": "timelineActivity",
+      "class": "open",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-4e28-4e95-a9d7-6c00874f843c",
+      "order": 37,
+      "name": "workflowRun",
+      "class": "gated",
+      "gates": [
+        {
+          "flag": "WORKFLOWS",
+          "applies": "all"
+        }
+      ],
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-d65d-4ab9-9344-d77bfb376a3d",
+      "order": 38,
+      "name": "workflowVersion",
+      "class": "gated",
+      "gates": [
+        {
+          "flag": "WORKFLOWS",
+          "applies": "all"
+        }
+      ],
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "20202020-3319-4234-a34c-82d5c0e881a6",
+      "order": 39,
+      "name": "workspaceMember",
+      "class": "gated",
+      "gates": [
+        {
+          "flag": "WORKSPACE_MEMBERS",
+          "applies": "write"
+        }
+      ],
+      "uneditable": "text-search-vector"
+    }
+  ]
+}

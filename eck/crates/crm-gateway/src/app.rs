@@ -6,10 +6,13 @@ use std::sync::Arc;
 use axum::routing::{any, get};
 use axum::Router;
 
+use crate::clientconfig::ClientConfig;
 use crate::config::Config;
+use crate::files::Files;
 use crate::native::Native;
 use crate::proxy;
 use crate::record::Recorder;
+use crate::startup::Startup;
 
 /// State shared by every handler.
 #[derive(Clone)]
@@ -24,6 +27,22 @@ pub struct AppState {
     /// Native serving of record requests (WP-036); `None` (the default)
     /// means the gateway is the plain proxy it was.
     pub native: Option<Arc<Native>>,
+    /// What WP-066 adds (the caller's start-up, the frontend's files, no reference).
+    pub extras: Extras,
+}
+
+/// The optional layers of WP-066: all off by default, and a gateway built without them is the gateway it was.
+#[derive(Clone, Default)]
+pub struct Extras {
+    /// The caller's start-up operations and the live-update stream; needs native identity and native state.
+    pub startup: Option<Arc<Startup>>,
+    /// The frontend's directory (`ECK_CRM_FRONT_DIR`); with none the gateway serves no files.
+    pub files: Option<Arc<Files>>,
+    /// `GET /client-config`, answered without a caller; with none the request goes the way it went.
+    pub client_config: Option<Arc<ClientConfig>>,
+    /// No reference server is configured (`ECK_CRM_UPSTREAM` was not set): whatever would be forwarded is refused by
+    /// name instead of sent to the default address, where some other service may be listening.
+    pub no_upstream: bool,
 }
 
 /// Builds the HTTP client used to talk to the Node server: connection
@@ -62,11 +81,22 @@ pub fn router_with(
     recorder: Option<Recorder>,
     native: Option<Arc<Native>>,
 ) -> anyhow::Result<Router> {
+    router_full(config, recorder, native, Extras::default())
+}
+
+/// Like [`router_with`], with the layers of [`Extras`].
+pub fn router_full(
+    config: &Config,
+    recorder: Option<Recorder>,
+    native: Option<Arc<Native>>,
+    extras: Extras,
+) -> anyhow::Result<Router> {
     let state = AppState {
         client: build_client(config)?,
         upstream: Arc::from(config.upstream.as_str()),
         recorder,
         native,
+        extras,
     };
     let mut router =
         Router::new().route("/eck/healthz", get(proxy::healthz).fallback(proxy::forward));
@@ -80,5 +110,8 @@ pub fn router_with(
     {
         router = router.route("/metadata", any(proxy::metadata));
     }
-    Ok(router.fallback(proxy::forward).with_state(state))
+    if state.extras.client_config.is_some() {
+        router = router.route("/client-config", get(proxy::client_config));
+    }
+    Ok(router.fallback(proxy::fallback).with_state(state))
 }
