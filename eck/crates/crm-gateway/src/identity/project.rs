@@ -18,8 +18,33 @@ pub fn project(
     selections: &[&Sel],
     value: &Value,
 ) -> Result<Value, Refusal> {
+    project_with(schema, fragments, ty, selections, value, false)
+}
+
+/// Like [`project`], but a field the value does not hold is a refusal naming it, not `null`: for a value composed
+/// from parts, where an absent key means "not composed" and `null` has to mean null (WP-066).
+pub fn project_held(
+    schema: &Schema,
+    fragments: &HashMap<&str, &FragDef>,
+    ty: &TypeRef,
+    selections: &[&Sel],
+    value: &Value,
+) -> Result<Value, Refusal> {
+    project_with(schema, fragments, ty, selections, value, true)
+}
+
+fn project_with(
+    schema: &Schema,
+    fragments: &HashMap<&str, &FragDef>,
+    ty: &TypeRef,
+    selections: &[&Sel],
+    value: &Value,
+    strict: bool,
+) -> Result<Value, Refusal> {
     match ty {
-        TypeRef::NonNull(inner) => project(schema, fragments, inner, selections, value),
+        TypeRef::NonNull(inner) => {
+            project_with(schema, fragments, inner, selections, value, strict)
+        }
         _ if value.is_null() => Ok(Value::Null),
         TypeRef::List(inner) => {
             let items = value.as_array().ok_or_else(|| {
@@ -30,7 +55,7 @@ pub fn project(
             })?;
             items
                 .iter()
-                .map(|item| project(schema, fragments, inner, selections, item))
+                .map(|item| project_with(schema, fragments, inner, selections, item, strict))
                 .collect::<Result<Vec<_>, _>>()
                 .map(Value::Array)
         }
@@ -56,10 +81,19 @@ pub fn project(
                 let field = schema.field(name, &c.name).ok_or_else(|| {
                     Refusal::new("validation", format!("{name} has no field {}", c.name))
                 })?;
-                let raw = held.get(&c.name).unwrap_or(&Value::Null);
+                let raw = match held.get(&c.name) {
+                    Some(raw) => raw,
+                    None if strict => {
+                        return Err(Refusal::new(
+                            "not-composed",
+                            format!("the field {name}.{} is not part of this answer", c.name),
+                        ))
+                    }
+                    None => &Value::Null,
+                };
                 out.insert(
                     c.name.clone(),
-                    project(schema, fragments, &field.ty, &c.selections, raw)?,
+                    project_with(schema, fragments, &field.ty, &c.selections, raw, strict)?,
                 );
             }
             Ok(Value::Object(out))

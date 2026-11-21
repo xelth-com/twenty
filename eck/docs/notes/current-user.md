@@ -166,3 +166,94 @@ trailing dot or space (`index.html.`, `index.html `), a symbolic link or a junct
 resolved path is checked against the resolved directory), a path longer than 4 KiB, a segment that is a directory (the page, not a listing),
 a case variant, the same with `?` and `#` tails, `HEAD` and `Range` on each, and every method other than GET and HEAD (404 JSON).
 The tests run on the real filesystem and on the machine's own rules (Windows names are tested on Windows and by name on every platform).
+
+## 7. Stage 2: what was decided and built (settings, caps, the client configuration)
+
+**Decisions of the supervisor, as built** (2026-11-21).
+
+1. *One rule for every part of an answer that has no source in the store: it says what is true of our server; a recorded value that claims a
+   capability we do not have is never copied.* Differences from the reference that follow from it, each **by design**:
+   `canAccessFullAdminPanel` and `canImpersonate` are `false` for everybody (the reference says `true` for all four callers, Guest included);
+   `currentWorkspace.allowImpersonation` is `false` (the reference: `true`), `isPublicInviteLinkEnabled` is `false` and `inviteHash` null (this
+   server makes no invitation links); `isWorkspaceCreator` is `false` (nothing in the store says who made the workspace; the reference says `true` for the demo user);
+   `supportUserHash` null, `onboardingStatus` `COMPLETED`, `previousOnboardingStatus` null, `twoFactorAuthenticationMethodSummary` `[]`,
+   `isImpersonating` false: constants - there is no onboarding, no support chat, no second factor and no impersonation, and all four recordings
+   show exactly these values; `availableWorkspaces` is the one workspace of the caller, with `loginToken` null (**no login token is ever made by a read**) and
+   no sign-up workspaces (the reference lists two workspaces with a login token each); `userVars` is `{}` (the store holds no user variables and no
+   connected accounts, so nothing needs reconnecting; the reference lists the caller's accounts that failed). `GetCurrentUser` is not refused because of any of these.
+2. *Part B stays as designed*: refused by name; every empty-answer switch off (`ECK_CRM_EMPTY_ANSWERS` names the operations to answer `[]`:
+   `myConnectedAccounts`, `myMessageChannels`, `myCalendarChannels`, `agentChatChannels`; any other name is a start-up error); `GetAiChatUsage` served
+   (`null`, `null`); `FindOneFrontComponent` by twin: **refused** - the stored list of front components holds `applicationVariables` as null where the single
+   form (session only) answers `{"WMS_ENGINE_URL": ...}`, the one field of five that differs, and the frontend asks for it.
+3. *The event stream follows the reference*: the comment, the one empty `next`, a comment every 12 s; an unknown stream id answers `false` (also for
+   `removeQueryFromEventStream`: checked on the reference, a fresh UUID gives `false`). Added: only a signed-in caller (the same gate as every request; an API key is
+   refused: the reference refuses it too); **caps: 8 open streams per session and 256 in all (`ECK_CRM_STREAMS_PER_SESSION`, `ECK_CRM_STREAMS_TOTAL`), 512
+   registered queries per stream (the reference's own sessions register at most 70)**; over a cap is a named refusal (`eck_unsupported`, the message says which);
+   a stream id or query id is a plain identifier of at most 128 characters; a stream belongs to the session that opened it - another session's
+   registration answers `false` and never learns that the stream exists; an id already open is refused; a stream ends when its session ends
+   (checked at every keep-alive tick: signed out, or past its expiry) and when the client goes away (the registry's place is freed with the response body).
+4. *The client configuration is ours* (below). `GET /client-config` needs no caller and reveals nothing but these rows.
+5. *Files: strict; the directory is a setting* (`ECK_CRM_FRONT_DIR`; with none the gateway serves no files).
+6. *The user-workspace id is the membership's id.*
+7. *The refusal for a workspace with an inactive object stays* - a **known limit**: a workspace that has one cannot enter (the recorded answers do not show
+   whether such an object is listed, and the reference's metadata was not changed to find out).
+
+**Settings of this stage** (all off by default; a gateway with none of them is the gateway it was): `ECK_CRM_STARTUP=on` (needs native identity and native
+state; with no `ECK_CRM_UPSTREAM` set **nothing is forwarded**: whatever would be goes to a named refusal - HTTP 200 for `/graphql` and `/metadata`, 404 for another
+path - instead of to the default address, where some other service may listen), `ECK_CRM_FRONT_DIR=<dir>` (needs native identity: the public origin), `ECK_CRM_DEV_SIGN_IN_PREFILLED=on`
+(development only), `ECK_CRM_EMPTY_ANSWERS`, the two stream caps. Code: `startup.rs` (the operations, `GetCurrentUser`), `stream.rs`, `files.rs`, `clientconfig.rs`.
+A `GetCurrentUser` that selects a field this server cannot say (`User.userWorkspaces`, `User.workspaces`, the six view lists of `currentWorkspace`) is refused by
+name (`project_held`: an absent key is "not composed", never `null`).
+
+**The client configuration, one row per field** (`crates/crm-gateway/src/clientconfig.rs`; 38 fields in the reference's order, held to
+`contract/v2.59.3/client-config.json` by a test; the reference's own value is beside ours). A field that names a capability this server lacks takes the disabled or
+absent value even where the reference says otherwise. Open for the supervisor: `api.mutationMaximumAffectedRecords` (a limit, kept at the reference's 100: whether
+the executor enforces it), `enterpriseInstanceType` (null: what the frontend does with null is a run, see part E).
+
+| field | ours | the reference | why it is true of this server |
+|---|---|---|---|
+| `appVersion` | `"v2.59.3"` | `"v2.59.3"` | the contract version this gateway serves (the schema snapshot and data files are of it) |
+| `billing` | `{"isBillingEnabled": false, "trialPeriods": []}` | `{"isBillingEnabled":false,"trialPeriods":[{"d...` | no billing and no trial exist in this server; the reference lists two trial periods, which would offer one |
+| `aiModels` | `[]` | `[]` | no AI model is wired |
+| `aiEvaluationModels` | `[]` | `[{"modelId":"typesafe-ai/jev-latest","label":...` | no AI model is wired (the reference lists one evaluation model) |
+| `aiModelTiers` | `[]` | `[]` | no AI model is wired |
+| `authProviders` | `{"google": false, "magicLink": false, "password": true, "...` | `{"google":false,"magicLink":false,"password":...` | password sign-in is the only one this server has (WP-065); the same as the reference's |
+| `signInPrefilled` | `false (on only by the development setting)` | `false` | false unless the development-only setting ECK_CRM_DEV_SIGN_IN_PREFILLED=on switches it on |
+| `isMultiWorkspaceEnabled` | `false` | `false` | one workspace per store |
+| `isEmailVerificationRequired` | `false` | `false` | no e-mail is ever sent, so none can be verified |
+| `defaultSubdomain` | `"app"` | `"app"` | only read when several workspaces are enabled, which they are not; the reference's value, not a capability |
+| `frontDomain` | `the host of the public origin` | `"localhost"` | the host of the configured public origin |
+| `serverUrl` | `the public origin` | `"http://localhost:3410"` | the configured public origin (the request's Host header is never used) |
+| `publicFunctionDomain` | `null` | `null` | no public functions exist |
+| `support` | `{"supportDriver": "NONE"}` | `{"supportDriver":"NONE"}` | no support chat |
+| `sentry` | `{"release": "v2.59.3", "tracesSampleRate": 0}` | `{"release":"v2.59.3","tracesSampleRate":0.1}` | no error-reporting DSN and no tracing (the reference samples a tenth of traces) |
+| `captcha` | `{}` | `{}` | no captcha provider |
+| `api` | `{"mutationMaximumAffectedRecords": 100}` | `{"mutationMaximumAffectedRecords":100}` | a limit, not a capability: the frontend batches by it; the reference's value, and no smaller than what this server accepts (open for the supervisor: whether the executor enforces 100) |
+| `onboarding` | `null` | `null` | no onboarding flow |
+| `isAttachmentPreviewEnabled` | `false` | `true` | attachment files are not served (the reference says true) |
+| `analyticsEnabled` | `false` | `false` | analytics are answered and dropped (TrackAnalytics); nothing is collected |
+| `canManageFeatureFlags` | `false` | `false` | feature flags are the stored workspace state; this server has no admin panel to change them |
+| `publicFeatureFlags` | `[]` | `[{"key":"IS_REST_METADATA_API_NEW_FORMAT_DIRE...` | the one lab flag of the reference is for the REST metadata API, which this server does not serve |
+| `isCookieSessionEnabled` | `true` | `true` | sessions are cookies (WP-065) |
+| `isMicrosoftMessagingEnabled` | `false` | `false` | no messaging sync |
+| `isMicrosoftCalendarEnabled` | `false` | `false` | no calendar sync |
+| `isGoogleMessagingEnabled` | `false` | `false` | no messaging sync |
+| `isGoogleCalendarEnabled` | `false` | `false` | no calendar sync |
+| `isConfigVariablesInDbEnabled` | `false` | `true` | no admin panel and no configuration kept in the database (the reference says true) |
+| `isImapSmtpCaldavEnabled` | `false` | `true` | no connected accounts (the reference says true) |
+| `isEmailingDomainInDemoMode` | `false` | `true` | no emailing domains exist (the reference says true) |
+| `allowRequestsToTwentyIcons` | `false` | `true` | the page makes no request to an outside icon service (the reference says true) |
+| `isBookCallOnboardingStepEnabled` | `false` | `false` | no onboarding |
+| `isCompanyEnrichmentEnabled` | `false` | `false` | no enrichment |
+| `isCloudflareIntegrationEnabled` | `false` | `false` | no Cloudflare integration |
+| `isClickHouseConfigured` | `false` | `false` | no ClickHouse |
+| `isWorkspaceSchemaDDLLocked` | `false` | `false` | this server has no workspace schema of that kind to lock |
+| `isOnboardingAiChatEnabled` | `false` | `false` | no AI chat |
+| `enterpriseInstanceType` | `null` | `"production"` | no enterprise licence of any kind; the reference says `production`, a value this server cannot stand behind (open for the supervisor: what the frontend does with null) |
+
+**Stored workspace values that name a capability this server lacks and are NOT overridden** (the decision's rule is for parts with no source in the store; these
+have one, the stored state): the feature flags that are on in the reference (`IS_AI_CHAT_INBOX_ENABLED`, `IS_MCP_SERVERS_ENABLED`, `IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED`,
+`IS_MESSAGE_ATTACHMENT_ENABLED`, `IS_AI_DATA_POLICY_ENABLED`, `IS_CALENDAR_EVENT_SHARED_ACROSS_CHANNELS_ENABLED`, `IS_INTERNAL_IMPORT_COLUMN_ENABLED`,
+`IS_GETTING_STARTED_ENABLED`, `IS_RECORD_GROUP_TABS_ENABLED`), `billingEntitlements` (`CUSTOM_ROLES` true), `workspaceDiscoverability`, the AI settings of the workspace
+(`aiChat*`, `aiModelIdByTier`...), `isInternalImportEnabled`. **OPEN QUESTION for the supervisor**: whether the workspace state's flags are overridden too. The permission
+computation reads the *stored* flags (it refuses when a permission-related one is on).

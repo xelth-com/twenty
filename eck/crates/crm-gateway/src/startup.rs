@@ -1,0 +1,792 @@
+//! What the frontend asks of a signed-in caller at start-up, other than records and workspace state (WP-066, parts A-C):
+//! `GetCurrentUser`, the other caller operations, the analytics and live-update sinks, and the live-update stream.
+//! A `POST /metadata` any of whose root fields is in [`OWNED`] is decided here, **after** the gate of native identity
+//! (so there is a caller) and **before** the stored state's reader; it is answered, refused by name, or - for the
+//! subscription - turned into the event stream. It is never forwarded.
+//!
+//! **This answers what the frontend is to be told; it enforces nothing** (WP-067). See `docs/notes/current-user.md`.
+//!
+//! One rule for every part of an answer that has no source in the store: it says what is true of **this server**; a
+//! recorded value that claims a capability this server does not have is never copied.
+
+use std::collections::BTreeSet;
+use std::sync::Arc;
+use std::time::Duration;
+
+use anyhow::bail;
+use axum::response::Response;
+use crm_auth::StoredSession;
+use crm_perm::{compute, FlagDef, Intrinsics, ObjectDef, RoleDef};
+use crm_state::query::{collect_fields, effective_variables, pick_operation, resolve_args, OpKind};
+use crm_state::schema::Schema;
+use crm_state::validate;
+use serde_json::{json, Map, Value};
+use tracing::{info, warn};
+
+use crate::identity::project::project_held;
+use crate::identity::Authenticated;
+use crate::native::{refusal, Native, Verdict};
+use crate::stream::{self, Caps, Streams};
+
+/// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
+pub const OWNED: [&str; 15] = [
+    "currentUser",
+    "myConnectedAccounts",
+    "myMessageChannels",
+    "myCalendarChannels",
+    "agentChatChannels",
+    "agentChatChannelSummaries",
+    "agentChatOpenThreadsSummary",
+    "recordPermissions",
+    "aiChatUsage",
+    "aiChatUserCreditsUsage",
+    "frontComponent",
+    "trackAnalytics",
+    "addQueryToEventStream",
+    "removeQueryFromEventStream",
+    "onEventSubscription",
+];
+
+/// The operations whose "empty answer" can be switched on, one by one (`ECK_CRM_EMPTY_ANSWERS`): a feature this server
+/// does not have, answered as a list with nothing in it - a deliberate difference from the reference, which answers
+/// with rows. **Off by default; the supervisor switches each on.**
+pub const EMPTY_ANSWER_CAPABLE: [&str; 4] = [
+    "myConnectedAccounts",
+    "myMessageChannels",
+    "myCalendarChannels",
+    "agentChatChannels",
+];
+
+pub const ENV_EMPTY_ANSWERS: &str = "ECK_CRM_EMPTY_ANSWERS";
+pub const ENV_STREAMS_PER_SESSION: &str = "ECK_CRM_STREAMS_PER_SESSION";
+pub const ENV_STREAMS_TOTAL: &str = "ECK_CRM_STREAMS_TOTAL";
+
+/// The parts of `currentWorkspace` the state holds, as the data file lists them, with the query of each.
+const WORKSPACE_PARTS: [(&str, &str); 13] = [
+    ("scalars", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-scalars.graphql")),
+    ("workspaceUrls", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-workspaceUrls.graphql")),
+    ("featureFlags", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-featureFlags.graphql")),
+    ("iframeMediaPermissions", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-iframeMediaPermissions.graphql")),
+    ("aiChatAssistantProfile", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-aiChatAssistantProfile.graphql")),
+    ("aiDataPolicy", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-aiDataPolicy.graphql")),
+    ("defaultRole", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-defaultRole.graphql")),
+    ("workspaceCustomApplication", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-workspaceCustomApplication.graphql")),
+    ("installedApplications", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-installedApplications.graphql")),
+    ("billingCustomer", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingCustomer.graphql")),
+    ("billingSubscriptions", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingSubscriptions.graphql")),
+    ("currentBillingSubscription", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-currentBillingSubscription.graphql")),
+    ("billingEntitlements", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingEntitlements.graphql")),
+];
+
+/// What `crm-perm` reads of the roles, the flag catalogue and the objects: asked of the stored state.
+const ROLES_QUERY: &str = "{ getRoles { id canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels \
+    canReadAllObjectRecords canUpdateAllObjectRecords canSoftDeleteAllObjectRecords canDestroyAllObjectRecords \
+    permissionFlags { id roleId flag } \
+    objectPermissions { objectMetadataId canReadObjectRecords canUpdateObjectRecords canSoftDeleteObjectRecords \
+    canDestroyObjectRecords restrictedFields unreadableFields uneditableFields } \
+    fieldPermissions { id objectMetadataId fieldMetadataId roleId canReadFieldValue canUpdateFieldValue } \
+    rowLevelPermissionFieldPermissions { id } rowLevelPermissionPredicates { id } \
+    rowLevelPermissionPredicateGroups { id } rowLevelPermissionRules { id } } }";
+const FLAGS_QUERY: &str = "{ getPermissionFlags { key permissionType } }";
+const OBJECTS_QUERY: &str =
+    "{ objects(paging: {first: 1000}) { edges { node { id universalIdentifier isSystem \
+    isActive isRemote createdAt fieldsList { id universalIdentifier type } } } } }";
+
+/// The member's own fields, as the record path shows them (the user-workspace id is ours, put in by hand).
+const MEMBER_FIELDS: &str =
+    "id name { firstName lastName } colorScheme uiScale openRecordIn avatarUrl locale \
+    userEmail userId timeZone dateFormat timeFormat calendarStartDay numberFormat";
+const PARTIAL_MEMBER_FIELDS: &str = "id name { firstName lastName } avatarUrl userEmail userId";
+const MEMBERS_PAGE: usize = 200;
+/// More members than this is a refusal, not a long answer.
+const MEMBERS_MAX: usize = 20_000;
+
+/// Configuration of this layer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StartupConfig {
+    pub empty_answers: BTreeSet<String>,
+    pub caps: Caps,
+    pub keepalive: Duration,
+}
+
+impl Default for StartupConfig {
+    fn default() -> StartupConfig {
+        StartupConfig {
+            empty_answers: BTreeSet::new(),
+            caps: Caps::default(),
+            keepalive: stream::KEEPALIVE,
+        }
+    }
+}
+
+impl StartupConfig {
+    /// From the environment: `ECK_CRM_EMPTY_ANSWERS` (a list of operations, none by default) and the two caps.
+    pub fn from_lookup(
+        mut lookup: impl FnMut(&str) -> Option<String>,
+    ) -> anyhow::Result<StartupConfig> {
+        let mut config = StartupConfig::default();
+        if let Some(raw) = lookup(ENV_EMPTY_ANSWERS)
+            .map(|r| r.trim().to_owned())
+            .filter(|r| !r.is_empty())
+        {
+            for name in raw.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+                if !EMPTY_ANSWER_CAPABLE.contains(&name) {
+                    bail!(
+                        "{ENV_EMPTY_ANSWERS}: {name:?} cannot be answered empty; the operations that can are {}",
+                        EMPTY_ANSWER_CAPABLE.join(", ")
+                    );
+                }
+                config.empty_answers.insert(name.to_owned());
+            }
+        }
+        for (env, slot) in [
+            (ENV_STREAMS_PER_SESSION, &mut config.caps.per_session),
+            (ENV_STREAMS_TOTAL, &mut config.caps.total),
+        ] {
+            if let Some(raw) = lookup(env)
+                .map(|r| r.trim().to_owned())
+                .filter(|r| !r.is_empty())
+            {
+                let n: usize = raw.parse().ok().filter(|n| *n >= 1).ok_or_else(|| {
+                    anyhow::anyhow!("{env}: must be a whole number of at least 1, not {raw:?}")
+                })?;
+                *slot = n;
+            }
+        }
+        Ok(config)
+    }
+}
+
+/// What the layer decided for one `POST /metadata`.
+pub enum Handled {
+    /// None of the root fields is this layer's: on to the state's reader.
+    NotMine,
+    /// An answer (or a refusal): the JSON body; `native` is whether it says `x-eck-served: native`.
+    Reply { body: Value, native: bool },
+    /// The event stream.
+    Stream(Response),
+}
+
+pub struct Startup {
+    schema: Schema,
+    config: StartupConfig,
+    streams: Arc<Streams>,
+    intrinsics: Intrinsics,
+}
+
+impl Startup {
+    pub fn new(config: StartupConfig) -> anyhow::Result<Startup> {
+        let schema =
+            Schema::from_introspection(&serde_json::from_str::<Value>(crate::state::SCHEMA)?)
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
+        let intrinsics = Intrinsics::builtin().map_err(|e| anyhow::anyhow!("{e}"))?;
+        let streams = Streams::new(config.caps);
+        Ok(Startup {
+            schema,
+            config,
+            streams,
+            intrinsics,
+        })
+    }
+
+    pub fn streams(&self) -> &Arc<Streams> {
+        &self.streams
+    }
+
+    pub fn config(&self) -> &StartupConfig {
+        &self.config
+    }
+
+    /// Decides one body of `POST /metadata` for the authenticated caller.
+    pub async fn handle(&self, native: &Native, auth: &Authenticated, body: &[u8]) -> Handled {
+        let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
+            return Handled::NotMine;
+        };
+        let Some(query) = request.get("query").and_then(Value::as_str) else {
+            return Handled::NotMine;
+        };
+        let operation_name = request.get("operationName").and_then(Value::as_str);
+        let variables = request.get("variables").cloned().unwrap_or(Value::Null);
+        let Ok(doc) = crm_state::query::parse(query) else {
+            return Handled::NotMine;
+        };
+        let Ok(op) = pick_operation(&doc, operation_name) else {
+            return Handled::NotMine;
+        };
+        let root = match op.kind {
+            OpKind::Query => self.schema.query.clone(),
+            OpKind::Mutation => self.schema.mutation.clone().unwrap_or_default(),
+            OpKind::Subscription => self.schema.subscription.clone().unwrap_or_default(),
+        };
+        let Ok(fields) = collect_fields(&self.schema, &op.fragments, &[op.selection], &root) else {
+            return Handled::NotMine;
+        };
+        let names: Vec<&str> = fields
+            .iter()
+            .map(|f| f.name.as_str())
+            .filter(|n| *n != "__typename")
+            .collect();
+        if !names.iter().any(|n| OWNED.contains(n)) {
+            return Handled::NotMine;
+        }
+        if names.iter().any(|n| !OWNED.contains(n)) {
+            return reply(refusal(
+                "a start-up operation together with root fields that are not its own is not served",
+            ), false);
+        }
+        let Authenticated::Session { session, .. } = auth else {
+            return reply(refusal(
+                "the caller's operations are answered for a signed-in member, not for an API key (the reference refuses a key too: \
+                 \"requires a token bound to a user workspace\")",
+            ), false);
+        };
+        let variables = match effective_variables(&op, &variables) {
+            Ok(v) => v,
+            Err(r) => return reply(refusal(&r.message), false),
+        };
+        if op.kind != OpKind::Subscription {
+            match validate::check(&self.schema, &doc, &op, &variables) {
+                Ok(None) => {}
+                Ok(Some(invalid)) => return reply(json!({ "errors": [invalid.to_json()] }), true),
+                Err(r) => return reply(refusal(&r.message), false),
+            }
+        }
+        if op.kind == OpKind::Subscription {
+            return self.subscribe(native, session, &fields, &variables).await;
+        }
+        let mut data = Map::new();
+        for field in &fields {
+            if field.name == "__typename" {
+                continue;
+            }
+            if field.field.alias.is_some() || !field.field.directives.is_empty() {
+                return reply(
+                    refusal("a start-up operation with an alias or a directive is not served"),
+                    false,
+                );
+            }
+            let args = match resolve_args(&field.field.arguments, &variables) {
+                Ok(a) => a,
+                Err(r) => return reply(refusal(&r.message), false),
+            };
+            let value = match self
+                .operation(native, auth, session, &field.name, &args)
+                .await
+            {
+                Ok(v) => v,
+                Err(why) => {
+                    info!(operation = %field.name, %why, "refused: a start-up operation not served natively");
+                    return reply(refusal(&why), false);
+                }
+            };
+            let Some(def) = self.schema.field(&root, &field.name) else {
+                return reply(
+                    refusal(&format!("{root} has no field {}", field.name)),
+                    false,
+                );
+            };
+            match project_held(
+                &self.schema,
+                &op.fragments,
+                &def.ty,
+                &field.selections,
+                &value,
+            ) {
+                Ok(v) => {
+                    data.insert(field.name.clone(), v);
+                }
+                Err(r) => return reply(refusal(&r.message), false),
+            }
+        }
+        info!(operations = %names.join(","), "start-up operation served");
+        reply(json!({ "data": Value::Object(data) }), true)
+    }
+
+    /// One root field's value, or the reason it is refused.
+    async fn operation(
+        &self,
+        native: &Native,
+        auth: &Authenticated,
+        session: &StoredSession,
+        name: &str,
+        args: &Map<String, Value>,
+    ) -> Result<Value, String> {
+        match name {
+            "currentUser" => self.current_user(native, auth, session).await,
+            "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" | "agentChatChannels" => {
+                if self.config.empty_answers.contains(name) {
+                    Ok(json!([]))
+                } else {
+                    Err(not_built(name))
+                }
+            }
+            "agentChatChannelSummaries" | "agentChatOpenThreadsSummary" => Err(format!(
+                "{name} is not served: its counts are computed from agent chat threads, which depend on who asks (viewer-scoped, \
+                 refused by name since WP-052); the reference answers with the caller's own counts, so an empty answer would be a \
+                 different number"
+            )),
+            "recordPermissions" => Err(
+                "recordPermissions is not served: it is the caller's permission on each record asked about, which depends on the \
+                 record (its owner) and not only on the role; enforcement and record-level permission are WP-067"
+                    .into(),
+            ),
+            "frontComponent" => Err(
+                "frontComponent(id) is not served: the stored list of front components does not hold `applicationVariables` (the \
+                 single form answers it, to a session only; the list has null), so the item of the list would differ in a field the \
+                 frontend asks"
+                    .into(),
+            ),
+            // both are `null` for the two callers that asked (the key is refused: "requires a token bound to a user workspace");
+            // this server has no AI chat and so no usage and no credits to show
+            "aiChatUsage" | "aiChatUserCreditsUsage" => Ok(Value::Null),
+            "trackAnalytics" => {
+                // answered as the reference answers, nothing kept; the schema's own validation has checked the arguments
+                let _ = args;
+                Ok(json!({ "success": true }))
+            }
+            "addQueryToEventStream" => {
+                let input = event_input(args)?;
+                let (stream, query) = (text(input, "eventStreamId")?, text(input, "queryId")?);
+                self.streams
+                    .add_query(stream, session.id.as_str(), query)
+                    .map(Value::Bool)
+                    .map_err(|r| r.to_string())
+            }
+            "removeQueryFromEventStream" => {
+                let input = event_input(args)?;
+                let (stream, query) = (text(input, "eventStreamId")?, text(input, "queryId")?);
+                Ok(Value::Bool(self.streams.remove_query(stream, session.id.as_str(), query)))
+            }
+            other => Err(format!("the start-up operation {other} is not served")),
+        }
+    }
+
+    /// `subscription OnEventSubscription`: opens the stream.
+    async fn subscribe(
+        &self,
+        native: &Native,
+        session: &StoredSession,
+        fields: &[crm_state::query::Collected<'_>],
+        variables: &Map<String, Value>,
+    ) -> Handled {
+        let [field] = fields else {
+            return reply(
+                refusal("a subscription with more than one root field is not served"),
+                false,
+            );
+        };
+        if field.name != "onEventSubscription" {
+            return reply(
+                refusal(&format!("the subscription {} is not served", field.name)),
+                false,
+            );
+        }
+        let args = match resolve_args(&field.field.arguments, variables) {
+            Ok(a) => a,
+            Err(r) => return reply(refusal(&r.message), false),
+        };
+        let Some(id) = args.get("eventStreamId").and_then(Value::as_str) else {
+            return reply(
+                refusal("onEventSubscription needs an eventStreamId as text"),
+                false,
+            );
+        };
+        let Some(identity) = native.identity().cloned() else {
+            return reply(refusal("the event stream needs native identity"), false);
+        };
+        match self.streams.open(id, session.id.as_str()) {
+            Ok(guard) => {
+                info!(
+                    streams = self.streams.open_count(),
+                    "an event stream is open"
+                );
+                let session = session.clone();
+                let alive: stream::Alive = Arc::new(move || {
+                    let identity = identity.clone();
+                    let session = session.clone();
+                    Box::pin(async move { identity.session_is_live(&session).await })
+                });
+                Handled::Stream(stream::response(guard, self.config.keepalive, alive))
+            }
+            Err(why) => {
+                warn!(%why, "an event stream is refused");
+                reply(refusal(&why.to_string()), false)
+            }
+        }
+    }
+
+    // ---- GetCurrentUser -----------------------------------------------------------------------------------------
+
+    /// The whole `currentUser` of the caller, as a value that holds every field this server can say; a selection of
+    /// a field it cannot is refused by name (`project_held`).
+    async fn current_user(
+        &self,
+        native: &Native,
+        auth: &Authenticated,
+        session: &StoredSession,
+    ) -> Result<Value, String> {
+        let identity = native.identity().ok_or("native identity is not on")?;
+        let state = native.state().ok_or("native state is not on")?;
+        let store = identity.store();
+        let user = store
+            .user_by_id(&session.user_id)
+            .await
+            .map_err(|e| e.to_string())?
+            .ok_or("the session's user is gone")?;
+        let membership = store
+            .membership_by_id(&session.membership_id)
+            .await
+            .map_err(|e| e.to_string())?
+            .ok_or("the session's membership is gone")?;
+        let role_id = membership
+            .role_id
+            .as_ref()
+            .ok_or("the caller's membership has no role, so what the caller may do is not known")?;
+
+        // the permissions: the role's definition, computed (crm-perm)
+        let roles = state.ask(ROLES_QUERY).await?;
+        let role_json = roles["getRoles"]
+            .as_array()
+            .and_then(|all| {
+                all.iter()
+                    .find(|r| r["id"].as_str() == Some(role_id.as_str()))
+            })
+            .ok_or("the caller's role is not in the stored state")?;
+        let role = RoleDef::from_json(role_json).map_err(|r| r.to_string())?;
+        let catalogue: Vec<FlagDef> = state.ask(FLAGS_QUERY).await?["getPermissionFlags"]
+            .as_array()
+            .ok_or("the flag catalogue is not in the stored state")?
+            .iter()
+            .map(|f| FlagDef::from_json(f).map_err(|r| r.to_string()))
+            .collect::<Result<_, _>>()?;
+        let objects: Vec<ObjectDef> = state.ask(OBJECTS_QUERY).await?["objects"]["edges"]
+            .as_array()
+            .ok_or("the object list is not in the stored state")?
+            .iter()
+            .map(|e| ObjectDef::from_json(&e["node"]).map_err(|r| r.to_string()))
+            .collect::<Result<_, _>>()?;
+
+        // the workspace: the stored parts, joined
+        let mut workspace = Map::new();
+        for (part, query) in WORKSPACE_PARTS {
+            let data = state
+                .ask(query)
+                .await
+                .map_err(|e| format!("currentWorkspace.{part}: {e}"))?;
+            let Some(Value::Object(fields)) = data.get("currentWorkspace").cloned() else {
+                return Err(format!(
+                    "currentWorkspace.{part} is not in the stored state"
+                ));
+            };
+            for (k, v) in fields {
+                workspace.insert(k, v);
+            }
+        }
+        let feature_flags = flag_map(workspace.get("featureFlags"));
+        let computed = compute(
+            &self.intrinsics,
+            &role,
+            &objects,
+            &catalogue,
+            &feature_flags,
+        )
+        .map_err(|r| format!("GetCurrentUser is refused for this caller: {r}"))?;
+
+        // the members
+        let own_member = self
+            .member(
+                native,
+                auth,
+                &format!(
+                    "filter: {{id: {{eq: {}}}}}, first: 1",
+                    json!(membership.member_id)
+                ),
+                MEMBER_FIELDS,
+            )
+            .await?;
+        let mut own = own_member
+            .into_iter()
+            .next()
+            .ok_or("the caller's workspace member record is not in the store")?;
+        set_user_workspace_id(&mut own);
+        let mut live = Vec::new();
+        let mut offset = 0;
+        loop {
+            let page = self
+                .member(
+                    native,
+                    auth,
+                    &format!(
+                        "first: {MEMBERS_PAGE}, offset: {offset}, orderBy: [{{id: AscNullsFirst}}]"
+                    ),
+                    PARTIAL_MEMBER_FIELDS,
+                )
+                .await?;
+            let n = page.len();
+            live.extend(page);
+            if n < MEMBERS_PAGE {
+                break;
+            }
+            offset += MEMBERS_PAGE;
+            if live.len() > MEMBERS_MAX {
+                return Err("more workspace members than this server shows in one answer".into());
+            }
+        }
+        for m in &mut live {
+            set_user_workspace_id(m);
+        }
+        let deleted: Vec<Value> = self
+            .member(
+                native,
+                auth,
+                "filter: {deletedAt: {is: NOT_NULL}}, first: 200",
+                "id name { firstName lastName } avatarUrl userEmail",
+            )
+            .await?;
+
+        // what is true of this server (decision 1): no impersonation, no invitation, a workspace address that is ours
+        let origin = identity.primary_origin();
+        let urls = json!({ "subdomainUrl": format!("{origin}/"), "customUrl": null });
+        workspace.insert("workspaceUrls".into(), urls.clone());
+        workspace.insert("workspaceMembersCount".into(), json!(live.len()));
+        workspace.insert("allowImpersonation".into(), json!(false));
+        workspace.insert("isPublicInviteLinkEnabled".into(), json!(false));
+        workspace.insert("inviteHash".into(), Value::Null);
+
+        let full_name = |m: &Value, part: &str| m["name"][part].as_str().unwrap_or("").to_owned();
+        let available = json!({
+            "availableWorkspacesForSignIn": [{
+                "id": workspace.get("id").cloned().unwrap_or(Value::Null),
+                "displayName": workspace.get("displayName").cloned().unwrap_or(Value::Null),
+                "loginToken": null,
+                "inviteHash": null,
+                "personalInviteToken": null,
+                "workspaceUrls": urls,
+                "logo": workspace.get("logo").cloned().unwrap_or(Value::Null),
+                "sso": [],
+            }],
+            "availableWorkspacesForSignUp": [],
+        });
+        let permissions: Vec<Value> = computed.objects.iter().map(permission_json).collect();
+        Ok(json!({
+            "id": user.id.as_str(),
+            "firstName": full_name(&own, "firstName"),
+            "lastName": full_name(&own, "lastName"),
+            "email": user.email,
+            "hasPassword": user.password_hash.is_some(),
+            // decision 1: this server has no admin panel and no impersonation, whatever the recorded callers show
+            "canAccessFullAdminPanel": false,
+            "canImpersonate": false,
+            "supportUserHash": null,
+            "onboardingStatus": "COMPLETED",
+            "previousOnboardingStatus": null,
+            // nothing in the store says who made the workspace; this server does not claim anyone did
+            "isWorkspaceCreator": false,
+            "workspaceMember": own,
+            "workspaceMembers": live,
+            "deletedWorkspaceMembers": deleted,
+            "currentUserWorkspace": {
+                "id": membership.membership.id.as_str(),
+                "permissionFlags": computed.permission_flags,
+                "isImpersonating": false,
+                "objectRecordsPermissions": permissions,
+                "twoFactorAuthenticationMethodSummary": [],
+            },
+            "currentWorkspace": Value::Object(workspace),
+            "availableWorkspaces": available,
+            "userVars": {},
+        }))
+    }
+
+    /// Workspace members through the record path (the same forms the frontend's own record reads have), as plain
+    /// nodes. A refusal of the record path is this layer's refusal.
+    async fn member(
+        &self,
+        native: &Native,
+        auth: &Authenticated,
+        arguments: &str,
+        fields: &str,
+    ) -> Result<Vec<Value>, String> {
+        let query =
+            format!("{{ workspaceMembers({arguments}) {{ edges {{ node {{ {fields} }} }} }} }}");
+        let body = json!({ "query": query }).to_string();
+        match native.handle_authenticated(body.as_bytes(), auth).await {
+            Verdict::Answer(v) => v["data"]["workspaceMembers"]["edges"]
+                .as_array()
+                .map(|edges| edges.iter().map(|e| e["node"].clone()).collect())
+                .ok_or_else(|| "the workspace members could not be read".to_owned()),
+            Verdict::Refused(v) => Err(format!(
+                "the workspace members are not served by the record path: {}",
+                v["errors"][0]["message"].as_str().unwrap_or("refused")
+            )),
+            Verdict::Forward => Err("the workspace members were not served natively".into()),
+        }
+    }
+}
+
+fn reply(body: Value, native: bool) -> Handled {
+    Handled::Reply { body, native }
+}
+
+/// The reason an operation is "not built", with what the reference answers beside it.
+fn not_built(name: &str) -> String {
+    let (what, reference) = match name {
+        "myConnectedAccounts" => (
+            "connected mail and calendar accounts",
+            "3 to 5 accounts per caller",
+        ),
+        "myMessageChannels" => ("message channels", "1 to 5 channels per caller"),
+        "myCalendarChannels" => ("calendar channels", "1 to 3 channels per caller"),
+        _ => ("agent chat channels", "one channel (\"General\")"),
+    };
+    format!(
+        "{name} is not built: this server has no {what} (the objects are not among the imported ones and nothing can create \
+         them); the reference answers with {reference}. The empty answer is switched on per operation with {ENV_EMPTY_ANSWERS}, \
+         and is off"
+    )
+}
+
+fn event_input(args: &Map<String, Value>) -> Result<&Map<String, Value>, String> {
+    args.get("input")
+        .and_then(Value::as_object)
+        .ok_or_else(|| "the registration needs an input object".to_owned())
+}
+
+fn text<'a>(input: &'a Map<String, Value>, name: &str) -> Result<&'a str, String> {
+    input
+        .get(name)
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("the registration needs {name} as text"))
+}
+
+fn flag_map(flags: Option<&Value>) -> std::collections::BTreeMap<String, bool> {
+    flags
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|f| Some((f["key"].as_str()?.to_owned(), f["value"].as_bool()?)))
+        .collect()
+}
+
+/// The user-workspace id is ours: the membership's id, which is the workspace member's id.
+fn set_user_workspace_id(member: &mut Value) {
+    if let Some(id) = member.get("id").cloned() {
+        if let Some(m) = member.as_object_mut() {
+            m.insert("userWorkspaceId".into(), id);
+        }
+    }
+}
+
+fn permission_json(o: &crm_perm::ObjectPermissions) -> Value {
+    json!({
+        "objectMetadataId": o.object_id,
+        "canCreateAllRecords": o.can_create,
+        "canReadAllRecords": o.can_read,
+        "canUpdateAllRecords": o.can_update,
+        "canSoftDeleteAllRecords": o.can_soft_delete,
+        "canDestroyAllRecords": o.can_destroy,
+        "unreadableFields": o.unreadable_fields,
+        "uneditableFields": o.uneditable_fields,
+        "rowLevelRecordsPermissions": null,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn config(pairs: &[(&str, &str)]) -> anyhow::Result<StartupConfig> {
+        StartupConfig::from_lookup(|name| {
+            pairs
+                .iter()
+                .find(|(k, _)| *k == name)
+                .map(|(_, v)| (*v).to_owned())
+        })
+    }
+
+    #[test]
+    fn every_empty_answer_is_off_unless_named() {
+        assert!(config(&[]).unwrap().empty_answers.is_empty());
+        assert!(config(&[(ENV_EMPTY_ANSWERS, "  ")])
+            .unwrap()
+            .empty_answers
+            .is_empty());
+        let c = config(&[(ENV_EMPTY_ANSWERS, "myConnectedAccounts, agentChatChannels")]).unwrap();
+        assert_eq!(
+            c.empty_answers
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            ["agentChatChannels", "myConnectedAccounts"]
+        );
+        // only the operations that can be answered empty; a count, a permission or the current user cannot
+        for bad in [
+            "currentUser",
+            "agentChatChannelSummaries",
+            "recordPermissions",
+            "nothing",
+        ] {
+            assert!(config(&[(ENV_EMPTY_ANSWERS, bad)]).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_caps_are_read_and_must_be_positive_numbers() {
+        let c = config(&[(ENV_STREAMS_PER_SESSION, "3"), (ENV_STREAMS_TOTAL, "9")]).unwrap();
+        assert_eq!((c.caps.per_session, c.caps.total), (3, 9));
+        assert_eq!(config(&[]).unwrap().caps, Caps::default());
+        for bad in ["0", "-1", "many", "1.5"] {
+            assert!(config(&[(ENV_STREAMS_TOTAL, bad)]).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_refusal_for_a_feature_this_server_lacks_says_what_the_reference_answers_and_how_to_switch_it_on(
+    ) {
+        for name in EMPTY_ANSWER_CAPABLE {
+            let why = not_built(name);
+            assert!(
+                why.contains(name)
+                    && why.contains("the reference answers with")
+                    && why.contains(ENV_EMPTY_ANSWERS),
+                "{why}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_workspace_parts_are_the_data_files() {
+        let config = crm_state::config::Config::parse(crate::state::CONFIG).unwrap();
+        let root = config.root("currentWorkspace").unwrap();
+        let ours: Vec<&str> = WORKSPACE_PARTS.iter().map(|(n, _)| *n).collect();
+        let theirs: Vec<&str> = root.parts.iter().map(String::as_str).collect();
+        assert_eq!(
+            ours, theirs,
+            "the parts the gateway reads are the parts the importer imports"
+        );
+    }
+
+    #[test]
+    fn what_is_owned_is_what_the_schema_has() {
+        let schema = Schema::from_introspection(
+            &serde_json::from_str::<Value>(crate::state::SCHEMA).unwrap(),
+        )
+        .unwrap();
+        for name in OWNED {
+            let root = if [
+                "trackAnalytics",
+                "addQueryToEventStream",
+                "removeQueryFromEventStream",
+            ]
+            .contains(&name)
+            {
+                schema.mutation.clone().unwrap()
+            } else if name == "onEventSubscription" {
+                schema.subscription.clone().unwrap()
+            } else {
+                schema.query.clone()
+            };
+            assert!(schema.field(&root, name).is_some(), "{name}");
+        }
+    }
+}

@@ -6,10 +6,14 @@
 pub mod app;
 pub mod bridge;
 pub mod caller;
+pub mod clientconfig;
 pub mod commands;
 pub mod config;
+pub mod files;
 pub mod identity;
 pub mod native;
 pub mod proxy;
 pub mod record;
+pub mod startup;
 pub mod state;
+pub mod stream;

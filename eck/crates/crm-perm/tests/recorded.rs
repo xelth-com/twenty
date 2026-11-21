@@ -676,3 +676,77 @@ fn a_malformed_input_is_a_refusal_and_not_a_panic() {
     assert!(Intrinsics::parse("not json").is_err());
     assert!(Intrinsics::parse(r#"{"objects": [{"universalIdentifier": "a", "order": 0, "class": "mystery", "uneditable": "all"}], "feature_flags_observed_false": []}"#).is_err());
 }
+
+// ---- a damaged table or catalogue refuses; it never weakens a rule ------------------------------------------------------
+
+#[test]
+fn a_non_text_entry_in_the_table_is_a_refusal_not_a_skipped_entry() {
+    let table: Value = serde_json::from_str(crm_perm::INTRINSICS).unwrap();
+    // feature_flags_observed_false: a flag that is not text would leave a permission-related flag unchecked
+    let mut t = table.clone();
+    t["feature_flags_observed_false"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!(7));
+    assert!(Intrinsics::parse(&t.to_string())
+        .unwrap_err()
+        .0
+        .contains("feature_flags_observed_false"));
+    let mut t = table.clone();
+    t["feature_flags_observed_false"] = serde_json::json!("IS_X");
+    assert!(Intrinsics::parse(&t.to_string()).is_err());
+    // must_agree_with: a setting that is not text would leave a gate's two causes unchecked
+    let mut t = table.clone();
+    let gated = t["objects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|o| o["class"] == "gated" && o["gates"][0].get("must_agree_with").is_some())
+        .unwrap();
+    gated["gates"][0]["must_agree_with"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!(null));
+    assert!(Intrinsics::parse(&t.to_string())
+        .unwrap_err()
+        .0
+        .contains("must_agree_with"));
+    let mut t = table.clone();
+    let gated = t["objects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|o| o["class"] == "gated" && o["gates"][0].get("must_agree_with").is_some())
+        .unwrap();
+    gated["gates"][0]["must_agree_with"] = serde_json::json!("canAccessAllTools");
+    assert!(Intrinsics::parse(&t.to_string()).is_err());
+    // all_except: a field that is not text would make that field uneditable by the rule "all but these"
+    let mut t = table.clone();
+    let except = t["objects"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|o| o["uneditable"].is_object())
+        .unwrap();
+    except["uneditable"]["all_except"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!(1));
+    assert!(Intrinsics::parse(&t.to_string())
+        .unwrap_err()
+        .0
+        .contains("all_except"));
+    // the untouched table still parses
+    assert!(Intrinsics::parse(&table.to_string()).is_ok());
+}
+
+#[test]
+fn a_catalogue_flag_of_an_unknown_type_is_refused_not_skipped() {
+    let mut f = fixtures();
+    f.catalogue.push(FlagDef {
+        key: "SOMETHING_NEW".into(),
+        kind: "billing".into(),
+    });
+    let err = refusal_of(&f, &role(&f, "Admin"));
+    assert!(err.contains("neither settings nor tool"), "{err}");
+}

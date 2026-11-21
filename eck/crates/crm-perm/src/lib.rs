@@ -130,11 +130,10 @@ impl Intrinsics {
                                 Some("write") => false,
                                 _ => return refuse(format!("the permission table: a gate of {uid} applies to neither all nor write")),
                             },
-                            must_agree_with: g
-                                .get("must_agree_with")
-                                .and_then(Value::as_array)
-                                .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_owned)).collect())
-                                .unwrap_or_default(),
+                            must_agree_with: match g.get("must_agree_with") {
+                                None => Vec::new(),
+                                Some(list) => texts(list, "must_agree_with")?,
+                            },
                         });
                     }
                     Class::Gated(out)
@@ -149,18 +148,16 @@ impl Intrinsics {
                 Some(Value::String(s)) if s == "text-search-vector" => Uneditable::TextSearchVector,
                 Some(Value::String(s)) if s == "all" => Uneditable::All,
                 Some(Value::Object(o)) => Uneditable::AllExcept(
-                    o.get("all_except")
-                        .and_then(Value::as_array)
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|x| x.as_str().map(str::to_owned))
-                                .collect()
-                        })
-                        .ok_or_else(|| {
+                    texts(
+                        o.get("all_except").ok_or_else(|| {
                             Refusal(format!(
                                 "the permission table: {uid} has an uneditable rule without fields"
                             ))
                         })?,
+                        "all_except",
+                    )?
+                    .into_iter()
+                    .collect(),
                 ),
                 other => {
                     return refuse(format!(
@@ -177,20 +174,32 @@ impl Intrinsics {
                 },
             );
         }
-        let refused_when_on = root
-            .get("feature_flags_observed_false")
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(|x| x.as_str().map(str::to_owned))
-                    .collect()
-            })
-            .ok_or_else(|| Refusal("the permission table lists no feature flags".into()))?;
+        let refused_when_on = texts(
+            root.get("feature_flags_observed_false")
+                .ok_or_else(|| Refusal("the permission table lists no feature flags".into()))?,
+            "feature_flags_observed_false",
+        )?;
         Ok(Intrinsics {
             objects,
             refused_when_on,
         })
     }
+}
+
+/// A list of texts. An entry that is not text is a refusal, never skipped: a damaged table must not weaken a rule.
+fn texts(v: &Value, what: &str) -> Result<Vec<String>, Refusal> {
+    let list = v
+        .as_array()
+        .ok_or_else(|| Refusal(format!("the permission table: `{what}` is not a list")))?;
+    list.iter()
+        .map(|x| {
+            x.as_str().map(str::to_owned).ok_or_else(|| {
+                Refusal(format!(
+                    "the permission table: an entry of `{what}` is not text"
+                ))
+            })
+        })
+        .collect()
 }
 
 fn text_of(v: &Value, key: &str) -> Result<String, Refusal> {
@@ -449,15 +458,22 @@ fn flags_of(role: &RoleDef, catalogue: &[FlagDef]) -> Result<Vec<String>, Refusa
             "the role lists permission flags of its own; no recorded role does, so what it gets is not settled",
         );
     }
-    Ok(catalogue
-        .iter()
-        .filter(|f| match f.kind.as_str() {
+    let mut out = Vec::new();
+    for f in catalogue {
+        let held = match f.kind.as_str() {
             "settings" => role.can_update_all_settings,
             "tool" => role.can_access_all_tools,
-            _ => false,
-        })
-        .map(|f| f.key.clone())
-        .collect())
+            other => {
+                return refuse(format!(
+                    "the flag catalogue has a flag of the type {other:?}, which is neither settings nor tool; whether a role holds it is not settled"
+                ))
+            }
+        };
+        if held {
+            out.push(f.key.clone());
+        }
+    }
+    Ok(out)
 }
 
 /// The role-level answer for a non-system object.

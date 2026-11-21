@@ -20,6 +20,7 @@ use tracing::debug;
 use crate::app::AppState;
 use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
 use crate::native::{Verdict, SERVED_HEADER};
+use crate::startup::Handled;
 use crate::state::StateVerdict;
 
 /// Timeout of the gateway's own `GET /healthz` probe to the Node server.
@@ -161,6 +162,35 @@ async fn gate(
     }
 }
 
+/// `GET /client-config`: this server's client configuration, for anyone (the sign-in page asks before there is a caller).
+pub async fn client_config(State(state): State<AppState>) -> Response {
+    let Some(config) = state.extras.client_config.as_ref() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let mut response = Response::new(Body::from(config.json().to_string()));
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json; charset=utf-8"),
+    );
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+}
+
+/// Everything no route names: the frontend's files and its page when a directory is set (for a path that is not an
+/// API path), otherwise the proxy.
+pub async fn fallback(State(state): State<AppState>, req: Request) -> Response {
+    if let Some(files) = state.extras.files.clone() {
+        if !crate::files::Files::is_server_path(req.uri().path()) {
+            return files
+                .serve(req.method(), req.uri().path(), req.headers())
+                .await;
+        }
+    }
+    forward(State(state), req).await
+}
+
 /// `/metadata` with native state serving on (WP-062): a POST of a JSON document is read and either answered
 /// from the stored state, refused, or forwarded with its body unchanged - and a mutation that is forwarded
 /// marks the stored state stale first. Any other body (a file upload) is forwarded as a stream after the
@@ -194,6 +224,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
             Ok(bytes) => bytes,
             Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
         };
+        let caller;
         if !is_json {
             // a body that is not JSON (a file upload) cannot be an identity operation; it needs a caller
             let ctx = RequestCtx {
@@ -206,18 +237,18 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
                 Gate::Reply(reply) => {
                     return reply.into_response(&identity.cors_for(&parts.headers));
                 }
-                Gate::Pass(_) => {}
+                Gate::Pass(auth) => caller = auth,
             }
         } else {
             match gate(identity, &parts, peer, &bytes, Endpoint::Metadata).await {
                 Gated::Respond(response) => return response,
-                Gated::Pass(_) => {}
+                Gated::Pass(auth) => caller = auth,
             }
         }
         let req = Request::from_parts(parts, Body::from(bytes));
-        return metadata_authenticated(state, serving, req).await;
+        return metadata_authenticated(state, serving, req, Some(caller)).await;
     }
-    metadata_authenticated(state, serving, req).await
+    metadata_authenticated(state, serving, req, None).await
 }
 
 /// The rest of `/metadata` once there is a caller (or identity is off): the stored state answers what it
@@ -226,6 +257,7 @@ async fn metadata_authenticated(
     state: AppState,
     serving: Option<std::sync::Arc<crate::state::StateServing>>,
     req: Request,
+    caller: Option<Authenticated>,
 ) -> Response {
     let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
     let Some(serving) = serving else {
@@ -252,6 +284,30 @@ async fn metadata_authenticated(
         .get("x-locale")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
+    // the caller's start-up (WP-066): decided before the stored state's reader, and never forwarded
+    if let (Some(startup), Some(native), Some(caller)) = (
+        state.extras.startup.as_ref(),
+        state.native.as_ref(),
+        caller.as_ref(),
+    ) {
+        let handled = startup.handle(native, caller, &bytes).await;
+        let mut response = match handled {
+            Handled::NotMine => None,
+            Handled::Reply { body, native } => Some(json_response(&body, native)),
+            Handled::Stream(response) => Some(response),
+        };
+        if let Some(response) = response.as_mut() {
+            if let Some(identity) = &identity {
+                crate::identity::reply::apply_cors(
+                    response.headers_mut(),
+                    &identity.cors_for(&parts.headers),
+                );
+            }
+        }
+        if let Some(response) = response {
+            return response;
+        }
+    }
     let mut response = match serving.handle(&bytes, locale.as_deref()).await {
         StateVerdict::Forward => {
             let req = Request::from_parts(parts, Body::from(bytes));
@@ -284,12 +340,36 @@ fn json_response(body: &serde_json::Value, native: bool) -> Response {
     response
 }
 
+/// The refusal of a request that would be forwarded when no reference server is configured.
+fn no_upstream(method: &axum::http::Method, path: &str) -> Response {
+    let why = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
+    let body = crate::native::refusal(why).to_string();
+    let graphql = path == "/graphql" || path == "/metadata";
+    tracing::info!(%method, path = %path.chars().take(120).collect::<String>(), "refused: {why}");
+    let mut response = Response::new(Body::from(body));
+    *response.status_mut() = if graphql {
+        StatusCode::OK
+    } else {
+        StatusCode::NOT_FOUND
+    };
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json; charset=utf-8"),
+    );
+    response
+}
+
 /// Forwards one request to the Node server and streams its response back.
 pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
     let started = Instant::now();
     let (parts, body) = req.into_parts();
     let method = parts.method;
     let path = parts.uri.path().to_owned();
+
+    // No reference is configured: nothing is forwarded, and the refusal says so by name.
+    if state.extras.no_upstream {
+        return no_upstream(&method, &path);
+    }
 
     // Native identity: the two GraphQL endpoints have one door each (`graphql`, `metadata`). Another spelling
     // of either - a trailing slash, other letters - would reach the reference without that door, so it is

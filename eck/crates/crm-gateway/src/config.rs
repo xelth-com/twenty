@@ -59,6 +59,46 @@ const DEFAULT_LISTEN: &str = "127.0.0.1:3400";
 const DEFAULT_UPSTREAM: &str = "http://127.0.0.1:3000";
 const DEFAULT_CONNECT_TIMEOUT_MS: u64 = 5000;
 
+/// `on` turns on the caller's start-up (WP-066: `GetCurrentUser`, the other caller operations, the sinks, the live-update
+/// stream); it needs native identity and native state. With it on and no `ECK_CRM_UPSTREAM`, nothing is forwarded.
+pub const ENV_STARTUP: &str = "ECK_CRM_STARTUP";
+/// The frontend's directory; with none the gateway serves no files. Needs native identity (the public origin).
+pub const ENV_FRONT_DIR: &str = "ECK_CRM_FRONT_DIR";
+/// Development only: `on` fills the sign-in form with the demo user (`signInPrefilled` of the client configuration).
+pub const ENV_DEV_SIGN_IN_PREFILLED: &str = "ECK_CRM_DEV_SIGN_IN_PREFILLED";
+
+/// The settings of WP-066's layers.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Wp066Config {
+    pub startup: bool,
+    pub front_dir: Option<std::path::PathBuf>,
+    pub sign_in_prefilled: bool,
+}
+
+impl Wp066Config {
+    pub fn from_lookup(
+        mut lookup: impl FnMut(&str) -> Option<String>,
+    ) -> anyhow::Result<Wp066Config> {
+        let non_empty =
+            |v: Option<String>| v.map(|r| r.trim().to_owned()).filter(|r| !r.is_empty());
+        let on_off = |name: &str, v: Option<String>| -> anyhow::Result<bool> {
+            match non_empty(v).as_deref() {
+                None | Some("off") => Ok(false),
+                Some("on") => Ok(true),
+                Some(other) => bail!("{name}: must be `off` or `on`, not {other:?}"),
+            }
+        };
+        Ok(Wp066Config {
+            startup: on_off(ENV_STARTUP, lookup(ENV_STARTUP))?,
+            front_dir: non_empty(lookup(ENV_FRONT_DIR)).map(std::path::PathBuf::from),
+            sign_in_prefilled: on_off(
+                ENV_DEV_SIGN_IN_PREFILLED,
+                lookup(ENV_DEV_SIGN_IN_PREFILLED),
+            )?,
+        })
+    }
+}
+
 /// The gateway's configuration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
