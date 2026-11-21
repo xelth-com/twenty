@@ -303,3 +303,35 @@ reference had moved since the import - WORKPLAN rule 9). The reference was asked
 Checks: `cargo test -p crm-gateway -p crm-import -p crm-state -p crm-perm --no-fail-fast`: **207 passed, 0 failed** in the full run (and the nine-roles test, added after, passed alone) (of them new: `crm-perm` 23 recorded tests + 1 unit,
 `crm-gateway` unit 54 and `tests/frontend.rs` 5 - the escape attempts on the real file system -, `crm-state` the JSON scalar and `with_root_identity`); `cargo fmt --check`, `cargo clippy --all-targets -D warnings`
 clean on the four crates; `check-fork-diff.sh` OK; the credential scan over everything committed in this package: no hit.
+
+## The supervisor's review of WP-066 (2026-11-21)
+
+Read by the supervisor: the permission computation (`crm-perm`), the file serving (`files.rs`), the stream registry
+(`stream.rs`), the client configuration (`clientconfig.rs`), and how the start-up operations sit behind the gate
+(`proxy.rs`; `handle` and `operation` of `startup.rs`). The People screenshot of the first boot was looked at. Accepted
+and merged. Two repairs were made in review, each with tests: **a name that begins with a dot is never a file** (a
+directory set by mistake to a project root must not hand out `.env` or `.git`; the reference's static handler ignores
+dot-files as well), and the device-name rule knows the superscript digits Windows also reserves (`COM¹`).
+
+Decisions on the open questions:
+
+1. **The sign-in page's `TrackAnalytics` before sign-in** is to be let through the gate as a public operation that keeps
+   nothing, as the reference answers it. It is done in WP-067, which changes the gate anyway; until then it is refused
+   and the page works.
+2. **Stored workspace values that claim a capability** (the nine feature flags that are on, the `CUSTOM_ROLES`
+   entitlement, the AI settings, `workspaceDiscoverability`, `isInternalImportEnabled`) are not overridden blindly: a
+   flag may choose between two implementations of something this server does serve, and switching it off would send
+   the frontend down a path no recording covers. WP-067 makes the table - each such value, what the frontend does with
+   it, whether this server serves that - and only a value that merely opens a door to something refused is answered
+   off, as a named difference.
+3. `api.mutationMaximumAffectedRecords` stays 100: the executor accepts more (an update is capped at 200 rows), so what
+   the frontend batches by is within what the server takes. `enterpriseInstanceType` stays null.
+
+Known and accepted: after sign-in the page lands on Warehouse (the first stored navigation item, the thin shell's
+page) with the toast of the refused `FindOneFrontComponent`; serving it belongs to the application runtime, not here.
+
+Follow-ups, none of them a defect of this package, all before a non-loopback deployment: `Streams::open` answers
+"already open" for an id another session holds (ids are random; to be made indistinguishable once streams carry
+events); a file is read whole into memory per request (right for the frontend's sizes; to be streamed); the list at the
+end of `identity.md` stands.
+

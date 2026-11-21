@@ -5,7 +5,7 @@
 //!
 //! **Path handling is strict, and stricter than the reference's** (which resolves `/assets/..%2findex.html` to the
 //! unrendered page): a request path is cut into segments, each segment is percent-decoded exactly once, and a segment that
-//! is empty, `.` or `..`, holds a separator (either), a NUL or another control character, a colon (a drive letter, an
+//! is empty, begins with a dot (`.`, `..`, `.env`), holds a separator (either), a NUL or another control character, a colon (a drive letter, an
 //! alternate data stream), a `~` (a short name), ends in a dot or a space, or names a Windows device (`CON`, `NUL`,
 //! `COM1`, `CON.txt`...) makes the whole path *not a file*. What survives is looked up on the file system and **must come
 //! back, after the file system has resolved links and case, as exactly the segments that were asked for, under the
@@ -296,12 +296,13 @@ fn is_device_name(segment: &str) -> bool {
     matches!(
         stem.as_str(),
         "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" | "CLOCK$"
-    ) || (stem.len() == 4
+    ) || (stem.chars().count() == 4
         && (stem.starts_with("COM") || stem.starts_with("LPT"))
         && stem
             .chars()
             .nth(3)
-            .is_some_and(|c: char| c.is_ascii_digit()))
+            // Windows reserves the superscript digits too (`COM¹`, `LPT²`)
+            .is_some_and(|c: char| c.is_ascii_digit() || matches!(c, '¹' | '²' | '³')))
 }
 
 /// Percent-decodes one segment, once. `None` for an invalid escape or a result that is not UTF-8.
@@ -346,9 +347,11 @@ pub fn segments(raw_path: &str) -> Option<Vec<String>> {
     let mut out = Vec::new();
     for raw in rest.split('/') {
         let s = decode_once(raw)?;
+        // a name that begins with a dot is never a file of the frontend (it has none): `.env`, `.git` and the like
+        // are not served even when the configured directory holds them (the reference's static handler ignores
+        // dot-files as well); this covers `.` and `..`
         let bad = s.is_empty()
-            || s == "."
-            || s == ".."
+            || s.starts_with('.')
             || s.chars().any(|c| {
                 c.is_control()
                     || matches!(
@@ -539,6 +542,13 @@ mod tests {
             "/x%zz",
             "/x%c3", // not UTF-8
             "/a*b",
+            "/.env",
+            "/.git/config",
+            "/assets/.hidden.js",
+            "/%2eenv",
+            "/COM¹",
+            "/lpt²",
+            "/COM³.txt",
             "/a?b/..",
         ];
         for a in attempts {
