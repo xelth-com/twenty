@@ -288,6 +288,7 @@ The operations fall into six groups, and each group is one mechanism:
 | WP-066 | The rest of start-up: `GetCurrentUser` composed from identity, records, state and the role's computed permissions; the other caller operations; the analytics and live-update sinks; the frontend's files served by the gateway; and the first boot with no reference configured - whose result is the list of what still stops the first screen (`eck/docs/wp/WP-066-start-up-without-node.md`) | 062, 065b | Sonnet worker, supervisor review | in work |
 | WP-067 | Permissions on records: object and field rules of a role applied to reads and writes; the viewer-scoped objects served per caller (83 refusals today); the withheld calendar fields | 065 | stronger worker, supervisor review | drafting |
 | WP-068 | (folded into WP-066: sinks, registries and the frontend's files are part of start-up) | - | - | merged into 066 |
+| WP-069 | The engine on SurrealDB 4.0.1: the pin moved in a scratch copy, every test of the store and the three oracles (record replay, state replay, twin writes) run again, each difference from 4.0.0 named against `eck/docs/notes/surrealdb-4-observed.md`. Promised on 2026-11-21 to the session that works on the WMS and the phone, as one more data point for the owner's decision on moving the fleet; the pin on `eck` moves only when the fleet does | 066 | Sonnet worker | after 066 |
 
 ### Phase 5 - search, files, live updates: the first release
 
