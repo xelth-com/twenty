@@ -107,6 +107,8 @@ pub struct StartupConfig {
     pub empty_answers: BTreeSet<String>,
     pub caps: Caps,
     pub keepalive: Duration,
+    /// The empty `next` frame besides the comment (the reference sends one every 30 seconds).
+    pub next_every: Duration,
 }
 
 impl Default for StartupConfig {
@@ -115,6 +117,7 @@ impl Default for StartupConfig {
             empty_answers: BTreeSet::new(),
             caps: Caps::default(),
             keepalive: stream::KEEPALIVE,
+            next_every: stream::NEXT_EVERY,
         }
     }
 }
@@ -453,7 +456,15 @@ impl Startup {
         let Some(identity) = native.identity().cloned() else {
             return reply(refusal("the event stream needs native identity"), false);
         };
-        match self.streams.open(id, session.id.as_str()) {
+        // the frames of a view write go to every stream of the session's workspace; the reference's frames follow the
+        // subscription's selection, so `__typename` is sent where it was asked
+        let typename = stream::selects_typename(&field.selections);
+        match self.streams.open_in(
+            id,
+            session.id.as_str(),
+            session.workspace_id.as_str(),
+            typename,
+        ) {
             Ok(guard) => {
                 info!(
                     streams = self.streams.open_count(),
@@ -465,7 +476,12 @@ impl Startup {
                     let session = session.clone();
                     Box::pin(async move { identity.session_is_live(&session).await })
                 });
-                Handled::Stream(stream::response(guard, self.config.keepalive, alive))
+                Handled::Stream(stream::response_with(
+                    guard,
+                    self.config.keepalive,
+                    self.config.next_every,
+                    alive,
+                ))
             }
             Err(why) => {
                 warn!(%why, "an event stream is refused");
