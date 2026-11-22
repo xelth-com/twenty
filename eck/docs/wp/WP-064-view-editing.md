@@ -147,6 +147,75 @@ to every stream of a workspace. **Stage 1 ends there: stop and report.**
   different), and a live twin of the gesture chains against the reference and
   our gateway side by side.
 
+## Stage 2 - the supervisor's decisions on the stage 1 proposals (2026-11-22)
+
+Stage 1 (`crm-views`, `eck/docs/notes/view-editing.md`) is accepted. Its
+proposals (c)-(f) are decided as follows; stage 2 is split so that the first
+half needs no database engine.
+
+**Stage 2a - the state, pure (`crm-state` has no engine in it).**
+
+- The six kinds of the note's part (c) are stored as the flat rows of
+  `crm-views::rows`, keyed by id; `View`, `ViewField`, ... and the roots
+  `getViews`, `getView*`, `FindMinimalMetadata.views` are **read from those
+  rows**; the six entity types leave the normalised copy. Everything else of
+  the state stays as it is.
+- `collectionHashes` is stored as tokens a write replaces.
+- `State` gains the one way a view write changes it: applying the `Effects` of
+  the rule (puts, removes, hash moves) and giving back the state after. A
+  state revision (a counter) moves with every applied write.
+- The normaliser builds the rows from the two sources of an import: the
+  GraphQL answers (as today) and the flat rows of the REST list routes (doc 14
+  section 6). The REST row is the base; a key both sources have must agree
+  (a disagreement is a conflict, reported as today); a row only one source has
+  stops the import of views with the reason. A key neither source has stays
+  absent, and a write that needs it is refused by name.
+- **No converter and no second reader.** A store whose state was imported
+  before this package is not opened for native state: the gateway says so at
+  start, with the command that imports the state again. Reads never go through
+  two code paths.
+- Proof, pure: the round trip of every recorded state answer stays equal **as
+  text, key order included** (`tests/roundtrip.rs`), from a state built by the
+  new normaliser out of the recorded GraphQL answers and the recorded REST rows
+  (`contract/v2.59.3/view-writes/rest/`; where the recordings lack a REST list
+  the test says so and stage 2b's import run is the proof); and the chains of
+  the stage 1 table applied to a `State` answer `FindAllViews` and
+  `FindMinimalMetadata` as the recorded `*.after.json` do (hash tokens and
+  server-made ids by position).
+
+**Stage 2b - the engine.**
+
+- The store: the rows of the state are written by a view write in one
+  transaction with the new tokens, the state revision and the engine's own
+  event of the change. The transaction checks that the stored revision is the
+  one the gateway's in-memory state has; if it is not (another process wrote),
+  the gateway reads the state again and applies the rule again. After the
+  commit the gateway swaps its in-memory state for the new one, and only then
+  sends the frames. Writes of one workspace are serialised in the process.
+  One gateway process per store is still the rule of this engine; this check
+  only makes a second writer safe, not fresh.
+- The gateway (note part d): a `/metadata` request whose root fields are all
+  among the seventeen becomes a write; a document that mixes one with anything
+  else is refused by name. Order: identity, the caller's computed permissions
+  (`VIEWS` among its flags as `crm-perm` computes them; per object, readable
+  or not), `Meta` and `Stored` from the in-memory state, the rule, the store,
+  the frames. With native identity off there is no caller: view writes are
+  refused by name (unlike records, nothing here was ever served unchecked).
+- The stream (note part e): a bounded channel per stream, `publish` to every
+  stream of the workspace, a stream whose channel is full is closed (the
+  client reconnects and resyncs by the hashes), the empty `next` every 30 s.
+- The importer: the REST list routes, as the key, at the reference's page
+  size; the rule above for rows only one source has.
+- The data file's `inferred` hash row (a plain `createManyViewFields` on an
+  existing view) is settled by the live twin: recorded, derived, the flag gone.
+- One sanctioned write to an existing view of the reference, for the default
+  views nobody could observe (stage 1 review, item B): on ONE view with key
+  `INDEX`, each kind of `updateView` the frontend sends that the corpus does
+  not already show (rename, icon, compact, the board options that apply),
+  each immediately written back to its recorded value; never `destroyView`,
+  never a type or visibility change. The before/after state proves the view is
+  as found, `updatedAt` and the hash tokens excepted.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
