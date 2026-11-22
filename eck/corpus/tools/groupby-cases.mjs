@@ -227,6 +227,7 @@ export const limitsCases = () => {
   l('records.0', 'limit 0 with records', 'opportunities', { groupBy: [{ stage: true }], limit: 0 }, 'groupByDimensionValues edges { node { id } }');
   l('records.default', 'no limit with records (stage has 5 groups, probes?)', 'opportunities', { groupBy: [{ stage: true }] }, 'groupByDimensionValues edges { node { id } }');
   l('people.email.default', 'person.emails.primaryEmail, no limit, with records: size of the answer', 'people', { groupBy: [{ emails: { primaryEmail: true } }], orderByForRecords: [{ position: ASC }] }, 'groupByDimensionValues totalCount edges { node { id } }');
+  l('people.email.max', 'person.emails.primaryEmail, limit 100000: every group (1200 persons)', 'people', { groupBy: [{ emails: { primaryEmail: true } }], limit: 100000 }, 'groupByDimensionValues');
   l('offset.huge', 'offsetForRecords 2147483647', 'opportunities', { groupBy: [{ stage: true }], limit: 5, offsetForRecords: 2147483647 }, 'groupByDimensionValues edges { node { id } }');
   l('offset.big', 'offsetForRecords 2147483648', 'opportunities', { groupBy: [{ stage: true }], limit: 5, offsetForRecords: 2147483648 }, 'groupByDimensionValues edges { node { id } }');
   l('offset.float', 'offsetForRecords 1.5', 'opportunities', { groupBy: [{ stage: true }], limit: 5, offsetForRecords: 1.5 }, 'groupByDimensionValues edges { node { id } }');
@@ -293,6 +294,13 @@ export const aggsCases = () => {
   c.push(q('aggs.opp.stage.nonexistent', 'an aggregate the object does not have', gbDoc('opportunities', { groupBy: [{ stage: true }] }, 'groupByDimensionValues sumNope'), { kind: 'aggregate' }));
   c.push(q('aggs.opp.stage.sum.on-text', 'an aggregate that does not exist for a text field (sumName)', gbDoc('opportunities', { groupBy: [{ stage: true }] }, 'groupByDimensionValues sumName'), { kind: 'aggregate' }));
   c.push(q('aggs.opp.noagg', 'no aggregate and no dimension selected', gbDoc('opportunities', { groupBy: [{ stage: true }], limit: 5 }, '__typename'), { kind: 'aggregate' }));
+  // which aggregates make the full selection of eckProbe and pet fail ("Data validation error."): one request per field, all its aggregates
+  for (const [plural, gb] of [['eckProbes', [{ fSelect: true }]], ['pets', [{ species: true }]]]) {
+    const names = sdl.get(rootOf(plural).connection).fields.map((x) => x.name).filter((n) => !['edges', 'pageInfo', 'groupByDimensionValues', 'totalCount'].includes(n));
+    const bySuffix = new Map();
+    for (const n of names) { const m = /^(countUniqueValues|countEmpty|countNotEmpty|percentageEmpty|percentageNotEmpty|min|max|avg|sum)(.+)$/.exec(n); if (m) bySuffix.set(m[2], [...(bySuffix.get(m[2]) ?? []), n]); }
+    for (const [suffix, list] of bySuffix) c.push(q(`aggs.field.${plural}.${suffix}`, `${plural} by ${Object.keys(gb[0])[0]}: every aggregate of the field "${suffix}" (${list.length})`, gbDoc(plural, { groupBy: gb, limit: 5 }, `groupByDimensionValues ${list.join(' ')}`), { kind: 'aggregate-by-field', object: plural, field: suffix }));
+  }
   c.push(q('aggs.company.employees.minmax', 'company by createdBy.source: min/max/avg/sum of employees (NUMERIC? null column)', gbDoc('companies', { groupBy: [{ createdBy: { source: true } }], limit: 20 }, 'groupByDimensionValues minEmployees maxEmployees avgEmployees sumEmployees countEmptyEmployees percentageEmptyEmployees'), { kind: 'aggregate', object: 'company' }));
   c.push(q('aggs.probe.round', 'eckProbe by fSelect: avg/sum of fNumber (floats), min/max of fNumber', gbDoc('eckProbes', { groupBy: [{ fSelect: true }], limit: 20 }, 'groupByDimensionValues avgFNumber sumFNumber minFNumber maxFNumber countUniqueValuesFNumber percentageEmptyFNumber'), { kind: 'aggregate', object: 'eckProbe' }));
   return c;
@@ -358,6 +366,10 @@ export const validateCases = () => {
   v('arg.dup', 'groupBy given twice', '{ opportunitiesGroupBy(groupBy:[{stage:true}], groupBy:[{name:true}]) { totalCount } }');
   v('sel.unknown', 'a field the answer type does not have', O({ groupBy: [{ stage: true }] }, 'totalCount nope'));
   v('sel.empty', 'groupBy selected with no sub-selection', '{ opportunitiesGroupBy(groupBy:[{stage:true}]) }');
+  v('sel.node.unknown', 'a field the record does not have, inside edges{node{...}}', O({ groupBy: [{ stage: true }], limit: 1 }, 'edges { node { id nope } }'));
+  v('sel.node.rel.unknown', 'a field the related record does not have', O({ groupBy: [{ stage: true }], limit: 1 }, 'edges { node { id company { nope } } }'));
+  v('sel.edges.unknown', 'a field an edge does not have', O({ groupBy: [{ stage: true }], limit: 1 }, 'edges { nope }'));
+  v('sel.pageInfo.unknown', 'a field pageInfo does not have', O({ groupBy: [{ stage: true }], limit: 1 }, 'pageInfo { nope }'));
   v('syntax', 'a document that does not parse', '{ opportunitiesGroupBy(groupBy:[{stage:true}] { totalCount } }');
   v('multi.unnest', 'two groupings that each unnest (fMultiSelect and fArray) - repeats two.probe.multi.array', P({ groupBy: [{ fMultiSelect: true }, { fArray: true }] }));
   v('dup.root', 'the same root field twice with different arguments (aliases)', '{ a: opportunitiesGroupBy(groupBy:[{stage:true}], limit:1) { totalCount } b: opportunitiesGroupBy(groupBy:[{name:true}], limit:1) { totalCount } }');
@@ -428,6 +440,15 @@ export const whoCases = () => {
   w('person.jobTitle.group', 'person grouped by jobTitle (can read, cannot update)', gbDoc('people', { groupBy: [{ jobTitle: true }], limit: 2 }));
   w('person.jobTitle.node', 'person records selecting jobTitle', gbDoc('people', { groupBy: [{ createdBy: { source: true } }], limit: 1 }, 'groupByDimensionValues edges { node { id jobTitle } }'));
   // the callers' own view of a view-scoped grouping: viewId
+  const av = viewIds().find((v) => v.name === 'Assigned to Me');
+  if (av) {
+    w('view.tasks.assigned', 'tasks grouped by status with the viewId of "Assigned to Me" (a view filtered by "the current workspace member")', gbDoc('tasks', { groupBy: [{ status: true }], viewId: av.id, limit: 5 }));
+    w('view.tasks.control', 'the same without a viewId (the control)', gbDoc('tasks', { groupBy: [{ status: true }], limit: 5 }));
+    w('view.tasks.assigned.records', 'tasks with the viewId: the records of the groups', gbDoc('tasks', { groupBy: [{ status: true }], viewId: av.id, orderByForRecords: [{ position: ASC }], limit: 5 }, 'groupByDimensionValues totalCount edges { node { id assigneeId } }'));
+    w('view.tasks.assigned.filter', 'tasks with the viewId and an explicit filter (are they combined?)', gbDoc('tasks', { groupBy: [{ status: true }], viewId: av.id, filter: { status: { eq: new E('TODO') } }, limit: 5 }));
+  }
+  w('dow', 'opportunities by closeDate DAY_OF_THE_WEEK: does the caller (workspace member settings) change the day?', gbDoc('opportunities', { groupBy: [{ closeDate: D('DAY_OF_THE_WEEK') }], limit: 10 }));
+  w('day.berlin', 'opportunities by closeDate DAY, Europe/Berlin: the same for every caller?', gbDoc('opportunities', { groupBy: [{ closeDate: D('DAY', 'Europe/Berlin') }], limit: 5 }));
   // the same through REST for one object of each class
   c.push({ id: 'who.rest.opp.groupby', title: 'REST group-by of opportunities', rest: `/opportunities/groupBy?group_by=${encodeURIComponent(JSON.stringify([{ stage: true }]))}&limit=3`, tags: { kind: 'who' } });
   c.push({ id: 'who.rest.rocket.groupby', title: 'REST group-by of rockets', rest: `/rockets/groupBy?group_by=${encodeURIComponent(JSON.stringify([{ name: true }]))}&limit=3`, tags: { kind: 'who' } });

@@ -11,6 +11,7 @@
 //   frontend   the documents and variables the stock frontend sent (read from the corpus), replayed as the corpus callers and compared with what the corpus recorded
 //   dims       the dimension value of every field type the grouping input of six objects offers, one request each
 //   (more parts are added below as the questions are worked: dates, nulls, two, order, records, limits, filter, aggs, validate, who, relate)
+//   twin       offline: classifies the recordings by how an engine can be compared with them (twin-cases.json)
 //   index      offline: rebuilds `index.json` (one row per recording) from the files
 //
 // Rules the tool keeps: at most --per-minute requests a minute (shared hit file with the other observation tools, perm-lib.mjs), a timeout or
@@ -130,12 +131,55 @@ const partIndex = () => {
   console.log(`index: ${rows.length} recordings`, JSON.stringify(perPart), '->', path.relative(ECK, p));
 };
 
+// ---- part: twin (offline) -----------------------------------------------------------------------------------------------------
+/**
+ * Which recordings an engine can be compared with, and how. Classes (the weakest that applies):
+ *   A refusal        an error answer: HTTP status, code, sub-code and message are compared word for word
+ *   B exact          a 200 answer whose group order is decided (an orderBy, or a single group, or no groups) and whose records, if any, are in a decided order
+ *   C set            a 200 answer with several groups and no orderBy: compare the SET of groups (the reference's own order is a hash order, stable only for the same data)
+ *   D records-set    records without a decided order (no orderByForRecords, or ties): compare the set of records per group
+ *   E list           an answer to a different kind of query (REST) or a derived comparison (list vs group): compared as stated in the document
+ */
+const partTwin = () => {
+  const rows = []; const byClass = {}; const byObject = {}; const byKind = {};
+  for (const part of fs.readdirSync(G.OUT_ROOT, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    for (const f of fs.readdirSync(path.join(G.OUT_ROOT, part.name)).filter((x) => x.endsWith('.json'))) {
+      let j; try { j = JSON.parse(fs.readFileSync(path.join(G.OUT_ROOT, part.name, f), 'utf8')); } catch { continue; }
+      if (!j.case || !j.request) continue;
+      const q = String(j.request.query ?? j.request.route ?? '');
+      const b = j.response.body; const isRest = !j.request.query;
+      let cls;
+      const groups = Array.isArray(b) ? b : (b?.data ? Object.values(b.data)[0] : null);
+      if (j.response.status !== 200 || b?.errors) cls = 'A';
+      else if (isRest) cls = 'E';
+      else if (/^relate\./.test(j.case)) cls = 'E';
+      else if (!Array.isArray(groups)) cls = 'A';
+      else {
+        const ordered = /orderBy:/.test(q) || groups.length <= 1;
+        const hasEdges = /edges/.test(q);
+        const recOrdered = !hasEdges || (/orderByForRecords:\[\{position/.test(q.replace(/\s/g, '')) || groups.every((g) => !g.edges?.length));
+        cls = !recOrdered ? 'D' : ordered ? (/ties/.test(j.case) ? 'C' : 'B') : 'C';
+      }
+      const raw = j.tags?.object ?? (q.match(/\{ (\w+)GroupBy/)?.[1] ?? q.match(/query (\w+?)GroupBy/)?.[1] ?? 'other');
+      const lc = raw[0].toLowerCase() + raw.slice(1);
+      const object = root(lc)?.singular ?? lc;
+      const kind = j.tags?.kind ?? j.tags?.part;
+      rows.push({ part: part.name, case: j.case, class: cls, object, kind });
+      byClass[cls] = (byClass[cls] ?? 0) + 1;
+      (byObject[object] ??= {})[cls] = ((byObject[object] ?? {})[cls] ?? 0) + 1;
+      (byKind[kind] ??= {})[cls] = ((byKind[kind] ?? {})[cls] ?? 0) + 1;
+    }
+  }
+  const p = G.writeJson('twin-cases.json', { recordings: rows.length, byClass, byObject, byKind, rows });
+  console.log('twin:', rows.length, 'recordings', JSON.stringify(byClass), '->', path.relative(ECK, p));
+};
+
 // ---- main ------------------------------------------------------------------------------------------------------------------------
 const CASE_PARTS = { dates: C.datesCases, relations: C.relationsCases, two: C.twoCases, order: C.orderCases, records: C.recordsCases, limits: C.limitsCases, filter: C.filterCases, aggs: C.aggsCases, validate: C.validateCases, relate: C.relateCases, rest: C.restCases };
 /** A case asked of every caller named: the id takes the caller as its last word. */
 const forCallers = (cases, callers) => cases.flatMap((c) => callers.map((caller) => ({ ...c, id: `${c.id}.${caller}`, caller })));
 const main = async () => {
-  const live = PARTS.filter((p) => !['schema', 'index'].includes(p));
+  const live = PARTS.filter((p) => !['schema', 'index', 'twin'].includes(p));
   if (PARTS.includes('schema')) partSchema();
   const callers = new Set(CALLERS);
   if (!DRY && live.length) await G.openSessions(callers, KEY_FILE);
@@ -149,6 +193,7 @@ const main = async () => {
     }
   } finally { await G.closeSessions(); }
   if (PARTS.includes('index')) partIndex();
+  if (PARTS.includes('twin')) partTwin();
   console.log(`requests ${L.stats.requests}, retries ${L.stats.retries}, failed sign-ins ${L.stats.failedSignIns}`);
 };
 await main();

@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FRichText",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FRichText\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FRichText"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFRichText countEmptyFRichText countNotEmptyFRichText percentageEmptyFRichText percentageNotEmptyFRichText } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFRichText": 3,
+            "countEmptyFRichText": 4,
+            "countNotEmptyFRichText": 105,
+            "percentageEmptyFRichText": 0.03669724770642202,
+            "percentageNotEmptyFRichText": 0.963302752293578
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFRichText": 25,
+            "countEmptyFRichText": 189,
+            "countNotEmptyFRichText": 27,
+            "percentageEmptyFRichText": 0.875,
+            "percentageNotEmptyFRichText": 0.125
+          }
+        ]
+      }
+    }
+  }
+}

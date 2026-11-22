@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FUuid",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FUuid\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FUuid"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFUuid countEmptyFUuid countNotEmptyFUuid percentageEmptyFUuid percentageNotEmptyFUuid } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFUuid": 1,
+            "countEmptyFUuid": 0,
+            "countNotEmptyFUuid": 109,
+            "percentageEmptyFUuid": 0,
+            "percentageNotEmptyFUuid": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFUuid": 1,
+            "countEmptyFUuid": 215,
+            "countNotEmptyFUuid": 1,
+            "percentageEmptyFUuid": 0.9953703703703703,
+            "percentageNotEmptyFUuid": 0.004629629629629629
+          }
+        ]
+      }
+    }
+  }
+}

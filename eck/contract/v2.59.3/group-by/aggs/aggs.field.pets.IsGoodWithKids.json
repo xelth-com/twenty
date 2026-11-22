@@ -1,0 +1,48 @@
+{
+  "case": "aggs.field.pets.IsGoodWithKids",
+  "caller": "admin (Admin)",
+  "title": "pets by species: every aggregate of the field \"IsGoodWithKids\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "pets",
+    "field": "IsGoodWithKids"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:5) { groupByDimensionValues countUniqueValuesIsGoodWithKids countEmptyIsGoodWithKids countNotEmptyIsGoodWithKids percentageEmptyIsGoodWithKids percentageNotEmptyIsGoodWithKids } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "DOG"
+            ],
+            "countUniqueValuesIsGoodWithKids": 1,
+            "countEmptyIsGoodWithKids": 0,
+            "countNotEmptyIsGoodWithKids": 1,
+            "percentageEmptyIsGoodWithKids": 0,
+            "percentageNotEmptyIsGoodWithKids": 1
+          }
+        ]
+      }
+    }
+  }
+}

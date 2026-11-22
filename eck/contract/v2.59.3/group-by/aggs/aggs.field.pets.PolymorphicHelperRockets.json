@@ -1,0 +1,45 @@
+{
+  "case": "aggs.field.pets.PolymorphicHelperRockets",
+  "caller": "admin (Admin)",
+  "title": "pets by species: every aggregate of the field \"PolymorphicHelperRockets\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "pets",
+    "field": "PolymorphicHelperRockets"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "INTERNAL_SERVER_ERROR",
+    "sub": null,
+    "message": "Data validation error.",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:5) { groupByDimensionValues countUniqueValuesPolymorphicHelperRockets countEmptyPolymorphicHelperRockets countNotEmptyPolymorphicHelperRockets percentageEmptyPolymorphicHelperRockets percentageNotEmptyPolymorphicHelperRockets } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

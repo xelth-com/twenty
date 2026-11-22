@@ -1,0 +1,43 @@
+{
+  "case": "validate.sel.edges.unknown",
+  "caller": "admin (Admin)",
+  "title": "a field an edge does not have",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "INTERNAL_SERVER_ERROR",
+    "sub": null,
+    "message": "Cannot read properties of undefined (reading 'id')",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:1) { edges { nope } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot read properties of undefined (reading 'id')",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "aggs.field.eckProbes.FReqDefNumber",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FReqDefNumber\" (9)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FReqDefNumber"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFReqDefNumber countEmptyFReqDefNumber countNotEmptyFReqDefNumber percentageEmptyFReqDefNumber percentageNotEmptyFReqDefNumber minFReqDefNumber maxFReqDefNumber avgFReqDefNumber sumFReqDefNumber } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFReqDefNumber": 1,
+            "countEmptyFReqDefNumber": 0,
+            "countNotEmptyFReqDefNumber": 109,
+            "percentageEmptyFReqDefNumber": 0,
+            "percentageNotEmptyFReqDefNumber": 1,
+            "minFReqDefNumber": 7,
+            "maxFReqDefNumber": 7,
+            "avgFReqDefNumber": 7,
+            "sumFReqDefNumber": 763
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFReqDefNumber": 2,
+            "countEmptyFReqDefNumber": 0,
+            "countNotEmptyFReqDefNumber": 216,
+            "percentageEmptyFReqDefNumber": 0,
+            "percentageNotEmptyFReqDefNumber": 1,
+            "minFReqDefNumber": 1,
+            "maxFReqDefNumber": 7,
+            "avgFReqDefNumber": 6.972222222222222,
+            "sumFReqDefNumber": 1506
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "aggs.field.eckProbes.FDefNumber",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FDefNumber\" (9)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FDefNumber"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFDefNumber countEmptyFDefNumber countNotEmptyFDefNumber percentageEmptyFDefNumber percentageNotEmptyFDefNumber minFDefNumber maxFDefNumber avgFDefNumber sumFDefNumber } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFDefNumber": 1,
+            "countEmptyFDefNumber": 0,
+            "countNotEmptyFDefNumber": 109,
+            "percentageEmptyFDefNumber": 0,
+            "percentageNotEmptyFDefNumber": 1,
+            "minFDefNumber": 7,
+            "maxFDefNumber": 7,
+            "avgFDefNumber": 7,
+            "sumFDefNumber": 763
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFDefNumber": 3,
+            "countEmptyFDefNumber": 2,
+            "countNotEmptyFDefNumber": 214,
+            "percentageEmptyFDefNumber": 0.009259259259259259,
+            "percentageNotEmptyFDefNumber": 0.9907407407407407,
+            "minFDefNumber": 0,
+            "maxFDefNumber": 7,
+            "avgFDefNumber": 6.9392523364485985,
+            "sumFDefNumber": 1485
+          }
+        ]
+      }
+    }
+  }
+}
