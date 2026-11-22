@@ -225,9 +225,11 @@ that each part fits one worker:
   case run against our gateway (acceptance 1, 2 without its live half, 4, 5).
   No request to the reference except the reads of the existing oracles.
 - **2b-3 - the live half.** The live twin of the gesture chains (reference and
-  our gateway side by side), the `inferred` hash row, the sanctioned INDEX-view
-  observation, the browser run with a second session (acceptance 2 live, 3);
-  then the merge of the whole branch.
+  our gateway side by side), the `inferred` hash row and the two orders only
+  the reference settles, the sanctioned INDEX-view observation, the WP-067
+  twin writes on the final build (acceptance 2 live).
+- **2b-4 - the browser.** The browser run with a second session, no Node
+  (acceptance 3); then the merge of the whole branch.
 
 From the review of 2b-1, binding on 2b-2:
 
