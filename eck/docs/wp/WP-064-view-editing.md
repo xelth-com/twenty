@@ -279,8 +279,10 @@ second stored number would only fit the history of one run.
   the order `FindAllViews` shows. Every comparison (the round trip where it
   needs it, the offline and live twins, the state replay) compares exactly
   these lists as sets of rows by id, each row still compared as text, with
-  the paths named in the tool. Every other list stays compared in order. No
-  state format 3.
+  the paths named in the tool. By the same reasoning, the order of the events
+  of one cascade within one frame (the groups a group-by change or a switch to
+  a table destroys) is compared as a set; the frontend applies each event on
+  its own. Every other list stays compared in order. No state format 3.
 - **The importer does not stop on an order contradiction** among these lists
   (for example `FindAllViews` and `FindMinimalMetadata.views` placing a view
   differently). It takes the order of `FindAllViews` and counts and reports
