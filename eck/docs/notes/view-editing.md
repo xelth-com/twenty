@@ -835,3 +835,11 @@ Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_
 **The fix** (`stream.rs`): every registration gets a serial (`Inner::serial`, one more per `open_in`); the guard holds it, and its drop removes the entry of its id only when the entry's serial is its own.
 
 **To keep it true:** anything that removes a registration on behalf of a guard must compare the serial; the registry's own removals (full channel, `close_*`) remove by id, which is right because they act on the entry they hold at that moment.
+
+### I. One workspace
+
+**The failing tests.** `crm-views/tests/clauses.rs` `a_view_of_another_workspace_is_refused_by_name` (the recorded `G.view.rename` with the stored view saying `workspaceId: another-workspace`): on the merged code the rename was **applied** (effects, the row renamed). `crm-state/tests/views_state.rs` `view_rows_of_another_workspace_stop_the_import` (the views of the recorded runs given again as REST rows, all of one workspace, then one of them of another): the one-workspace import passed and the mixed one **imported too**.
+
+**The fix.** The rule's write guard (`guard_write`, every write to an existing view and its children goes through it) compares the view's `workspaceId`, where the row has one, with the caller's (`Context.workspace_id`): another is refused by name, `other-workspace` (a new reason in `REASONS`). The importer (`viewimport.rs`) stops when two view rows name different workspaces ("view rows of another workspace stop the import of views"). The offline table is unchanged: `recorded` passes (564 / 389 / 175 / 0; its stored views carry no `workspaceId`, so the guard does not apply there).
+
+**To keep it true:** the importer knows no workspace of its own (the state import is not told which workspace it reads): it can only require that the rows agree; the guard compares with the caller's. A row without `workspaceId` is not refused (the GraphQL answers do not carry it).

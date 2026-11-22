@@ -965,3 +965,33 @@ fn an_order_contradiction_imports_with_its_count_and_another_disagreement_still_
         assert!(e.contains("only GraphQL has"), "{e}");
     }
 }
+
+/// WP-064 stage 3, part I: one workspace. The views of the recorded runs given again as REST rows, each with a workspace: all of one
+/// workspace import; one row of another workspace stops the import of views, by name.
+#[test]
+fn view_rows_of_another_workspace_stop_the_import() {
+    let (st, _) = import_runs(&|_| {}, None).unwrap();
+    let ws = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+    let rows = |other: Option<usize>| -> Vec<Value> {
+        st.views
+            .of_kind(Kind::View)
+            .into_iter()
+            .enumerate()
+            .map(|(i, h)| {
+                let mut v = h.row.to_value();
+                v["workspaceId"] = json!(if Some(i) == other {
+                    "another-workspace"
+                } else {
+                    ws
+                });
+                v
+            })
+            .collect()
+    };
+    import_runs(&|_| {}, Some(&rows(None))).expect("the views of one workspace import");
+    let e = import_runs(&|_| {}, Some(&rows(Some(1))))
+        .err()
+        .expect("a view of another workspace stops the import")
+        .to_string();
+    assert!(e.contains("workspace"), "{e}");
+}

@@ -306,10 +306,24 @@ pub(crate) fn extract(
 
     // ---- the rows --------------------------------------------------------------------------------------------------------------
     let mut rows: BTreeMap<Kind, BTreeMap<String, (Row, BTreeSet<String>)>> = BTreeMap::new();
+    // one workspace (WP-064 stage 3, part I): every view row that names its workspace names the same one
+    let mut workspace: Option<(String, String)> = None;
     for kind in KINDS {
         let keys = flat_keys(kind);
         let mut out = BTreeMap::new();
         for (id, m) in flat.remove(&kind).unwrap_or_default() {
+            if let Some(Value::String(w)) = m.get("workspaceId") {
+                match &workspace {
+                    None => workspace = Some((w.clone(), format!("{} {id}", type_of(kind)))),
+                    Some((first, by)) if first != w => {
+                        return err(format!(
+                            "{} {id} is of the workspace {w}, {by} of the workspace {first}: view rows of another workspace stop the import of views",
+                            type_of(kind)
+                        ))
+                    }
+                    Some(_) => {}
+                }
+            }
             let absent: BTreeSet<String> = keys
                 .iter()
                 .filter(|k| !m.contains_key(*k))

@@ -160,6 +160,17 @@ impl Run<'_> {
 
     /// Whether the caller may write to the view: the clauses of rule 15 within decisions 1-3.
     fn guard_write(&self, view: &ViewRow) -> Res<()> {
+        // one workspace (WP-064 stage 3, part I): a view that says it belongs to another workspace than the caller's is never written
+        if view
+            .workspace_id
+            .as_deref()
+            .is_some_and(|w| w != self.cx.workspace_id)
+        {
+            return unsupported(
+                "other-workspace",
+                "the view belongs to another workspace than the caller's",
+            );
+        }
         if !self.served_type(&view.view_type) {
             return unsupported("view-type", format!("a view of type {}", view.view_type));
         }

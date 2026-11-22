@@ -1366,3 +1366,28 @@ fn a_filter_value_is_jsonb_ordered_in_the_answer_and_as_sent_in_the_event() {
         ["isCurrentWorkspaceMemberSelected", "selectedRecordIds"]
     );
 }
+
+/// WP-064 stage 3, part I: the write guard compares the workspace of the view with the caller's: a view of another workspace is
+/// refused by name; the same view of the caller's workspace is written as before.
+#[test]
+fn a_view_of_another_workspace_is_refused_by_name() {
+    let t = table();
+    let c = case(&t, "G.view.rename").clone();
+    let set = |ws: String| {
+        move |w: &mut Value| {
+            if let Some(views) = w["views"].as_object_mut() {
+                for v in views.values_mut() {
+                    v["workspaceId"] = json!(ws.clone());
+                }
+            }
+        }
+    };
+    match run_case_in(&t, &c, false, &set("another-workspace".into())).1 {
+        Outcome::Unsupported(u) => assert_eq!(u.code, "other-workspace"),
+        other => panic!("{other:?}"),
+    }
+    assert!(matches!(
+        run_case_in(&t, &c, false, &set(t.context.workspace_id.clone())).1,
+        Outcome::Effects(_)
+    ));
+}
