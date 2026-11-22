@@ -216,6 +216,35 @@ half needs no database engine.
   never a type or visibility change. The before/after state proves the view is
   as found, `updatedAt` and the hash tokens excepted.
 
+**Stage 2b split (2026-11-22, after stage 2b-1).** Stage 2b-1 (done) made the
+engine carry state format 2 and import the REST lists. The rest is split so
+that each part fits one worker:
+
+- **2b-2 - the write path, against our gateway only.** The store transaction,
+  the gateway routing and gate, the stream, and the twin of every recorded
+  case run against our gateway (acceptance 1, 2 without its live half, 4, 5).
+  No request to the reference except the reads of the existing oracles.
+- **2b-3 - the live half.** The live twin of the gesture chains (reference and
+  our gateway side by side), the `inferred` hash row, the sanctioned INDEX-view
+  observation, the browser run with a second session (acceptance 2 live, 3);
+  then the merge of the whole branch.
+
+From the review of 2b-1, binding on 2b-2:
+
+- The state revision restarts with every import, so the transaction compares
+  the mark's **generation and revision** together, never the revision alone.
+- The mark, the rows and the control are read in **one** read when the
+  in-memory state is (re)built (today `read_state_rows` reads the mark in a
+  query of its own, and assumes format 2 when there is no mark: with writes
+  that is no longer good enough - no mark is an error there).
+- A failed transaction is classified from its per-statement errors (a revision
+  that moved, a `TransactionConflict` - read again and apply the rule again -
+  against a fault - refused), as `eck/docs/notes/surrealdb-4.0.1.md` says the
+  Rust SDK reports them.
+- The copy `wp069-store` holds a company `a0690000-0000-4000-8000-000000000069`
+  ("wp069 store check") the reference does not have; `wp064-store` no longer
+  does. New store copies are made from `wp064-store`.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
