@@ -14,6 +14,14 @@
 // Classes (as `perm-twin.mjs`): equal (status and whole body equal under those masks, key for key), by name (ours is `eck_unsupported`:
 // listed with its reason, never counted equal), not compared (with its reason: the case depends on a row an earlier by-name refusal left
 // out of our store, and our answer differs because of it), different (the only failure).
+// THE SET-COMPARED PATHS (WP-064 stage 2b-3b, the supervisor's decision after the first live run): ONLY these lists are compared as sets
+// of rows by id (each row still compared as text, key order included); every other list is compared in order, the lists of the events
+// and of every read included. They are the reference's heap order (it lists a view's children in an answer in the order its database
+// holds them, an updated row last), which no rule produces and no client asks for:
+//   1. the children's lists inside the answer of a MUTATION:  /data/<mutation>/{viewFields, viewFieldGroups, viewFilters,
+//      viewFilterGroups, viewSorts, viewGroups}
+//   2. `FindMinimalMetadata.views`, in the checkpoints: the views of the tool are compared as a sorted set of ids.
+// Each is counted in the output (`setCompared`: lists and rows per path; `checkpoints.minimalCompared` for the second).
 // Besides the answers: the checkpoints of the chains (`*.after.json`: the hashes that moved, the views of the tool in
 // FindMinimalMetadata, the difference of the 19 start-up reads), and the frames a second stream of ours receives on the events cases.
 import fs from 'node:fs';
@@ -72,12 +80,18 @@ const bind = (exp, mine) => {
 };
 
 /** `exp` (recorded) against `mine` (ours); resolves null when equal under the masks, else the first path that differs. `req` is the text of the recorded request. */
+const SET_LIST = /^\/data\/\w+\/(viewFields|viewFieldGroups|viewFilters|viewFilterGroups|viewSorts|viewGroups)$/;
+let inMutationAnswer = false; // set by `runCase` for the answer it compares: the set paths apply to the answer of a mutation only
+const setCompared = {}; // 'answer: <list>' -> { lists, rows }
 const deepEq = (exp, mine, req, p = '') => {
   if (Array.isArray(exp) || Array.isArray(mine)) {
     if (!Array.isArray(exp) || !Array.isArray(mine)) return `${p}: ${typeof exp} against ${typeof mine}`;
     if (exp.length !== mine.length) return `${p}: ${exp.length} items recorded, ${mine.length} ours`;
     const keyed = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.id === 'string';
-    if (exp.every(keyed) && mine.every(keyed) && !p.endsWith('/updatedFields')) {
+    if (inMutationAnswer && SET_LIST.test(p) && exp.every(keyed) && mine.every(keyed)) {
+      const key = `answer: ${p.split('/').pop()}`;
+      setCompared[key] ??= { lists: 0, rows: 0 };
+      setCompared[key].lists += 1; setCompared[key].rows += exp.length;
       const free = [...mine]; const rest = [];
       for (const x of exp) {
         const at = free.findIndex((y) => y.id === boundOr(x.id));
@@ -172,7 +186,9 @@ const runCase = async (c) => {
     return { c, class: 'byName', status: r.status };
   }
   const sameStatus = r.status === rec.response.status;
+  inMutationAnswer = /^\s*mutation\b/.test(request.query ?? '');
   const d = sameStatus ? deepEq(rec.response.body, r.body, reqText) : `HTTP ${rec.response.status} recorded, ${r.status} ours`;
+  inMutationAnswer = false;
   if (!d) { tally.equal += 1; note(part, 'equal'); if (touches) markWindows(); return { c, class: 'equal', status: r.status }; }
   if (touches) {
     tally.notCompared += 1; note(part, 'notCompared');
@@ -343,6 +359,7 @@ const main = async () => {
   const report = {
     note: 'view-twin.mjs against our gateway; nothing was sent to the reference',
     tally, perPart,
+    setCompared: { note: 'compared as sets of rows by id (each row as text); every other list in order', paths: setCompared, minimalViewsOfTheTool: { note: 'FindMinimalMetadata.views in the checkpoints: the views of the tool as a sorted set of ids', checkpoints: cp.minimalCompared } },
     byNameReasons: [...byNameReasons].sort((a, b) => b[1] - a[1]),
     notComparedReasons: [...notComparedReasons],
     differences,
@@ -354,7 +371,7 @@ const main = async () => {
   };
   fs.writeFileSync(path.join(OUT, 'view-twin.json'), `${JSON.stringify(report, null, 2)}\n`);
   fs.writeFileSync(path.join(OUT, 'view-twin-cases.json'), `${JSON.stringify(log)}\n`);
-  console.log(JSON.stringify({ tally, perPart, checkpoints: cp, events: ev, startUpReads: report.startUpReads }, null, 1));
+  console.log(JSON.stringify({ tally, perPart, setCompared: report.setCompared, checkpoints: cp, events: ev, startUpReads: report.startUpReads }, null, 1));
   console.log(`by name: ${byNameReasons.size} reasons; not compared: ${[...notComparedReasons.values()].reduce((a, b) => a + b, 0)}; differences: ${differences.length}; checkpoint differences: ${cpDifferences.length}; event differences: ${evDifferences.length}`);
   process.exit(differences.length || cpDifferences.length || evDifferences.length ? 1 : 0);
 };

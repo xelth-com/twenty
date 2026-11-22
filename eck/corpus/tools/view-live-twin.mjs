@@ -17,6 +17,16 @@
 // `universalIdentifier` of a row) and the hash tokens are bound by position/consistency (one binding per id: reference -> ours, used to
 // rewrite later requests to ours). Times are masked (both sides a time). Everything else, key for key and in list order, counts.
 //
+// THE SET-COMPARED PATHS (WP-064 stage 2b-3b, the supervisor's decision after the first live run): ONLY these lists are compared as sets
+// of rows by id (each row still compared as text, key order included); every other list - the lists of the events, of every other read,
+// FindAllViews included - is compared in order. They are the reference's heap order (a view's children in the answer of a mutation, and
+// `FindMinimalMetadata.views`, come in the order its database holds them, an updated row last), which no rule produces and no client asks for:
+//   1. `answer: viewFields | viewFieldGroups | viewFilters | viewFilterGroups | viewSorts | viewGroups`: the children's lists inside the
+//      answer of a mutation (path /data/<mutation>/<list>);
+//   2. `FindMinimalMetadata.views` (path /data/minimalMetadata/views), in every comparison of that read.
+// A row is paired by its id (the ids both sides were given, and the bound ids of what the server made); rows the server made on both sides
+// that no id pairs are paired in order. The output counts every set comparison (lists and rows per path).
+//
 // Classes (as `perm-twin.mjs`): equal, by name (ours is `eck_unsupported`: with its reason, never counted equal), not compared (with its
 // reason), different (the only failure). A control run (both sides OURS: `ECK_PERM_LOCAL=1 ECK_PERM_HOST=<2nd gateway host:port>
 // ECK_REFERENCE=<2nd gateway>`) proves the comparison before the reference is asked.
@@ -52,6 +62,7 @@ const FR = corpusFragments(reqs);
 const D = buildDocs(FR);
 const READS = stateReads(reqs);
 const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
+const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : null);
 const ALLVIEWS = READS.list.find((x) => x.name === 'FindAllViews');
 const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'view-writes', 'events', 'V.stream.admin.json'), 'utf8')).subscription;
 
@@ -153,12 +164,40 @@ const bind = (exp, mine) => {
   return a === mine && b === exp;
 };
 const subst = (value) => (bound.size ? JSON.parse(JSON.stringify(value).replace(UUIDS, (u) => bound.get(u) ?? u)) : value);
-/** null when equal under the masks, else the first path that differs. Lists are compared in order; objects key for key, key order included. */
-const cmp = (exp, mine, p = '') => {
+// the set-compared paths (see the header): a function path -> the name of the list, or null
+const SET_LIST = /^\/data\/\w+\/(viewFields|viewFieldGroups|viewFilters|viewFilterGroups|viewSorts|viewGroups)$/;
+const setOfAnswer = (p) => { const m = SET_LIST.exec(p); return m ? `answer: ${m[1]}` : null; };
+const setOfMinimal = (p) => (p === '/data/minimalMetadata/views' ? 'FindMinimalMetadata.views' : null);
+const setCompared = {}; // name -> { lists, rows }
+/** null when equal under the masks, else the first path that differs. Lists are compared in order, except the set-compared paths `setOf` names;
+ *  objects key for key, key order included. */
+const cmp = (exp, mine, p = '', setOf = null) => {
   if (Array.isArray(exp) || Array.isArray(mine)) {
     if (!Array.isArray(exp) || !Array.isArray(mine)) return `${p}: ${typeof exp} against ${typeof mine}`;
     if (exp.length !== mine.length) return `${p}: ${exp.length} items at the reference, ${mine.length} ours`;
-    for (let i = 0; i < exp.length; i++) { const d = cmp(exp[i], mine[i], `${p}[${i}]`); if (d) return d; }
+    const label = setOf ? setOf(p) : null;
+    const keyed = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.id === 'string';
+    if (label && exp.every(keyed) && mine.every(keyed)) {
+      setCompared[label] ??= { lists: 0, rows: 0 };
+      setCompared[label].lists += 1; setCompared[label].rows += exp.length;
+      if (new Set(exp.map((x) => x.id)).size !== exp.length || new Set(mine.map((x) => x.id)).size !== mine.length) return `${p}: an id twice in a list`;
+      const free = [...mine]; const rest = [];
+      for (const e of exp) {
+        const at = free.findIndex((m) => m.id === e.id || bound.get(e.id) === m.id || boundBack.get(m.id) === e.id);
+        if (at < 0) { rest.push(e); continue; }
+        const [m] = free.splice(at, 1);
+        const d = cmp(e, m, `${p}[${e.id.slice(0, 8)}]`); if (d) return d;
+      }
+      // the rows the server made on both sides, which no id pairs, in order; a row that is only on one side is a difference
+      for (const e of rest) {
+        const at = free.findIndex((m) => !clientMade.has(e.id) && !clientMade.has(m.id));
+        if (at < 0) return `${p}: the row ${e.id} is not in ours`;
+        const [m] = free.splice(at, 1);
+        const d = cmp(e, m, `${p}[made ${e.id.slice(0, 8)}]`); if (d) return d;
+      }
+      return free.length ? `${p}: the row ${free[0].id} is only ours` : null;
+    }
+    for (let i = 0; i < exp.length; i++) { const d = cmp(exp[i], mine[i], `${p}[${i}]`, setOf); if (d) return d; }
     return null;
   }
   if (exp && typeof exp === 'object') {
@@ -166,7 +205,7 @@ const cmp = (exp, mine, p = '') => {
     const ke = Object.keys(exp); const km = Object.keys(mine);
     for (const k of ke) if (!(k in mine)) return `${p}/${k}: missing in ours`;
     for (const k of km) if (!(k in exp)) return `${p}/${k}: not at the reference`;
-    for (const k of ke) { const d = cmp(exp[k], mine[k], `${p}/${k}`); if (d) return d; }
+    for (const k of ke) { const d = cmp(exp[k], mine[k], `${p}/${k}`, setOf); if (d) return d; }
     if (ke.join('\n') !== km.join('\n')) return `${p}: the keys are the same in another order (reference ${ke.slice(0, 6).join(',')}.. ours ${km.slice(0, 6).join(',')}..)`;
     return null;
   }
@@ -300,7 +339,7 @@ const dual = async (id, title, docName, variables, { full = false, read = false 
     window_ = `${id}: ${String(o.body.errors[0].message).slice(0, 100)}`;
     nc('state', id, `a write ours refused by name (${String(o.body.errors[0].message).replace(UUIDS, '<id>').slice(0, 80)}); the reference accepted it, so the two states differ from here on`);
   } else {
-    const d = r.status === o.status ? cmp(r.body, o.body) : `HTTP ${r.status} at the reference, ${o.status} ours`;
+    const d = r.status === o.status ? cmp(r.body, o.body, '', /^\s*mutation\b/.test(doc.query) ? setOfAnswer : null) : `HTTP ${r.status} at the reference, ${o.status} ours`;
     if (!d) { c.answers.equal += 1; step.answers = 'equal'; } else if (window_) { c.answers.notCompared += 1; step.answers = 'not compared'; nc('answer', id, 'the state differs after a write ours refused by name'); } else { c.answers.different += 1; step.answers = 'different'; differences.push({ chain: curChain, case: id, what: 'answer', why: d, ref: JSON.stringify(r.body).slice(0, 300), ours: JSON.stringify(o.body).slice(0, 300) }); }
   }
   const wrote = !r.body?.errors && !o.body?.errors;
@@ -321,7 +360,7 @@ const dual = async (id, title, docName, variables, { full = false, read = false 
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.full.notCompared += 1; nc('19 reads', id, 'the state differs after a write ours refused by name'); } else {
         const bad = [];
-        for (const rd of READS.list) { const d = cmp(sr[rd.slot].body, so[rd.slot].body); if (d) bad.push({ slot: rd.slot, why: d }); }
+        for (const rd of READS.list) { const d = cmp(sr[rd.slot].body, so[rd.slot].body, '', readSets(rd)); if (d) bad.push({ slot: rd.slot, why: d }); }
         c.full.compared += 1;
         if (bad.length) step.lists = listsDiff(sr[ALLVIEWS.slot].body, so[ALLVIEWS.slot].body);
         if (!bad.length) { c.full.equal += 1; step.full = 'equal'; } else { c.full.different += 1; step.full = `different: ${bad.map((b) => b.slot).join(', ')}`; differences.push({ chain: curChain, case: id, what: '19 reads', why: bad.map((b) => `${b.slot} ${b.why}`).slice(0, 4).join(' | ') }); }
@@ -336,7 +375,7 @@ const dual = async (id, title, docName, variables, { full = false, read = false 
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.reads.notCompared += 1; nc('FindAllViews / FindMinimalMetadata', id, 'the state differs after a write ours refused by name'); step.reads = 'not compared'; } else {
         const bad = [];
-        for (const x of rd) { const d = cmp(sr[x.slot].body, so[x.slot].body); if (d) bad.push({ slot: x.slot, why: d }); }
+        for (const x of rd) { const d = cmp(sr[x.slot].body, so[x.slot].body, '', readSets(x)); if (d) bad.push({ slot: x.slot, why: d }); }
         c.reads.compared += 1;
         if (bad.length) step.lists = listsDiff(sr[ALLVIEWS.slot].body, so[ALLVIEWS.slot].body);
         if (!bad.length) { c.reads.equal += 1; step.reads = 'equal'; } else { c.reads.different += 1; step.reads = `different: ${bad.map((b) => b.slot).join(', ')}`; differences.push({ chain: curChain, case: id, what: 'reads', why: bad.map((b) => `${b.slot} ${b.why}`).join(' | ') }); }
@@ -364,7 +403,7 @@ const runStart = async () => {
   lastHashes.ref = hashesOf(last.ref[MINMETA.slot].body); lastHashes.ours = hashesOf(last.ours[MINMETA.slot].body);
   // the control of the whole comparison: the 19 reads before any write, reference against ours
   const bad = [];
-  for (const rd of READS.list) for (const who of ['key', 'admin']) { const d = cmp(proof.ref.before[who][rd.slot].body, proof.ours.before[who][rd.slot].body); if (d) bad.push({ slot: rd.slot, who, why: d }); }
+  for (const rd of READS.list) for (const who of ['key', 'admin']) { const d = cmp(proof.ref.before[who][rd.slot].body, proof.ours.before[who][rd.slot].body, '', readSets(rd)); if (d) bad.push({ slot: rd.slot, who, why: d }); }
   proof.baseline = { compared: READS.list.length * 2, different: bad.length, first: bad.slice(0, 6) };
   console.log(`baseline: the 19 start-up reads as key and as admin, reference against ours: ${bad.length} different of ${READS.list.length * 2}`);
   for (const b of bad.slice(0, 6)) console.log(`  ${b.who} ${b.slot}: ${b.why}`);
@@ -632,7 +671,7 @@ const main = async () => {
   const sum = Object.values(chains).reduce((t, c) => { t.steps += c.steps; for (const k of ['answers', 'hashes', 'reads', 'frames', 'full']) for (const [kk, v] of Object.entries(c[k])) t[k][kk] = (t[k][kk] ?? 0) + v; return t; }, mk());
   const report = {
     run: RUN, control: CONTROL, note: CONTROL ? 'a control run: both sides are our gateways' : 'view-live-twin.mjs: the reference (127.0.0.1:3411) against our gateway, side by side',
-    total: sum, chains, baseline: proof.baseline,
+    total: sum, setCompared: { note: 'compared as sets of rows by id (each row as text); every other list in order', paths: setCompared }, chains, baseline: proof.baseline,
     notCompared, notComparedReasons: [...notCoveredWhy], differences, steps: ALL_STEPS,
     startUpReads: { ref: proof.ref.after && { keyReads: proof.ref.after.keyReads.filter((x) => !x.same), adminReads: proof.ref.after.adminReads.filter((x) => !x.same) }, ours: proof.ours.after && { keyReads: proof.ours.after.keyReads.filter((x) => !x.same), adminReads: proof.ours.after.adminReads.filter((x) => !x.same) } },
     leftover, referenceRequests: L.stats.requests, referenceRetries: L.stats.retries, failedSignIns: { reference: L.stats.failedSignIns, ours: oursFailedSignIns },
@@ -642,6 +681,7 @@ const main = async () => {
   fs.writeFileSync(path.join(OUT, `view-live-twin.${RUN}.json`), `${JSON.stringify(report, null, 2)}\n`);
   const summary = opt('summary', '');
   if (summary) fs.writeFileSync(path.resolve(summary), `${JSON.stringify({ ...report, steps: ALL_STEPS.map((s) => ({ id: s.id, chain: s.chain, op: s.op, answers: s.answers, hashes: s.hashes, reads: s.reads, full: s.full, frames: s.frames })) }, null, 2)}\n`);
+  console.log(`set-compared paths: ${Object.entries(setCompared).map(([k, v]) => `${k} ${v.lists} lists / ${v.rows} rows`).join('; ') || 'none'}`);
   console.log(JSON.stringify({ total: sum, baseline: proof.baseline, chains: Object.fromEntries(Object.entries(chains).map(([k, c]) => [k, c])) }, null, 1));
   console.log(`not compared: ${notCompared.length}; differences: ${differences.length}; left on the reference ${leftover.ref}, ours ${leftover.ours}; reference requests ${L.stats.requests}, failed sign-ins ${L.stats.failedSignIns}`);
   for (const d of differences.slice(0, 12)) console.log(`  DIFFERENT ${d.case} (${d.what}): ${d.why}`);
