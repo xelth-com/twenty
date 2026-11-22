@@ -542,7 +542,7 @@ It refuses to run unless the target is local. It sends the recorded request of e
 
 ## Stage 2b-3: the live half (WP-064, 2026-11-22)
 
-What this stage did against the **live reference** (`http://127.0.0.1:3411`; only views of its own and the one INDEX view of part 3 were written): a live twin of the gesture chains, the things only the live reference settles, and the sanctioned observation on one INDEX view. **The live twin does not give 0 different yet.** It found five things in the reference that the offline table could not see; three are fixed here, two are decisions for the supervisor (last section). Part 4 (the WP-067 twin writes) was not run: see "Where this stopped".
+What this stage did against the **live reference** (`http://127.0.0.1:3411`; only views of its own and the one INDEX view of part 3 were written): a live twin of the gesture chains, the things only the live reference settles, and the sanctioned observation on one INDEX view. **The live twin does not give 0 different yet.** It found five things in the reference that the offline table could not see; three are fixed here, two are decisions for the supervisor (last section). The WP-067 twin writes on this build are in the last section: unchanged numbers.
 
 ### The live twin (`corpus/tools/view-live-twin.mjs`)
 
@@ -589,7 +589,7 @@ Our gateway died with `thread 'tokio-rt-worker' panicked at tokio-1.54.1/src/run
 
 ### Where this stopped, what is left, and the decisions
 
-* **Part 4 (the WP-067 twin writes) was not run**; no number for it.
+* **Part 4, the WP-067 twin writes on this build** (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours named `eck-r1-test`, our gateway on a fresh copy of `wp064-store`, the gateway built with this stage's changes): **sent 593, equal 564, refused 29 by name, different 0; read-backs 261, equal 261; clean-up 16 destroy calls, records left on either side 0** - the numbers of WP-067, so the record path did not move under the stage 2b-2 routing. The refusals by reason: 16 rich text given as Markdown, 8 `upsert`, 4 the value of the unique field `emails` of `person` already held, 1 the unique field `domainName` of `company`. 665 mutations asked, 72 skipped because their record's create was refused. It left on the reference what its worker makes by side effect (workflow runs and timeline entries that name its test records), as in WP-067.
 * **Decision 1 (the two orders, item 4).** One order cannot serve both: the state has one `ord` per row. With the change made here (a group keeps its place) `FindAllViews` agrees for groups and the answers of `updateView` do not (6 answers of the board chain); fields are left as they were (answers equal, `FindAllViews` lists differ in the table chain: 34 of 71 reads differ, from the first `G.field.hide`). The honest fix is a second stored number per row (creation order), which changes the stored row of format 2: a state format 3 and a new import. Not done.
 * **Decision 2.** `FindMinimalMetadata.views` is a heap order: the twin must compare it as a set (not done), and the rule's physical order for it is only as good as one observation.
 * Open frame difference in run 3: `G.kan.to-table` (the order of the destroyed groups after a reorder and a hide; follows from decision 1).
