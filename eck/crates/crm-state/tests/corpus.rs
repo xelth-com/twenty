@@ -168,6 +168,16 @@ fn the_corpus_reads_of_workspace_state() {
                         t.different.push(format!("{session} #{seq}: {d}"));
                     }
                 }
+                Ok(Outcome::AnsweredWithErrors { errors, data }) => {
+                    let got = serde_json::json!({ "errors": errors, "data": data });
+                    if got.to_string() == rec["response"]["body"].to_string() {
+                        t.equal += 1;
+                    } else {
+                        t.different.push(format!(
+                            "{session} #{seq}: answered NOT_FOUND, not as recorded"
+                        ));
+                    }
+                }
                 Ok(Outcome::Invalid(e)) => t
                     .different
                     .push(format!("{session} #{seq}: invalid: {}", e.message)),

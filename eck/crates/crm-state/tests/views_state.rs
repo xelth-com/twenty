@@ -592,3 +592,93 @@ fn what_the_reader_refused_before_it_still_refuses() {
         assert_eq!(e.kind, kind, "{q}: {e}");
     }
 }
+
+/// A read by id of a view row that is not there (WP-064 stage 2b-1): the reference answers `NOT_FOUND` with `data.<root>` null
+/// (`E.destroy.after.*`, a destroyed view and its children read by id). The reader gives the recorded answer, as text, key
+/// order included, for the five roots it serves; the roots it does not serve at all, and an id that is not a uuid, stay refused.
+#[test]
+fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_recording_shows_it()
+{
+    use crm_state::reader::{Outcome, Reader};
+    let (schema, cfg, state) = base();
+    let r = Reader::new(&schema, &cfg, &state);
+    let dir = common::eck().join("contract/v2.59.3/view-writes/effects");
+    let mut answered = std::collections::BTreeMap::new();
+    let mut refused = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        let Some(case) = name.strip_prefix("E.destroy.after.") else {
+            continue;
+        };
+        let case = case.trim_end_matches(".json");
+        if case.starts_with("list.") {
+            continue; // lists by the id of a view that is gone: not a read by id (still refused)
+        }
+        let rec = common::read_json(&format!("contract/v2.59.3/view-writes/effects/{name}"));
+        let root = rec["response"]["body"]["data"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .next()
+            .unwrap()
+            .clone();
+        let outcome = r.read(
+            rec["request"]["query"].as_str().unwrap(),
+            rec["request"]["operationName"].as_str(),
+            &rec["request"]["variables"],
+        );
+        match outcome {
+            Ok(Outcome::AnsweredWithErrors { errors, data }) => {
+                let body = json!({"errors": errors, "data": data});
+                assert_eq!(
+                    body.to_string(),
+                    rec["response"]["body"].to_string(),
+                    "{case}: equal as text"
+                );
+                *answered.entry(root).or_insert(0) += 1;
+            }
+            Err(e) => refused.push((root, e.kind)),
+            other => panic!("{case}: {other:?}"),
+        }
+    }
+    assert_eq!(
+        answered.into_iter().collect::<Vec<_>>(),
+        vec![
+            ("getView".to_string(), 1),
+            ("getViewField".to_string(), 2),
+            ("getViewFieldGroup".to_string(), 1),
+            ("getViewFilter".to_string(), 2),
+            ("getViewGroup".to_string(), 2),
+        ]
+    );
+    refused.sort();
+    assert_eq!(
+        refused,
+        vec![
+            ("getViewFilterGroup".to_string(), "root"),
+            ("getViewSort".to_string(), "root"),
+        ],
+        "the roots that are not served are refused whatever the id"
+    );
+    // a row that IS there is answered as before, an id that is not a uuid is refused by name
+    let id = state
+        .views
+        .rows
+        .keys()
+        .find(|(k, _)| *k == Kind::View)
+        .unwrap()
+        .1
+        .clone();
+    let Ok(Outcome::Answered(_)) = r.read(
+        &format!("{{ getView(id: \"{id}\") {{ id }} }}"),
+        None,
+        &Value::Null,
+    ) else {
+        panic!()
+    };
+    let e = r
+        .read("{ getView(id: \"nope\") { id } }", None, &Value::Null)
+        .unwrap_err();
+    assert_eq!(e.kind, "argument-form");
+}

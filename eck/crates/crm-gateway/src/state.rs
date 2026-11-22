@@ -133,6 +133,10 @@ impl StateServing {
         let reader = Reader::new(&self.schema, &self.config, &state);
         match reader.read(query, None, &Value::Null) {
             Ok(Outcome::Answered(data)) => Ok(data),
+            Ok(Outcome::AnsweredWithErrors { errors, .. }) => Err(format!(
+                "an internal state read was answered with errors: {}",
+                Value::Array(errors)
+            )),
             Ok(Outcome::Invalid(e)) => Err(format!(
                 "an internal state read is invalid: {}",
                 e.to_json()
@@ -328,6 +332,14 @@ impl StateServing {
                             "state read served natively"
                         );
                         StateVerdict::Answer(json!({ "data": data }))
+                    }
+                    Ok(Outcome::AnsweredWithErrors { errors, data }) => {
+                        info!(
+                            operation = operation_name.unwrap_or(""),
+                            "state read of a row that is not there: answered NOT_FOUND as the reference does"
+                        );
+                        // the reference's order: `errors` before `data`
+                        StateVerdict::Answer(json!({ "errors": errors, "data": data }))
                     }
                     Ok(Outcome::Invalid(e)) => {
                         info!(

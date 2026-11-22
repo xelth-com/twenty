@@ -25,6 +25,9 @@ use crate::Refusal;
 pub enum Outcome {
     /// The `data` of the answer, the keys in the order of the request.
     Answered(Value),
+    /// A read by id of a view row that is not there (WP-064): the reference answers `NOT_FOUND` with `data.<root>` null, the
+    /// other roots as they are. `errors` are the entries of the answer, `data` its `data`.
+    AnsweredWithErrors { errors: Vec<Value>, data: Value },
     /// The request is invalid; this is the reference's error for it.
     Invalid(Invalid),
 }
@@ -117,12 +120,21 @@ impl<'a> Reader<'a> {
             return Ok(Outcome::Invalid(invalid));
         }
         let mut data = Map::new();
+        let mut errors: Vec<Value> = Vec::new();
         for c in roots {
             let fdef = self
                 .schema
                 .field(&self.schema.query, &c.name)
                 .ok_or_else(|| Refusal::new("root", format!("Query has no field {}", c.name)))?;
             let args = resolve_args(&c.field.arguments, &ctx.variables)?;
+            if let Some(message) = self.state.not_found(&c.name, &args) {
+                errors.push(serde_json::json!({
+                    "message": message,
+                    "extensions": { "code": "NOT_FOUND", "userFriendlyMessage": "An error occurred." }
+                }));
+                data.insert(c.name.clone(), Value::Null);
+                continue;
+            }
             let top = self.resolve_root(&c.name, &args)?;
             let mut path = vec![c.name.clone()];
             data.insert(
@@ -130,7 +142,14 @@ impl<'a> Reader<'a> {
                 self.project(&ctx, &fdef.ty, &c.selections, &top, &mut path)?,
             );
         }
-        Ok(Outcome::Answered(Value::Object(data)))
+        if errors.is_empty() {
+            Ok(Outcome::Answered(Value::Object(data)))
+        } else {
+            Ok(Outcome::AnsweredWithErrors {
+                errors,
+                data: Value::Object(data),
+            })
+        }
     }
 
     /// The stored top of a root field asked with `args`: stored under exactly those arguments, or
