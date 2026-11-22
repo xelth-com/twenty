@@ -713,6 +713,19 @@ pub fn state_report(
             c.type_name, c.id, c.field, c.first_path, c.second_path
         );
     }
+    // not conflicts and not a stop: the order of a view's children is not contract; the order `FindAllViews` shows is taken
+    let _ = writeln!(
+        out,
+        "order contradictions (the order FindAllViews shows is taken): {}",
+        fetch.state.order_contradictions.len()
+    );
+    for c in &fetch.state.order_contradictions {
+        let _ = writeln!(
+            out,
+            "  {} - {}: {} rows, {} neighbouring pairs the other way round",
+            c.type_name, c.source, c.rows, c.inversions
+        );
+    }
     let _ = writeln!(out, "left out: {}", fetch.left_out.join(", "));
     for (field, variables, why) in &fetch.failures {
         let _ = writeln!(out, "FAILED {field} {variables}: {why}");

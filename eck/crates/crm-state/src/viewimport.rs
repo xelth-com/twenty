@@ -8,7 +8,8 @@
 //!   then derived), the REST list rows, when given, are the base (a key both have must agree, a disagreement is a
 //!   [`Conflict`]; a row only one source has stops the import of views, with the reason);
 //! * the physical order of every table is the merge of the orders the answers showed (the nested lists of a view, the
-//!   whole-table roots, `MinimalMetadata.views`); two answers that contradict each other are a conflict;
+//!   whole-table roots, `MinimalMetadata.views`); two answers that contradict each other are an
+//!   [`OrderContradiction`] (counted and reported, never a conflict and never a stop): the order `FindAllViews` shows is taken;
 //! * `MinimalMetadata.collectionHashes` becomes the stored tokens, `MinimalMetadata.views` is derived;
 //! * the roots that list the rows are dropped (they are derived), and nothing left may still refer to a type that is gone.
 
@@ -17,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crm_views::rows::{Kind, Row};
 use serde_json::{Map, Value};
 
-use crate::norm::{Conflict, EntityKey, RootKey, State};
+use crate::norm::{Conflict, EntityKey, OrderContradiction, RootKey, State};
 use crate::viewstate::{
     flat_keys, is_row_root, is_row_type, kind_of, list_of, type_of, Held, KINDS,
 };
@@ -414,54 +415,60 @@ pub(crate) fn extract(
     let mut view_order: Vec<String> = Vec::new();
     for kind in KINDS {
         let ids: Vec<&String> = rows[&kind].keys().collect();
-        let mut seqs: Vec<Vec<String>> = Vec::new();
+        // every answer's order of this table, named by where it was seen; the order of `FindAllViews` (`getViews`, the nested
+        // lists of its views) comes first and is the one taken when the answers contradict each other
+        let mut seqs: Vec<(String, Vec<String>)> = Vec::new();
         let mut initial: Vec<String> = Vec::new();
         if kind == Kind::View {
-            if let Some(s) = &minimal_seq {
-                seqs.push(s.clone());
-                initial.extend(s.iter().cloned());
-            }
             if let Some(s) = root_ids("getViews") {
+                seqs.push(("getViews".into(), s.clone()));
                 initial.extend(s);
+            }
+            if let Some(s) = &minimal_seq {
+                seqs.push(("MinimalMetadata.views".into(), s.clone()));
+                initial.extend(s.iter().cloned());
             }
         } else {
             for vid in &view_order {
                 if let Some(l) = nested.get(&kind).and_then(|m| m.get(vid)) {
-                    seqs.push(l.clone());
+                    seqs.push((format!("the {} of view {vid}", list_of(kind)), l.clone()));
                     initial.extend(l.iter().cloned());
                 }
             }
             let global = match kind {
-                Kind::ViewFilter => root_ids("getViewFilters"),
-                Kind::ViewFilterGroup => root_ids("getViewFilterGroups"),
-                Kind::ViewSort => root_ids("getViewSorts"),
-                Kind::ViewGroup => root_ids("getViewGroups"),
+                Kind::ViewFilter => root_ids("getViewFilters").map(|s| ("getViewFilters", s)),
+                Kind::ViewFilterGroup => {
+                    root_ids("getViewFilterGroups").map(|s| ("getViewFilterGroups", s))
+                }
+                Kind::ViewSort => root_ids("getViewSorts").map(|s| ("getViewSorts", s)),
+                Kind::ViewGroup => root_ids("getViewGroups").map(|s| ("getViewGroups", s)),
                 _ => None,
             };
-            if let Some(g) = global {
-                seqs.push(g);
+            if let Some((name, g)) = global {
+                seqs.push((name.into(), g));
             }
         }
         initial.extend(ids.iter().map(|s| (*s).clone()));
         let mut seen = BTreeSet::new();
         initial.retain(|i| rows[&kind].contains_key(i) && seen.insert(i.clone()));
-        let order = match merge_order(&initial, &seqs) {
-            Some(o) => o,
-            None => {
-                conflicts.push(Conflict {
+        let plain: Vec<Vec<String>> = seqs.iter().map(|(_, s)| s.clone()).collect();
+        // Not a conflict, not a stop (the supervisor's decision after stage 2b-3b): the order of a view's children, and of the
+        // views, is not contract. The order `FindAllViews` shows is taken, and each answer that disagrees with it is counted.
+        let order = merge_order(&initial, &plain).unwrap_or_else(|| initial.clone());
+        let place: BTreeMap<&String, usize> =
+            order.iter().enumerate().map(|(i, s)| (s, i)).collect();
+        for (source, seq) in &seqs {
+            let known: Vec<usize> = seq.iter().filter_map(|s| place.get(s).copied()).collect();
+            let inversions = known.windows(2).filter(|w| w[0] > w[1]).count();
+            if inversions > 0 {
+                st.order_contradictions.push(OrderContradiction {
                     type_name: type_of(kind).into(),
-                    id: "(physical order)".into(),
-                    field: "order".into(),
-                    first_path:
-                        "two answers list the rows of this table in orders that cannot both hold"
-                            .into(),
-                    second_path: "the order of first sighting is kept".into(),
-                    first: Value::Null,
-                    second: Value::Null,
+                    source: source.clone(),
+                    rows: known.len(),
+                    inversions,
                 });
-                initial.clone()
             }
-        };
+        }
         if kind == Kind::View {
             view_order = order.clone();
         }

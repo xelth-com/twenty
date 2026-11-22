@@ -14,14 +14,19 @@
 // Classes (as `perm-twin.mjs`): equal (status and whole body equal under those masks, key for key), by name (ours is `eck_unsupported`:
 // listed with its reason, never counted equal), not compared (with its reason: the case depends on a row an earlier by-name refusal left
 // out of our store, and our answer differs because of it), different (the only failure).
-// THE SET-COMPARED PATHS (WP-064 stage 2b-3b, the supervisor's decision after the first live run): ONLY these lists are compared as sets
-// of rows by id (each row still compared as text, key order included); every other list is compared in order, the lists of the events
-// and of every read included. They are the reference's heap order (it lists a view's children in an answer in the order its database
-// holds them, an updated row last), which no rule produces and no client asks for:
+// THE SET-COMPARED PATHS (WP-064 stage 2b-4, the supervisor's decision after 2b-3b): ONLY these lists are compared as sets of rows by id
+// (each row still compared as text, key order included); every other list is compared in order, the lists of the events and of every read
+// included. They are the reference's heap and cache order (it lists a view's children in an answer in the order its database holds them, an
+// updated row last), which no rule produces and no client asks for (the frontend orders by `position` and applies each event on its own):
 //   1. the children's lists inside the answer of a MUTATION:  /data/<mutation>/{viewFields, viewFieldGroups, viewFilters,
 //      viewFilterGroups, viewSorts, viewGroups}
 //   2. `FindMinimalMetadata.views`, in the checkpoints: the views of the tool are compared as a sorted set of ids.
-// Each is counted in the output (`setCompared`: lists and rows per path; `checkpoints.minimalCompared` for the second).
+//   3. `frame events: DELETED <metadataName>`: the events of ONE cascade within one frame of the second session - a run of two or more
+//      consecutive DELETED events of one metadata kind (the groups a group-by change or a switch to a table destroys), paired by `recordId`.
+//      Every other event, and the order of the frames, stays in order.
+// (The checkpoint's difference of the 19 reads pairs every list keyed by id, as the observation tool that recorded it did: those recordings are
+// differences of two reads of one side, not an order.) Each is counted in the output (`setCompared`: lists and rows per path;
+// `checkpoints.minimalCompared` for the second).
 // Besides the answers: the checkpoints of the chains (`*.after.json`: the hashes that moved, the views of the tool in
 // FindMinimalMetadata, the difference of the 19 start-up reads), and the frames a second stream of ours receives on the events cases.
 import fs from 'node:fs';
@@ -83,10 +88,37 @@ const bind = (exp, mine) => {
 const SET_LIST = /^\/data\/\w+\/(viewFields|viewFieldGroups|viewFilters|viewFilterGroups|viewSorts|viewGroups)$/;
 let inMutationAnswer = false; // set by `runCase` for the answer it compares: the set paths apply to the answer of a mutation only
 const setCompared = {}; // 'answer: <list>' -> { lists, rows }
+let inFrames = false; // set around the comparison of the frames of the second session: a frame's run of DELETED events of one kind is a set
 const deepEq = (exp, mine, req, p = '') => {
   if (Array.isArray(exp) || Array.isArray(mine)) {
     if (!Array.isArray(exp) || !Array.isArray(mine)) return `${p}: ${typeof exp} against ${typeof mine}`;
     if (exp.length !== mine.length) return `${p}: ${exp.length} items recorded, ${mine.length} ours`;
+    if (inFrames && /^\[\d+\]$/.test(p)) {
+      // one frame: its events in order, except a run of two or more consecutive DELETED events of one kind (one cascade): a set by `recordId`
+      const runAt = (list, i) => {
+        const e = list[i];
+        if (!e || e.type !== 'DELETED' || typeof e.recordId !== 'string') return 0;
+        let n = 1; while (list[i + n]?.type === 'DELETED' && list[i + n].metadataName === e.metadataName && typeof list[i + n].recordId === 'string') n += 1;
+        return n;
+      };
+      for (let i = 0; i < exp.length; ) {
+        const n = runAt(exp, i);
+        if (n < 2) { const d = deepEq(exp[i], mine[i], req, `${p}[${i}]`); if (d) return d; i += 1; continue; }
+        if (runAt(mine, i) !== n || mine[i].metadataName !== exp[i].metadataName) return `${p}[${i}]: a cascade of ${n} DELETED ${exp[i].metadataName} events recorded, ${runAt(mine, i)} ours`;
+        const key = `frame events: DELETED ${exp[i].metadataName}`;
+        setCompared[key] ??= { lists: 0, rows: 0 };
+        setCompared[key].lists += 1; setCompared[key].rows += n;
+        const free = mine.slice(i, i + n); const left = [];
+        for (const x of exp.slice(i, i + n)) {
+          const at = free.findIndex((y) => y.recordId === boundOr(x.recordId));
+          if (at >= 0) { const [y] = free.splice(at, 1); const d = deepEq(x, y, req, `${p}[${x.recordId}]`); if (d) return d; } else left.push(x);
+        }
+        // the rows the server made: in order
+        for (let k = 0; k < left.length; k++) { const d = deepEq(left[k], free[k], req, `${p}[made]`); if (d) return d; }
+        i += n;
+      }
+      return null;
+    }
     const keyed = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.id === 'string';
     if (inMutationAnswer && SET_LIST.test(p) && exp.every(keyed) && mine.every(keyed)) {
       const key = `answer: ${p.split('/').pop()}`;
@@ -341,7 +373,9 @@ const main = async () => {
       if (result.class === 'byName') { ev.notCompared += 1; }
       else if (result.class === 'notCompared' || result.class === 'different') { ev.notCompared += 1; }
       else {
+        inFrames = true;
         const d = deepEq(want, got, JSON.stringify(readJson(path.join(REC, c.file)).request.variables ?? {}));
+        inFrames = false;
         if (d) { ev.different += 1; evDifferences.push({ case: c.case, why: d, want: JSON.stringify(want).slice(0, 300), got: JSON.stringify(got).slice(0, 300) }); } else ev.equal += 1;
       }
     }

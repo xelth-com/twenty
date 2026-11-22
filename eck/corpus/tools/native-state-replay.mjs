@@ -12,12 +12,17 @@
 // - B is asked first. A request B refuses by name is counted and not sent to A; one B answers natively is sent to A and the two
 //   answers are compared as text (key order included); one B forwarded is counted (it went to the reference, without a credential).
 // - The key is read inside this program and sent only in an Authorization header; it is never printed or written.
+// - THE SET-COMPARED PATHS (WP-064 stage 2b-4, the supervisor's decision after 2b-3b): when an answer is not equal as text, ONLY these lists are
+//   compared as sets of rows by id (each row still as text, key order included; `view-writes-lib.mjs` `alignSets`): a view's children
+//   (`viewFields`, `viewFilters`, `viewFilterGroups`, `viewSorts`, `viewGroups`, `viewFieldGroups`) and `FindMinimalMetadata.views`. Every
+//   other list is compared in order. The lists compared as sets are counted in the output.
 // - A is paced at --per-minute (default 30, never more than 60).
 // - --time: ObjectMetadataItems and FindAllViews, 5 asks each, the median in ms of B (native) beside A.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { ECK, sleep } from './lib.mjs';
+import { alignSets } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -71,6 +76,7 @@ for (const file of sessions) {
 const reads = requests.filter((r) => isStateRead(r.name));
 
 const stats = new Map();
+const setCompared = {}; // name -> { lists, rows }: the lists compared as sets (answers that were not equal as text)
 const get = (name) => { if (!stats.has(name)) stats.set(name, { requests: 0, equal: 0, refused: new Map(), forwarded: 0, different: [], equalIgnoringOrder: 0 }); return stats.get(name); };
 const diffPath = (a, b, p = '') => {
   if (JSON.stringify(a) === JSON.stringify(b)) return null;
@@ -95,8 +101,12 @@ for (const r of reads) {
   if (!b.native) { s.forwarded += 1; continue; }
   const a = await post(refHost, refPort, r.body, { auth: true, paced: true });
   if (a.text === b.text) { s.equal += 1; s.equalIgnoringOrder += 1; continue; }
+  // the lists whose order is not contract are compared as sets of rows by id (see the header): ours is put in the reference's order, then as text
+  const bSet = a.json && b.json ? structuredClone(b.json) : b.json;
+  if (a.json && bSet) alignSets(bSet, a.json, setCompared);
+  if (JSON.stringify(a.json) === JSON.stringify(bSet)) { s.equal += 1; s.equalIgnoringOrder += 1; continue; }
   if (sortedText(a.json) === sortedText(b.json)) { s.equalIgnoringOrder += 1; }
-  s.different.push(`${r.session} #${r.seq}: ${diffPath(a.json, b.json)}`);
+  s.different.push(`${r.session} #${r.seq}: ${diffPath(a.json, bSet)}`);
 }
 
 let total = { requests: 0, equal: 0, refused: 0, forwarded: 0, different: 0 };
@@ -108,6 +118,7 @@ for (const [name, s] of [...stats].sort(([x], [y]) => x.localeCompare(y))) {
   for (const d of s.different.slice(0, maxDiffs)) console.log(`    DIFFERENT ${d}`);
   total = { requests: total.requests + s.requests, equal: total.equal + s.equal, refused: total.refused + refused, forwarded: total.forwarded + s.forwarded, different: total.different + s.different.length };
 }
+console.log(`compared as sets of rows by id (answers equal as text need none): ${Object.entries(setCompared).map(([k, v]) => `${k} ${v.lists} lists / ${v.rows} rows`).join('; ') || 'none'}`);
 console.log(`TOTAL requests ${total.requests}, equal ${total.equal}, refused ${total.refused}, forwarded ${total.forwarded}, different ${total.different}`);
 
 if (flag('startup')) {

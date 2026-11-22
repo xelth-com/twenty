@@ -17,13 +17,19 @@
 // `universalIdentifier` of a row) and the hash tokens are bound by position/consistency (one binding per id: reference -> ours, used to
 // rewrite later requests to ours). Times are masked (both sides a time). Everything else, key for key and in list order, counts.
 //
-// THE SET-COMPARED PATHS (WP-064 stage 2b-3b, the supervisor's decision after the first live run): ONLY these lists are compared as sets
-// of rows by id (each row still compared as text, key order included); every other list - the lists of the events, of every other read,
-// FindAllViews included - is compared in order. They are the reference's heap order (a view's children in the answer of a mutation, and
-// `FindMinimalMetadata.views`, come in the order its database holds them, an updated row last), which no rule produces and no client asks for:
+// THE SET-COMPARED PATHS (WP-064 stage 2b-4, the supervisor's decision after 2b-3b): ONLY these lists are compared as sets of rows by id (each
+// row still compared as text, key order included); every other list - the other lists of the events, of every other read - is compared in
+// order. They are the reference's heap and cache order (a view's children come in the order its database holds them, an updated row last,
+// or in the order of a cache a create or a destroy has rebuilt; `FindMinimalMetadata.views` in its heap order), which no rule produces and
+// no client asks for (the frontend orders by `position`, and applies each event on its own):
 //   1. `answer: viewFields | viewFieldGroups | viewFilters | viewFilterGroups | viewSorts | viewGroups`: the children's lists inside the
 //      answer of a mutation (path /data/<mutation>/<list>);
-//   2. `FindMinimalMetadata.views` (path /data/minimalMetadata/views), in every comparison of that read.
+//   2. `FindAllViews: <the same six lists>`: a view's children inside `FindAllViews` (path /data/getViews[i]/<list>); the list of views
+//      itself (getViews) stays in order;
+//   3. `FindMinimalMetadata.views` (path /data/minimalMetadata/views), in every comparison of that read;
+//   4. `frame events: DELETED <metadataName>`: the events of ONE cascade within one frame - a run of two or more consecutive DELETED events
+//      of one metadata kind (the groups a group-by change or a switch to a table destroys), paired by `recordId`. Every other event of a
+//      frame, and the order of the frames, stays in order.
 // A row is paired by its id (the ids both sides were given, and the bound ids of what the server made); rows the server made on both sides
 // that no id pairs are paired in order. The output counts every set comparison (lists and rows per path).
 //
@@ -62,7 +68,8 @@ const FR = corpusFragments(reqs);
 const D = buildDocs(FR);
 const READS = stateReads(reqs);
 const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
-const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : null);
+const ALLVIEWS0 = READS.list.find((x) => x.name === 'FindAllViews');
+const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : rd.slot === ALLVIEWS0.slot ? setOfAllViews : null);
 const ALLVIEWS = READS.list.find((x) => x.name === 'FindAllViews');
 const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'view-writes', 'events', 'V.stream.admin.json'), 'utf8')).subscription;
 
@@ -165,10 +172,60 @@ const bind = (exp, mine) => {
 };
 const subst = (value) => (bound.size ? JSON.parse(JSON.stringify(value).replace(UUIDS, (u) => bound.get(u) ?? u)) : value);
 // the set-compared paths (see the header): a function path -> the name of the list, or null
-const SET_LIST = /^\/data\/\w+\/(viewFields|viewFieldGroups|viewFilters|viewFilterGroups|viewSorts|viewGroups)$/;
+const CHILD_LISTS = 'viewFields|viewFieldGroups|viewFilters|viewFilterGroups|viewSorts|viewGroups';
+const SET_LIST = new RegExp(String.raw`^/data/\w+/(${CHILD_LISTS})$`);
+const SET_ALL_VIEWS = new RegExp(String.raw`^/data/getViews\[\d+\]/(${CHILD_LISTS})$`);
 const setOfAnswer = (p) => { const m = SET_LIST.exec(p); return m ? `answer: ${m[1]}` : null; };
 const setOfMinimal = (p) => (p === '/data/minimalMetadata/views' ? 'FindMinimalMetadata.views' : null);
+const setOfAllViews = (p) => { const m = SET_ALL_VIEWS.exec(p); return m ? `FindAllViews: ${m[1]}` : null; };
+const FRAME = /^\[\d+\]$/; // a frame of the second session: the list of its events
+const FRAME_SET = Symbol('frame');
+const setOfFrames = (p) => (FRAME.test(p) ? FRAME_SET : null);
 const setCompared = {}; // name -> { lists, rows }
+/** The rows of two lists compared as a SET by id (each row as text): `idOf(row)` is a row's id; a row is paired with the row of the other side that has
+ *  its id, or whose id it is bound to; the rows the server made on both sides, which no id pairs, are paired in order; a row on one side only is a
+ *  difference. Counted under `label`. */
+const cmpSet = (exp, mine, p, label, idOf) => {
+  setCompared[label] ??= { lists: 0, rows: 0 };
+  setCompared[label].lists += 1; setCompared[label].rows += exp.length;
+  if (new Set(exp.map(idOf)).size !== exp.length || new Set(mine.map(idOf)).size !== mine.length) return `${p}: an id twice in a list`;
+  const free = [...mine]; const rest = [];
+  for (const e of exp) {
+    const at = free.findIndex((m) => idOf(m) === idOf(e) || bound.get(idOf(e)) === idOf(m) || boundBack.get(idOf(m)) === idOf(e));
+    if (at < 0) { rest.push(e); continue; }
+    const [m] = free.splice(at, 1);
+    const d = cmp(e, m, `${p}[${idOf(e).slice(0, 8)}]`); if (d) return d;
+  }
+  // the rows the server made on both sides, which no id pairs, in order; a row that is only on one side is a difference
+  for (const e of rest) {
+    const at = free.findIndex((m) => !clientMade.has(idOf(e)) && !clientMade.has(idOf(m)));
+    if (at < 0) return `${p}: the row ${idOf(e)} is not in ours`;
+    const [m] = free.splice(at, 1);
+    const d = cmp(e, m, `${p}[made ${idOf(e).slice(0, 8)}]`); if (d) return d;
+  }
+  return free.length ? `${p}: the row ${idOf(free[0])} is only ours` : null;
+};
+/** The events of one frame in order, except a run of two or more consecutive DELETED events of one metadata kind (one cascade): a set by `recordId`.
+ *  The run must be the same length, at the same place, of the same kind, on both sides. */
+const cmpFrame = (exp, mine, p) => {
+  const cascadeAt = (list, i) => {
+    const e = list[i];
+    if (!e || e.type !== 'DELETED' || typeof e.recordId !== 'string') return 0;
+    let n = 1; while (list[i + n] && list[i + n].type === 'DELETED' && list[i + n].metadataName === e.metadataName && typeof list[i + n].recordId === 'string') n += 1;
+    return n;
+  };
+  for (let i = 0; i < exp.length; ) {
+    const n = cascadeAt(exp, i);
+    if (n >= 2) {
+      const m = cascadeAt(mine, i);
+      if (m !== n || mine[i].metadataName !== exp[i].metadataName) return `${p}[${i}]: a cascade of ${n} DELETED ${exp[i].metadataName} events at the reference, ${m} ours`;
+      const d = cmpSet(exp.slice(i, i + n), mine.slice(i, i + n), `${p}[${i}..${i + n - 1}]`, `frame events: DELETED ${exp[i].metadataName}`, (x) => x.recordId);
+      if (d) return d;
+      i += n;
+    } else { const d = cmp(exp[i], mine[i], `${p}[${i}]`); if (d) return d; i += 1; }
+  }
+  return null;
+};
 /** null when equal under the masks, else the first path that differs. Lists are compared in order, except the set-compared paths `setOf` names;
  *  objects key for key, key order included. */
 const cmp = (exp, mine, p = '', setOf = null) => {
@@ -176,27 +233,9 @@ const cmp = (exp, mine, p = '', setOf = null) => {
     if (!Array.isArray(exp) || !Array.isArray(mine)) return `${p}: ${typeof exp} against ${typeof mine}`;
     if (exp.length !== mine.length) return `${p}: ${exp.length} items at the reference, ${mine.length} ours`;
     const label = setOf ? setOf(p) : null;
+    if (label === FRAME_SET) return cmpFrame(exp, mine, p);
     const keyed = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.id === 'string';
-    if (label && exp.every(keyed) && mine.every(keyed)) {
-      setCompared[label] ??= { lists: 0, rows: 0 };
-      setCompared[label].lists += 1; setCompared[label].rows += exp.length;
-      if (new Set(exp.map((x) => x.id)).size !== exp.length || new Set(mine.map((x) => x.id)).size !== mine.length) return `${p}: an id twice in a list`;
-      const free = [...mine]; const rest = [];
-      for (const e of exp) {
-        const at = free.findIndex((m) => m.id === e.id || bound.get(e.id) === m.id || boundBack.get(m.id) === e.id);
-        if (at < 0) { rest.push(e); continue; }
-        const [m] = free.splice(at, 1);
-        const d = cmp(e, m, `${p}[${e.id.slice(0, 8)}]`); if (d) return d;
-      }
-      // the rows the server made on both sides, which no id pairs, in order; a row that is only on one side is a difference
-      for (const e of rest) {
-        const at = free.findIndex((m) => !clientMade.has(e.id) && !clientMade.has(m.id));
-        if (at < 0) return `${p}: the row ${e.id} is not in ours`;
-        const [m] = free.splice(at, 1);
-        const d = cmp(e, m, `${p}[made ${e.id.slice(0, 8)}]`); if (d) return d;
-      }
-      return free.length ? `${p}: the row ${free[0].id} is only ours` : null;
-    }
+    if (label && exp.every(keyed) && mine.every(keyed)) return cmpSet(exp, mine, p, label, (x) => x.id);
     for (let i = 0; i < exp.length; i++) { const d = cmp(exp[i], mine[i], `${p}[${i}]`, setOf); if (d) return d; }
     return null;
   }
@@ -348,7 +387,7 @@ const dual = async (id, title, docName, variables, { full = false, read = false 
   const got = await settle(marks);
   if (window_) { c.frames.notCompared += 1; nc('frames', id, 'the state differs after a write ours refused by name'); step.frames = 'not compared'; } else {
     c.frames.compared += 1; c.frames.events += got.ref.reduce((n, f) => n + f.length, 0);
-    const d = cmp(got.ref, got.ours);
+    const d = cmp(got.ref, got.ours, '', setOfFrames);
     if (!d) { c.frames.equal += 1; step.frames = `equal (${got.ref.length} frames, ${got.ref.reduce((n, f) => n + f.length, 0)} events)`; } else { c.frames.different += 1; step.frames = 'different'; differences.push({ chain: curChain, case: id, what: 'frames', why: d, ref: JSON.stringify(got.ref).slice(0, 400), ours: JSON.stringify(got.ours).slice(0, 400) }); }
   }
   // 3. the state after

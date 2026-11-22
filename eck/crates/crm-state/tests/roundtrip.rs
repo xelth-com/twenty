@@ -38,6 +38,7 @@ fn every_recorded_answer_round_trips_exactly() {
 
     let reader = Reader::new(&schema, &cfg, &state);
     let mut bad = Vec::new();
+    let mut set_lists = 0usize;
     for r in &runs {
         let out = reader
             .read(&r.query, None, &r.variables)
@@ -45,12 +46,15 @@ fn every_recorded_answer_round_trips_exactly() {
         let Outcome::Answered(data) = out else {
             panic!("{}: invalid", r.field)
         };
-        let got = serde_json::json!({ "data": data }).to_string();
-        let want = serde_json::json!({ "data": r.response["data"] }).to_string();
-        if got != want {
+        // the lists whose order is not contract are compared as sets of rows by id (`common::as_sets`); every other list in order
+        let mut got = serde_json::json!({ "data": data });
+        let want = serde_json::json!({ "data": r.response["data"] });
+        set_lists += common::as_sets(&mut got, &want);
+        if got.to_string() != want.to_string() {
             bad.push(format!("{} {}", r.field, r.variables));
         }
     }
+    println!("lists compared as sets: {set_lists}");
     assert!(bad.is_empty(), "not equal: {bad:#?}");
 
     assert_eq!(

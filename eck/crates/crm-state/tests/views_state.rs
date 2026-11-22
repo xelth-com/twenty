@@ -230,11 +230,16 @@ fn effects(
 fn applying_effects_moves_the_revision_by_one_and_the_row_keeps_its_place() {
     let (schema, cfg, state) = base();
     let reads = StartReads::new();
+    // the first field, in the stored order, of a view that `FindAllViews` shows (the order of the views is the one `FindAllViews`
+    // has, whose first views are not shown to every caller)
+    let shown = reads
+        .answer(&schema, &cfg, &state, "FindAllViews")
+        .to_string();
     let field = state
         .views
         .of_kind(Kind::ViewField)
         .into_iter()
-        .next()
+        .find(|h| matches!(&h.row, Row::ViewField(f) if shown.contains(&f.view_id)))
         .unwrap();
     let Row::ViewField(f) = &field.row else {
         panic!()
@@ -806,7 +811,16 @@ fn the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_na
         .custom_application_id
         .clone()
         .expect("the recorded state names the custom application");
-    let view = state.views.of_kind(Kind::View).into_iter().next().unwrap();
+    // the first view, in the stored order, that `FindAllViews` shows
+    let shown = StartReads::new()
+        .answer(&schema, &cfg, &state, "FindAllViews")
+        .to_string();
+    let view = state
+        .views
+        .of_kind(Kind::View)
+        .into_iter()
+        .find(|h| shown.contains(h.row.id()))
+        .unwrap();
     let Row::View(v) = &view.row else { panic!() };
     let mut changed = v.clone();
     changed.overrides = Some(json!({ app.clone(): { "name": "Renamed by override" } }));
@@ -831,4 +845,102 @@ fn the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_na
     assert!(held_row.to_value().get("overrides").is_some());
     // a view with no override has no such keys in its flat row
     assert!(Row::View(v.clone()).to_value().get("overrides").is_none());
+}
+
+/// The recorded runs normalised, with the views of the answer of `minimalMetadata` put in the order `minimal` makes of them, and
+/// the REST list of the views (`rest_views`) given as it is.
+fn import_runs(
+    minimal: &dyn Fn(&mut Vec<Value>),
+    rest_views: Option<&[Value]>,
+) -> Result<(State, Vec<Conflict>), crm_state::StateError> {
+    let schema = common::schema();
+    let cfg = common::config();
+    let mut n = Normaliser::new(&schema);
+    for r in common::runs(&cfg) {
+        let mut body = r.ingest_response.clone();
+        if r.field == "minimalMetadata" {
+            minimal(
+                body["data"]["minimalMetadata"]["views"]
+                    .as_array_mut()
+                    .unwrap(),
+            );
+        }
+        n.ingest_response(&r.ingest_query, None, &r.variables, &body)
+            .unwrap();
+    }
+    if let Some(rows) = rest_views {
+        n.ingest_rest(Kind::View, rows)?;
+    }
+    n.finish()
+}
+
+fn view_ids_in_order(st: &State) -> Vec<String> {
+    let mut v: Vec<(u64, String)> = st
+        .views
+        .of_kind(Kind::View)
+        .into_iter()
+        .map(|h| (h.ord, h.row.id().to_string()))
+        .collect();
+    v.sort();
+    v.into_iter().map(|(_, id)| id).collect()
+}
+
+#[test]
+fn an_order_contradiction_imports_with_its_count_and_another_disagreement_still_stops() {
+    // as recorded: FindMinimalMetadata (taken at another time) lists the views in an order that FindAllViews' `getViews` does not -
+    // an order contradiction: imported, counted, not a conflict
+    let (st, conflicts) = import_runs(&|_| {}, None).unwrap();
+    let order = view_ids_in_order(&st);
+    let n = order.len();
+    assert!(n > 2);
+    assert_eq!(
+        st.order_contradictions.len(),
+        1,
+        "{:?}",
+        st.order_contradictions
+    );
+    let c = &st.order_contradictions[0];
+    assert_eq!(
+        (c.type_name.as_str(), c.source.as_str(), c.rows),
+        ("View", "MinimalMetadata.views", n)
+    );
+    assert!(c.inversions > 0 && c.inversions < n - 1);
+    assert!(
+        !conflicts.iter().any(|c| c.field == "order"),
+        "an order is not a conflict"
+    );
+    let recorded = (c.inversions, st.to_stored());
+
+    // the same answer with its views listed the other way round: the same state, the order FindAllViews shows is still taken, and
+    // the count is the other pairs (a pair is inverted the other way round exactly when it was not before)
+    let (rev, rev_conflicts) = import_runs(&|v| v.reverse(), None).unwrap();
+    assert_eq!(rev_conflicts, conflicts);
+    assert_eq!(view_ids_in_order(&rev), order);
+    assert_eq!(rev.to_stored(), recorded.1);
+    assert_eq!(rev.order_contradictions.len(), 1);
+    assert_eq!(rev.order_contradictions[0].inversions, n - 1 - recorded.0);
+
+    // an answer that agrees with FindAllViews: nothing to count
+    let place: std::collections::BTreeMap<&String, usize> =
+        order.iter().enumerate().map(|(i, id)| (id, i)).collect();
+    let (agree, _) = import_runs(
+        &|v| v.sort_by_key(|x| place.get(&x["id"].as_str().unwrap().to_string()).copied()),
+        None,
+    )
+    .unwrap();
+    assert!(
+        agree.order_contradictions.is_empty(),
+        "{:?}",
+        agree.order_contradictions
+    );
+    assert_eq!(view_ids_in_order(&agree), order);
+
+    // another disagreement still stops, contradiction or not: REST has no views and GraphQL has them
+    for f in [
+        &(|_: &mut Vec<Value>| {}) as &dyn Fn(&mut Vec<Value>),
+        &|v| v.reverse(),
+    ] {
+        let e = import_runs(f, Some(&[])).unwrap_err().to_string();
+        assert!(e.contains("only GraphQL has"), "{e}");
+    }
 }

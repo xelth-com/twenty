@@ -56,6 +56,21 @@ pub struct Conflict {
     pub second: Value,
 }
 
+/// Two answers that list the rows of one table in orders that cannot both hold. Not a [`Conflict`] and not a stop: the order
+/// of a view's children and of the views is not contract (decision after WP-064 stage 2b-3b); the order `FindAllViews` shows is
+/// taken, and each answer that disagrees with it is counted here. Found at an import; never stored.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrderContradiction {
+    /// The row type whose table is listed (`View`, `ViewField`, ...).
+    pub type_name: String,
+    /// The answer that disagrees with the order taken: `MinimalMetadata.views`, `getViewFilters`, `the viewFields of view <id>`.
+    pub source: String,
+    /// The rows of that answer the table has.
+    pub rows: usize,
+    /// The neighbouring pairs of that answer that the order taken puts the other way round.
+    pub inversions: usize,
+}
+
 /// What the normaliser made: the entities and the roots - and the views, which are not entities but flat rows
 /// ([`crate::viewstate`]) - and the stored hash tokens and the revision.
 #[derive(Debug, Clone, Default)]
@@ -70,6 +85,8 @@ pub struct State {
     pub hashes: Vec<(String, String)>,
     /// One more for every applied write.
     pub revision: u64,
+    /// The order contradictions an import met (see [`OrderContradiction`]); empty for a state that is loaded.
+    pub order_contradictions: Vec<OrderContradiction>,
 }
 
 impl State {
