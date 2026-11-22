@@ -1,0 +1,48 @@
+{
+  "case": "W.demo.own-workspace.field",
+  "caller": "demo (Object-restricted)",
+  "title": "demo resizes a column (jobTitle) of it",
+  "tags": [
+    "UpdateViewField",
+    "who",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "18e246e4-3144-41b5-916e-da7022151aa9",
+        "update": {
+          "size": 211
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "18e246e4-3144-41b5-916e-da7022151aa9",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "4f3ae862-27af-46ed-bbd6-3831cfffbdc1",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 1,
+          "size": 211,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:58:54.927Z",
+          "updatedAt": "2026-11-22T05:58:58.258Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

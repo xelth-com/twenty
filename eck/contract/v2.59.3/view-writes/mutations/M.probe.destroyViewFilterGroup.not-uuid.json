@@ -1,0 +1,34 @@
+{
+  "case": "M.probe.destroyViewFilterGroup.not-uuid",
+  "caller": "admin (Admin)",
+  "title": "destroyViewFilterGroup with an id that is not a uuid",
+  "tags": [
+    "DestroyViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilterGroup",
+    "query": "mutation DestroyViewFilterGroup($id: String!) {\n  destroyViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "not-a-uuid"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter group not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

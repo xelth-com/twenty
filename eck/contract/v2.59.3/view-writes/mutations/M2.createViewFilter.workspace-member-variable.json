@@ -1,0 +1,47 @@
+{
+  "case": "M2.createViewFilter.workspace-member-variable",
+  "caller": "admin (Admin)",
+  "title": "a relation filter with a variable value",
+  "tags": [
+    "CreateViewFilter",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "value": "{{CURRENT_WORKSPACE_MEMBER}}",
+        "operand": "IS"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "6b179955-654b-463f-b0f8-09cfd97b53a1",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "operand": "IS",
+          "value": "{{CURRENT_WORKSPACE_MEMBER}}",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "createdAt": "2026-11-22T05:53:58.735Z",
+          "updatedAt": "2026-11-22T05:53:58.735Z",
+          "deletedAt": null,
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

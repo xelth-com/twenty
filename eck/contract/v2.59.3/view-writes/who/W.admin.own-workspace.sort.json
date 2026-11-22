@@ -1,0 +1,43 @@
+{
+  "case": "W.admin.own-workspace.sort",
+  "caller": "admin (Admin)",
+  "title": "admin adds a sort to it",
+  "tags": [
+    "CreateViewSort",
+    "who",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewSort",
+    "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "37c0c006-1a3c-4ecf-8c1b-e474ea3ffe97",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "dca18f92-ea01-4c6f-a264-e1187f4f1a79",
+        "direction": "ASC"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewSort": {
+          "id": "37c0c006-1a3c-4ecf-8c1b-e474ea3ffe97",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "ASC",
+          "subFieldName": null,
+          "viewId": "dca18f92-ea01-4c6f-a264-e1187f4f1a79",
+          "createdAt": "2026-11-22T05:56:46.654Z",
+          "deletedAt": null,
+          "updatedAt": "2026-11-22T05:56:46.654Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

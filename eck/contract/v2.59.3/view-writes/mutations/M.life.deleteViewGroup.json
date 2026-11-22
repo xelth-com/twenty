@@ -1,0 +1,39 @@
+{
+  "case": "M.life.deleteViewGroup",
+  "caller": "admin (Admin)",
+  "title": "deleteViewGroup (soft)",
+  "tags": [
+    "DeleteViewGroup",
+    "life"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteViewGroup",
+    "query": "mutation DeleteViewGroup($input: DeleteViewGroupInput!) {\n  deleteViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "b8b0ace7-4b4e-43fa-8445-ebe9a727aadf"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteViewGroup": {
+          "id": "b8b0ace7-4b4e-43fa-8445-ebe9a727aadf",
+          "isVisible": false,
+          "fieldValue": "ECK_EXTRA_1",
+          "position": 30,
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "createdAt": "2026-11-22T03:42:16.697Z",
+          "updatedAt": "2026-11-22T03:42:18.763Z",
+          "deletedAt": "2026-11-22T03:42:19.844Z",
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "E.destroy.after.viewFields.1",
+  "caller": "admin (Admin)",
+  "title": "viewFields child read by id after its view was destroyed",
+  "tags": [
+    "GetViewField",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewField",
+    "query": "query GetViewField($id: String!) {\n  getViewField(id: $id) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "id": "475a657e-cd01-4a71-9b97-fbde9da9d7a0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View field (id: 475a657e-cd01-4a71-9b97-fbde9da9d7a0) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewField": null
+      }
+    }
+  }
+}

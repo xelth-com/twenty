@@ -1,0 +1,41 @@
+{
+  "case": "M.probe.createViewGroup.position-taken",
+  "caller": "admin (Admin)",
+  "title": "a group at a position another group has",
+  "tags": [
+    "CreateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewGroup",
+    "query": "mutation CreateViewGroup($input: CreateViewGroupInput!) {\n  createViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldValue": "ECK_POS",
+        "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+        "position": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewGroup": {
+          "id": "5906b69d-cd4b-45d2-8740-6ee420224664",
+          "isVisible": true,
+          "fieldValue": "ECK_POS",
+          "position": 0,
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "createdAt": "2026-11-22T03:45:43.132Z",
+          "updatedAt": "2026-11-22T03:45:43.132Z",
+          "deletedAt": null,
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

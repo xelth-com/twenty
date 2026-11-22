@@ -1,0 +1,28 @@
+{
+  "case": "E.destroy.after.list.viewFilters",
+  "caller": "admin (Admin)",
+  "title": "viewFilters of the destroyed view, listed by viewId",
+  "tags": [
+    "GetViewFilters",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilters",
+    "query": "query GetViewFilters($viewId: String) {\n  getViewFilters(viewId: $viewId) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilters": []
+      }
+    }
+  }
+}

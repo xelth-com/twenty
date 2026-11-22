@@ -1,0 +1,43 @@
+{
+  "case": "M.life.updateViewGroup",
+  "caller": "admin (Admin)",
+  "title": "updateViewGroup",
+  "tags": [
+    "UpdateViewGroup",
+    "life"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewGroup",
+    "query": "mutation UpdateViewGroup($input: UpdateViewGroupInput!) {\n  updateViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "b8b0ace7-4b4e-43fa-8445-ebe9a727aadf",
+        "update": {
+          "isVisible": false,
+          "position": 30
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewGroup": {
+          "id": "b8b0ace7-4b4e-43fa-8445-ebe9a727aadf",
+          "isVisible": false,
+          "fieldValue": "ECK_EXTRA_1",
+          "position": 30,
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "createdAt": "2026-11-22T03:42:16.697Z",
+          "updatedAt": "2026-11-22T03:42:18.763Z",
+          "deletedAt": null,
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

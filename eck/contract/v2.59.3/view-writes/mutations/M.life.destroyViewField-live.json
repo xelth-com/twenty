@@ -1,0 +1,44 @@
+{
+  "case": "M.life.destroyViewField-live",
+  "caller": "admin (Admin)",
+  "title": "destroyViewField of a live field",
+  "tags": [
+    "DestroyViewField",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewField",
+    "query": "mutation DestroyViewField($input: DestroyViewFieldInput!) {\n  destroyViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f56fd04a-0982-4692-b646-a3f4dab18ca9"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewField": {
+          "id": "f56fd04a-0982-4692-b646-a3f4dab18ca9",
+          "fieldMetadataId": "9c175578-0a9f-4908-9cdf-79b2c9cda282",
+          "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 0,
+          "size": 0,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T03:41:44.292Z",
+          "updatedAt": "2026-11-22T03:41:44.292Z",
+          "deletedAt": "2026-11-22T03:41:45.898Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

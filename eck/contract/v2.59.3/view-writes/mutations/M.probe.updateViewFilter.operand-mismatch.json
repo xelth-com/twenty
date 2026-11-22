@@ -1,0 +1,63 @@
+{
+  "case": "M.probe.updateViewFilter.operand-mismatch",
+  "caller": "admin (Admin)",
+  "title": "a text filter made IS_BEFORE",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "db23c350-d59c-4325-8da3-890e8b996453",
+        "update": {
+          "operand": "IS_BEFORE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view filter",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilter": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_DATA",
+                      "message": "Operand \"IS_BEFORE\" is not supported on field type \"TEXT\". Supported operands: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY.",
+                      "userFriendlyMessage": "Filter operand is not supported for this field type"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "04db1e97-6ac2-41aa-8c12-d81c9013553b"
+                  },
+                  "metadataName": "viewFilter",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilter": 1
+            },
+            "userFriendlyMessage": "Filter operand is not supported for this field type",
+            "message": "Validation failed for 1 viewFilter"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

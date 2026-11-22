@@ -1,0 +1,40 @@
+{
+  "case": "M.probe.updateViewField.field-group-unknown",
+  "caller": "admin (Admin)",
+  "title": "viewFieldGroupId that does not exist",
+  "tags": [
+    "UpdateViewField",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "be66331a-4784-4a14-bed8-c6807c71adc6",
+        "update": {
+          "viewFieldGroupId": "b92da9c4-09bd-460c-8e09-2b418ba8f293"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find viewFieldGroup for given viewFieldGroupId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

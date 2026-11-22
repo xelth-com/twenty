@@ -1,0 +1,38 @@
+{
+  "case": "M.probe.createViewFieldGroup.missing-name",
+  "caller": "admin (Admin)",
+  "title": "createViewFieldGroup without name",
+  "tags": [
+    "CreateViewFieldGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFieldGroup",
+    "query": "mutation CreateViewFieldGroup($input: CreateViewFieldGroupInput!) {\n  createViewFieldGroup(input: $input) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field \"name\" of required type \"String!\" was not provided.",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

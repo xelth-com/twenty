@@ -1,0 +1,56 @@
+{
+  "case": "G.field.create-lookup",
+  "caller": "admin (Admin)",
+  "title": "add a lookup column (isCanonical false, relationTargetFieldMetadataId)",
+  "tags": [
+    "CreateManyViewFields",
+    "create",
+    "lookup"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "283b8c2c-3369-4a13-9013-3c2e382b58bb",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "isVisible": true,
+          "isCanonical": false,
+          "size": 100,
+          "position": 99,
+          "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "283b8c2c-3369-4a13-9013-3c2e382b58bb",
+            "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+            "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+            "isVisible": true,
+            "isCanonical": false,
+            "position": 99,
+            "size": 100,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:29:45.827Z",
+            "updatedAt": "2026-11-22T03:29:45.827Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

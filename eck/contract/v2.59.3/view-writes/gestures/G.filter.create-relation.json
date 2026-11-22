@@ -1,0 +1,60 @@
+{
+  "case": "G.filter.create-relation",
+  "caller": "admin (Admin)",
+  "title": "a relation filter (value is a JSON object of record ids)",
+  "tags": [
+    "CreateViewFilter",
+    "filter",
+    "relation"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "05d6c4e5-0b55-4448-b39f-5a2ef96e133a",
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+        "value": {
+          "isCurrentWorkspaceMemberSelected": false,
+          "selectedRecordIds": [
+            "4852db41-668e-45c2-a4a5-35d548019062"
+          ]
+        },
+        "operand": "IS",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "05d6c4e5-0b55-4448-b39f-5a2ef96e133a",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "operand": "IS",
+          "value": {
+            "selectedRecordIds": [
+              "4852db41-668e-45c2-a4a5-35d548019062"
+            ],
+            "isCurrentWorkspaceMemberSelected": false
+          },
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "createdAt": "2026-11-22T03:32:05.095Z",
+          "updatedAt": "2026-11-22T03:32:05.095Z",
+          "deletedAt": null,
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

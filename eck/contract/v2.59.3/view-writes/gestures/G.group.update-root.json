@@ -1,0 +1,39 @@
+{
+  "case": "G.group.update-root",
+  "caller": "admin (Admin)",
+  "title": "change the root group to OR (UpdateViewFilterGroup)",
+  "tags": [
+    "UpdateViewFilterGroup",
+    "filterGroup"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilterGroup",
+    "query": "mutation UpdateViewFilterGroup($id: String!, $input: UpdateViewFilterGroupInput!) {\n  updateViewFilterGroup(id: $id, input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "745e8423-77ff-42cc-bc0a-e7dcccce8d16",
+      "input": {
+        "parentViewFilterGroupId": null,
+        "logicalOperator": "OR",
+        "positionInViewFilterGroup": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilterGroup": {
+          "id": "745e8423-77ff-42cc-bc0a-e7dcccce8d16",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "OR",
+          "positionInViewFilterGroup": 0,
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

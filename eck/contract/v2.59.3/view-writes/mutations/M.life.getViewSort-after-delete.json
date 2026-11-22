@@ -1,0 +1,37 @@
+{
+  "case": "M.life.getViewSort-after-delete",
+  "caller": "admin (Admin)",
+  "title": "the sort read by id after deleteViewSort",
+  "tags": [
+    "GetViewSort",
+    "life",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewSort",
+    "query": "query GetViewSort($id: String!) {\n  getViewSort(id: $id) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "fec1f417-2e6d-411c-8efe-7abea1b9abf2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View sort (id: fec1f417-2e6d-411c-8efe-7abea1b9abf2) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewSort": null
+      }
+    }
+  }
+}

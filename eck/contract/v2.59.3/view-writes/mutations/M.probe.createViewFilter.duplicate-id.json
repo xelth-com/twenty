@@ -1,0 +1,41 @@
+{
+  "case": "M.probe.createViewFilter.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "createViewFilter with the id of an existing filter",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+        "value": "v",
+        "operand": "CONTAINS",
+        "subFieldName": null,
+        "id": "db23c350-d59c-4325-8da3-890e8b996453"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'viewFilter' (universalIdentifier: 83d96964-6af5-4f38-94ba-1bef5d0cd6bc) failed: [metadata] duplicate key value violates unique constraint \"PK_09f9ffa2f66263b9eb301460137\" (pg code: 23505, detail: Key (id)=(db23c350-d59c-4325-8da3-890e8b996453) already exists.)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

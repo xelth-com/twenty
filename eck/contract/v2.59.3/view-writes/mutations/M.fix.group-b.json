@@ -1,0 +1,39 @@
+{
+  "case": "M.fix.group-b",
+  "caller": "admin (Admin)",
+  "title": "a filter group of the other person view",
+  "tags": [
+    "CreateViewFilterGroup",
+    "fixture"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "fe051f47-18d6-497e-a63f-3029a5137b8d",
+        "viewId": "2bae84b4-61d7-4945-8824-798d368092f5",
+        "logicalOperator": "AND",
+        "positionInViewFilterGroup": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "fe051f47-18d6-497e-a63f-3029a5137b8d",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "AND",
+          "positionInViewFilterGroup": 0,
+          "viewId": "2bae84b4-61d7-4945-8824-798d368092f5",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

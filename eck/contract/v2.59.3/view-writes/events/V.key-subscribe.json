@@ -1,0 +1,23 @@
+{
+  "case": "V.key-subscribe",
+  "caller": "key (the import API key)",
+  "title": "the API key opens the event subscription",
+  "request": {
+    "route": "/metadata",
+    "headers": {
+      "accept": "text/event-stream"
+    },
+    "body": {
+      "operationName": "OnEventSubscription",
+      "query": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    metadataEvents {\n      type\n      metadataName\n      recordId\n    }\n  }\n}",
+      "variables": {
+        "eventStreamId": "<made by the tool>"
+      }
+    }
+  },
+  "response": {
+    "status": 500,
+    "contentType": "text/event-stream",
+    "text": ":\n\nevent: next\ndata: {\"errors\":[{\"message\":\"This endpoint is not available to this caller\",\"locations\":[{\"line\":2,\"column\":3}],\"path\":[\"onEventSubscription\"]}]}\n\nevent: complete\ndata:\n\n"
+  }
+}

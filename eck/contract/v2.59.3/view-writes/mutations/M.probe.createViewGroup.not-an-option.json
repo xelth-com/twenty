@@ -1,0 +1,40 @@
+{
+  "case": "M.probe.createViewGroup.not-an-option",
+  "caller": "admin (Admin)",
+  "title": "a fieldValue that is no option of the field",
+  "tags": [
+    "CreateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewGroup",
+    "query": "mutation CreateViewGroup($input: CreateViewGroupInput!) {\n  createViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldValue": "NOT_A_STAGE",
+        "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewGroup": {
+          "id": "69ad84b6-13cd-43f3-881d-aa54eef5317e",
+          "isVisible": true,
+          "fieldValue": "NOT_A_STAGE",
+          "position": 0,
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "createdAt": "2026-11-22T03:45:42.093Z",
+          "updatedAt": "2026-11-22T03:45:42.093Z",
+          "deletedAt": null,
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

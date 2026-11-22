@@ -1,0 +1,56 @@
+{
+  "case": "R.viewFields.post",
+  "caller": "admin (Admin)",
+  "title": "POST /rest/metadata/viewFields",
+  "tags": [
+    "rest",
+    "create"
+  ],
+  "request": {
+    "method": "POST",
+    "route": "/rest/metadata/viewFields",
+    "body": {
+      "id": "2dc91868-bcb6-4742-bacf-be46fd7f2921",
+      "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+      "viewId": "7abddf1f-b8d6-430c-885c-06a1be9d3d40",
+      "isVisible": true,
+      "size": 100,
+      "position": 50
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "METADATA_VALIDATION_ERROR",
+      "message": "Multiple validation errors occurred while creating view fields",
+      "errors": {
+        "viewField": [
+          {
+            "status": "fail",
+            "errors": [
+              {
+                "code": "INVALID_VIEW_DATA",
+                "message": "View field with same fieldMetadataUniversalIdentifier and viewUniversalIdentifier already exists",
+                "userFriendlyMessage": "View field already exists"
+              }
+            ],
+            "flatEntityMinimalInformation": {
+              "universalIdentifier": "e4f88780-e644-456d-984f-996b5902cc27",
+              "viewUniversalIdentifier": "494cafc5-8d3d-493d-b21a-4b615860f99e",
+              "fieldMetadataUniversalIdentifier": "0eb0ef85-25c1-4b11-aeb0-34956115bd77"
+            },
+            "metadataName": "viewField",
+            "type": "create"
+          }
+        ]
+      },
+      "summary": {
+        "totalErrors": 1,
+        "viewField": 1
+      },
+      "userFriendlyMessage": "View field already exists"
+    }
+  }
+}

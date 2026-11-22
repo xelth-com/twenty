@@ -1,0 +1,41 @@
+{
+  "case": "G.group.create-child",
+  "caller": "admin (Admin)",
+  "title": "advanced filter: a child group (OR) under the root",
+  "tags": [
+    "CreateViewFilterGroup",
+    "filterGroup",
+    "nested"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "7c63656c-123f-406f-8f7e-210a7487e28f",
+        "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+        "parentViewFilterGroupId": "745e8423-77ff-42cc-bc0a-e7dcccce8d16",
+        "logicalOperator": "OR",
+        "positionInViewFilterGroup": 2
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "7c63656c-123f-406f-8f7e-210a7487e28f",
+          "parentViewFilterGroupId": "745e8423-77ff-42cc-bc0a-e7dcccce8d16",
+          "logicalOperator": "OR",
+          "positionInViewFilterGroup": 2,
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "case": "M.probe.deleteViewFilterGroup.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "deleteViewFilterGroup of an id no group has",
+  "tags": [
+    "DeleteViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteViewFilterGroup",
+    "query": "mutation DeleteViewFilterGroup($id: String!) {\n  deleteViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "ea52857c-7fef-4e98-88aa-c875dbeae1d8"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter group not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

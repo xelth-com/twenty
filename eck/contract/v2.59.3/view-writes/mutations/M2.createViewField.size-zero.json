@@ -1,0 +1,51 @@
+{
+  "case": "M2.createViewField.size-zero",
+  "caller": "admin (Admin)",
+  "title": "a new field with size 0",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "efb68ca2-5697-4402-96e0-fa73a4cda9ff",
+        "fieldMetadataId": "3540ceb2-1a2e-4b04-9b98-24df8911fc4e",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "position": 11,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "efb68ca2-5697-4402-96e0-fa73a4cda9ff",
+          "fieldMetadataId": "3540ceb2-1a2e-4b04-9b98-24df8911fc4e",
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 11,
+          "size": 0,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:53:31.363Z",
+          "updatedAt": "2026-11-22T05:53:31.363Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

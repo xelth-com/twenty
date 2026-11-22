@@ -1,0 +1,27 @@
+{
+  "case": "E.destroy.view",
+  "caller": "admin (Admin)",
+  "title": "destroyView of a board that has fields, groups, a filter group, filters, a sort and a view field group",
+  "tags": [
+    "DestroyView",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

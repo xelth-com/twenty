@@ -1,0 +1,1449 @@
+{
+  "case": "V.stream.member",
+  "caller": "member (Member)",
+  "httpStatus": 200,
+  "contentType": "text/event-stream",
+  "subscription": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties {\n          updatedFields\n          before\n          after\n          diff\n        }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties {\n        updatedFields\n        before\n        after\n        diff\n      }\n    }\n    queueJobEvents {\n      jobId\n      state\n      attemptsMade\n      failedReason\n      progress\n      enqueuedAt\n      startedAt\n      finishedAt\n    }\n    __typename\n  }\n}",
+  "eventStreamId": "<made by the tool>",
+  "frameCount": 29,
+  "frames": [
+    {
+      "t": 45,
+      "comment": ""
+    },
+    {
+      "t": 105,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 5898,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "view",
+                "recordId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                "updatedCollectionHash": "596025ad-110a-498b-8eb1-7c754a89fee2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-1-evt",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:07:41.988Z",
+                    "updatedAt": "2026-11-22T06:07:41.988Z",
+                    "id": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1f478203-8ec7-4af1-a289-bcefbe653ee7"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 9045,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewField",
+                "recordId": "19398566-046c-4418-85cf-39ba40f0eae3",
+                "updatedCollectionHash": "b50d85d3-7286-40ad-a472-3fb78cf40605",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "isCanonical": true,
+                    "isVisible": true,
+                    "size": 210,
+                    "position": 0,
+                    "aggregateOperation": null,
+                    "viewFieldGroupId": null,
+                    "relationTargetFieldMetadataId": null,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:07:45.388Z",
+                    "updatedAt": "2026-11-22T06:07:45.388Z",
+                    "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "isActive": true,
+                    "overrides": null,
+                    "id": "19398566-046c-4418-85cf-39ba40f0eae3",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1ff2067f-0d1b-48de-a3b5-60983b389eb6"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewField",
+                "recordId": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+                "updatedCollectionHash": "b50d85d3-7286-40ad-a472-3fb78cf40605",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "isCanonical": true,
+                    "isVisible": true,
+                    "size": 150,
+                    "position": 1,
+                    "aggregateOperation": null,
+                    "viewFieldGroupId": null,
+                    "relationTargetFieldMetadataId": null,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:07:45.388Z",
+                    "updatedAt": "2026-11-22T06:07:45.388Z",
+                    "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "isActive": true,
+                    "overrides": null,
+                    "id": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "db758721-322b-420d-b815-6e0dd8196b5e"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewField",
+                "recordId": "57620c3e-d5a6-4117-ab0c-7aaf9867653e",
+                "updatedCollectionHash": "b50d85d3-7286-40ad-a472-3fb78cf40605",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "isCanonical": true,
+                    "isVisible": true,
+                    "size": 150,
+                    "position": 2,
+                    "aggregateOperation": null,
+                    "viewFieldGroupId": null,
+                    "relationTargetFieldMetadataId": null,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:07:45.388Z",
+                    "updatedAt": "2026-11-22T06:07:45.388Z",
+                    "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "isActive": true,
+                    "overrides": null,
+                    "id": "57620c3e-d5a6-4117-ab0c-7aaf9867653e",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "f4a7bfd0-6352-46f6-a0b7-d07f5c706dd9"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 12045,
+      "comment": ""
+    },
+    {
+      "t": 12119,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "UPDATED",
+                "metadataName": "view",
+                "recordId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                "updatedCollectionHash": "b5200f39-5945-4897-96f4-234600f2a8ef",
+                "properties": {
+                  "updatedFields": [
+                    "name"
+                  ],
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-1-evt",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:07:41.988Z",
+                    "updatedAt": "2026-11-22T06:07:41.988Z",
+                    "id": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1f478203-8ec7-4af1-a289-bcefbe653ee7"
+                  },
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-evt-renamed",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:07:41.988Z",
+                    "updatedAt": "2026-11-22T06:07:41.988Z",
+                    "id": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1f478203-8ec7-4af1-a289-bcefbe653ee7"
+                  },
+                  "diff": {
+                    "name": {
+                      "before": "eck-wp064a-foztb-1-evt",
+                      "after": "eck-wp064a-foztb-evt-renamed"
+                    }
+                  }
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 15034,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "UPDATED",
+                "metadataName": "viewField",
+                "recordId": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+                "updatedCollectionHash": "450fd872-b1b7-4910-ac64-6379192f7f02",
+                "properties": {
+                  "updatedFields": [
+                    "isVisible"
+                  ],
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "isCanonical": true,
+                    "isVisible": true,
+                    "size": 150,
+                    "position": 1,
+                    "aggregateOperation": null,
+                    "viewFieldGroupId": null,
+                    "relationTargetFieldMetadataId": null,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:07:45.388Z",
+                    "updatedAt": "2026-11-22T06:07:45.388Z",
+                    "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "isActive": true,
+                    "overrides": null,
+                    "id": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "db758721-322b-420d-b815-6e0dd8196b5e"
+                  },
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "isCanonical": true,
+                    "isVisible": false,
+                    "size": 150,
+                    "position": 1,
+                    "aggregateOperation": null,
+                    "viewFieldGroupId": null,
+                    "relationTargetFieldMetadataId": null,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:07:45.388Z",
+                    "updatedAt": "2026-11-22T06:07:45.388Z",
+                    "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "isActive": true,
+                    "overrides": null,
+                    "id": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "db758721-322b-420d-b815-6e0dd8196b5e"
+                  },
+                  "diff": {
+                    "isVisible": {
+                      "before": true,
+                      "after": false
+                    }
+                  }
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 18022,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewSort",
+                "recordId": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                "updatedCollectionHash": "61eb818b-0385-44ac-9e71-fa41a377f0ad",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "direction": "ASC",
+                    "subFieldName": null,
+                    "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+                    "createdAt": "2026-11-22T06:07:54.536Z",
+                    "updatedAt": "2026-11-22T06:07:54.536Z",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "id": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "93f7699b-0d8b-4151-b385-430cf5c12bbc"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 20902,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "UPDATED",
+                "metadataName": "viewSort",
+                "recordId": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                "updatedCollectionHash": "fb98dade-77a9-4049-a587-f4ffda10a329",
+                "properties": {
+                  "updatedFields": [
+                    "direction"
+                  ],
+                  "before": {
+                    "direction": "ASC",
+                    "subFieldName": null,
+                    "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+                    "createdAt": "2026-11-22T06:07:54.536Z",
+                    "updatedAt": "2026-11-22T06:07:54.536Z",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "id": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "93f7699b-0d8b-4151-b385-430cf5c12bbc"
+                  },
+                  "after": {
+                    "direction": "DESC",
+                    "subFieldName": null,
+                    "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+                    "createdAt": "2026-11-22T06:07:54.536Z",
+                    "updatedAt": "2026-11-22T06:07:54.536Z",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "id": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "93f7699b-0d8b-4151-b385-430cf5c12bbc"
+                  },
+                  "diff": {
+                    "direction": {
+                      "before": "ASC",
+                      "after": "DESC"
+                    }
+                  }
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 23926,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "viewSort",
+                "recordId": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                "updatedCollectionHash": "1d7f5b85-9a65-4c8f-9bbe-3bae14c8b603",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "direction": "DESC",
+                    "subFieldName": null,
+                    "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+                    "createdAt": "2026-11-22T06:07:54.536Z",
+                    "updatedAt": "2026-11-22T06:07:57.756Z",
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "id": "50da8544-1e4c-46be-845d-5e1db1d87810",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "93f7699b-0d8b-4151-b385-430cf5c12bbc"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 24069,
+      "comment": ""
+    },
+    {
+      "t": 26717,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewFilterGroup",
+                "recordId": "5e564ba8-364d-4e44-9085-1e8b6dd8f158",
+                "updatedCollectionHash": "03014c78-fa75-4c92-8b6c-bbf1e447dd86",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "parentViewFilterGroupId": null,
+                    "logicalOperator": "AND",
+                    "positionInViewFilterGroup": 0,
+                    "createdAt": "2026-11-22T06:08:03.475Z",
+                    "updatedAt": "2026-11-22T06:08:03.475Z",
+                    "id": "5e564ba8-364d-4e44-9085-1e8b6dd8f158",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "5e564ba8-364d-4e44-9085-1e8b6dd8f158"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 29691,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewFilter",
+                "recordId": "4662331b-265f-4076-9cee-89a08fb543ff",
+                "updatedCollectionHash": "695272e7-dcdb-4e0c-82f4-f49a8a160fce",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+                    "operand": "CONTAINS",
+                    "value": "e",
+                    "viewFilterGroupId": "5e564ba8-364d-4e44-9085-1e8b6dd8f158",
+                    "positionInViewFilterGroup": 0,
+                    "subFieldName": null,
+                    "relationTargetFieldMetadataId": null,
+                    "createdAt": "2026-11-22T06:08:06.199Z",
+                    "updatedAt": "2026-11-22T06:08:06.199Z",
+                    "id": "4662331b-265f-4076-9cee-89a08fb543ff",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "3a2d20e6-3e5f-4353-af2f-31b97c788615"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 30050,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 32720,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "viewFilterGroup",
+                "recordId": "5e564ba8-364d-4e44-9085-1e8b6dd8f158",
+                "updatedCollectionHash": "5051f8c8-1124-4c9c-adc0-430e14658762",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "deletedAt": null,
+                    "parentViewFilterGroupId": null,
+                    "logicalOperator": "AND",
+                    "positionInViewFilterGroup": 0,
+                    "createdAt": "2026-11-22T06:08:03.475Z",
+                    "updatedAt": "2026-11-22T06:08:03.475Z",
+                    "id": "5e564ba8-364d-4e44-9085-1e8b6dd8f158",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "5e564ba8-364d-4e44-9085-1e8b6dd8f158"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 36001,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "view",
+                "recordId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                "updatedCollectionHash": "d6a472b7-dcc1-4dff-a87c-338ac729c84b",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-evt-renamed",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:07:41.988Z",
+                    "updatedAt": "2026-11-22T06:07:48.928Z",
+                    "id": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1f478203-8ec7-4af1-a289-bcefbe653ee7"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 36070,
+      "comment": ""
+    },
+    {
+      "t": 39072,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "view",
+                "recordId": "b22169f5-fc63-4002-98cf-320b80296700",
+                "updatedCollectionHash": "afd69cb5-051c-4d4f-ad07-7aa4f5cf8a5f",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-2-evtK",
+                    "type": "KANBAN",
+                    "icon": "IconLayoutKanban",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "id": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1ec1875c-d7fe-4788-afd5-3286ca852f03"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 39075,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "0e67148d-bdd0-4fd4-bbe5-c85294424245",
+                "updatedCollectionHash": "f33dab1f-4f3c-4c4a-9cbe-11180ef96ace",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "NEW",
+                    "position": 0,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "0e67148d-bdd0-4fd4-bbe5-c85294424245",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "46322e7b-b23d-4515-bf8d-3984b8d4f2e4"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                "updatedCollectionHash": "f33dab1f-4f3c-4c4a-9cbe-11180ef96ace",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "SCREENING",
+                    "position": 1,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "a1c12cf2-62cf-4018-a276-9a7b60111d89"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "fca6f54d-287c-41ee-b8e1-765f37411c1c",
+                "updatedCollectionHash": "f33dab1f-4f3c-4c4a-9cbe-11180ef96ace",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "MEETING",
+                    "position": 2,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "fca6f54d-287c-41ee-b8e1-765f37411c1c",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "4493a39f-37b2-49c3-8d8c-41ce9ce8154b"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "7869c19f-401d-4854-ad59-c4f5b567bcbb",
+                "updatedCollectionHash": "f33dab1f-4f3c-4c4a-9cbe-11180ef96ace",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "PROPOSAL",
+                    "position": 3,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "7869c19f-401d-4854-ad59-c4f5b567bcbb",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "6c748c62-2cc2-405f-bd4a-6a5a549bb543"
+                  },
+                  "diff": null
+                }
+              },
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "d61e3d3b-f086-4709-be78-ed41e7fa7e07",
+                "updatedCollectionHash": "f33dab1f-4f3c-4c4a-9cbe-11180ef96ace",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "CUSTOMER",
+                    "position": 4,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "d61e3d3b-f086-4709-be78-ed41e7fa7e07",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "deaf3d7e-4311-4f19-ab3f-66b7b24e029b"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 41786,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "UPDATED",
+                "metadataName": "viewGroup",
+                "recordId": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                "updatedCollectionHash": "ff56620b-c335-425a-bb56-330250d3fe7a",
+                "properties": {
+                  "updatedFields": [
+                    "isVisible"
+                  ],
+                  "before": {
+                    "isVisible": true,
+                    "fieldValue": "SCREENING",
+                    "position": 1,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "a1c12cf2-62cf-4018-a276-9a7b60111d89"
+                  },
+                  "after": {
+                    "isVisible": false,
+                    "fieldValue": "SCREENING",
+                    "position": 1,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "a1c12cf2-62cf-4018-a276-9a7b60111d89"
+                  },
+                  "diff": {
+                    "isVisible": {
+                      "before": true,
+                      "after": false
+                    }
+                  }
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 45014,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "UPDATED",
+                "metadataName": "view",
+                "recordId": "b22169f5-fc63-4002-98cf-320b80296700",
+                "updatedCollectionHash": "d77624fa-9420-4b4b-ae9d-2669d2301e66",
+                "properties": {
+                  "updatedFields": [
+                    "mainGroupByFieldMetadataId"
+                  ],
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-2-evtK",
+                    "type": "KANBAN",
+                    "icon": "IconLayoutKanban",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "id": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1ec1875c-d7fe-4788-afd5-3286ca852f03"
+                  },
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-2-evtK",
+                    "type": "KANBAN",
+                    "icon": "IconLayoutKanban",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "id": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1ec1875c-d7fe-4788-afd5-3286ca852f03"
+                  },
+                  "diff": {
+                    "mainGroupByFieldMetadataId": {
+                      "before": "d020b67f-e032-4836-acbd-5bff145132f4",
+                      "after": "c69ebd01-9f05-4a4a-9c13-1f5949931563"
+                    }
+                  }
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 45015,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "viewGroup",
+                "recordId": "0e67148d-bdd0-4fd4-bbe5-c85294424245",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isVisible": true,
+                    "fieldValue": "NEW",
+                    "position": 0,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "0e67148d-bdd0-4fd4-bbe5-c85294424245",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "46322e7b-b23d-4515-bf8d-3984b8d4f2e4"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              },
+              {
+                "type": "DELETED",
+                "metadataName": "viewGroup",
+                "recordId": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isVisible": false,
+                    "fieldValue": "SCREENING",
+                    "position": 1,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:18.639Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "ec87cd09-528d-41c7-8c3f-89737ac29f71",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "a1c12cf2-62cf-4018-a276-9a7b60111d89"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              },
+              {
+                "type": "DELETED",
+                "metadataName": "viewGroup",
+                "recordId": "fca6f54d-287c-41ee-b8e1-765f37411c1c",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isVisible": true,
+                    "fieldValue": "MEETING",
+                    "position": 2,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "fca6f54d-287c-41ee-b8e1-765f37411c1c",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "4493a39f-37b2-49c3-8d8c-41ce9ce8154b"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              },
+              {
+                "type": "DELETED",
+                "metadataName": "viewGroup",
+                "recordId": "7869c19f-401d-4854-ad59-c4f5b567bcbb",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isVisible": true,
+                    "fieldValue": "PROPOSAL",
+                    "position": 3,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "7869c19f-401d-4854-ad59-c4f5b567bcbb",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "6c748c62-2cc2-405f-bd4a-6a5a549bb543"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              },
+              {
+                "type": "DELETED",
+                "metadataName": "viewGroup",
+                "recordId": "d61e3d3b-f086-4709-be78-ed41e7fa7e07",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isVisible": true,
+                    "fieldValue": "CUSTOMER",
+                    "position": 4,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:15.454Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "d61e3d3b-f086-4709-be78-ed41e7fa7e07",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "deaf3d7e-4311-4f19-ab3f-66b7b24e029b"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 45015,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "viewGroup",
+                "recordId": "5d5ee083-9861-4f63-90ff-f7df1d7631ea",
+                "updatedCollectionHash": "94523968-a82f-4fbb-93f7-03d7d21c48d2",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isVisible": true,
+                    "fieldValue": "",
+                    "position": 0,
+                    "deletedAt": null,
+                    "createdAt": "2026-11-22T06:08:21.351Z",
+                    "updatedAt": "2026-11-22T06:08:21.351Z",
+                    "viewId": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "id": "5d5ee083-9861-4f63-90ff-f7df1d7631ea",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "d6757eb0-1b36-4145-9d3f-f3f58c06deeb"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 48179,
+      "comment": ""
+    },
+    {
+      "t": 48353,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "view",
+                "recordId": "b22169f5-fc63-4002-98cf-320b80296700",
+                "updatedCollectionHash": "17e7f3bd-abe2-4eba-a9e2-9e64fe90992c",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "name": "eck-wp064a-foztb-2-evtK",
+                    "type": "KANBAN",
+                    "icon": "IconLayoutKanban",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+                    "createdAt": "2026-11-22T06:08:15.454Z",
+                    "updatedAt": "2026-11-22T06:08:21.575Z",
+                    "id": "b22169f5-fc63-4002-98cf-320b80296700",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "1ec1875c-d7fe-4788-afd5-3286ca852f03"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 60049,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 60180,
+      "comment": ""
+    },
+    {
+      "t": 61230,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "CREATED",
+                "metadataName": "view",
+                "recordId": "ff43fb3a-6a28-4dde-ade0-944c7ebf3c0d",
+                "updatedCollectionHash": "71d22033-caf9-45ce-abb8-9bdc8a84b12e",
+                "properties": {
+                  "updatedFields": null,
+                  "before": null,
+                  "after": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-3957-4908-9c36-2929a23f8353",
+                    "name": "eck-wp064a-foztb-evtM",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:08:37.540Z",
+                    "updatedAt": "2026-11-22T06:08:37.540Z",
+                    "id": "ff43fb3a-6a28-4dde-ade0-944c7ebf3c0d",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "970303d0-8cfd-4582-a292-50d84bc41906"
+                  },
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    },
+    {
+      "t": 64682,
+      "event": "next",
+      "data": {
+        "data": {
+          "onEventSubscription": {
+            "eventStreamId": "<eventStreamId>",
+            "objectRecordEventsWithQueryIds": [],
+            "metadataEvents": [
+              {
+                "type": "DELETED",
+                "metadataName": "view",
+                "recordId": "ff43fb3a-6a28-4dde-ade0-944c7ebf3c0d",
+                "updatedCollectionHash": "406bff4d-80e7-4282-89a3-3c13e15f72cd",
+                "properties": {
+                  "updatedFields": null,
+                  "before": {
+                    "isSystemSideEffect": false,
+                    "key": null,
+                    "deletedAt": null,
+                    "createdByUserWorkspaceId": "20202020-3957-4908-9c36-2929a23f8353",
+                    "name": "eck-wp064a-foztb-evtM",
+                    "type": "TABLE",
+                    "icon": "IconTable",
+                    "position": 0,
+                    "isCompact": false,
+                    "openRecordIn": "SIDE_PANEL",
+                    "kanbanAggregateOperation": null,
+                    "kanbanAggregateOperationFieldMetadataId": null,
+                    "anyFieldFilterValue": null,
+                    "calendarLayout": null,
+                    "calendarFieldMetadataId": null,
+                    "calendarEndFieldMetadataId": null,
+                    "visibility": "WORKSPACE",
+                    "mainGroupByFieldMetadataId": null,
+                    "shouldHideEmptyGroups": false,
+                    "shouldDisplayGroupsAsTabs": false,
+                    "kanbanColumnWidth": null,
+                    "groupLoadLimit": 8,
+                    "isActive": true,
+                    "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+                    "createdAt": "2026-11-22T06:08:37.540Z",
+                    "updatedAt": "2026-11-22T06:08:37.540Z",
+                    "id": "ff43fb3a-6a28-4dde-ade0-944c7ebf3c0d",
+                    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                    "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                    "universalIdentifier": "970303d0-8cfd-4582-a292-50d84bc41906"
+                  },
+                  "after": null,
+                  "diff": null
+                }
+              }
+            ],
+            "queueJobEvents": [],
+            "__typename": "EventSubscription"
+          }
+        }
+      }
+    }
+  ]
+}

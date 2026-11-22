@@ -1,0 +1,37 @@
+{
+  "case": "R.viewSorts.after-delete",
+  "caller": "admin (Admin)",
+  "title": "viewSorts: the row read by GraphQL after the REST calls on it",
+  "tags": [
+    "GetViewSort",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewSort",
+    "query": "query GetViewSort($id: String!) {\n  getViewSort(id: $id) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "0cccde48-2fab-4c17-9340-508589fefb1e"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewSort": {
+          "id": "0cccde48-2fab-4c17-9340-508589fefb1e",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "DESC",
+          "subFieldName": null,
+          "viewId": "7abddf1f-b8d6-430c-885c-06a1be9d3d40",
+          "createdAt": "2026-11-22T04:01:46.765Z",
+          "deletedAt": null,
+          "updatedAt": "2026-11-22T04:01:49.971Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

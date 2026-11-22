@@ -1,0 +1,73 @@
+{
+  "case": "M.life.createManyViewFields-no-ids",
+  "caller": "admin (Admin)",
+  "title": "createManyViewFields without ids (the server makes them)",
+  "tags": [
+    "CreateManyViewFields",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+          "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+          "position": 5,
+          "size": 120
+        },
+        {
+          "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+          "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+          "position": 5,
+          "size": 120
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "61c00bd8-34e9-457f-80e7-8182db840203",
+            "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+            "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 5,
+            "size": 120,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:41:39.211Z",
+            "updatedAt": "2026-11-22T03:41:39.211Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "4c598c29-b60b-462a-a783-94bc36dccbb3",
+            "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+            "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 5,
+            "size": 120,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:41:39.211Z",
+            "updatedAt": "2026-11-22T03:41:39.211Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

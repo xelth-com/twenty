@@ -1,0 +1,50 @@
+{
+  "case": "G.filter.create-date",
+  "caller": "admin (Admin)",
+  "title": "a date filter (IS_RELATIVE; value is text)",
+  "tags": [
+    "CreateViewFilter",
+    "filter",
+    "date"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "c3efe709-59f7-454b-8c7a-48e3d04ed071",
+        "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075",
+        "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+        "value": "PAST_1_WEEK;;UTC",
+        "operand": "IS_RELATIVE",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "c3efe709-59f7-454b-8c7a-48e3d04ed071",
+          "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075",
+          "operand": "IS_RELATIVE",
+          "value": "PAST_1_WEEK;;UTC",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "createdAt": "2026-11-22T03:32:07.369Z",
+          "updatedAt": "2026-11-22T03:32:07.369Z",
+          "deletedAt": null,
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

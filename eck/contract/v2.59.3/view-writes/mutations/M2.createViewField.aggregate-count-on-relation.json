@@ -1,0 +1,52 @@
+{
+  "case": "M2.createViewField.aggregate-count-on-relation",
+  "caller": "admin (Admin)",
+  "title": "COUNT aggregate on a relation field",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "092bc0ae-bd67-4331-bebc-93f8ca83334e",
+        "fieldMetadataId": "08d03e3d-9745-4885-ac54-f7e17d7a85df",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "position": 13,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100,
+        "aggregateOperation": "COUNT"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "092bc0ae-bd67-4331-bebc-93f8ca83334e",
+          "fieldMetadataId": "08d03e3d-9745-4885-ac54-f7e17d7a85df",
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 13,
+          "size": 100,
+          "aggregateOperation": "COUNT",
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:53:35.423Z",
+          "updatedAt": "2026-11-22T05:53:35.423Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

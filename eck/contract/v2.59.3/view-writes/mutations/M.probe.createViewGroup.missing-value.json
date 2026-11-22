@@ -1,0 +1,38 @@
+{
+  "case": "M.probe.createViewGroup.missing-value",
+  "caller": "admin (Admin)",
+  "title": "createViewGroup without fieldValue",
+  "tags": [
+    "CreateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewGroup",
+    "query": "mutation CreateViewGroup($input: CreateViewGroupInput!) {\n  createViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field \"fieldValue\" of required type \"String!\" was not provided.",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

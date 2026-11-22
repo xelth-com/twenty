@@ -1,0 +1,30 @@
+{
+  "case": "V.tbl.sort-destroy",
+  "caller": "admin (Admin)",
+  "title": "remove the sort",
+  "tags": [
+    "DestroyViewSort",
+    "events",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewSort",
+    "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) {\n  destroyViewSort(input: $input)\n}",
+    "variables": {
+      "input": {
+        "id": "50da8544-1e4c-46be-845d-5e1db1d87810"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewSort": true
+      }
+    }
+  }
+}

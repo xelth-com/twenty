@@ -1,0 +1,45 @@
+{
+  "case": "M.life.updateViewFieldGroup",
+  "caller": "admin (Admin)",
+  "title": "updateViewFieldGroup",
+  "tags": [
+    "UpdateViewFieldGroup",
+    "life"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFieldGroup",
+    "query": "mutation UpdateViewFieldGroup($input: UpdateViewFieldGroupInput!) {\n  updateViewFieldGroup(input: $input) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "fb6c6c33-4db3-444e-ba71-2b422a60f1cf",
+        "update": {
+          "name": "eck-g-renamed",
+          "isVisible": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFieldGroup": {
+          "id": "fb6c6c33-4db3-444e-ba71-2b422a60f1cf",
+          "name": "eck-g-renamed",
+          "position": 0,
+          "isVisible": false,
+          "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+          "isActive": true,
+          "createdAt": "2026-11-22T03:42:09.498Z",
+          "updatedAt": "2026-11-22T03:42:11.558Z",
+          "deletedAt": null,
+          "viewFields": [],
+          "__typename": "ViewFieldGroup"
+        }
+      }
+    }
+  }
+}

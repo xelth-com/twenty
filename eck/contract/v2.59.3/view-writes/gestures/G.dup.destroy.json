@@ -1,0 +1,27 @@
+{
+  "case": "G.dup.destroy",
+  "caller": "admin (Admin)",
+  "title": "delete a view as the frontend does: DestroyView (children go with it, see effects)",
+  "tags": [
+    "DestroyView",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "b6f5bd7f-3586-4904-a294-af9b3292347f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}
