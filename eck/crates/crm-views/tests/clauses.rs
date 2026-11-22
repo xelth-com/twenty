@@ -1,0 +1,881 @@
+//! The clauses of the rule, each from the recording it names (doc 14 section 7 numbers its rules; WP-064 its decisions). The table
+//! of `recorded.rs` runs every case; these say WHAT each clause is, so that a change that makes the table pass for another reason is
+//! seen. Also: controls (the comparison is shown to fail on a wrong answer), and the data file against the recordings.
+
+mod common;
+
+use std::collections::BTreeSet;
+
+use common::{
+    compare, eck, eq, plural_of, read, run_case, run_case_in, run_case_rules, run_case_via, table,
+    Table, Unify, MADE,
+};
+use crm_views::{Effects, Outcome, Rules};
+use serde_json::{json, Value};
+
+fn case<'t>(t: &'t Table, name: &str) -> &'t Value {
+    t.cases["cases"]
+        .as_array()
+        .and_then(|a| a.iter().find(|c| c["case"] == name))
+        .unwrap_or_else(|| panic!("no recorded case {name}"))
+}
+
+fn effects(t: &Table, name: &str) -> Effects {
+    match run_case(t, case(t, name)).1 {
+        Outcome::Effects(e) => e,
+        other => panic!("{name}: expected effects, got {other:?}"),
+    }
+}
+
+fn refusal_key(t: &Table, name: &str) -> String {
+    match run_case(t, case(t, name)).1 {
+        Outcome::Refusal(r) => r.key,
+        other => panic!("{name}: expected a refusal, got {other:?}"),
+    }
+}
+
+fn unsupported_code(t: &Table, name: &str) -> &'static str {
+    match run_case(t, case(t, name)).1 {
+        Outcome::Unsupported(u) => u.code,
+        other => panic!("{name}: expected unsupported, got {other:?}"),
+    }
+}
+
+fn answer_list<'a>(e: &'a Effects, key: &str) -> Vec<&'a Value> {
+    e.answer[key]
+        .as_array()
+        .map(|a| a.iter().collect())
+        .unwrap_or_default()
+}
+
+fn case_variables(t: &Table, name: &str) -> Value {
+    run_case(t, case(t, name)).0["request"]["variables"].clone()
+}
+
+fn case_before_groups(t: &Table, name: &str) -> Vec<String> {
+    let w = case(t, name)["world"]
+        .as_str()
+        .map(|w| t.cases["worlds"][w].clone())
+        .unwrap_or(Value::Null);
+    w["rows"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+        .filter(|r| r["__kind"] == "viewGroup")
+        .filter_map(|r| r["id"].as_str().map(str::to_string))
+        .collect()
+}
+
+// ---- rule 2, 3: createView -------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_2_create_view_makes_nothing_under_it() {
+    let t = table();
+    // M.life.createView-minimal: no groups, no fields, and the fill-ins of rule 3
+    let e = effects(&t, "M.life.createView-minimal");
+    for k in [
+        "viewFields",
+        "viewFilters",
+        "viewSorts",
+        "viewGroups",
+        "viewFilterGroups",
+        "viewFieldGroups",
+    ] {
+        assert!(answer_list(&e, k).is_empty(), "{k}");
+    }
+    assert_eq!(e.puts.len(), 1);
+    assert_eq!(e.answer["type"], "TABLE");
+    assert_eq!(e.answer["groupLoadLimit"], 8);
+    assert_eq!(e.answer["visibility"], "WORKSPACE");
+    assert_eq!(e.answer["isActive"], true);
+    assert_eq!(
+        e.answer["createdByUserWorkspaceId"],
+        t.callers["admin"]["userWorkspaceId"]
+    );
+    assert!(e.answer["key"].is_null() && e.answer["kanbanColumnWidth"].is_null());
+}
+
+#[test]
+fn rule_2_a_board_gets_one_group_per_option_and_a_relation_one_empty_group() {
+    let t = table();
+    // G.kan.createView: Opportunity.stage, five options, positions 0..4, all visible
+    let e = effects(&t, "G.kan.createView");
+    let groups = answer_list(&e, "viewGroups");
+    assert_eq!(groups.len(), 5);
+    let positions: Vec<i64> = groups
+        .iter()
+        .filter_map(|g| g["position"].as_i64())
+        .collect();
+    assert_eq!(positions, vec![0, 1, 2, 3, 4]);
+    assert!(groups.iter().all(|g| g["isVisible"] == true));
+    // events: CREATED view, then the five CREATED viewGroup (V.kan.createView)
+    let e = effects(&t, "V.kan.createView");
+    let shape: Vec<usize> = e.frames.iter().map(Vec::len).collect();
+    assert_eq!(shape, vec![1, 5]);
+    // G.kan.groupby-owner: a many-to-one relation: ONE group, fieldValue ""
+    let e = effects(&t, "G.kan.groupby-owner");
+    let groups = answer_list(&e, "viewGroups");
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0]["fieldValue"], "");
+}
+
+// ---- rule 4: updateView ----------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_4_update_view_writes_what_it_names() {
+    let t = table();
+    let e = effects(&t, "G.view.rename");
+    assert_eq!(e.frames.len(), 1);
+    assert_eq!(
+        e.frames[0][0].updated_fields,
+        Some(vec!["name".to_string()])
+    );
+    // an empty input changes nothing: no row, no event, no hash (M.probe.updateView.empty-input, H.ab.rename-same)
+    let e = effects(&t, "M.probe.updateView.empty-input");
+    assert!(e.puts.is_empty() && e.frames.is_empty() && e.hash_moves.is_empty());
+    // the id argument wins (M.probe.updateView.input-id-differs)
+    let e = effects(&t, "M.probe.updateView.input-id-differs");
+    assert_eq!(
+        e.answer["id"],
+        case_variables(&t, "M.probe.updateView.input-id-differs")["id"]
+    );
+}
+
+// ---- rule 5: the group-by field ------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_5_a_new_group_by_field_destroys_every_group_and_makes_new_ones() {
+    let t = table();
+    let before = case_before_groups(&t, "G.kan.groupby-poc");
+    let e = effects(&t, "G.kan.groupby-poc");
+    let removed: BTreeSet<&str> = e.removes.iter().map(|(_, i)| i.as_str()).collect();
+    assert_eq!(removed, before.iter().map(String::as_str).collect());
+    let made: Vec<&str> = answer_list(&e, "viewGroups")
+        .iter()
+        .filter_map(|g| g["id"].as_str())
+        .collect();
+    assert!(made
+        .iter()
+        .all(|i| !before.contains(&i.to_string()) && i.starts_with(MADE)));
+    // events: UPDATED view, DELETED viewGroup x n, CREATED viewGroup (V.kan.groupby)
+    let e = effects(&t, "V.kan.groupby");
+    let types: Vec<Vec<String>> = e
+        .frames
+        .iter()
+        .map(|f| {
+            f.iter()
+                .map(|x| format!("{}:{}", x.event_type, x.kind.name()))
+                .collect()
+        })
+        .collect();
+    assert_eq!(types[0], vec!["UPDATED:view"]);
+    assert!(types[1].iter().all(|x| x == "DELETED:viewGroup") && types[1].len() == 5);
+    assert_eq!(types[2], vec!["CREATED:viewGroup"]);
+    // null makes none (G.kan.groupby-null), and a table with a null group-by none (G.kan.to-table)
+    assert!(answer_list(&effects(&t, "G.kan.groupby-null"), "viewGroups").is_empty());
+    assert!(answer_list(&effects(&t, "G.kan.to-table"), "viewGroups").is_empty());
+}
+
+// ---- rule 6, 13: destroy ------------------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_6_destroy_view_takes_everything_and_announces_only_the_view() {
+    let t = table();
+    let e = effects(&t, "E.destroy.view");
+    let kinds: BTreeSet<&str> = e.removes.iter().map(|(k, _)| k.name()).collect();
+    for k in [
+        "view",
+        "viewField",
+        "viewFilter",
+        "viewFilterGroup",
+        "viewSort",
+        "viewGroup",
+        "viewFieldGroup",
+    ] {
+        assert!(kinds.contains(k), "{k} is not removed");
+    }
+    assert_eq!(e.frames.len(), 1);
+    assert_eq!(e.frames[0].len(), 1);
+    assert_eq!(e.frames[0][0].event_type, "DELETED");
+    assert_eq!(e.answer, json!(true));
+    // the ids the reads of E.destroy.after.* asked for are the ones removed
+    let asked: BTreeSet<String> = [
+        "viewFields",
+        "viewFilters",
+        "viewFilterGroups",
+        "viewGroups",
+        "viewSorts",
+        "viewFieldGroups",
+    ]
+    .iter()
+    .flat_map(|k| (1..=2).map(move |n| format!("E.destroy.after.{k}.{n}")))
+    .filter_map(|c| {
+        let f = eck(&format!("contract/v2.59.3/view-writes/effects/{c}.json"));
+        f.exists().then(|| read(f)).and_then(|r| {
+            r.pointer("/request/variables/id")
+                .and_then(|v| v.as_str().map(str::to_string))
+        })
+    })
+    .collect();
+    let removed: BTreeSet<String> = e.removes.iter().map(|(_, i)| i.clone()).collect();
+    assert!(!asked.is_empty() && asked.is_subset(&removed));
+}
+
+#[test]
+fn rule_6_destroy_filter_group_takes_the_filters_inside_and_announces_only_the_group() {
+    let t = table();
+    let e = effects(&t, "G.group.destroy-child-group");
+    assert!(e.removes.iter().any(|(k, _)| k.name() == "viewFilter"));
+    assert_eq!(e.frames.concat().len(), 1);
+    assert_eq!(e.frames[0][0].kind.name(), "viewFilterGroup");
+}
+
+// ---- rule 8: all or nothing ----------------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_8_a_batch_is_all_or_nothing() {
+    let t = table();
+    // updateManyViewGroups with a valid group and an unknown one: refused (the valid group stayed as it was)
+    assert_eq!(
+        refusal_key(&t, "M.probe.updateManyViewGroups.valid-and-unknown"),
+        "not-found.view-group.update"
+    );
+    // an empty list answers []
+    assert_eq!(
+        effects(&t, "M.probe.updateManyViewGroups.empty").answer,
+        json!([])
+    );
+    assert_eq!(
+        effects(&t, "M.probe.createManyViewFields.empty").answer,
+        json!([])
+    );
+}
+
+// ---- rule 9, 10: what is checked, what is not ----------------------------------------------------------------------------------------------------
+#[test]
+fn rule_10_what_is_checked() {
+    let t = table();
+    for (c, key) in [
+        ("M.probe.createView.kanban-no-groupby", "validation"),
+        ("M.probe.createView.second-index", "validation"),
+        ("M.probe.updateView.name-empty", "bad-input.name-empty"),
+        (
+            "M.probe.updateView.groupLoadLimit-negative",
+            "bad-input.group-load-limit",
+        ),
+        (
+            "M.probe.updateView.kanbanColumnWidth-zero",
+            "bad-input.column-width",
+        ),
+        ("M.probe.updateViewSort.unknown-id", "not-found.view-sort"),
+        ("M.probe.createViewFilter.contains-on-boolean", "validation"),
+        ("M.probe.createViewSort.same-field-twice", "validation"),
+        ("M.probe.updateViewFilterGroup.parent-is-self", "validation"),
+        (
+            "M.probe.createViewFilter.unknown-view",
+            "not-found.relation",
+        ),
+        (
+            "M.probe.createViewFilter.group-unknown",
+            "not-found.relation",
+        ),
+        ("M.probe.createViewSort.unknown-field", "not-found.relation"),
+        ("M.probe.createView.bad-type", "coerce.enum"),
+        ("M.probe.createView.missing-name", "coerce.required"),
+        ("M.probe.createView.name-number", "coerce.string"),
+        ("M.probe.createView.object-not-uuid", "coerce.uuid"),
+        (
+            "M.probe.updateViewField.aggregate-bad-enum",
+            "coerce.enum-suggest",
+        ),
+        (
+            "M.probe.createViewFilterGroup.bad-operator",
+            "coerce.enum-suggest",
+        ),
+        (
+            "M.probe.createViewFilter.is-empty-null-value",
+            "coerce.null",
+        ),
+    ] {
+        assert_eq!(refusal_key(&t, c), key, "{c}");
+    }
+}
+
+#[test]
+fn rule_10_what_is_not_checked_is_stored_as_it_is() {
+    let t = table();
+    for c in [
+        "M2.createViewField.size-negative",
+        "M2.createViewField.position-taken",
+        "M2.updateViewField.aggregate-sum-on-text",
+        "M.probe.createViewSort.other-object-field",
+        "M.probe.createViewFilter.group-of-other-view",
+        "M.probe.createView.empty-name",
+        "M.probe.createView.same-name",
+        "M.probe.createView.position-taken",
+        "M.probe.createViewFilter.is-empty-with-value",
+    ] {
+        let via = plural_of(case(&t, c)["op"].as_str().unwrap_or_default()).is_some();
+        assert!(
+            matches!(run_case_via(&t, case(&t, c), via).1, Outcome::Effects(_)),
+            "{c}"
+        );
+    }
+    // and it is stored: the size of M2.createViewField.size-negative is what was sent (run as the plural, which the frontend sends)
+    let Outcome::Effects(e) =
+        run_case_via(&t, case(&t, "M2.createViewField.size-negative"), true).1
+    else {
+        panic!("size-negative")
+    };
+    assert!(e.answer[0]["size"].as_f64().is_some_and(|s| s < 0.0));
+}
+
+#[test]
+fn rule_10_the_label_identifier_field() {
+    let t = table();
+    for c in [
+        "M2.label.update-hide",
+        "M2.label.update-move-up",
+        "M2.createViewField.position-negative",
+        "M2.label.field-below-label",
+    ] {
+        let via = plural_of(case(&t, c)["op"].as_str().unwrap_or_default()).is_some();
+        let (rec, out) = run_case_via(&t, case(&t, c), via);
+        let Outcome::Refusal(r) = out else {
+            panic!("{c}")
+        };
+        eq(
+            &rec["response"]["body"],
+            &r.body,
+            true,
+            &[],
+            &mut Unify::default(),
+            "body",
+        )
+        .unwrap_or_else(|e| panic!("{c}: {e}"));
+        assert_eq!(r.status, 200);
+    }
+    // a field the label is not: accepted below the label on update (M2.label.update-other-below), and the label then cannot be changed
+    assert!(matches!(
+        run_case(&t, case(&t, "M2.label.update-other-below")).1,
+        Outcome::Effects(_)
+    ));
+    assert_eq!(refusal_key(&t, "M2.label.update-size"), "validation");
+}
+
+// ---- rule 11: the hashes -------------------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_11_the_hashes_that_move_are_the_recorded_ones() {
+    let t = table();
+    // each case is one write whose `<case>.after.json` names the collections that moved
+    for c in [
+        "G.view.rename",
+        "G.kan.opt-aggregate",
+        "G.kan.groupby-owner",
+        "G.field.hide",
+        "G.field.create-lookup",
+        "G.sort.update-direction",
+        "G.sort.create",
+        "G.filter.update",
+        "G.filter.create-date",
+        "G.filter.destroy",
+        "G.group.create-child",
+        "G.group.destroy-child-group",
+        "G.group.update-root",
+        "G.kan.group-hide",
+        "G.kan.group-add",
+    ] {
+        let recorded: BTreeSet<String> = read(eck(&format!(
+            "contract/v2.59.3/view-writes/gestures/{c}.after.json"
+        )))["hashesChanged"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect();
+        let e = effects(&t, c);
+        let mine: BTreeSet<String> = e.hash_moves.iter().map(|(k, _)| k.clone()).collect();
+        assert_eq!(recorded, mine, "{c}");
+        // every token is new and every event carries the token of its collection
+        let tokens: BTreeSet<&String> = e.hash_moves.iter().map(|(_, v)| v).collect();
+        assert_eq!(tokens.len(), e.hash_moves.len());
+        for ev in e.frames.concat() {
+            assert!(
+                e.hash_moves
+                    .iter()
+                    .any(|(k, v)| k == ev.kind.name() && *v == ev.updated_collection_hash),
+                "{c}"
+            );
+        }
+    }
+    // an update that changes nothing, and a refusal, move nothing (H.3.noop, H.4.refused)
+    assert!(effects(&t, "M.probe.updateView.empty-input")
+        .hash_moves
+        .is_empty());
+    assert!(matches!(
+        run_case(&t, case(&t, "H.refused")).1,
+        Outcome::Refusal(_)
+    ));
+}
+
+// ---- rule 15 and decisions 2, 3 ----------------------------------------------------------------------------------------------------------------------
+#[test]
+fn rule_15_who_may() {
+    let t = table();
+    // the Guest cannot make a WORKSPACE view, nor change someone else's (W.t.own.guest.workspace.createView, W.guest.admin-workspace.*)
+    assert_eq!(
+        refusal_key(&t, "W.t.own.guest.workspace.createView"),
+        "forbidden.create-workspace-view"
+    );
+    for op in ["rename", "field", "sort", "filter", "destroy"] {
+        assert_eq!(
+            refusal_key(&t, &format!("W.guest.admin-workspace.{op}")),
+            "forbidden.modify-view",
+            "{op}"
+        );
+    }
+    // the key cannot make an UNLISTED view, with the same words (W.t.own.key.unlisted.createView)
+    assert_eq!(
+        refusal_key(&t, "W.t.own.key.unlisted.createView"),
+        "forbidden.create-workspace-view"
+    );
+    // the key and the Member make WORKSPACE views, the key's has no maker
+    assert!(matches!(
+        run_case(&t, case(&t, "W.t.own.member.workspace.createView")).1,
+        Outcome::Effects(_)
+    ));
+    assert!(
+        effects(&t, "W.t.own.key.workspace.createView").answer["createdByUserWorkspaceId"]
+            .is_null()
+    );
+    // decision 2: a write to an UNLISTED view is refused by name, for every caller that holds the flag
+    assert_eq!(
+        unsupported_code(&t, "W.admin.member-unlisted.rename"),
+        "unlisted"
+    );
+    assert_eq!(
+        unsupported_code(&t, "W.member.own-unlisted.rename"),
+        "unlisted"
+    );
+    // the Guest's share of its own UNLISTED view is the recorded refusal
+    assert_eq!(
+        refusal_key(&t, "W.guest.own-unlisted.share"),
+        "forbidden.modify-view"
+    );
+}
+
+#[test]
+fn decision_3_a_view_of_an_object_the_caller_may_not_read_is_refused_by_name() {
+    let mut t = table();
+    let c = case(&t, "W.t.own.admin.workspace.createView").clone();
+    for o in t.meta.objects.values_mut() {
+        o.readable = false;
+    }
+    match run_case(&t, &c).1 {
+        Outcome::Unsupported(u) => assert_eq!(u.code, "object-not-readable"),
+        other => panic!("{other:?}"),
+    }
+}
+
+// ---- decision 1, 4: what is refused by name -------------------------------------------------------------------------------------------------------------
+#[test]
+fn decision_1_the_other_sixteen_mutations_and_other_view_types_are_refused_by_name() {
+    let t = table();
+    for c in [
+        "M.life.deleteView",
+        "M.life.deleteViewField",
+        "M.life.createViewField-minimal",
+        "M.life.createViewFieldGroup-minimal",
+        "M.life.createViewGroup",
+        "M.life.updateViewGroup",
+        "M.life.upsertViewWidget-no-widget",
+    ] {
+        assert_eq!(unsupported_code(&t, c), "mutation-not-served", "{c}");
+    }
+    for c in [
+        "M.probe.createView.calendar-no-field",
+        "M.probe.updateView.type-calendar-no-field",
+    ] {
+        assert_eq!(unsupported_code(&t, c), "view-type", "{c}");
+    }
+}
+
+#[test]
+fn decision_4_the_reference_database_errors_are_refused_by_name() {
+    let t = table();
+    for c in [
+        "M.probe.createView.duplicate-id",
+        "M.probe.createViewFilter.duplicate-id",
+        "M.probe.updateView.name-null",
+        "M.probe.updateView.id-not-uuid",
+        "M.probe.destroyView.not-uuid",
+        "M.probe.updateViewFilter.value-null",
+        "M2.updateViewField.isVisible-null",
+        "M2.updateViewField.position-null",
+    ] {
+        assert_eq!(unsupported_code(&t, c), "reference-database-error", "{c}");
+    }
+}
+
+#[test]
+fn fail_closed_an_unknown_mutation_and_an_unknown_key() {
+    let t = table();
+    let who = common::caller(&t, "admin");
+    let st = crm_views::Stored::default();
+    let mut src = common::Made::default();
+    let mut ask = |name: &str, vars: Value| {
+        crm_views::apply(
+            Rules::embedded(),
+            &who,
+            &t.context,
+            &t.meta,
+            &st,
+            crm_views::Mutation {
+                name,
+                variables: &vars,
+            },
+            &mut src,
+        )
+    };
+    assert!(
+        matches!(ask("dropEverything", json!({})), Outcome::Unsupported(u) if u.code == "mutation-not-served")
+    );
+    // an unknown key of an input is GraphQL's refusal, in its words (M.probe.createView.unknown-input-field)
+    let input = json!({"input": {"name": "a", "icon": "i", "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2", "foo": 1}});
+    assert!(
+        matches!(ask("createView", input), Outcome::Refusal(r) if r.key == "coerce.unknown-field" && r.status == 400)
+    );
+}
+
+// ---- the comparison itself: controls ---------------------------------------------------------------------------------------------------------------------
+#[test]
+fn control_the_comparison_fails_on_a_wrong_answer() {
+    let t = table();
+    // a case that is equal stops being equal when one thing is changed: a caller that loses its flag
+    let name = "G.view.rename";
+    assert!(compare(&t, case(&t, name)).is_ok());
+    let mut weak = table();
+    if let Some(c) = weak.callers.get_mut("admin").and_then(Value::as_object_mut) {
+        c.insert("flags".into(), json!([]));
+    }
+    assert!(
+        compare(&weak, case(&weak, name)).is_err(),
+        "a caller without the flag must not get the recorded answer"
+    );
+    let mut u = Unify::default();
+    assert!(eq(
+        &json!({"a": "x"}),
+        &json!({"a": "y"}),
+        true,
+        &[],
+        &mut u,
+        ""
+    )
+    .is_err());
+    assert!(eq(
+        &json!({"a": 1}),
+        &json!({"a": 1, "b": 2}),
+        true,
+        &[],
+        &mut u,
+        ""
+    )
+    .is_err());
+    assert!(eq(
+        &json!({"a": 1}),
+        &json!({"a": 1, "b": 2}),
+        false,
+        &[],
+        &mut u,
+        ""
+    )
+    .is_ok());
+    // one recorded id stands for one made id only
+    let mut u = Unify::default();
+    let (a, b) = (format!("{MADE}000000000001"), format!("{MADE}000000000002"));
+    let id1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    let id2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    assert!(eq(&json!([id1, id2]), &json!([a, a]), true, &[], &mut u, "").is_err());
+    let mut u = Unify::default();
+    assert!(eq(&json!([id1, id2]), &json!([a, b]), true, &[], &mut u, "").is_ok());
+}
+
+// ---- the data file against the recordings -----------------------------------------------------------------------------------------------------------------
+fn matches_template(template: &str, text: &str) -> bool {
+    let mut pieces: Vec<&str> = Vec::new();
+    let mut rest = template;
+    while let Some(i) = rest.find('{') {
+        pieces.push(&rest[..i]);
+        match rest[i..].find('}') {
+            Some(j) => rest = &rest[i + j + 1..],
+            None => return false,
+        }
+    }
+    pieces.push(rest);
+    if pieces.len() == 1 {
+        return template == text;
+    }
+    let (first, last) = (pieces[0], pieces[pieces.len() - 1]);
+    if !text.starts_with(first) || !text.ends_with(last) || text.len() < first.len() + last.len() {
+        return false;
+    }
+    let mut at = first.len();
+    for p in &pieces[1..pieces.len() - 1] {
+        match text[at..].find(p) {
+            Some(i) => at += i + p.len(),
+            None => return false,
+        }
+    }
+    true
+}
+
+fn recording(c: &str) -> Value {
+    let file = [
+        "gestures",
+        "mutations",
+        "effects",
+        "events",
+        "hashes",
+        "who",
+    ]
+    .iter()
+    .map(|p| eck(&format!("contract/v2.59.3/view-writes/{p}/{c}.json")))
+    .find(|p| p.exists());
+    read(file.unwrap_or_else(|| panic!("no recording {c}")))
+}
+
+#[test]
+fn the_data_file_holds_what_the_recordings_say() {
+    let rules = Rules::embedded();
+    assert!(
+        rules.get("frontend_mutations").is_some(),
+        "the data file is not there"
+    );
+    let refusals = rules
+        .get("refusals")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    let mut checked = 0;
+    for (key, r) in &refusals {
+        let Some(c) = r["case"].as_str() else {
+            continue;
+        };
+        let rec = recording(c);
+        let e = &rec["response"]["body"]["errors"][0];
+        assert!(
+            matches_template(
+                r["message"].as_str().unwrap_or_default(),
+                e["message"].as_str().unwrap_or_default()
+            ),
+            "{key}: {} against {}",
+            r["message"],
+            e["message"]
+        );
+        assert_eq!(r["code"], e["extensions"]["code"], "{key}");
+        assert_eq!(r["status"], rec["response"]["status"], "{key}");
+        checked += 1;
+    }
+    assert!(checked >= 25, "{checked} refusals checked");
+    let inner = rules
+        .get("inner_errors")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    for (key, i) in &inner {
+        let rec = recording(i["case"].as_str().unwrap_or_default());
+        let name = i["metadataName"].as_str().unwrap_or_default();
+        let found = rec["response"]["body"]["errors"][0]["extensions"]["errors"][name][0]["errors"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|q| {
+                q["code"] == i["code"]
+                    && matches_template(
+                        i["message"].as_str().unwrap_or_default(),
+                        q["message"].as_str().unwrap_or_default(),
+                    )
+            });
+        assert!(found, "{key}");
+    }
+    // the fill-ins are what the `*-minimal` answers show
+    for (kind, c) in [
+        ("view", "M.life.createView-minimal"),
+        ("viewField", "M.life.createViewField-minimal"),
+        ("viewSort", "M.life.createViewSort-minimal"),
+        ("viewFilterGroup", "M.life.createViewFilterGroup-minimal"),
+    ] {
+        let rec = recording(c);
+        let root = rec["response"]["body"]["data"]
+            .as_object()
+            .and_then(|m| m.values().next())
+            .cloned()
+            .unwrap_or(Value::Null);
+        for (k, v) in rules
+            .get(&format!("fillins.{kind}"))
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default()
+        {
+            if !v.as_str().is_some_and(|s| s.starts_with('$')) {
+                assert_eq!(root[&k], v, "{kind}.{k}");
+            }
+        }
+    }
+    // the numbers the reference checks are the words of its refusals
+    assert_eq!(
+        rules.get("limits.groupLoadLimit"),
+        Some(&json!([8, 25, 50, 100]))
+    );
+    assert_eq!(rules.get("limits.kanbanColumnWidthMin"), Some(&json!(150)));
+}
+
+#[test]
+fn the_unsupported_reasons_are_all_listed() {
+    let t = table();
+    let listed: BTreeSet<&str> = crm_views::REASONS.iter().map(|(c, _)| *c).collect();
+    for c in t.cases["cases"].as_array().into_iter().flatten() {
+        if let Outcome::Unsupported(u) = run_case(&t, c).1 {
+            assert!(listed.contains(u.code), "{} is not a listed reason", u.code);
+        }
+    }
+}
+
+#[test]
+fn the_group_by_refusal_is_the_type_the_probes_showed_not_the_object() {
+    // M.probe.createView.kanban-groupby-other-object used a TEXT field of another object: refused, in the recorded words
+    let mut t = table();
+    assert_eq!(
+        refusal_key(&t, "M.probe.createView.kanban-groupby-other-object"),
+        "validation"
+    );
+    // the same field made a SELECT: a SELECT of another object was never probed, so the rule does not answer
+    let vars = case_variables(&t, "M.probe.createView.kanban-groupby-other-object");
+    let fid = vars["input"]["mainGroupByFieldMetadataId"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    if let Some(f) = t.meta.fields.get_mut(&fid) {
+        f.field_type = "SELECT".into();
+    }
+    assert_eq!(
+        unsupported_code(&t, "M.probe.createView.kanban-groupby-other-object"),
+        "not-observed"
+    );
+}
+
+// ---- fail closed on what the rule was not told ---------------------------------------------------------------------------------------------------------
+#[test]
+fn an_object_missing_from_meta_is_never_fine() {
+    let mut t = table();
+    // a write to a view whose object the rule was told nothing about: refused by name (it used to pass as readable)
+    t.meta.objects.clear();
+    for c in [
+        "G.view.rename",
+        "G.field.hide",
+        "E.destroy.view",
+        "G.filter.destroy",
+        "G.kan.group-hide",
+    ] {
+        assert_eq!(unsupported_code(&t, c), "object-not-readable", "{c}");
+    }
+    // the label-identifier rule does not skip itself either (M2.label.update-hide)
+    assert_eq!(
+        unsupported_code(&t, "M2.label.update-hide"),
+        "object-not-readable"
+    );
+    // making a view of an object the rule was not told about is the recorded lookup (M.probe.createView.unknown-object)
+    assert_eq!(
+        refusal_key(&t, "M.probe.createView.unknown-object"),
+        "not-found.relation"
+    );
+    // a field it was not told about is the recorded NOT_FOUND where a recording shows the lookup
+    let mut t = table();
+    t.meta.fields.clear();
+    assert_eq!(
+        refusal_key(&t, "M.probe.createViewSort.unknown-field"),
+        "not-found.relation"
+    );
+    assert_eq!(
+        refusal_key(&t, "M.probe.createViewFilter.unknown-field"),
+        "not-found.relation"
+    );
+    // and unsupported where none does (a group-by field on update is recorded; a filter field on update is not)
+    assert_eq!(
+        unsupported_code(&t, "G.filter.update"),
+        "lookup-not-recorded"
+    );
+}
+
+fn make_index(world: &mut Value) {
+    if let Some(views) = world["views"].as_object_mut() {
+        for v in views.values_mut() {
+            v["key"] = json!("INDEX");
+        }
+    }
+}
+
+#[test]
+fn the_corpus_never_wrote_an_index_view_so_the_rule_does_not_either() {
+    // the data file: the corpus has 11 view mutations, none on an INDEX view
+    let rules = Rules::embedded();
+    assert_eq!(
+        rules.get("index_views.observed_mutations"),
+        Some(&json!([]))
+    );
+    assert_eq!(
+        rules.get("index_views.corpus_view_mutations"),
+        Some(&json!(11))
+    );
+    // every handler that writes to a view or a child refuses an INDEX view by its own reason, whatever the caller
+    let t = table();
+    let one_of_each = [
+        ("updateView", "G.view.rename"),
+        ("destroyView", "E.destroy.view"),
+        ("updateViewField", "G.field.hide"),
+        ("createManyViewFields", "G.tbl.createManyViewFields"),
+        ("createViewSort", "G.sort.create"),
+        ("updateViewSort", "G.sort.update-direction"),
+        ("destroyViewSort", "G.sort.destroy-two.1"),
+        ("createViewFilterGroup", "G.group.create-child"),
+        ("updateViewFilterGroup", "G.group.update-root"),
+        ("destroyViewFilterGroup", "G.group.destroy-child-group"),
+        ("createViewFilter", "G.filter.create-date"),
+        ("updateViewFilter", "G.filter.update"),
+        ("destroyViewFilter", "G.filter.destroy"),
+        ("createManyViewGroups", "G.kan.group-add"),
+        ("updateManyViewGroups", "G.kan.group-hide"),
+    ];
+    for (mutation, c) in one_of_each {
+        let k = case(&t, c);
+        assert_eq!(
+            lower_first(k["op"].as_str().unwrap_or_default()),
+            mutation,
+            "{c} is not a {mutation}"
+        );
+        // the same case on a normal view is served ...
+        assert!(
+            matches!(run_case(&t, k).1, Outcome::Effects(_)),
+            "{c} on a view with no key"
+        );
+        // ... and on an INDEX view it is not
+        match run_case_in(&t, k, false, &make_index).1 {
+            Outcome::Unsupported(u) => assert_eq!(u.code, "index-view-not-observed", "{mutation}"),
+            other => panic!("{mutation} on an INDEX view: {other:?}"),
+        }
+    }
+    // a destroy of an INDEX view stays refused even if the data file said destroyView had been seen answered on one, and an update is
+    // served only if the data file says it was
+    let text = std::fs::read_to_string(eck("compat/view-rules.json")).unwrap_or_default();
+    let mut data: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    data["index_views"]["observed_mutations"] = json!(["updateView", "destroyView"]);
+    let seen = Rules::from_json(&data.to_string()).unwrap_or_else(|_| panic!("the data file"));
+    let destroy = run_case_rules(&t, case(&t, "E.destroy.view"), false, &seen, &make_index).1;
+    assert!(matches!(destroy, Outcome::Unsupported(u) if u.code == "index-view-not-observed"));
+    let update = run_case_rules(&t, case(&t, "G.view.rename"), false, &seen, &make_index).1;
+    assert!(matches!(update, Outcome::Effects(_)));
+    let field = run_case_rules(&t, case(&t, "G.field.hide"), false, &seen, &make_index).1;
+    assert!(matches!(field, Outcome::Unsupported(u) if u.code == "index-view-not-observed"));
+}
+
+fn lower_first(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_lowercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
+}
