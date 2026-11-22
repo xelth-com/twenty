@@ -67,6 +67,11 @@ pub(crate) fn extract(
                 ) else {
                     return err("a collection hash is not {collectionName, hash}");
                 };
+                if tokens.iter().any(|(c, _): &(String, String)| c == n) {
+                    return err(format!(
+                        "minimalMetadata.collectionHashes names the collection {n} twice: the import stops"
+                    ));
+                }
                 tokens.push((n.clone(), t.clone()));
             }
             st.hashes = tokens;

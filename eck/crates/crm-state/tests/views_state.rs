@@ -995,3 +995,37 @@ fn view_rows_of_another_workspace_stop_the_import() {
         .to_string();
     assert!(e.contains("workspace"), "{e}");
 }
+
+/// WP-064 stage 3, part K: the import fails closed on a damaged answer - a REST row without an id, a REST row listed twice, a
+/// collection named twice among the hash tokens - each stops it, by name.
+#[test]
+fn a_damaged_answer_stops_the_import_by_name() {
+    let row = rest_body("R.views.patch");
+    let mut no_id = row.clone();
+    no_id.as_object_mut().unwrap().remove("id");
+    let e = build(&[(Kind::View, vec![no_id])]).unwrap_err().to_string();
+    assert!(e.contains("has no id"), "{e}");
+    let e = build(&[(Kind::View, vec![row.clone(), row])])
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("twice"), "{e}");
+
+    // the recorded runs, with one collection of minimalMetadata's hash tokens named twice
+    let schema = common::schema();
+    let cfg = common::config();
+    let mut n = Normaliser::new(&schema);
+    for r in common::runs(&cfg) {
+        let mut body = r.ingest_response.clone();
+        if r.field == "minimalMetadata" {
+            let hashes = body["data"]["minimalMetadata"]["collectionHashes"]
+                .as_array_mut()
+                .unwrap();
+            let first = hashes[0].clone();
+            hashes.push(first);
+        }
+        n.ingest_response(&r.ingest_query, None, &r.variables, &body)
+            .unwrap();
+    }
+    let e = n.finish().unwrap_err().to_string();
+    assert!(e.contains("twice"), "{e}");
+}
