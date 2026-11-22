@@ -237,7 +237,12 @@ pub struct Identity {
     /// `trackAnalytics` before sign-in: how many were answered to each address (hashed) in the current window. In memory only: it
     /// is the throttle, not a record of who sent what.
     analytics: Mutex<HashMap<[u8; 32], (i64, u32)>>,
+    /// Told the id of a session that was signed out (WP-064 stage 3, part G): the start-up layer closes its event streams.
+    session_ended: std::sync::OnceLock<SessionEnded>,
 }
+
+/// What is done when a session ends: given the session's id.
+pub type SessionEnded = Arc<dyn Fn(&str) + Send + Sync>;
 
 impl std::fmt::Debug for Identity {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -407,7 +412,26 @@ impl Identity {
             clock,
             bridge,
             analytics: Mutex::new(HashMap::new()),
+            session_ended: std::sync::OnceLock::new(),
         })
+    }
+
+    /// What to do when a session is signed out (set once; a second call changes nothing).
+    pub fn on_session_end(&self, ended: SessionEnded) {
+        let _ = self.session_ended.set(ended);
+    }
+
+    /// A session ended here (signed out): whoever asked to be told is told.
+    pub(crate) fn session_ended(&self, session_id: &str) {
+        if let Some(f) = self.session_ended.get() {
+            f(session_id);
+        }
+    }
+
+    /// How long until a session expires, from now (zero when it has).
+    pub fn expires_in(&self, session: &StoredSession) -> std::time::Duration {
+        let ms = session.expires_at.0.saturating_sub(self.now().0).max(0);
+        std::time::Duration::from_millis(u64::try_from(ms).unwrap_or(0))
     }
 
     /// The first public origin: the address this gateway tells the frontend it has.
@@ -418,8 +442,9 @@ impl Identity {
             .map_or("", String::as_str)
     }
 
-    /// Whether a session is still alive: not signed out, not expired (the keep-alive check of an open stream).
-    /// A store that cannot be read says yes: an event stream is not ended by a failure that may pass.
+    /// Whether a session is still alive: not signed out, not expired (the check of an open stream at every tick and before
+    /// every frame of a write). A store that cannot be read says **no** (WP-064 stage 3, part G): a session that may have
+    /// ended gets nothing more; the client reconnects, and the gate asks again.
     pub async fn session_is_live(&self, session: &StoredSession) -> bool {
         let now = self.now();
         match self
@@ -431,8 +456,8 @@ impl Identity {
                 .iter()
                 .any(|s| s.id == session.id && s.revoked_at.is_none() && now < s.expires_at),
             Err(e) => {
-                warn!(error = %e, "the identity store failed while checking an event stream's session");
-                true
+                warn!(error = %e, "the identity store failed while checking an event stream's session: the stream ends");
+                false
             }
         }
     }

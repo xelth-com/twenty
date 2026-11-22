@@ -517,6 +517,8 @@ impl Identity {
             .revoke_session(&revocation)
             .await
             .map_err(|e| self.store_failure(&e, false))?;
+        // its event streams end now, and what they had queued is not sent
+        self.session_ended(session.id.as_str());
         if let Some(bridge) = &self.bridge {
             let origin = header_str(ctx.headers, "origin");
             bridge

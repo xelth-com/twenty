@@ -471,16 +471,18 @@ impl Startup {
                     "an event stream is open"
                 );
                 let session = session.clone();
+                let live = (identity.clone(), session.clone());
                 let alive: stream::Alive = Arc::new(move || {
-                    let identity = identity.clone();
-                    let session = session.clone();
+                    let (identity, session) = live.clone();
                     Box::pin(async move { identity.session_is_live(&session).await })
                 });
-                Handled::Stream(stream::response_with(
+                let expires_in = identity.expires_in(&session);
+                Handled::Stream(stream::response_until(
                     guard,
                     self.config.keepalive,
                     self.config.next_every,
                     alive,
+                    expires_in,
                 ))
             }
             Err(why) => {

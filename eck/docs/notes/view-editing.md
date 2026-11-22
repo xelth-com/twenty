@@ -813,3 +813,17 @@ D asks for kept tests, not for a fix: each was run on the code after C (the stor
 * clean-up: nothing left (`getView` of the id and the key's `FindAllViews`); the 19 start-up reads as the key and as Admin before and after: 18 equal, `FindMinimalMetadata` differing only in hash tokens; 89 requests at 25 a minute, 0 failed sign-ins, both sessions signed out.
 
 So: a subscriber who may not read a view's object is sent the view's events, the same as anyone of the workspace - for a WORKSPACE view (an UNLISTED one goes only to its maker, doc 14 rule 14, and is refused by name here). **The engine already does exactly this** (`Streams::publish` sends every frame of a write to every stream of the workspace, with no filter by object); nothing in the engine was changed, and the "closed, never fed" fallback of the specification is not needed. The existing stream tests pin the delivery to every stream of the workspace. Doc 14's open item 2 is settled for the event stream by this run (the supervisor may carry it into `docs/upstream/14-view-writes-observed.md`).
+
+### G. A session that ended gets nothing more
+
+**The failing test** (`stream.rs` `a_queued_frame_is_not_sent_after_the_session_ended`: a stream whose `alive` turns false, then a write's frame is published to it): on the merged code the frame **was sent** (`event: next ... metadataEvents: [UPDATED view v1]`) - the queued-frame branch of the response won the biased select, and liveness was asked only at the ticks.
+
+**The fix** (`stream.rs`, `identity.rs`, `identity/ops.rs`, `startup.rs`, `main.rs`):
+* every registration has a `cut` flag; `Streams::close_session(session)` and `Streams::close_workspace(workspace)` take the streams out of the registry **and cut them**: what they had queued is not sent, the response ends at its next turn;
+* a frame of a write is sent only after the stream is checked not cut **and its session is asked again** (`alive`); a session that ended - signed out, revoked, expired - ends the stream and the frame is dropped;
+* the response ends at the session's expiry (`response_until`, the deadline from `Identity::expires_in`), with or without frames;
+* `signOut` tells the start-up layer (`Identity::on_session_end`, set in `main`): the session's streams are closed at once;
+* `Identity::session_is_live` says **no** when the identity store cannot be read (it said yes): a session that may have ended gets nothing; the client reconnects and the gate asks again.
+Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_queued` (the other session's stream still gets its frame), `a_stream_ends_when_its_session_expires`. A revocation made by another process (the CLI) is seen at the next frame or tick: the per-frame check is what makes "nothing more" hold there.
+
+**To keep it true:** no frame may leave `respond` without the two checks; anything new that ends a session must call `session_ended` (or rely on the per-frame check).

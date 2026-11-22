@@ -144,6 +144,13 @@ async fn run() -> anyhow::Result<()> {
         if let Some(state) = native_ref.state() {
             state.attach_streams(startup.streams().clone());
         }
+        // a session that is signed out gets nothing more: its streams are closed at once (WP-064 stage 3, part G)
+        if let Some(identity) = native_ref.identity() {
+            let streams = startup.streams().clone();
+            identity.on_session_end(Arc::new(move |session: &str| {
+                streams.close_session(session);
+            }));
+        }
         extras.startup = Some(startup);
         // no reference is configured unless ECK_CRM_UPSTREAM was set: nothing is forwarded to the default address
         extras.no_upstream = std::env::var_os(config::ENV_UPSTREAM).is_none();
