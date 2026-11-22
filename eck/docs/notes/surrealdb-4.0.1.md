@@ -261,3 +261,24 @@ Follow-up for this engine: re-read every multi-statement transaction of `crm-sto
 is still seen as a failure by `check()`, but any place that classifies the error (a conflict to retry against a real
 fault) must read the per-statement errors. The race tests of the identity store pass on 4.0.1, so the single-use
 writes are right; the classification elsewhere was not re-read.
+
+## Change feeds on 4.0.1, measured by the WMS session (2026-11-22)
+
+Release build, on disk (SurrealDB 4.0.1, surrealkv 1.3.0); the probe and its numbers are in the WMS repository
+(`.collab/change-feed/probes-2026-11-22.md`). Not run here; taken as the design constraints of this engine's feed.
+
+- **Never `DEFINE DATABASE ... CHANGEFEED`**: a database-level feed records every table. A feed is an option of one
+  table (`ALTER TABLE t CHANGEFEED d`) and of nothing else; `SHOW CHANGES FOR DATABASE` then gives one change set per
+  transaction and leaves the other tables out.
+- **Large values on a feed table cost space that does not come back.** The feed stores the whole row; large values go
+  to the value log, and that space was not reclaimed after retention pruned every entry, nor after
+  `ALTER DATABASE COMPACT`. Small rows were reclaimed completely. For the record tables (`crm_r_<32 hex>`): a
+  rich-text or JSON column must not sit on a feed table - a side table off the feed, or no feed.
+- **A restore from an older copy is not visible from inside the store**: old stamps answer an empty result with no
+  error, new writes get higher stamps. A consumer's cursor carries the engine stamp of its own entry and is checked
+  against the log's entry at that position.
+- `LIMIT` on `SHOW CHANGES` counts transactions: a page never ends inside one, and an update-many is one page of any
+  size.
+- `SINCE <cursor>` is inclusive. The rule: the first set must be the cursor's own and is skipped; if it is missing,
+  the cursor was pruned. `cursor + 1` can never notice a gap.
+- Write cost of a feed: about +32 % for single-row transactions, about +100 % per row inside 20-row transactions.
