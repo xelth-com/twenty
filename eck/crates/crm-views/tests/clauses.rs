@@ -1391,3 +1391,39 @@ fn a_view_of_another_workspace_is_refused_by_name() {
         Outcome::Effects(_)
     ));
 }
+
+/// WP-064 stage 3, part L: no rule removes a row and puts it again in one write. Run over the effects of every recorded case of
+/// the table (and every singular case through its plural, as the clauses do): no (kind, id) is both among the puts and among the
+/// removes. Were one ever emitted, the store would get a new place for it (`change_of` keeps the row and drops the removal) - this
+/// test says it is not.
+#[test]
+fn no_rule_removes_a_row_and_puts_it_again_in_one_write() {
+    let t = table();
+    let mut effects_seen = 0;
+    for c in t.cases["cases"].as_array().into_iter().flatten() {
+        let plural = plural_of(c["op"].as_str().unwrap_or_default()).is_some();
+        for via in [false, true] {
+            if via && !plural {
+                continue;
+            }
+            if let Outcome::Effects(e) = run_case_via(&t, c, via).1 {
+                effects_seen += 1;
+                for row in &e.puts {
+                    assert!(
+                        !e.removes
+                            .iter()
+                            .any(|(k, id)| *k == row.kind() && id == row.id()),
+                        "{}: {} {} is removed and put again in one write",
+                        c["case"],
+                        row.kind().name(),
+                        row.id()
+                    );
+                }
+            }
+        }
+    }
+    assert!(
+        effects_seen > 100,
+        "the cases with effects were run: {effects_seen}"
+    );
+}

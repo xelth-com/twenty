@@ -857,3 +857,7 @@ Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_
 **The fix.** `read_state` (the read every start and every reload goes through): a format-2 state without its control record is refused ("has no control record ... it is damaged; import it again"); the view rows, entities and roots read must equal the mark's counts, else refused with both numbers. `control_from_text`: a collection with two hash tokens is refused. The importer (`viewimport.rs`): a collection named twice in `collectionHashes` stops the import. The gateway does not start on such a store (`StateServing::open` reads it); a reload in a running gateway refuses the reads by name.
 
 **To keep it true:** every writer of the state keeps the mark's counts (the import writes them, `write_state_change` updates `view_rows` and `entities`); a new kind of stored row needs its count in the mark and here.
+
+### L. A row removed and put again in one write
+
+**The proof** (`crm-views/tests/clauses.rs` `no_rule_removes_a_row_and_puts_it_again_in_one_write`): the effects of every recorded case of the offline table (and of each singular case through its plural) - no (kind, id) is both put and removed by one write. The test passed at its first run (on the code after K; since the merge the rule changed only by the refusal of part I, which takes effects away and adds none): no rule emits it, so nothing was changed; were one to, `change_of` would keep the row and drop the removal, and the row would get a new place - the test would then fail and name the case.
