@@ -92,13 +92,21 @@ pub fn is_row_root(field: &str) -> bool {
 /// The smallest JSON that is a row of the kind: the required keys of the row type.
 fn skeleton(kind: Kind) -> Value {
     match kind {
-        Kind::View => json!({"id": "", "name": "", "objectMetadataId": "", "type": "", "icon": "", "position": 0,
-            "isCompact": false, "shouldHideEmptyGroups": false, "shouldDisplayGroupsAsTabs": false, "groupLoadLimit": 0, "visibility": ""}),
-        Kind::ViewField => json!({"id": "", "viewId": "", "fieldMetadataId": "", "isVisible": false, "isCanonical": false, "position": 0, "size": 0}),
-        Kind::ViewFilter => json!({"id": "", "viewId": "", "fieldMetadataId": "", "operand": "", "value": null}),
+        Kind::View => {
+            json!({"id": "", "name": "", "objectMetadataId": "", "type": "", "icon": "", "position": 0,
+            "isCompact": false, "shouldHideEmptyGroups": false, "shouldDisplayGroupsAsTabs": false, "groupLoadLimit": 0, "visibility": ""})
+        }
+        Kind::ViewField => {
+            json!({"id": "", "viewId": "", "fieldMetadataId": "", "isVisible": false, "isCanonical": false, "position": 0, "size": 0})
+        }
+        Kind::ViewFilter => {
+            json!({"id": "", "viewId": "", "fieldMetadataId": "", "operand": "", "value": null})
+        }
         Kind::ViewFilterGroup => json!({"id": "", "viewId": "", "logicalOperator": ""}),
         Kind::ViewSort => json!({"id": "", "viewId": "", "fieldMetadataId": "", "direction": ""}),
-        Kind::ViewGroup => json!({"id": "", "viewId": "", "fieldValue": "", "isVisible": false, "position": 0}),
+        Kind::ViewGroup => {
+            json!({"id": "", "viewId": "", "fieldValue": "", "isVisible": false, "position": 0})
+        }
         Kind::ViewFieldGroup => json!({}),
     }
 }
@@ -248,10 +256,7 @@ impl State {
         match &h.row {
             Row::View(v) => {
                 for k in KINDS.into_iter().skip(1) {
-                    m.insert(
-                        list_of(k).into(),
-                        refs(k, &self.views.children(k, &v.id)),
-                    );
+                    m.insert(list_of(k).into(), refs(k, &self.views.children(k, &v.id)));
                 }
                 let groups: Vec<Value> = self
                     .views
@@ -272,13 +277,11 @@ impl State {
                     );
                 }
             }
-            Row::ViewField(f) => {
-                if !h.absent.contains("overrides") {
-                    m.insert(
-                        "isOverridden".into(),
-                        Value::Bool(f.overrides.as_ref().is_some_and(|o| !o.is_null())),
-                    );
-                }
+            Row::ViewField(f) if !h.absent.contains("overrides") => {
+                m.insert(
+                    "isOverridden".into(),
+                    Value::Bool(f.overrides.as_ref().is_some_and(|o| !o.is_null())),
+                );
             }
             _ => {}
         }
@@ -298,7 +301,11 @@ impl State {
             let all = self.views.of_kind(Kind::View);
             m.insert(
                 "views".into(),
-                Value::Array(all.iter().map(|h| ref_of("MinimalView", h.row.id())).collect()),
+                Value::Array(
+                    all.iter()
+                        .map(|h| ref_of("MinimalView", h.row.id()))
+                        .collect(),
+                ),
             );
             if !self.hashes.is_empty() {
                 m.insert(
@@ -326,7 +333,9 @@ impl State {
         };
         let by_id = |kind: Kind| -> Option<Value> {
             let id = one("id")?;
-            self.views.get(kind, id).map(|h| ref_of(type_of(kind), h.row.id()))
+            self.views
+                .get(kind, id)
+                .map(|h| ref_of(type_of(kind), h.row.id()))
         };
         match field {
             "getViews" if args.is_empty() => {
@@ -353,9 +362,10 @@ impl State {
                 });
                 Some(refs(Kind::ViewField, &kids))
             }
-            "getViewFilters" if args.is_empty() => {
-                Some(refs(Kind::ViewFilter, &self.views.of_kind(Kind::ViewFilter)))
-            }
+            "getViewFilters" if args.is_empty() => Some(refs(
+                Kind::ViewFilter,
+                &self.views.of_kind(Kind::ViewFilter),
+            )),
             "getViewFilterGroups" if args.is_empty() => Some(refs(
                 Kind::ViewFilterGroup,
                 &self.views.of_kind(Kind::ViewFilterGroup),
@@ -731,7 +741,9 @@ impl State {
         for r in stored.view_rows {
             let kind = Kind::from_name(&r.kind)
                 .filter(|k| KINDS.contains(k))
-                .ok_or_else(|| StateError::Stored(format!("view row {}: unknown kind {}", r.id, r.kind)))?;
+                .ok_or_else(|| {
+                    StateError::Stored(format!("view row {}: unknown kind {}", r.id, r.kind))
+                })?;
             let Value::Object(map) = serde_json::from_str::<Value>(&r.text)
                 .map_err(|e| StateError::Stored(format!("{} {}: {e}", r.kind, r.id)))?
             else {
@@ -766,12 +778,7 @@ impl State {
         st.views.next_ord = stored.control.next_ord;
         st.views.custom_application_id = stored.control.custom_application_id;
         st.views.field_group_order = stored.control.field_group_order.into_iter().collect();
-        if st
-            .views
-            .rows
-            .values()
-            .any(|h| h.ord >= st.views.next_ord)
-        {
+        if st.views.rows.values().any(|h| h.ord >= st.views.next_ord) {
             return Err(StateError::Stored(
                 "a view row has a place in the order beyond the counter".into(),
             ));

@@ -18,7 +18,9 @@ use crm_views::rows::{Kind, Row};
 use serde_json::{Map, Value};
 
 use crate::norm::{Conflict, EntityKey, RootKey, State};
-use crate::viewstate::{flat_keys, is_row_root, is_row_type, kind_of, list_of, type_of, Held, KINDS};
+use crate::viewstate::{
+    flat_keys, is_row_root, is_row_type, kind_of, list_of, type_of, Held, KINDS,
+};
 use crate::StateError;
 
 type Doc = Map<String, Value>;
@@ -57,9 +59,11 @@ pub(crate) fn extract(
             };
             let mut tokens = Vec::new();
             for x in list {
-                let (Some(Value::String(n)), Some(Value::String(t)), 2) =
-                    (x.get("collectionName"), x.get("hash"), x.as_object().map_or(0, Map::len))
-                else {
+                let (Some(Value::String(n)), Some(Value::String(t)), 2) = (
+                    x.get("collectionName"),
+                    x.get("hash"),
+                    x.as_object().map_or(0, Map::len),
+                ) else {
                     return err("a collection hash is not {collectionName, hash}");
                 };
                 tokens.push((n.clone(), t.clone()));
@@ -74,7 +78,11 @@ pub(crate) fn extract(
             for x in &list {
                 match ref_id(x, "MinimalView") {
                     Some(id) => ids.push(id),
-                    None => return err("minimalMetadata.views holds something that is not a MinimalView"),
+                    None => {
+                        return err(
+                            "minimalMetadata.views holds something that is not a MinimalView",
+                        )
+                    }
                 }
             }
             minimal_seq = Some(ids);
@@ -91,7 +99,9 @@ pub(crate) fn extract(
         .cloned()
         .collect();
     for k in taken {
-        let Some(doc) = st.entities.remove(&k) else { continue };
+        let Some(doc) = st.entities.remove(&k) else {
+            continue;
+        };
         match kind_of(&k.type_name) {
             Some(kind) => {
                 docs.entry(kind).or_default().insert(k.id, doc);
@@ -107,7 +117,9 @@ pub(crate) fn extract(
         return dangling(st);
     }
     let views = docs.remove(&Kind::View).unwrap_or_default();
-    if views.is_empty() && (docs.values().any(|d| !d.is_empty()) || have_rest || !minimal.is_empty()) {
+    if views.is_empty()
+        && (docs.values().any(|d| !d.is_empty()) || have_rest || !minimal.is_empty())
+    {
         return err("view rows were met without any view (a View was never selected with its id)");
     }
 
@@ -122,15 +134,20 @@ pub(crate) fn extract(
                 Some(_) => return err(format!("view {vid}: {name} differs by where it was seen")),
                 None => {
                     return err(format!(
-                        "view {vid}: {name} was never selected, so the view's rows are not all known"
-                    ))
+                    "view {vid}: {name} was never selected, so the view's rows are not all known"
+                ))
                 }
             };
             let mut ids = Vec::with_capacity(list.len());
             for x in list {
                 match ref_id(x, type_of(kind)) {
                     Some(id) => ids.push(id),
-                    None => return err(format!("view {vid}: {name} holds something that is not a {}", type_of(kind))),
+                    None => {
+                        return err(format!(
+                            "view {vid}: {name} holds something that is not a {}",
+                            type_of(kind)
+                        ))
+                    }
                 }
             }
             if kind == Kind::ViewFieldGroup {
@@ -139,7 +156,9 @@ pub(crate) fn extract(
                         type_name: "ViewFieldGroup".into(),
                         id: g.clone(),
                     }) {
-                        return err(format!("view {vid}: the view field group {g} was never selected with its id"));
+                        return err(format!(
+                            "view {vid}: the view field group {g} was never selected with its id"
+                        ));
                     }
                 }
                 group_order.insert(vid.clone(), ids);
@@ -163,7 +182,10 @@ pub(crate) fn extract(
             let mut is_overridden = None;
             for (k, v) in &doc {
                 if v.as_object().is_some_and(|o| o.contains_key("$variants")) {
-                    return err(format!("{} {id}: {k} differs by where it was seen", type_of(kind)));
+                    return err(format!(
+                        "{} {id}: {k} differs by where it was seen",
+                        type_of(kind)
+                    ));
                 }
                 match k.as_str() {
                     "isCustom" => is_custom = v.as_bool(),
@@ -172,7 +194,12 @@ pub(crate) fn extract(
                     n if keys.iter().any(|x| x == n) => {
                         m.insert(k.clone(), v.clone());
                     }
-                    n => return err(format!("{} {id}: {n} is not a key of the flat row", type_of(kind))),
+                    n => {
+                        return err(format!(
+                            "{} {id}: {n} is not a key of the flat row",
+                            type_of(kind)
+                        ))
+                    }
                 }
             }
             if let (Some(c), Some(Value::String(app))) = (is_custom, m.get("applicationId")) {
@@ -184,10 +211,14 @@ pub(crate) fn extract(
                         m.insert("overrides".into(), Value::Null);
                     }
                     (Some(true), None) => {
-                        return err(format!("viewField {id}: isOverridden is true and the overrides are not known"))
+                        return err(format!(
+                            "viewField {id}: isOverridden is true and the overrides are not known"
+                        ))
                     }
                     (Some(a), Some(b)) if a != b => {
-                        return err(format!("viewField {id}: isOverridden is {a} and the overrides say {b}"))
+                        return err(format!(
+                            "viewField {id}: isOverridden is {a} and the overrides say {b}"
+                        ))
                     }
                     _ => {}
                 }
@@ -198,10 +229,15 @@ pub(crate) fn extract(
             let mine: BTreeSet<&String> = by_id.keys().collect();
             let theirs: BTreeMap<String, &Doc> = rest_rows
                 .iter()
-                .filter_map(|r| r.get("id").and_then(Value::as_str).map(|i| (i.to_string(), r)))
+                .filter_map(|r| {
+                    r.get("id")
+                        .and_then(Value::as_str)
+                        .map(|i| (i.to_string(), r))
+                })
                 .collect();
             let only_rest: Vec<&String> = theirs.keys().filter(|i| !mine.contains(i)).collect();
-            let only_graphql: Vec<&&String> = mine.iter().filter(|i| !theirs.contains_key(**i)).collect();
+            let only_graphql: Vec<&&String> =
+                mine.iter().filter(|i| !theirs.contains_key(**i)).collect();
             if !only_rest.is_empty() || !only_graphql.is_empty() {
                 return err(format!(
                     "{}: {} row(s) only the REST list has (first: {}), {} only GraphQL has (first: {}): the import of views stops",
@@ -245,14 +281,20 @@ pub(crate) fn extract(
     }
 
     // ---- which application is the workspace's own ------------------------------------------------------------------------------
-    let custom: BTreeSet<&String> = custom_pairs.iter().filter(|(_, c, _)| *c).map(|(_, _, a)| a).collect();
+    let custom: BTreeSet<&String> = custom_pairs
+        .iter()
+        .filter(|(_, c, _)| *c)
+        .map(|(_, _, a)| a)
+        .collect();
     if custom.len() > 1 {
         return err("views that are custom come from more than one application");
     }
     let custom_application_id = custom.iter().next().map(|s| (*s).clone());
     if let Some(c) = &custom_application_id {
         if let Some((id, ..)) = custom_pairs.iter().find(|(_, is, app)| !*is && app == c) {
-            return err(format!("view {id} is not custom and comes from the custom application"));
+            return err(format!(
+                "view {id} is not custom and comes from the custom application"
+            ));
         }
     }
 
@@ -262,9 +304,17 @@ pub(crate) fn extract(
         let keys = flat_keys(kind);
         let mut out = BTreeMap::new();
         for (id, m) in flat.remove(&kind).unwrap_or_default() {
-            let absent: BTreeSet<String> = keys.iter().filter(|k| !m.contains_key(*k)).cloned().collect();
-            let row = Row::from_value(kind, Value::Object(m))
-                .map_err(|e| StateError::Ingest(format!("{} {id} is not a row of its kind: {e}", type_of(kind))))?;
+            let absent: BTreeSet<String> = keys
+                .iter()
+                .filter(|k| !m.contains_key(*k))
+                .cloned()
+                .collect();
+            let row = Row::from_value(kind, Value::Object(m)).map_err(|e| {
+                StateError::Ingest(format!(
+                    "{} {id} is not a row of its kind: {e}",
+                    type_of(kind)
+                ))
+            })?;
             if row.id() != id {
                 return err(format!("{} {id}: the row has another id", type_of(kind)));
             }
@@ -280,10 +330,16 @@ pub(crate) fn extract(
         for (vid, ids) in &by_view {
             for id in ids {
                 let Some((row, _)) = rows[&kind].get(id) else {
-                    return err(format!("view {vid}: {} {id} is listed and never selected with its fields", type_of(kind)));
+                    return err(format!(
+                        "view {vid}: {} {id} is listed and never selected with its fields",
+                        type_of(kind)
+                    ));
                 };
                 if crate::viewstate::view_id_of(row) != Some(vid.as_str()) {
-                    return err(format!("view {vid}: {} {id} is listed and says it belongs to another view", type_of(kind)));
+                    return err(format!(
+                        "view {vid}: {} {id} is listed and says it belongs to another view",
+                        type_of(kind)
+                    ));
                 }
                 if !listed.insert(id) {
                     return err(format!("{} {id} is listed twice", type_of(kind)));
@@ -304,15 +360,27 @@ pub(crate) fn extract(
 
     // ---- MinimalView against the rows ------------------------------------------------------------------------------------------------
     if !minimal.is_empty() {
-        if minimal.keys().collect::<BTreeSet<_>>() != rows[&Kind::View].keys().collect::<BTreeSet<_>>() {
-            return err("MinimalMetadata.views and the views of the rows are not the same set of views");
+        if minimal.keys().collect::<BTreeSet<_>>()
+            != rows[&Kind::View].keys().collect::<BTreeSet<_>>()
+        {
+            return err(
+                "MinimalMetadata.views and the views of the rows are not the same set of views",
+            );
         }
         for (id, doc) in &minimal {
-            let Some((Row::View(v), _)) = rows[&Kind::View].get(id) else { continue };
+            let Some((Row::View(v), _)) = rows[&Kind::View].get(id) else {
+                continue;
+            };
             for (k, mine) in [
                 ("type", Some(Value::String(v.view_type.clone()))),
-                ("key", Some(v.key.clone().map_or(Value::Null, Value::String))),
-                ("objectMetadataId", Some(Value::String(v.object_metadata_id.clone()))),
+                (
+                    "key",
+                    Some(v.key.clone().map_or(Value::Null, Value::String)),
+                ),
+                (
+                    "objectMetadataId",
+                    Some(Value::String(v.object_metadata_id.clone())),
+                ),
             ] {
                 if let (Some(a), Some(b)) = (doc.get(k), mine) {
                     if !same(a, &b) {
@@ -333,8 +401,11 @@ pub(crate) fn extract(
 
     // ---- the physical order ------------------------------------------------------------------------------------------------------------
     let root_ids = |field: &str| -> Option<Vec<String>> {
-        match st.roots.get(&RootKey { field: field.into(), args: "{}".into() }) {
-            Some(Value::Array(a)) => a.iter().map(|x| ref_id_any(x)).collect(),
+        match st.roots.get(&RootKey {
+            field: field.into(),
+            args: "{}".into(),
+        }) {
+            Some(Value::Array(a)) => a.iter().map(ref_id_any).collect(),
             _ => None,
         }
     };
@@ -381,7 +452,9 @@ pub(crate) fn extract(
                     type_name: type_of(kind).into(),
                     id: "(physical order)".into(),
                     field: "order".into(),
-                    first_path: "two answers list the rows of this table in orders that cannot both hold".into(),
+                    first_path:
+                        "two answers list the rows of this table in orders that cannot both hold"
+                            .into(),
                     second_path: "the order of first sighting is kept".into(),
                     first: Value::Null,
                     second: Value::Null,
@@ -431,7 +504,9 @@ fn dangling(st: &State) -> Result<(), StateError> {
             Value::Object(m) => {
                 if let Some(Value::String(t)) = m.get("$ref") {
                     if is_row_type(t) {
-                        return err(format!("{at} still refers to a {t}, which is read from rows now"));
+                        return err(format!(
+                            "{at} still refers to a {t}, which is read from rows now"
+                        ));
                     }
                 }
                 m.values().try_for_each(|x| walk(x, at))

@@ -57,8 +57,14 @@ pub fn table() -> Table {
         cases: t["cases"].as_array().cloned().unwrap_or_default(),
         callers: t["callers"].clone(),
         context: Context {
-            workspace_id: t["context"]["workspaceId"].as_str().unwrap_or_default().into(),
-            application_id: t["context"]["applicationId"].as_str().unwrap_or_default().into(),
+            workspace_id: t["context"]["workspaceId"]
+                .as_str()
+                .unwrap_or_default()
+                .into(),
+            application_id: t["context"]["applicationId"]
+                .as_str()
+                .unwrap_or_default()
+                .into(),
         },
     }
 }
@@ -98,7 +104,10 @@ pub fn corpus_request(session: &str, op: &str) -> (String, Value) {
         let rec: Value = serde_json::from_str(line).unwrap();
         if rec["request"]["body"]["operationName"] == op {
             return (
-                rec["request"]["body"]["query"].as_str().unwrap().to_string(),
+                rec["request"]["body"]["query"]
+                    .as_str()
+                    .unwrap()
+                    .to_string(),
                 rec["request"]["body"]["variables"].clone(),
             );
         }

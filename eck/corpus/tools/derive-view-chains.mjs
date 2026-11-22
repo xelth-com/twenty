@@ -52,6 +52,11 @@ for (const part of ['gestures', 'mutations', 'effects', 'events']) {
     if (d) return d;
     return (x.write ?? x.checkpoint) < (y.write ?? y.checkpoint) ? -1 : 1;
   });
+  // a `step` checkpoint follows ITS case at once (several cases of one source line - a loop - have one key)
+  for (const cp of items.filter((x) => x.checkpoint && x.key[2] === 0.5)) {
+    items.splice(items.indexOf(cp), 1);
+    items.splice(items.findIndex((x) => x.write === cp.checkpoint) + 1, 0, cp);
+  }
   out[part] = items.map(({ key, ...rest }) => rest);
 }
 const text = `${JSON.stringify({ note: 'derived by eck/corpus/tools/derive-view-chains.mjs from contract/v2.59.3/view-writes/: do not edit, run it again', parts: out })}\n`;
