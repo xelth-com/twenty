@@ -215,3 +215,192 @@ exist. UNLISTED filtering (per entry user) is the later package. One process onl
 - **The order of the recordings.** The recordings carry no clock; the table places each case by the line of the observation tool's source that
   makes it (`view-rules-lib.mjs`, `planOrder`) and rebuilds each stored "before" by replaying the recorded answers in that order. The one case
   doc 14 names as order-sensitive (`M2.label.update-size`) is equal, which is the check of the method.
+
+
+## Stage 2a: the state (WP-064, pure; 2026-11-22)
+
+`crates/crm-state` (now depending on the pure `crm-views`, nothing else) holds a view as **one flat row**, answers every read about
+a view from that row, takes the effects of a write, and gives its rows out in a new format. No store, gateway, importer run or request
+to the reference. `cargo test -p crm-state -p crm-views`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` for the
+two crates are clean; `crm-views` itself is unchanged (564 cases, 389 equal, 175 refused by name, 0 different).
+
+### What is stored now, and how it is read
+
+| what | stored as | read as |
+|---|---|---|
+| a view and its five kinds of children (`view`, `viewField`, `viewFilter`, `viewFilterGroup`, `viewSort`, `viewGroup`) | `ViewState.rows: (Kind, id) -> Held { ord, row: crm_views::Row, absent }` | `State::doc(type, id)` builds the GraphQL object from the row: the flat keys the row has, the six nested lists as references, `View.isCustom`, `ViewField.isOverridden` |
+| `MinimalView` | not stored | `State::doc("MinimalView", id)`: `{id, type, key, objectMetadataId}` of the view row |
+| the roots `getViews`, `getView`, `getViewFields`, `getViewField`, `getViewFilters`, `getViewFilter`, `getViewFilterGroups`, `getViewSorts`, `getViewGroups`, `getViewGroup` | not stored | `State::top(field, args)`: derived from the rows, only in the forms that were imported (the others are refused as before) |
+| `FindMinimalMetadata.views` | not stored | all views, in physical order |
+| `collectionHashes` | `State.hashes: Vec<(collection, token)>` (43, in the reference's order) | spliced back into the `minimalMetadata` root by `State::top`; `apply_effects` replaces tokens |
+| view field groups | stay entities (`ViewFieldGroup`, 38) plus `ViewState.field_group_order: view -> [group id]` | `ViewFieldGroup.viewFields` is derived from the rows with that `viewFieldGroupId` (38 of 38 groups equal the recorded list, set and order) |
+| everything else (every other entity and root) | unchanged | unchanged |
+
+`Held.absent` is the set of keys of the flat row that no source of the import had. In the row they are `None`, which is not `null`: the
+reader leaves them out of the document, so a selection of one is refused as before (`View.createdAt is not in the imported state`).
+Nothing is filled in. `View.isCustom` is "made by the workspace's own application": the importer finds that application from the views
+that GraphQL says are custom (all of them must agree; none of the not-custom views may come from it, or the import of views stops) and the
+state keeps it in `ViewState.custom_application_id`; without it `isCustom` is refused. `ViewField.isOverridden` is "the row has
+`overrides`" (GraphQL `isOverridden: false` is stored as `overrides: null`; `true` without the overrides stops the import).
+
+**Orders** (found in the recordings; three different ones, which one stored order could not give):
+
+* The nested lists of a `View`, the whole-table roots (`getViewFilters`, ...) and `MinimalMetadata.views` are the **physical** order of
+  their table: every row has `ord`, the place in it. The normaliser makes `ord` by merging the orders the answers show (each nested
+  list, each whole-table root, `MinimalMetadata.views`) into one total order; two answers that contradict each other are a `Conflict`
+  (none in the recordings). A row that is written moves to the end (`next_ord`): the finding of stage 1 (f), extended to every list.
+* `getViews()` is sorted by (position, id): the 79 views are, and the three tied positions are in id order.
+* `getViewFields(viewId)` is sorted by (position, id): one of the three recorded lists (13 fields, four ties, in id order) differs from the
+  nested physical order of the same view, so the two cannot be one stored order. Only these recordings show it (ties by id 4 of 4);
+  a tie-break by `createdAt` fits them equally. It is the weakest rule here, and it is a rule of this engine, not observed in the reference.
+
+### The normaliser
+
+The walk of an answer is unchanged (so sightings still merge and conflict field by field). At `finish()` the entities of the six types
+and `MinimalView` are taken out and made into rows (`viewimport.rs`):
+
+* `finish()` is now `Result<(State, Vec<Conflict>), StateError>`: the import of views stops, with the reason, when a view's list was never
+  selected (`view X: viewFilters was never selected`), a listed child was never selected with its fields, a child is listed by no view
+  (or by another one), a key is not a key of the flat row, a row does not fit its type (`Row::from_value`), `MinimalMetadata.views` and
+  the views are not the same set, or anything left in the copy still refers to a type that is gone.
+* `Normaliser::ingest_rest(kind, rows)` takes the flat rows of a REST list route (all pages). **The REST row is the base**; a key both
+  have must agree (numbers by value) or it is a `Conflict { first_path: "REST", second_path: "GraphQL" }` (the REST value is kept); a row only
+  one source has stops the import of views (`ViewFilter: 1 row(s) only the REST list has (first: ...)`). A kind given as an empty list is
+  given: GraphQL's rows are then "only GraphQL has". With no REST for a kind the rows are GraphQL's alone and the keys only REST has stay absent.
+* **The REST list recordings are trimmed** (`"data": {"_trimmed": true, "items": 60}`): there is no REST list to build rows from. The merge
+  is proved (`tests/views_state.rs`) on the single rows the recordings do have: the view of the REST calls, as the frontend's `GetView`
+  answered it after the rename (GraphQL: 24 of the 30 keys; the six it lacks are exactly `flat.not_in_the_import.view` of the data file)
+  against the REST row after the rename (patch, empty patch: **agreement, 0 conflicts, all 30 keys present**), against the REST row from before
+  the rename (**one conflict, `name`**, REST kept), against REST lists with another view, with no view, and with a filter no view lists
+  (**stops with the reason**). Stage 2b's import run is the proof for the lists.
+
+### The store format (version 2)
+
+`State::to_stored() -> StoredState` and `State::from_stored(StoredState)` replace `from_rows` for the store (`STATE_FORMAT = 2`; format 1,
+which had no number, is any store that was written before). `from_stored` of another format is an error that names the format and the
+command (`import the state again (crm-import --state-only)`): no converter and no second reader.
+
+| field | content |
+|---|---|
+| `format` | `2` |
+| `entities` | `(type, id, text)`, as before, **without** the six types and `MinimalView`; text is JSON with its key order |
+| `roots` | `(field, canonical arguments, text)`, as before, **without** the ten row roots; the `minimalMetadata` root no longer holds `views` or `collectionHashes` |
+| `view_rows` | `StoredViewRow { kind: "view" \| "viewField" \| ..., id, ord, text }`: `text` is the flat row as JSON with **only the keys the import had** (an absent key is a missing key; `null` is `null`) |
+| `hashes` | `(collection name, token)` in the reference's order (position matters: it is the order of `collectionHashes`) |
+| `control` | `revision`, `next_ord`, `custom_application_id`, `field_group_order: [(view id, [group id])]` |
+
+`from_stored` also checks that every child names a view that is there, every listed view field group is an entity, and every `ord` is below
+`next_ord`. Stage 2b writes `view_rows`, `hashes` and `control` (the revision is what its transaction compares) with the entities and roots it
+writes today; one row per view row keeps a write at the size of the rows it changes.
+
+### Applying a write, and what the rule needs from a state
+
+* `State::apply_effects(&Effects) -> Result<State, StateError>`: the removes (a destroyed view field group is an entity: it and its place in
+  `field_group_order` go), the puts (a put row moves to the end; a key that was absent and is still `None` stays absent), the new tokens, `revision + 1`.
+  Effects that change nothing return the state as it is, revision untouched. An effect that does not fit (a row to remove that is not there, a
+  collection without a token, a child whose view is not there afterwards) is an `Err`, and the caller keeps its state (`&self` is never changed).
+* `State::write(rules, caller, context, readable, mutation, source) -> Result<Written, StateError>`: `stored_for` + `meta_for` + `crm_views::apply`
+  + `apply_effects`. `Written::Applied { state, effects }`, `Refused`, `Unsupported`; the last two give no state: the engine keeps the one it has.
+* `State::stored_for(&variables) -> Stored`: every view and every row whose id (any uuid anywhere in the variables) the request names, a row's
+  view too, each view with its six lists and its view field groups, and `pointed_at`: the views that a stored `NavigationMenuItem.viewId` or a
+  `viewId` anywhere in a `PageLayoutWidget.configuration` points at (29 views in the recordings).
+* `State::meta_for(&readable) -> Meta`: fields (object, type, universal identifier, option values in order, relation type) from the `Field`
+  entities, objects (label field) from the `Object` entities, the INDEX view of each object from the rows; an object or field whose needed key
+  differs by where it was seen is left out (the rule then refuses by name). **Proved equal to the table of stage 1** (`meta.json`): 846 fields, 48 objects.
+
+### Public interface of `crm-state`, before and after (stage 2b's first task)
+
+`crm-store`, `crm-exec`, `crm-gateway` and `crm-import` do not compile against this; nothing of them was built.
+
+| before | after |
+|---|---|
+| `State { entities, roots }` | `State { entities, roots, views: ViewState, hashes, revision }` (a struct literal needs `..State::default()`) |
+| `State::entity(type, id)` serves every entity | the same, but `None` for the six view types and `MinimalView`: use **`State::doc(type, id)`** (Cow; entity or row document) |
+| `State::root(field, args)` | still the stored roots only; **`State::top(field, args) -> Option<Value>`** is what a read uses (derived row roots, `minimalMetadata` with `views` and `collectionHashes`) |
+| `State::entity_counts()` | the same, without the 7 types |
+| `State::from_rows(entities, roots)` | kept (entities and roots only, no views); the store uses **`to_stored` / `from_stored`** and `StoredState`, `StoredViewRow`, `StoredControl`, `STATE_FORMAT` |
+| `Normaliser::finish() -> (State, Vec<Conflict>)` | **`-> Result<(State, Vec<Conflict>), StateError>`**; new `ingest_rest(kind, rows)`. `entity_ids("View")`, `entity_count()` still count the entities seen while ingesting, view types included (the importer's per-id requests are unchanged) |
+| - | `State::{apply_effects, write, stored_for, meta_for, pointed_at, check_links}`, `viewstate::{ViewState, Held, KINDS, flat_keys, type_of, kind_of, list_of, is_row_root, is_row_type, Written}` |
+| `Reader::{new, read, root_fields}` | unchanged signatures; the reader answers from `doc`/`top`; `Refusal` kinds and messages unchanged |
+| `Cargo.toml` | + `crm-views = { path = "../crm-views" }` |
+
+What stage 2b must also do: the importer asks the per-id forms from the **normaliser's** entity ids as today, then calls `ingest_rest` for the six lists
+(at the reference's page size) before `finish()`; the store's `replace_state` diffs rows, tokens and control as well as entities and roots; **a read of
+the id of a destroyed view is refused by name** (`getView(id)` is `argument-form`), whereas the reference answered it (`E.destroy.after.getView`): decide
+in 2b whether the gateway answers that read itself; `ViewFieldGroup` rows are never written here (only removed with their view).
+
+### The round trip (tests/roundtrip.rs)
+
+Every one of the 104 recorded answers (91 plus the 13 parts of `currentWorkspace`) is read back from the state **equal as text, key order
+included**. The numbers the test asserts changed where entities became rows, and no answer changed:
+
+* entities **4686 -> 3851**: the six types and `MinimalView` are rows now (View 79, MinimalView 79, ViewField 663, ViewFilter 2, ViewGroup 12,
+  ViewFilterGroup 0, ViewSort 0 = 835);
+* roots **92 -> 73**: the 19 that list view rows are derived (`getViews`, `getView` x3, `getViewFields` x3, `getViewField` x3, `getViewFilters`,
+  `getViewFilter` x2, `getViewFilterGroups`, `getViewSorts`, `getViewGroups`, `getViewGroup` x3);
+* new: 79 + 663 + 2 + 0 + 0 + 12 rows, 43 tokens, revision 0; `ViewFieldGroup` 38 stays an entity; the 19 conflicts (12 + 7) are unchanged.
+* `tests/corpus.rs`: **read 93, equal 65, refused 18, different 10**, the same paths of drift: unchanged. The other tests of the crate: unchanged.
+
+### The chains (tests/chains.rs, `corpus/tools/derive-view-chains.mjs`, `tests/chains/chains.json`)
+
+The recordings of each run (gestures, mutations, effects, events) in the order the tool ran them, with the checkpoints (`*.after.json`)
+placed after the case of the same id (`step`) or where the tool's source calls `checkpoint(...)`; `chains.json` is derived and `--check`ed.
+Each write is run through `State::write` on a state built from the recorded answers, server-made ids bound by position from the answers of the
+writes that made them, times and tokens from the test's source. After each checkpoint the state is asked what the recording says:
+
+1. `hashesChanged`: the collections whose token differs from the previous checkpoint;
+2. `minimalViewsOfThisTool`: the views of the run in `FindMinimalMetadata.views` (by the bound ids);
+3. for a full checkpoint, `changedReads`: **the recordings keep only the difference** of the 19 start-up reads against the last full read of the run
+   (a count and up to 24 collapsed paths such as `/data/getViews[id]/viewFields[id]/isVisible x1`), **not the answers** (the brief's "whole of
+   `FindAllViews` and `FindMinimalMetadata` for 23 writes" is not in the files). The same difference of the same two reads of the state is made with
+   the tool's own diff (`diffPaths` / `collapsePaths`, ported) and compared: count and set of paths.
+
+| | gestures | mutations | effects | events | all |
+|---|--:|--:|--:|--:|--:|
+| writes in the chains (of the 564 cases; `who`, `hashes` and the corpus have no checkpoints) | 72 | 236 | 10 | 20 | **338** |
+| accepted by the reference | 71 | 101 | 9 | 20 | 201 |
+| refused by the reference and by the rule | 1 | 131 | 1 | 0 | 133 |
+| **refused by the reference and made by the rule** | 0 | 0 | 0 | 0 | **0** |
+| accepted by the reference, applied by the rule | 70 | 66 | 7 | 17 | 160 |
+| accepted by the reference, **not applied** by the rule | 1 | 35 | 2 | 3 | 41 |
+
+The 41 not applied: `mutation-not-served` 33 (every `delete*` - a soft delete cannot be reproduced and the rows stay in ours -, the singular
+`createViewField` / `createViewGroup` / `updateViewGroup`, the view field groups), `unlisted` 2, `not-observed` 1 (`destroyViewField`), and 5 refusals
+`NOT_FOUND` that follow from an earlier one that was not applied (the row it names was never made). A window with one of these, and any write
+that touches a view an earlier one touched (149 writes), is **not covered**: the state of the reference moved where ours did not. Nothing was
+weakened: a check is covered or it is not.
+
+| check | covered | equal | different | not covered |
+|---|--:|--:|--:|--:|
+| hashes moved (70 checkpoints) | 62 | 62 | **0** | 8 |
+| views of the run in `FindMinimalMetadata` (70) | 64 | 64 | **0** | 6 |
+| `FindAllViews` against the last full read (24 full checkpoints) | 12 | 12 | **0** | 12 |
+| `FindMinimalMetadata` against the last full read (24) | 12 | 12 | **0** | 12 |
+
+70 applied writes lie in a window whose hashes were compared, 36 in one whose reads were compared (a write is counted in the window of the checkpoint
+after it). The 12 full checkpoints that are not covered are those whose window held one of the writes above (gestures 6, mutations 4, effects 2). A control
+(`a_chain_with_a_write_missing_is_seen`) leaves `G.field.hide` out of the gestures and the checks do see it. **0 different among the covered.**
+Two things the chains settled: the first run found the checkpoints of a loop of the tool (`G.kan.groupby-owner/-poc/-stage`) placed after all three writes
+instead of each after its own (fixed in the derivation: a step checkpoint follows its case), and after a write the rule answers differently the later
+writes on that view are no longer compared (the first run reported them as differences; they were consequences).
+
+### Refused by name (nothing becomes servable by accident)
+
+The reader refuses what it refused: `getViews(objectMetadataId: ...)`, `getViews(viewTypes: [])`, the id of a view that is not stored, `getViewSort(id)`
+and `getViewFilterGroup(id)` (not served roots), a key the import did not have (`View.createdAt` after a GraphQL-only import of the frontend's `GetView`,
+`View.isCustom` without a known custom application) - `tests/views_state.rs`, `what_the_reader_refused_before_it_still_refuses`; and the 18 refusals of the
+corpus test are unchanged. New refusals, all at import or at `from_stored`/`apply_effects`, none at a read that worked: those of "The normaliser" above, a
+stored state of another format, a stored row that does not fit its kind, an effect that does not fit the state.
+
+### What turned out wrong or incomplete
+
+* **Stage 1 (c)** proposed rows that hold the keys the import lacks as `Option`: an `Option` cannot say "absent" from "null"; the state keeps the set of absent keys
+  (`Held.absent`) and a missing key in the stored text. `isCustom` and `isOverridden` are in no flat row (the data file's 30 and 19 keys) and are derived (above).
+* **The specification's "every read from that one row"** holds for the content; the **order** of a list is not in the row: a view's lists, the whole-table roots and the
+  minimal list are the physical order (`ord`), `getViews` and `getViewFields(viewId)` are sorted by (position, id). The stage 1 note's finding "nested lists come in the
+  database's physical order" is true of every nested list, and also of `FindMinimalMetadata.views`, which is neither `getViews`' order nor sorted by position.
+* **Doc 14 / the brief**: the REST list recordings are trimmed and the `*.after.json` files hold differences, not answers (above).
+* The hash row of a plain `createManyViewFields` (`inferred: true`) is exercised by the chains (`G.dup.createManyViewFields`, `G.tbl.created` ...) and
+  agrees with the reference wherever the window was covered; 2b's live twin still settles the flag.
+* `ViewFieldGroup` is not a row: it stays an entity, and `View.viewFieldGroups` is a stored order list. Nothing here writes one; if a later package edits
+  field groups they belong in the rows.

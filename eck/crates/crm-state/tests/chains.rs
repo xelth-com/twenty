@@ -238,6 +238,9 @@ struct Tally {
     checkpoints: usize,
     /// writes on a view that an earlier divergence touched (not compared)
     tainted_writes: usize,
+    /// applied writes that lie in a window whose hashes were compared (covered), and in one whose reads were compared
+    writes_hash_covered: usize,
+    writes_reads_covered: usize,
     /// (check, covered, equal)
     checks: BTreeMap<&'static str, (usize, usize)>,
     findings: Vec<String>,
@@ -274,6 +277,7 @@ fn run_part(
     // views that a write the rule answers differently from the reference touched: what happens to them afterwards cannot be
     // compared (the state of the reference moved where ours did not)
     let mut tainted: BTreeSet<String> = BTreeSet::new();
+    let (mut win_cp, mut win_full) = (0usize, 0usize);
 
     for step in steps {
         if let Some(name) = step["write"].as_str() {
@@ -345,6 +349,8 @@ fn run_part(
                 } => {
                     if accepted {
                         tally.applied += 1;
+                        win_cp += 1;
+                        win_full += 1;
                         if let Some(root) = rec["response"]["body"]["data"]
                             .as_object()
                             .and_then(|m| m.values().next())
@@ -442,6 +448,10 @@ fn run_part(
                 format!("the rule moves {moved:?}, the reference moved {want:?}"),
             );
             last_tokens = now;
+            if since_cp.is_empty() {
+                tally.writes_hash_covered += win_cp;
+            }
+            win_cp = 0;
             since_cp.clear();
 
             // 2. the views of the run that FindMinimalMetadata lists
@@ -533,6 +543,10 @@ fn run_part(
                     );
                 }
                 last_full = (all, minimal);
+                if since_full.is_empty() && existence.is_empty() {
+                    tally.writes_reads_covered += win_full;
+                }
+                win_full = 0;
                 since_full.clear();
             }
         }
@@ -587,6 +601,8 @@ fn run_all(skip: Option<&str>, say: bool) -> Tally {
         total.refused_agree += tally.refused_agree;
         total.checkpoints += tally.checkpoints;
         total.tainted_writes += tally.tainted_writes;
+        total.writes_hash_covered += tally.writes_hash_covered;
+        total.writes_reads_covered += tally.writes_reads_covered;
         total.diverged.extend(tally.diverged);
         total.different_writes.extend(tally.different_writes);
         total.findings.extend(tally.findings);
@@ -658,6 +674,14 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
             total.checkpoints
         ),
         (338, 201, 160, 41, 70)
+    );
+    println!(
+        "applied writes in a window whose hashes were compared: {}, whose reads were compared: {}",
+        total.writes_hash_covered, total.writes_reads_covered
+    );
+    assert_eq!(
+        (total.writes_hash_covered, total.writes_reads_covered),
+        (70, 36)
     );
     let n = |k: &str| total.checks.get(k).copied().unwrap_or_default();
     assert_eq!(n("hashes moved"), (62, 62));
