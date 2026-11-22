@@ -111,6 +111,8 @@ for (const c of all.filter((x) => x.part === 'settle' && isMutation(x.op))) {
   const f = path.join(REC, 'settle', `${c.case}.frames.json`);
   if (fs.existsSync(f)) events[c.case] = { label: c.title, frames: readJson(f).frames };
 }
+// the second observation on the INDEX view (WP-064 stage 2b-3b, `index/I2.*`): the frames a second session received after each write
+for (const c of indexCases()) if (c.frames) events[c.case] = { label: c.title, frames: c.frames };
 // UNLISTED views are viewer-dependent (decision 2): the rule refuses them by name, so their frames are not compared
 const out = {
   note: 'derived by eck/corpus/tools/derive-view-cases.mjs from contract/v2.59.3/view-writes/: do not edit, run it again',

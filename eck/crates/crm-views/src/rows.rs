@@ -123,8 +123,9 @@ pub struct ViewRow {
     pub universal_identifier: Option<String>,
     #[serde(default)]
     pub workspace_id: Option<String>,
-    /// A rename of an INDEX view is written here, keyed by the workspace's custom application, and the base `name` stays (WP-064
-    /// stage 2b-3, `index/`). Present only when the view has one: the flat row of an event has no such key otherwise.
+    /// A write of `name`, `icon` or `isCompact` to an INDEX view is written here, keyed by the workspace's custom application, and the
+    /// base columns stay (WP-064 stage 2b-3 for the name, 2b-3b for the other two, `index/`). Present only when the view has one; the flat
+    /// row of an event never has this key (the event's rows are the view with the override applied).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overrides: Option<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

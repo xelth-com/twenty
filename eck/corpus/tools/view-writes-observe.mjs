@@ -1358,99 +1358,120 @@ const partSettle = async () => {
   stream.close();
 };
 
-// ---- index (WP-064 stage 2b-3): the one sanctioned observation on an INDEX view -----------------------------------------------------------------------
+// ---- index (WP-064 stage 2b-3, observed again in 2b-3b): the one sanctioned observation on an INDEX view ---------------------------------------------
 // The specification's paragraph (WP-064, stage 2b): on ONE view with key INDEX, each kind of updateView the frontend sends that the corpus does
 // not already show (rename, icon, compact, the board options that apply), each immediately written back to its recorded value; never
-// destroyView, never a type or visibility change. The before/after state proves the view is as found, updatedAt and the hash tokens excepted.
-// The view is the default table of the custom object `rocket` ("All Rockets"), an object no other part uses. It is the ONLY id this part may
-// name. None of the 38 INDEX views of this workspace is a board, so no board option applies. A write-back that fails stops everything.
+// destroyView, never a type or visibility change. The view is the default table of the custom object `rocket` ("All Rockets"), an object no
+// other part uses. It is the ONLY id this part may name. None of the 38 INDEX views of this workspace is a board, so no board option applies.
+//
+// Stage 2b-3 (runs ix001, ix002) observed the three kinds and left an override on the view (a rename of an INDEX view is written into
+// `overrides` / `universalOverrides`, keyed by the custom application; the base name stays). Stage 2b-3b (the supervisor's decision after the
+// first live run) observes them once more, **with a second signed-in session listening to the event stream and the collection hashes read
+// after each write**, to settle the event and the hash row of an INDEX write. The override of the first rename is now on the view, so a rename
+// and its write-back leave the view exactly as found. Before each probe the tool states the expected after-state (**the view exactly as found:
+// GraphQL view and flat row, overrides included, equal beyond `updatedAt`**) and checks it right after the write-back; anything else (another
+// key, another value, an error answer, a failed write-back) stops everything at once: the second session is signed out and no further request
+// is sent. No attempt is ever made to clear an override. The recordings are `index/I2.*`: the requests (`I2.<kind>`, `I2.<kind>.back`), the
+// frames of the second session (`I2.<kind>.events.json`), the hash tokens before, after the probe and after the write-back
+// (`I2.<kind>.hashes.json`), the state before each probe (`I2.<kind>.expected.json`) and the proof (`I2.summary.<kinds>.json`).
 const INDEX_VIEW = '3d9c59e9-1ed6-48f2-bf86-78ca3adcd425';
 const INDEX_ALLOWED_KEYS = new Set(['name', 'icon', 'isCompact']);
-// Run 1 (ix001) did the rename: the reference writes a rename of an INDEX view into `overrides` / `universalOverrides` (keyed by the custom
-// application) and leaves the base name; writing the old name back leaves that entry (`index/I.before.json` holds the view before it, and
-// `state/index-residue.json` what is left). The continuation (`--index-kinds icon,compact`) goes on on the same view from the state it finds:
-// before each probe it states the after-state it expects, and the check compares against that state - the view after the write-back equals
-// the view before it except updatedAt and the custom application's entry in overrides / universalOverrides gaining the probed key with its
-// ORIGINAL value; anything else stops everything. No attempt is ever made to clear an override.
 const partIndex = async () => {
   setPart('index');
   if (DRY) { console.log('  [dry] index'); return; }
   allowed.add(INDEX_VIEW); // the guard's only exception; deliberately NOT in mineViews: nothing may ever destroy it
   const A = 'admin';
   const kinds = opt('index-kinds', 'rename,icon,compact').split(',');
-  const stop = (why) => { console.error(`\n*** INDEX VIEW ${INDEX_VIEW}: ${why}\n*** STOPPED: no further request was sent. The view may differ from what it was; its values before are in index/I.before.json.`); process.exit(3); };
+  let stream = null;
+  const stop = async (why) => {
+    console.error(`\n*** INDEX VIEW ${INDEX_VIEW}: ${why}\n*** STOPPED: no further request is sent. The view may differ from what it was; its values before are in index/I2.before.json.`);
+    try { if (stream) stream.close(); } catch { /* closed */ }
+    try { await closeSessions(); } catch { /* the sessions are the tool's own */ }
+    process.exit(3);
+  };
   const readWhole = async () => {
     const g = await L.gql(tok(A), D.GetView.query, { id: INDEX_VIEW }, { route: '/metadata', operationName: 'GetView' });
     const k = await L.rest(tok('key'), 'GET', `/metadata/views/${INDEX_VIEW}`);
     return { graphql: g.body?.data?.getView ?? null, rest: k.body?.data ?? k.body ?? null, restStatus: k.status };
   };
-  const strip = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'updatedAt' ? undefined : v)));
-  const OV = ['overrides', 'universalOverrides'];
-  const core = (row) => { const r = strip(row); for (const k of OV) delete r[k]; return r; };
-  /** `now` is the expected after-state of `ref`: equal beyond updatedAt, the overrides of the custom application only gaining `{ [key]: value }`. */
-  const expectedAfter = (ref, now, probe) => {
-    if (JSON.stringify(strip(now.graphql)) !== JSON.stringify(strip(ref.graphql))) return 'the GraphQL view differs beyond updatedAt';
-    if (JSON.stringify(core(now.rest)) !== JSON.stringify(core(ref.rest))) return 'the flat row differs beyond updatedAt and overrides';
-    for (const k of OV) {
-      const r = ref.rest?.[k] ?? null; const n = now.rest?.[k] ?? null;
-      if (JSON.stringify(n) === JSON.stringify(r)) continue;
-      if (!probe || n === null || typeof n !== 'object') return `${k} is ${JSON.stringify(n)}, expected ${JSON.stringify(r)}`;
-      for (const [app, entry] of Object.entries(n)) {
-        const base = (r && r[app]) ?? {};
-        const gained = Object.keys(entry).filter((x) => !(x in base));
-        if (gained.some((x) => x !== probe.key || JSON.stringify(entry[x]) !== JSON.stringify(probe.original)) || Object.keys(base).some((x) => JSON.stringify(entry[x]) !== JSON.stringify(base[x]))) return `${k}[${app}] is ${JSON.stringify(entry)}, expected ${JSON.stringify(base)} plus at most {${probe.key}: ${JSON.stringify(probe.original)}}`;
-      }
-      for (const app of Object.keys(r ?? {})) if (!(app in n)) return `${k} lost the entry of ${app}`;
-    }
+  const strip = (x) => JSON.parse(JSON.stringify(x ?? null, (k, v) => (k === 'updatedAt' ? undefined : v)));
+  /** The expected after-state of a probe and its write-back: the view exactly as found, `updatedAt` excepted; null when it is. */
+  const exactlyAsFound = (found, now) => {
+    if (JSON.stringify(strip(now.graphql)) !== JSON.stringify(strip(found.graphql))) return 'the GraphQL view is not the view as found (beyond updatedAt)';
+    if (JSON.stringify(strip(now.rest)) !== JSON.stringify(strip(found.rest))) return 'the flat row is not the row as found (beyond updatedAt; overrides included)';
     return null;
   };
+  const changed = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => x[k] !== y[k]).sort();
   const key0 = await snapshot('key'); const adm0 = await snapshot('admin');
   const start = await readWhole();
   const v0 = start.graphql;
   if (!v0 || v0.key !== 'INDEX' || v0.type !== 'TABLE' || v0.visibility !== 'WORKSPACE' || v0.deletedAt) throw new Error(`the view ${INDEX_VIEW} is not a live INDEX table of WORKSPACE visibility: nothing written`);
-  const first = !fs.existsSync(path.join(OUT, 'index', 'I.before.json'));
-  saveJson(first ? 'index/I.before.json' : `index/I.before.${kinds[0]}.json`, { case: first ? 'I.before' : `I.before.${kinds[0]}`, note: first ? 'the view as read before the first write: GraphQL (ViewFragment, as the frontend reads it) and the flat row (REST)' : 'the view as read before the first write of this continuation (after the rename of run 1, whose residue is in the overrides)', view: start.graphql, flatRow: start.rest });
+  saveJson('index/I2.before.json', { case: 'I2.before', note: 'the view as read before the first write of the second observation (stage 2b-3b): GraphQL (ViewFragment, as the frontend reads it) and the flat row (REST); the override of the first rename is on it', view: start.graphql, flatRow: start.rest });
   console.log(`  INDEX view ${INDEX_VIEW}: ${JSON.stringify(v0.name)}, ${v0.type}, ${v0.visibility}, icon ${v0.icon}, isCompact ${v0.isCompact}; overrides ${JSON.stringify(start.rest?.overrides ?? null)}`);
+  // the second signed-in session, listening
+  const s2 = await L.signIn(L.CALLERS.admin.email);
+  if (!s2.token) throw new Error(`sign-in of the second session failed: ${s2.error}`);
+  registerSecret(s2.token); registerSecret(s2.cookie);
+  sess.admin2 = s2;
+  stream = await openStream('admin2');
+  await sleep(3000);
+  console.log(`  second session's stream: status ${stream.status}`);
+  if (stream.status !== 200) throw new Error('the event stream of the second session did not open: nothing written');
+  const framesOf = (from) => JSON.parse(JSON.stringify(stream.frames.slice(from)).split(stream.streamId).join('<eventStreamId>'));
   const all = {
-    rename: ['rename', { name: `Rockets (${MARK})` }, { name: v0.name }, { key: 'name', original: v0.name }],
-    icon: ['icon', { icon: 'IconStar' }, { icon: v0.icon }, { key: 'icon', original: v0.icon }],
-    compact: ['compact', { isCompact: !v0.isCompact }, { isCompact: v0.isCompact }, { key: 'isCompact', original: v0.isCompact }],
+    rename: ['rename', { name: `Rockets (${MARK})` }, { name: v0.name }],
+    icon: ['icon', { icon: 'IconStar' }, { icon: v0.icon }],
+    compact: ['compact', { isCompact: !v0.isCompact }, { isCompact: v0.isCompact }],
   };
   const probes = kinds.map((k) => all[k]).filter(Boolean);
   const written = [];
-  let cur = start;
-  for (const [kind, probe, back, exp] of probes) {
-    for (const k of [...Object.keys(probe), ...Object.keys(back)]) if (!INDEX_ALLOWED_KEYS.has(k)) stop(`the key ${k} is not one of the kinds this part may send`);
-    const expectation = { kind, probe, writeBack: back, expect: `after the write-back the view equals the view before it except updatedAt; overrides / universalOverrides of the custom application unchanged or gaining only ${JSON.stringify({ [exp.key]: exp.original })}` };
-    saveJson(`index/I.${kind}.expected.json`, { case: `I.${kind}.expected`, ...expectation, viewBefore: { graphql: cur.graphql, flatRow: cur.rest } });
-    console.log(`  expected after I.${kind}: ${expectation.expect}`);
-    const w = await send(A, `I.${kind}`, `updateView ${kind} on the INDEX view`, 'UpdateView', { id: INDEX_VIEW, input: probe }, { tags: ['index', kind] });
+  let hashes = (await minimal()).hashes;
+  for (const [kind, probe, back] of probes) {
+    for (const k of [...Object.keys(probe), ...Object.keys(back)]) if (!INDEX_ALLOWED_KEYS.has(k)) await stop(`the key ${k} is not one of the kinds this part may send`);
+    const expectation = { kind, probe, writeBack: back, expect: 'after the write-back the view is exactly as found (I2.before.json): the GraphQL view and the flat row equal beyond updatedAt, overrides / universalOverrides included' };
+    saveJson(`index/I2.${kind}.expected.json`, { case: `I2.${kind}.expected`, ...expectation, viewBefore: { graphql: start.graphql, flatRow: start.rest } });
+    console.log(`  expected after I2.${kind}: ${expectation.expect}`);
+    const from0 = stream.frames.length;
+    const w = await send(A, `I2.${kind}`, `updateView ${kind} on the INDEX view (second observation, a second session listening)`, 'UpdateView', { id: INDEX_VIEW, input: probe }, { tags: ['index', kind, 'second-observation'] });
     written.push({ kind, probe: w.err ? `refused: ${errLine(w)}` : 'accepted' });
-    say(`I.${kind}`, w);
-    if (w.err) stop(`the probe ${kind} was answered with an error: ${errLine(w)}`);
+    say(`I2.${kind}`, w);
+    if (w.err) await stop(`the probe ${kind} was answered with an error: ${errLine(w)}`);
+    await sleep(2500);
+    const from1 = stream.frames.length;
+    const afterProbe = (await minimal()).hashes;
     // immediately written back
-    const b = await send(A, `I.${kind}.back`, `updateView ${kind} on the INDEX view: written back to the value read before`, 'UpdateView', { id: INDEX_VIEW, input: back }, { tags: ['index', kind, 'back'] });
-    say(`I.${kind}.back`, b);
-    if (b.err || !b.data) stop(`the write-back of ${kind} was not accepted: ${errLine(b)}`);
-    for (const [k, v] of Object.entries(back)) if (b.data[k] !== v) stop(`the write-back of ${kind} answered ${k}=${JSON.stringify(b.data[k])}, not ${JSON.stringify(v)}`);
+    const b = await send(A, `I2.${kind}.back`, `updateView ${kind} on the INDEX view: written back to the value read before (second observation)`, 'UpdateView', { id: INDEX_VIEW, input: back }, { tags: ['index', kind, 'back', 'second-observation'] });
+    say(`I2.${kind}.back`, b);
+    if (b.err || !b.data) await stop(`the write-back of ${kind} was not accepted: ${errLine(b)}`);
+    for (const [k, v] of Object.entries(back)) if (b.data[k] !== v) await stop(`the write-back of ${kind} answered ${k}=${JSON.stringify(b.data[k])}, not ${JSON.stringify(v)}`);
     const now = await readWhole();
-    const why = expectedAfter(cur, now, exp);
-    if (why) stop(`after the write-back of ${kind}: ${why}`);
-    written[written.length - 1].after = { overrides: now.rest?.overrides ?? null, universalOverrides: now.rest?.universalOverrides ?? null };
-    cur = now;
+    const why = exactlyAsFound(start, now);
+    if (why) await stop(`after the write-back of ${kind}: ${why}`);
+    await sleep(2500);
+    const afterBack = (await minimal()).hashes;
+    saveJson(`index/I2.${kind}.events.json`, { case: `I2.${kind}.events`, note: 'the frames the second signed-in session received: from just before the probe until its hashes were read (probe), and from the write-back until its hashes were read (back); comment frames are the stream\'s keep-alive', view: INDEX_VIEW, probe: { request: { id: INDEX_VIEW, input: probe }, frames: framesOf(from0).slice(0, from1 - from0) }, back: { request: { id: INDEX_VIEW, input: back }, frames: framesOf(from1) } });
+    saveJson(`index/I2.${kind}.hashes.json`, { case: `I2.${kind}.hashes`, note: 'the collection hashes (FindMinimalMetadata) read before the probe, after it, and after the write-back; moved = the collections whose token differs from the read before', before: hashes, afterProbe, afterBack, movedByProbe: changed(hashes, afterProbe), movedByBack: changed(afterProbe, afterBack) });
+    console.log(`  I2.${kind}: hashes moved by the probe [${changed(hashes, afterProbe)}], by the write-back [${changed(afterProbe, afterBack)}]; frames with data: probe ${framesOf(from0).slice(0, from1 - from0).filter((f) => f.data).length}, back ${framesOf(from1).filter((f) => f.data).length}`);
+    written[written.length - 1].hashesMovedByProbe = changed(hashes, afterProbe);
+    written[written.length - 1].hashesMovedByBack = changed(afterProbe, afterBack);
+    hashes = afterBack;
   }
+  stream.close();
   const key1 = await snapshot('key'); const adm1 = await snapshot('admin');
   const rowsKey = compareSnapshots(key0, key1); const rowsAdm = compareSnapshots(adm0, adm1);
   const okPath = (p) => /updatedAt/.test(p) || /collectionHashes\[i\]\/hash/.test(p);
   const odd = [...rowsKey.map((x) => ({ ...x, who: 'key' })), ...rowsAdm.map((x) => ({ ...x, who: 'admin' }))].filter((x) => !x.same).map((x) => ({ who: x.who, slot: x.slot, differences: x.differences, paths: x.collapsed }));
   const bad = odd.filter((x) => x.paths.some((p) => !okPath(p)));
   for (const o of odd) console.log(`  differs (${o.who}) ${o.slot}: ${o.differences} paths: ${o.paths.join('; ')}`);
-  saveJson(`index/I.summary.${kinds.join('-')}.json`, {
-    case: `I.summary.${kinds.join('-')}`, view: INDEX_VIEW, object: 'rocket', note: 'the proof of this run of the sanctioned observation: against the state it found (expected after-state stated before each probe), the 19 start-up reads as the key and as admin, before and after, differ only in updatedAt and hash tokens',
+  const end = await readWhole();
+  saveJson(`index/I2.summary.${kinds.join('-')}.json`, {
+    case: `I2.summary.${kinds.join('-')}`, view: INDEX_VIEW, object: 'rocket', note: 'the proof of this run of the second observation: every probe left the view exactly as found (stated before each probe, checked after each write-back); the 19 start-up reads as the key and as admin, before and after, differ only in updatedAt and hash tokens',
     kinds: written, boardOptions: 'none apply: this view, like every INDEX view of the workspace, is a TABLE; the frontend sends board options on boards only',
-    startUpReadsThatDiffer: odd, onlyUpdatedAtAndHashTokens: bad.length === 0, flatRowAtTheEnd: { overrides: cur.rest?.overrides ?? null, universalOverrides: cur.rest?.universalOverrides ?? null },
+    viewAtTheEndIsTheViewAsFound: exactlyAsFound(start, end) === null,
+    startUpReadsThatDiffer: odd, onlyUpdatedAtAndHashTokens: bad.length === 0,
   });
-  console.log(`  proof: every probe's after-state was the expected one; start-up reads differ only in updatedAt and hash tokens: ${bad.length === 0}`);
+  console.log(`  proof: every probe left the view exactly as found; start-up reads differ only in updatedAt and hash tokens: ${bad.length === 0}`);
+  if (exactlyAsFound(start, end)) throw new Error('the view at the end is not the view as found');
   if (bad.length) throw new Error('a start-up read differs beyond updatedAt and hash tokens');
 };
 

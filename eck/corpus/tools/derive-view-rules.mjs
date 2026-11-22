@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay, corpusCases, indexCases } from './view-rules-lib.mjs';
+import { REC, readJson, replay, corpusCases, indexCases, jsonbOrder } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -421,19 +421,71 @@ const corpusMutations = corpusCases();
 const indexRecorded = indexCases();
 const indexKeys = new Set();
 for (const c of indexRecorded) if (c.viewKey === 'INDEX' && !c.body?.errors && lower(c.op) === 'updateView') for (const k of Object.keys(c.variables.input ?? {})) indexKeys.add(k);
-// the keys of an INDEX view that the reference writes into `overrides` (keyed by the custom application) instead of the base column: what the
-// flat row of the view held after the rename, and at the end of the runs that wrote icon and isCompact (those two are not in it)
-const overrideKeys = new Set();
-{
+// WP-064 stage 2b-3b: the event and the hashes of a write to an INDEX view, from `index/I2.*` (the second observation: a second signed-in session
+// listening, the collection hashes read after each write). Every fact below is CHECKED against all six writes (three kinds, each a probe and its
+// write-back); where two recordings disagree the script stops. What the recordings do not show is not written (the rule then refuses by name).
+const indexWrite = (() => {
   const dir = path.join(REC, 'index');
-  const rows = [];
-  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).sort()) {
-    const j = readJson(path.join(dir, f));
-    if (/^I\.before\./.test(f) && f !== 'I.before.json') rows.push(j.flatRow?.overrides);
-    if (/^I\.summary\./.test(f)) rows.push(j.flatRowAtTheEnd?.overrides);
+  const kinds = [['rename', 'name'], ['icon', 'icon'], ['compact', 'isCompact']];
+  if (!fs.existsSync(path.join(dir, 'I2.before.json'))) return null;
+  const before = readJson(path.join(dir, 'I2.before.json'));
+  const app = before.view.applicationId;
+  const startEntry = before.flatRow.overrides?.[app];
+  if (!startEntry || typeof startEntry !== 'object') fail('index/I2.before.json: the view holds no override entry of the custom application');
+  const startKeys = Object.keys(startEntry).sort();
+  const eventsOf = (frames) => (frames ?? []).filter((f) => f.event === 'next').flatMap((f) => f.data?.data?.onEventSubscription?.metadataEvents ?? []);
+  const updatedFields = new Set(); const diffKeys = new Set(); const hashMoves = new Set(); const rowsHaveOverrideKeys = new Set(); const resolved = new Set();
+  const perKind = {};
+  for (const [name, key] of kinds) {
+    const ev = readJson(path.join(dir, `I2.${name}.events.json`));
+    const hs = readJson(path.join(dir, `I2.${name}.hashes.json`));
+    const probe = readJson(path.join(dir, `I2.${name}.json`)); const back = readJson(path.join(dir, `I2.${name}.back.json`));
+    const pv = probe.request.variables.input[key]; const bv = back.request.variables.input[key];
+    const one = (which) => { const es = eventsOf(ev[which].frames).filter((e) => e.metadataName === 'view'); if (es.length !== 1) fail(`I2.${name}.${which}: ${es.length} view events, expected 1`); return es[0]; };
+    const [pe, be] = [one('probe'), one('back')];
+    for (const e of [pe, be]) {
+      if (e.type !== 'UPDATED' || e.recordId !== before.view.id) fail(`I2.${name}: not an UPDATED view event of the INDEX view`);
+      updatedFields.add(JSON.stringify(e.properties.updatedFields));
+      diffKeys.add(JSON.stringify(Object.keys(e.properties.diff)));
+      for (const r of [e.properties.before, e.properties.after]) rowsHaveOverrideKeys.add('overrides' in r || 'universalOverrides' in r);
+    }
+    // the rows of the event carry the override applied to the key (the resolved view), the base row is in the flat row (REST)
+    resolved.add(pe.properties.after[key] === pv && pe.properties.before[key] !== pv && be.properties.after[key] === bv && be.properties.before[key] === pv);
+    const pa = pe.properties.diff.overrides.after?.[app]; const pb = pe.properties.diff.overrides.before?.[app];
+    const ba = be.properties.diff.overrides.after?.[app]; const bb = be.properties.diff.overrides.before?.[app];
+    if (JSON.stringify(Object.keys(pb ?? {}).sort()) !== JSON.stringify(startKeys)) fail(`I2.${name}: the entry before the probe is not the entry the view was found with`);
+    if (pa?.[key] !== pv) fail(`I2.${name}: the entry after the probe does not hold the probed value`);
+    for (const k of Object.keys(pb)) if (k !== key && pa[k] !== pb[k]) fail(`I2.${name}: the probe changed another key of the entry (${k})`);
+    const canon = (x) => JSON.stringify(Object.fromEntries(Object.entries(x ?? {}).sort(([p], [q]) => (p < q ? -1 : 1))));
+    if (canon(bb) !== canon(pa)) fail(`I2.${name}: the entry before the write-back is not the entry the probe left`);
+    // the order of the keys of an entry: a stored entry is read back in jsonb order (length, then bytes: `bb`); the entry a probe has just
+    // written is listed with the probed key first. In every served state that is also alphabetical order, so the recordings cannot tell the
+    // two apart there (the rule serves nothing where they would differ)
+    if (JSON.stringify(Object.keys(bb)) !== JSON.stringify(Object.keys(jsonbOrder(bb)))) fail(`I2.${name}: the entry read back is not in jsonb order`);
+    if (Object.keys(pa)[0] !== key) fail(`I2.${name}: the probed key is not first in the entry the probe wrote`);
+    for (const k of Object.keys(bb)) if (k !== key && ba?.[k] !== bb[k]) fail(`I2.${name}: the write-back changed another key of the entry (${k})`);
+    const kept = key in (ba ?? {});
+    if (kept && ba[key] !== bv) fail(`I2.${name}: the entry keeps the key with another value`);
+    if (bv !== before.flatRow[key]) fail(`I2.${name}: the write-back value is not the base value of the flat row`);
+    perKind[key] = { removed_when_equal_to_base: !kept };
+    for (const m of [hs.movedByProbe, hs.movedByBack]) hashMoves.add(JSON.stringify(m));
   }
-  for (const o of rows) for (const entry of Object.values(o ?? {})) for (const k of Object.keys(entry ?? {})) overrideKeys.add(k);
-}
+  const only = (set, what) => { if (set.size !== 1) fail(`index/I2.*: ${what} differ between the six writes: ${[...set].join(' | ')}`); return JSON.parse([...set][0]); };
+  if (rowsHaveOverrideKeys.size !== 1 || [...rowsHaveOverrideKeys][0] !== false) fail('index/I2.*: a row of an event carries an overrides key');
+  if (resolved.size !== 1 || [...resolved][0] !== true) fail('index/I2.*: the rows of an event are not the resolved view');
+  return {
+    note: 'derived from index/I2.* (stage 2b-3b): the event and the hash row of a write to an INDEX view; served only as observed',
+    entry_start_keys: startKeys,
+    kinds: Object.fromEntries(Object.entries(perKind).sort()),
+    event: { updated_fields: only(updatedFields, 'updatedFields'), diff_keys: only(diffKeys, 'the keys of diff'), rows: 'resolved: the override applied to the key (name, icon, isCompact), no overrides / universalOverrides key' },
+    hash_row: only(hashMoves, 'the hashes that moved'),
+  };
+})();
+// the keys of an INDEX view that the reference writes into `overrides` (keyed by the custom application): in the second observation every kind
+// of the three went there (the event says `updatedFields: ["overrides"]` and the diff names the entry), not the base column
+const overrideKeys = new Set(Object.keys(indexWrite?.kinds ?? {}));
+// the hash row of a write to an INDEX view, beside the ordinary updateView's
+if (indexWrite) hashMoves['updateView:index'] = { when: 'a write to an INDEX view (observed in index/I2.*: the same collections every probe and write-back moved)', moves: indexWrite.hash_row };
 const indexObserved = new Set();
 const indexScan = {};
 for (const c of [...corpusMutations, ...indexRecorded]) {
@@ -441,7 +493,7 @@ for (const c of [...corpusMutations, ...indexRecorded]) {
   indexScan[k] = (indexScan[k] ?? 0) + 1;
   if (c.viewKey === 'INDEX' && !c.body?.errors) indexObserved.add(lower(c.op));
 }
-const indexViews = { observed_mutations: [...indexObserved].sort(), observed_update_keys: [...indexKeys].sort(), override_keys: [...overrideKeys].sort(), corpus_view_mutations: corpusMutations.length, index_view_mutations: indexRecorded.length, corpus_scan: Object.fromEntries(Object.entries(indexScan).sort()) };
+const indexViews = { observed_mutations: [...indexObserved].sort(), observed_update_keys: [...indexKeys].sort(), override_keys: [...overrideKeys].sort(), ...(indexWrite ? { write: indexWrite } : {}), corpus_view_mutations: corpusMutations.length, index_view_mutations: indexRecorded.length, corpus_scan: Object.fromEntries(Object.entries(indexScan).sort()) };
 
 // ---- the order of the keys of a flat row in an event (WP-064 stage 2b-3: the live twin compares frames key for key) ----------------------------------
 const eventKeyOrder = {};

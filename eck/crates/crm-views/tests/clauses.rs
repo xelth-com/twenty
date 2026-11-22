@@ -821,7 +821,8 @@ fn make_index(world: &mut Value) {
 #[test]
 fn an_index_view_is_written_only_as_the_sanctioned_observation_showed() {
     // the data file: the corpus has 11 view mutations, none on an INDEX view; the sanctioned observation of ONE INDEX view (`index/`,
-    // WP-064 stage 2b-3) answered updateView of name, icon and isCompact, each written back: six recorded cases
+    // WP-064 stage 2b-3 and again 2b-3b with a second session) answered updateView of name, icon and isCompact, each written back:
+    // twelve recorded cases (six `I.*`, six `I2.*`)
     let rules = Rules::embedded();
     assert_eq!(
         rules.get("index_views.observed_mutations"),
@@ -837,7 +838,7 @@ fn an_index_view_is_written_only_as_the_sanctioned_observation_showed() {
     );
     assert_eq!(
         rules.get("index_views.index_view_mutations"),
-        Some(&json!(6))
+        Some(&json!(12))
     );
     // every other handler that writes to a view or a child refuses an INDEX view by its own reason, whatever the caller
     let t = table();
@@ -875,10 +876,25 @@ fn an_index_view_is_written_only_as_the_sanctioned_observation_showed() {
             other => panic!("{mutation} on an INDEX view: {other:?}"),
         }
     }
-    // updateView: exactly the kinds the observation showed (rename, icon, compact) are served on an INDEX view ...
-    for c in ["G.view.rename", "G.view.icon", "G.view.compact-on"] {
-        let out = run_case_in(&t, case(&t, c), false, &make_index).1;
+    // updateView: exactly the kinds the observation showed (rename, icon, compact) are served on an INDEX view, in the state the
+    // observation met (`I2.*`: the override entry of the custom application holds the name) ...
+    for c in [
+        "I2.rename",
+        "I2.rename.back",
+        "I2.icon",
+        "I2.icon.back",
+        "I2.compact",
+        "I2.compact.back",
+    ] {
+        let out = run_case(&t, case(&t, c)).1;
         assert!(matches!(out, Outcome::Effects(_)), "{c} on an INDEX view");
+        // ... and the same request on an INDEX view that has no override entry is refused by name: the event of a first override was
+        // never observed
+        let out = run_case_in(&t, case(&t, c), false, &strip_overrides).1;
+        assert!(
+            matches!(&out, Outcome::Unsupported(u) if u.code == "index-view-not-observed"),
+            "{c} without an override entry: {out:?}"
+        );
     }
     // ... and no other: not a position, an "open in", the search value, a group-by, a board option, a type
     for c in [
@@ -1083,34 +1099,123 @@ fn the_cascade_events_come_in_the_order_the_live_reference_sent_them() {
     assert!(checked >= 15, "{checked} settle cases with frames");
 }
 
-/// A rename of an INDEX view is written into the overrides of the custom application and the base name stays; the answer carries the
-/// override (`index/I.rename`); icon and isCompact go to the base column (`I.icon`, `I.compact`: the overrides stayed as they were).
+fn strip_overrides(world: &mut Value) {
+    if let Some(views) = world["views"].as_object_mut() {
+        for v in views.values_mut() {
+            if let Some(o) = v.as_object_mut() {
+                o.remove("overrides");
+                o.remove("universalOverrides");
+            }
+        }
+    }
+}
+
+fn set_entry(entry: Value) -> impl Fn(&mut Value) {
+    move |world: &mut Value| {
+        let app = "c2a8c66c-6085-41e3-a809-38b0d6dc515a";
+        if let Some(views) = world["views"].as_object_mut() {
+            for v in views.values_mut() {
+                v["overrides"] = json!({ app: entry.clone() });
+                v["universalOverrides"] = json!({ app: entry.clone() });
+            }
+        }
+    }
+}
+
+/// WP-064 stage 2b-3b, from the second observation on the INDEX view (`index/I2.*`: a second signed-in session listening, the hashes
+/// read after each write): a write to an INDEX view goes into the entry of the custom application in `overrides` (all three kinds:
+/// name, icon, isCompact; the base columns stay), the answer carries the override, and the EVENT is an `UPDATED view` with
+/// `updatedFields: ["overrides"]`, the whole column before and after as its diff and rows that are the view with the override applied
+/// and no `overrides` key; the hash row is `view`. The guess of stage 2b-3 (the ordinary `UPDATED` with the key's name) is gone.
 #[test]
-fn a_rename_of_an_index_view_is_an_override_and_the_base_name_stays() {
-    use crm_views::rows::Row;
+fn a_write_to_an_index_view_is_an_override_with_the_event_the_second_observation_showed() {
+    use crm_views::rows::{Kind, Row};
     let t = table();
     let app = t.context.application_id.clone();
-    let out = run_case_in(&t, case(&t, "G.view.rename"), false, &make_index).1;
-    let Outcome::Effects(e) = out else {
-        panic!("a rename of an INDEX view")
+    // a rename: the override changes, the base name stays, the answer carries the override
+    let e = effects(&t, "I2.rename");
+    let Some(Row::View(v)) = e.puts.iter().find(|r| matches!(r, Row::View(_))) else {
+        panic!("a view")
     };
+    assert_eq!(v.name, "All Rockets", "the base name stays");
     let renamed = e.answer["name"].as_str().unwrap_or_default().to_string();
-    let views: Vec<_> = e
-        .puts
-        .iter()
-        .filter_map(|r| match r {
-            Row::View(v) => Some(v),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(views.len(), 1);
-    let v = views[0];
-    assert_ne!(v.name, renamed, "the base name stays");
+    assert_ne!(renamed, v.name, "the answer carries the override");
     assert_eq!(
         v.overrides,
         Some(json!({ app.clone(): { "name": renamed } }))
     );
     assert_eq!(v.universal_overrides, v.overrides);
+    // an icon goes to the override too (stage 2b-3 had it in the base column), listed first in the entry the probe wrote
+    let e = effects(&t, "I2.icon");
+    let Some(Row::View(v)) = e.puts.iter().find(|r| matches!(r, Row::View(_))) else {
+        panic!("a view")
+    };
+    assert_eq!(v.icon, "IconTable", "the base icon stays");
+    assert_eq!(e.answer["icon"], json!("IconStar"));
+    assert_eq!(
+        v.overrides,
+        Some(json!({ app.clone(): { "icon": "IconStar", "name": "All Rockets" } }))
+    );
+    // the event: one frame, one UPDATED view event, the override as the diff, no key of the write itself
+    assert_eq!(e.frames.len(), 1);
+    assert_eq!(e.frames[0].len(), 1);
+    let ev = &e.frames[0][0];
+    assert_eq!((ev.event_type, ev.kind), ("UPDATED", Kind::View));
+    assert_eq!(ev.updated_fields, Some(vec!["overrides".to_string()]));
+    let (before, after) = (
+        ev.before.as_ref().expect("before"),
+        ev.after.as_ref().expect("after"),
+    );
+    for row in [before, after] {
+        assert!(row.get("overrides").is_none() && row.get("universalOverrides").is_none());
+    }
+    assert_eq!(before["icon"], json!("IconTable"));
+    assert_eq!(after["icon"], json!("IconStar"));
+    let diff = ev.diff.as_ref().expect("diff");
+    assert_eq!(diff.as_object().map(|m| m.len()), Some(1));
+    assert_eq!(
+        diff["overrides"],
+        json!({ "before": { app.clone(): { "name": "All Rockets" } },
+                "after": { app.clone(): { "icon": "IconStar", "name": "All Rockets" } } })
+    );
+    let after_keys: Vec<&String> = diff["overrides"]["after"][app.as_str()]
+        .as_object()
+        .map(|m| m.keys().collect())
+        .unwrap_or_default();
+    assert_eq!(after_keys, ["icon", "name"], "the probed key first");
+    // the hash row: the collection `view`
+    let moved: Vec<&str> = e.hash_moves.iter().map(|(c, _)| c.as_str()).collect();
+    assert_eq!(moved, ["view"]);
+    // the write-back to the base value takes the key out of the entry again (icon, isCompact), and the stored entry is in jsonb order
+    // (the key of a probe listed first only in the event): `{name, isCompact}`
+    let e = effects(&t, "I2.compact.back");
+    let Some(Row::View(v)) = e.puts.iter().find(|r| matches!(r, Row::View(_))) else {
+        panic!("a view")
+    };
+    assert_eq!(
+        v.overrides,
+        Some(json!({ app.clone(): { "name": "All Rockets" } }))
+    );
+    let ev = &e.frames[0][0];
+    let before_keys: Vec<&String> = ev.diff.as_ref().expect("diff")["overrides"]["before"]
+        [app.as_str()]
+    .as_object()
+    .map(|m| m.keys().collect())
+    .unwrap_or_default();
+    assert_eq!(
+        before_keys,
+        ["name", "isCompact"],
+        "read back in jsonb order"
+    );
+    // the name is kept when it is written back to the base (observed: the entry stays `{name}`)
+    let e = effects(&t, "I2.rename.back");
+    let Some(Row::View(v)) = e.puts.iter().find(|r| matches!(r, Row::View(_))) else {
+        panic!("a view")
+    };
+    assert_eq!(
+        v.overrides,
+        Some(json!({ app.clone(): { "name": "All Rockets" } }))
+    );
     // the same rename on a view that is not an INDEX view changes the name and writes no override
     let Outcome::Effects(e) = run_case(&t, case(&t, "G.view.rename")).1 else {
         panic!("a rename")
@@ -1126,15 +1231,117 @@ fn a_rename_of_an_index_view_is_an_override_and_the_base_name_stays() {
         .after
         .as_ref()
         .is_some_and(|a| a.get("overrides").is_none()));
-    // an icon of an INDEX view changes the column and no override
-    let Outcome::Effects(e) = run_case_in(&t, case(&t, "G.view.icon"), false, &make_index).1 else {
-        panic!("an icon of an INDEX view")
+    assert_eq!(ev[0].updated_fields, Some(vec!["name".to_string()]));
+}
+
+/// What the recordings do not show is refused by name: an icon or a compact mode replaced where the entry holds it, set to the base's
+/// value where it holds none, a rename that changes nothing, an entry with another key, an `overrides` that holds another
+/// application, two keys in one write.
+#[test]
+fn an_index_write_the_recordings_do_not_show_is_refused_by_name() {
+    let t = table();
+    let refused = |name: &str, tweak: &dyn Fn(&mut Value), why: &str| match run_case_in(
+        &t,
+        case(&t, name),
+        false,
+        tweak,
+    )
+    .1
+    {
+        Outcome::Unsupported(u) => {
+            assert_eq!(u.code, "index-view-not-observed", "{name}: {why}");
+        }
+        other => panic!("{name} ({why}): {other:?}"),
     };
-    let Some(Row::View(v)) = e.puts.iter().find(|r| matches!(r, Row::View(_))) else {
-        panic!("a view")
-    };
-    assert_eq!(v.icon, e.answer["icon"].as_str().unwrap_or_default());
-    assert!(v.overrides.is_none());
+    // an icon where the entry holds an icon already, with another value than the base's
+    refused(
+        "I2.icon",
+        &set_entry(json!({ "icon": "IconOther", "name": "All Rockets" })),
+        "an icon replaced",
+    );
+    // an icon written to the base value where the entry has none
+    refused(
+        "I2.icon.back",
+        &set_entry(json!({ "name": "All Rockets" })),
+        "the base icon where the entry has none",
+    );
+    // a compact mode replaced
+    refused(
+        "I2.compact",
+        &set_entry(json!({ "isCompact": true, "name": "All Rockets" })),
+        "a compact mode replaced",
+    );
+    // a rename that changes nothing
+    refused(
+        "I2.rename.back",
+        &set_entry(json!({ "name": "All Rockets" })),
+        "a rename that changes nothing",
+    );
+    // an entry with a key the view was not found with and the write is not about
+    refused(
+        "I2.icon",
+        &set_entry(json!({ "isCompact": true, "name": "All Rockets" })),
+        "another key in the entry",
+    );
+    // the override of another application beside the custom one
+    refused(
+        "I2.rename",
+        &|world: &mut Value| {
+            if let Some(views) = world["views"].as_object_mut() {
+                for v in views.values_mut() {
+                    v["overrides"]["00000000-0000-4000-8000-000000000001"] = json!({ "name": "x" });
+                }
+            }
+        },
+        "another application's override",
+    );
+    // the universal overrides are not the overrides
+    refused(
+        "I2.rename",
+        &|world: &mut Value| {
+            if let Some(views) = world["views"].as_object_mut() {
+                for v in views.values_mut() {
+                    v["universalOverrides"] = Value::Null;
+                }
+            }
+        },
+        "universalOverrides apart",
+    );
+    // two keys in one write: the observation sent one
+    let c = case(&t, "I2.icon");
+    let world = c["world"]
+        .as_str()
+        .map(|w| t.cases["worlds"][w].clone())
+        .unwrap_or(Value::Null);
+    let st = common::stored(&world);
+    let view_id = c["variables"]["id"]
+        .as_str()
+        .map(str::to_string)
+        .or_else(|| {
+            common::recording_of(c)["request"]["variables"]["id"]
+                .as_str()
+                .map(str::to_string)
+        })
+        .unwrap_or_default();
+    let vars = json!({ "id": view_id, "input": { "icon": "IconStar", "isCompact": true } });
+    let who = common::caller(&t, "admin");
+    let mut src = common::Made::default();
+    let out = crm_views::apply(
+        Rules::embedded(),
+        &who,
+        &t.context,
+        &t.meta,
+        &st,
+        crm_views::Mutation {
+            name: "updateView",
+            variables: &vars,
+        },
+        &mut src,
+    );
+    assert!(
+        matches!(&out, Outcome::Unsupported(u) if u.code == "index-view-not-observed"),
+        "two keys: {out:?}"
+    );
 }
 
 /// The `value` of a relation filter: the answer has the jsonb order of the reference (the shorter key first, `G.filter.create-relation`),
