@@ -228,7 +228,14 @@ impl Executor<'_> {
                         },
                     );
                     let target_object = self.object_of(many.target)?;
-                    let inner = self.connection_fields(target_object, &many.connection, related)?;
+                    let mut inner =
+                        self.connection_fields(target_object, &many.connection, related)?;
+                    // the children are found by the join column of the TARGET: its relation field (`person.company` for `company.people`)
+                    // is read too, and a role that cannot read it must not learn it from the to-many
+                    push(
+                        &mut inner.relations,
+                        relation_of_join(target_object, &many.join_key)?,
+                    );
                     related.push(self.object_use(target_object, inner, Vec::new())?);
                 }
                 NodeItem::Typename { .. } => {}

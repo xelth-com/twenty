@@ -1963,6 +1963,53 @@ mod permission {
     }
 
     #[test]
+    fn a_to_many_reads_the_join_column_of_its_target_and_asks_about_its_relation_field() {
+        // the children of `company { people }` are found by `person.companyId`: a role that cannot read `person.company` must not get them
+        run(async {
+            let g = gated().await;
+            let request = "{ companies(first: 1) { edges { node { id people { totalCount edges { node { id } } } } } } }";
+            let open = g.computed(&everything, &[], &[]);
+            g.forget();
+            let executed = g.read(&open, request).await.unwrap();
+            let access = &executed.accesses[0];
+            let person = access
+                .related
+                .iter()
+                .find(|o| o.name == "person")
+                .expect("the target");
+            assert!(
+                person.relations.iter().any(|r| r.name == "company"),
+                "{access:?}"
+            );
+            let company = access.root.as_ref().unwrap();
+            assert!(
+                company.relations.iter().any(|r| r.name == "people"),
+                "{access:?}"
+            );
+            g.assert_tables_in_access(&executed);
+            // "cannot read nor update" the relation field of the target: refused by name, no store call
+            let computed = g.computed(
+                &everything,
+                &[("person", "company")],
+                &[("person", "company")],
+            );
+            g.forget();
+            match g.read(&computed, request).await {
+                Err(ExecError::Unsupported(why)) => assert!(
+                    why.contains("relation field") && why.contains("no recording"),
+                    "{why}"
+                ),
+                other => panic!("{other:?}"),
+            }
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+            // "cannot update": reading stays open
+            let computed = g.computed(&everything, &[], &[("person", "company")]);
+            let executed = g.read(&computed, request).await.unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+        });
+    }
+
+    #[test]
     fn a_restricted_relation_field_is_refused_by_name_in_every_use_and_without_the_restriction_nothing_changes(
     ) {
         run(async {

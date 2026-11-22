@@ -9,6 +9,8 @@
 //   validation  an error of the arguments (`INVALID_ARGS_DATA`, `INVALID_QUERY_INPUT`)
 //   passed      anything else: answered, or an error of a later stage (a row not found, a required value missing): the caller got past
 //               permission
+//   notCompared the case is about the reference's fixture row and this engine refuses to create that row by name: our answer (`NOT_FOUND`) is true of
+//               our store and the two cannot be compared; counted apart, never as equal and never as refused
 //   equal       the same class; for `refused` and `validation` the same error entry (message, extensions, in the same key order) and the
 //               same kind of `data` (an object with the root null, or null); for `passed` the text of a later-stage error is the data's
 //               and the engine's, not the permission rule's, and is counted apart (`equalClass`: same class, the answers differ in text)
@@ -27,7 +29,8 @@ const DIRS = ['A-records', 'A-fields', 'A-relations', 'A-system'];
 
 const entryOf = (j) => j.response?.body?.errors?.[0] ?? null;
 const dataKind = (j) => { const d = j.response?.body?.data; return d === undefined ? 'absent' : d === null ? 'null' : 'object'; };
-const tally = { equal: 0, equalClass: 0, byName: 0, different: 0, missing: 0 };
+const tally = { equal: 0, equalClass: 0, byName: 0, notCompared: 0, different: 0, missing: 0 };
+const notComparedReasons = new Map();
 const classOf = (j) => {
   const e = entryOf(j);
   if (!e) return 'passed';
@@ -68,9 +71,10 @@ for (const dir of DIRS) {
     if (eo && eo.extensions?.code === 'NOT_FOUND' && !et) {
       const fx = path.join(mine, `S.${theirs.tags?.target}.fixture.admin.json`);
       if (fs.existsSync(fx) && JSON.parse(fs.readFileSync(fx, 'utf8')).response?.body?.errors?.[0]?.extensions?.code === 'eck_unsupported') {
-        tally.byName += 1; perCaller[caller].byName += 1;
-        const k = `${theirs.tags?.op}: needs the fixture row of ${theirs.tags?.target}, which this engine refuses to create (a required relation left empty)`;
-        byNameReasons.set(k, (byNameReasons.get(k) ?? 0) + 1);
+        // not refused: our gateway answers (NOT_FOUND, true of our store); the case cannot be compared, the row is not here
+        tally.notCompared += 1; perCaller[caller].notCompared = (perCaller[caller].notCompared ?? 0) + 1;
+        const k = `${theirs.tags?.op}: no fixture row of ${theirs.tags?.target} here (this engine refuses to create it: a required relation left empty); the reference's answer is about a row`;
+        notComparedReasons.set(k, (notComparedReasons.get(k) ?? 0) + 1);
         continue;
       }
     }
@@ -87,6 +91,8 @@ for (const dir of DIRS) {
   }
 }
 console.log(JSON.stringify({ tally, perCaller }, null, 1));
+console.log('not compared (no fixture row here), by operation:');
+for (const [k, n] of [...notComparedReasons].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${k.slice(0, 150)}`);
 console.log('refused by name, by operation and reason:');
 for (const [k, n] of [...byNameReasons].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${k}`);
 const bySame = new Map();
@@ -96,4 +102,4 @@ for (const [k, n] of [...bySame].sort((a, b) => b[1] - a[1])) console.log(`  ${n
 console.log(`different: ${differences.length}`);
 for (const d of differences.slice(0, 40)) console.log(`  ${d.case}\n    ours   ${JSON.stringify(d.ours).slice(0, 230)}\n    theirs ${JSON.stringify(d.theirs).slice(0, 230)}`);
 const report = opt('report', '');
-if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), sameClass, differences }, null, 1)}\n`);
+if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), notCompared: Object.fromEntries(notComparedReasons), sameClass, differences }, null, 1)}\n`);
