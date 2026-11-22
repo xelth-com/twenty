@@ -1,0 +1,36 @@
+{
+  "case": "M.life.destroyViewField-after-delete",
+  "caller": "admin (Admin)",
+  "title": "destroyViewField of a soft-deleted field",
+  "tags": [
+    "DestroyViewField",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewField",
+    "query": "mutation DestroyViewField($input: DestroyViewFieldInput!) {\n  destroyViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "bf62e23a-d6dc-4ac6-be26-e22c77454136"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View field to destroy not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

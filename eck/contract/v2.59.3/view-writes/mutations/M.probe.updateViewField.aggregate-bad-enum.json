@@ -1,0 +1,41 @@
+{
+  "case": "M.probe.updateViewField.aggregate-bad-enum",
+  "caller": "admin (Admin)",
+  "title": "an aggregate that is not in the enum",
+  "tags": [
+    "UpdateViewField",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "be66331a-4784-4a14-bed8-c6807c71adc6",
+        "update": {
+          "aggregateOperation": "MEDIAN"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Value \"MEDIAN\" does not exist in \"AggregateOperations\" enum. Did you mean the enum value \"MIN\"?",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

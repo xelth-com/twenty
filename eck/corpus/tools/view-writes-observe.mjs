@@ -36,6 +36,9 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const flag = (n) => args.includes(`--${n}`);
 const DRY = flag('dry');
+// A soft-deleted row cannot be destroyed afterwards (observed: destroy*, get* and every list answer NOT_FOUND / nothing), so it would stay on the
+// reference for good. Soft deletes of rows this tool made are therefore off unless asked for (--soft-deletes).
+const SOFT = flag('soft-deletes');
 const PART_ARG = opt('part', '');
 const KEY_FILE = opt('key-file', '');
 const OUT = path.resolve(opt('out', path.join(ECK, 'contract', 'v2.59.3', 'view-writes')));
@@ -110,11 +113,12 @@ const guard = (where, v) => {
 const PROBE_VIEWS = new Set(); // viewIds that name no row (a probe)
 const probeView = () => { const id = fresh(); PROBE_VIEWS.add(id); return id; };
 /** Children of this tool's views that an answer names: their ids may be written. */
+const real = new Set(); // ids of rows that exist because this tool made them
 const harvest = (body) => {
   const walk = (x) => {
     if (Array.isArray(x)) { x.forEach(walk); return; }
     if (!x || typeof x !== 'object') return;
-    if (typeof x.id === 'string' && (mineViews.has(x.id) || mineViews.has(x.viewId))) allowed.add(x.id);
+    if (typeof x.id === 'string' && (mineViews.has(x.id) || mineViews.has(x.viewId))) { allowed.add(x.id); real.add(x.id); }
     Object.values(x).forEach(walk);
   };
   walk(body?.data);
@@ -141,6 +145,11 @@ const send = async (who, id, title, docName, variables, { tags = [], note, recor
   const doc = D[docName];
   if (!doc) throw new Error(`no document ${docName}`);
   guard(id, variables);
+  if (/^Delete/.test(docName) && !SOFT && JSON.stringify(variables).match(/[0-9a-f]{8}-[0-9a-f-]{27}/g)?.some((u) => real.has(u) || mineViews.has(u))) {
+    console.log(`  ${id}: skipped (soft delete of a row of this tool; --soft-deletes to run it)`);
+    saveJson(path.join(path.basename(partDir), `${id}.skipped.json`), { case: id, skipped: 'soft delete of a row this tool made: a soft-deleted row cannot be destroyed afterwards, so it would stay on the reference', request: { operationName: docName, variables } });
+    return { r: { status: 0, body: null }, data: undefined, err: { message: 'skipped', extensions: { code: 'SKIPPED' } } };
+  }
   const asked = { route: '/metadata', operationName: docName, query: doc.query, variables };
   const r = await gqlAs(who, doc.query, variables, docName);
   harvest(r.body);
@@ -596,7 +605,8 @@ const partEffects = async () => {
   const again = await send(A, 'E.destroy.again', 'destroyView of the same view a second time', 'DestroyView', { id: K.id }, { tags: ['destroy'] });
   say('E.destroy.again', again);
 
-  // E2: a soft delete (deleteView): the frontend never sends it; what do the reads show afterwards?
+  // E2: a soft delete (deleteView): the frontend never sends it; what do the reads show afterwards? (--soft-deletes only: the row cannot be destroyed)
+  if (!SOFT) { console.log('  E.soft: not run (--soft-deletes)'); return; }
   const S = await mkView(A, 'E.soft', { obj: 'person', tag: 'soft' });
   const sf = await mk('E.soft.filter', 'a filter', 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: S.id, value: 'q', operand: 'CONTAINS', subFieldName: null } });
   const ss = await mk('E.soft.sort', 'a sort', 'CreateViewSort', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: S.id, direction: 'ASC' } });
@@ -1173,12 +1183,12 @@ const partRest = async () => {
   await rr(A, 'R.views.patch-empty', 'PATCH /rest/metadata/views/:id with an empty body', 'PATCH', `/metadata/views/${vid}`, {}, { tags: ['update'] });
   await rr(A, 'R.views.patch-unknown', 'PATCH /rest/metadata/views/:id of an id no view has', 'PATCH', `/metadata/views/${fresh()}`, { name: 'x' }, { tags: ['update', 'probe'] });
   await rr(A, 'R.views.post-bad', 'POST /rest/metadata/views without a name', 'POST', '/metadata/views', { id: fresh(), icon: 'IconTable', objectMetadataId: X.obj.person.id }, { tags: ['create', 'probe'] });
-  await rr(A, 'R.views.delete', 'DELETE /rest/metadata/views/:id', 'DELETE', `/metadata/views/${vid}`, undefined, { tags: ['destroy'] });
-  const g = await send(A, 'R.views.after-delete.getView', 'getView of the view after REST DELETE (soft or destroyed?)', 'GetView', { id: vid }, { tags: ['read'] });
+  if (SOFT) await rr(A, 'R.views.delete', 'DELETE /rest/metadata/views/:id', 'DELETE', `/metadata/views/${vid}`, undefined, { tags: ['destroy'] });
+  const g = await send(A, 'R.views.after-delete.getView', 'getView of the view after the REST calls on it (REST DELETE only with --soft-deletes)', 'GetView', { id: vid }, { tags: ['read'] });
   say('R.views.after-delete.getView', g);
   const lst = await listViews(A);
-  console.log(`  after REST DELETE: in the list: ${(lst ?? []).some((v) => v.id === vid)}`);
-  saveJson('rest/R.views.after-delete.list.json', { case: 'R.views.after-delete.list', caller: 'admin', note: 'is the view that REST DELETE removed in getViews (with deletedAt) or gone', entry: (lst ?? []).filter((v) => v.id === vid), getViewAnswer: g.data ?? null });
+  console.log(`  after the REST calls: in the list: ${(lst ?? []).some((v) => v.id === vid)}`);
+  saveJson('rest/R.views.after-delete.list.json', { case: 'R.views.after-delete.list', caller: 'admin', note: 'the view of the REST calls: is it in getViews', entry: (lst ?? []).filter((v) => v.id === vid), getViewAnswer: g.data ?? null });
   // the children: one POST, PATCH, DELETE each
   const kids = [
     ['viewFields', { fieldMetadataId: F('person', 'intro'), viewId: tId, isVisible: true, size: 100, position: 50 }, { size: 222 }],
@@ -1194,8 +1204,8 @@ const partRest = async () => {
       allowed.add(c.id);
       await rr(A, `R.${res}.get-one`, `GET /rest/metadata/${res}/:id`, 'GET', `/metadata/${res}/${c.id}`, undefined, { tags: ['read'] });
       await rr(A, `R.${res}.patch`, `PATCH /rest/metadata/${res}/:id`, 'PATCH', `/metadata/${res}/${c.id}`, patch, { tags: ['update'] });
-      await rr(A, `R.${res}.delete`, `DELETE /rest/metadata/${res}/:id`, 'DELETE', `/metadata/${res}/${c.id}`, undefined, { tags: ['destroy'] });
-      const rd = await send(A, `R.${res}.after-delete`, `${res}: the row read by GraphQL after REST DELETE`, { viewFields: 'GetViewField', viewSorts: 'GetViewSort', viewFilters: 'GetViewFilter', viewFilterGroups: 'GetViewFilterGroup', viewGroups: 'GetViewGroup' }[res], { id: c.id }, { tags: ['read'] });
+      if (SOFT) await rr(A, `R.${res}.delete`, `DELETE /rest/metadata/${res}/:id`, 'DELETE', `/metadata/${res}/${c.id}`, undefined, { tags: ['destroy'] });
+      const rd = await send(A, `R.${res}.after-delete`, `${res}: the row read by GraphQL after the REST calls on it`, { viewFields: 'GetViewField', viewSorts: 'GetViewSort', viewFilters: 'GetViewFilter', viewFilterGroups: 'GetViewFilterGroup', viewGroups: 'GetViewGroup' }[res], { id: c.id }, { tags: ['read'] });
       say(`R.${res}.after-delete`, rd);
     }
   }
@@ -1205,7 +1215,7 @@ const partRest = async () => {
   if (!DRY) {
     const kid = newViewId('key');
     await rr('key', 'R.key.views.post', 'POST /rest/metadata/views as the API key', 'POST', '/metadata/views', { id: kid, name: `${MARK}-rest-key`, icon: 'IconTable', objectMetadataId: X.obj.person.id, type: 'TABLE', key: null, visibility: 'WORKSPACE' }, { tags: ['create'] });
-    await rr('key', 'R.key.views.delete', 'DELETE /rest/metadata/views/:id as the API key', 'DELETE', `/metadata/views/${kid}`, undefined, { tags: ['destroy'] });
+    if (SOFT) await rr('key', 'R.key.views.delete', 'DELETE /rest/metadata/views/:id as the API key', 'DELETE', `/metadata/views/${kid}`, undefined, { tags: ['destroy'] });
   }
   saveJson('rest/R.summary.json', { case: 'R.summary', note: 'one row per REST call', results });
   await checkpoint('R.end', { full: true });

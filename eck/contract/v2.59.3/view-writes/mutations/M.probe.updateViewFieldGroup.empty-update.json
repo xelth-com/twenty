@@ -1,0 +1,42 @@
+{
+  "case": "M.probe.updateViewFieldGroup.empty-update",
+  "caller": "admin (Admin)",
+  "title": "updateViewFieldGroup with an empty update",
+  "tags": [
+    "UpdateViewFieldGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFieldGroup",
+    "query": "mutation UpdateViewFieldGroup($input: UpdateViewFieldGroupInput!) {\n  updateViewFieldGroup(input: $input) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "3a322f89-d166-418c-8930-4b488451444b",
+        "update": {}
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFieldGroup": {
+          "id": "3a322f89-d166-418c-8930-4b488451444b",
+          "name": "eck-fixture",
+          "position": 0,
+          "isVisible": true,
+          "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+          "isActive": true,
+          "createdAt": "2026-11-22T03:41:11.502Z",
+          "updatedAt": "2026-11-22T03:41:11.502Z",
+          "deletedAt": null,
+          "viewFields": [],
+          "__typename": "ViewFieldGroup"
+        }
+      }
+    }
+  }
+}

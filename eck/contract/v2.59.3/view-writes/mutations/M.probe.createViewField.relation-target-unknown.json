@@ -1,0 +1,40 @@
+{
+  "case": "M.probe.createViewField.relation-target-unknown",
+  "caller": "admin (Admin)",
+  "title": "relationTargetFieldMetadataId that does not exist",
+  "tags": [
+    "CreateViewField",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+        "isCanonical": false,
+        "relationTargetFieldMetadataId": "d901ba7a-3088-4d71-bd26-b226a0c448d9"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find fieldMetadata for given relationTargetFieldMetadataId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

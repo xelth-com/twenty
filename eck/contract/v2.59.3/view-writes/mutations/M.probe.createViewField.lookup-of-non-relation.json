@@ -1,0 +1,65 @@
+{
+  "case": "M.probe.createViewField.lookup-of-non-relation",
+  "caller": "admin (Admin)",
+  "title": "relationTargetFieldMetadataId on a field that is not a relation",
+  "tags": [
+    "CreateViewField",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+        "isCanonical": false,
+        "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "A related record field can only be shown on a many-to-one relation field",
+                      "userFriendlyMessage": "Only a column linking to one record can show a field of that record"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "5f940dd4-d8ed-426f-92f5-562189b61477",
+                    "viewUniversalIdentifier": "a478c2fa-3723-474e-b715-cf340e7971c8",
+                    "fieldMetadataUniversalIdentifier": "20202020-b0d0-415a-bef9-640a26dacd9b"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "Only a column linking to one record can show a field of that record",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

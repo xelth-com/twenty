@@ -1,0 +1,42 @@
+{
+  "case": "M.probe.updateViewGroup.duplicate-value",
+  "caller": "admin (Admin)",
+  "title": "fieldValue of another group of the same view",
+  "tags": [
+    "UpdateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewGroup",
+    "query": "mutation UpdateViewGroup($input: UpdateViewGroupInput!) {\n  updateViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f4da6704-bf29-47dc-9bd0-180e8175a880",
+        "update": {
+          "fieldValue": "SCREENING"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewGroup": {
+          "id": "f4da6704-bf29-47dc-9bd0-180e8175a880",
+          "isVisible": true,
+          "fieldValue": "SCREENING",
+          "position": 0,
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "createdAt": "2026-11-22T03:41:05.193Z",
+          "updatedAt": "2026-11-22T03:45:51.485Z",
+          "deletedAt": null,
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "case": "M.probe.createViewFilterGroup.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "createViewFilterGroup with the id of an existing group",
+  "tags": [
+    "CreateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "8d0dec81-1e7c-4b9c-a74f-0398806cfca5",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter group",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilterGroup": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_GROUP_DATA",
+                      "message": "View filter group with this universal identifier already exists",
+                      "userFriendlyMessage": "View filter group already exists"
+                    },
+                    {
+                      "code": "ENTITY_ALREADY_EXISTS",
+                      "message": "Cannot create viewFilterGroup: universalIdentifier \"8d0dec81-1e7c-4b9c-a74f-0398806cfca5\" already exists in viewFilterGroup maps from application \"c2a8c66c-6085-41e3-a809-38b0d6dc515a\""
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "8d0dec81-1e7c-4b9c-a74f-0398806cfca5"
+                  },
+                  "metadataName": "viewFilterGroup",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilterGroup": 1
+            },
+            "userFriendlyMessage": "View filter group already exists",
+            "message": "Validation failed for 1 viewFilterGroup"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

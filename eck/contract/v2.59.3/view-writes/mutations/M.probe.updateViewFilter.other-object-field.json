@@ -1,0 +1,46 @@
+{
+  "case": "M.probe.updateViewFilter.other-object-field",
+  "caller": "admin (Admin)",
+  "title": "a filter pointed at a field of another object",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "db23c350-d59c-4325-8da3-890e8b996453",
+        "update": {
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilter": {
+          "id": "db23c350-d59c-4325-8da3-890e8b996453",
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "operand": "CONTAINS",
+          "value": "a",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+          "createdAt": "2026-11-22T03:41:08.364Z",
+          "updatedAt": "2026-11-22T03:45:08.690Z",
+          "deletedAt": null,
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

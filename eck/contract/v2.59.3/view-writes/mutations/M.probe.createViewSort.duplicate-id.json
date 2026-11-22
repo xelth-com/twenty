@@ -1,0 +1,38 @@
+{
+  "case": "M.probe.createViewSort.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "createViewSort with the id of an existing sort",
+  "tags": [
+    "CreateViewSort",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewSort",
+    "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "04d8a920-726c-4dcc-a5aa-acbd46b45b50",
+        "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'viewSort' (universalIdentifier: 690a6cf4-ebf6-45d7-afb8-f9156cf265f6) failed: [metadata] duplicate key value violates unique constraint \"PK_eceb74d297f926313af6463d496\" (pg code: 23505, detail: Key (id)=(04d8a920-726c-4dcc-a5aa-acbd46b45b50) already exists.)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

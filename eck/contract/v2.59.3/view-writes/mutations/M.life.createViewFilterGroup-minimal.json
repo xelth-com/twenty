@@ -1,0 +1,36 @@
+{
+  "case": "M.life.createViewFilterGroup-minimal",
+  "caller": "admin (Admin)",
+  "title": "createViewFilterGroup with viewId only",
+  "tags": [
+    "CreateViewFilterGroup",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "08e7e821-094a-40e0-b520-457cac9d5679",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "AND",
+          "positionInViewFilterGroup": null,
+          "viewId": "17e0a7ed-637c-42eb-95ba-aa999eb193a2",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

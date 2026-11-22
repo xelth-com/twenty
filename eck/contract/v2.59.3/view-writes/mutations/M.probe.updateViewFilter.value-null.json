@@ -1,0 +1,39 @@
+{
+  "case": "M.probe.updateViewFilter.value-null",
+  "caller": "admin (Admin)",
+  "title": "value null",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "db23c350-d59c-4325-8da3-890e8b996453",
+        "update": {
+          "value": null
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'update' for 'viewFilter' (universalIdentifier: 04db1e97-6ac2-41aa-8c12-d81c9013553b) failed: [metadata] null value in column \"value\" of relation \"viewFilter\" violates not-null constraint (pg code: 23502, detail: Failing row contains (04db1e97-6ac2-41aa-8c12-d81c9013553b, db23c350-d59c-4325-8da3-890e8b996453, d21af17c-3ba3-4892-8cc3-3cdcbd36048d, CONTAINS, null, null, null, null, 7bfb23d8-a27a-4656-bf15-7e979c4ca181, 20202020-1c25-4d02-bf25-6aeccf7ea419, 2026-11-22 03:41:08.364+00, 2026-11-22 03:45:11.212474+00, null, c2a8c66c-6085-41e3-a809-38b0d6dc515a, null).)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

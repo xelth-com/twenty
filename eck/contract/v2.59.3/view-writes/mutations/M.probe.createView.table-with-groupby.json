@@ -1,0 +1,122 @@
+{
+  "case": "M.probe.createView.table-with-groupby",
+  "caller": "admin (Admin)",
+  "title": "a TABLE view with mainGroupByFieldMetadataId",
+  "tags": [
+    "CreateView",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateView",
+    "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+        "name": "eck-wp064a-agm9j-probe",
+        "icon": "IconList",
+        "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+        "type": "TABLE",
+        "mainGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createView": {
+          "id": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+          "name": "eck-wp064a-agm9j-probe",
+          "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+          "type": "TABLE",
+          "key": null,
+          "icon": "IconList",
+          "position": 0,
+          "isCompact": false,
+          "kanbanAggregateOperation": null,
+          "kanbanAggregateOperationFieldMetadataId": null,
+          "mainGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "shouldHideEmptyGroups": false,
+          "shouldDisplayGroupsAsTabs": false,
+          "kanbanColumnWidth": null,
+          "groupLoadLimit": 8,
+          "anyFieldFilterValue": null,
+          "calendarFieldMetadataId": null,
+          "calendarEndFieldMetadataId": null,
+          "calendarLayout": null,
+          "visibility": "WORKSPACE",
+          "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "96cf0f87-6027-434e-a4ab-d9bda1f5d95e",
+          "isActive": true,
+          "viewFields": [],
+          "viewFieldGroups": [],
+          "viewFilters": [],
+          "viewFilterGroups": [],
+          "viewSorts": [],
+          "viewGroups": [
+            {
+              "id": "08fee6b8-830d-4571-99f8-c336e77fe70a",
+              "isVisible": true,
+              "fieldValue": "NEW",
+              "position": 0,
+              "viewId": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+              "createdAt": "2026-11-22T03:42:51.973Z",
+              "updatedAt": "2026-11-22T03:42:51.973Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            },
+            {
+              "id": "a157c633-23a0-4810-a32f-8aae6955639b",
+              "isVisible": true,
+              "fieldValue": "SCREENING",
+              "position": 1,
+              "viewId": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+              "createdAt": "2026-11-22T03:42:51.973Z",
+              "updatedAt": "2026-11-22T03:42:51.973Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            },
+            {
+              "id": "6661084f-4b7e-4229-a035-faa015dff667",
+              "isVisible": true,
+              "fieldValue": "MEETING",
+              "position": 2,
+              "viewId": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+              "createdAt": "2026-11-22T03:42:51.973Z",
+              "updatedAt": "2026-11-22T03:42:51.973Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            },
+            {
+              "id": "e5d16135-e606-439d-99c0-adba3b1dea63",
+              "isVisible": true,
+              "fieldValue": "PROPOSAL",
+              "position": 3,
+              "viewId": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+              "createdAt": "2026-11-22T03:42:51.973Z",
+              "updatedAt": "2026-11-22T03:42:51.973Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            },
+            {
+              "id": "911b248c-937d-4fa4-8100-041144ff9bd6",
+              "isVisible": true,
+              "fieldValue": "CUSTOMER",
+              "position": 4,
+              "viewId": "9001ba95-f47b-4ff8-a233-9551c2b2e1a3",
+              "createdAt": "2026-11-22T03:42:51.973Z",
+              "updatedAt": "2026-11-22T03:42:51.973Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            }
+          ],
+          "__typename": "View"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "case": "M.probe.createManyViewGroups.same-value-twice",
+  "caller": "admin (Admin)",
+  "title": "two inputs with the same new fieldValue",
+  "tags": [
+    "CreateManyViewGroups",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewGroups",
+    "query": "mutation CreateManyViewGroups($inputs: [CreateViewGroupInput!]!) {\n  createManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "fieldValue": "ECK_TWICE",
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f"
+        },
+        {
+          "fieldValue": "ECK_TWICE",
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewGroups": [
+          {
+            "id": "e7f0da10-cf92-4397-8757-e8ef82a6903b",
+            "isVisible": true,
+            "fieldValue": "ECK_TWICE",
+            "position": 0,
+            "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+            "createdAt": "2026-11-22T03:45:47.224Z",
+            "updatedAt": "2026-11-22T03:45:47.224Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "b7311329-b6e0-4150-b9fa-432d2b772490",
+            "isVisible": true,
+            "fieldValue": "ECK_TWICE",
+            "position": 0,
+            "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+            "createdAt": "2026-11-22T03:45:47.224Z",
+            "updatedAt": "2026-11-22T03:45:47.224Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

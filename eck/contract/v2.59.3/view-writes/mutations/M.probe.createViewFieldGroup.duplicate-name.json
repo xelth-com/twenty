@@ -1,0 +1,42 @@
+{
+  "case": "M.probe.createViewFieldGroup.duplicate-name",
+  "caller": "admin (Admin)",
+  "title": "a second field group with the same name in one view",
+  "tags": [
+    "CreateViewFieldGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFieldGroup",
+    "query": "mutation CreateViewFieldGroup($input: CreateViewFieldGroupInput!) {\n  createViewFieldGroup(input: $input) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "name": "eck-fixture",
+        "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFieldGroup": {
+          "id": "3b9a0938-f2f5-45d0-ae4a-3cac710a95d7",
+          "name": "eck-fixture",
+          "position": 0,
+          "isVisible": true,
+          "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181",
+          "isActive": true,
+          "createdAt": "2026-11-22T03:46:00.629Z",
+          "updatedAt": "2026-11-22T03:46:00.629Z",
+          "deletedAt": null,
+          "viewFields": [],
+          "__typename": "ViewFieldGroup"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "case": "M.life.createManyViewGroups-no-ids",
+  "caller": "admin (Admin)",
+  "title": "createManyViewGroups without ids",
+  "tags": [
+    "CreateManyViewGroups",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewGroups",
+    "query": "mutation CreateManyViewGroups($inputs: [CreateViewGroupInput!]!) {\n  createManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "fieldValue": "ECK_EXTRA_2",
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "position": 20
+        },
+        {
+          "fieldValue": "ECK_EXTRA_3",
+          "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+          "position": 21
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewGroups": [
+          {
+            "id": "f47be05e-75da-4972-8ec6-0361e4ab2796",
+            "isVisible": true,
+            "fieldValue": "ECK_EXTRA_2",
+            "position": 20,
+            "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+            "createdAt": "2026-11-22T03:42:17.607Z",
+            "updatedAt": "2026-11-22T03:42:17.607Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "203826b1-710a-458f-867e-4727c66c31a6",
+            "isVisible": true,
+            "fieldValue": "ECK_EXTRA_3",
+            "position": 21,
+            "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f",
+            "createdAt": "2026-11-22T03:42:17.607Z",
+            "updatedAt": "2026-11-22T03:42:17.607Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

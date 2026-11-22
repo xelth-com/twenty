@@ -1,0 +1,38 @@
+{
+  "case": "M.probe.createViewGroup.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "createViewGroup with the id of an existing group",
+  "tags": [
+    "CreateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewGroup",
+    "query": "mutation CreateViewGroup($input: CreateViewGroupInput!) {\n  createViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f4da6704-bf29-47dc-9bd0-180e8175a880",
+        "fieldValue": "ECK_ID",
+        "viewId": "4a2facbe-0e9b-4faa-bd13-00e8c782985f"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'viewGroup' (universalIdentifier: fba2abc6-9ee4-4fd0-bc60-ade172184897) failed: [metadata] duplicate key value violates unique constraint \"PK_d2aa8cad01e9d5e99c23f9ccec3\" (pg code: 23505, detail: Key (id)=(f4da6704-bf29-47dc-9bd0-180e8175a880) already exists.)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

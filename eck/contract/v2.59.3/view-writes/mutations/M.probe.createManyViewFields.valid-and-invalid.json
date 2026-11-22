@@ -1,0 +1,46 @@
+{
+  "case": "M.probe.createManyViewFields.valid-and-invalid",
+  "caller": "admin (Admin)",
+  "title": "two inputs: a valid one and one with an unknown field (is the valid one kept?)",
+  "tags": [
+    "CreateManyViewFields",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "c5d60e78-b27b-4fbf-aaa8-b1a010362984",
+          "fieldMetadataId": "08d03e3d-9745-4885-ac54-f7e17d7a85df",
+          "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+        },
+        {
+          "id": "082e705d-3333-4433-8253-97d8d2256ee5",
+          "fieldMetadataId": "09da62bc-5f99-489b-be3c-4912ffec21e1",
+          "viewId": "7bfb23d8-a27a-4656-bf15-7e979c4ca181"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find fieldMetadata for given fieldMetadataId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
