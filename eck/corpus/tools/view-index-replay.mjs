@@ -49,6 +49,11 @@ const cmp = (a, b, p = '') => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const cmpEvent = (a, b, p = '') => {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return `${p}: lists differ`;
+    for (let i = 0; i < a.length; i++) { const d = cmpEvent(a[i], b[i], `${p}[${i}]`); if (d) return d; }
+    return null;
+  }
   if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
     const ka = Object.keys(a); const kb = Object.keys(b);
     if (ka.join() !== kb.join()) return `${p}: keys ${ka.join(',')} against ${kb.join(',')}`;
