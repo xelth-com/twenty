@@ -1,0 +1,27 @@
+{
+  "case": "G.cmp.destroy",
+  "caller": "admin (Admin)",
+  "title": "destroy the company view",
+  "tags": [
+    "DestroyView",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "07f4c2fb-052a-4620-97e7-6c5e4013a3d2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

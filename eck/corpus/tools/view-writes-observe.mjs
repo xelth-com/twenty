@@ -436,7 +436,7 @@ const partGestures = async () => {
   }
   // show a field that has no view field yet: the frontend makes it with createManyViewFields (a new id)
   const have = new Set(T.fields.map((f) => f.fieldMetadataId));
-  const absent = ['intro', 'whatsapp', 'performanceRating', 'workPreference', 'jobTitle'].find((n) => F('person', n) && !have.has(F('person', n)));
+  const absent = Object.values(X.obj.person.f).find((f) => f.isActive && !f.isSystem && !have.has(f.id))?.name;
   if (absent) {
     const last = Math.max(0, ...T.fields.map((f) => f.position));
     const c = await step(A, 'G.field.create-hidden-then-shown', `show a field that has no view field yet (${absent}): createManyViewFields with one input`, 'CreateManyViewFields', { inputs: [{ id: fresh(), fieldMetadataId: F('person', absent), viewId: T.id, isVisible: true, isCanonical: true, size: 100, position: last + 1 }] }, { full: true, tags: ['create'] });
@@ -541,7 +541,7 @@ const partGestures = async () => {
   }
   await step(A, 'G.kan.group-add', 'board: add a group by hand (CreateManyViewGroups; useAddRecordGroup)', 'CreateManyViewGroups', { inputs: [{ id: fresh(), fieldValue: 'NO_SUCH_STAGE', isVisible: true, position: 99, viewId: K.id }] }, { tags: ['group', 'create'] });
   await step(A, 'G.kan.opt-hide-empty', 'board option: hide empty groups', 'UpdateView', { id: K.id, input: { shouldHideEmptyGroups: true } }, { full: true, tags: ['option'] });
-  await step(A, 'G.kan.opt-load-limit', 'board option: groupLoadLimit', 'UpdateView', { id: K.id, input: { groupLoadLimit: 12 } }, { tags: ['option'] });
+  await step(A, 'G.kan.opt-load-limit', 'board option: groupLoadLimit', 'UpdateView', { id: K.id, input: { groupLoadLimit: 25 } }, { tags: ['option'] });
   await step(A, 'G.kan.opt-tabs', 'board option: show groups as tabs', 'UpdateView', { id: K.id, input: { shouldDisplayGroupsAsTabs: true } }, { tags: ['option'] });
   await step(A, 'G.kan.opt-column-width', 'board option: kanbanColumnWidth', 'UpdateView', { id: K.id, input: { kanbanColumnWidth: 320 } }, { tags: ['option'] });
   await step(A, 'G.kan.opt-aggregate', 'board option: the aggregate of each column (kanbanAggregateOperation + field)', 'UpdateView', { id: K.id, input: { kanbanAggregateOperation: 'SUM', kanbanAggregateOperationFieldMetadataId: F('opportunity', 'amount') } }, { tags: ['option', 'aggregate'] });

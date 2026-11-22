@@ -1,0 +1,50 @@
+{
+  "case": "G.field.move-drag",
+  "caller": "admin (Admin)",
+  "title": "move a column before the second one: position 0.5 (a fraction)",
+  "tags": [
+    "UpdateViewField",
+    "move"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "faa6fdb9-cf26-4c6a-9179-45c8b9f0c34f",
+        "update": {
+          "aggregateOperation": "PERCENTAGE_EMPTY",
+          "isVisible": true,
+          "position": 0.5,
+          "size": 150
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "faa6fdb9-cf26-4c6a-9179-45c8b9f0c34f",
+          "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+          "viewId": "33f6e1f1-22e8-49a7-a622-09e79e403907",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 0.5,
+          "size": 150,
+          "aggregateOperation": "PERCENTAGE_EMPTY",
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T03:28:31.228Z",
+          "updatedAt": "2026-11-22T03:29:26.026Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}
