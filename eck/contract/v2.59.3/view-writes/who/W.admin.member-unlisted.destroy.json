@@ -1,0 +1,28 @@
+{
+  "case": "W.admin.member-unlisted.destroy",
+  "caller": "admin (Admin)",
+  "title": "admin destroys member-unlisted (a fresh copy of the same kind)",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "548def64-00e0-4190-bfad-4cb885800f4a"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

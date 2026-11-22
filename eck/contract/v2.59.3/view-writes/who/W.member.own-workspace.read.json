@@ -1,0 +1,109 @@
+{
+  "case": "W.member.own-workspace.read",
+  "caller": "member (Member)",
+  "title": "member reads own-workspace (getView)",
+  "tags": [
+    "GetView",
+    "who",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetView",
+    "query": "query GetView($id: String!) {\n  getView(id: $id) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "id": "5ce3755f-c9ae-41f9-b6e9-e0ff5b0b30be"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getView": {
+          "id": "5ce3755f-c9ae-41f9-b6e9-e0ff5b0b30be",
+          "name": "eck-wp064a-b2j8p-own-member-workspace",
+          "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+          "type": "TABLE",
+          "key": null,
+          "icon": "IconTable",
+          "position": 0,
+          "isCompact": false,
+          "kanbanAggregateOperation": null,
+          "kanbanAggregateOperationFieldMetadataId": null,
+          "mainGroupByFieldMetadataId": null,
+          "shouldHideEmptyGroups": false,
+          "shouldDisplayGroupsAsTabs": false,
+          "kanbanColumnWidth": null,
+          "groupLoadLimit": 8,
+          "anyFieldFilterValue": null,
+          "calendarFieldMetadataId": null,
+          "calendarEndFieldMetadataId": null,
+          "calendarLayout": null,
+          "visibility": "WORKSPACE",
+          "createdByUserWorkspaceId": "20202020-3957-4908-9c36-2929a23f8353",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "ab0d2ec1-371b-4bae-a4a9-63d68a6a0998",
+          "isActive": true,
+          "viewFields": [
+            {
+              "id": "0e7c6a33-ece0-4453-8b68-5002edee1842",
+              "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+              "viewId": "5ce3755f-c9ae-41f9-b6e9-e0ff5b0b30be",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 0,
+              "size": 210,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:58:25.848Z",
+              "updatedAt": "2026-11-22T03:58:25.848Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "db9358ac-e4d3-4584-87ee-bb8e69ec1fff",
+              "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+              "viewId": "5ce3755f-c9ae-41f9-b6e9-e0ff5b0b30be",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 1,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:58:25.848Z",
+              "updatedAt": "2026-11-22T03:58:25.848Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "5ccf0c4c-f627-43a0-97ad-37885e330562",
+              "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+              "viewId": "5ce3755f-c9ae-41f9-b6e9-e0ff5b0b30be",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 2,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:58:25.848Z",
+              "updatedAt": "2026-11-22T03:58:25.848Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            }
+          ],
+          "viewFieldGroups": [],
+          "viewFilters": [],
+          "viewFilterGroups": [],
+          "viewSorts": [],
+          "viewGroups": [],
+          "__typename": "View"
+        }
+      }
+    }
+  }
+}

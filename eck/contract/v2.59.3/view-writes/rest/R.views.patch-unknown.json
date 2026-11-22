@@ -1,0 +1,29 @@
+{
+  "case": "R.views.patch-unknown",
+  "caller": "admin (Admin)",
+  "title": "PATCH /rest/metadata/views/:id of an id no view has",
+  "tags": [
+    "rest",
+    "update",
+    "probe"
+  ],
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/metadata/views/9731bd78-394a-4009-abab-baf1f40c46c3",
+    "body": {
+      "name": "x"
+    }
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+        "View to update not found"
+      ],
+      "code": "VIEW_NOT_FOUND"
+    }
+  }
+}

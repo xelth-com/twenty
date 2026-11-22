@@ -1,0 +1,28 @@
+{
+  "case": "W.demo.own-unlisted.destroy",
+  "caller": "demo (Object-restricted)",
+  "title": "demo destroys own-unlisted",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "9b7a6374-aec7-41c5-97e4-0593f98a5db2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

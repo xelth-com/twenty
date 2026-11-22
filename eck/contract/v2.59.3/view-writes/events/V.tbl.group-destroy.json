@@ -1,0 +1,29 @@
+{
+  "case": "V.tbl.group-destroy",
+  "caller": "admin (Admin)",
+  "title": "destroy the group that holds a filter",
+  "tags": [
+    "DestroyViewFilterGroup",
+    "events",
+    "destroy",
+    "cascade"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilterGroup",
+    "query": "mutation DestroyViewFilterGroup($id: String!) {\n  destroyViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "2f63ce92-f9d7-4ad7-a8ca-624268ff8a5f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewFilterGroup": true
+      }
+    }
+  }
+}

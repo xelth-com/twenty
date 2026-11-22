@@ -382,7 +382,10 @@ const partState = async () => {
   console.log(`state ${LABEL}: ${Object.keys(slots).length} reads`);
 };
 
-const partCleanup = async () => { const n = await destroyAll({ scan: true }); console.log(`cleanup: ${n} left`); return n; };
+const partCleanup = async () => {
+  // views of this tool that carry no marker name (a probe that left an unnamed view): --adopt <id>[,<id>]
+  for (const id of opt('adopt', '').split(',').filter(Boolean)) { mineViews.add(id); allowed.add(id); owner.set(id, 'admin'); }
+ const n = await destroyAll({ scan: true }); console.log(`cleanup: ${n} left`); return n; };
 
 
 // ---- gestures (Q1, Q3, Q4) ---------------------------------------------------------------------------------------------------------------
@@ -1162,6 +1165,8 @@ const partRest = async () => {
     if (DRY) { console.log(`  [dry] ${method} /rest${route} ${JSON.stringify(body ?? '').slice(0, 160)}`); return { r: { status: 0, body: null }, err: null, id: uuid() }; }
     const r = await L.call({ method, route: `/rest${route}`, token: tok(who), body });
     harvest({ data: r.body });
+    // a view made over REST is a view of this tool, whatever the request was: it is destroyed at the end
+    if (method === 'POST' && route === '/metadata/views' && typeof r.body?.id === 'string') adopt(r.body.id, who);
     const shown = trim ? { ...r, body: Array.isArray(r.body) ? { _trimmed: true, items: r.body.length } : r.body && typeof r.body === 'object' ? Object.fromEntries(Object.entries(r.body).map(([k, v]) => [k, Array.isArray(v) ? { _trimmed: true, items: v.length } : v && typeof v === 'object' && JSON.stringify(v).length > 4000 ? { _trimmed: true, keys: Object.keys(v).slice(0, 12) } : v])) : r.body } : r;
     L.record(id, who, title, { method, route: `/rest${route}`, ...(body ? { body } : {}) }, shown, undefined, { tags: ['rest', ...tags] });
     const out = { r, err: r.status >= 400 ? r.body : null, id: findId(r.body) };

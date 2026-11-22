@@ -1,0 +1,41 @@
+{
+  "case": "W.demo.member-unlisted.sort",
+  "caller": "demo (Object-restricted)",
+  "title": "demo adds a sort to member-unlisted",
+  "tags": [
+    "CreateViewSort",
+    "who",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewSort",
+    "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "569ae421-ef4f-483b-99ca-1d3f548ab84e",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+        "direction": "ASC"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find view for given viewId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

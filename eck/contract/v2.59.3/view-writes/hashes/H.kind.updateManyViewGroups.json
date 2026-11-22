@@ -1,0 +1,46 @@
+{
+  "case": "H.kind.updateManyViewGroups",
+  "caller": "admin (Admin)",
+  "title": "one write of kind updateManyViewGroups",
+  "tags": [
+    "UpdateManyViewGroups",
+    "kind"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "947e3062-8b34-4817-8c11-956dc27540ee",
+          "update": {
+            "isVisible": false
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateManyViewGroups": [
+          {
+            "id": "947e3062-8b34-4817-8c11-956dc27540ee",
+            "isVisible": false,
+            "fieldValue": "NEW",
+            "position": 0,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:59.175Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

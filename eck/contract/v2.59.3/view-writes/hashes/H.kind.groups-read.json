@@ -1,0 +1,83 @@
+{
+  "case": "H.kind.groups-read",
+  "caller": "admin (Admin)",
+  "title": "view groups of the board",
+  "tags": [
+    "GetViewGroups",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroups",
+    "query": "query GetViewGroups($viewId: String) {\n  getViewGroups(viewId: $viewId) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewGroups": [
+          {
+            "id": "947e3062-8b34-4817-8c11-956dc27540ee",
+            "isVisible": true,
+            "fieldValue": "NEW",
+            "position": 0,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:43.873Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "4355477d-0972-43b7-aaac-00daf49b4795",
+            "isVisible": true,
+            "fieldValue": "SCREENING",
+            "position": 1,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:43.873Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "21700b97-9f92-4718-9e8d-6e5f8ecfa390",
+            "isVisible": true,
+            "fieldValue": "MEETING",
+            "position": 2,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:43.873Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "3c053f14-49d9-4579-8af0-24e8a6cb792d",
+            "isVisible": true,
+            "fieldValue": "PROPOSAL",
+            "position": 3,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:43.873Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "52d815c7-af48-40bf-8d5c-db58c680ea96",
+            "isVisible": true,
+            "fieldValue": "CUSTOMER",
+            "position": 4,
+            "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+            "createdAt": "2026-11-22T03:53:43.873Z",
+            "updatedAt": "2026-11-22T03:53:43.873Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

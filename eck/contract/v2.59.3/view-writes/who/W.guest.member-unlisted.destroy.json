@@ -1,0 +1,35 @@
+{
+  "case": "W.guest.member-unlisted.destroy",
+  "caller": "guest (Guest)",
+  "title": "guest destroys member-unlisted (a fresh copy of the same kind)",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "213258a3-2ff5-474c-b0bd-f118ed20cc99"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "You do not have permission to modify this view",
+          "extensions": {
+            "userFriendlyMessage": "You don't have permission to modify this view.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

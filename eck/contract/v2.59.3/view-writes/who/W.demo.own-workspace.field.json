@@ -1,0 +1,66 @@
+{
+  "case": "W.demo.own-workspace.field",
+  "caller": "demo (Object-restricted)",
+  "title": "demo hides a column of own-workspace",
+  "tags": [
+    "UpdateViewField",
+    "who",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "3fac89b2-2e13-4734-ad3b-bdf6b1676870",
+        "update": {
+          "isVisible": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Label identifier view field has to be visible",
+                      "userFriendlyMessage": "Label identifier view field has to be visible"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "935ee13c-df45-4de4-b3af-8765c4e8e5f6",
+                    "viewUniversalIdentifier": "8f1ca25b-1de0-4546-9e7f-c28d9832909a",
+                    "fieldMetadataUniversalIdentifier": "20202020-3875-44d5-8c33-a6239011cab8"
+                  },
+                  "metadataName": "viewField",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "Label identifier view field has to be visible",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

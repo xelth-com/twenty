@@ -1,0 +1,47 @@
+{
+  "case": "E.destroy.field-in-field-group",
+  "caller": "admin (Admin)",
+  "title": "a view field moved into the field group",
+  "tags": [
+    "UpdateViewField",
+    "child"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "475a657e-cd01-4a71-9b97-fbde9da9d7a0",
+        "update": {
+          "viewFieldGroupId": "d461218c-f29e-49e6-9719-4bfc34adcb8b"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "475a657e-cd01-4a71-9b97-fbde9da9d7a0",
+          "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+          "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 0,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": "d461218c-f29e-49e6-9719-4bfc34adcb8b",
+          "isActive": true,
+          "createdAt": "2026-11-22T03:51:20.919Z",
+          "updatedAt": "2026-11-22T03:51:27.867Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

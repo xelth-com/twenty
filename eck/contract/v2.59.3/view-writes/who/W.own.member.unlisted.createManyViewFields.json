@@ -1,0 +1,105 @@
+{
+  "case": "W.own.member.unlisted.createManyViewFields",
+  "caller": "member (Member)",
+  "title": "member adds fields to its own UNLISTED view",
+  "tags": [
+    "CreateManyViewFields",
+    "who",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "ba35f001-8d80-4bf1-9721-3c613df0993d",
+          "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+          "position": 0,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 210,
+          "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5"
+        },
+        {
+          "id": "3ba9bd0c-25b2-4ab1-925c-27ac9174b8c7",
+          "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+          "position": 1,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5"
+        },
+        {
+          "id": "2312a22b-ff63-4a0c-ad61-2cdfd28c0443",
+          "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+          "position": 2,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "ba35f001-8d80-4bf1-9721-3c613df0993d",
+            "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+            "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 0,
+            "size": 210,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:58:27.868Z",
+            "updatedAt": "2026-11-22T03:58:27.868Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "3ba9bd0c-25b2-4ab1-925c-27ac9174b8c7",
+            "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+            "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 1,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:58:27.868Z",
+            "updatedAt": "2026-11-22T03:58:27.868Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "2312a22b-ff63-4a0c-ad61-2cdfd28c0443",
+            "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+            "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 2,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T03:58:27.868Z",
+            "updatedAt": "2026-11-22T03:58:27.868Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

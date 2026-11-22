@@ -1,0 +1,28 @@
+{
+  "case": "E.destroy.after.list.viewFieldGroups",
+  "caller": "admin (Admin)",
+  "title": "viewFieldGroups of the destroyed view, listed by viewId",
+  "tags": [
+    "GetViewFieldGroups",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFieldGroups",
+    "query": "query GetViewFieldGroups($viewId: String!) {\n  getViewFieldGroups(viewId: $viewId) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFieldGroups": []
+      }
+    }
+  }
+}

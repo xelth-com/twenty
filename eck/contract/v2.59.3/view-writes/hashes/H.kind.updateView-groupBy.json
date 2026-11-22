@@ -1,0 +1,208 @@
+{
+  "case": "H.kind.updateView-groupBy",
+  "caller": "admin (Admin)",
+  "title": "one write of kind updateView-groupBy",
+  "tags": [
+    "UpdateView",
+    "kind"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateView",
+    "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) {\n  updateView(id: $id, input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "id": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+      "input": {
+        "mainGroupByFieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateView": {
+          "id": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+          "name": "eck-wp064a-atq5h-4-kinds",
+          "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+          "type": "KANBAN",
+          "key": null,
+          "icon": "IconLayoutKanban",
+          "position": 0,
+          "isCompact": false,
+          "kanbanAggregateOperation": null,
+          "kanbanAggregateOperationFieldMetadataId": null,
+          "mainGroupByFieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c",
+          "shouldHideEmptyGroups": false,
+          "shouldDisplayGroupsAsTabs": false,
+          "kanbanColumnWidth": null,
+          "groupLoadLimit": 8,
+          "anyFieldFilterValue": null,
+          "calendarFieldMetadataId": null,
+          "calendarEndFieldMetadataId": null,
+          "calendarLayout": null,
+          "visibility": "WORKSPACE",
+          "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "78344b6a-5bdf-409c-a493-b9700163d84c",
+          "isActive": true,
+          "viewFields": [
+            {
+              "id": "6ce8e733-0cbc-4c78-8f8f-de316d0e4259",
+              "fieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 1,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:44.908Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "110552e0-8600-4950-a27b-3871b4909d71",
+              "fieldMetadataId": "2687900d-4e8c-4293-bbbc-1a1abf34e196",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 2,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:44.908Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "7a4646e0-3a6e-44fd-9575-6cbba8845604",
+              "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 3,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:44.908Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "30333402-9aa7-48a9-9a34-15680e55c195",
+              "fieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 4,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:44.908Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "9ff45aeb-716e-47a7-a3e4-aeb895120c6e",
+              "fieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 5,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:44.908Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            },
+            {
+              "id": "fafed8b8-4ccf-4848-b129-64f07b2acc42",
+              "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "isVisible": true,
+              "isCanonical": true,
+              "position": 0,
+              "size": 321,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "isActive": true,
+              "createdAt": "2026-11-22T03:53:44.908Z",
+              "updatedAt": "2026-11-22T03:53:47.229Z",
+              "deletedAt": null,
+              "__typename": "ViewField"
+            }
+          ],
+          "viewFieldGroups": [],
+          "viewFilters": [
+            {
+              "id": "7f0f2337-ee5a-4415-91ae-c8dddbbadd59",
+              "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+              "operand": "CONTAINS",
+              "value": "z",
+              "viewFilterGroupId": null,
+              "positionInViewFilterGroup": null,
+              "subFieldName": null,
+              "relationTargetFieldMetadataId": null,
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "createdAt": "2026-11-22T03:53:53.725Z",
+              "updatedAt": "2026-11-22T03:53:53.725Z",
+              "deletedAt": null,
+              "__typename": "ViewFilter"
+            }
+          ],
+          "viewFilterGroups": [
+            {
+              "id": "0fe44096-116d-4217-8ac2-3ca4200feeb3",
+              "parentViewFilterGroupId": null,
+              "logicalOperator": "OR",
+              "positionInViewFilterGroup": 1,
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "__typename": "ViewFilterGroup"
+            }
+          ],
+          "viewSorts": [
+            {
+              "id": "34e3b850-be53-4b79-9753-3c9256b3f69d",
+              "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+              "direction": "DESC",
+              "subFieldName": null,
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "createdAt": "2026-11-22T03:53:49.002Z",
+              "deletedAt": null,
+              "updatedAt": "2026-11-22T03:53:51.825Z",
+              "__typename": "ViewSort"
+            }
+          ],
+          "viewGroups": [
+            {
+              "id": "2baa59bc-224c-4439-abbb-0480ae828b93",
+              "isVisible": true,
+              "fieldValue": "",
+              "position": 0,
+              "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+              "createdAt": "2026-11-22T03:54:01.087Z",
+              "updatedAt": "2026-11-22T03:54:01.087Z",
+              "deletedAt": null,
+              "__typename": "ViewGroup"
+            }
+          ],
+          "__typename": "View"
+        }
+      }
+    }
+  }
+}

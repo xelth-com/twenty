@@ -1,0 +1,28 @@
+{
+  "case": "W.demo.admin-unlisted.destroy",
+  "caller": "demo (Object-restricted)",
+  "title": "demo destroys admin-unlisted (a fresh copy of the same kind)",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "bc49e040-8c37-4f84-9b8a-5ad9d5a1afab"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

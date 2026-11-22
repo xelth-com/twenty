@@ -1,0 +1,44 @@
+{
+  "case": "E.destroy.field-group",
+  "caller": "admin (Admin)",
+  "title": "a view field group",
+  "tags": [
+    "CreateViewFieldGroup",
+    "child"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFieldGroup",
+    "query": "mutation CreateViewFieldGroup($input: CreateViewFieldGroupInput!) {\n  createViewFieldGroup(input: $input) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "d461218c-f29e-49e6-9719-4bfc34adcb8b",
+        "name": "eck-group",
+        "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b",
+        "position": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFieldGroup": {
+          "id": "d461218c-f29e-49e6-9719-4bfc34adcb8b",
+          "name": "eck-group",
+          "position": 0,
+          "isVisible": true,
+          "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b",
+          "isActive": true,
+          "createdAt": "2026-11-22T03:51:26.578Z",
+          "updatedAt": "2026-11-22T03:51:26.578Z",
+          "deletedAt": null,
+          "viewFields": [],
+          "__typename": "ViewFieldGroup"
+        }
+      }
+    }
+  }
+}

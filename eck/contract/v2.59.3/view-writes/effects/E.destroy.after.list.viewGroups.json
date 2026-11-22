@@ -1,0 +1,28 @@
+{
+  "case": "E.destroy.after.list.viewGroups",
+  "caller": "admin (Admin)",
+  "title": "viewGroups of the destroyed view, listed by viewId",
+  "tags": [
+    "GetViewGroups",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroups",
+    "query": "query GetViewGroups($viewId: String) {\n  getViewGroups(viewId: $viewId) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "6c2cc8da-f44b-4a7b-9993-4b3a05898a6b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewGroups": []
+      }
+    }
+  }
+}

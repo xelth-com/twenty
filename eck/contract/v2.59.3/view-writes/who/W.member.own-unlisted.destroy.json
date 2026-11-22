@@ -1,0 +1,28 @@
+{
+  "case": "W.member.own-unlisted.destroy",
+  "caller": "member (Member)",
+  "title": "member destroys own-unlisted",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "7706f6f1-e5bb-4baf-a4ad-f898227546e5"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

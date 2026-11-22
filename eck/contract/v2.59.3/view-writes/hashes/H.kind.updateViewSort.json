@@ -1,0 +1,42 @@
+{
+  "case": "H.kind.updateViewSort",
+  "caller": "admin (Admin)",
+  "title": "one write of kind updateViewSort",
+  "tags": [
+    "UpdateViewSort",
+    "kind"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewSort",
+    "query": "mutation UpdateViewSort($input: UpdateViewSortInput!) {\n  updateViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "34e3b850-be53-4b79-9753-3c9256b3f69d",
+        "update": {
+          "direction": "DESC"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewSort": {
+          "id": "34e3b850-be53-4b79-9753-3c9256b3f69d",
+          "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+          "direction": "DESC",
+          "subFieldName": null,
+          "viewId": "67a26eb1-d753-43ba-b7d3-ec4616f86067",
+          "createdAt": "2026-11-22T03:53:49.002Z",
+          "deletedAt": null,
+          "updatedAt": "2026-11-22T03:53:51.825Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

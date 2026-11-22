@@ -1,0 +1,690 @@
+{
+  "case": "W.summary",
+  "note": "one row per case: caller, document, outcome in one line",
+  "results": [
+    {
+      "case": "W.own.member.workspace.createView",
+      "caller": "member",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.member.workspace.createManyViewFields",
+      "caller": "member",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.member.unlisted.createView",
+      "caller": "member",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.member.unlisted.createManyViewFields",
+      "caller": "member",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.guest.workspace.createView",
+      "caller": "guest",
+      "doc": "CreateView",
+      "outcome": "FORBIDDEN/: You do not have permission to create workspace-level views"
+    },
+    {
+      "case": "W.own.guest.unlisted.createView",
+      "caller": "guest",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.guest.unlisted.createManyViewFields",
+      "caller": "guest",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.demo.workspace.createView",
+      "caller": "demo",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.demo.workspace.createManyViewFields",
+      "caller": "demo",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.demo.unlisted.createView",
+      "caller": "demo",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.demo.unlisted.createManyViewFields",
+      "caller": "demo",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.key.workspace.createView",
+      "caller": "key",
+      "doc": "CreateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.key.workspace.createManyViewFields",
+      "caller": "key",
+      "doc": "CreateManyViewFields",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.own.key.unlisted.createView",
+      "caller": "key",
+      "doc": "CreateView",
+      "outcome": "FORBIDDEN/: You do not have permission to create workspace-level views"
+    },
+    {
+      "case": "W.admin.own-workspace.read",
+      "caller": "admin",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-workspace.rename",
+      "caller": "admin",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-workspace.field",
+      "caller": "admin",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.admin.own-workspace.sort",
+      "caller": "admin",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-workspace.destroy",
+      "caller": "admin",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-unlisted.read",
+      "caller": "admin",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-unlisted.rename",
+      "caller": "admin",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-unlisted.field",
+      "caller": "admin",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.admin.own-unlisted.sort",
+      "caller": "admin",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.own-unlisted.destroy",
+      "caller": "admin",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.member-unlisted.read",
+      "caller": "admin",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 7706f6f1-e5bb-4baf-a4ad-f898227546e5) not found"
+    },
+    {
+      "case": "W.admin.member-unlisted.rename",
+      "caller": "admin",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.member-unlisted.field",
+      "caller": "admin",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.admin.member-unlisted.sort",
+      "caller": "admin",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.admin.member-unlisted.destroy",
+      "caller": "admin",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-workspace.read",
+      "caller": "member",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-workspace.rename",
+      "caller": "member",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-workspace.field",
+      "caller": "member",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.member.own-workspace.sort",
+      "caller": "member",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-workspace.destroy",
+      "caller": "member",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-unlisted.read",
+      "caller": "member",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-unlisted.rename",
+      "caller": "member",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.own-unlisted.field",
+      "caller": "member",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.member.own-unlisted.sort",
+      "caller": "member",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.member.own-unlisted.destroy",
+      "caller": "member",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.admin-workspace.read",
+      "caller": "member",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.admin-workspace.rename",
+      "caller": "member",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.admin-workspace.field",
+      "caller": "member",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.member.admin-workspace.sort",
+      "caller": "member",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.member.admin-workspace.destroy",
+      "caller": "member",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.admin-unlisted.read",
+      "caller": "member",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 5dfa6b4c-74c2-4d34-b0b1-7f93928b78a2) not found"
+    },
+    {
+      "case": "W.member.admin-unlisted.rename",
+      "caller": "member",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.member.admin-unlisted.field",
+      "caller": "member",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.member.admin-unlisted.sort",
+      "caller": "member",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.member.admin-unlisted.destroy",
+      "caller": "member",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.own-unlisted.read",
+      "caller": "guest",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.own-unlisted.rename",
+      "caller": "guest",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.own-unlisted.field",
+      "caller": "guest",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.guest.own-unlisted.sort",
+      "caller": "guest",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.own-unlisted.destroy",
+      "caller": "guest",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.admin-workspace.read",
+      "caller": "guest",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.guest.admin-workspace.rename",
+      "caller": "guest",
+      "doc": "UpdateView",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-workspace.field",
+      "caller": "guest",
+      "doc": "UpdateViewField",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-workspace.sort",
+      "caller": "guest",
+      "doc": "CreateViewSort",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-workspace.destroy",
+      "caller": "guest",
+      "doc": "DestroyView",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-unlisted.read",
+      "caller": "guest",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 5dfa6b4c-74c2-4d34-b0b1-7f93928b78a2) not found"
+    },
+    {
+      "case": "W.guest.admin-unlisted.rename",
+      "caller": "guest",
+      "doc": "UpdateView",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-unlisted.field",
+      "caller": "guest",
+      "doc": "UpdateViewField",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-unlisted.sort",
+      "caller": "guest",
+      "doc": "CreateViewSort",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.admin-unlisted.destroy",
+      "caller": "guest",
+      "doc": "DestroyView",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.guest.member-unlisted.read",
+      "caller": "guest",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 7706f6f1-e5bb-4baf-a4ad-f898227546e5) not found"
+    },
+    {
+      "case": "W.guest.member-unlisted.rename",
+      "caller": "guest",
+      "doc": "UpdateView",
+      "outcome": "NOT_FOUND/: View to update not found"
+    },
+    {
+      "case": "W.guest.member-unlisted.field",
+      "caller": "guest",
+      "doc": "UpdateViewField",
+      "outcome": "NOT_FOUND/: View field to update not found"
+    },
+    {
+      "case": "W.guest.member-unlisted.sort",
+      "caller": "guest",
+      "doc": "CreateViewSort",
+      "outcome": "NOT_FOUND/RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND: Could not find view for given viewId"
+    },
+    {
+      "case": "W.guest.member-unlisted.destroy",
+      "caller": "guest",
+      "doc": "DestroyView",
+      "outcome": "FORBIDDEN/: You do not have permission to modify this view"
+    },
+    {
+      "case": "W.demo.own-workspace.read",
+      "caller": "demo",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-workspace.rename",
+      "caller": "demo",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-workspace.field",
+      "caller": "demo",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.demo.own-workspace.sort",
+      "caller": "demo",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-workspace.destroy",
+      "caller": "demo",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-unlisted.read",
+      "caller": "demo",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-unlisted.rename",
+      "caller": "demo",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-unlisted.field",
+      "caller": "demo",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.demo.own-unlisted.sort",
+      "caller": "demo",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.own-unlisted.destroy",
+      "caller": "demo",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.admin-workspace.read",
+      "caller": "demo",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.admin-workspace.rename",
+      "caller": "demo",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.admin-workspace.field",
+      "caller": "demo",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.demo.admin-workspace.sort",
+      "caller": "demo",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.demo.admin-workspace.destroy",
+      "caller": "demo",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.admin-unlisted.read",
+      "caller": "demo",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 5dfa6b4c-74c2-4d34-b0b1-7f93928b78a2) not found"
+    },
+    {
+      "case": "W.demo.admin-unlisted.rename",
+      "caller": "demo",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.admin-unlisted.field",
+      "caller": "demo",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.demo.admin-unlisted.sort",
+      "caller": "demo",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.demo.admin-unlisted.destroy",
+      "caller": "demo",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.demo.member-unlisted.read",
+      "caller": "demo",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 7706f6f1-e5bb-4baf-a4ad-f898227546e5) not found"
+    },
+    {
+      "case": "W.demo.member-unlisted.rename",
+      "caller": "demo",
+      "doc": "UpdateView",
+      "outcome": "NOT_FOUND/: View to update not found"
+    },
+    {
+      "case": "W.demo.member-unlisted.field",
+      "caller": "demo",
+      "doc": "UpdateViewField",
+      "outcome": "NOT_FOUND/: View field to update not found"
+    },
+    {
+      "case": "W.demo.member-unlisted.sort",
+      "caller": "demo",
+      "doc": "CreateViewSort",
+      "outcome": "NOT_FOUND/RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND: Could not find view for given viewId"
+    },
+    {
+      "case": "W.demo.member-unlisted.destroy",
+      "caller": "demo",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.own-workspace.read",
+      "caller": "key",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.own-workspace.rename",
+      "caller": "key",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.own-workspace.field",
+      "caller": "key",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.key.own-workspace.sort",
+      "caller": "key",
+      "doc": "CreateViewSort",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.own-workspace.destroy",
+      "caller": "key",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.admin-workspace.read",
+      "caller": "key",
+      "doc": "GetView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.admin-workspace.rename",
+      "caller": "key",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.admin-workspace.field",
+      "caller": "key",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.key.admin-workspace.sort",
+      "caller": "key",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.key.admin-workspace.destroy",
+      "caller": "key",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.admin-unlisted.read",
+      "caller": "key",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 5dfa6b4c-74c2-4d34-b0b1-7f93928b78a2) not found"
+    },
+    {
+      "case": "W.key.admin-unlisted.rename",
+      "caller": "key",
+      "doc": "UpdateView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.admin-unlisted.field",
+      "caller": "key",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "W.key.admin-unlisted.sort",
+      "caller": "key",
+      "doc": "CreateViewSort",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view sort"
+    },
+    {
+      "case": "W.key.admin-unlisted.destroy",
+      "caller": "key",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    },
+    {
+      "case": "W.key.member-unlisted.read",
+      "caller": "key",
+      "doc": "GetView",
+      "outcome": "NOT_FOUND/: View (id: 7706f6f1-e5bb-4baf-a4ad-f898227546e5) not found"
+    },
+    {
+      "case": "W.key.member-unlisted.rename",
+      "caller": "key",
+      "doc": "UpdateView",
+      "outcome": "NOT_FOUND/: View to update not found"
+    },
+    {
+      "case": "W.key.member-unlisted.field",
+      "caller": "key",
+      "doc": "UpdateViewField",
+      "outcome": "NOT_FOUND/: View field to update not found"
+    },
+    {
+      "case": "W.key.member-unlisted.sort",
+      "caller": "key",
+      "doc": "CreateViewSort",
+      "outcome": "NOT_FOUND/RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND: Could not find view for given viewId"
+    },
+    {
+      "case": "W.key.member-unlisted.destroy",
+      "caller": "key",
+      "doc": "DestroyView",
+      "outcome": "ok"
+    }
+  ]
+}

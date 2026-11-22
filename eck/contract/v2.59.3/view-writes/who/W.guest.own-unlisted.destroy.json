@@ -1,0 +1,28 @@
+{
+  "case": "W.guest.own-unlisted.destroy",
+  "caller": "guest (Guest)",
+  "title": "guest destroys own-unlisted",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "fe9bf7e9-e6fe-4f0a-bea3-42d2b9422124"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}
