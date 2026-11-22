@@ -82,6 +82,25 @@ report attached, to a stronger worker. If the stronger worker also fails, the
 package is wrong - it hides a design decision - and returns to the
 supervisor.
 
+**Quality first; the worker is chosen by the task** (owner, 2026-11-22: "забудь
+за соннеты, используй то что говорит тебе С3 правило, у нас достаточно токенов,
+сейчас главное это качество"). This replaces "cheapest worker first" and "Opus
+only after a Sonnet attempt has failed" in the paragraphs below, which are kept
+as the record of why they were tried. From now on:
+
+- An **Opus worker** writes engine code that needs judgment: novel code, a bug
+  across crates, a build-and-fix loop. A **Sonnet worker** takes only
+  well-specified execution to a pattern (an observation run to a brief, tests
+  to an existing pattern, a document); a Haiku worker only read-only recon.
+- The council of the reviewer bridge (C3) is used as its rules say: framing
+  and decisions of a package go to a panel, the core contract and the
+  acceptance of a package to the standing reviewer, a diff on the security
+  boundary to a diff review. The supervisor verifies every finding himself,
+  records it and rates the consultation. A package is not "done" on the
+  supervisor's own review alone.
+- A reviewer reads only `eck/` (a sparse working copy without `packages/`):
+  the rule on Enterprise-licensed files binds reviewers as it binds workers.
+
 **GLM is off the project** (owner, 2026-11-19: "делаем без глм"). What the night's
 numbers showed: reviewing, making golden data for and repairing twenty small
 modules it ported cost more Sonnet tokens than a whole package written by a
@@ -292,7 +311,7 @@ The operations fall into six groups, and each group is one mechanism:
 | WP-069 | The engine on SurrealDB 4.0.1, measured: every test passes (crm-store 96, crm-exec 66, crm-import 28, crm-gateway 126, the pure crates 1,417); a store written by 4.0.0 opens, reads, writes and reopens (the engine advances a version mark on first open, silently when a local command opens it); the oracles are unchanged - state 93/0, records 392 equal / 92 refused / 0 different, twin writes 593 sent / 0 different, the large recorded write set 808 sent / 0 different; every behaviour of `surrealdb-4-observed.md` that has a kept test is the same, the rest are marked not exercised. Change feed on the store's own write path: a record and its event share one versionstamp; no visible cost on a create, at most a tenth on a batch of sixty (debug; the release measurement was cancelled to give the machine to another session). **The pin on `eck` moved to `=4.0.1` on 2026-11-21, the day the fleet did** (`eck/docs/notes/surrealdb-4.0.1.md`; comments and notes that still say 4.0.0 are listed there and follow with the next package that touches them) | 066 | Sonnet worker | done 2026-11-21 |
 | WP-067a | What the reference ENFORCES, by observation only (its permission code is Enterprise-licensed and was never opened): 2,317 record cases as five callers, 184 on the viewer-scoped chat threads, 312 read-backs of refused writes (nothing left behind), and the stored workspace values that claim what this engine does not serve. Fourteen rules settled, ten things left open; the reference enforces less than it tells on the workflow objects and `workspaceMember` (`eck/docs/upstream/13-permissions-observed.md`, recordings in `eck/contract/v2.59.3/permissions/`). Left on the reference: one direct-message thread that no caller can delete | 066 | Sonnet worker | done 2026-11-21 |
 | WP-070a | What the reference answers to a group-by record query (`<plural>GroupBy`, the query behind every board, a grouped table, the calendar and the charts), observed (no engine work, reads only): the gestures and their requests, the arguments and the answer type, the dimension value by field type, the order of groups and of the records inside one, limits, filters, aggregates per group, the validation answers, who may, how a record inside a group relates to the record list (`eck/docs/upstream/15-group-by-observed.md`) | 064 | Sonnet worker | in work since 2026-11-22, branch `eck-wp/070a` |
-| WP-070 | Group-by served natively: a board shows its cards, a grouped table its groups, each answered as the reference does and refused by name where the recordings do not settle it; permissions as WP-067 enforces them. Specification written by the supervisor from WP-070a | 070a | Sonnet worker, Opus on escalation | not cut |
+| WP-070 | Group-by served natively: a board shows its cards, a grouped table its groups, each answered as the reference does and refused by name where the recordings do not settle it; permissions as WP-067 enforces them. Specification written by the supervisor from WP-070a, framed with a panel | 070a | Opus worker | not cut |
 
 ### Phase 5 - search, files, live updates: the first release
 
