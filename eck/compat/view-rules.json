@@ -1525,6 +1525,17 @@
     "updateViewFilter/viewFilterGroupId",
     "updateViewFilterGroup/parentViewFilterGroupId"
   ],
+  "relation_entity": {
+    "objectMetadataId": "objectMetadata",
+    "mainGroupByFieldMetadataId": "fieldMetadata",
+    "kanbanAggregateOperationFieldMetadataId": "fieldMetadata",
+    "viewId": "view",
+    "fieldMetadataId": "fieldMetadata",
+    "viewFieldGroupId": "viewFieldGroup",
+    "relationTargetFieldMetadataId": "fieldMetadata",
+    "viewFilterGroupId": "viewFilterGroup",
+    "parentViewFilterGroupId": "viewFilterGroup"
+  },
   "null_accepted": {
     "view": [
       "anyFieldFilterValue",
@@ -1880,6 +1891,14 @@
       "status": 400,
       "case": "M.probe.createView.bad-type",
       "message": "Value \"{value}\" does not exist in \"{enum}\" enum.",
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+    },
+    "coerce.enum-suggest": {
+      "form": "http400",
+      "status": 400,
+      "case": "M.probe.createViewFilterGroup.bad-operator",
+      "message": "Value \"{value}\" does not exist in \"{enum}\" enum. Did you mean the enum value {list}?",
       "code": "BAD_USER_INPUT",
       "userFriendlyMessage": "An error occurred."
     },

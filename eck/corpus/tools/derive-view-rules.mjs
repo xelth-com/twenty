@@ -174,6 +174,7 @@ plain('coerce.float', 'M.probe.updateView.position-string', { value: '"first"' }
 plain('coerce.int', 'M.probe.updateView.groupLoadLimit-float', { value: '2.5' });
 plain('coerce.uuid', 'M.probe.createView.object-not-uuid', { value: 'not-a-uuid' });
 plain('coerce.enum', 'M.probe.createView.bad-type', { value: 'BOARD', enum: 'ViewType' });
+plain('coerce.enum-suggest', 'M.probe.createViewFilterGroup.bad-operator', { value: 'XOR', enum: 'ViewFilterGroupLogicalOperator', list: '"OR" or "NOT"' });
 plain('coerce.unknown-field', 'M.probe.createView.unknown-input-field', { name: 'foo', type: 'CreateViewInput' });
 plain('coerce.null', 'M.probe.createViewFilter.is-empty-null-value', { type: 'JSON!' });
 // the resolver (HTTP 200, data null)
@@ -370,6 +371,7 @@ if (flags.callers.guest.permissionFlags.includes(FLAG)) fail(`the guest holds ${
 // ---- which lookups were seen to fail, which nulls were seen accepted -------------------------------------------------------------------------
 const SAME = { CreateViewField: 'CreateManyViewFields', CreateViewGroup: 'CreateManyViewGroups', UpdateViewGroup: 'UpdateManyViewGroups' };
 const relationLookups = new Set();
+const relationEntity = {};
 const nullAccepted = {};
 for (const c of cases) {
   if (c.caller !== 'admin' && c.caller !== 'member' && c.caller !== 'key' && c.caller !== 'demo') continue;
@@ -379,6 +381,8 @@ for (const c of cases) {
     const m = e.message.match(/^Could not find (\w+) for given (\w+)$/);
     if (!m) fail(`${c.case}: unexpected relation message`);
     relationLookups.add(`${lower(op)}/${m[2]}`);
+    if (relationEntity[m[2]] && relationEntity[m[2]] !== m[1]) fail(`${m[2]}: two entities`);
+    relationEntity[m[2]] = m[1];
   }
   if (e || !mutations[lower(op)]) continue;
   const kind = mutations[lower(op)].kind;
@@ -401,6 +405,7 @@ const file = {
   flat: { keys: flatKeysOut, fillins: flatFillins, not_in_the_import: notInImport },
   limits,
   relation_lookups_seen: [...relationLookups].sort(),
+  relation_entity: relationEntity,
   null_accepted: nullOut,
   view_types_served: ['TABLE', 'KANBAN'],
   visibility_served: ['WORKSPACE'],
