@@ -368,6 +368,26 @@ for (const who of ['admin', 'member', 'demo']) if (!flags.callers[who].permissio
 if (flags.callers.guest.permissionFlags.includes(FLAG)) fail(`the guest holds ${FLAG}`);
 
 
+
+// ---- the group-by field: which field types were seen accepted (on a field of the view's own object) and which refused -----------------------------
+const OBJECT_OF = new Map();
+for (const o of objectsOf()) for (const f of o.fieldsList) OBJECT_OF.set(f.id, o.id);
+const typeKey = (f) => (f.type === 'RELATION' ? `RELATION/${f.relation?.type}` : f.type);
+const groupBy = { accepted: new Set(), refused: new Set() };
+for (const c of cases) {
+  const input = c.variables?.input;
+  if (!input || !input.mainGroupByFieldMetadataId || !['CreateView', 'UpdateView'].includes(c.op) || c.caller !== 'admin') continue;
+  const f = FIELDS.get(input.mainGroupByFieldMetadataId);
+  if (!f) continue; // an id that exists nowhere: a lookup, not a type
+  const e = c.body?.errors?.[0];
+  const refused = e?.extensions?.code === 'METADATA_VALIDATION_FAILED' && JSON.stringify(e.extensions.errors).includes('group by field must be a SELECT');
+  if (refused) groupBy.refused.add(typeKey(f));
+  else if (!e) {
+    const objectId = input.objectMetadataId ?? c.before?.views[c.variables.id]?.objectMetadataId;
+    if (OBJECT_OF.get(f.id) === objectId) groupBy.accepted.add(typeKey(f));
+  }
+}
+
 // ---- which lookups were seen to fail, which nulls were seen accepted -------------------------------------------------------------------------
 const SAME = { CreateViewField: 'CreateManyViewFields', CreateViewGroup: 'CreateManyViewGroups', UpdateViewGroup: 'UpdateManyViewGroups' };
 const relationLookups = new Set();
@@ -404,6 +424,7 @@ const file = {
   fillins,
   flat: { keys: flatKeysOut, fillins: flatFillins, not_in_the_import: notInImport },
   limits,
+  group_by: { accepted_on_own_object: [...groupBy.accepted].sort(), refused_on_any_object: [...groupBy.refused].sort() },
   relation_lookups_seen: [...relationLookups].sort(),
   relation_entity: relationEntity,
   null_accepted: nullOut,
