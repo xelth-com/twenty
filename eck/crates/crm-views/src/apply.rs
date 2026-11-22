@@ -516,13 +516,33 @@ impl Run<'_> {
             .and_then(|f| f.universal_identifier.clone())
     }
 
-    fn group_by_valid(&self, view_object: &str, field_id: &str) -> Option<bool> {
-        let f = self.meta.fields.get(field_id)?;
-        Some(
-            f.object_metadata_id == view_object
-                && (f.field_type == "SELECT"
-                    || (f.field_type == "RELATION"
-                        && f.relation_type.as_deref() == Some("MANY_TO_ONE"))),
+    /// Whether the field can group a view: `Ok(true)` for a field type seen accepted on a field of the view's own object, `Ok(false)`
+    /// for a type seen refused (on any object), `unsupported` for what the probes did not cover (a SELECT of another object, a
+    /// number, a to-many relation).
+    fn group_by_valid(&self, view_object: &str, field_id: &str) -> Res<bool> {
+        let Some(f) = self.meta.fields.get(field_id) else {
+            return unsupported("lookup-not-recorded", "the group-by field");
+        };
+        let key = match (f.field_type.as_str(), f.relation_type.as_deref()) {
+            ("RELATION", Some(r)) => format!("RELATION/{r}"),
+            (t, _) => t.to_string(),
+        };
+        if self
+            .rules
+            .has_in_list("group_by.refused_on_any_object", &key)
+        {
+            return Ok(false);
+        }
+        if self
+            .rules
+            .has_in_list("group_by.accepted_on_own_object", &key)
+            && f.object_metadata_id == view_object
+        {
+            return Ok(true);
+        }
+        unsupported(
+            "not-observed",
+            format!("a group-by field of type {key}, on the view's own object or not"),
         )
     }
 
@@ -664,7 +684,7 @@ impl Run<'_> {
     ) -> Res<()> {
         let make = |me: &mut Self| me.view_entry("view", verb, view_uid.clone(), None, None);
         if let (true, Some(f)) = (group_by_given, group_by) {
-            if self.group_by_valid(object, f) == Some(false) {
+            if !self.group_by_valid(object, f)? {
                 if verb == "create" && view_type != "KANBAN" {
                     return unsupported(
                         "not-observed",

@@ -734,3 +734,26 @@ fn the_unsupported_reasons_are_all_listed() {
         }
     }
 }
+
+#[test]
+fn the_group_by_refusal_is_the_type_the_probes_showed_not_the_object() {
+    // M.probe.createView.kanban-groupby-other-object used a TEXT field of another object: refused, in the recorded words
+    let mut t = table();
+    assert_eq!(
+        refusal_key(&t, "M.probe.createView.kanban-groupby-other-object"),
+        "validation"
+    );
+    // the same field made a SELECT: a SELECT of another object was never probed, so the rule does not answer
+    let vars = case_variables(&t, "M.probe.createView.kanban-groupby-other-object");
+    let fid = vars["input"]["mainGroupByFieldMetadataId"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    if let Some(f) = t.meta.fields.get_mut(&fid) {
+        f.field_type = "SELECT".into();
+    }
+    assert_eq!(
+        unsupported_code(&t, "M.probe.createView.kanban-groupby-other-object"),
+        "not-observed"
+    );
+}
