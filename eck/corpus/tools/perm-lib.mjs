@@ -54,6 +54,9 @@ const pace = async () => {
   }
 };
 
+/** One request's worth of the shared budget, for a caller that makes its own request (WP-064a: a server-sent-event stream). */
+export const paceOnce = pace;
+
 const rawOnce = (method, route, headers, payload) => new Promise((resolve, reject) => {
   const req = http.request({ host: REFERENCE.hostname, port: REFERENCE.port, path: route, method, agent: false, timeout: 90000,
     headers: payload === undefined ? headers : { ...headers, 'content-length': Buffer.byteLength(payload) } }, (res) => {
