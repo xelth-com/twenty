@@ -1,0 +1,66 @@
+{
+  "case": "records.view.filtered.0",
+  "caller": "admin (Admin)",
+  "title": "viewId of a view with 1 filter(s): Assigned to Me (TABLE)",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], viewId:\"53334291-200b-4a02-ba63-cf2fe33eebaa\", limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case": "aggs.probe.fSelect.all",
+  "caller": "admin (Admin)",
+  "title": "eckProbe by fSelect (a NULL group, a TWO group): every aggregate (every field type)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate",
+    "object": "eckProbe"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "INTERNAL_SERVER_ERROR",
+    "sub": null,
+    "message": "Data validation error.",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:20) { groupByDimensionValues totalCount countUniqueValuesFNumber countEmptyFNumber countNotEmptyFNumber percentageEmptyFNumber percentageNotEmptyFNumber minFNumber maxFNumber avgFNumber sumFNumber countUniqueValuesDeletedAt countEmptyDeletedAt countNotEmptyDeletedAt percentageEmptyDeletedAt percentageNotEmptyDeletedAt minDeletedAt maxDeletedAt countUniqueValuesPosition countEmptyPosition countNotEmptyPosition percentageEmptyPosition percentageNotEmptyPosition countUniqueValuesUpdatedAt countEmptyUpdatedAt countNotEmptyUpdatedAt percentageEmptyUpdatedAt percentageNotEmptyUpdatedAt minUpdatedAt maxUpdatedAt countUniqueValuesUpdatedBy countEmptyUpdatedBy countNotEmptyUpdatedBy percentageEmptyUpdatedBy percentageNotEmptyUpdatedBy countUniqueValuesSearchVector countEmptySearchVector countNotEmptySearchVector percentageEmptySearchVector percentageNotEmptySearchVector countUniqueValuesFText countEmptyFText countNotEmptyFText percentageEmptyFText percentageNotEmptyFText countUniqueValuesFBoolean countEmptyFBoolean countNotEmptyFBoolean percentageEmptyFBoolean percentageNotEmptyFBoolean countTrueFBoolean countFalseFBoolean countUniqueValuesFRating countEmptyFRating countNotEmptyFRating percentageEmptyFRating percentageNotEmptyFRating minFRating maxFRating avgFRating countUniqueValuesFEmails countEmptyFEmails countNotEmptyFEmails percentageEmptyFEmails percentageNotEmptyFEmails countUniqueValuesFPhones countEmptyFPhones countNotEmptyFPhones percentageEmptyFPhones percentageNotEmptyFPhones countUniqueValuesFLinks countEmptyFLinks countNotEmptyFLinks percentageEmptyFLinks percentageNotEmptyFLinks countUniqueValuesFArray countEmptyFArray countNotEmptyFArray percentageEmptyFArray percentageNotEmptyFArray countUniqueValuesFUuid countEmptyFUuid countNotEmptyFUuid percentageEmptyFUuid percentageNotEmptyFUuid countUniqueValuesFActor countEmptyFActor countNotEmptyFActor percentageEmptyFActor percentageNotEmptyFActor countUniqueValuesFDate countEmptyFDate countNotEmptyFDate percentageEmptyFDate percentageNotEmptyFDate minFDate maxFDate countUniqueValuesFSelect countEmptyFSelect countNotEmptyFSelect percentageEmptyFSelect percentageNotEmptyFSelect countUniqueValuesFMorphRelationCompany countEmptyFMorphRelationCompany countNotEmptyFMorphRelationCompany percentageEmptyFMorphRelationCompany percentageNotEmptyFMorphRelationCompany countUniqueValuesName countEmptyName countNotEmptyName percentageEmptyName percentageNotEmptyName countUniqueValuesId countEmptyId countNotEmptyId percentageEmptyId percentageNotEmptyId countUniqueValuesCreatedAt countEmptyCreatedAt countNotEmptyCreatedAt percentageEmptyCreatedAt percentageNotEmptyCreatedAt minCreatedAt maxCreatedAt countUniqueValuesCreatedBy countEmptyCreatedBy countNotEmptyCreatedBy percentageEmptyCreatedBy percentageNotEmptyCreatedBy countUniqueValuesFMultiSelect countEmptyFMultiSelect countNotEmptyFMultiSelect percentageEmptyFMultiSelect percentageNotEmptyFMultiSelect countUniqueValuesFCurrency countEmptyFCurrency countNotEmptyFCurrency percentageEmptyFCurrency percentageNotEmptyFCurrency minFCurrencyAmountMicros maxFCurrencyAmountMicros sumFCurrencyAmountMicros avgFCurrencyAmountMicros countUniqueValuesFAddress countEmptyFAddress countNotEmptyFAddress percentageEmptyFAddress percentageNotEmptyFAddress countUniqueValuesFRichText countEmptyFRichText countNotEmptyFRichText percentageEmptyFRichText percentageNotEmptyFRichText countUniqueValuesFFiles countEmptyFFiles countNotEmptyFFiles percentageEmptyFFiles percentageNotEmptyFFiles countUniqueValuesFDateTime countEmptyFDateTime countNotEmptyFDateTime percentageEmptyFDateTime percentageNotEmptyFDateTime minFDateTime maxFDateTime countUniqueValuesFFullName countEmptyFFullName countNotEmptyFFullName percentageEmptyFFullName percentageNotEmptyFFullName countUniqueValuesFRawJson countEmptyFRawJson countNotEmptyFRawJson percentageEmptyFRawJson percentageNotEmptyFRawJson countUniqueValuesFOrdSelect countEmptyFOrdSelect countNotEmptyFOrdSelect percentageEmptyFOrdSelect percentageNotEmptyFOrdSelect countUniqueValuesFDefText countEmptyFDefText countNotEmptyFDefText percentageEmptyFDefText percentageNotEmptyFDefText countUniqueValuesFDefNumber countEmptyFDefNumber countNotEmptyFDefNumber percentageEmptyFDefNumber percentageNotEmptyFDefNumber minFDefNumber maxFDefNumber avgFDefNumber sumFDefNumber countUniqueValuesFDefSelect countEmptyFDefSelect countNotEmptyFDefSelect percentageEmptyFDefSelect percentageNotEmptyFDefSelect countUniqueValuesFReqDefText countEmptyFReqDefText countNotEmptyFReqDefText percentageEmptyFReqDefText percentageNotEmptyFReqDefText countUniqueValuesFReqDefNumber countEmptyFReqDefNumber countNotEmptyFReqDefNumber percentageEmptyFReqDefNumber percentageNotEmptyFReqDefNumber minFReqDefNumber maxFReqDefNumber avgFReqDefNumber sumFReqDefNumber } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

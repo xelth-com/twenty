@@ -1,0 +1,45 @@
+{
+  "case": "validate.plural.unknown",
+  "caller": "admin (Admin)",
+  "title": "a group-by root field of an object that does not exist",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "GRAPHQL_VALIDATION_FAILED",
+    "sub": null,
+    "message": "Cannot query field \"foosGroupBy\" on type \"Query\".",
+    "userMessage": null,
+    "data": "absent",
+    "errors": 1
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ foosGroupBy(groupBy:[{a:true}]) { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot query field \"foosGroupBy\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 3
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  }
+}

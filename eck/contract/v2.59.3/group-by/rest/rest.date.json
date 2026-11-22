@@ -1,0 +1,34 @@
+{
+  "case": "rest.date",
+  "caller": "admin (Admin)",
+  "title": "REST: a date granularity with no time zone",
+  "tags": {
+    "part": "rest",
+    "kind": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "request": {
+    "method": "GET",
+    "route": "/rest/opportunities/groupBy?group_by=%5B%7B%22closeDate%22%3A%7B%22granularity%22%3A%22DAY%22%7D%7D%5D"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year"
+      ]
+    }
+  }
+}

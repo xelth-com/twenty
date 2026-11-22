@@ -1,0 +1,124 @@
+{
+  "case": "dates.week.default.Pacific_Kiritimati",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by WEEK, weekStartDay (none), Pacific/Kiritimati",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "week-start",
+    "weekStartDay": null,
+    "tz": "Pacific/Kiritimati"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[14]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:WEEK,timeZone:\"Pacific/Kiritimati\"}}], limit:120) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 15,
+            "groupByDimensionValues": [
+              "2026-11-23"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "2027-02-15"
+            ]
+          },
+          {
+            "totalCount": 17,
+            "groupByDimensionValues": [
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 9,
+            "groupByDimensionValues": [
+              "2027-01-18"
+            ]
+          },
+          {
+            "totalCount": 15,
+            "groupByDimensionValues": [
+              "2027-02-08"
+            ]
+          },
+          {
+            "totalCount": 8,
+            "groupByDimensionValues": [
+              "2027-01-11"
+            ]
+          },
+          {
+            "totalCount": 13,
+            "groupByDimensionValues": [
+              "2026-12-28"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "2026-12-21"
+            ]
+          },
+          {
+            "totalCount": 16,
+            "groupByDimensionValues": [
+              "2027-01-25"
+            ]
+          },
+          {
+            "totalCount": 12,
+            "groupByDimensionValues": [
+              "2026-11-30"
+            ]
+          },
+          {
+            "totalCount": 9,
+            "groupByDimensionValues": [
+              "2026-12-14"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "2026-11-16"
+            ]
+          },
+          {
+            "totalCount": 14,
+            "groupByDimensionValues": [
+              "2026-12-07"
+            ]
+          },
+          {
+            "totalCount": 9,
+            "groupByDimensionValues": [
+              "2027-01-04"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

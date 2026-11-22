@@ -1,0 +1,51 @@
+{
+  "case": "dates.tz.06.createdAt.DAY",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.createdAt by DAY, time zone \"Asia/Calcutta\"",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "createdAt",
+    "kind": "time-zone",
+    "tz": "Asia/Calcutta"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdAt:{granularity:DAY,timeZone:\"Asia/Calcutta\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2024-05-01"
+            ]
+          },
+          {
+            "totalCount": 323,
+            "groupByDimensionValues": [
+              "2026-11-19"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

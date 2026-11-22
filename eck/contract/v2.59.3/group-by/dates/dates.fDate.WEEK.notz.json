@@ -1,0 +1,51 @@
+{
+  "case": "dates.fDate.WEEK.notz",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.fDate (DATE) by WEEK, no time zone",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "fDate",
+    "kind": "date-granularity-DATE-notz",
+    "granularity": "WEEK"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fDate:{granularity:WEEK}}], limit:120) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 113,
+            "groupByDimensionValues": [
+              "2024-04-29"
+            ]
+          },
+          {
+            "totalCount": 212,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

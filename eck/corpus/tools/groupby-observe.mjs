@@ -21,6 +21,7 @@ import path from 'node:path';
 import { ECK } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import * as G from './groupby-lib.mjs';
+import * as C from './groupby-cases.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -130,7 +131,9 @@ const partIndex = () => {
 };
 
 // ---- main ------------------------------------------------------------------------------------------------------------------------
-const NEEDS = { frontend: ['admin', 'demo'] };
+const CASE_PARTS = { dates: C.datesCases, relations: C.relationsCases, two: C.twoCases, order: C.orderCases, records: C.recordsCases, limits: C.limitsCases, filter: C.filterCases, aggs: C.aggsCases, validate: C.validateCases, relate: C.relateCases, rest: C.restCases };
+/** A case asked of every caller named: the id takes the caller as its last word. */
+const forCallers = (cases, callers) => cases.flatMap((c) => callers.map((caller) => ({ ...c, id: `${c.id}.${caller}`, caller })));
 const main = async () => {
   const live = PARTS.filter((p) => !['schema', 'index'].includes(p));
   if (PARTS.includes('schema')) partSchema();
@@ -140,6 +143,8 @@ const main = async () => {
     for (const part of live) {
       if (part === 'frontend') { const n = await partFrontend(); console.log(`frontend: ${n} distinct group-by operations in the corpus`); }
       else if (part === 'dims') await G.runCases('dims', dimCases(), { dry: DRY, only: ONLY, quiet: QUIET });
+      else if (part === 'who') await G.runCases('who', forCallers(C.whoCases(), CALLERS), { dry: DRY, only: ONLY, quiet: QUIET });
+      else if (CASE_PARTS[part]) await G.runCases(part, CASE_PARTS[part](), { dry: DRY, only: ONLY, quiet: QUIET });
       else throw new Error(`unknown part: ${part}`);
     }
   } finally { await G.closeSessions(); }

@@ -1,0 +1,51 @@
+{
+  "case": "dates.fDate.DAY_OF_THE_WEEK.notz",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.fDate (DATE) by DAY_OF_THE_WEEK, no time zone",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "fDate",
+    "kind": "date-granularity-DATE-notz",
+    "granularity": "DAY_OF_THE_WEEK"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fDate:{granularity:DAY_OF_THE_WEEK}}], limit:120) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 113,
+            "groupByDimensionValues": [
+              "Wednesday"
+            ]
+          },
+          {
+            "totalCount": 212,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

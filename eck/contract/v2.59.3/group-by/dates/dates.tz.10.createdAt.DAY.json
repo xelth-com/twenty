@@ -1,0 +1,48 @@
+{
+  "case": "dates.tz.10.createdAt.DAY",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.createdAt by DAY, time zone \"UTC+1\"",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "createdAt",
+    "kind": "time-zone",
+    "tz": "UTC+1"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_TIMEZONE",
+    "message": "Invalid timezone: UTC+1",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdAt:{granularity:DAY,timeZone:\"UTC+1\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid timezone: UTC+1",
+          "extensions": {
+            "subCode": "INVALID_TIMEZONE",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case": "validate.ofr.unknown",
+  "caller": "admin (Admin)",
+  "title": "orderByForRecords on an unknown field",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "FIELD_NOT_FOUND",
+    "message": "Field \"nope\" does not exist or is not sortable",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{nope:AscNullsFirst}], limit:2) { groupByDimensionValues edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Field \"nope\" does not exist or is not sortable",
+          "extensions": {
+            "subCode": "FIELD_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -102,6 +102,24 @@ export const diffPaths = (a, b, p = '', out = [], max = 6) => {
   return out;
 };
 
+/**
+ * A copy of an answer with every cursor decoded. A cursor is base64 of a JSON object (it starts `eyJ`), which the recording's secret
+ * scrubber (perm-lib.mjs) takes for a token; so it is written as `cursor:<the JSON text>` instead, and the recording says so (`cursorsDecoded`).
+ */
+export const decodeCursors = (body) => {
+  let n = 0;
+  const walk = (v, key) => {
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
+    if (typeof v === 'string' && /^(cursor|startCursor|endCursor)$/.test(key ?? '')) {
+      try { const t = Buffer.from(v, 'base64').toString('utf8'); if (t.startsWith('{') && JSON.parse(t)) { n += 1; return `cursor:${t}`; } } catch { /* not a cursor of ours */ }
+    }
+    return v;
+  };
+  const out = walk(body, null);
+  return { body: out, decoded: n };
+};
+
 export const results = [];
 let outDir = '';
 export const setPartDir = (part) => { outDir = path.join(OUT_ROOT, part); L.setOutDir(outDir); };
@@ -121,8 +139,9 @@ export const runCases = async (part, cases, { dry = false, only = '', quiet = fa
     const r = await ask(caller, c);
     const d = L.digest(r);
     const data = dataOf(r);
+    const dec = decodeCursors(r.body);
     const cmp = c.recorded === undefined ? null : (() => { const diff = diffPaths(c.recorded?.data ?? c.recorded, r.body?.data ?? r.body); return { equal: diff.length === 0, differsAt: diff }; })();
-    L.record(c.id, caller, c.title ?? c.id, asked, r, c.note, { tags: { part, ...(c.tags ?? {}) }, ok: d.errors === 0 && d.status === 200, digest: d, shape: data === undefined ? undefined : L.shapeOf(data), ...(cmp ? { corpusComparison: cmp } : {}) });
+    L.record(c.id, caller, c.title ?? c.id, asked, { ...r, body: dec.body }, c.note, { tags: { part, ...(c.tags ?? {}) }, ok: d.errors === 0 && d.status === 200, digest: d, shape: data === undefined ? undefined : L.shapeOf(data), ...(dec.decoded ? { cursorsDecoded: dec.decoded } : {}), ...(cmp ? { corpusComparison: cmp } : {}) });
     const row = { id: c.id, caller, status: r.status, line: line(r) + (cmp ? ` | corpus ${cmp.equal ? 'EQUAL' : `DIFF ${cmp.differsAt.join(',')}`}` : '') };
     rows.push(row); results.push(row);
     if (!quiet) console.log(`${c.id} (${caller}) :: ${row.line}`);

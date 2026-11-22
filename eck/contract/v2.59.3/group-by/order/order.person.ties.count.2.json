@@ -1,0 +1,60 @@
+{
+  "case": "order.person.ties.count.2",
+  "caller": "admin (Admin)",
+  "title": "the same again",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{createdBy:{name:true}}], orderBy:[{aggregate:{totalCount:AscNullsFirst}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "totalCount": 300,
+            "groupByDimensionValues": [
+              "Jony Ive"
+            ]
+          },
+          {
+            "totalCount": 300,
+            "groupByDimensionValues": [
+              "Jane Austen"
+            ]
+          },
+          {
+            "totalCount": 300,
+            "groupByDimensionValues": [
+              "Phil Schiler"
+            ]
+          },
+          {
+            "totalCount": 300,
+            "groupByDimensionValues": [
+              "Tim Apple"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
