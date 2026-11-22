@@ -24,7 +24,7 @@
 //!
 //! Read back with [`read_state_mark`] and [`read_state_rows`], ordinary [`Store::read`]s.
 
-use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow, STATE_FORMAT};
+use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
 use serde_json::{json, Value};
 
 use crate::{Bindings, Data, Store, StoreError};
@@ -80,6 +80,56 @@ impl StateImport {
             left_out,
         }
     }
+}
+
+/// One view write as the store takes it ([`Store::write_state_change`]): the rows it puts and removes, the control with the new
+/// hash tokens and the new revision, and the state it is made against. The store applies it in ONE transaction, with the
+/// engine's own `crm_state_event` rows of the change, **only if** the stored mark still has `expect_generation` and
+/// `expect_revision`: the revision restarts with every import, so the two are compared together, never the revision alone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StateChange {
+    /// The generation of the mark the change was made against.
+    pub expect_generation: String,
+    /// The revision of the mark the change was made against; the mark gets `control.revision` (it must be one more).
+    pub expect_revision: u64,
+    /// The view rows that are new or changed (place and text as `State::to_stored` gives them).
+    pub put_rows: Vec<StoredViewRow>,
+    /// The view rows that are gone, (kind, id).
+    pub remove_rows: Vec<(String, String)>,
+    /// The entities that are gone, (type, id): a destroyed view's view field groups.
+    pub remove_entities: Vec<(String, String)>,
+    /// The hash tokens after the change, in the reference's order.
+    pub hashes: Vec<(String, String)>,
+    /// The control after the change; its `revision` is the new one.
+    pub control: StoredControl,
+    /// The number of view rows after the change (the mark's `view_rows`).
+    pub view_rows: u64,
+    /// The instant of the change, `2026-11-22T10:00:00.000000Z`.
+    pub at: String,
+}
+
+/// What a committed change wrote.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StateChangeWritten {
+    /// The mark's revision now.
+    pub revision: u64,
+    /// The events written (`crm_state_event`), `first_seq` to `last_seq`.
+    pub first_seq: u64,
+    pub last_seq: u64,
+}
+
+/// Why a change was not written. Nothing was changed in either case.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum StateWriteError {
+    /// The stored state is not the one the change was made against: the mark's generation or revision differs, or the
+    /// transaction met a `TransactionConflict` ("this transaction can be retried"). The caller reads the state again and
+    /// makes its change again.
+    #[error("the stored state moved: {0}")]
+    Moved(String),
+    /// Anything else: the change itself is malformed, the store holds no usable state, the database refused a statement.
+    /// Never to be retried as if it were "moved".
+    #[error("{0}")]
+    Fault(StoreError),
 }
 
 /// What a replacement changed.
@@ -212,13 +262,9 @@ impl StateMark {
     }
 }
 
-/// The state mark of a store, or `None` when it holds no imported state.
-pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, StoreError> {
-    let results = store
-        .read("SELECT data FROM crm_state_mark:current", Bindings::new())
-        .await?;
-    let Some(row) = results
-        .first()
+/// The mark in the first row of a statement's result, or `None` when there is no row.
+fn mark_of(result: Option<&Value>) -> Result<Option<StateMark>, StoreError> {
+    let Some(row) = result
         .and_then(Value::as_array)
         .and_then(|rows| rows.first())
     else {
@@ -234,23 +280,39 @@ pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, Sto
         .map_err(StoreError::Unavailable)
 }
 
+/// The state mark of a store, or `None` when it holds no imported state.
+pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, StoreError> {
+    let results = store
+        .read("SELECT data FROM crm_state_mark:current", Bindings::new())
+        .await?;
+    mark_of(results.first())
+}
+
 /// The stored state as `crm_state::State::from_stored` takes it: every entity as (type, id, text), every root as
 /// (field, canonical arguments, text), every view row, the hash tokens and the control, with the format and the
 /// revision of the mark. A store of format 1 gives its entities and roots, **no** view rows and the format 1:
-/// `from_stored` refuses it by name.
+/// `from_stored` refuses it by name. A store with no mark is an error (see [`read_state`]).
 pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreError> {
-    let (format, revision) = read_state_mark(store)
-        .await?
-        .map_or((STATE_FORMAT, 0), |m| (m.format, m.revision));
+    read_state(store).await.map(|(_, rows)| rows)
+}
+
+/// The mark and the rows of the stored state in **one** read (one read-only transaction, so they are of one moment): what
+/// a gateway needs to build its in-memory state and to know which generation and revision it is. A store that holds no mark
+/// is an error, never "format 2": with writes, a state without its mark cannot be told from one that is half written.
+pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), StoreError> {
     let results = store
         .read(
-            "SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
+            "SELECT data FROM crm_state_mark:current; \
+             SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
              SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
              SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
              SELECT text FROM crm_state_control:current",
             Bindings::new(),
         )
         .await?;
+    let mark = mark_of(results.first())?.ok_or_else(|| {
+        StoreError::Unavailable("the store holds no workspace state (no state mark)".into())
+    })?;
     let rows_of = |index: usize| -> &[Value] {
         results
             .get(index)
@@ -272,7 +334,7 @@ pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreErro
                 .collect()
         };
     let mut view_rows = Vec::new();
-    for row in rows_of(2) {
+    for row in rows_of(3) {
         let ord = row.get("ord").and_then(Value::as_u64).ok_or_else(|| {
             StoreError::Unavailable("a stored view row has no whole number `ord`".into())
         })?;
@@ -283,19 +345,20 @@ pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreErro
             text: row_text(row, "text")?,
         });
     }
-    let (hashes, mut control) = match rows_of(3).first() {
+    let (hashes, mut control) = match rows_of(4).first() {
         Some(row) => control_from_text(&row_text(row, "text")?).map_err(StoreError::Unavailable)?,
         None => (Vec::new(), StoredControl::default()),
     };
-    control.revision = revision;
-    Ok(StoredState {
-        format,
-        entities: triples(0, ["type_name", "entity_id", "doc"])?,
-        roots: triples(1, ["field", "args", "top"])?,
+    control.revision = mark.revision;
+    let rows = StoredState {
+        format: mark.format,
+        entities: triples(1, ["type_name", "entity_id", "doc"])?,
+        roots: triples(2, ["field", "args", "top"])?,
         view_rows,
         hashes,
         control,
-    })
+    };
+    Ok((mark, rows))
 }
 
 fn row_text(row: &Value, name: &str) -> Result<String, StoreError> {

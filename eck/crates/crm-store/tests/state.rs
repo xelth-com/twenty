@@ -8,7 +8,8 @@ use std::time::Duration;
 use crm_state::norm::State;
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
-    read_state_mark, read_state_rows, Options, StandaloneStore, StateImport, Store, StoreError,
+    read_state, read_state_mark, read_state_rows, Options, StandaloneStore, StateChange,
+    StateImport, StateWriteError, Store, StoreError,
 };
 use serde_json::json;
 use surrealdb::engine::local::SurrealKv;
@@ -283,11 +284,251 @@ macro_rules! tests {
     };
 }
 
+/// A change made against the state `import()` writes (revision 4): the view moves to the end and is renamed, the field is
+/// gone, a sort is new, a token moves, the entity is gone.
+fn change(generation: &str) -> StateChange {
+    StateChange {
+        expect_generation: generation.into(),
+        expect_revision: 4,
+        put_rows: vec![
+            view_row(
+                "view",
+                "v1",
+                2,
+                r#"{"id":"v1","name":"Renamed","position":0}"#,
+            ),
+            view_row("viewSort", "s1", 3, r#"{"id":"s1","viewId":"v1"}"#),
+        ],
+        remove_rows: vec![("viewField".into(), "f1".into())],
+        remove_entities: vec![("Object".into(), "o1".into())],
+        hashes: vec![
+            ("view".into(), "tok-view-2".into()),
+            ("viewField".into(), "tok-field".into()),
+            ("object".into(), "tok-object".into()),
+        ],
+        control: StoredControl {
+            revision: 5,
+            next_ord: 4,
+            custom_application_id: Some("app-1".into()),
+            field_group_order: vec![("v1".into(), vec!["g1".into()])],
+        },
+        view_rows: 2,
+        at: "2026-11-22T11:00:00.000000Z".into(),
+    }
+}
+
+async fn generation_of(store: &StandaloneStore) -> String {
+    read_state_mark(store).await.unwrap().unwrap().generation
+}
+
+async fn what_the_store_holds(
+    store: &StandaloneStore,
+) -> (crm_store::StateMark, crm_state::viewstate::StoredState, u64) {
+    let (mark, rows) = read_state(store).await.unwrap();
+    let events = store
+        .read(
+            "SELECT count() AS n FROM crm_state_event GROUP ALL",
+            serde_json::Map::new(),
+        )
+        .await
+        .unwrap();
+    let n = events[0][0]["n"].as_u64().unwrap_or(0);
+    (mark, sorted(rows), n)
+}
+
+async fn a_state_change_lands_in_one_transaction_with_its_events() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    let first = store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+
+    let written = store.write_state_change(change(&generation)).await.unwrap();
+    assert_eq!(written.revision, 5);
+    // v1 (updated), s1 (created), f1 (destroyed), the entity (destroyed), the control (updated)
+    assert_eq!(
+        written.first_seq,
+        first.last_seq + 1,
+        "the sequence goes on"
+    );
+    assert_eq!(written.last_seq - written.first_seq + 1, 5);
+
+    let (mark, back, _) = what_the_store_holds(&store).await;
+    assert_eq!(mark.generation, generation, "a write keeps the generation");
+    assert_eq!((mark.revision, mark.view_rows, mark.entities), (5, 2, 0));
+    let c = change(&generation);
+    assert_eq!(back.view_rows, c.put_rows);
+    assert!(back.entities.is_empty(), "the entity is gone");
+    assert_eq!(back.hashes, c.hashes);
+    assert_eq!(back.control, c.control);
+
+    let rows = store
+        .read(
+            "SELECT what, kind, name, before, after FROM crm_state_event WHERE seq > $after ORDER BY seq",
+            serde_json::from_value(json!({"after": first.last_seq})).unwrap(),
+        )
+        .await
+        .unwrap();
+    let rows = rows[0].as_array().unwrap();
+    let mut seen: Vec<(String, String, String)> = rows
+        .iter()
+        .map(|r| {
+            (
+                r["what"].as_str().unwrap().to_string(),
+                r["kind"].as_str().unwrap().to_string(),
+                r["name"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    seen.sort();
+    let want = [
+        ("control", "updated", "control"),
+        ("entity", "destroyed", "Object/o1"),
+        ("view_row", "created", "viewSort/s1"),
+        ("view_row", "destroyed", "viewField/f1"),
+        ("view_row", "updated", "view/v1"),
+    ];
+    assert_eq!(
+        seen,
+        want.iter()
+            .map(|(a, b, c)| (a.to_string(), b.to_string(), c.to_string()))
+            .collect::<Vec<_>>()
+    );
+    // an updated row carries what it was and what it is: the place and the text
+    let v1 = rows.iter().find(|r| r["name"] == "view/v1").unwrap();
+    assert_eq!(
+        v1["before"].as_str().unwrap(),
+        "0\n{\"id\":\"v1\",\"name\":\"All\",\"position\":0}"
+    );
+    assert_eq!(
+        v1["after"].as_str().unwrap(),
+        "2\n{\"id\":\"v1\",\"name\":\"Renamed\",\"position\":0}"
+    );
+
+    // the next change is made against revision 5
+    let mut next = change(&generation);
+    next.expect_revision = 5;
+    next.control.revision = 6;
+    next.put_rows = vec![view_row(
+        "view",
+        "v1",
+        4,
+        r#"{"id":"v1","name":"Again","position":0}"#,
+    )];
+    next.remove_rows = vec![];
+    next.remove_entities = vec![];
+    store.write_state_change(next).await.unwrap();
+    assert_eq!(read_state_mark(&store).await.unwrap().unwrap().revision, 6);
+}
+
+async fn a_stale_revision_and_a_stale_generation_are_refused_and_change_nothing() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let before = what_the_store_holds(&store).await;
+
+    // the revision moved
+    let mut stale = change(&generation);
+    stale.expect_revision = 3;
+    stale.control.revision = 4;
+    match store.write_state_change(stale).await {
+        Err(StateWriteError::Moved(why)) => assert!(why.contains("revision 3"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(what_the_store_holds(&store).await, before);
+
+    // the generation moved (another import): the same revision number is not the same state
+    match store
+        .write_state_change(change("not-this-generation"))
+        .await
+    {
+        Err(StateWriteError::Moved(why)) => assert!(why.contains("generation"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(what_the_store_holds(&store).await, before);
+
+    // an import in between moves the generation and restarts the revision at the same number
+    store.replace_state(import()).await.unwrap();
+    let after_import = generation_of(&store).await;
+    assert_ne!(after_import, generation);
+    assert_eq!(read_state_mark(&store).await.unwrap().unwrap().revision, 4);
+    assert!(matches!(
+        store.write_state_change(change(&generation)).await,
+        Err(StateWriteError::Moved(_))
+    ));
+    store
+        .write_state_change(change(&after_import))
+        .await
+        .expect("against the new generation it is written");
+}
+
+async fn a_malformed_change_and_a_missing_or_stale_state_are_faults_not_moves() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    // no state at all: no mark is an error, and not "moved"
+    match store.write_state_change(change("g")).await {
+        Err(StateWriteError::Fault(StoreError::Unavailable(why))) => {
+            assert!(why.contains("no workspace state"), "{why}")
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(read_state(&store).await.is_err(), "no mark is an error");
+
+    store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let before = what_the_store_holds(&store).await;
+
+    // the revision must go up by one
+    let mut c = change(&generation);
+    c.control.revision = 9;
+    assert!(matches!(
+        store.write_state_change(c).await,
+        Err(StateWriteError::Fault(StoreError::Invalid(_)))
+    ));
+    // a kind that is not a view row
+    let mut c = change(&generation);
+    c.put_rows[0].kind = "entity".into();
+    assert!(matches!(
+        store.write_state_change(c).await,
+        Err(StateWriteError::Fault(StoreError::Invalid(_)))
+    ));
+    // a row to remove that is not there
+    let mut c = change(&generation);
+    c.remove_rows = vec![("viewField".into(), "nope".into())];
+    assert!(matches!(
+        store.write_state_change(c).await,
+        Err(StateWriteError::Fault(StoreError::Invalid(_)))
+    ));
+    assert_eq!(
+        what_the_store_holds(&store).await,
+        before,
+        "nothing was written"
+    );
+
+    // a state marked stale is not written to
+    store
+        .mark_state_stale("2026-11-22T12:00:00.000000Z", "a forwarded mutation")
+        .await
+        .unwrap();
+    match store.write_state_change(change(&generation)).await {
+        Err(StateWriteError::Fault(StoreError::Unavailable(why))) => {
+            assert!(why.contains("stale"), "{why}")
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
 tests!(
     the_rows_the_mark_and_the_control_are_written_and_read_back_equal,
     a_replacement_writes_and_announces_only_what_changed,
     an_import_of_another_format_is_refused_and_writes_nothing,
     a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state,
+    a_state_change_lands_in_one_transaction_with_its_events,
+    a_stale_revision_and_a_stale_generation_are_refused_and_change_nothing,
+    a_malformed_change_and_a_missing_or_stale_state_are_faults_not_moves,
 );
 
 /// Not a test: what a real imported store holds, for the notes of WP-064 stage 2b-1. Run with
