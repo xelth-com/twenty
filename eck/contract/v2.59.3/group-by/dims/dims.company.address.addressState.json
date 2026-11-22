@@ -1,0 +1,44 @@
+{
+  "case": "dims.company.address.addressState",
+  "caller": "admin (Admin)",
+  "title": "group company by address.addressState",
+  "tags": {
+    "part": "dims",
+    "object": "company",
+    "field": "address.addressState",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{address:{addressState:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "totalCount": 599,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

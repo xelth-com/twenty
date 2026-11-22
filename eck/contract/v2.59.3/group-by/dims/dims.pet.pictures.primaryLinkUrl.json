@@ -1,0 +1,44 @@
+{
+  "case": "dims.pet.pictures.primaryLinkUrl",
+  "caller": "admin (Admin)",
+  "title": "group pet by pictures.primaryLinkUrl",
+  "tags": {
+    "part": "dims",
+    "object": "pet",
+    "field": "pictures.primaryLinkUrl",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{pictures:{primaryLinkUrl:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "https://images.unsplash.com/photo-1507146426996-ef05306b995a?q=80&w=3270&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

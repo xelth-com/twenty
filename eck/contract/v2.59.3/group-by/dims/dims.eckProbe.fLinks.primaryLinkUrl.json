@@ -1,0 +1,98 @@
+{
+  "case": "dims.eckProbe.fLinks.primaryLinkUrl",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fLinks.primaryLinkUrl",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fLinks.primaryLinkUrl",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[10]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fLinks:{primaryLinkUrl:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "https://x.example.com"
+            ]
+          },
+          {
+            "totalCount": 213,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "nulla@example.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "example.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "https://example.com/Path?Q=1#Frag"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "https://z.example.com"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "https://one.example.com"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "https://example.com/a"
+            ]
+          },
+          {
+            "totalCount": 101,
+            "groupByDimensionValues": [
+              "https://example.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "www.example.com"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

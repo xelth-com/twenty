@@ -1,0 +1,44 @@
+{
+  "case": "dims.pet.location.addressLng",
+  "caller": "admin (Admin)",
+  "title": "group pet by location.addressLng",
+  "tags": {
+    "part": "dims",
+    "object": "pet",
+    "field": "location.addressLng",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{location:{addressLng:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

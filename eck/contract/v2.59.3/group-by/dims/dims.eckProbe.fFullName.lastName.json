@@ -1,0 +1,56 @@
+{
+  "case": "dims.eckProbe.fFullName.lastName",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fFullName.lastName",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fFullName.lastName",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fFullName:{lastName:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "B"
+            ]
+          },
+          {
+            "totalCount": 107,
+            "groupByDimensionValues": [
+              "Lovelace"
+            ]
+          },
+          {
+            "totalCount": 216,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

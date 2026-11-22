@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fReqDefNumber",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fReqDefNumber",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fReqDefNumber",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fReqDefNumber:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              1
+            ]
+          },
+          {
+            "totalCount": 324,
+            "groupByDimensionValues": [
+              7
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

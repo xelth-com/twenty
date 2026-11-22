@@ -1,0 +1,92 @@
+{
+  "case": "dims.person.phones.primaryPhoneCallingCode",
+  "caller": "admin (Admin)",
+  "title": "group person by phones.primaryPhoneCallingCode",
+  "tags": {
+    "part": "dims",
+    "object": "person",
+    "field": "phones.primaryPhoneCallingCode",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[9]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{phones:{primaryPhoneCallingCode:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "totalCount": 90,
+            "groupByDimensionValues": [
+              "+39"
+            ]
+          },
+          {
+            "totalCount": 90,
+            "groupByDimensionValues": [
+              "+34"
+            ]
+          },
+          {
+            "totalCount": 68,
+            "groupByDimensionValues": [
+              "+86"
+            ]
+          },
+          {
+            "totalCount": 360,
+            "groupByDimensionValues": [
+              "+1"
+            ]
+          },
+          {
+            "totalCount": 70,
+            "groupByDimensionValues": [
+              "+81"
+            ]
+          },
+          {
+            "totalCount": 72,
+            "groupByDimensionValues": [
+              "+61"
+            ]
+          },
+          {
+            "totalCount": 126,
+            "groupByDimensionValues": [
+              "+49"
+            ]
+          },
+          {
+            "totalCount": 144,
+            "groupByDimensionValues": [
+              "+33"
+            ]
+          },
+          {
+            "totalCount": 180,
+            "groupByDimensionValues": [
+              "+44"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

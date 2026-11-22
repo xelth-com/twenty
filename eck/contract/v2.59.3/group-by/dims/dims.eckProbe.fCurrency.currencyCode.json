@@ -1,0 +1,56 @@
+{
+  "case": "dims.eckProbe.fCurrency.currencyCode",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fCurrency.currencyCode",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fCurrency.currencyCode",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fCurrency:{currencyCode:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 210,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 113,
+            "groupByDimensionValues": [
+              "EUR"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "USD"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
