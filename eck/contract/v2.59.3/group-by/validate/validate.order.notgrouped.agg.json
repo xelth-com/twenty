@@ -1,0 +1,43 @@
+{
+  "case": "validate.order.notgrouped.agg",
+  "caller": "admin (Admin)",
+  "title": "orderBy an aggregate that does not exist",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Unknown aggregate field: nope",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{aggregate:{nope:AscNullsFirst}}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Unknown aggregate field: nope",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

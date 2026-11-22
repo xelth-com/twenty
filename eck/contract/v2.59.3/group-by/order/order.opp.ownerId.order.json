@@ -1,0 +1,43 @@
+{
+  "case": "order.opp.ownerId.order",
+  "caller": "admin (Admin)",
+  "title": "ownerId ordered by ownerId",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot orderBy unknown field: ownerId.",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{ownerId:true}], orderBy:[{ownerId:AscNullsFirst}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot orderBy unknown field: ownerId.",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

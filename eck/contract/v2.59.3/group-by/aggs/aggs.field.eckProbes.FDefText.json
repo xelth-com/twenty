@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FDefText",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FDefText\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FDefText"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFDefText countEmptyFDefText countNotEmptyFDefText percentageEmptyFDefText percentageNotEmptyFDefText } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFDefText": 1,
+            "countEmptyFDefText": 0,
+            "countNotEmptyFDefText": 109,
+            "percentageEmptyFDefText": 0,
+            "percentageNotEmptyFDefText": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFDefText": 2,
+            "countEmptyFDefText": 3,
+            "countNotEmptyFDefText": 213,
+            "percentageEmptyFDefText": 0.013888888888888888,
+            "percentageNotEmptyFDefText": 0.9861111111111112
+          }
+        ]
+      }
+    }
+  }
+}

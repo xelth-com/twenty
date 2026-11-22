@@ -1,0 +1,35 @@
+{
+  "case": "filter.company.deleted.notnull",
+  "caller": "admin (Admin)",
+  "title": "company: filter deletedAt is NOT_NULL",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], filter:{deletedAt:{is:NOT_NULL}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": []
+      }
+    }
+  }
+}

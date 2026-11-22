@@ -1,0 +1,62 @@
+{
+  "case": "aggs.field.eckProbes.FDate",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FDate\" (7)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FDate"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFDate countEmptyFDate countNotEmptyFDate percentageEmptyFDate percentageNotEmptyFDate minFDate maxFDate } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFDate": 1,
+            "countEmptyFDate": 0,
+            "countNotEmptyFDate": 109,
+            "percentageEmptyFDate": 0,
+            "percentageNotEmptyFDate": 1,
+            "minFDate": "2024-05-01",
+            "maxFDate": "2024-05-01"
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFDate": 1,
+            "countEmptyFDate": 212,
+            "countNotEmptyFDate": 4,
+            "percentageEmptyFDate": 0.9814814814814815,
+            "percentageNotEmptyFDate": 0.018518518518518517,
+            "minFDate": "2024-05-01",
+            "maxFDate": "2024-05-01"
+          }
+        ]
+      }
+    }
+  }
+}

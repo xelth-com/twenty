@@ -1,0 +1,102 @@
+{
+  "case": "records.dates.records",
+  "caller": "admin (Admin)",
+  "title": "opportunity by closeDate DAY: records per day group",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:DAY,timeZone:\"UTC\"}}], orderByForRecords:[{position:AscNullsFirst}], limit:3) { groupByDimensionValues totalCount edges { node { id closeDate } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "2027-02-06"
+            ],
+            "totalCount": 3,
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0034-4e7c-8001-123456789abc",
+                  "closeDate": "2027-02-06T17:05:34.240Z"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0048-4e7c-8001-123456789abc",
+                  "closeDate": "2027-02-06T17:05:34.240Z"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0063-4e7c-8001-123456789abc",
+                  "closeDate": "2027-02-06T17:05:34.240Z"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "2027-01-31"
+            ],
+            "totalCount": 3,
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-002f-4e7c-8001-123456789abc",
+                  "closeDate": "2027-01-31T17:05:34.240Z"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-004c-4e7c-8001-123456789abc",
+                  "closeDate": "2027-01-31T17:05:34.240Z"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0065-4e7c-8001-123456789abc",
+                  "closeDate": "2027-01-31T17:05:34.240Z"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "2026-12-24"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-008a-4e7c-8001-123456789abc",
+                  "closeDate": "2026-12-24T17:05:34.241Z"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

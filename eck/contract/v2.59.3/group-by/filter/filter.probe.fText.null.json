@@ -1,0 +1,42 @@
+{
+  "case": "filter.probe.fText.null",
+  "caller": "admin (Admin)",
+  "title": "eckProbe filter fText is NULL grouped by fText",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fText:true}], filter:{fText:{is:NULL}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 213,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

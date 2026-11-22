@@ -1,0 +1,44 @@
+{
+  "case": "aggs.pet.species.all",
+  "caller": "admin (Admin)",
+  "title": "pet by species: every aggregate",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate",
+    "object": "pet"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "INTERNAL_SERVER_ERROR",
+    "sub": null,
+    "message": "Data validation error.",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:20) { groupByDimensionValues totalCount countUniqueValuesName countEmptyName countNotEmptyName percentageEmptyName percentageNotEmptyName countUniqueValuesId countEmptyId countNotEmptyId percentageEmptyId percentageNotEmptyId countUniqueValuesCreatedAt countEmptyCreatedAt countNotEmptyCreatedAt percentageEmptyCreatedAt percentageNotEmptyCreatedAt minCreatedAt maxCreatedAt countUniqueValuesCreatedBy countEmptyCreatedBy countNotEmptyCreatedBy percentageEmptyCreatedBy percentageNotEmptyCreatedBy countUniqueValuesDeletedAt countEmptyDeletedAt countNotEmptyDeletedAt percentageEmptyDeletedAt percentageNotEmptyDeletedAt minDeletedAt maxDeletedAt countUniqueValuesPosition countEmptyPosition countNotEmptyPosition percentageEmptyPosition percentageNotEmptyPosition countUniqueValuesUpdatedAt countEmptyUpdatedAt countNotEmptyUpdatedAt percentageEmptyUpdatedAt percentageNotEmptyUpdatedAt minUpdatedAt maxUpdatedAt countUniqueValuesUpdatedBy countEmptyUpdatedBy countNotEmptyUpdatedBy percentageEmptyUpdatedBy percentageNotEmptyUpdatedBy countUniqueValuesSearchVector countEmptySearchVector countNotEmptySearchVector percentageEmptySearchVector percentageNotEmptySearchVector countUniqueValuesSpecies countEmptySpecies countNotEmptySpecies percentageEmptySpecies percentageNotEmptySpecies countUniqueValuesTraits countEmptyTraits countNotEmptyTraits percentageEmptyTraits percentageNotEmptyTraits countUniqueValuesComments countEmptyComments countNotEmptyComments percentageEmptyComments percentageNotEmptyComments countUniqueValuesAge countEmptyAge countNotEmptyAge percentageEmptyAge percentageNotEmptyAge minAge maxAge avgAge sumAge countUniqueValuesLocation countEmptyLocation countNotEmptyLocation percentageEmptyLocation percentageNotEmptyLocation countUniqueValuesVetPhone countEmptyVetPhone countNotEmptyVetPhone percentageEmptyVetPhone percentageNotEmptyVetPhone countUniqueValuesVetEmail countEmptyVetEmail countNotEmptyVetEmail percentageEmptyVetEmail percentageNotEmptyVetEmail countUniqueValuesBirthday countEmptyBirthday countNotEmptyBirthday percentageEmptyBirthday percentageNotEmptyBirthday minBirthday maxBirthday countUniqueValuesIsGoodWithKids countEmptyIsGoodWithKids countNotEmptyIsGoodWithKids percentageEmptyIsGoodWithKids percentageNotEmptyIsGoodWithKids countTrueIsGoodWithKids countFalseIsGoodWithKids countUniqueValuesPictures countEmptyPictures countNotEmptyPictures percentageEmptyPictures percentageNotEmptyPictures countUniqueValuesAverageCostOfKibblePerMonth countEmptyAverageCostOfKibblePerMonth countNotEmptyAverageCostOfKibblePerMonth percentageEmptyAverageCostOfKibblePerMonth percentageNotEmptyAverageCostOfKibblePerMonth minAverageCostOfKibblePerMonthAmountMicros maxAverageCostOfKibblePerMonthAmountMicros sumAverageCostOfKibblePerMonthAmountMicros avgAverageCostOfKibblePerMonthAmountMicros countUniqueValuesMakesOwnerThinkOf countEmptyMakesOwnerThinkOf countNotEmptyMakesOwnerThinkOf percentageEmptyMakesOwnerThinkOf percentageNotEmptyMakesOwnerThinkOf countUniqueValuesSoundSwag countEmptySoundSwag countNotEmptySoundSwag percentageEmptySoundSwag percentageNotEmptySoundSwag minSoundSwag maxSoundSwag avgSoundSwag countUniqueValuesBio countEmptyBio countNotEmptyBio percentageEmptyBio percentageNotEmptyBio countUniqueValuesInterestingFacts countEmptyInterestingFacts countNotEmptyInterestingFacts percentageEmptyInterestingFacts percentageNotEmptyInterestingFacts countUniqueValuesExtraData countEmptyExtraData countNotEmptyExtraData percentageEmptyExtraData percentageNotEmptyExtraData countUniqueValuesPolymorphicOwnerSurveyResult countEmptyPolymorphicOwnerSurveyResult countNotEmptyPolymorphicOwnerSurveyResult percentageEmptyPolymorphicOwnerSurveyResult percentageNotEmptyPolymorphicOwnerSurveyResult countUniqueValuesPolymorphicOwnerRocket countEmptyPolymorphicOwnerRocket countNotEmptyPolymorphicOwnerRocket percentageEmptyPolymorphicOwnerRocket percentageNotEmptyPolymorphicOwnerRocket countUniqueValuesPolymorphicHelperSurveyResults countEmptyPolymorphicHelperSurveyResults countNotEmptyPolymorphicHelperSurveyResults percentageEmptyPolymorphicHelperSurveyResults percentageNotEmptyPolymorphicHelperSurveyResults countUniqueValuesPolymorphicHelperRockets countEmptyPolymorphicHelperRockets countNotEmptyPolymorphicHelperRockets percentageEmptyPolymorphicHelperRockets percentageNotEmptyPolymorphicHelperRockets } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case": "filter.owner.in.stages",
+  "caller": "admin (Admin)",
+  "title": "THE COMPAT CASE: ownerId in the stage names (what the frontend sends as it switches the grouping)",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_FILTER",
+    "message": "Invalid UUID value 'NEW' for field \"ownerId\"",
+    "userMessage": "Invalid value for UUID: \"'NEW'\"",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{ownerId:true}], filter:{and:[{},{ownerId:{in:[\"NEW\",\"SCREENING\",\"MEETING\",\"PROPOSAL\",\"CUSTOMER\"]}}]}, limit:1) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid UUID value 'NEW' for field \"ownerId\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_FILTER",
+            "userFriendlyMessage": "Invalid value for UUID: \"'NEW'\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

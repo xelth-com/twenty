@@ -1,0 +1,62 @@
+{
+  "case": "aggs.field.eckProbes.UpdatedAt",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"UpdatedAt\" (7)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "UpdatedAt"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesUpdatedAt countEmptyUpdatedAt countNotEmptyUpdatedAt percentageEmptyUpdatedAt percentageNotEmptyUpdatedAt minUpdatedAt maxUpdatedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesUpdatedAt": 109,
+            "countEmptyUpdatedAt": 0,
+            "countNotEmptyUpdatedAt": 109,
+            "percentageEmptyUpdatedAt": 0,
+            "percentageNotEmptyUpdatedAt": 1,
+            "minUpdatedAt": "2024-05-01T12:00:00.000Z",
+            "maxUpdatedAt": "2026-11-18T23:15:45.245Z"
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesUpdatedAt": 215,
+            "countEmptyUpdatedAt": 0,
+            "countNotEmptyUpdatedAt": 216,
+            "percentageEmptyUpdatedAt": 0,
+            "percentageNotEmptyUpdatedAt": 1,
+            "minUpdatedAt": "2024-05-01T12:00:00.000Z",
+            "maxUpdatedAt": "2026-11-18T23:18:39.970Z"
+          }
+        ]
+      }
+    }
+  }
+}

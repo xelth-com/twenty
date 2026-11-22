@@ -1,0 +1,45 @@
+{
+  "case": "validate.fRawJson",
+  "caller": "admin (Admin)",
+  "title": "groupBy fRawJson (RAW_JSON)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Field \"fRawJson\" is not supported in groupBy",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fRawJson:true}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Field \"fRawJson\" is not supported in groupBy",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

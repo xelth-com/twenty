@@ -1,0 +1,78 @@
+{
+  "case": "two.probe.fullname",
+  "caller": "admin (Admin)",
+  "title": "eckProbe by fFullName.firstName and lastName (empty and NULL)",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[6]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fFullName:{firstName:true}},{fFullName:{lastName:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 105,
+            "groupByDimensionValues": [
+              "Ada",
+              "Lovelace"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Ada",
+              "B"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              null,
+              "Lovelace"
+            ]
+          },
+          {
+            "totalCount": 215,
+            "groupByDimensionValues": [
+              null,
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Ada",
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,345 @@
+{
+  "case": "records.limit.2.offset.10",
+  "caller": "admin (Admin)",
+  "title": "limit 2 groups, offsetForRecords 10",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "cursorsDecoded": 24,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{position:AscNullsFirst}], limit:2, offsetForRecords:10) { groupByDimensionValues totalCount edges { cursor node { id name stage position amount { amountMicros currencyCode } closeDate } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "totalCount": 21,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":78,\"id\":\"50505050-004e-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-004e-4e7c-8001-123456789abc",
+                  "name": "Apple Pay Enterprise Integration",
+                  "stage": "CUSTOMER",
+                  "position": 78,
+                  "amount": {
+                    "amountMicros": 720000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-27T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":84,\"id\":\"50505050-0054-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0054-4e7c-8001-123456789abc",
+                  "name": "Apple School Manager Education",
+                  "stage": "CUSTOMER",
+                  "position": 84,
+                  "amount": {
+                    "amountMicros": 320000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-12T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":90,\"id\":\"50505050-005a-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-005a-4e7c-8001-123456789abc",
+                  "name": "Apple Pencil Digital Art License",
+                  "stage": "CUSTOMER",
+                  "position": 90,
+                  "amount": {
+                    "amountMicros": 120000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-01T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":96,\"id\":\"50505050-0060-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0060-4e7c-8001-123456789abc",
+                  "name": "Apple Podcast Enterprise Hosting",
+                  "stage": "CUSTOMER",
+                  "position": 96,
+                  "amount": {
+                    "amountMicros": 75000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-07T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":108,\"id\":\"50505050-006c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-006c-4e7c-8001-123456789abc",
+                  "name": "iMac Office Workstation Refresh",
+                  "stage": "CUSTOMER",
+                  "position": 108,
+                  "amount": {
+                    "amountMicros": 1200000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-04T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":116,\"id\":\"50505050-0074-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0074-4e7c-8001-123456789abc",
+                  "name": "Apple Music Business License",
+                  "stage": "CUSTOMER",
+                  "position": 116,
+                  "amount": {
+                    "amountMicros": 95000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-30T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":122,\"id\":\"50505050-007a-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-007a-4e7c-8001-123456789abc",
+                  "name": "Apple News+ Business Subscription",
+                  "stage": "CUSTOMER",
+                  "position": 122,
+                  "amount": {
+                    "amountMicros": 45000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-05T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":128,\"id\":\"50505050-0080-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0080-4e7c-8001-123456789abc",
+                  "name": "Apple Pay Enterprise Integration",
+                  "stage": "CUSTOMER",
+                  "position": 128,
+                  "amount": {
+                    "amountMicros": 720000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-23T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":134,\"id\":\"50505050-0086-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0086-4e7c-8001-123456789abc",
+                  "name": "Apple School Manager Education",
+                  "stage": "CUSTOMER",
+                  "position": 134,
+                  "amount": {
+                    "amountMicros": 320000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-27T17:05:34.241Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":140,\"id\":\"50505050-008c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-008c-4e7c-8001-123456789abc",
+                  "name": "Apple Pencil Digital Art License",
+                  "stage": "CUSTOMER",
+                  "position": 140,
+                  "amount": {
+                    "amountMicros": 120000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-27T17:05:34.241Z"
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":78,\"id\":\"50505050-004e-4e7c-8001-123456789abc\"}",
+              "endCursor": "cursor:{\"position\":140,\"id\":\"50505050-008c-4e7c-8001-123456789abc\"}"
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "totalCount": 24,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":68,\"id\":\"50505050-0044-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0044-4e7c-8001-123456789abc",
+                  "name": "Apple Arcade Enterprise Gaming",
+                  "stage": "SCREENING",
+                  "position": 68,
+                  "amount": {
+                    "amountMicros": 75000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-16T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":74,\"id\":\"50505050-004a-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-004a-4e7c-8001-123456789abc",
+                  "name": "Apple Vision Pro Prototype Lab",
+                  "stage": "SCREENING",
+                  "position": 74,
+                  "amount": {
+                    "amountMicros": 850000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-21T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":80,\"id\":\"50505050-0050-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0050-4e7c-8001-123456789abc",
+                  "name": "Apple Configurator MDM Setup",
+                  "stage": "SCREENING",
+                  "position": 80,
+                  "amount": {
+                    "amountMicros": 210000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-14T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":86,\"id\":\"50505050-0056-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0056-4e7c-8001-123456789abc",
+                  "name": "Apple Watch Health Monitoring",
+                  "stage": "SCREENING",
+                  "position": 86,
+                  "amount": {
+                    "amountMicros": 280000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-28T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":92,\"id\":\"50505050-005c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-005c-4e7c-8001-123456789abc",
+                  "name": "Apple Maps Business Integration",
+                  "stage": "SCREENING",
+                  "position": 92,
+                  "amount": {
+                    "amountMicros": 165000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-12T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":98,\"id\":\"50505050-0062-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0062-4e7c-8001-123456789abc",
+                  "name": "Apple ID Enterprise SSO Setup",
+                  "stage": "SCREENING",
+                  "position": 98,
+                  "amount": {
+                    "amountMicros": 240000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-31T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":104,\"id\":\"50505050-0068-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0068-4e7c-8001-123456789abc",
+                  "name": "Apple TV+ Enterprise License",
+                  "stage": "SCREENING",
+                  "position": 104,
+                  "amount": {
+                    "amountMicros": 450000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-23T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":112,\"id\":\"50505050-0070-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0070-4e7c-8001-123456789abc",
+                  "name": "Mac Pro Video Production Setup",
+                  "stage": "SCREENING",
+                  "position": 112,
+                  "amount": {
+                    "amountMicros": 2100000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-25T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":118,\"id\":\"50505050-0076-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0076-4e7c-8001-123456789abc",
+                  "name": "Apple Arcade Enterprise Gaming",
+                  "stage": "SCREENING",
+                  "position": 118,
+                  "amount": {
+                    "amountMicros": 75000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-23T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":124,\"id\":\"50505050-007c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-007c-4e7c-8001-123456789abc",
+                  "name": "Apple Vision Pro Prototype Lab",
+                  "stage": "SCREENING",
+                  "position": 124,
+                  "amount": {
+                    "amountMicros": 850000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-12T17:05:34.240Z"
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":68,\"id\":\"50505050-0044-4e7c-8001-123456789abc\"}",
+              "endCursor": "cursor:{\"position\":124,\"id\":\"50505050-007c-4e7c-8001-123456789abc\"}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

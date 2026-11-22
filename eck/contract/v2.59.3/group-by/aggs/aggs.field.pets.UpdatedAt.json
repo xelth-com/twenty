@@ -1,0 +1,50 @@
+{
+  "case": "aggs.field.pets.UpdatedAt",
+  "caller": "admin (Admin)",
+  "title": "pets by species: every aggregate of the field \"UpdatedAt\" (7)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "pets",
+    "field": "UpdatedAt"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:5) { groupByDimensionValues countUniqueValuesUpdatedAt countEmptyUpdatedAt countNotEmptyUpdatedAt percentageEmptyUpdatedAt percentageNotEmptyUpdatedAt minUpdatedAt maxUpdatedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "DOG"
+            ],
+            "countUniqueValuesUpdatedAt": 1,
+            "countEmptyUpdatedAt": 0,
+            "countNotEmptyUpdatedAt": 1,
+            "percentageEmptyUpdatedAt": 0,
+            "percentageNotEmptyUpdatedAt": 1,
+            "minUpdatedAt": "2026-11-18T17:06:26.453Z",
+            "maxUpdatedAt": "2026-11-18T17:06:26.453Z"
+          }
+        ]
+      }
+    }
+  }
+}

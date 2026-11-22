@@ -1,0 +1,317 @@
+{
+  "case": "relate.tasks.list",
+  "caller": "admin (Admin)",
+  "title": "tasks: the list read of the group's first records (the same filter and order, first:10)",
+  "tags": {
+    "part": "relate",
+    "kind": "list-vs-group",
+    "object": "tasks"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{total:225, nodes:10}",
+  "cursorsDecoded": 12,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasks(filter: {status:{eq:DONE}}, orderBy: [{position: AscNullsFirst}], first: 10) { totalCount edges { cursor node { id title status position dueAt createdAt updatedAt deletedAt assigneeId createdBy { source workspaceMemberId name } assignee { id name { firstName lastName } avatarUrl } } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasks": {
+          "totalCount": 225,
+          "edges": [
+            {
+              "cursor": "cursor:{\"position\":5,\"id\":\"20202020-0005-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-0005-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 5,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "name": {
+                    "firstName": "Phil",
+                    "lastName": "Schiler"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":13,\"id\":\"20202020-000d-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-000d-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 13,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "name": {
+                    "firstName": "Jony",
+                    "lastName": "Ive"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":21,\"id\":\"20202020-0015-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-0015-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 21,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "name": {
+                    "firstName": "Phil",
+                    "lastName": "Schiler"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":29,\"id\":\"20202020-001d-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-001d-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 29,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": {
+                    "firstName": "Tim",
+                    "lastName": "Apple"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":37,\"id\":\"20202020-0025-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-0025-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 37,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "name": {
+                    "firstName": "Phil",
+                    "lastName": "Schiler"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":45,\"id\":\"20202020-002d-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-002d-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 45,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": {
+                    "firstName": "Tim",
+                    "lastName": "Apple"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":53,\"id\":\"20202020-0035-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-0035-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 53,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": {
+                    "firstName": "Tim",
+                    "lastName": "Apple"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":61,\"id\":\"20202020-003d-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-003d-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 61,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "name": {
+                    "firstName": "Jony",
+                    "lastName": "Ive"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":69,\"id\":\"20202020-0045-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-0045-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 69,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "name": {
+                    "firstName": "Phil",
+                    "lastName": "Schiler"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            },
+            {
+              "cursor": "cursor:{\"position\":77,\"id\":\"20202020-004d-4e7c-8001-123456789def\"}",
+              "node": {
+                "id": "20202020-004d-4e7c-8001-123456789def",
+                "title": "Update contact information",
+                "status": "DONE",
+                "position": 77,
+                "dueAt": null,
+                "createdAt": "2026-11-18T17:06:26.453Z",
+                "updatedAt": "2026-11-18T17:06:26.453Z",
+                "deletedAt": null,
+                "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "name": "Tim A"
+                },
+                "assignee": {
+                  "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "name": {
+                    "firstName": "Jony",
+                    "lastName": "Ive"
+                  },
+                  "avatarUrl": ""
+                }
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "cursor:{\"position\":5,\"id\":\"20202020-0005-4e7c-8001-123456789def\"}",
+            "endCursor": "cursor:{\"position\":77,\"id\":\"20202020-004d-4e7c-8001-123456789def\"}"
+          }
+        }
+      }
+    }
+  }
+}

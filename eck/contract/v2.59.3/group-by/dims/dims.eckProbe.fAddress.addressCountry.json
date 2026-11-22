@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fAddress.addressCountry",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fAddress.addressCountry",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fAddress.addressCountry",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fAddress:{addressCountry:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 215,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 110,
+            "groupByDimensionValues": [
+              "DE"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

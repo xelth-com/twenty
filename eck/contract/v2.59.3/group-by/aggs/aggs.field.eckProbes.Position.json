@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.Position",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"Position\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "Position"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesPosition countEmptyPosition countNotEmptyPosition percentageEmptyPosition percentageNotEmptyPosition } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesPosition": 106,
+            "countEmptyPosition": 0,
+            "countNotEmptyPosition": 109,
+            "percentageEmptyPosition": 0,
+            "percentageNotEmptyPosition": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesPosition": 216,
+            "countEmptyPosition": 0,
+            "countNotEmptyPosition": 216,
+            "percentageEmptyPosition": 0,
+            "percentageNotEmptyPosition": 1
+          }
+        ]
+      }
+    }
+  }
+}

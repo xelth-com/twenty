@@ -1,0 +1,45 @@
+{
+  "case": "dates.args.empty",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.createdAt: {} (no granularity, no time zone)",
+  "tags": {
+    "part": "dates",
+    "kind": "date-args"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Field \"createdAt\" does not support nested subfields in groupBy",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdAt:{}}], limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Field \"createdAt\" does not support nested subfields in groupBy",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

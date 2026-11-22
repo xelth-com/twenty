@@ -1,0 +1,562 @@
+{
+  "case": "relate.opportunities.group",
+  "caller": "admin (Admin)",
+  "title": "opportunities: the same selection inside the group",
+  "tags": {
+    "part": "relate",
+    "kind": "list-vs-group",
+    "object": "opportunities"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "cursorsDecoded": 12,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{stage:{eq:MEETING}}, orderByForRecords:[{position:AscNullsFirst}], limit:5) { groupByDimensionValues totalCount edges { cursor node { id name stage position closeDate companyId pointOfContactId ownerId createdAt updatedAt deletedAt amount { amountMicros currencyCode } createdBy { source workspaceMemberId name context { provider applicationId } } company { id name domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url } } } pointOfContact { id name { firstName lastName } avatarFile { fileId label extension url } } owner { id name { firstName lastName } avatarUrl } } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "totalCount": 36,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":2,\"id\":\"50505050-0002-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0002-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro Fleet Upgrade",
+                  "stage": "MEETING",
+                  "position": 2,
+                  "closeDate": "2027-01-02T17:05:34.239Z",
+                  "companyId": "20202020-a305-41e7-8c72-ba44072a4c58",
+                  "pointOfContactId": "20202020-b225-4b3d-a89c-7f6c30df998a",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 1800000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a305-41e7-8c72-ba44072a4c58",
+                    "name": "Google",
+                    "domainName": {
+                      "primaryLinkUrl": "goo.gle",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b225-4b3d-a89c-7f6c30df998a",
+                    "name": {
+                      "firstName": "Gabriel",
+                      "lastName": "Robinson"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":6,\"id\":\"50505050-0006-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0006-4e7c-8001-123456789abc",
+                  "name": "iPad Pro Design Team Setup",
+                  "stage": "MEETING",
+                  "position": 6,
+                  "closeDate": "2026-12-28T17:05:34.239Z",
+                  "companyId": "20202020-a8b0-422c-8fcf-5b7496f94975",
+                  "pointOfContactId": "20202020-b39c-4644-867d-e8e1851b3ee8",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 670000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a8b0-422c-8fcf-5b7496f94975",
+                    "name": "Meta",
+                    "domainName": {
+                      "primaryLinkUrl": "metacareers.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b39c-4644-867d-e8e1851b3ee8",
+                    "name": {
+                      "firstName": "Vicki",
+                      "lastName": "Meyer"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":10,\"id\":\"50505050-000a-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-000a-4e7c-8001-123456789abc",
+                  "name": "MacBook Air Remote Work Package",
+                  "stage": "MEETING",
+                  "position": 10,
+                  "closeDate": "2027-01-25T17:05:34.239Z",
+                  "companyId": "20202020-a19d-422b-9cb2-5f8382a56877",
+                  "pointOfContactId": "20202020-b377-4693-a2d9-89dc9188a1dc",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 950000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a19d-422b-9cb2-5f8382a56877",
+                    "name": "Cisco",
+                    "domainName": {
+                      "primaryLinkUrl": "cisco.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b377-4693-a2d9-89dc9188a1dc",
+                    "name": {
+                      "firstName": "Gregory",
+                      "lastName": "Perez"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":14,\"id\":\"50505050-000e-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-000e-4e7c-8001-123456789abc",
+                  "name": "Apple CarPlay Integration",
+                  "stage": "MEETING",
+                  "position": 14,
+                  "closeDate": "2026-12-06T17:05:34.239Z",
+                  "companyId": "20202020-a0eb-4c51-aa03-c4cd2423d7cb",
+                  "pointOfContactId": "20202020-b7c6-41d1-924e-1b65b9d3b99e",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 1500000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a0eb-4c51-aa03-c4cd2423d7cb",
+                    "name": "Salesforce",
+                    "domainName": {
+                      "primaryLinkUrl": "salesforce.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b7c6-41d1-924e-1b65b9d3b99e",
+                    "name": {
+                      "firstName": "Debbie",
+                      "lastName": "Johnson"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":19,\"id\":\"50505050-0013-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0013-4e7c-8001-123456789abc",
+                  "name": "iPhone 15 Pro Executive Program",
+                  "stage": "MEETING",
+                  "position": 19,
+                  "closeDate": "2026-12-16T17:05:34.240Z",
+                  "companyId": "20202020-a377-4693-a2d9-89dc9188a1dc",
+                  "pointOfContactId": "20202020-b120-4ad9-8bf3-58f8691e66ce",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 540000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a377-4693-a2d9-89dc9188a1dc",
+                    "name": "GlobalLogic",
+                    "domainName": {
+                      "primaryLinkUrl": "globallogic.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b120-4ad9-8bf3-58f8691e66ce",
+                    "name": {
+                      "firstName": "John",
+                      "lastName": "Guerrero"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":23,\"id\":\"50505050-0017-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0017-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro M3 Developer Team",
+                  "stage": "MEETING",
+                  "position": 23,
+                  "closeDate": "2026-12-03T17:05:34.240Z",
+                  "companyId": "20202020-abaa-428e-a496-0fe54b32e7c6",
+                  "pointOfContactId": "20202020-b828-4ae2-b694-3c453632b147",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 1600000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-abaa-428e-a496-0fe54b32e7c6",
+                    "name": "SS&C Technologies",
+                    "domainName": {
+                      "primaryLinkUrl": "ssctech.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b828-4ae2-b694-3c453632b147",
+                    "name": {
+                      "firstName": "Ryan",
+                      "lastName": "Romero"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":27,\"id\":\"50505050-001b-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-001b-4e7c-8001-123456789abc",
+                  "name": "iPad Kiosk Solution Deployment",
+                  "stage": "MEETING",
+                  "position": 27,
+                  "closeDate": "2026-12-19T17:05:34.240Z",
+                  "companyId": "20202020-a7c6-41d1-924e-1b65b9d3b99e",
+                  "pointOfContactId": "20202020-b997-466d-8e1b-1de0d45611e8",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 290000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-a7c6-41d1-924e-1b65b9d3b99e",
+                    "name": "Red Hat",
+                    "domainName": {
+                      "primaryLinkUrl": "redhat.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b997-466d-8e1b-1de0d45611e8",
+                    "name": {
+                      "firstName": "Manuel",
+                      "lastName": "Lara"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":32,\"id\":\"50505050-0020-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0020-4e7c-8001-123456789abc",
+                  "name": "Apple Business Manager License",
+                  "stage": "MEETING",
+                  "position": 32,
+                  "closeDate": "2027-02-09T17:05:34.240Z",
+                  "companyId": "20202020-aba6-4097-ae47-053aa8fbb7e7",
+                  "pointOfContactId": "20202020-bddd-413f-a90c-5eed6658975c",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 180000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": "Tim Apple",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-aba6-4097-ae47-053aa8fbb7e7",
+                    "name": "Synopsys Inc",
+                    "domainName": {
+                      "primaryLinkUrl": "synopsys.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-bddd-413f-a90c-5eed6658975c",
+                    "name": {
+                      "firstName": "John",
+                      "lastName": "Cook"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":35,\"id\":\"50505050-0023-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0023-4e7c-8001-123456789abc",
+                  "name": "MacBook Air Student Program",
+                  "stage": "MEETING",
+                  "position": 35,
+                  "closeDate": "2026-11-27T17:05:34.240Z",
+                  "companyId": "20202020-aec4-4416-b087-f5a61c3a0315",
+                  "pointOfContactId": "20202020-b026-43c0-b042-0123f72f6cf9",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 750000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-aec4-4416-b087-f5a61c3a0315",
+                    "name": "SAS",
+                    "domainName": {
+                      "primaryLinkUrl": "sas.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-b026-43c0-b042-0123f72f6cf9",
+                    "name": {
+                      "firstName": "Maria",
+                      "lastName": "Thomas"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":39,\"id\":\"50505050-0027-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0027-4e7c-8001-123456789abc",
+                  "name": "Mac Pro Rendering Farm Setup",
+                  "stage": "MEETING",
+                  "position": 39,
+                  "closeDate": "2026-11-27T17:05:34.240Z",
+                  "companyId": "20202020-af43-44c6-877e-5ad51fe74ff0",
+                  "pointOfContactId": "20202020-be04-4eae-95bb-dae396d779d8",
+                  "ownerId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "updatedAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "amount": {
+                    "amountMicros": 2800000000000,
+                    "currencyCode": "USD"
+                  },
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null
+                  },
+                  "company": {
+                    "id": "20202020-af43-44c6-877e-5ad51fe74ff0",
+                    "name": "Broadcom Software",
+                    "domainName": {
+                      "primaryLinkUrl": "broadcom.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": []
+                    }
+                  },
+                  "pointOfContact": {
+                    "id": "20202020-be04-4eae-95bb-dae396d779d8",
+                    "name": {
+                      "firstName": "Nancy",
+                      "lastName": "Green"
+                    },
+                    "avatarFile": null
+                  },
+                  "owner": {
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple"
+                    },
+                    "avatarUrl": ""
+                  }
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":2,\"id\":\"50505050-0002-4e7c-8001-123456789abc\"}",
+              "endCursor": "cursor:{\"position\":39,\"id\":\"50505050-0027-4e7c-8001-123456789abc\"}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "case": "order.probe.fSelect.AscNullsLast",
+  "caller": "admin (Admin)",
+  "title": "eckProbe fSelect (a NULL group) ordered AscNullsLast",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], orderBy:[{fSelect:AscNullsLast}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "TWO"
+            ]
+          },
+          {
+            "totalCount": 216,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

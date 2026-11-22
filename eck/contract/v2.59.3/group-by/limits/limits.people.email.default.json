@@ -1,0 +1,686 @@
+{
+  "case": "limits.people.email.default",
+  "caller": "admin (Admin)",
+  "title": "person.emails.primaryEmail, no limit, with records: size of the answer",
+  "tags": {
+    "part": "limits",
+    "kind": "limit"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[50]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{emails:{primaryEmail:true}}], orderByForRecords:[{position:AscNullsFirst}]) { groupByDimensionValues totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "aaron.griffin@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-be4b-4b3f-826b-2d91511a0631"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "aaron.mccarty@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bbd6-4c1b-90d9-ab87afd062a1"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "aaron.moreno@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-ba2f-4f8c-9624-f93b6fea6658"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "aaron.schroeder@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b1cc-4c9f-91b1-68e1f2efc160"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "aaron.watts@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bcbb-41c0-9692-1c8c5a278b74"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "abigail.garrett@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b63e-41b6-8445-27a1ad84cf93"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "abigail.scott@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b2b8-40da-a9aa-ca338a841af5"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "adam.cochran@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b8a6-41a1-b439-04a63597409b"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "adam.cowan@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b581-4518-80e9-17ea7adf84c3"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "adam.wright@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b683-4b81-82cf-2e98655c1978"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "adriana.larsen@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b354-4ac7-9826-9dfc7efe8125"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alan.edwards@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b272-41c7-a1ac-59647cbe2bad"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alan.guerrero@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b5c6-401e-a055-11c63b1f8c63"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alan.perez@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b9c6-4a3c-bc55-ee55512535f6"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "albert.taylor@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b2fe-4dc0-b81d-1dedea6c8473"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alejandro.moran@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-be71-46fe-ad2c-f25001d4c800"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alexander.bryant@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bca6-4963-a6dc-acdb5618e1ca"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alexander.mueller@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b9d6-4895-a216-78ea64e810c6"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alexandra.atkins@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bfa2-40f7-9eec-75ded71c5fa0"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alexandra.rivera@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b714-41a8-b8aa-0660e33b57d3"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alexis.hernandez@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b141-4841-b6a6-a7951078ea20"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alice.edwards@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bb94-4bd7-9d3d-e79255ea3964"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alicia.ball@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b4f8-40db-b321-6bcbe465a1b5"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alicia.kennedy@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bb3d-4aa9-9a30-ea0b97bec26d"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alicia.stevens@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bae9-45cd-b8fa-90f5a88512e9"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alison.barber@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bcdd-4c32-9de6-ab8f22868b72"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alison.ortega@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bddf-422a-b9d4-89d0999061d7"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "allen.miller@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b5fb-4845-92fb-5938ccbd9159"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "allison.crawford@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b4aa-498f-8af3-e77609212663"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "allison.hickman@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b1ce-4ac7-b140-8fe629f791ff"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "allison.howard@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b9e3-4cd1-aafb-664e9290f795"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "allison.morgan@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b38b-447c-b98d-b21ecc37ae48"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "alyssa.ellis@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b6cc-4898-8265-3319b2006a17"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.barnett@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b215-4d86-b442-f38200409a2e"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.booker@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bc80-4246-a1f0-e130b00faedb"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.carson@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b7a9-4a32-ab6a-910039586743"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.frye@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bf5c-4e39-90e2-d80e82a0dc4b"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.jackson@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bcab-4d19-85ce-98acd979853a"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.valenzuela@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bcc1-434e-995a-f80dfa92b596"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amanda.vega@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b3b4-4748-940f-dd20571ae4f4"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amber.mullins@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-baab-4e37-8472-8d5fa763856a"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.conner@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b514-4f6a-8f7a-8567a6703d24"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.davies@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b4b1-4d0e-b726-352a397bfbe7"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.farmer@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b604-4f4a-a2cb-26205babdd7b"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.hall@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-be16-4dc8-9529-7a5d14ba8e86"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.newton@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b24f-4519-9764-0b57479deb2c"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.roberts@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b659-4e64-b9ba-8f6a718667bc"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "amy.weaver@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b42e-466f-98b8-84604daec65b"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "andrea.byrd@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-bd05-4d4d-84cc-86331a148692"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "andrea.garcia@example.com"
+            ],
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-b494-4906-8dba-67e66dee7193"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

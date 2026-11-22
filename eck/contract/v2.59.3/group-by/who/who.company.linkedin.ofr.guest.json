@@ -1,0 +1,150 @@
+{
+  "case": "who.company.linkedin.ofr.guest",
+  "caller": "guest (Guest)",
+  "title": "company: orderByForRecords on the unreadable field",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], orderByForRecords:[{linkedinLink:{primaryLinkUrl:AscNullsFirst}}], limit:2) { groupByDimensionValues edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "WEBHOOK"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-a286-45a2-a048-8a6a69fdcfe7"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-adff-406f-88c5-d553353db985"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a144-4bbb-b9f3-ff69315c4be4"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-aab2-4e2f-8372-cc2613fb3db8"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-ad76-4b5d-bb4f-8d43a3054af7"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-ae5e-4083-8cb7-7d8b85422d2b"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a4f8-498e-9797-66183ba2b1d4"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a824-47ce-90a9-8cfb80020d2b"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a216-4ad4-aa26-c00e23fd5844"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-aeb1-435d-af27-042ac5a15fb0"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "MANUAL"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-ab10-49f7-8111-5c8e1a7617a6"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a3e6-44a2-ba1a-a9b6a45a529e"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a39f-49ae-b797-efd21321492a"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a023-4180-9da1-6b417beacf0e"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a2da-4948-86af-f8a5cb56bccb"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a6d3-42bc-ac1e-b0c9c1e032db"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a7a0-4d36-8914-735396c68fa5"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a054-4643-b7f7-a921d25c1d32"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a262-43b6-9f8c-87edb0ef0215"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a837-46e1-abc6-1abca9d2fbaa"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

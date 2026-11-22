@@ -1,0 +1,98 @@
+{
+  "case": "dims.person.phones.primaryPhoneCountryCode",
+  "caller": "admin (Admin)",
+  "title": "group person by phones.primaryPhoneCountryCode",
+  "tags": {
+    "part": "dims",
+    "object": "person",
+    "field": "phones.primaryPhoneCountryCode",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[10]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{phones:{primaryPhoneCountryCode:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "totalCount": 72,
+            "groupByDimensionValues": [
+              "AU"
+            ]
+          },
+          {
+            "totalCount": 90,
+            "groupByDimensionValues": [
+              "CA"
+            ]
+          },
+          {
+            "totalCount": 68,
+            "groupByDimensionValues": [
+              "CN"
+            ]
+          },
+          {
+            "totalCount": 90,
+            "groupByDimensionValues": [
+              "ES"
+            ]
+          },
+          {
+            "totalCount": 270,
+            "groupByDimensionValues": [
+              "US"
+            ]
+          },
+          {
+            "totalCount": 144,
+            "groupByDimensionValues": [
+              "FR"
+            ]
+          },
+          {
+            "totalCount": 70,
+            "groupByDimensionValues": [
+              "JP"
+            ]
+          },
+          {
+            "totalCount": 90,
+            "groupByDimensionValues": [
+              "IT"
+            ]
+          },
+          {
+            "totalCount": 180,
+            "groupByDimensionValues": [
+              "GB"
+            ]
+          },
+          {
+            "totalCount": 126,
+            "groupByDimensionValues": [
+              "DE"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

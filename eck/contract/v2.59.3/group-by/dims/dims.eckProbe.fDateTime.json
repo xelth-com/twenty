@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fDateTime",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fDateTime",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fDateTime",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fDateTime:{granularity:DAY,timeZone:\"UTC\"}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 210,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 115,
+            "groupByDimensionValues": [
+              "2024-05-01"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

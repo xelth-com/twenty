@@ -1,0 +1,45 @@
+{
+  "case": "who.company.linkedin.ofr.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "company: orderByForRecords on the unreadable field",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], orderByForRecords:[{linkedinLink:{primaryLinkUrl:AscNullsFirst}}], limit:2) { groupByDimensionValues edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

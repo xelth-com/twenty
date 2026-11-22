@@ -1,0 +1,60 @@
+{
+  "case": "order.opp.closeDate.MONTH.desc",
+  "caller": "admin (Admin)",
+  "title": "closeDate by MONTH ordered Desc",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"UTC\"}}], orderBy:[{closeDate:{orderBy:DescNullsLast,granularity:MONTH}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 32,
+            "groupByDimensionValues": [
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 49,
+            "groupByDimensionValues": [
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 46,
+            "groupByDimensionValues": [
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 23,
+            "groupByDimensionValues": [
+              "2026-11-01"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

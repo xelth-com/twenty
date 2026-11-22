@@ -1,0 +1,48 @@
+{
+  "case": "aggs.field.pets.VetEmail",
+  "caller": "admin (Admin)",
+  "title": "pets by species: every aggregate of the field \"VetEmail\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "pets",
+    "field": "VetEmail"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:5) { groupByDimensionValues countUniqueValuesVetEmail countEmptyVetEmail countNotEmptyVetEmail percentageEmptyVetEmail percentageNotEmptyVetEmail } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "DOG"
+            ],
+            "countUniqueValuesVetEmail": 1,
+            "countEmptyVetEmail": 0,
+            "countNotEmptyVetEmail": 1,
+            "percentageEmptyVetEmail": 0,
+            "percentageNotEmptyVetEmail": 1
+          }
+        ]
+      }
+    }
+  }
+}

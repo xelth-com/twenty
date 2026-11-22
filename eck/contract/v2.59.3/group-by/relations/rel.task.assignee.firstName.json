@@ -1,0 +1,54 @@
+{
+  "case": "rel.task.assignee.firstName",
+  "caller": "admin (Admin)",
+  "title": "task grouped by assignee.name.firstName",
+  "tags": {
+    "part": "relations",
+    "kind": "relation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{assignee:{name:{firstName:true}}}], limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 599,
+            "groupByDimensionValues": [
+              "Jony"
+            ]
+          },
+          {
+            "totalCount": 591,
+            "groupByDimensionValues": [
+              "Tim"
+            ]
+          },
+          {
+            "totalCount": 610,
+            "groupByDimensionValues": [
+              "Phil"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

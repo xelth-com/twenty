@@ -1,0 +1,170 @@
+{
+  "case": "who.company.linkedin.node.ok.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the same records without the unreadable field (control)",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], limit:2) { groupByDimensionValues edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "WEBHOOK"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-aab2-4e2f-8372-cc2613fb3db8",
+                  "name": "Autodesk"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a824-47ce-90a9-8cfb80020d2b",
+                  "name": "Clearwater Analytics"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a952-47d6-b76e-4af362c179a1",
+                  "name": "Grafana Labs"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-aa10-4772-84d3-1faa7522dc5e",
+                  "name": "Fivetran"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a190-454b-b375-dfaf129a0001",
+                  "name": "YML"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a1a0-45de-bba7-b7002b85047c",
+                  "name": "Operative"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a286-45a2-a048-8a6a69fdcfe7",
+                  "name": "[24]7.ai"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-ace0-49c8-ba34-b05618c6dbb9",
+                  "name": "Qualifacts"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a785-464c-a055-4811ac50ace2",
+                  "name": "eGain Corporation"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-ab77-40a6-b62d-83f021a6d121",
+                  "name": "SailPoint"
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "MANUAL"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "20202020-a6cc-4898-8265-3319b2006a17",
+                  "name": "Securiti"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a89d-44f9-ac9c-25e462460cb0",
+                  "name": "VMware"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a1d7-4279-a41a-7530ade05b5b",
+                  "name": "ServiceNow"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-ad85-4b32-b670-b4b020ed0e09",
+                  "name": "Workday"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a120-4ad9-8bf3-58f8691e66ce",
+                  "name": "Intuit"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a023-4180-9da1-6b417beacf0e",
+                  "name": "airSlate"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a2da-4948-86af-f8a5cb56bccb",
+                  "name": "Airtable"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a065-4387-980b-4092a6703336",
+                  "name": "Birdeye"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a3de-4cdd-8ee3-34149cc32272",
+                  "name": "RUCKUS Networks"
+                }
+              },
+              {
+                "node": {
+                  "id": "20202020-a272-41c7-a1ac-59647cbe2bad",
+                  "name": "Demandbase"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

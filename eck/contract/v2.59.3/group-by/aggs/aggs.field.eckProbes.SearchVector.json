@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.SearchVector",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"SearchVector\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "SearchVector"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesSearchVector countEmptySearchVector countNotEmptySearchVector percentageEmptySearchVector percentageNotEmptySearchVector } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesSearchVector": 109,
+            "countEmptySearchVector": 0,
+            "countNotEmptySearchVector": 109,
+            "percentageEmptySearchVector": 0,
+            "percentageNotEmptySearchVector": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesSearchVector": 210,
+            "countEmptySearchVector": 6,
+            "countNotEmptySearchVector": 210,
+            "percentageEmptySearchVector": 0.027777777777777776,
+            "percentageNotEmptySearchVector": 0.9722222222222222
+          }
+        ]
+      }
+    }
+  }
+}

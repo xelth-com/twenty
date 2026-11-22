@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fRating",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fRating",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fRating",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fRating:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "RATING_4"
+            ]
+          },
+          {
+            "totalCount": 216,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.createdBy.workspaceMemberId",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by createdBy.workspaceMemberId",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "createdBy.workspaceMemberId",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdBy:{workspaceMemberId:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 324,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "case": "dims.eckProbe.fLinks.primaryLinkLabel",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fLinks.primaryLinkLabel",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fLinks.primaryLinkLabel",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[6]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fLinks:{primaryLinkLabel:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "One"
+            ]
+          },
+          {
+            "totalCount": 222,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Z"
+            ]
+          },
+          {
+            "totalCount": 98,
+            "groupByDimensionValues": [
+              "Home"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "L"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

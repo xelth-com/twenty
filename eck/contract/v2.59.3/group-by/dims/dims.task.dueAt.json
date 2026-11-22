@@ -1,0 +1,116 @@
+{
+  "case": "dims.task.dueAt",
+  "caller": "admin (Admin)",
+  "title": "group task by dueAt",
+  "tags": {
+    "part": "dims",
+    "object": "task",
+    "field": "dueAt",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[13]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{dueAt:{granularity:DAY,timeZone:\"UTC\"}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              "2026-11-23"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-11-28"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "2026-11-26"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "2026-11-22"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-11-30"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-12-02"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "2026-11-21"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-12-03"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "2026-11-20"
+            ]
+          },
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              "2026-11-25"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-12-09"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "2026-11-24"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

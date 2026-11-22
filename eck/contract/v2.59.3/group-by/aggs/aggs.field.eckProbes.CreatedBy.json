@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.CreatedBy",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"CreatedBy\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "CreatedBy"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesCreatedBy countEmptyCreatedBy countNotEmptyCreatedBy percentageEmptyCreatedBy percentageNotEmptyCreatedBy } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesCreatedBy": 3,
+            "countEmptyCreatedBy": 0,
+            "countNotEmptyCreatedBy": 109,
+            "percentageEmptyCreatedBy": 0,
+            "percentageNotEmptyCreatedBy": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesCreatedBy": 3,
+            "countEmptyCreatedBy": 0,
+            "countNotEmptyCreatedBy": 216,
+            "percentageEmptyCreatedBy": 0,
+            "percentageNotEmptyCreatedBy": 1
+          }
+        ]
+      }
+    }
+  }
+}

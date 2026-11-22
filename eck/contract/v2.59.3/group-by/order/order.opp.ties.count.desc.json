@@ -1,0 +1,60 @@
+{
+  "case": "order.opp.ties.count.desc",
+  "caller": "admin (Admin)",
+  "title": "createdBy.name ordered by totalCount Desc",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{createdBy:{name:true}}], orderBy:[{aggregate:{totalCount:DescNullsLast}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 38,
+            "groupByDimensionValues": [
+              "Jony Ive"
+            ]
+          },
+          {
+            "totalCount": 38,
+            "groupByDimensionValues": [
+              "Phil Schiler"
+            ]
+          },
+          {
+            "totalCount": 37,
+            "groupByDimensionValues": [
+              "Jane Austen"
+            ]
+          },
+          {
+            "totalCount": 37,
+            "groupByDimensionValues": [
+              "Tim Apple"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
