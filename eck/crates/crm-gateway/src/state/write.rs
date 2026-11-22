@@ -105,13 +105,15 @@ fn by_name(why: impl AsRef<str>) -> StateVerdict {
 }
 
 impl StateServing {
-    /// A request whose root fields include one of the seventeen view mutations (`top` is every root field, in order).
+    /// A request whose root fields include one of the seventeen view mutations (`top` is every root field, resolved through
+    /// fragments, in order; `in_fragment`: a fragment stands at the root of the operation).
     pub(super) async fn view_write(
         self: &Arc<Self>,
         query: &str,
         operation_name: Option<&str>,
         variables: &Value,
         top: &[String],
+        in_fragment: bool,
         callers: Option<&dyn Callers>,
     ) -> StateVerdict {
         if top.len() != 1 {
@@ -128,6 +130,12 @@ impl StateServing {
                     top.join(", ")
                 )
             });
+        }
+        if in_fragment {
+            return by_name(format!(
+                "{}: a view mutation inside a fragment at the root of the document is not served; the recordings show it only as the one root field of the operation",
+                top.join(", ")
+            ));
         }
         let Some(callers) = callers else {
             return by_name(

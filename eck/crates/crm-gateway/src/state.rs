@@ -15,16 +15,23 @@
 //! request that cannot be told apart from a mutation (not one JSON object with a query, a file
 //! upload) marks the state stale too; one that the reference would reject at once (a document that
 //! does not parse) does not.
+//!
+//! **No reference, no mark** (WP-064 stage 3, part A). With no upstream configured nothing is ever
+//! marked stale: what would be forwarded is refused by name before any write. A document whose root
+//! fields, resolved through fragments, include a view mutation goes to the native route (never
+//! forwarded, never a mark); a JSON array (a batch) holding a view mutation in any element is
+//! refused whole by name.
 
 mod write;
 
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 use std::time::SystemTime;
 
 use anyhow::{bail, Context};
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::State;
-use crm_state::query::{collect_fields, parse, pick_operation, OpKind};
+use crm_state::query::{collect_fields, parse, pick_operation, OpKind, Operation};
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
@@ -269,16 +276,32 @@ impl StateServing {
     }
 
     /// A `POST /metadata` that is not a JSON document the layer can read (a file upload, a batch):
-    /// it may change state, so the state is marked stale; the request is forwarded.
-    pub async fn note_unreadable(&self, what: &str) -> StateVerdict {
-        match self
-            .stale(format!(
-                "a /metadata request that is {what} may change workspace state"
-            ))
-            .await
-        {
-            Ok(()) => StateVerdict::Forward,
-            Err(refused) => refused,
+    /// it may change state, so the state is marked stale; the request is forwarded. With no reference
+    /// configured it is refused by name instead, and nothing is marked (WP-064 stage 3, part A).
+    pub async fn note_unreadable(&self, what: &str, upstream: Upstream) -> StateVerdict {
+        self.forward_marked(
+            format!("a /metadata request that is {what} may change workspace state"),
+            upstream,
+        )
+        .await
+    }
+
+    /// A request that may change workspace state goes to the reference: the state is marked stale first, then it is
+    /// forwarded. With **no reference configured** it is refused by name before any write: a reference that does not exist
+    /// cannot have changed, and the stored state is the truth.
+    async fn forward_marked(&self, reason: String, upstream: Upstream) -> StateVerdict {
+        match upstream {
+            Upstream::None => {
+                let why = format!(
+                    "{reason}; it would be forwarded, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set): nothing is marked"
+                );
+                info!(%why, "refused: no upstream");
+                StateVerdict::Refused(refusal(&why))
+            }
+            Upstream::Configured => match self.stale(reason).await {
+                Ok(()) => StateVerdict::Forward,
+                Err(refused) => refused,
+            },
         }
     }
 
@@ -296,11 +319,42 @@ impl StateServing {
         locale: Option<&str>,
         callers: Option<&dyn Callers>,
     ) -> StateVerdict {
-        let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
-            return self.note_unreadable("not one JSON object").await;
+        self.route(body, locale, callers, Upstream::Configured)
+            .await
+    }
+
+    /// `handle`, told whether a reference server is configured behind the gateway (`upstream`): with none, nothing is ever
+    /// marked stale - what would be forwarded is refused by name before any write (WP-064 stage 3, part A).
+    pub async fn route(
+        self: &Arc<Self>,
+        body: &[u8],
+        locale: Option<&str>,
+        callers: Option<&dyn Callers>,
+        upstream: Upstream,
+    ) -> StateVerdict {
+        let request = match serde_json::from_slice::<Value>(body) {
+            Ok(Value::Object(request)) => request,
+            // a batch: if any element is a view mutation the whole body is refused by name; one that holds none keeps the
+            // old rule (mark, forward) when there is a reference to forward it to
+            Ok(Value::Array(items)) => {
+                if let Some(names) = items.iter().find_map(view_mutations_of) {
+                    info!(mutations = %names.join(","), "refused: a batch that holds a view mutation");
+                    return StateVerdict::Refused(refusal(&format!(
+                        "a batch (a JSON array of {} operations) that holds a view mutation ({}) is not served: one view mutation per request, as observed",
+                        items.len(),
+                        names.join(", ")
+                    )));
+                }
+                return self
+                    .note_unreadable("a batch (a JSON array)", upstream)
+                    .await;
+            }
+            _ => return self.note_unreadable("not one JSON object", upstream).await,
         };
         let Some(query) = request.get("query").and_then(Value::as_str) else {
-            return self.note_unreadable("not a GraphQL document").await;
+            return self
+                .note_unreadable("not a GraphQL document", upstream)
+                .await;
         };
         let operation_name = request.get("operationName").and_then(Value::as_str);
         let variables = request.get("variables").cloned().unwrap_or(Value::Null);
@@ -314,20 +368,26 @@ impl StateServing {
         match op.kind {
             OpKind::Subscription => StateVerdict::Forward,
             OpKind::Mutation => {
-                // a document whose root fields include one of the seventeen view mutations is a view write (or refused by
-                // name), never forwarded: the reference is not to learn of it, and the copy is the truth
-                let top: Option<Vec<String>> = op
-                    .selection
-                    .items
-                    .iter()
-                    .map(|i| match i {
-                        graphql_parser::query::Selection::Field(f) => Some(f.name.clone()),
-                        _ => None,
-                    })
-                    .collect();
-                if let Some(top) = top.filter(|t| t.iter().any(|n| write::is_view_mutation(n))) {
+                // a document whose root fields, resolved through fragments (named and inline), include one of the seventeen
+                // view mutations is a view write (or refused by name), never forwarded and never a reason for the mark: the
+                // reference is not to learn of it, and the copy is the truth
+                let top = root_field_names(&op);
+                if top.iter().any(|n| write::is_view_mutation(n)) {
+                    // a fragment at the root is a shape the recordings never show: refused by name on the native route
+                    let in_fragment = op
+                        .selection
+                        .items
+                        .iter()
+                        .any(|i| !matches!(i, graphql_parser::query::Selection::Field(_)));
                     return self
-                        .view_write(query, operation_name, &variables, &top, callers)
+                        .view_write(
+                            query,
+                            operation_name,
+                            &variables,
+                            &top,
+                            in_fragment,
+                            callers,
+                        )
                         .await;
                 }
                 let roots = self
@@ -348,26 +408,21 @@ impl StateServing {
                         info!(operations = %names.join(","), "forwarded: a mutation that changes no workspace state");
                         StateVerdict::Forward
                     }
-                    Some(names) => match self
-                        .stale(format!(
-                            "a forwarded /metadata mutation: {}",
-                            names.join(",")
-                        ))
-                        .await
-                    {
-                        Ok(()) => StateVerdict::Forward,
-                        Err(refused) => refused,
-                    },
-                    None => match self
-                        .stale(
-                            "a forwarded /metadata mutation whose root fields could not be told"
-                                .into(),
+                    Some(names) => {
+                        self.forward_marked(
+                            format!("a forwarded /metadata mutation: {}", names.join(",")),
+                            upstream,
                         )
                         .await
-                    {
-                        Ok(()) => StateVerdict::Forward,
-                        Err(refused) => refused,
-                    },
+                    }
+                    None => {
+                        self.forward_marked(
+                            "a forwarded /metadata mutation whose root fields could not be told"
+                                .into(),
+                            upstream,
+                        )
+                        .await
+                    }
                 }
             }
             OpKind::Query => {
@@ -439,6 +494,73 @@ impl StateServing {
             }
         }
     }
+}
+
+/// Whether a reference server is configured behind the gateway (`ECK_CRM_UPSTREAM`): with none, whatever would be forwarded is
+/// refused by name, and nothing is ever marked stale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Upstream {
+    Configured,
+    None,
+}
+
+/// The root fields of an operation, **resolved through fragments**: a named fragment spread is entered (once; an unknown
+/// fragment is the reference's validation error and contributes nothing), an inline fragment too, whatever its type
+/// condition or directives - a view mutation hidden under either is still a view mutation. No schema is needed, and the walk
+/// is iterative (no depth to exhaust).
+fn root_field_names(op: &Operation<'_>) -> Vec<String> {
+    resolved_roots(op.selection, &op.fragments)
+}
+
+fn resolved_roots<'d>(
+    selection: &'d crm_state::query::Sel,
+    fragments: &HashMap<&'d str, &'d crm_state::query::FragDef>,
+) -> Vec<String> {
+    use graphql_parser::query::Selection;
+    let mut out = Vec::new();
+    let mut entered: HashSet<&str> = HashSet::new();
+    // the items still to see, in reverse, so that the names come out in the document's order
+    let mut todo: Vec<&Selection<'static, String>> = selection.items.iter().rev().collect();
+    while let Some(item) = todo.pop() {
+        match item {
+            Selection::Field(f) => out.push(f.name.clone()),
+            Selection::FragmentSpread(s) => {
+                if let Some(f) = fragments.get(s.fragment_name.as_str()) {
+                    if entered.insert(f.name.as_str()) {
+                        todo.extend(f.selection_set.items.iter().rev());
+                    }
+                }
+            }
+            Selection::InlineFragment(i) => todo.extend(i.selection_set.items.iter().rev()),
+        }
+    }
+    out
+}
+
+/// The view mutations of one element of a batch: every mutation operation of its document, its root fields resolved through
+/// fragments. `None` when it holds none (or is no document that could run one).
+fn view_mutations_of(item: &Value) -> Option<Vec<String>> {
+    use graphql_parser::query::{Definition, OperationDefinition};
+    let doc = parse(item.get("query")?.as_str()?).ok()?;
+    let fragments: HashMap<&str, &crm_state::query::FragDef> = doc
+        .definitions
+        .iter()
+        .filter_map(|d| match d {
+            Definition::Fragment(f) => Some((f.name.as_str(), f)),
+            _ => None,
+        })
+        .collect();
+    let found: Vec<String> = doc
+        .definitions
+        .iter()
+        .filter_map(|d| match d {
+            Definition::Operation(OperationDefinition::Mutation(m)) => Some(&m.selection_set),
+            _ => None,
+        })
+        .flat_map(|s| resolved_roots(s, &fragments))
+        .filter(|n| write::is_view_mutation(n))
+        .collect();
+    (!found.is_empty()).then_some(found)
 }
 
 /// What to say about a stored state that is not of the format this gateway reads.

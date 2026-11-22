@@ -517,6 +517,41 @@ fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
     });
 }
 
+/// WP-064 stage 3, part A: a view mutation inside a fragment at the root (named, inline, or beside another field) goes to the
+/// native route even for a caller who may write views, and is refused there by name: no store call, no frame, nothing forwarded.
+#[test]
+fn a_view_mutation_in_a_root_fragment_is_refused_by_name_with_no_store_call() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let field = "updateView(id: $id, input: $input) { id name }";
+        for query in [
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ...F }} fragment F on Mutation {{ {field} }}"),
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ... on Mutation {{ {field} }} }}"),
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ... {{ {field} }} }}"),
+        ] {
+            let body = json!({"query": query, "variables": {"id": V1, "input": {"name": "Through a fragment"}}})
+                .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert!(
+                    b["errors"][0]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains("fragment"),
+                    "{query}: {b}"
+                ),
+                other => panic!("{query}: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+    });
+}
+
 #[test]
 fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
     run(async {
