@@ -88,6 +88,9 @@ impl std::fmt::Display for Refused {
 }
 
 struct Entry {
+    /// This registration's own identity: a stream id can be registered again once an earlier registration of it was taken
+    /// out (a full channel), and the guard of the earlier one must not remove the newer (WP-064 stage 3, part H).
+    serial: u64,
     session: String,
     /// The workspace of the session: the frames of a write go to every stream of it.
     workspace: String,
@@ -112,6 +115,8 @@ pub struct Published {
 #[derive(Default)]
 struct Inner {
     streams: HashMap<String, Entry>,
+    /// The serial of the last registration.
+    serial: u64,
 }
 
 /// The open streams.
@@ -175,9 +180,12 @@ impl Streams {
         }
         let (tx, rx) = mpsc::channel(self.caps.queued.max(1));
         let cut = Arc::new(AtomicBool::new(false));
+        inner.serial += 1;
+        let serial = inner.serial;
         inner.streams.insert(
             stream_id.to_owned(),
             Entry {
+                serial,
                 session: session.to_owned(),
                 workspace: workspace.to_owned(),
                 queries: HashSet::new(),
@@ -189,6 +197,7 @@ impl Streams {
         Ok(Guard {
             streams: self.clone(),
             id: stream_id.to_owned(),
+            serial,
             typename,
             rx: Some(rx),
             cut,
@@ -311,6 +320,8 @@ impl Streams {
 pub struct Guard {
     streams: Arc<Streams>,
     id: String,
+    /// The registration this guard holds; another registration of the same id is not its to remove.
+    serial: u64,
     typename: bool,
     rx: Option<mpsc::Receiver<String>>,
     cut: Arc<AtomicBool>,
@@ -324,7 +335,14 @@ impl Guard {
 
 impl Drop for Guard {
     fn drop(&mut self) {
-        self.streams.lock().streams.remove(&self.id);
+        let mut inner = self.streams.lock();
+        if inner
+            .streams
+            .get(&self.id)
+            .is_some_and(|e| e.serial == self.serial)
+        {
+            inner.streams.remove(&self.id);
+        }
     }
 }
 
@@ -894,5 +912,40 @@ mod tests {
             tokio::time::timeout(wait, body.next()).await,
             Ok(None)
         ));
+    }
+
+    /// WP-064 stage 3, part H: the guard of a stream that was taken out (its channel was full) does not remove a newer
+    /// registration of the same id when it is dropped; the newer one still receives the next frame.
+    #[tokio::test]
+    async fn the_guard_of_an_evicted_stream_does_not_remove_a_newer_registration_of_its_id() {
+        let streams = Streams::new(Caps {
+            queued: 1,
+            ..caps()
+        });
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        let old = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let sent = streams.publish("w", &[frame.clone(), frame.clone()]);
+        assert_eq!(
+            (sent.delivered, sent.closed),
+            (0, 1),
+            "the full stream is taken out"
+        );
+        // the client reconnects with the same id while the old response body still exists
+        let mut new = opened(&streams, "s-1", "w");
+        let wait = Duration::from_secs(5);
+        chunk(&mut new, wait).await.unwrap();
+        chunk(&mut new, wait).await.unwrap();
+        drop(old);
+        assert_eq!(
+            streams.open_count(),
+            1,
+            "the newer registration is still there"
+        );
+        let sent = streams.publish("w", std::slice::from_ref(&frame));
+        assert_eq!((sent.delivered, sent.closed), (1, 0));
+        assert_eq!(
+            chunk(&mut new, wait).await.unwrap(),
+            frame_text("s-1", false, &frame)
+        );
     }
 }

@@ -827,3 +827,11 @@ So: a subscriber who may not read a view's object is sent the view's events, the
 Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_queued` (the other session's stream still gets its frame), `a_stream_ends_when_its_session_expires`. A revocation made by another process (the CLI) is seen at the next frame or tick: the per-frame check is what makes "nothing more" hold there.
 
 **To keep it true:** no frame may leave `respond` without the two checks; anything new that ends a session must call `session_ended` (or rely on the per-frame check).
+
+### H. A stream's registration has its own identity
+
+**The failing test** (`stream.rs` `the_guard_of_an_evicted_stream_does_not_remove_a_newer_registration_of_its_id`: a stream whose channel is full is taken out; the client opens the same id again while the old response body still exists; the old guard is dropped; the next frame is published): on the code after G the old guard's drop removed the **newer** registration (`open_count` 0, the next publish delivered to no stream).
+
+**The fix** (`stream.rs`): every registration gets a serial (`Inner::serial`, one more per `open_in`); the guard holds it, and its drop removes the entry of its id only when the entry's serial is its own.
+
+**To keep it true:** anything that removes a registration on behalf of a guard must compare the serial; the registry's own removals (full channel, `close_*`) remove by id, which is right because they act on the entry they hold at that moment.
