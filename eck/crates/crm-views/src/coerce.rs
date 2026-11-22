@@ -46,13 +46,15 @@ fn osa(a: &[char], b: &[char]) -> usize {
     for (i, row) in d.iter_mut().enumerate() {
         row[0] = i;
     }
-    for j in 0..=b.len() {
-        d[0][j] = j;
+    for (j, cell) in d[0].iter_mut().enumerate() {
+        *cell = j;
     }
     for i in 1..=a.len() {
         for j in 1..=b.len() {
             let cost = usize::from(a[i - 1] != b[j - 1]);
-            let mut v = (d[i - 1][j] + 1).min(d[i][j - 1] + 1).min(d[i - 1][j - 1] + cost);
+            let mut v = (d[i - 1][j] + 1)
+                .min(d[i][j - 1] + 1)
+                .min(d[i - 1][j - 1] + cost);
             if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
                 v = v.min(d[i - 2][j - 2] + 1);
             }
@@ -107,7 +109,11 @@ fn value(rules: &Rules, ty: &str, v: &Value) -> Res<Value> {
             _ => rules.refuse("coerce.float", &[("value", &inspect(v))]),
         },
         "Int" => match v {
-            Value::Number(n) if n.is_i64() && n.as_i64().is_some_and(|i| i.abs() <= i64::from(i32::MAX)) => Ok(v.clone()),
+            Value::Number(n)
+                if n.is_i64() && n.as_i64().is_some_and(|i| i.abs() <= i64::from(i32::MAX)) =>
+            {
+                Ok(v.clone())
+            }
             Value::Number(n) if n.is_i64() => unsupported("not-observed", "an Int outside 32 bits"),
             _ => rules.refuse("coerce.int", &[("value", &inspect(v))]),
         },
@@ -118,8 +124,14 @@ fn value(rules: &Rules, ty: &str, v: &Value) -> Res<Value> {
         },
         "JSON" => Ok(v.clone()),
         name => {
-            if let Some(values) = rules.get(&format!("enums.{name}")).and_then(Value::as_array) {
-                let options: Vec<String> = values.iter().filter_map(|x| x.as_str().map(str::to_string)).collect();
+            if let Some(values) = rules
+                .get(&format!("enums.{name}"))
+                .and_then(Value::as_array)
+            {
+                let options: Vec<String> = values
+                    .iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect();
                 let Value::String(s) = v else {
                     return unsupported("not-observed", "an enum value that is not a string");
                 };
@@ -130,23 +142,39 @@ fn value(rules: &Rules, ty: &str, v: &Value) -> Res<Value> {
                 if sug.is_empty() {
                     return rules.refuse("coerce.enum", &[("value", s), ("enum", name)]);
                 }
-                return rules.refuse("coerce.enum-suggest", &[("value", s), ("enum", name), ("list", &or_list(&sug))]);
+                return rules.refuse(
+                    "coerce.enum-suggest",
+                    &[("value", s), ("enum", name), ("list", &or_list(&sug))],
+                );
             }
-            let Some(fields) = rules.get(&format!("types.{name}")).and_then(Value::as_array) else {
-                return unsupported("not-observed", format!("a type {name} the schema of the data file does not hold"));
+            let Some(fields) = rules
+                .get(&format!("types.{name}"))
+                .and_then(Value::as_array)
+            else {
+                return unsupported(
+                    "not-observed",
+                    format!("a type {name} the schema of the data file does not hold"),
+                );
             };
             let Value::Object(obj) = v else {
-                return unsupported("not-observed", "an input object expected, something else given");
+                return unsupported(
+                    "not-observed",
+                    "an input object expected, something else given",
+                );
             };
             let mut out = Map::new();
             for f in fields {
-                let (Some(fname), Some(ftype)) = (f.get("name").and_then(Value::as_str), f.get("type").and_then(Value::as_str)) else {
+                let (Some(fname), Some(ftype)) = (
+                    f.get("name").and_then(Value::as_str),
+                    f.get("type").and_then(Value::as_str),
+                ) else {
                     continue;
                 };
                 match obj.get(fname) {
                     None => {
                         if ftype.ends_with('!') {
-                            return rules.refuse("coerce.required", &[("name", fname), ("type", ftype)]);
+                            return rules
+                                .refuse("coerce.required", &[("name", fname), ("type", ftype)]);
                         }
                     }
                     Some(x) => {
@@ -155,7 +183,10 @@ fn value(rules: &Rules, ty: &str, v: &Value) -> Res<Value> {
                 }
             }
             for k in obj.keys() {
-                if !fields.iter().any(|f| f.get("name").and_then(Value::as_str) == Some(k)) {
+                if !fields
+                    .iter()
+                    .any(|f| f.get("name").and_then(Value::as_str) == Some(k))
+                {
                     return rules.refuse("coerce.unknown-field", &[("name", k), ("type", name)]);
                 }
             }
@@ -166,16 +197,27 @@ fn value(rules: &Rules, ty: &str, v: &Value) -> Res<Value> {
 
 /// The arguments of a mutation, coerced: `{ <argument>: value }`. Variables the mutation does not declare are ignored.
 pub fn arguments(rules: &Rules, mutation: &str, variables: &Value) -> Res<Map<String, Value>> {
-    let Some(args) = rules.get(&format!("mutations.{mutation}.args")).and_then(Value::as_array) else {
-        return unsupported("mutation-not-served", format!("{mutation} is not one of the mutations of the frontend"));
+    let Some(args) = rules
+        .get(&format!("mutations.{mutation}.args"))
+        .and_then(Value::as_array)
+    else {
+        return unsupported(
+            "mutation-not-served",
+            format!("{mutation} is not one of the mutations of the frontend"),
+        );
     };
     let mut out = Map::new();
     for a in args {
-        let (Some(name), Some(ty)) = (a.get("name").and_then(Value::as_str), a.get("type").and_then(Value::as_str)) else {
+        let (Some(name), Some(ty)) = (
+            a.get("name").and_then(Value::as_str),
+            a.get("type").and_then(Value::as_str),
+        ) else {
             continue;
         };
         match variables.get(name) {
-            None if ty.ends_with('!') => return unsupported("not-observed", format!("the variable {name} is missing")),
+            None if ty.ends_with('!') => {
+                return unsupported("not-observed", format!("the variable {name} is missing"))
+            }
             None => {}
             Some(v) => {
                 out.insert(name.to_string(), value(rules, ty, v)?);

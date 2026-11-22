@@ -55,7 +55,10 @@ pub enum Stop {
 pub type Res<T> = Result<T, Stop>;
 
 pub fn unsupported<T>(code: &'static str, detail: impl Into<String>) -> Res<T> {
-    Err(Stop::Unsupported(Unsupported { code, detail: detail.into() }))
+    Err(Stop::Unsupported(Unsupported {
+        code,
+        detail: detail.into(),
+    }))
 }
 
 impl Rules {
@@ -65,7 +68,9 @@ impl Rules {
     }
 
     pub fn from_json(text: &str) -> Result<Rules, serde_json::Error> {
-        Ok(Rules { raw: serde_json::from_str(text)? })
+        Ok(Rules {
+            raw: serde_json::from_str(text)?,
+        })
     }
 
     /// A path of the data file, `a.b.c`.
@@ -85,7 +90,11 @@ impl Rules {
     pub fn str_list(&self, path: &str) -> Vec<String> {
         self.get(path)
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
@@ -94,7 +103,9 @@ impl Rules {
     }
 
     pub fn has_in_list(&self, path: &str, item: &str) -> bool {
-        self.get(path).and_then(Value::as_array).is_some_and(|a| a.iter().any(|x| x.as_str() == Some(item)))
+        self.get(path)
+            .and_then(Value::as_array)
+            .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(item)))
     }
 
     // ---- the four forms ------------------------------------------------------------------------------------------------------
@@ -112,9 +123,18 @@ impl Rules {
         let Some(r) = self.entry("refusals", key) else {
             return unsupported("not-observed", format!("no recorded refusal {key}"));
         };
-        let text = |k: &str| r.get(k).and_then(Value::as_str).map(|t| Self::fill(t, params));
-        let (Some(message), Some(code), Some(friendly)) = (text("message"), text("code"), text("userFriendlyMessage")) else {
-            return unsupported("not-observed", format!("the recorded refusal {key} is incomplete"));
+        let text = |k: &str| {
+            r.get(k)
+                .and_then(Value::as_str)
+                .map(|t| Self::fill(t, params))
+        };
+        let (Some(message), Some(code), Some(friendly)) =
+            (text("message"), text("code"), text("userFriendlyMessage"))
+        else {
+            return unsupported(
+                "not-observed",
+                format!("the recorded refusal {key} is incomplete"),
+            );
         };
         let status = r.get("status").and_then(Value::as_u64).unwrap_or(200) as u16;
         let mut ext = Map::new();
@@ -122,7 +142,11 @@ impl Rules {
             ext.insert("http".into(), json!({"status": 400}));
             ext.insert("code".into(), json!(code));
             if r.get("carriesValue").and_then(Value::as_bool) == Some(true) {
-                let value = params.iter().find(|(k, _)| *k == "value").map(|(_, v)| *v).unwrap_or_default();
+                let value = params
+                    .iter()
+                    .find(|(k, _)| *k == "value")
+                    .map(|(_, v)| *v)
+                    .unwrap_or_default();
                 ext.insert("value".into(), json!(value));
             }
             ext.insert("userFriendlyMessage".into(), json!(friendly));
@@ -135,7 +159,11 @@ impl Rules {
             ext.insert("userFriendlyMessage".into(), json!(friendly));
             json!({"errors": [{"message": message, "extensions": Value::Object(ext)}], "data": null})
         };
-        Ok(Stop::Refuse(Refusal { key: key.to_string(), status, body }))
+        Ok(Stop::Refuse(Refusal {
+            key: key.to_string(),
+            status,
+            body,
+        }))
     }
 
     /// The same, as an error to return.
@@ -145,8 +173,15 @@ impl Rules {
 
     /// `METADATA_VALIDATION_FAILED`: the entries (one per row that failed) with their inner errors, in order.
     pub fn validation<T>(&self, operation: &str, entries: &[Entry]) -> Res<T> {
-        let Some(headline) = self.get("validation.headlines").and_then(|h| h.get(operation)).and_then(Value::as_str) else {
-            return unsupported("not-observed", format!("no recorded validation headline for {operation}"));
+        let Some(headline) = self
+            .get("validation.headlines")
+            .and_then(|h| h.get(operation))
+            .and_then(Value::as_str)
+        else {
+            return unsupported(
+                "not-observed",
+                format!("no recorded validation headline for {operation}"),
+            );
         };
         let mut by_name: Vec<(String, Vec<Value>)> = Vec::new();
         let mut first_friendly: Option<String> = None;
@@ -157,20 +192,39 @@ impl Rules {
                 let Some(i) = self.entry("inner_errors", key) else {
                     return unsupported("not-observed", format!("no recorded inner error {key}"));
                 };
-                let text = |k: &str| i.get(k).and_then(Value::as_str).map(|t| Self::fill(t, params));
+                let text = |k: &str| {
+                    i.get(k)
+                        .and_then(Value::as_str)
+                        .map(|t| Self::fill(t, params))
+                };
                 let (Some(code), Some(message)) = (i.get("code").cloned(), text("message")) else {
-                    return unsupported("not-observed", format!("the inner error {key} is incomplete"));
+                    return unsupported(
+                        "not-observed",
+                        format!("the inner error {key} is incomplete"),
+                    );
                 };
                 let friendly = text("userFriendlyMessage");
                 if first_friendly.is_none() {
                     first_friendly = friendly.clone();
                 }
-                inner.push(json!({"code": code, "message": message, "userFriendlyMessage": friendly}));
+                inner.push(
+                    json!({"code": code, "message": message, "userFriendlyMessage": friendly}),
+                );
             }
             let mut fmi = Map::new();
-            let keys = self.get("validation.flatEntityMinimalInformationKeys").and_then(|k| k.get(e.metadata_name.as_str())).and_then(Value::as_array);
+            let keys = self
+                .get("validation.flatEntityMinimalInformationKeys")
+                .and_then(|k| k.get(e.metadata_name.as_str()))
+                .and_then(Value::as_array);
             for k in keys.into_iter().flatten().filter_map(Value::as_str) {
-                fmi.insert(k.to_string(), e.identifiers.get(k).cloned().map(Value::String).unwrap_or(Value::Null));
+                fmi.insert(
+                    k.to_string(),
+                    e.identifiers
+                        .get(k)
+                        .cloned()
+                        .map(Value::String)
+                        .unwrap_or(Value::Null),
+                );
             }
             let item = json!({"status": "fail", "errors": inner, "flatEntityMinimalInformation": Value::Object(fmi),
                 "metadataName": e.metadata_name, "type": e.verb});
@@ -190,12 +244,20 @@ impl Rules {
             errors.insert(n, Value::Array(l));
         }
         let many = self.string("validation.manyMessage").unwrap_or_default();
-        let friendly = if total > 1 { many } else { first_friendly.unwrap_or_default() };
+        let friendly = if total > 1 {
+            many
+        } else {
+            first_friendly.unwrap_or_default()
+        };
         let body = json!({"errors": [{"message": headline, "extensions": {
             "code": "METADATA_VALIDATION_FAILED", "errors": Value::Object(errors), "summary": Value::Object(summary),
             "userFriendlyMessage": friendly, "message": format!("Validation failed for {}", counted.join(", "))}}],
             "data": null});
-        Err(Stop::Refuse(Refusal { key: "validation".into(), status: 200, body }))
+        Err(Stop::Refuse(Refusal {
+            key: "validation".into(),
+            status: 200,
+            body,
+        }))
     }
 }
 
@@ -211,7 +273,12 @@ pub struct Entry {
 
 impl Entry {
     pub fn new(metadata_name: &str, verb: &'static str) -> Entry {
-        Entry { metadata_name: metadata_name.into(), verb, errors: Vec::new(), identifiers: BTreeMap::new() }
+        Entry {
+            metadata_name: metadata_name.into(),
+            verb,
+            errors: Vec::new(),
+            identifiers: BTreeMap::new(),
+        }
     }
 
     pub fn error(mut self, key: &str) -> Entry {

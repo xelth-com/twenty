@@ -336,7 +336,9 @@ impl Row {
             Kind::ViewSort => Row::ViewSort(serde_json::from_value(v)?),
             Kind::ViewGroup => Row::ViewGroup(serde_json::from_value(v)?),
             Kind::ViewFieldGroup => {
-                return Err(serde::de::Error::custom("view field groups are not rows of this rule"))
+                return Err(serde::de::Error::custom(
+                    "view field groups are not rows of this rule",
+                ))
             }
         })
     }

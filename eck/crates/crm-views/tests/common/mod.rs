@@ -13,13 +13,15 @@ use std::path::PathBuf;
 
 use crm_views::rows::{Kind, Row};
 use crm_views::{
-    apply, Caller, CallerKind, Context, FieldMeta, Meta, Mutation, ObjectMeta, Outcome, Rules, Source, Stored,
-    ViewFieldGroupRef, ViewRow,
+    apply, Caller, CallerKind, Context, FieldMeta, Meta, Mutation, ObjectMeta, Outcome, Rules,
+    Source, Stored, ViewFieldGroupRef, ViewRow,
 };
 use serde_json::{Map, Value};
 
 pub fn eck(path: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(path)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(path)
 }
 
 pub fn read(path: PathBuf) -> Value {
@@ -72,7 +74,14 @@ impl Unify {
 }
 
 fn is_uuid(s: &str) -> bool {
-    s.len() == 36 && s.bytes().enumerate().all(|(i, c)| if [8, 13, 18, 23].contains(&i) { c == b'-' } else { c.is_ascii_hexdigit() })
+    s.len() == 36
+        && s.bytes().enumerate().all(|(i, c)| {
+            if [8, 13, 18, 23].contains(&i) {
+                c == b'-'
+            } else {
+                c.is_ascii_hexdigit()
+            }
+        })
 }
 
 fn is_time(s: &str) -> bool {
@@ -81,7 +90,14 @@ fn is_time(s: &str) -> bool {
 
 /// `exp` (recorded) against `mine`. `strict`: the same keys (a refusal); otherwise the keys of `exp` are the projection of a selection.
 /// `skip_null_keys`: keys the import does not have, which are `null` in a row the rule read from the world.
-pub fn eq(exp: &Value, mine: &Value, strict: bool, skip_null: &[String], u: &mut Unify, path: &str) -> Result<(), String> {
+pub fn eq(
+    exp: &Value,
+    mine: &Value,
+    strict: bool,
+    skip_null: &[String],
+    u: &mut Unify,
+    path: &str,
+) -> Result<(), String> {
     match (exp, mine) {
         (Value::Object(e), Value::Object(m)) => {
             for (k, ev) in e {
@@ -92,7 +108,8 @@ pub fn eq(exp: &Value, mine: &Value, strict: bool, skip_null: &[String], u: &mut
                 match m.get(k) {
                     None => return Err(format!("{p}: missing in the rule's answer")),
                     Some(Value::Null) if skip_null.contains(k) && !ev.is_null() => {}
-                    Some(Value::Null) if path.contains("flatEntityMinimalInformation") && !ev.is_null() => {}
+                    Some(Value::Null)
+                        if path.contains("flatEntityMinimalInformation") && !ev.is_null() => {}
                     Some(mv) => eq(ev, mv, strict, skip_null, u, &p)?,
                 }
             }
@@ -107,16 +124,26 @@ pub fn eq(exp: &Value, mine: &Value, strict: bool, skip_null: &[String], u: &mut
         }
         (Value::Array(e), Value::Array(m)) => {
             if e.len() != m.len() {
-                return Err(format!("{path}: {} items recorded, {} made", e.len(), m.len()));
+                return Err(format!(
+                    "{path}: {} items recorded, {} made",
+                    e.len(),
+                    m.len()
+                ));
             }
             let keyed = |v: &Value| v.get("id").and_then(Value::as_str).map(str::to_string);
-            if e.iter().all(|x| keyed(x).is_some()) && m.iter().all(|x| keyed(x).is_some()) && !path.ends_with("/properties/updatedFields") {
+            if e.iter().all(|x| keyed(x).is_some())
+                && m.iter().all(|x| keyed(x).is_some())
+                && !path.ends_with("/properties/updatedFields")
+            {
                 // lists of rows: by id where the id is known, then in order
                 let mut free: Vec<&Value> = m.iter().collect();
                 let mut rest: Vec<&Value> = Vec::new();
                 for x in e {
                     let id = keyed(x).unwrap_or_default();
-                    if let Some(pos) = free.iter().position(|y| keyed(y).as_deref() == Some(id.as_str())) {
+                    if let Some(pos) = free
+                        .iter()
+                        .position(|y| keyed(y).as_deref() == Some(id.as_str()))
+                    {
                         let y = free.remove(pos);
                         eq(x, y, strict, skip_null, u, &format!("{path}[{id}]"))?;
                     } else {
@@ -141,7 +168,9 @@ pub fn eq(exp: &Value, mine: &Value, strict: bool, skip_null: &[String], u: &mut
                 if (is_uuid(a)) && u.bind(a, b) {
                     Ok(())
                 } else {
-                    Err(format!("{path}: recorded {a}, the rule made {b}, which does not stand for it"))
+                    Err(format!(
+                        "{path}: recorded {a}, the rule made {b}, which does not stand for it"
+                    ))
                 }
             } else if b == NOW && is_time(a) {
                 Ok(())
@@ -174,7 +203,12 @@ pub fn table() -> Table {
                 object_metadata_id: f["objectMetadataId"].as_str().unwrap_or_default().into(),
                 field_type: f["type"].as_str().unwrap_or_default().into(),
                 universal_identifier: f["universalIdentifier"].as_str().map(str::to_string),
-                options: f["options"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect(),
+                options: f["options"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect(),
                 relation_type: f["relationType"].as_str().map(str::to_string),
             },
         );
@@ -183,49 +217,92 @@ pub fn table() -> Table {
         meta.objects.insert(
             id.clone(),
             ObjectMeta {
-                label_identifier_field_metadata_id: o["labelIdentifierFieldMetadataId"].as_str().map(str::to_string),
+                label_identifier_field_metadata_id: o["labelIdentifierFieldMetadataId"]
+                    .as_str()
+                    .map(str::to_string),
                 index_view_id: o["indexViewId"].as_str().map(str::to_string),
                 readable: true,
             },
         );
     }
     let context = Context {
-        workspace_id: cases["context"]["workspaceId"].as_str().unwrap_or_default().into(),
-        application_id: cases["context"]["applicationId"].as_str().unwrap_or_default().into(),
+        workspace_id: cases["context"]["workspaceId"]
+            .as_str()
+            .unwrap_or_default()
+            .into(),
+        application_id: cases["context"]["applicationId"]
+            .as_str()
+            .unwrap_or_default()
+            .into(),
     };
     let callers = cases["callers"].as_object().cloned().unwrap_or_default();
     let rules = Rules::embedded();
     let mut not_in_import = BTreeMap::new();
     if let Some(Value::Object(m)) = rules.get("flat.not_in_the_import") {
         for (k, v) in m {
-            not_in_import.insert(k.clone(), v.as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect());
+            not_in_import.insert(
+                k.clone(),
+                v.as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect(),
+            );
         }
     }
-    Table { cases, meta, context, callers, not_in_import }
+    Table {
+        cases,
+        meta,
+        context,
+        callers,
+        not_in_import,
+    }
 }
 
 pub fn caller(t: &Table, who: &str) -> Caller {
     let c = &t.callers[who];
     Caller {
-        kind: if c["kind"] == "key" { CallerKind::Key } else { CallerKind::User },
+        kind: if c["kind"] == "key" {
+            CallerKind::Key
+        } else {
+            CallerKind::User
+        },
         user_workspace_id: c["userWorkspaceId"].as_str().map(str::to_string),
-        flags: c["flags"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect(),
+        flags: c["flags"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect(),
     }
 }
 
 pub fn stored(world: &Value) -> Stored {
     let mut s = Stored::default();
-    for v in world["views"].as_object().into_iter().flat_map(|m| m.values()) {
-        let row: ViewRow = serde_json::from_value(v.clone()).unwrap_or_else(|e| panic!("a view of the world: {e}: {v}"));
+    for v in world["views"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+    {
+        let row: ViewRow = serde_json::from_value(v.clone())
+            .unwrap_or_else(|e| panic!("a view of the world: {e}: {v}"));
         s.views.push(row);
     }
-    for r in world["rows"].as_object().into_iter().flat_map(|m| m.values()) {
+    for r in world["rows"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+    {
         let kind = Kind::from_name(r["__kind"].as_str().unwrap_or_default()).expect("a kind");
         if kind == Kind::ViewFieldGroup {
-            s.view_field_groups.push(serde_json::from_value::<ViewFieldGroupRef>(r.clone()).expect("a view field group"));
+            s.view_field_groups.push(
+                serde_json::from_value::<ViewFieldGroupRef>(r.clone()).expect("a view field group"),
+            );
             continue;
         }
-        match Row::from_value(kind, r.clone()).unwrap_or_else(|e| panic!("a row of the world: {e}: {r}")) {
+        match Row::from_value(kind, r.clone())
+            .unwrap_or_else(|e| panic!("a row of the world: {e}: {r}"))
+        {
             Row::View(_) => {}
             Row::ViewField(x) => s.view_fields.push(x),
             Row::ViewFilter(x) => s.view_filters.push(x),
@@ -239,27 +316,78 @@ pub fn stored(world: &Value) -> Stored {
 
 pub fn lower_first(s: &str) -> String {
     let mut c = s.chars();
-    c.next().map(|f| f.to_lowercase().collect::<String>() + c.as_str()).unwrap_or_default()
+    c.next()
+        .map(|f| f.to_lowercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
 }
 
 /// One case run: the outcome and the made-id source.
 pub fn run_case(t: &Table, case: &Value) -> (Value, Outcome) {
-    let rec = read(eck(&format!("contract/v2.59.3/view-writes/{}", case["file"].as_str().unwrap_or_default())));
-    let world = case["world"].as_str().map(|w| t.cases["worlds"][w].clone()).unwrap_or(Value::Null);
+    run_case_via(t, case, false)
+}
+
+/// The singular mutations the frontend does not send (`createViewField`, `createViewGroup`, `updateViewGroup`) are refused by name;
+/// their recordings are also evidence for the clauses of the plural mutation the frontend does send, which validates the same way:
+/// `via_plural` runs the plural with the one input (WP-064 decision 1 keeps the singular itself refused).
+pub fn plural_of(op: &str) -> Option<&'static str> {
+    match op {
+        "CreateViewField" => Some("createManyViewFields"),
+        "CreateViewGroup" => Some("createManyViewGroups"),
+        "UpdateViewGroup" => Some("updateManyViewGroups"),
+        _ => None,
+    }
+}
+
+pub fn run_case_via(t: &Table, case: &Value, via_plural: bool) -> (Value, Outcome) {
+    let rec = read(eck(&format!(
+        "contract/v2.59.3/view-writes/{}",
+        case["file"].as_str().unwrap_or_default()
+    )));
+    let world = case["world"]
+        .as_str()
+        .map(|w| t.cases["worlds"][w].clone())
+        .unwrap_or(Value::Null);
     let st = stored(&world);
     let who = caller(t, case["caller"].as_str().unwrap_or_default());
-    let name = lower_first(case["op"].as_str().unwrap_or_default());
-    let vars = rec["request"]["variables"].clone();
+    let op = case["op"].as_str().unwrap_or_default();
+    let (name, vars) = match plural_of(op).filter(|_| via_plural) {
+        Some(p) => (
+            p.to_string(),
+            serde_json::json!({"inputs": [rec["request"]["variables"]["input"].clone()]}),
+        ),
+        None => (lower_first(op), rec["request"]["variables"].clone()),
+    };
     let mut src = Made::default();
-    let out = apply(Rules::embedded(), &who, &t.context, &t.meta, &st, Mutation { name: &name, variables: &vars }, &mut src);
+    let out = apply(
+        Rules::embedded(),
+        &who,
+        &t.context,
+        &t.meta,
+        &st,
+        Mutation {
+            name: &name,
+            variables: &vars,
+        },
+        &mut src,
+    );
     (rec, out)
 }
 
-
-pub const DECISIONS: [&str; 6] = ["mutation-not-served", "view-type", "unlisted", "object-not-readable", "reference-database-error", "guest-and-no-view"];
+pub const DECISIONS: [&str; 6] = [
+    "mutation-not-served",
+    "view-type",
+    "unlisted",
+    "object-not-readable",
+    "reference-database-error",
+    "guest-and-no-view",
+];
 
 pub fn compare(t: &Table, case: &Value) -> Result<&'static str, String> {
-    let (rec, out) = run_case(t, case);
+    compare_via(t, case, false)
+}
+
+pub fn compare_via(t: &Table, case: &Value, via_plural: bool) -> Result<&'static str, String> {
+    let (rec, out) = run_case_via(t, case, via_plural);
     let body = &rec["response"]["body"];
     let status = rec["response"]["status"].as_u64().unwrap_or(0) as u16;
     let mut u = Unify::default();
@@ -267,20 +395,37 @@ pub fn compare(t: &Table, case: &Value) -> Result<&'static str, String> {
         Outcome::Unsupported(x) => Err(format!("unsupported:{}:{}", x.code, x.detail)),
         Outcome::Refusal(r) => {
             if r.status != status {
-                return Err(format!("HTTP {status} recorded, {} made ({})", r.status, r.key));
+                return Err(format!(
+                    "HTTP {status} recorded, {} made ({})",
+                    r.status, r.key
+                ));
             }
             if body.get("errors").is_none() {
-                return Err(format!("the recording is an answer, the rule refuses ({})", r.key));
+                return Err(format!(
+                    "the recording is an answer, the rule refuses ({})",
+                    r.key
+                ));
             }
-            eq(body, &r.body, true, &[], &mut u, "body").map(|_| "refusal").map_err(|e| format!("{e} ({})", r.key))
+            eq(body, &r.body, true, &[], &mut u, "body")
+                .map(|_| "refusal")
+                .map_err(|e| format!("{e} ({})", r.key))
         }
         Outcome::Effects(e) => {
             if body.get("errors").is_some() {
                 return Err("the recording is a refusal, the rule makes effects".into());
             }
-            let root = body["data"].as_object().and_then(|m| m.values().next()).cloned().unwrap_or(Value::Null);
+            let root = body["data"]
+                .as_object()
+                .and_then(|m| m.values().next())
+                .cloned()
+                .unwrap_or(Value::Null);
             let skip: Vec<String> = Vec::new();
-            eq(&root, &e.answer, false, &skip, &mut u, "answer").map(|_| "effects")?;
+            let answer = if via_plural {
+                e.answer.get(0).cloned().unwrap_or(Value::Null)
+            } else {
+                e.answer.clone()
+            };
+            eq(&root, &answer, false, &skip, &mut u, "answer").map(|_| "effects")?;
             if let Some(ev) = t.cases["events"].get(case["case"].as_str().unwrap_or_default()) {
                 compare_events(t, ev, &e, &mut u)?;
             }
@@ -289,15 +434,28 @@ pub fn compare(t: &Table, case: &Value) -> Result<&'static str, String> {
     }
 }
 
-fn compare_events(t: &Table, ev: &Value, e: &crm_views::Effects, u: &mut Unify) -> Result<(), String> {
+fn compare_events(
+    t: &Table,
+    ev: &Value,
+    e: &crm_views::Effects,
+    u: &mut Unify,
+) -> Result<(), String> {
     let frames = ev["frames"].as_array().cloned().unwrap_or_default();
     if frames.len() != e.frames.len() {
-        return Err(format!("{} frames recorded, {} made", frames.len(), e.frames.len()));
+        return Err(format!(
+            "{} frames recorded, {} made",
+            frames.len(),
+            e.frames.len()
+        ));
     }
     for (i, (rf, mf)) in frames.iter().zip(&e.frames).enumerate() {
         let rf = rf.as_array().cloned().unwrap_or_default();
         if rf.len() != mf.len() {
-            return Err(format!("frame {i}: {} events recorded, {} made", rf.len(), mf.len()));
+            return Err(format!(
+                "frame {i}: {} events recorded, {} made",
+                rf.len(),
+                mf.len()
+            ));
         }
         // the events of one kind in a frame may come in any order: the reference's order is the database's
         let mut left: Vec<Value> = mf.iter().map(|x| x.to_value()).collect();
@@ -306,8 +464,14 @@ fn compare_events(t: &Table, ev: &Value, e: &crm_views::Effects, u: &mut Unify) 
             let skip = t.not_in_import.get(kind).cloned().unwrap_or_default();
             let mut found = None;
             for (j, m) in left.iter().enumerate() {
-                let mut trial = Unify { exp_to_mine: u.exp_to_mine.clone(), mine_to_exp: u.mine_to_exp.clone() };
-                if r["type"] == m["type"] && r["metadataName"] == m["metadataName"] && eq(r, m, false, &skip, &mut trial, &format!("frame{i}")).is_ok() {
+                let mut trial = Unify {
+                    exp_to_mine: u.exp_to_mine.clone(),
+                    mine_to_exp: u.mine_to_exp.clone(),
+                };
+                if r["type"] == m["type"]
+                    && r["metadataName"] == m["metadataName"]
+                    && eq(r, m, false, &skip, &mut trial, &format!("frame{i}")).is_ok()
+                {
                     found = Some((j, trial));
                     break;
                 }
@@ -319,8 +483,16 @@ fn compare_events(t: &Table, ev: &Value, e: &crm_views::Effects, u: &mut Unify) 
                 }
                 None => {
                     // report the nearest: the first of the same type and name
-                    let m = left.iter().find(|m| r["type"] == m["type"] && r["metadataName"] == m["metadataName"]);
-                    let why = m.map(|m| eq(r, m, false, &skip, &mut Unify::default(), "event").err().unwrap_or_default()).unwrap_or_else(|| "no event of that type and name".into());
+                    let m = left
+                        .iter()
+                        .find(|m| r["type"] == m["type"] && r["metadataName"] == m["metadataName"]);
+                    let why = m
+                        .map(|m| {
+                            eq(r, m, false, &skip, &mut Unify::default(), "event")
+                                .err()
+                                .unwrap_or_default()
+                        })
+                        .unwrap_or_else(|| "no event of that type and name".into());
                     return Err(format!("frame {i}: {} {kind}: {why}", r["type"]));
                 }
             }
@@ -328,4 +500,3 @@ fn compare_events(t: &Table, ev: &Value, e: &crm_views::Effects, u: &mut Unify) 
     }
     Ok(())
 }
-

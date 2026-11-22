@@ -6,7 +6,7 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use common::{compare, table, DECISIONS};
+use common::{compare, compare_via, plural_of, table, DECISIONS};
 
 #[derive(Default)]
 struct Tally {
@@ -25,7 +25,13 @@ fn the_recordings_as_a_table() {
     let cases = t.cases["cases"].as_array().cloned().unwrap_or_default();
     for case in &cases {
         let name = case["case"].as_str().unwrap_or_default().to_string();
-        let part = case["file"].as_str().unwrap_or_default().split('/').next().unwrap_or_default().to_string();
+        let part = case["file"]
+            .as_str()
+            .unwrap_or_default()
+            .split('/')
+            .next()
+            .unwrap_or_default()
+            .to_string();
         let slot = per_part.entry(part).or_default();
         match compare(&t, case) {
             Ok(_) => {
@@ -38,7 +44,11 @@ fn the_recordings_as_a_table() {
                     tally.by_name.entry(code).or_default().push(name);
                 } else {
                     tally.gaps.push(format!("{name}: {msg}"));
-                    tally.by_name.entry(format!("gap:{code}")).or_default().push(name);
+                    tally
+                        .by_name
+                        .entry(format!("gap:{code}"))
+                        .or_default()
+                        .push(name);
                 }
                 slot.1 += 1;
             }
@@ -48,7 +58,43 @@ fn the_recordings_as_a_table() {
             }
         }
     }
-    println!("cases {} | equal {} | refused by name {} | different {}", cases.len(), tally.equal.len(), tally.by_name.values().map(Vec::len).sum::<usize>(), tally.different.len());
+    // the recordings of the singular mutations, as evidence for the plural clauses
+    let mut via = (0usize, Vec::<String>::new(), Vec::<String>::new());
+    for case in &cases {
+        if plural_of(case["op"].as_str().unwrap_or_default()).is_none() {
+            continue;
+        }
+        let name = case["case"].as_str().unwrap_or_default().to_string();
+        match compare_via(&t, case, true) {
+            Ok(_) => via.0 += 1,
+            Err(m) if m.starts_with("unsupported:") => via.1.push(format!("{name}: {m}")),
+            Err(m) => via.2.push(format!("{name}: {m}")),
+        }
+    }
+    println!(
+        "via the plural mutation: equal {}, refused by name {}, different {}",
+        via.0,
+        via.1.len(),
+        via.2.len()
+    );
+    for m in &via.1 {
+        println!("  via-plural by name {m}");
+    }
+    for m in &via.2 {
+        println!("  DIFFERENT via plural {m}");
+    }
+    assert!(
+        via.2.is_empty(),
+        "{} singular cases differ from their recordings when run as the plural",
+        via.2.len()
+    );
+    println!(
+        "cases {} | equal {} | refused by name {} | different {}",
+        cases.len(),
+        tally.equal.len(),
+        tally.by_name.values().map(Vec::len).sum::<usize>(),
+        tally.different.len()
+    );
     for (p, (e, n, d)) in &per_part {
         println!("  {p}: equal {e}, refused by name {n}, different {d}");
     }
@@ -61,5 +107,9 @@ fn the_recordings_as_a_table() {
     for d in &tally.different {
         println!("  DIFFERENT {d}");
     }
-    assert!(tally.different.is_empty(), "{} cases differ from their recordings", tally.different.len());
+    assert!(
+        tally.different.is_empty(),
+        "{} cases differ from their recordings",
+        tally.different.len()
+    );
 }
