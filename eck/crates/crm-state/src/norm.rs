@@ -56,11 +56,20 @@ pub struct Conflict {
     pub second: Value,
 }
 
-/// What the normaliser made: the entities and the roots.
+/// What the normaliser made: the entities and the roots - and the views, which are not entities but flat rows
+/// ([`crate::viewstate`]) - and the stored hash tokens and the revision.
 #[derive(Debug, Clone, Default)]
 pub struct State {
+    /// Every entity except the six view types and `MinimalView`, which are read from [`State::views`].
     pub entities: BTreeMap<EntityKey, Map<String, Value>>,
+    /// Every root except the ones listing view rows, and `minimalMetadata` without its `views` and `collectionHashes`.
     pub roots: BTreeMap<RootKey, Value>,
+    /// The view, its children, and what is not in a row but is part of the views.
+    pub views: crate::viewstate::ViewState,
+    /// `MinimalMetadata.collectionHashes`: (collection name, token) in the reference's order. A write replaces tokens.
+    pub hashes: Vec<(String, String)>,
+    /// One more for every applied write.
+    pub revision: u64,
 }
 
 impl State {
@@ -130,6 +139,8 @@ pub struct Normaliser<'s> {
     entities: BTreeMap<EntityKey, BTreeMap<String, Vec<Group>>>,
     roots: BTreeMap<RootKey, Value>,
     conflicts: Vec<Conflict>,
+    /// The flat rows of the REST list routes (doc 14 section 6), by kind: the base of the view rows.
+    rest: BTreeMap<crm_views::rows::Kind, Vec<Map<String, Value>>>,
 }
 
 struct Ctx<'d> {
@@ -144,7 +155,49 @@ impl<'s> Normaliser<'s> {
             entities: BTreeMap::new(),
             roots: BTreeMap::new(),
             conflicts: Vec::new(),
+            rest: BTreeMap::new(),
         }
+    }
+
+    /// Take the flat rows a REST list route answered (`GET /rest/metadata/views`, `viewFields`, ... all pages) for one kind of
+    /// view row. The REST row is the base of the view row; see [`crate::viewimport`]. Only the six kinds of rows have a list.
+    pub fn ingest_rest(
+        &mut self,
+        kind: crm_views::rows::Kind,
+        rows: &[Value],
+    ) -> Result<(), StateError> {
+        if !crate::viewstate::KINDS.contains(&kind) {
+            return Err(StateError::Ingest(format!(
+                "{} has no REST list that is imported",
+                kind.name()
+            )));
+        }
+        let slot = self.rest.entry(kind).or_default();
+        for r in rows {
+            let Value::Object(m) = r else {
+                return Err(StateError::Ingest(format!(
+                    "a REST {} row is not an object",
+                    kind.name()
+                )));
+            };
+            let Some(Value::String(id)) = m.get("id") else {
+                return Err(StateError::Ingest(format!(
+                    "a REST {} row has no id",
+                    kind.name()
+                )));
+            };
+            if slot
+                .iter()
+                .any(|x| x.get("id").and_then(Value::as_str) == Some(id.as_str()))
+            {
+                return Err(StateError::Ingest(format!(
+                    "the REST {} {id} is listed twice",
+                    kind.name()
+                )));
+            }
+            slot.push(m.clone());
+        }
+        Ok(())
     }
 
     /// Take the answer to `query` (`response` is the whole `{"data": ...}` body). An answer with
@@ -234,11 +287,13 @@ impl<'s> Normaliser<'s> {
         self.entities.len()
     }
 
-    /// The state, and the conflicts met.
-    pub fn finish(self) -> (State, Vec<Conflict>) {
+    /// The state, and the conflicts met - or the reason the import of the views stops (a view row that does not fit its
+    /// type, a row only one source has, a list that was never selected: see [`crate::viewimport`]).
+    pub fn finish(self) -> Result<(State, Vec<Conflict>), StateError> {
         let mut st = State {
             entities: BTreeMap::new(),
             roots: self.roots,
+            ..State::default()
         };
         for (key, fields) in self.entities {
             let mut doc = Map::new();
@@ -259,7 +314,9 @@ impl<'s> Normaliser<'s> {
             }
             st.entities.insert(key, doc);
         }
-        (st, self.conflicts)
+        let mut conflicts = self.conflicts;
+        crate::viewimport::extract(&mut st, &self.rest, &mut conflicts)?;
+        Ok((st, conflicts))
     }
 
     fn add_root(&mut self, key: RootKey, ty: &TypeRef, stored: Value) {
@@ -558,7 +615,7 @@ pub(crate) mod tests {
         let sch = schema();
         let mut n = Normaliser::new(&sch);
         n.ingest_response(Q, None, &Value::Null, &answer()).unwrap();
-        let (st, conflicts) = n.finish();
+        let (st, conflicts) = n.finish().unwrap();
         assert!(conflicts.is_empty(), "{conflicts:?}");
         let counts = st.entity_counts();
         assert_eq!(counts.get("Item"), Some(&2));
@@ -603,7 +660,7 @@ pub(crate) mod tests {
             &json!({"data": {"item": {"id": "i1", "box": {"h": 2}}}}),
         )
         .unwrap();
-        let (st, conflicts) = n.finish();
+        let (st, conflicts) = n.finish().unwrap();
         assert!(conflicts.is_empty());
         assert_eq!(
             st.entity("Item", "i1").unwrap()["box"],
@@ -636,7 +693,7 @@ pub(crate) mod tests {
             &json!({"data": {"items": [{"id": "i1", "name": "one"}]}}),
         )
         .unwrap();
-        let (st, conflicts) = n.finish();
+        let (st, conflicts) = n.finish().unwrap();
         assert_eq!(conflicts.len(), 1);
         let c = &conflicts[0];
         assert_eq!(
@@ -674,7 +731,7 @@ pub(crate) mod tests {
             &json!({"data": {"items": [{"id": "i1", "settings": {"a": 1, "b": 2}}]}}),
         )
         .unwrap();
-        let (_, conflicts) = n.finish();
+        let (_, conflicts) = n.finish().unwrap();
         assert_eq!(conflicts.len(), 1);
     }
 
@@ -697,7 +754,7 @@ pub(crate) mod tests {
         let sch = schema();
         let mut n = Normaliser::new(&sch);
         n.ingest_response(Q, None, &Value::Null, &answer()).unwrap();
-        let (st, _) = n.finish();
+        let (st, _) = n.finish().unwrap();
         let entities: Vec<_> = st
             .entities
             .iter()

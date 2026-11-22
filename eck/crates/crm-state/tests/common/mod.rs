@@ -117,5 +117,5 @@ pub fn normalise(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
         n.ingest_response(&r.ingest_query, None, &r.variables, &r.ingest_response)
             .unwrap_or_else(|e| panic!("{} {}: {e}", r.field, r.variables));
     }
-    n.finish()
+    n.finish().unwrap_or_else(|e| panic!("normalise: {e}"))
 }
