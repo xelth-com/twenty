@@ -103,7 +103,7 @@ export const planOrder = (cases) => {
     placed.push({ c, key: [pos[0], pos[1], sub] });
   }
   placed.sort((x, y) => x.key[0] - y.key[0] || x.key[1] - y.key[1] || x.key[2] - y.key[2] || (x.c.case < y.c.case ? -1 : 1));
-  return { ordered: placed.map((p) => p.c), unplaced };
+  return { ordered: placed.map((p) => p.c), keys: placed.map((p) => p.key), unplaced, range };
 };
 
 // ---- the stored state, replayed from the recorded answers ---------------------------------------------------------------------------

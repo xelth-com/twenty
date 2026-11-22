@@ -101,7 +101,7 @@ pub(crate) fn extract(
             }
         }
     }
-    let have_rest = rest.values().any(|v| !v.is_empty());
+    let have_rest = !rest.is_empty();
     if docs.is_empty() && minimal.is_empty() && !have_rest && minimal_seq.is_none() {
         drop_row_roots(st);
         return dangling(st);
@@ -194,7 +194,7 @@ pub(crate) fn extract(
             }
             by_id.insert(id, m);
         }
-        if let Some(rest_rows) = rest.get(&kind).filter(|r| !r.is_empty()) {
+        if let Some(rest_rows) = rest.get(&kind) {
             let mine: BTreeSet<&String> = by_id.keys().collect();
             let theirs: BTreeMap<String, &Doc> = rest_rows
                 .iter()

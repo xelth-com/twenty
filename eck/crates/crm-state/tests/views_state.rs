@@ -1,0 +1,476 @@
+//! WP-064 stage 2a, pure: the views as rows of the state - the REST merge of the normaliser, the rows as the store keeps them,
+//! applying the effects of a write, what the rule needs from a state, and that a refused write changes nothing.
+
+mod common;
+
+use common::views::{caller, table, Made, StartReads};
+use crm_state::norm::{Conflict, Normaliser, State};
+use crm_state::viewstate::{Written, STATE_FORMAT};
+use crm_views::rows::{Kind, Row};
+use crm_views::{Context, Effects, Mutation, Rules};
+use serde_json::{json, Value};
+
+const REST: &str = "contract/v2.59.3/view-writes/rest";
+
+fn rest_body(case: &str) -> Value {
+    common::read_json(&format!("{REST}/{case}.json"))["response"]["body"].clone()
+}
+
+/// The GraphQL answer of the frontend's `GetView` for the view the REST calls made and renamed (a recording), normalised;
+/// `rest` are REST lists given to the normaliser.
+fn build(rest: &[(Kind, Vec<Value>)]) -> Result<(State, Vec<Conflict>), crm_state::StateError> {
+    let schema = common::schema();
+    let rec = common::read_json(&format!("{REST}/R.views.after-delete.getView.json"));
+    let mut n = Normaliser::new(&schema);
+    n.ingest_response(
+        rec["request"]["query"].as_str().unwrap(),
+        Some("GetView"),
+        &rec["request"]["variables"],
+        &rec["response"]["body"],
+    )
+    .unwrap();
+    for (k, rows) in rest {
+        n.ingest_rest(*k, rows)?;
+    }
+    n.finish()
+}
+
+const VIEW: &str = "d2a5d751-9b87-465a-bc49-5e5eb6cf4a14";
+
+#[test]
+fn the_rest_merge_on_what_the_recordings_have() {
+    // GraphQL alone: the keys only REST has stay absent - exactly the list of stage 1's data file
+    let (st, conflicts) = build(&[]).unwrap();
+    assert!(conflicts.is_empty());
+    let held = st.views.get(Kind::View, VIEW).unwrap();
+    let rules = Rules::embedded();
+    let mut lacks: Vec<String> = rules
+        .get("flat.not_in_the_import.view")
+        .and_then(Value::as_array)
+        .unwrap()
+        .iter()
+        .map(|x| x.as_str().unwrap().to_string())
+        .collect();
+    lacks.sort();
+    let mut absent: Vec<String> = held.absent.iter().cloned().collect();
+    absent.sort();
+    // the frontend's GetView selects no deletedAt, createdAt, updatedAt, workspaceId, isSystemSideEffect, openRecordIn
+    assert_eq!(absent, lacks, "what GraphQL alone lacks");
+    println!("absent after GraphQL alone: {absent:?}");
+
+    // agreement: the REST row of the view after the rename (patch, and the empty patch) says the same on every shared key
+    for case in ["R.views.patch", "R.views.patch-empty"] {
+        let (st, conflicts) = build(&[(Kind::View, vec![rest_body(case)])]).unwrap();
+        assert!(conflicts.is_empty(), "{case}: {conflicts:?}");
+        let held = st.views.get(Kind::View, VIEW).unwrap();
+        assert!(held.absent.is_empty(), "REST has every key: {:?}", held.absent);
+        let Row::View(v) = &held.row else { panic!() };
+        assert_eq!(v.name, "eck-wp064a-b2j8p-rest-renamed");
+        assert_eq!(v.workspace_id.as_deref(), Some("20202020-1c25-4d02-bf25-6aeccf7ea419"));
+        assert!(v.created_at.is_some() && v.updated_at.is_some() && v.open_record_in.is_some());
+    }
+
+    // a conflict: the REST row from before the rename and the GraphQL answer from after it
+    let (st, conflicts) = build(&[(Kind::View, vec![rest_body("R.views.get-one")])]).unwrap();
+    let keys: Vec<(&str, &str, String, String)> = conflicts
+        .iter()
+        .map(|c| {
+            (
+                c.type_name.as_str(),
+                c.field.as_str(),
+                c.first.to_string(),
+                c.second.to_string(),
+            )
+        })
+        .collect();
+    println!("conflicts: {keys:?}");
+    assert_eq!(keys.len(), 1);
+    assert_eq!((keys[0].0, keys[0].1), ("View", "name"));
+    assert_eq!(keys[0].2, "\"eck-wp064a-b2j8p-rest\"");
+    assert_eq!(keys[0].3, "\"eck-wp064a-b2j8p-rest-renamed\"");
+    // the REST row is the base: its value is kept
+    let Row::View(v) = &st.views.get(Kind::View, VIEW).unwrap().row else {
+        panic!()
+    };
+    assert_eq!(v.name, "eck-wp064a-b2j8p-rest");
+
+    // a row only one source has stops the import of views, with the reason: REST has another view ...
+    let e = build(&[(
+        Kind::View,
+        vec![rest_body("R.views.patch"), rest_body("R.views.post-bad")],
+    )])
+    .unwrap_err()
+    .to_string();
+    assert!(
+        e.contains("only the REST list has") && e.contains("the import of views stops"),
+        "{e}"
+    );
+    // ... REST has none, GraphQL has the view ...
+    let e = build(&[(Kind::View, vec![])]).unwrap_err().to_string();
+    assert!(e.contains("only GraphQL has"), "{e}");
+    // ... or REST has a filter that no GraphQL view lists
+    let filter = rest_body("R.viewFilters.get-one");
+    let e = build(&[
+        (Kind::View, vec![rest_body("R.views.patch")]),
+        (Kind::ViewFilter, vec![filter.clone()]),
+    ])
+    .unwrap_err()
+    .to_string();
+    assert!(
+        e.contains("ViewFilter") && e.contains(filter["id"].as_str().unwrap()),
+        "{e}"
+    );
+    // a kind that has no REST list is refused
+    assert!(Normaliser::new(&common::schema())
+        .ingest_rest(Kind::ViewFieldGroup, &[])
+        .is_err());
+}
+
+fn base() -> (crm_state::schema::Schema, crm_state::config::Config, State) {
+    let schema = common::schema();
+    let cfg = common::config();
+    let runs = common::runs(&cfg);
+    let (state, _) = common::normalise(&schema, &runs);
+    (schema, cfg, state)
+}
+
+#[test]
+fn the_rows_as_the_store_keeps_them() {
+    let (schema, cfg, state) = base();
+    let reads = StartReads::new();
+    let stored = state.to_stored();
+    assert_eq!(stored.format, STATE_FORMAT);
+    assert_eq!(stored.view_rows.len(), 79 + 663 + 2 + 12);
+    assert_eq!(stored.hashes.len(), 43);
+    assert!(stored.entities.iter().all(|(t, _, _)| !matches!(
+        t.as_str(),
+        "View" | "ViewField" | "ViewFilter" | "ViewFilterGroup" | "ViewSort" | "ViewGroup" | "MinimalView"
+    )));
+    // `minimalMetadata` no longer holds the views or the hashes
+    let minimal = stored
+        .roots
+        .iter()
+        .find(|(f, a, _)| f == "minimalMetadata" && a == "{}")
+        .unwrap();
+    assert!(
+        !minimal.2.contains("collectionHashes") && !minimal.2.contains("MinimalView"),
+        "{}",
+        minimal.2
+    );
+
+    let back = State::from_stored(stored.clone()).unwrap();
+    assert_eq!(back.views, state.views);
+    assert_eq!(back.hashes, state.hashes);
+    assert_eq!(back.revision, state.revision);
+    assert_eq!(back.entities, state.entities);
+    assert_eq!(back.roots, state.roots);
+    assert_eq!(back.to_stored(), stored, "stored, read, stored again: the same rows");
+    for op in ["FindAllViews", "FindMinimalMetadata"] {
+        assert_eq!(
+            reads.answer(&schema, &cfg, &back, op).to_string(),
+            reads.answer(&schema, &cfg, &state, op).to_string()
+        );
+    }
+
+    // a store of the old format is told apart, by name, with the command
+    let mut old = stored.clone();
+    old.format = 1;
+    let e = State::from_stored(old).unwrap_err().to_string();
+    assert!(e.contains("format 1") && e.contains("import the state again"), "{e}");
+    // rows that do not fit are refused, never filled in
+    let mut bad = stored.clone();
+    bad.view_rows[0].text = "{\"id\":1}".into();
+    assert!(State::from_stored(bad).is_err());
+    let mut bad = stored.clone();
+    bad.control.next_ord = 3;
+    assert!(State::from_stored(bad).is_err());
+    let mut bad = stored.clone();
+    bad.view_rows.retain(|r| r.kind != "view");
+    assert!(State::from_stored(bad)
+        .unwrap_err()
+        .to_string()
+        .contains("not stored"));
+}
+
+fn effects(
+    puts: Vec<Row>,
+    removes: Vec<(Kind, String)>,
+    hash_moves: Vec<(String, String)>,
+) -> Effects {
+    Effects {
+        puts,
+        removes,
+        answer: Value::Null,
+        frames: Vec::new(),
+        hash_moves,
+    }
+}
+
+#[test]
+fn applying_effects_moves_the_revision_by_one_and_the_row_to_the_end() {
+    let (schema, cfg, state) = base();
+    let reads = StartReads::new();
+    let field = state
+        .views
+        .of_kind(Kind::ViewField)
+        .into_iter()
+        .next()
+        .unwrap();
+    let Row::ViewField(f) = &field.row else {
+        panic!()
+    };
+    let mut changed = f.clone();
+    changed.is_visible = !changed.is_visible;
+    changed.updated_at = Some("2099-01-01T00:00:00.001Z".into());
+    let before_ord = field.ord;
+    let before_tokens = state.hashes.clone();
+    let next = state
+        .apply_effects(&effects(
+            vec![Row::ViewField(changed.clone())],
+            vec![],
+            vec![("viewField".into(), "token-1".into())],
+        ))
+        .unwrap();
+    assert_eq!(next.revision, state.revision + 1);
+    let moved = next.views.get(Kind::ViewField, &f.id).unwrap();
+    assert!(
+        moved.ord > before_ord && moved.ord == state.views.next_ord,
+        "a written row moves to the end"
+    );
+    assert_eq!(next.views.next_ord, state.views.next_ord + 1);
+    assert_eq!(moved.row, Row::ViewField(changed));
+    let moved_tokens: Vec<&str> = next
+        .hashes
+        .iter()
+        .zip(&before_tokens)
+        .filter(|(a, b)| a != b)
+        .map(|(a, _)| a.0.as_str())
+        .collect();
+    assert_eq!(moved_tokens, ["viewField"]);
+    // the reads say so: both differ (the second only in the token)
+    for op in ["FindAllViews", "FindMinimalMetadata"] {
+        assert_ne!(
+            reads.answer(&schema, &cfg, &state, op),
+            reads.answer(&schema, &cfg, &next, op),
+            "{op}"
+        );
+    }
+    assert_eq!(state.revision, 0, "the state we started from is not touched");
+
+    // effects that change nothing leave the state and its revision alone
+    let same = state.apply_effects(&effects(vec![], vec![], vec![])).unwrap();
+    assert_eq!(same.revision, state.revision);
+    assert_eq!(same.to_stored(), state.to_stored());
+
+    // effects that do not fit the state are an error
+    assert!(state
+        .apply_effects(&effects(vec![], vec![(Kind::ViewSort, "nope".into())], vec![]))
+        .is_err());
+    assert!(state
+        .apply_effects(&effects(
+            vec![],
+            vec![],
+            vec![("noSuchCollection".into(), "x".into())]
+        ))
+        .is_err());
+    let mut orphan = f.clone();
+    orphan.id = "00000000-0000-4000-8000-0000000000aa".into();
+    orphan.view_id = "00000000-0000-4000-8000-0000000000bb".into();
+    assert!(state
+        .apply_effects(&effects(vec![Row::ViewField(orphan)], vec![], vec![]))
+        .is_err());
+    // removing a view takes nothing with it by itself: its children would be left without a view
+    assert!(state
+        .apply_effects(&effects(vec![], vec![(Kind::View, f.view_id.clone())], vec![]))
+        .is_err());
+}
+
+#[test]
+fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() {
+    let (_, _, state) = base();
+    let t = table();
+    let rules = Rules::embedded();
+    let admin = caller(&t, "admin");
+    let ctx: &Context = &t.context;
+    let before = state.to_stored();
+    let mut src = Made::default();
+
+    // unsupported: a mutation the frontend does not send
+    let vars = json!({});
+    let w = state
+        .write(
+            &rules,
+            &admin,
+            ctx,
+            &|_| true,
+            Mutation {
+                name: "upsertViewWidget",
+                variables: &vars,
+            },
+            &mut src,
+        )
+        .unwrap();
+    assert!(
+        matches!(w, Written::Unsupported(ref u) if u.code == "mutation-not-served"),
+        "{w:?}"
+    );
+
+    // refused: a view that does not exist
+    let vars = json!({"id": "00000000-0000-4000-8000-0000000000cc", "input": {"name": "x"}});
+    let w = state
+        .write(
+            &rules,
+            &admin,
+            ctx,
+            &|_| true,
+            Mutation {
+                name: "updateView",
+                variables: &vars,
+            },
+            &mut src,
+        )
+        .unwrap();
+    assert!(matches!(w, Written::Refused(_)), "{w:?}");
+
+    // a view that is there, written with an empty name: refused
+    let target = state
+        .views
+        .of_kind(Kind::View)
+        .into_iter()
+        .find_map(|h| match &h.row {
+            Row::View(v)
+                if v.key.is_none() && v.view_type == "TABLE" && v.visibility == "WORKSPACE" =>
+            {
+                Some(v.id.clone())
+            }
+            _ => None,
+        })
+        .unwrap();
+    let vars = json!({"id": target, "input": {"name": ""}});
+    let w = state
+        .write(
+            &rules,
+            &admin,
+            ctx,
+            &|_| true,
+            Mutation {
+                name: "updateView",
+                variables: &vars,
+            },
+            &mut src,
+        )
+        .unwrap();
+    assert!(matches!(w, Written::Refused(_)), "{w:?}");
+    assert_eq!(state.to_stored(), before, "the state is what it was");
+    assert_eq!(state.revision, 0);
+
+    // and a write that is served makes the next state, one revision higher; the old one is untouched
+    let vars = json!({"id": target, "input": {"name": "renamed by the test"}});
+    let w = state
+        .write(
+            &rules,
+            &admin,
+            ctx,
+            &|_| true,
+            Mutation {
+                name: "updateView",
+                variables: &vars,
+            },
+            &mut src,
+        )
+        .unwrap();
+    let Written::Applied {
+        state: next,
+        effects,
+    } = w
+    else {
+        panic!("{w:?}")
+    };
+    assert_eq!(next.revision, 1);
+    assert_eq!(
+        effects
+            .hash_moves
+            .iter()
+            .map(|(c, _)| c.as_str())
+            .collect::<Vec<_>>(),
+        ["view"]
+    );
+    let Row::View(v) = &next.views.get(Kind::View, &target).unwrap().row else {
+        panic!()
+    };
+    assert_eq!(v.name, "renamed by the test");
+    assert_eq!(state.to_stored(), before);
+}
+
+#[test]
+fn what_the_rule_needs_comes_from_the_state() {
+    let (_, _, state) = base();
+    // Meta equals the table of stage 1 (made from the corpus's ObjectMetadataItems) on everything it holds
+    let meta = state.meta_for(&|_| true);
+    let m = common::read_json("crates/crm-views/tests/recorded/meta.json");
+    let mut fields = 0;
+    for (id, f) in m["fields"].as_object().unwrap() {
+        let got = meta.fields.get(id).unwrap_or_else(|| panic!("field {id}"));
+        assert_eq!(got.object_metadata_id, f["objectMetadataId"].as_str().unwrap(), "{id}");
+        assert_eq!(got.field_type, f["type"].as_str().unwrap(), "{id}");
+        assert_eq!(got.universal_identifier.as_deref(), f["universalIdentifier"].as_str(), "{id}");
+        assert_eq!(got.relation_type.as_deref(), f["relationType"].as_str(), "{id}");
+        let opts: Vec<String> = f["options"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|x| x.as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(got.options, opts, "{id}");
+        fields += 1;
+    }
+    let mut objects = 0;
+    for (id, o) in m["objects"].as_object().unwrap() {
+        let got = meta.objects.get(id).unwrap_or_else(|| panic!("object {id}"));
+        assert_eq!(
+            got.label_identifier_field_metadata_id.as_deref(),
+            o["labelIdentifierFieldMetadataId"].as_str(),
+            "{id}"
+        );
+        assert_eq!(got.index_view_id.as_deref(), o["indexViewId"].as_str(), "{id}");
+        assert!(got.readable);
+        objects += 1;
+    }
+    println!("meta: {fields} fields and {objects} objects equal the table of stage 1");
+    assert!(fields > 500 && objects >= 39);
+    assert!(!state.meta_for(&|_| false).objects.values().any(|o| o.readable));
+
+    // Stored: a view field's id brings its view, all that belongs to it
+    let field = state.views.of_kind(Kind::ViewField).into_iter().next().unwrap();
+    let Row::ViewField(f) = &field.row else {
+        panic!()
+    };
+    let stored = state.stored_for(&json!({"input": {"id": f.id, "update": {"isVisible": false}}}));
+    assert_eq!(stored.views.len(), 1);
+    assert_eq!(stored.views[0].id, f.view_id);
+    assert_eq!(
+        stored.view_fields.len(),
+        state.views.children(Kind::ViewField, &f.view_id).len()
+    );
+    assert!(stored.view_fields.iter().any(|x| x.id == f.id));
+    // a row of another view that the request names comes too, with its view
+    let other = state
+        .views
+        .of_kind(Kind::ViewFilter)
+        .into_iter()
+        .next()
+        .unwrap();
+    let stored = state.stored_for(&json!({"input": {"id": f.id, "viewFilterGroupId": other.row.id()}}));
+    assert!(stored.view_filters.iter().any(|x| x.id == other.row.id()));
+    assert_eq!(stored.views.len(), 2);
+    // what points at views: the widgets (and navigation items) of the state
+    let pointed = state.pointed_at();
+    assert!(!pointed.is_empty(), "the recorded widgets point at views");
+    println!("views pointed at: {}", pointed.len());
+    let one = pointed
+        .iter()
+        .find(|id| state.views.get(Kind::View, id).is_some())
+        .expect("a widget points at a stored view");
+    let stored = state.stored_for(&json!({ "id": one }));
+    assert!(stored.pointed_at.contains(one.as_str()));
+}

@@ -484,6 +484,32 @@ impl State {
         Ok(())
     }
 
+    /// One write end to end, pure: the rule on what [`State::stored_for`] and [`State::meta_for`] give, and, when it makes
+    /// effects, the state after them. A refusal and an `unsupported` give back no state: the caller keeps the one it has,
+    /// its revision untouched.
+    pub fn write(
+        &self,
+        rules: &crm_views::Rules,
+        caller: &crm_views::Caller,
+        context: &crm_views::Context,
+        readable: &dyn Fn(&str) -> bool,
+        mutation: crm_views::Mutation<'_>,
+        source: &mut dyn crm_views::Source,
+    ) -> Result<Written, StateError> {
+        let stored = self.stored_for(mutation.variables);
+        let meta = self.meta_for(readable);
+        Ok(
+            match crm_views::apply(rules, caller, context, &meta, &stored, mutation, source) {
+                crm_views::Outcome::Effects(effects) => Written::Applied {
+                    state: Box::new(self.apply_effects(&effects)?),
+                    effects,
+                },
+                crm_views::Outcome::Refusal(r) => Written::Refused(r),
+                crm_views::Outcome::Unsupported(u) => Written::Unsupported(u),
+            },
+        )
+    }
+
     // ---- what the rule needs ---------------------------------------------------------------------------------------------
 
     /// The `Stored` the rule needs for a mutation with these variables: every view and every row whose id the request names
@@ -753,6 +779,18 @@ impl State {
         st.check_links()?;
         Ok(st)
     }
+}
+
+/// What [`State::write`] came to.
+#[derive(Debug)]
+pub enum Written {
+    /// The rule made effects: the state after them (its revision one higher where they change anything), and the effects
+    /// (the answer, the frames of events, the hashes that moved).
+    Applied { state: Box<State>, effects: Effects },
+    /// The reference's words for a refusal; nothing changed.
+    Refused(crm_views::Refusal),
+    /// Refused by name; nothing changed.
+    Unsupported(crm_views::Unsupported),
 }
 
 /// One view row as stored: its kind (`view`, `viewField`, ...), id, place in the physical order, and the flat row as JSON

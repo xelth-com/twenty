@@ -119,3 +119,5 @@ pub fn normalise(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
     }
     n.finish().unwrap_or_else(|e| panic!("normalise: {e}"))
 }
+
+pub mod views;
