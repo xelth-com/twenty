@@ -1,0 +1,1766 @@
+{
+    "task_id":  "wp-064",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  299
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  319
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  351
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  326
+                                           }
+                                       ],
+                         "claim":  "Fragment-wrapped view mutations and JSON batches can escape the native serve-or-refuse gate, mark local state stale, and reach a configured upstream.",
+                         "trigger":  "A mutation with a root fragment or a JSON-array envelope containing a view write.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:271–300,319–370",
+                                              "observation":  "Any non-field root makes the direct-name collection None. The expanded roots are used only for the forwarding decision. Arrays enter note_unreadable, which also marks stale before returning Forward."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:326–329,400–409",
+                                              "observation":  "A Forward verdict invokes the proxy. The no-upstream check runs inside that path, after the stale mark can already have been written."
+                                          }
+                                      ],
+                         "verification":  "Add dispatch regressions for root fragments, mixed roots and batch envelopes using a counting store and proxy. Assert named refusal, zero upstream calls and an unchanged mark.",
+                         "remedy":  "Recognize view roots across fragment syntax before forwarding, and refuse unsupported view documents and batch envelopes before any stale-mark write.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  188
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/query.rs",
+                                               "line":  70
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/query.rs",
+                                               "line":  119
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-views/src/coerce.rs",
+                                               "line":  210
+                                           }
+                                       ],
+                         "claim":  "Native mutation execution can commit a write whose GraphQL document fails validation. Resolver inputs come from matching variable names even when the document omits their argument bindings.",
+                         "trigger":  "A known mutation with usable JSON variables and a missing required argument binding, an incompatible variable declaration, or another unsupported operation shape.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:178–205,235–245",
+                                              "observation":  "The loop checks only that arguments present use a same-named variable. The full effective variable map then reaches the rule."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/query.rs:70–75,109–136 and eck/crates/crm-views/src/coerce.rs:199–227",
+                                              "observation":  "Operation selection drops operation directives. Effective variables copy supplied values or defaults without checking declaration types. Rule coercion uses recorded argument names and types independently of the field bindings."
+                                          }
+                                      ],
+                         "verification":  "Use GraphQL validation fixtures for missing bindings, incompatible declarations, unknown arguments and unsupported directives. Require a validation answer or named refusal with zero writes and zero frames.",
+                         "remedy":  "Validate the supported operation, selections, variable declarations and argument bindings before applying a rule, and pass the rule only the resolved arguments.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1122
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1491
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  309
+                                           }
+                                       ],
+                         "claim":  "An indeterminate commit is indistinguishable from a confirmed failed write at the gateway, and a free-text conflict match can authorize a retry without a typed rollback result.",
+                         "trigger":  "The commit acknowledgment is lost after a durable commit, or an error string matches the classifier\u0027s retry phrase without a confirmed abort.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1108–1133,1484–1507",
+                                              "observation":  "Commit errors use the same classifier as statement errors. It returns only Moved or Fault and accepts the retry phrase anywhere in the error text."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297–316",
+                                              "observation":  "Only Ok swaps and publishes. Moved retries and Fault returns a named refusal."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "Commit error handling",
+                                              "observation":  "An ambiguous acknowledgment would bypass publication or allow another attempt. The review did not establish that this embedded SDK produces such an error after durability."
+                                          }
+                                      ],
+                         "verification":  "Run RC2 with failures on both sides of the durable commit boundary and compare the persisted event batch with the returned outcome.",
+                         "remedy":  "Retry only a confirmed abort. Reconcile an ambiguous commit using a durable per-operation identifier or surface an explicit unresolved outcome and force resync.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  137
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  207
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  370
+                                           }
+                                       ],
+                         "claim":  "A queued or retried write can apply an older permission decision to a newer state generation.",
+                         "trigger":  "A role or object permission changes after caller computation and before the write reads its base state or retries after Moved.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:137–151,207–245,309–311",
+                                              "observation":  "ViewCaller is computed once before spawning and locking. Each attempt reloads the state as needed but uses the original flags and readable object set."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:370–389,402–429",
+                                              "observation":  "Membership and role permissions are read separately from the write snapshot and returned without a generation or revision."
+                                          }
+                                      ],
+                         "verification":  "Pause a queued write after authorization, install a generation that removes its permission, resume, and assert that the newer generation remains unwritten.",
+                         "remedy":  "Bind authorization to the attempted mutation snapshot and recompute it when the authorization source changes or the store reports Moved.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-import/src/state.rs",
+                                               "line":  431
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1027
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1079
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  305
+                                           }
+                                       ],
+                         "claim":  "If import and view writes can overlap on the same store, a replacement can erase an acknowledged local edit and an older-generation frame can be queued after the replacement.",
+                         "trigger":  "A full import commits after the view transaction releases the store lock and before its gateway task publishes, with an import snapshot that lacks the local edit.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/state.rs:423–447 and eck/crates/crm-store/src/standalone.rs:1025–1045,1076–1105",
+                                              "observation":  "The importer fetches before the store call. Replacement installs the fetched snapshot and writes a fresh generation without comparing the generation or revision at fetch start."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297–307,324–350",
+                                              "observation":  "The store call returns before swap and publish. Even when swap sees an already-loaded replacement generation and skips the cache update, publish still sends the old effects."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "Shared-store import and publish interleaving",
+                                              "observation":  "The interleaving is possible if both writers can reach the same store. Simultaneous opening by two production processes was not verified."
+                                          }
+                                      ],
+                         "verification":  "Pause after durable view commit, attempt a replacement on the same store, and record whether it is excluded or whether subscribers and reads diverge after the writer resumes.",
+                         "remedy":  "Enforce offline import for the supported deployment, or coordinate replacement with writes and stream invalidation and guard replacement with the base mark.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  462
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  199
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/14-view-writes-observed.md",
+                                               "line":  818
+                                           }
+                                       ],
+                         "claim":  "Every same-workspace subscriber receives the flat event payload regardless of object permissions. The recordings do not establish that a restricted subscriber is entitled to those events.",
+                         "trigger":  "An authorized writer edits a view of an object a same-workspace subscriber cannot read.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:459–483 and eck/crates/crm-gateway/src/stream.rs:195–208",
+                                              "observation":  "Registration supplies a session ID, workspace ID and typename flag. Publish filters by workspace equality and sends the complete event lists."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/14-view-writes-observed.md:701–722,818–819",
+                                              "observation":  "The stream recordings cover several roles on objects they could all read. The restricted-object case is explicitly open."
+                                          }
+                                      ],
+                         "verification":  "Run RC3 with a same-workspace subscriber denied access to the edited object\u0027s records and establish the expected metadata visibility before accepting the result.",
+                         "remedy":  "Specify subscriber metadata visibility for restricted objects and enforce it for each event, including child rows, or refuse the unproven subscription scope.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  383
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  423
+                                           }
+                                       ],
+                         "claim":  "A revoked or expired session can receive view metadata after its authorization ends.",
+                         "trigger":  "A view write publishes after session revocation or expiry and before the stream performs a successful liveness check, or while a ready queue wins the biased select.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:383–406",
+                                              "observation":  "The queued-frame branch is preferred and yields the frame immediately. Liveness is checked only in the timer branch."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:421–436",
+                                              "observation":  "The liveness check observes revoked and expired sessions but returns true on identity store errors."
+                                          }
+                                      ],
+                         "verification":  "In RC3, revoke an open session with a queued frame and require that no metadata frame is emitted after the revocation takes effect.",
+                         "remedy":  "Invalidate registrations and queued deliveries on revocation, and enforce expiry and session liveness independently of queue readiness.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-8",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  157
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  220
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  289
+                                           }
+                                       ],
+                         "claim":  "An evicted stream\u0027s guard can unregister a new stream that reused the same ID, dropping subsequent events for the replacement.",
+                         "trigger":  "A stream fills its queue, a new stream opens with the same ID while the old response body still exists, and the old guard then drops.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:157–188,195–223,289–292",
+                                              "observation":  "Overflow removes the registry entry immediately, reopening checks only the registry, and Guard::drop unconditionally removes by ID."
+                                          }
+                                      ],
+                         "verification":  "Add a stream unit test that overflows a registration, reopens its ID, drops the old response body, and asserts that the replacement still receives the next frame.",
+                         "remedy":  "Give each registration a distinct identity and remove it on guard drop only if the current entry has that identity.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-9",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-views/src/rows.rs",
+                                               "line":  125
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-views/src/apply.rs",
+                                               "line":  162
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewimport.rs",
+                                               "line":  307
+                                           }
+                                       ],
+                         "claim":  "The view importer and mutation guard do not enforce that a stored view belongs to the authenticated workspace.",
+                         "trigger":  "An otherwise valid foreign-workspace view exists in the single-workspace snapshot and is targeted by a caller with VIEWS and access to its object ID.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-views/src/rows.rs:120–125 and eck/crates/crm-state/src/viewimport.rs:307–327",
+                                              "observation":  "A view can carry a workspace ID. Import constructs rows and checks their IDs without validating workspace membership in this path."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-views/src/apply.rs:161–201 and eck/crates/crm-gateway/src/state/write.rs:226–245",
+                                              "observation":  "The authenticated workspace is available in Context, but the existing-view guard checks type, visibility and object readability without comparing workspace IDs."
+                                          }
+                                      ],
+                         "verification":  "Add an importer or rule fixture with a mismatched workspace ID and assert refusal before any mutation effect or event.",
+                         "remedy":  "Validate the workspace of imported view rows and enforce the authenticated workspace when resolving existing mutation targets.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-10",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  450
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  484
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  707
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  727
+                                           }
+                                       ],
+                         "claim":  "The live twin can exit zero despite a missing or unexpected final state comparison, weakening the reference-cleanup proof.",
+                         "trigger":  "A final read throws, yields no usable listing during cleanup, or shows unexpected persistent drift after the gesture plan.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/view-live-twin.mjs:450–459,484–496,704–727",
+                                              "observation":  "runEnd records and logs final differences without adding them to the failure list. A thrown final read only logs a message. Cleanup skips unusable listings, and the exit expression checks neither completion nor the final state diff."
+                                          }
+                                      ],
+                         "verification":  "Simulate a final read failure and an unexpected final metadata difference independently. Each should produce a nonzero exit and an explicit report entry.",
+                         "remedy":  "Fail the run unless both sides complete cleanup verification and final comparisons, and reject any final difference outside the explicit expected hash changes.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-11",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewimport.rs",
+                                               "line":  61
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  403
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  510
+                                           }
+                                       ],
+                         "claim":  "Duplicate collection names can persist across import and reload, leaving ambiguous cache tokens after a write.",
+                         "trigger":  "The imported or stored collection hash list contains the same collection name more than once.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewimport.rs:56–72 and eck/crates/crm-store/src/state.rs:403–413",
+                                              "observation":  "Both decoders validate shapes and retain every pair without checking collection-name uniqueness."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:329–336,510–517",
+                                              "observation":  "Writes replace only the first matching pair, while the reader returns every pair."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/view-live-twin.mjs:297",
+                                              "observation":  "The hash-movement comparison converts pairs to an object, which collapses duplicate names."
+                                          }
+                                      ],
+                         "verification":  "Use a duplicate-name hash fixture at import and reload. Require rejection before serving reads or writes.",
+                         "remedy":  "Validate collection-name uniqueness at import and persisted-control decode, preserving order for valid collections.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-12",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  316
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  348
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  838
+                                           }
+                                       ],
+                         "claim":  "A damaged format-2 snapshot can load with missing control or inconsistent row counts instead of failing closed.",
+                         "trigger":  "A format-2 mark survives while control and view rows are missing, or the remaining decoded rows disagree with mark counts and still satisfy link and ordinal checks.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:302–360",
+                                              "observation":  "Missing result arrays become empty, missing control becomes default, and assembled row counts are not compared to the mark."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:833–844",
+                                              "observation":  "The remaining checks cover ordinal bounds and links. With no view rows, the ordinal check passes even with default control."
+                                          }
+                                      ],
+                         "verification":  "Open format-2 test stores with missing control and a count mismatch. Require a startup error that names the inconsistency.",
+                         "remedy":  "Require a valid control record for format 2 and validate decoded table counts against the mark before exposing state.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-acceptance-openai.md",
+                                        "thread":  "01a20542-c0d6-74c3-9e15-95561942f9a5",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:05:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  319
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  351
+                                           }
+                                       ],
+                         "claim":  "A view mutation wrapped in a named or inline fragment bypasses the native view-write route, marks the stored state stale, and is forwarded instead of being served or refused by the view rule.",
+                         "trigger":  "Send a mutation whose only root is `...F`, where fragment `F` contains `updateView` or another recognized view mutation.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:319-328",
+                                              "observation":  "The early `top` list returns `None` for every fragment spread or inline fragment, so the `view_write` branch is skipped."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:333-369",
+                                              "observation":  "The fallback resolves fields through fragments and routes a view mutation to `stale(...)` followed by `StateVerdict::Forward`."
+                                          }
+                                      ],
+                         "verification":  "Add named-fragment and inline-fragment `updateView` cases through `StateServing::handle` and assert native handling or named refusal, with no forward and no stale mark.",
+                         "remedy":  "Resolve root fields through fragments before choosing the view-write route, and send every document containing a recognized view mutation through the native shape gate.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1123
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1484
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  313
+                                           }
+                                       ],
+                         "claim":  "A commit timeout or other ambiguous commit error is classified as `Fault`, causing a refusal with no memory swap and no frames even if the transaction actually committed; a crash or panic between commit and publication has the same lost-event window.",
+                         "trigger":  "The database commits the transaction but the commit await returns a timeout/transport error, or the task stops after commit and before `swap`/`publish`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1122-1131",
+                                              "observation":  "Every non-conflict commit error is returned through `classify_state_errors`; there is no post-error read to establish whether the commit landed."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1495-1506",
+                                              "observation":  "Timeouts and all other non-conflict causes become `Fault`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297-315",
+                                              "observation":  "Swap and publish occur only on `Ok`; `Fault` is refused immediately with no frame."
+                                          }
+                                      ],
+                         "verification":  "Use a store fault injector that durably commits and then returns a timeout; inspect the mark, state rows, events, response, and stream.",
+                         "remedy":  "Reconcile ambiguous commit outcomes against generation, revision, and persisted change/events before responding; add recovery or stream invalidation for the crash window instead of assuming `Fault` means nothing changed.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  297
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  324
+                                           }
+                                       ],
+                         "claim":  "An import that commits after a view write but before its publication can leave subscribers receiving the pre-import write’s frames after the store has moved to a new generation.",
+                         "trigger":  "Commit view generation G/revision R, then complete `replace_state` for generation H before the view writer executes `swap` and `publish`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297-306",
+                                              "observation":  "Publication uses the already-computed effects unconditionally after the store write returns."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:324-337",
+                                              "observation":  "The swap suppresses only an already-loaded newer generation/revision; it does not recheck the store, and publication is not conditional on generation."
+                                          }
+                                      ],
+                         "verification":  "Pause a writer after commit, run an import, resume it, and assert that no stale pre-import frame is delivered afterward.",
+                         "remedy":  "Coordinate imports with publication and invalidate/close affected streams on generation replacement; suppress stale publication using a store-backed generation check or a shared commit sequencer.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  195
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  462
+                                           }
+                                       ],
+                         "claim":  "Event delivery has workspace scoping but no object-read authorization, so a restricted subscriber can receive flat view rows, including filter values, for an object it cannot read; the reference behavior for this case is unobserved.",
+                         "trigger":  "A session denied read access to object O has an open stream while another caller edits a WORKSPACE view of O.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:195-223",
+                                              "observation":  "The only delivery predicate is string equality of workspace IDs; entries retain no object permissions."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:462-466",
+                                              "observation":  "A stream is registered with session ID and workspace ID only."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/14-view-writes-observed.md:763-765,818-819",
+                                              "observation":  "The observations explicitly leave views of an object the caller cannot read unsettled."
+                                          }
+                                      ],
+                         "verification":  "Run the restricted-object stream twin described in RC4 and compare exact frames and visibility.",
+                         "remedy":  "Settle the reference rule first; if filtering is required, retain per-subscriber readable objects and filter each event by its view’s object, with regression tests.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/tests/state.rs",
+                                               "line":  424
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/view_writes.rs",
+                                               "line":  540
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/view-editing.md",
+                                               "line":  554
+                                           }
+                                       ],
+                         "claim":  "The acceptance evidence does not exercise actual racing writers or unknown commit outcomes, so the central concurrency and failure claims remain unproved despite green recorded oracles.",
+                         "trigger":  "Two gateway processes concurrently write one store, or a commit’s result is lost after the database applies it.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/tests/state.rs:424-465",
+                                              "observation":  "Stale revision and generation cases are sequential, not concurrent writers."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/view_writes.rs:540-600",
+                                              "observation":  "Movement is injected by a queued write before the tested write; there is no race or commit-outcome injection."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/view-editing.md:552-555",
+                                              "observation":  "The live twin explicitly sends the frontend’s concurrent pairs one after another."
+                                          }
+                                      ],
+                         "verification":  "Run real two-instance contention and durable-commit/timeout fault-injection tests, checking revisions, rows, event batches, responses, and frames.",
+                         "remedy":  "Add those integration tests and keep them in the WP-064 acceptance suite; do not treat sequential `Moved` tests as concurrency proof.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewimport.rs",
+                                               "line":  236
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/state.rs",
+                                               "line":  335
+                                           }
+                                       ],
+                         "claim":  "REST view rows with a missing/non-string ID are silently discarded and duplicate IDs are overwritten, allowing a malformed list to pass the row-count check and produce an incomplete imported state.",
+                         "trigger":  "A REST page contains a row without a string `id`, or two rows with the same ID, while `totalCount` equals the number of returned rows.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewimport.rs:234-243",
+                                              "observation":  "`filter_map` drops rows lacking a string ID and `collect` into a map collapses duplicate IDs without validation."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/state.rs:324-343",
+                                              "observation":  "`totalCount` is checked against the raw vector length before this collapsing, so it does not detect either case."
+                                          }
+                                      ],
+                         "verification":  "Feed malformed and duplicate-ID REST lists into the importer and require an error before `replace_state`.",
+                         "remedy":  "Validate every REST row’s string UUID and reject duplicate IDs before building the keyed map.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-acceptance-kimi.md",
+                                        "thread":  "session_a5d75ce0-3c1e-4d78-b4a8-54830a95ee31",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:01:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  323
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  351
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  299
+                                           }
+                                       ],
+                         "claim":  "A view mutation wrapped in a top-level fragment spread or inline fragment, or sent in a batched JSON array, is not detected as a view write: handle() marks the stored state stale and forwards it. With an upstream configured the reference executes the view mutation (breaking \u0027never forwarded - the reference is not to learn of it\u0027); without one the client gets a named refusal but the stale mark persists, so every later native state read is wrongly refused until re-import. This breaks invariant 5 and write.rs\u0027s own rule that a refusal which changed nothing is no reason to mark the state stale.",
+                         "trigger":  "POST /metadata with {\"query\":\"mutation { ...F } fragment F on Mutation { createView(...) }\"} (or an inline fragment), or a JSON array body containing a view mutation, from any authenticated caller.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:319-332",
+                                              "observation":  "top maps only Selection::Field; any fragment item makes top None, so the is_view_mutation gate is skipped and the document falls to the collect_fields path"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:333-360",
+                                              "observation":  "collect_fields expands fragments, the view mutation name is not in no_state_operations, so stale() is written and StateVerdict::Forward returned"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/query.rs:219-284",
+                                              "observation":  "collect_into enters fragment spreads and inline fragments whose type condition applies, so the wrapped mutation is collected"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:299-301,273-283",
+                                              "observation":  "a body that is not one JSON object (a batch) goes to note_unreadable, which marks stale and forwards"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:328-331,381-397",
+                                              "observation":  "Forward goes to the upstream when configured, else no_upstream refuses - but the stale mark was already written"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/workspace-state.json:596",
+                                              "observation":  "no_state_operations holds no view mutation, so the wrapped path cannot take the \u0027changes no state\u0027 branch"
+                                          }
+                                      ],
+                         "verification":  "RC1: send the fragment-wrapped updateView to the demo gateway and observe that FindAllViews afterwards is refused as stale (it must stay served).",
+                         "remedy":  "Detect view mutations after fragment expansion (collect_fields on the mutation type before routing, or scan the document\u0027s fragments for view-mutation names) and refuse such documents by name without marking stale; refuse a batched array containing a view mutation by name without stale; add a test for each shape.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-acceptance-alibaba-claude.md",
+                                        "thread":  "672249b4-c7d9-46de-8d03-e25c3c1239fa",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:08:29+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  313
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  305
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1123
+                                           }
+                                       ],
+                         "claim":  "A write whose commit succeeded but whose outcome is reported as Fault (a timeout after the commit was sent, or process death - the observed Windows error 1450 exit) is refused by name with no reconciliation: the store holds the write, the in-memory swap and the frames never happen, live subscribers miss the events permanently (there is no replay of crm_state_event to an open stream), and a client retry of a create-type mutation duplicates it. The refusal also misreports a write that may have landed.",
+                         "trigger":  "A crash, store timeout or Fault between tx.commit() success and the swap/publish in run_view_write.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297-317",
+                                              "observation":  "swap and publish run only on Ok; Fault returns by_name with no mark re-read and no reconciliation"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1122-1126,1498-1503",
+                                              "observation":  "a commit error is classified; a timeout becomes Fault(Timeout), an unknown outcome is never distinguished from a definite failure"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:195-225",
+                                              "observation":  "frames reach streams only through live publish; stored events are never replayed to a stream that stayed open"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/view-editing.md:586-588",
+                                              "observation":  "the gateway died once on Windows error 1450 under memory pressure - the crash window is not theoretical"
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "write.rs:305-306 + state.rs:189-235",
+                                              "observation":  "reads self-heal because current_marked reloads on a differing mark, but the committed write\u0027s frames are lost to open subscribers"
+                                          }
+                                      ],
+                         "verification":  "Inject a mock store that commits the change then returns Err(Timeout): observe the refusal, the missing frame, the advanced mark, and the next read reloading; then confirm a createView retry adds a second view.",
+                         "remedy":  "On Fault/timeout re-read the mark; if the generation matches and revision == expected+1 (and a put row is present), treat the write as committed: swap, publish the held effects, answer 200, and log the reconciliation; otherwise refuse. Add a kept test for the commit-then-fault path.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-acceptance-alibaba-claude.md",
+                                        "thread":  "672249b4-c7d9-46de-8d03-e25c3c1239fa",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:08:29+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/tests/state.rs",
+                                               "line":  424
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/view_writes.rs",
+                                               "line":  541
+                                           }
+                                       ],
+                         "claim":  "No test has two writers racing on the state write: the store tests refuse a stale revision and a stale generation one after another, and the gateway\u0027s competitor is applied sequentially inside the mock before our write. Concurrency correctness rests on the observed SDK conflict semantics (measured on a record, not on the state-mark path) while the workplan claims each write is one transaction under concurrency.",
+                         "trigger":  "Two concurrent write_state_change calls (two tasks or two processes) on one store.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/tests/state.rs:339-538",
+                                              "observation":  "the change tests are sequential (one transaction, stale revision/generation, malformed faults); no join or race"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/view_writes.rs:151-162",
+                                              "observation":  "the competitor StateChange is applied inside the mock before our write - a forced interleaving, not a race"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-064/handoffs/01-fable-acceptance.md:58-59",
+                                              "observation":  "the brief itself states no test has two writers racing"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/surrealdb-4.0.1.md:254-258",
+                                              "observation":  "exactly one of four concurrent transactions commits, the others get TransactionConflict at COMMIT - observed on one record, not exercised on crm_state_mark"
+                                          }
+                                      ],
+                         "verification":  "Add and run a tokio::join! race of two write_state_change on one store: exactly one Ok per revision, the other Moved, revision advances by 1, event seq contiguous and undoubled.",
+                         "remedy":  "Add a kept race test at the store level (two concurrent changes against one mark) and at the gateway level (two spawned view writes), asserting one winner per revision, no lost or doubled events, and the loser\u0027s Moved retry landing on the winner\u0027s state.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-acceptance-alibaba-claude.md",
+                                        "thread":  "672249b4-c7d9-46de-8d03-e25c3c1239fa",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:08:29+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  444
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  493
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  468
+                                           }
+                                       ],
+                         "claim":  "apply_effects processes removes before puts, so a row removed and re-put with the same id in one write gets a new ord and loses its absent-key set, although change_of treats that case as \u0027a change of that row, not a removal\u0027 and invariant 1 says a row\u0027s ord never moves. Store and memory agree (no divergence), but the served stable order of that row and its null-vs-absent keys change; reachability among the seventeen mutations is unconfirmed.",
+                         "trigger":  "A mutation whose effects both remove and put the same (kind,id) in one write.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:444-508",
+                                              "observation":  "removes run first; a re-put id finds no old row, takes a fresh ord from next_ord, and absent becomes empty"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:466-481",
+                                              "observation":  "change_of skips the remove for an id also put and writes the put row with held.ord - the store follows the moved ord, so the two sides agree"
+                                          }
+                                      ],
+                         "verification":  "RC4: inspect every removes push in crm-views/src/apply.rs for a same-id put in the same run; if reachable, add a round-trip test asserting ord and absent are preserved.",
+                         "remedy":  "Apply puts before removes, or carry the old ord and absent set for re-put ids, so a same-id remove+put is a true update; add a test if any mutation emits it.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-acceptance-alibaba-claude.md",
+                                        "thread":  "672249b4-c7d9-46de-8d03-e25c3c1239fa",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:08:29+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/view_writes.rs",
+                                               "line":  541
+                                           }
+                                       ],
+                         "claim":  "The Moved-retry test exercises only updateView (idempotent); that a retried createView\u0027s answer carries the fresh attempt\u0027s server-made ids is proven by code (a fresh Made and a re-projected answer per attempt) but not tested.",
+                         "trigger":  "A Moved retry of createView or createViewField.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/view_writes.rs:541-579",
+                                              "observation":  "the competitor renames the view and the retried write is a rename; no create is retried"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:207-278",
+                                              "observation":  "Made is constructed fresh each attempt and the answer projected from that attempt\u0027s effects, so stale ids cannot leak"
+                                          }
+                                      ],
+                         "verification":  "Extend the Moved test with createView: assert the answer\u0027s id equals the stored row\u0027s id and differs from any id a first attempt would have made.",
+                         "remedy":  "Add a createView Moved-retry test asserting id freshness and exactly one stored row.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-acceptance-alibaba-claude.md",
+                                        "thread":  "672249b4-c7d9-46de-8d03-e25c3c1239fa",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:08:29+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  319
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  351
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  406
+                                           }
+                                       ],
+                         "claim":  "A mutation whose root selection is a fragment spread or an inline fragment containing a view mutation never enters view_write. handle collects only Selection::Field names, so the Option collect fails, collect_fields still resolves updateView, and the handler marks the workspace state stale and returns Forward. With no upstream, forward then refuses, after the stale mark is stored, and later native reads and view writes stay refused until a new import.",
+                         "trigger":  "POST /metadata of a document such as mutation { ...F } fragment F on Mutation { updateView(id: $id, input: $input) { id } }, with native state on and ECK_CRM_UPSTREAM unset.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:319-358",
+                                              "observation":  "The root scan maps Field to Some(name) and every other selection to None. Option::collect then yields None, so view_write is skipped. The following collect_fields success path calls stale and returns Forward."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:328-330 and 406-408",
+                                              "observation":  "StateVerdict::Forward calls forward, which returns the no-upstream named refusal only after handle has already returned. stale was written inside handle."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:215-219",
+                                              "observation":  "A later view write sees current.stale and is refused by name."
+                                          }
+                                      ],
+                         "verification":  "POST the fragment document at a real view id on a gateway with no upstream, then read crm_state_mark:current. The defect is confirmed if stale is set or the revision changed while the response is a refusal.",
+                         "remedy":  "Resolve root fields with collect_fields before the branch. If any root is a view mutation, call view_write and do not call stale. If collect_fields fails, refuse by name with no store write.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-acceptance-grok.md",
+                                        "thread":  "01a20542-c240-7b22-9af9-6162d945c16a",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:10:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1123
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  313
+                                           }
+                                       ],
+                         "claim":  "A commit error that is not a TransactionConflict is Fault. The gateway then refuses by name, skips swap and publish, and does not re-read the mark. If that error is a lost acknowledgement after the server committed, the client is told the write failed, connected subscribers miss the frame, and a client retry applies the mutation a second time. The in-memory copy catches up only on a later current_marked.",
+                         "trigger":  "tx.commit().await returns a transport or other non-conflict Err after the datastore has committed the state change.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1122-1132 and 1484-1507",
+                                              "observation":  "commit Err is passed to classify_state_errors. Only TransactionConflict or the text \u0027This transaction can be retried\u0027 becomes Moved. Timeout and every other cause become Fault. There is no client timeout around this commit."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:297-316",
+                                              "observation":  "Ok swaps and publishes. Fault returns by_name immediately and leaves the loaded state unchanged."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/surrealdb-4.0.1.md:254-258",
+                                              "observation":  "A TransactionConflict at COMMIT is documented as the attempt that did not commit. Other commit errors are not given that guarantee."
+                                          }
+                                      ],
+                         "verification":  "Inject a commit failure after the datastore has applied the mark revision and assert whether the HTTP body is a refusal, whether a frame was published, and whether a second identical request creates a second row.",
+                         "remedy":  "On commit Err, re-read the mark and the touched rows in one read. If generation matches and revision equals the change\u0027s new revision and the row text matches, swap, publish and return the answer already projected. If the revision did not move, refuse and do not retry a create.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-acceptance-grok.md",
+                                        "thread":  "01a20542-c240-7b22-9af9-6162d945c16a",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:10:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-3",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  273
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  299
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  406
+                                           }
+                                       ],
+                         "claim":  "A /metadata body that is not one JSON object, including a batched JSON array, is marked stale before forward discovers that no upstream is configured. The batch is not given a guessed view answer, and the stale mark still makes later native state reads and view writes refuse until re-import, even though nothing was applied.",
+                         "trigger":  "POST /metadata with Content-Type JSON and a body that is a JSON array, native state on, ECK_CRM_UPSTREAM unset.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:271-282 and 299-300",
+                                              "observation":  "A non-object body calls note_unreadable, which calls stale and, on success, returns Forward."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:406-408",
+                                              "observation":  "forward returns the no-upstream refusal when extras.no_upstream is set, after handle has already returned Forward."
+                                          }
+                                      ],
+                         "verification":  "POST a one-element JSON array whose query is updateView, with no upstream, then read the mark. Confirmed if stale is non-null and the view row is unchanged.",
+                         "remedy":  "When no upstream is configured, refuse an unreadable /metadata body by name and do not write the stale mark. Keep the stale mark for a body that was actually forwarded.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-acceptance-grok.md",
+                                        "thread":  "01a20542-c240-7b22-9af9-6162d945c16a",
+                                        "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                        "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:10:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
+                                             "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "0608c01e-cd33-41be-b47c-36590490b71b",
+                        "lineage":  "openai :: gpt-6.2-sol",
+                        "provider":  "openai",
+                        "model":  "gpt-6.2-sol",
+                        "engine":  "codex",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T22:56:26+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD with the fragment / stale-mark blocker, confirmed by a run on a scratch gateway (2026-11-22); the commit-outcome and race-test findings confirmed by reading",
+                        "when":  "2026-11-22T23:11:56+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795385516
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "9cb47e7b-3550-4e34-8df1-bb535634e042",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T22:56:24+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD with the fragment / stale-mark blocker, confirmed by a run on a scratch gateway (2026-11-22); the commit-outcome and race-test findings confirmed by reading",
+                        "when":  "2026-11-22T23:11:56+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795385516
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "7bf0b9c6-7321-4f31-a24a-ddc71f435e61",
+                        "lineage":  "alibaba-claude :: qwen4-max [claude]",
+                        "provider":  "alibaba-claude",
+                        "model":  "qwen4-max",
+                        "engine":  "claude",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T22:56:24+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD with the fragment / stale-mark blocker, confirmed by a run on a scratch gateway (2026-11-22); the commit-outcome and race-test findings confirmed by reading",
+                        "when":  "2026-11-22T23:11:57+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795385517
+                    },
+                    {
+                        "n":  4,
+                        "consult_id":  "c15fc3cb-c276-4781-bb25-1caae79b5b18",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T22:56:24+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD with the fragment / stale-mark blocker, confirmed by a run on a scratch gateway (2026-11-22); the commit-outcome and race-test findings confirmed by reading",
+                        "when":  "2026-11-22T23:11:57+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795385517
+                    }
+                ]
+}
