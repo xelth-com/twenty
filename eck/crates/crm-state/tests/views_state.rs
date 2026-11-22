@@ -77,6 +77,27 @@ fn the_rest_merge_on_what_the_recordings_have() {
         assert!(v.created_at.is_some() && v.updated_at.is_some() && v.open_record_in.is_some());
     }
 
+    // the override of a view (an INDEX view's rename, 2b-3) comes from REST, the only source that has it: it is held, and it is not an absent key
+    {
+        let app = "c2a8c66c-6085-41e3-a809-38b0d6dc515a";
+        let mut row = rest_body("R.views.patch");
+        row["overrides"] = json!({ app: { "name": "a name" } });
+        row["universalOverrides"] = json!({ app: { "name": "a name" } });
+        let (st, conflicts) = build(&[(Kind::View, vec![row])]).unwrap();
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let held = st.views.get(Kind::View, VIEW).unwrap();
+        let Row::View(v) = &held.row else { panic!() };
+        assert_eq!(v.overrides, Some(json!({ app: { "name": "a name" } })));
+        assert_eq!(v.universal_overrides, v.overrides);
+        assert!(!held.absent.contains("overrides"));
+        // and a view that REST gives no override for holds none
+        let (st, _) = build(&[(Kind::View, vec![rest_body("R.views.patch")])]).unwrap();
+        let Row::View(v) = &st.views.get(Kind::View, VIEW).unwrap().row else {
+            panic!()
+        };
+        assert!(v.overrides.as_ref().is_none_or(Value::is_null));
+    }
+
     // a conflict: the REST row from before the rename and the GraphQL answer from after it
     let (st, conflicts) = build(&[(Kind::View, vec![rest_body("R.views.get-one")])]).unwrap();
     let keys: Vec<(&str, &str, String, String)> = conflicts

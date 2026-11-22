@@ -175,7 +175,12 @@ pub(crate) fn extract(
     all.insert(Kind::View, views);
     let mut custom_pairs: Vec<(String, bool, String)> = Vec::new();
     for kind in KINDS {
-        let keys = flat_keys(kind);
+        let mut keys = flat_keys(kind);
+        if kind == Kind::View {
+            // optional columns of a view (`skip_serializing_if` keeps them out of the keys of the skeleton row): the override of an INDEX
+            // view (the rename of "All Rockets", WP-064 stage 2b-3). REST has them; leaving them out lost the override at every import.
+            keys.extend(["overrides".to_string(), "universalOverrides".to_string()]);
+        }
         let mut by_id: BTreeMap<String, Doc> = BTreeMap::new();
         for (id, doc) in all.remove(&kind).unwrap_or_default() {
             let mut m = Doc::new();

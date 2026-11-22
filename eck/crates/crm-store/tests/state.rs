@@ -591,6 +591,23 @@ fn inspect_a_real_store() {
             widgets.len(),
             with_config
         );
+        // the flat rows of views that hold an override (the row's `Debug` text names the key and its value)
+        let overridden: Vec<String> = state
+            .views
+            .rows
+            .iter()
+            .filter(|((k, _), _)| crm_state::viewstate::type_of(*k) == "View")
+            .map(|((_, id), held)| (id, format!("{:?}", held.row)))
+            .filter(|(_, text)| text.contains("overrides: Some(Object"))
+            .map(|(id, text)| {
+                let at = text.find("overrides: Some(").unwrap_or(0);
+                format!(
+                    "{id} {}",
+                    text.chars().skip(at).take(160).collect::<String>()
+                )
+            })
+            .collect();
+        println!("views holding an override: {overridden:?}");
         let pointed = state.pointed_at();
         let views: std::collections::BTreeSet<String> = state
             .views

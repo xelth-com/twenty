@@ -50,7 +50,8 @@ fn every_recorded_answer_round_trips_exactly() {
         let mut got = serde_json::json!({ "data": data });
         let want = serde_json::json!({ "data": r.response["data"] });
         set_lists += common::as_sets(&mut got, &want);
-        if got.to_string() != want.to_string() {
+        let (got_text, want_text) = (got.to_string(), want.to_string());
+        if got_text != want_text {
             bad.push(format!("{} {}", r.field, r.variables));
         }
     }
