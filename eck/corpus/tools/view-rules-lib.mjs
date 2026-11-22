@@ -230,3 +230,36 @@ export const replay = () => {
   }
   return { cases: out, unplaced };
 };
+
+// ---- the corpus: view mutations the stock frontend made in the five recorded sessions -------------------------------------------------------
+const CORPUS = path.join(ECK, 'corpus', 'v2.59.3');
+const VIEW_MUTATION = /^(Create|Update|Destroy|Delete)(Many)?View/;
+
+/**
+ * Every view mutation of the corpus sessions, each with the stored state it met, rebuilt from the session's first recorded
+ * `FindAllViews` (all views with their lists, as read before the first write) and the recorded answers of the mutations before it.
+ * `viewKey` is the key of the view the mutation wrote (`INDEX` for the engine-owned default view), `viewSeen` whether the session's
+ * reads showed that view at all.
+ */
+export const corpusCases = () => {
+  const out = [];
+  for (const f of fs.readdirSync(CORPUS).filter((x) => x.endsWith('.jsonl')).sort()) {
+    const recs = fs.readFileSync(path.join(CORPUS, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const all = recs.find((r) => r.request.body?.operationName === 'FindAllViews');
+    const world = new World();
+    for (const v of all?.response?.body?.data?.getViews ?? []) world.putView(v);
+    for (const r of recs) {
+      const b = r.request.body;
+      const op = b?.operationName;
+      if (!op || !VIEW_MUTATION.test(op)) continue;
+      const c = { part: 'corpus', file: `corpus/v2.59.3/${f}`, seq: r.seq, case: `corpus.${f.replace('.jsonl', '')}.${r.seq}`, caller: 'demo', op, variables: b.variables ?? {}, status: r.response.status, body: r.response.body };
+      const before = slice(world, c);
+      const row = (id) => world.rows.get(id);
+      const viewId = op.endsWith('View') ? c.variables.id : (c.variables.input?.viewId ?? c.variables.inputs?.[0]?.viewId ?? row(c.variables.input?.id ?? c.variables.id)?.viewId);
+      const view = world.views.get(viewId);
+      out.push({ ...c, before, viewKey: view ? (view.key ?? null) : undefined, viewSeen: Boolean(view) });
+      applyRecorded(world, c);
+    }
+  }
+  return out;
+};

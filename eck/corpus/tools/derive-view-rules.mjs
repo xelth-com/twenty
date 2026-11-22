@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay } from './view-rules-lib.mjs';
+import { REC, readJson, replay, corpusCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -411,6 +411,20 @@ for (const c of cases) {
 }
 const nullOut = Object.fromEntries(Object.entries(nullAccepted).map(([k, v]) => [k, [...v].sort()]));
 
+
+// ---- the engine-owned default views (key INDEX): which mutations were ever seen answered on one --------------------------------------------------
+// The observation tool wrote only views it made (key null). The corpus sessions are the stock frontend at work: every view mutation they
+// recorded, with the key of the view it wrote. A mutation may be written to an INDEX view only if it is listed here.
+const corpusMutations = corpusCases();
+const indexObserved = new Set();
+const indexScan = {};
+for (const c of corpusMutations) {
+  const k = `${lower(c.op)} | ${c.viewKey === 'INDEX' ? 'INDEX view' : c.viewSeen ? 'view with key null' : 'view not seen'} | ${c.body?.errors ? c.body.errors[0].extensions?.code : 'ok'}`;
+  indexScan[k] = (indexScan[k] ?? 0) + 1;
+  if (c.viewKey === 'INDEX' && !c.body?.errors) indexObserved.add(lower(c.op));
+}
+const indexViews = { observed_mutations: [...indexObserved].sort(), corpus_view_mutations: corpusMutations.length, corpus_scan: Object.fromEntries(Object.entries(indexScan).sort()) };
+
 // ---- the file ------------------------------------------------------------------------------------------------------------------------------
 const file = {
   reference: 'Twenty v2.59.3',
@@ -428,6 +442,7 @@ const file = {
   relation_lookups_seen: [...relationLookups].sort(),
   relation_entity: relationEntity,
   null_accepted: nullOut,
+  index_views: indexViews,
   view_types_served: ['TABLE', 'KANBAN'],
   visibility_served: ['WORKSPACE'],
   who: { flag: FLAG, evidence: 'doc 14 section 5: the Member (VIEWS, canUpdateAllSettings false) behaves as Admin; the Guest (none) is refused; the browser names the same flag' },

@@ -34,6 +34,7 @@ pub struct Unsupported {
 /// The reasons a request is `unsupported` (listed in `docs/notes/view-editing.md` (b)).
 pub const REASONS: &[(&str, &str)] = &[
     ("mutation-not-served", "a mutation outside the seventeen of the frontend (WP-064 decision 1); the data file says why per mutation"),
+    ("index-view-not-observed", "a write to an engine-owned default view (key INDEX) or to a child of one: the observation never wrote one and the corpus shows none answered; a destroy never"),
     ("view-type", "a view of a type other than TABLE and KANBAN, made, switched to, or written (decision 1; doc 14 open 8)"),
     ("unlisted", "an UNLISTED view: its reads and events depend on who asks (decision 2; doc 14 rule 14)"),
     ("object-not-readable", "a view of an object the caller may not read (decision 3; doc 14 open 2)"),

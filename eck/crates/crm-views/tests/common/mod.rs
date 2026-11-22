@@ -338,15 +338,54 @@ pub fn plural_of(op: &str) -> Option<&'static str> {
     }
 }
 
+/// The recording of a case, as `{request: {variables}, response: {status, body}}`: a file of `view-writes`, or a line of a corpus session.
+pub fn recording_of(case: &Value) -> Value {
+    let file = case["file"].as_str().unwrap_or_default();
+    match case["seq"].as_u64() {
+        None => read(eck(&format!("contract/v2.59.3/view-writes/{file}"))),
+        Some(seq) => {
+            let text = std::fs::read_to_string(eck(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
+            let line = text
+                .lines()
+                .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+                .find(|r| r["seq"].as_u64() == Some(seq))
+                .unwrap_or_else(|| panic!("{file}: no record {seq}"));
+            serde_json::json!({
+                "request": {"variables": line["request"]["body"]["variables"].clone()},
+                "response": {"status": line["response"]["status"].clone(), "body": line["response"]["body"].clone()},
+            })
+        }
+    }
+}
+
 pub fn run_case_via(t: &Table, case: &Value, via_plural: bool) -> (Value, Outcome) {
-    let rec = read(eck(&format!(
-        "contract/v2.59.3/view-writes/{}",
-        case["file"].as_str().unwrap_or_default()
-    )));
-    let world = case["world"]
+    run_case_in(t, case, via_plural, &|_| {})
+}
+
+/// The same with the stored state changed first (`tweak` gets the world of the case, `{views, rows}`).
+pub fn run_case_in(
+    t: &Table,
+    case: &Value,
+    via_plural: bool,
+    tweak: &dyn Fn(&mut Value),
+) -> (Value, Outcome) {
+    run_case_rules(t, case, via_plural, Rules::embedded(), tweak)
+}
+
+/// The same with other rules (a data file changed in a test).
+pub fn run_case_rules(
+    t: &Table,
+    case: &Value,
+    via_plural: bool,
+    rules: &Rules,
+    tweak: &dyn Fn(&mut Value),
+) -> (Value, Outcome) {
+    let rec = recording_of(case);
+    let mut world = case["world"]
         .as_str()
         .map(|w| t.cases["worlds"][w].clone())
         .unwrap_or(Value::Null);
+    tweak(&mut world);
     let st = stored(&world);
     let who = caller(t, case["caller"].as_str().unwrap_or_default());
     let op = case["op"].as_str().unwrap_or_default();
@@ -359,7 +398,7 @@ pub fn run_case_via(t: &Table, case: &Value, via_plural: bool) -> (Value, Outcom
     };
     let mut src = Made::default();
     let out = apply(
-        Rules::embedded(),
+        rules,
         &who,
         &t.context,
         &t.meta,

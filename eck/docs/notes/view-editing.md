@@ -42,6 +42,12 @@ view, its six lists (`view_json`); the state reads are the same rows read by `vi
    Rec.: `who/W.*` (255 cases).
 4. **Decisions 2 and 3.** UNLISTED, a view type other than TABLE or KANBAN, an object the caller may not read: `unsupported`
    (except where the recordings show the refusal: a flagless caller on someone else's UNLISTED view, sharing one's own).
+4a. **Fail closed on what the rule was not told.** A view whose object is not in `Meta` is `unsupported` (`object-not-readable`: the rule
+   was told nothing about it), never "readable"; the label-field rule does not skip itself for it. A field not in `Meta` is the recorded
+   `NOT_FOUND` where a probe shows that lookup (`relation_lookups_seen`), `unsupported` otherwise.
+4b. **Engine-owned default views (key INDEX).** The observation wrote only views it made (key null); the corpus shows no INDEX view
+   written (table below). A write to an INDEX view's row or to a child of one is `unsupported` (`index-view-not-observed`) unless the
+   data file lists the mutation as seen answered on one (`index_views.observed_mutations`: empty); `destroyView` of one never.
 5. **`createView` (rules 2, 3).** Fill-ins from the data; a board gets one group per option (positions 0..n-1, visible), a many-to-one
    relation one group with `fieldValue ""`; nothing else is made. Rec.: `M.life.createView-minimal`, `G.kan.createView`, `G.kan.groupby-owner`.
 6. **`createView` checks.** `INDEX` is reserved and one exists (two inner errors); a board needs a group-by; an invalid group-by gives
@@ -86,10 +92,11 @@ The codes (`rules::REASONS`; a test checks every code a recorded case produced i
 
 - `mutation-not-served`: the 16 others of doc 14 2.1 (every `delete*`, the singular create/update/destroy of fields and groups, view
   field groups, `upsertViewWidget`) and any unknown name.
+- `index-view-not-observed`: any write to a view with a key (INDEX) or to a child of one; see the table below.
 - `view-type`: a view made or switched to CALENDAR, LIST or a widget type (the two recorded calendar refusals included), any write to
   a stored view of such a type, the `calendar*` keys.
 - `unlisted`: making, turning into, or writing to an UNLISTED view (decision 2), other than the recorded refusals of rule 3 above.
-- `object-not-readable`: a view of an object the caller may not read (decision 3).
+- `object-not-readable`: a view of an object the caller may not read (decision 3), or of one the rule was told nothing about.
 - `guest-and-no-view`: a caller without the flag naming a view or child that does not exist (doc 14 open 4).
 - `reference-database-error`: an id that exists (create), `name`/`isVisible`/`position`/`size`/`value`/... null, a view id that is no uuid for
   `updateView`/`destroyView` (decision 4). A filter-group id that is no uuid is `NOT_FOUND` (recorded), not an error.
@@ -106,8 +113,26 @@ The codes (`rules::REASONS`; a test checks every code a recorded case produced i
   batch; a view that holds view field groups is answered (fine) but one is never written.
 - `row-shape`: a stored row or an input that does not fit the row types.
 
-Table (`tests/recorded.rs`, `cargo test -p crm-views --test recorded -- --nocapture`): see the report; all 553 recorded mutation
-cases of the five parts are in it; the 88 reads (`GetView*`, lists, `W.seen.get.*`) carry no effect and are not.
+Table (`tests/recorded.rs`, `cargo test -p crm-views --test recorded -- --nocapture`): 564 cases, 389 equal, 175 refused by name, 0
+different. 553 are the recorded mutations of the five parts of `view-writes` plus 11 of the corpus sessions (below); the 88 reads
+(`GetView*`, lists, `W.seen.get.*`) carry no effect and are not in it.
+
+### The engine-owned default views (key INDEX): what the corpus shows
+
+Scan of every view mutation in `corpus/v2.59.3/*.jsonl` (`corpusCases` in `view-rules-lib.mjs`, run by `derive-view-rules.mjs`), the key
+of the written view taken from the session's own recorded `FindAllViews`:
+
+| mutation | on an INDEX view | on a view with key null | answered |
+|---|--:|--:|---|
+| `updateViewField` (hide, show, aggregate on "All People", "All Companies": sessions 02) | 0 | 8 | ok |
+| `updateView` (group-by of the board "By Stage": session 05) | 0 | 3 | ok |
+| every other view mutation | 0 | 0 | not recorded |
+
+11 view mutations in all, none on an INDEX view: "All People" and "All Companies", which the frontend edits first, have key null in this
+workspace, and the INDEX views are other rows (34 of 390 in `FindAllViews`). So the corpus gives no INDEX write an answer, and the rule
+allows none (`index_views.observed_mutations` is empty, derived, with the scan in `index_views.corpus_scan`). The 11 corpus mutations are
+in the table: the stored "before" is rebuilt from the session's first `FindAllViews` (all views with their lists, read before the first
+write) and the recorded answers of the mutations before it; the caller is the session's `demo-admin` (the demo user, all flags). 11 equal.
 
 ## (c) Storage: how a view is stored today, and what must change
 

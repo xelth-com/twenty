@@ -175,16 +175,35 @@ impl Run<'_> {
             }
             return unsupported("unlisted", "a write to an UNLISTED view");
         }
-        if self
-            .meta
-            .objects
-            .get(&view.object_metadata_id)
-            .is_some_and(|o| !o.readable)
-        {
-            return unsupported(
-                "object-not-readable",
-                "the object of the view is not readable by the caller",
-            );
+        // fail closed: an object the rule was told nothing about is not one the caller may be shown to read
+        match self.meta.objects.get(&view.object_metadata_id) {
+            None => {
+                return unsupported(
+                    "object-not-readable",
+                    "the rule was told nothing about the object of the view",
+                )
+            }
+            Some(o) if !o.readable => {
+                return unsupported(
+                    "object-not-readable",
+                    "the object of the view is not readable by the caller",
+                )
+            }
+            Some(_) => {}
+        }
+        // the engine-owned default views (key INDEX) were never written by the observation: only a mutation the corpus shows
+        // answered on one may be, and never a destroy (WP-064 stage 1 review)
+        if view.key.is_some() && self.op != "createView" {
+            let allowed = self.op != "destroyView"
+                && self
+                    .rules
+                    .has_in_list("index_views.observed_mutations", self.op);
+            if !allowed {
+                return unsupported(
+                    "index-view-not-observed",
+                    format!("{} on a view with key {:?}", self.op, view.key),
+                );
+            }
         }
         if !self.has_flag() {
             return self.rules.refuse("forbidden.modify-view", &[]);
@@ -929,11 +948,14 @@ impl Run<'_> {
     }
 
     // ---- view fields -------------------------------------------------------------------------------------------------------------
-    fn label_field(&self, view: &ViewRow) -> Option<String> {
-        self.meta
-            .objects
-            .get(&view.object_metadata_id)
-            .and_then(|o| o.label_identifier_field_metadata_id.clone())
+    fn label_field(&self, view: &ViewRow) -> Res<Option<String>> {
+        match self.meta.objects.get(&view.object_metadata_id) {
+            Some(o) => Ok(o.label_identifier_field_metadata_id.clone()),
+            None => unsupported(
+                "object-not-readable",
+                "the rule was told nothing about the object of the view",
+            ),
+        }
     }
 
     fn label_entries(
@@ -943,7 +965,7 @@ impl Run<'_> {
         row: &ViewFieldRow,
     ) -> Res<Vec<String>> {
         // doc 14 2.5, 2.6: the label-identifier view field is visible and has the lowest position; a new field is not put below it
-        let Some(label) = self.label_field(view) else {
+        let Some(label) = self.label_field(view)? else {
             return Ok(Vec::new());
         };
         let lv = self
@@ -1024,7 +1046,7 @@ impl Run<'_> {
         for (idx, row) in rows.iter().enumerate() {
             let view = views[idx].clone();
             let field = self.meta.fields.get(&row.field_metadata_id).cloned();
-            let label = self.label_field(&view);
+            let label = self.label_field(&view)?;
             let is_lookup = row.relation_target_field_metadata_id.is_some();
             let fuid = self.field_uid(&row.field_metadata_id);
             let mut keys: Vec<String> = Vec::new();

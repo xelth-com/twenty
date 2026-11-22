@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay, isMutation } from './view-rules-lib.mjs';
+import { REC, readJson, replay, isMutation, corpusCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -74,6 +74,13 @@ for (const c of all) {
     worlds[world] = w;
   }
   table.push({ case: c.case, file: c.file, caller: c.caller, op: c.op, world });
+}
+// the corpus sessions: the stock frontend's own view mutations, against the state its session read (`corpus` cases carry `seq`)
+for (const c of corpusCases()) {
+  const w = { views: c.before.views, rows: c.before.rows };
+  const world = sha(w);
+  worlds[world] = w;
+  table.push({ case: c.case, file: c.file, seq: c.seq, caller: c.caller, op: c.op, world });
 }
 
 // ---- events: the frames each write of the events part put on the admin's stream -----------------------------------------------------------------

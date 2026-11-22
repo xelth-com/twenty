@@ -7,7 +7,8 @@ mod common;
 use std::collections::BTreeSet;
 
 use common::{
-    compare, eck, eq, plural_of, read, run_case, run_case_via, table, Table, Unify, MADE,
+    compare, eck, eq, plural_of, read, run_case, run_case_in, run_case_rules, run_case_via, table,
+    Table, Unify, MADE,
 };
 use crm_views::{Effects, Outcome, Rules};
 use serde_json::{json, Value};
@@ -756,4 +757,125 @@ fn the_group_by_refusal_is_the_type_the_probes_showed_not_the_object() {
         unsupported_code(&t, "M.probe.createView.kanban-groupby-other-object"),
         "not-observed"
     );
+}
+
+// ---- fail closed on what the rule was not told ---------------------------------------------------------------------------------------------------------
+#[test]
+fn an_object_missing_from_meta_is_never_fine() {
+    let mut t = table();
+    // a write to a view whose object the rule was told nothing about: refused by name (it used to pass as readable)
+    t.meta.objects.clear();
+    for c in [
+        "G.view.rename",
+        "G.field.hide",
+        "E.destroy.view",
+        "G.filter.destroy",
+        "G.kan.group-hide",
+    ] {
+        assert_eq!(unsupported_code(&t, c), "object-not-readable", "{c}");
+    }
+    // the label-identifier rule does not skip itself either (M2.label.update-hide)
+    assert_eq!(
+        unsupported_code(&t, "M2.label.update-hide"),
+        "object-not-readable"
+    );
+    // making a view of an object the rule was not told about is the recorded lookup (M.probe.createView.unknown-object)
+    assert_eq!(
+        refusal_key(&t, "M.probe.createView.unknown-object"),
+        "not-found.relation"
+    );
+    // a field it was not told about is the recorded NOT_FOUND where a recording shows the lookup
+    let mut t = table();
+    t.meta.fields.clear();
+    assert_eq!(
+        refusal_key(&t, "M.probe.createViewSort.unknown-field"),
+        "not-found.relation"
+    );
+    assert_eq!(
+        refusal_key(&t, "M.probe.createViewFilter.unknown-field"),
+        "not-found.relation"
+    );
+    // and unsupported where none does (a group-by field on update is recorded; a filter field on update is not)
+    assert_eq!(
+        unsupported_code(&t, "G.filter.update"),
+        "lookup-not-recorded"
+    );
+}
+
+fn make_index(world: &mut Value) {
+    if let Some(views) = world["views"].as_object_mut() {
+        for v in views.values_mut() {
+            v["key"] = json!("INDEX");
+        }
+    }
+}
+
+#[test]
+fn the_corpus_never_wrote_an_index_view_so_the_rule_does_not_either() {
+    // the data file: the corpus has 11 view mutations, none on an INDEX view
+    let rules = Rules::embedded();
+    assert_eq!(
+        rules.get("index_views.observed_mutations"),
+        Some(&json!([]))
+    );
+    assert_eq!(
+        rules.get("index_views.corpus_view_mutations"),
+        Some(&json!(11))
+    );
+    // every handler that writes to a view or a child refuses an INDEX view by its own reason, whatever the caller
+    let t = table();
+    let one_of_each = [
+        ("updateView", "G.view.rename"),
+        ("destroyView", "E.destroy.view"),
+        ("updateViewField", "G.field.hide"),
+        ("createManyViewFields", "G.tbl.createManyViewFields"),
+        ("createViewSort", "G.sort.create"),
+        ("updateViewSort", "G.sort.update-direction"),
+        ("destroyViewSort", "G.sort.destroy-two.1"),
+        ("createViewFilterGroup", "G.group.create-child"),
+        ("updateViewFilterGroup", "G.group.update-root"),
+        ("destroyViewFilterGroup", "G.group.destroy-child-group"),
+        ("createViewFilter", "G.filter.create-date"),
+        ("updateViewFilter", "G.filter.update"),
+        ("destroyViewFilter", "G.filter.destroy"),
+        ("createManyViewGroups", "G.kan.group-add"),
+        ("updateManyViewGroups", "G.kan.group-hide"),
+    ];
+    for (mutation, c) in one_of_each {
+        let k = case(&t, c);
+        assert_eq!(
+            lower_first(k["op"].as_str().unwrap_or_default()),
+            mutation,
+            "{c} is not a {mutation}"
+        );
+        // the same case on a normal view is served ...
+        assert!(
+            matches!(run_case(&t, k).1, Outcome::Effects(_)),
+            "{c} on a view with no key"
+        );
+        // ... and on an INDEX view it is not
+        match run_case_in(&t, k, false, &make_index).1 {
+            Outcome::Unsupported(u) => assert_eq!(u.code, "index-view-not-observed", "{mutation}"),
+            other => panic!("{mutation} on an INDEX view: {other:?}"),
+        }
+    }
+    // a destroy of an INDEX view stays refused even if the data file said destroyView had been seen answered on one, and an update is
+    // served only if the data file says it was
+    let text = std::fs::read_to_string(eck("compat/view-rules.json")).unwrap_or_default();
+    let mut data: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    data["index_views"]["observed_mutations"] = json!(["updateView", "destroyView"]);
+    let seen = Rules::from_json(&data.to_string()).unwrap_or_else(|_| panic!("the data file"));
+    let destroy = run_case_rules(&t, case(&t, "E.destroy.view"), false, &seen, &make_index).1;
+    assert!(matches!(destroy, Outcome::Unsupported(u) if u.code == "index-view-not-observed"));
+    let update = run_case_rules(&t, case(&t, "G.view.rename"), false, &seen, &make_index).1;
+    assert!(matches!(update, Outcome::Effects(_)));
+    let field = run_case_rules(&t, case(&t, "G.field.hide"), false, &seen, &make_index).1;
+    assert!(matches!(field, Outcome::Unsupported(u) if u.code == "index-view-not-observed"));
+}
+
+fn lower_first(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_lowercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
 }
