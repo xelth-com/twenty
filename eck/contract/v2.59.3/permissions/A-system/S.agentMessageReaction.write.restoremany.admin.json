@@ -1,0 +1,47 @@
+{
+  "case": "S.agentMessageReaction.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentMessageReaction",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentMessageReaction\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreAgentMessageReactions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreAgentMessageReactions(filter:{id:{in:[\"70a7d823-e7f0-4ff6-b3d4-f3c8881d2d69\"]}, deletedAt:{is:NOT_NULL}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreAgentMessageReactions": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentMessageReaction\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

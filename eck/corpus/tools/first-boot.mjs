@@ -16,7 +16,7 @@ const OUT = path.resolve(opt('out', ''));
 if (!opt('out', '')) throw new Error('usage: first-boot.mjs --base <gateway> --out <dir> [--password-file <file>]');
 fs.mkdirSync(OUT, { recursive: true });
 const WAIT = Number(opt('wait', '90')) * 1000;
-const EMAIL = 'tim@apple.dev';
+const EMAIL = opt('email', 'tim@apple.dev'); // the demo user; `--email phil.schiler@apple.dev` is Guest (WP-067)
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 
 const b = await openBrowser({ port: 9380 });

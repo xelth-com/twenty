@@ -1,0 +1,37 @@
+{
+  "case": "S.messageListMember.write.destroymany.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyMessageListMembers:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyMessageListMembers(filter:{id:{in:[\"933b171b-4ac4-49bf-94ea-ca9a31e4598a\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyMessageListMembers": []
+      }
+    }
+  }
+}

@@ -161,6 +161,8 @@ struct Case {
     caller: &'static str,
     query: String,
     variables: Map<String, Value>,
+    /// What the reference answered (the whole body), for a recorded permission case.
+    recorded: Option<Value>,
 }
 
 fn permission_cases() -> Vec<Case> {
@@ -199,6 +201,7 @@ fn permission_cases() -> Vec<Case> {
                     .unwrap_or("")
                     .replace("data:...", "data:{}"),
                 variables: Map::new(),
+                recorded: Some(rec["response"]["body"].clone()),
             });
         }
     }
@@ -246,10 +249,34 @@ fn corpus_cases() -> Vec<Case> {
                 caller: "admin",
                 query: query.to_owned(),
                 variables,
+                recorded: None,
             });
         }
     }
     out
+}
+
+/// The class of an answer: a permission refusal (`FORBIDDEN`, or the table's fixed bad request), an error of the arguments, or past
+/// permission (answered, or an error of a later stage).
+fn class_of(body: &Value) -> &'static str {
+    let Some(e) = body["errors"].get(0) else {
+        return "passed";
+    };
+    let (code, sub) = (
+        e["extensions"]["code"].as_str().unwrap_or(""),
+        e["extensions"]["subCode"].as_str().unwrap_or(""),
+    );
+    if code == "FORBIDDEN"
+        || e["message"]
+            .as_str()
+            .is_some_and(|m| m.starts_with("Please use /deleteUserFromWorkspace"))
+    {
+        "refused"
+    } else if sub == "INVALID_ARGS_DATA" || sub == "INVALID_QUERY_INPUT" {
+        "validation"
+    } else {
+        "passed"
+    }
 }
 
 #[test]
@@ -367,6 +394,24 @@ async fn net(dir: PathBuf) {
             executor.execute(&request, &document, &case.variables).await
         };
         let touched: Vec<String> = seen.lock().unwrap().clone();
+        // the offline table, with the executor's own access: what the executor answers is the class of the recording and, for a refusal
+        // or a validation error, the same entry (the by-name refusals of the engine are not answers)
+        if let (Some(recorded), Ok(executed)) = (&case.recorded, &result) {
+            let answered = serde_json::json!({ "errors": executed.errors });
+            let (mine, theirs) = (class_of(&answered), class_of(recorded));
+            let same_entry =
+                mine == "passed" || executed.errors.first() == recorded["errors"].get(0);
+            if mine != theirs || !same_entry {
+                wrong.push(format!(
+                    "{}: the executor answers {mine} {:?}, the reference {theirs} {:?}",
+                    case.id,
+                    executed.errors.first(),
+                    recorded["errors"].get(0)
+                ));
+            } else {
+                *tally.entry("equal to the recording").or_default() += 1;
+            }
+        }
         let audited = audit.lock().unwrap().clone();
         // (b) one access the rule did not let through, or none decided on (a request refused before the rule: validation, not served):
         // no table at all; (a) every access let through: only tables of its objects

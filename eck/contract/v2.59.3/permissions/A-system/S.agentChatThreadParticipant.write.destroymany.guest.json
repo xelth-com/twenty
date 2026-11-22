@@ -1,0 +1,47 @@
+{
+  "case": "S.agentChatThreadParticipant.write.destroymany.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadParticipant",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentChatThreadParticipant\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyAgentChatThreadParticipants:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyAgentChatThreadParticipants(filter:{id:{in:[\"525f1a84-4eeb-4e52-a6f5-def4a5b8376a\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyAgentChatThreadParticipants": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentChatThreadParticipant\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

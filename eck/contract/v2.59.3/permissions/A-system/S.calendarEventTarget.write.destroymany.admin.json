@@ -1,0 +1,37 @@
+{
+  "case": "S.calendarEventTarget.write.destroymany.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyCalendarEventTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCalendarEventTargets(filter:{id:{in:[\"1b36edcf-0d80-4b94-9f69-c868718e83f8\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCalendarEventTargets": []
+      }
+    }
+  }
+}

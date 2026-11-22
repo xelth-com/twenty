@@ -627,6 +627,7 @@ impl Native {
             .map(|operation| operation.field_name.as_str())
             .collect::<Vec<_>>()
             .join(",");
+        let permissions_started = Instant::now();
         let computed = match self.computed_of(&source).await {
             Ok(computed) => computed,
             Err(why) => {
@@ -634,6 +635,10 @@ impl Native {
                 return Verdict::Refused(refusal(&why));
             }
         };
+        tracing::debug!(
+            permissions_us = permissions_started.elapsed().as_micros() as u64,
+            "the caller's permissions were computed"
+        );
         let gate = self.gate_of(computed.as_ref());
         match self
             .executor_with(gate.as_ref())

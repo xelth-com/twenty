@@ -59,14 +59,14 @@ const toldFor = (c, uid, kind) => {
     case 'read': case 'mergeDry': return t.read;
     case 'create': case 'createMany': case 'upsert': return t.create && t.update;
     case 'update': case 'updateMany': return t.update;
-    case 'softDelete': case 'restore': return t.softDelete;
-    case 'destroy': return t.destroy;
+    case 'softDelete': case 'softDeleteMany': case 'restore': case 'restoreMany': return t.softDelete;
+    case 'destroy': case 'destroyMany': return t.destroy;
     case 'merge': return t.update && t.destroy;
     default: throw new Error(kind);
   }
 };
 
-const KINDS = { read: ['read.findmany', 'read.total', 'read.findone', 'read.aggregate', 'read.search'], create: ['write.create'], createMany: ['write.createmany'], update: ['write.update'], updateMany: ['write.updatemany'], softDelete: ['write.delete'], restore: ['write.restore'], destroy: ['write.destroy'], upsert: ['write.upsert'], mergeDry: ['write.mergedry'], merge: ['write.merge'] };
+const KINDS = { read: ['read.findmany', 'read.total', 'read.findone', 'read.aggregate', 'read.search'], create: ['write.create'], createMany: ['write.createmany'], update: ['write.update'], updateMany: ['write.updatemany'], softDelete: ['write.delete'], softDeleteMany: ['write.deletemany'], restore: ['write.restore'], restoreMany: ['write.restoremany'], destroy: ['write.destroy'], destroyMany: ['write.destroymany'], upsert: ['write.upsert'], mergeDry: ['write.mergedry'], merge: ['write.merge'] };
 const FIRST = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v[0]]));
 
 const files = fs.readdirSync(DIR).filter((f) => f.startsWith('S.') && !f.endsWith('.after.json'));

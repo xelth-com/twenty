@@ -28,18 +28,18 @@ user, the import key), GraphQL, REST for the consistency check.
 
 **Kinds found** (rule values of `compat/permission-intrinsics.json`, section `enforcement`, derived by `corpus/tools/derive-enforcement.mjs`,
 which stops on any cell it cannot explain; the Rust test `every_recorded_case_of_part_a_is_decided_as_recorded` holds file and recordings
-together). Per system object and kind of operation (read, create, create-many, update, update-many, soft-delete, restore, destroy, upsert,
-dry-run merge, merge):
+together). Per system object and kind of operation (read, create, create-many, update, update-many, soft-delete, soft-delete-many, restore,
+restore-many, destroy, destroy-many, upsert, dry-run merge, merge; the three last many forms were recorded in stage 2, section 7):
 
 | objects | rule vector (read / create / createMany / update / updateMany / softDelete / restore / destroy / upsert / mergeDry / merge) |
 |---|---|
-| 15: `agentChatThreadTarget`, `attachment`, `calendarEventParticipant`, `calendarEvent`, `calendarEventTarget`, `callRecording`, `messageCampaign`, `messageList`, `messageListMember`, `messageParticipant`, `messageThread`, `messageThreadTarget`, `message`, `noteTarget`, `taskTarget` | `role` for all nine, then `validation` twice |
+| 15: `agentChatThreadTarget`, `attachment`, `calendarEventParticipant`, `calendarEvent`, `calendarEventTarget`, `callRecording`, `messageCampaign`, `messageList`, `messageListMember`, `messageParticipant`, `messageThread`, `messageThreadTarget`, `message`, `noteTarget`, `taskTarget` | `role` for every read and write kind, then `validation` twice |
 | 9: `agentTurn`, `agentMessage`, `agentMessagePart`, `agentMessageReaction`, `campaignDelivery`, `messageSuppression`, `accessGroup`, `recordShare`, `shortLink` | `denied-read`, `denied-write` x7, `denied-read` for upsert, `validation` x2 |
 | 3 read-only: `calendarChannelEventAssociation`, `messageChannelMessageAssociation`, `messageChannelMessageAssociationMessageFolder` | `role`, then `denied-write` for every write kind (upsert too), `validation` x2 |
 | `workflowRun` | `role`; `not-allowed` for create, create-many, update, update-many, soft-delete, upsert; `role` for restore and destroy; `validation` x2 |
 | `workflowVersion` | `role`; `not-allowed` for every write kind; `validation` x2 |
 | `workspaceMember` | `role` read; `deny-object` create, create-many, update-many, restore, destroy, upsert; `role` update; `answer:bad_user_input-bad_request` soft-delete; `validation` x2 |
-| `blocklist` | `role` read, update, soft-delete, restore, destroy; **unsettled** create, create-many, update-many, upsert |
+| `blocklist` | `role` read, update, soft-delete, restore, destroy; **unsettled** create, create-many, update-many, soft-delete-many, restore-many, destroy-many, upsert |
 | `timelineActivity` | `role` read, update, update-many, soft-delete, restore, destroy; **unsettled** create, create-many, upsert |
 | `agentChatThread`, `agentChatThreadParticipant` | refused by name (viewer-scoped) |
 
@@ -78,9 +78,9 @@ five callers' answers equal what the four recorded `GetCurrentUser` say the role
 
 1. **Shape.** A search has a scope and no root; anything else has a root and no scope; a read writes no field. Else unsupported. (Fail closed.)
 2. **Kinds.** Read (find-many, find-one, total, trash, aggregate, group-by, search, duplicates read), create, create-many, update, update-many,
-   upsert, soft-delete, restore, destroy, dry-run merge, merge. Recordings: the ops of `A.<o>.*` and `S.<o>.*`. The other many forms
-   (soft-delete-many, restore-many, destroy-many) follow the role on a non-system object (`A.pet.write.deletemany.demo`, `...destroymany`,
-   `...restoremany`, all as the one form) and are unsupported on a system object (never recorded there).
+   upsert, soft-delete, soft-delete-many, restore, restore-many, destroy, destroy-many, dry-run merge, merge. Recordings: the ops of `A.<o>.*` and
+   `S.<o>.*`. The many forms follow the role on a non-system object (`A.pet.write.deletemany.demo`, `...destroymany`, `...restoremany`, all as the
+   one form); on a system object each has its own rule (recorded in stage 2: `S.<o>.write.deletemany|restoremany|destroymany.<c>`).
 3. **A non-system object follows the role**, the computed booleans: read -> `can_read`; create, create-many, update, update-many, upsert ->
    `can_update` (and `can_create`, equal to it while the create flag is off); soft-delete, restore -> `can_soft_delete`; destroy -> `can_destroy`;
    dry-run merge -> read; merge -> update and destroy. Recordings: `A.rocket.*.demo` (nothing), `A.pet.*.demo` and `A.note.*.guest`
@@ -145,7 +145,7 @@ unit test. Part B of the contract directory (184 cases) is not in the table by t
 ## 4. Refused by name (`Decision::Unsupported`, nothing guessed)
 
 * `agentChatThread`, `agentChatThreadParticipant`: which rows another caller sees is not derived (doc 13 section 2.3).
-* a system object with no entry; a kind with no rule (the many forms of soft-delete, restore, destroy on a system object; the unsettled kinds above).
+* a system object with no entry; a kind with no rule (the unsettled kinds above).
 * the merge of a system object (validation answers it first: the compile step must).
 * a request that touches a viewer-scoped object, also through a relation (`X.workspaceMember-agentChatThread.read.to-many|to-one`: recorded as answered
   to everybody, refused by name here).
@@ -177,3 +177,105 @@ unit test. Part B of the contract directory (184 cases) is not in the table by t
   `INVALID_QUERY_INPUT`, user message "This type of record cannot be merged.") for every system object, and its other validation errors as today.
 * The key is Admin (`check.key.role`); it meets `UNAUTHENTICATED` on blocklist writes for want of a user.
 * The told table is unchanged in this stage (the `AI` flag, `not_served`, Part C).
+
+## 7. Stage 2: the rule in the executor and the gateway (Part C)
+
+Stage 2 is the only place where the rule meets the engine. The coordinator accepted stage 1 and gave six instructions; each is answered here.
+
+**What was built.**
+
+* `crm-exec` (`src/access.rs`, `Executor::gate`): the executor compiles every root field first (no store call), builds the [`Access`](../../crates/crm-perm/src/enforce.rs)
+  from that compiled form, asks `enforce`, and only then reads or writes. A refusal is the answer of the root field (`null` and the reference's entry); an unsupported
+  decision is `ExecError::Unsupported("permissions: ...")`; `MatchNothing` is an empty page without a store call. Several root fields in one request with one of them not
+  let through are refused by name (what the reference answers was never recorded).
+* `crm-gateway` (`src/permissions.rs`, `Native::computed_of`): the caller's permissions are computed **per request** from the stored state (the role's definition, the
+  flag catalogue, the objects, the workspace's feature flags), for a session from its membership's role and for a key from its key's role. With native identity on, a record
+  request of an authenticated caller is served only under them: without the table, the state, or a role `compute` accepts, every record request is refused by name with
+  the reason. Without native identity (development mode, loopback only) nothing is checked, as before.
+* `not_served` (decision 6, data in the permission table): `AI` is held by nobody (the chat object is all-false for everybody), `IS_MCP_SERVERS_ENABLED` and the entitlement
+  `CUSTOM_ROLES` are answered `false` in `GetCurrentUser`. Named differences from the reference; every other stored value stays as stored.
+* The sign-in page's `TrackAnalytics` before sign-in is a public operation (`identity.rs`, `identity/ops.rs`): answered `{ success: true }`, **kept nowhere**, the body
+  limit is the gateway's, and each address is throttled in memory to the window and `max_per_address` of the sign-in limits. Tested without a credential, with the store's
+  and the reference's counters not moving.
+
+**The key's role** (asked first, nothing changed). WP-065b stores a `role_id` in every `StoredApiKey` (`crm-auth` `model.rs`; `eck-crm key issue --name --role` requires
+it). A key therefore always has a role and the store's shape is unchanged; a key whose role is not in the stored state is refused like a session in that case. The twin
+key was issued under the name of the reference's key (`eck-r1-test`) with the Admin role; the reference's own key is Admin too (`check/check.key.role`).
+
+**Instruction 1, one source.** `Access` is built from the plan of the selection (`NodePlan`, `ConnectionPlan`: the root, every relation it loads at every depth, the fields
+it selects, the columns of its aggregates), from `filter::Compiled::fields` (new: the stored keys the compiled filter reads), from the compiled ordering (`Term`s, also
+through a relation: `Access::ordered_through`), and from the keys of the `data` it writes (for a many form the union over the rows) and the filter fields of a many form.
+A write only **points at** the objects its foreign keys name (`Access::pointed_at`): the executor checks that the record exists, the reference does not consult the
+permission on it (doc 13 rule 9), so they are listed and not asked.
+
+**Instruction 2, the safety net** (`crates/crm-exec/tests/store_calls.rs`, needs a copy of an imported store: `ECK_WP067_NET_STORE`). The store is wrapped; every table a
+statement binds and every record a batch changes is recorded; the recorded permission cases (GraphQL, 4,168 of the four directories of part A, now with the many forms) and
+the recorded record corpus (477 reads) run through the real executor for every caller. The gate keeps a test-only audit of every access it decided on. Result: **4,645
+cases, 0 wrong**: 2,149 answered with every table touched inside the access of its request; 429 refused and 42 unsupported by the rule with **no** table touched; 526
+answered by validation before the rule, none touched; 1,299 refused by name by the engine (not served, not imported, data-dependent), none outside the access; 200 not
+record requests. The same run compares the executor's own answers with the recordings: **2,717 equal** (the class, and for a refusal or a validation error the entry), 0
+different - the offline table of part B, again, with the executor's access instead of the test reader's.
+
+**Instruction 3, `Position::Conjunctive`.** `Position::within(FilterOp)`: conjunctive only while every ancestor is `and` (or the filter's root); one `or` or `not` anywhere
+above makes it non-conjunctive for good. Tested on its own (`a_crossing_is_conjunctive_only_below_and_alone`) and through the executor's walk of a filter
+(`the_crossings_of_a_filter_are_conjunctive_only_below_and_alone`, crossings nested two levels down). The filter compiler refuses a relation in a filter today
+(`a relation field (filter or order by its id column instead)`), so no request builds a crossing; the walk is there so that the access stays right the day it does.
+
+**Instruction 4, nested relation writes.** The executor accepts `connect` by id and `disconnect: true` in a write. They name another object's record inside a write and are not in
+any recording against a caller who cannot read it: **under a gate a write that carries one is refused by name** (`a nested relation write ... was never recorded`), before any
+store call (test). The foreign-key column (`companyId`) is an ordinary field and is served as recorded.
+
+**Instruction 5, validation first.** The compile step answers the merge of a system object as the reference does, before permission and to every caller alike (`Merge is not
+available on system object '<o>'.`, `BAD_USER_INPUT` / `INVALID_QUERY_INPUT`): `write_root`, for every system object (the table's `validation` kind: the test
+`the_merge_of_a_system_object_is_the_one_validation_the_compile_step_answers` holds the table, the objects and the recordings together). Merge itself is **not built**:
+the merge of any other object, `upsert`, group-by and `search` stay refused by name, as before. The invalid-argument cases (`invalid.*`) were already answered before
+permission by the same code paths (a pure validation pass precedes the gate in `create` and `change`; `validation_answers_before_permission`).
+
+**Instruction 6.** Four dated corrections are in `docs/upstream/13-permissions-observed.md` (section 1.1, 1.4, 4 and 6), each pointing at its recordings.
+
+**What stage 2 added to Part A.** The coordinator's rule for a system object had no recording of the **many forms of soft-delete, restore and destroy**: the first full twin run
+left 11 to 24 rows of 9 objects in our store, because the gate (fail closed) refused `destroy<Plural>` of a system object by name and the observation tool's own clean-up
+uses it. The frontend also bulk-deletes such records. `corpus/tools/permissions-observe.mjs --part system-many` asked those three forms of every system object, five callers,
+on ids no row has: 495 recordings (507 requests to the reference, 0 failed sign-ins, nothing created), derived into the table (`softDeleteMany`, `restoreMany`,
+`destroyMany`: `role` for 16 / 17 / 17 objects, the others as their one forms; the `blocklist` ones unsettled: "Method not allowed." bad requests to everybody). The twin run
+was then repeated on a fresh store.
+
+**Cost of the rule.** The permissions are computed per request, with no cache (decision 7). Measured on the gateway's own log (a **debug** build, one store, 180
+requests of the People page's forms as the demo user and as Guest): **median 28.5 ms, 90th percentile 40.2 ms, maximum 115 ms** to compute, against a median of 172 ms
+(90th percentile 353 ms) for the request. That is far above 1 ms; no cache was added. It is four reads of the stored state (roles, flags, objects with their fields,
+workspace flags) and the computation of 48 objects; a release build was not measured.
+
+**Acceptance.**
+
+| check | result |
+|---|---|
+| offline table, executor's access | 2,717 recorded permission cases equal, 0 different (`store_calls.rs`); the test reader's table: 5,558 cases of part A, 0 different (`enforced.rs`) |
+| twin per caller, our gateway against the reference's recordings (`perm-twin.mjs`, Admin, Member, Guest, the demo user, a key of ours with the Admin role, GraphQL: `/rest` is not served) | 4,168 cases: **equal 2,502** (refusals byte for byte, in the reference's key order), **same class 225** (past permission on both sides; the later-stage text differs: a required column, "Record not found" against the reference's own message, the key on a blocklist), **refused by name 1,441**, **different 0** |
+| what everything created was left as | live and soft-deleted counts of all 48 objects before and after the twin: **equal, 0 objects different** |
+| the refused by name, by reason | object not imported or not served 819; search 200; upsert 150; viewer-scoped 101; merge of an ordinary object 50; no rule for the kind (the unsettled ones) 42; group-by 35; a relation in a filter, to-many order, withheld field 33; a NOT NULL column 11 |
+| state replay (`native-state-replay.mjs --b-key-file`, key of ours) | 93 reads: **equal 93**, refused 0, forwarded 0, different 0 |
+| record replay (`native-replay.mjs --identity`, the demo user) | **equal 390, unsupported 92, different 2** of 484; the two are `FindManyWorkflowRuns` and `AggregateWorkflowRuns`, whose totals the reference moved by itself; the 92 refusals are the ones of WP-066 (viewer-scoped objects 83, withheld `calendarEvent.title` 2, signed file urls 6, a to-many with no stated order 1): **none of the 92 became an equal answer**, because none of them is the role's: the demo user's restrictions change no recorded read of this corpus; the first run before the re-import of `company` and `workflowRun` into the store copy (a stray row of another package's check) showed 53 differences, all of them that row and the moved runs |
+| twin writes (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours named `eck-r1-test`, the demo member signed in at the gateway) | **sent 593, equal 564, refused 29 by name, different 0; read-backs 261, equal 261; clean-up 16 destroy calls, records left on either side 0** |
+| first boot (`first-boot.mjs`) | the demo user and Guest, signed in at the gateway with no reference: the People table shows **80 rows** and 1,200 in the header for both; API requests demo 55 (native 33, answered by identity 10, refused by name 10, 2 streams), Guest 47 (native 31, identity 10, refused by name 4, 2 streams); the by-name refusals are WP-066's (connected accounts, message and calendar channels, the front component by id, the workspace member's chat participants); no `TrackAnalytics` refusal any more; the two console messages are React's `HydrateFallback` warnings (`first-boot-demo.json`, `first-boot-guest.json`) |
+| tests | `cargo test`: crm-perm 50 + 1 unit, crm-core 174, crm-exec 79 (+ the store-call test, which needs its store), crm-gateway 127, crm-state and crm-import 57: **0 failed**; `cargo fmt --check` and `cargo clippy --all-targets -D warnings` clean on crm-core, crm-exec, crm-gateway, crm-perm |
+| fork guard, secret search | `check-fork-diff.sh` OK; the credential search over what is committed: no hit |
+
+**The reference, after stage 2.** The counts of all 48 objects equal the counts of the end of stage 1 (`counts-wp067-stage2-after.json`) except `workflowRun`, +2, which the
+reference made by itself. The twin-write run left what the reference's worker makes by side effect - 51 workflow runs that name its test records and 137 timeline
+entries - and they were found (by the marker of the run and by the rule of the observation tool's sweep) and destroyed. Every tool that signed a caller in signed it out again; none reported a failed
+sign-in or a failed sign-out (the system-many chunk and the counts print their own count: 0 failed sign-ins).
+
+**Named differences** (by design, each in the data or the notes above): the told `GetCurrentUser` answers `AI` off, and `IS_MCP_SERVERS_ENABLED` and `CUSTOM_ROLES` `false`; the
+key meets no `UNAUTHENTICATED` on the blocklist (the reference needs a user for it: `S.blocklist.write.*.key`); later-stage error texts (`INTERNAL_SERVER_ERROR` of an empty
+insert against a not-null message, `Blocklist item not found` against `Record not found`); the refusals by name above.
+
+**Open for the supervisor.**
+
+* **The unsettled kinds** (blocklist create / many forms / upsert, timeline entry create / upsert) stay refused by name until a valid body is recorded (a blocklist entry of the
+  caller's own member; a timeline entry with one target).
+* **A nested relation write** (`connect`, `disconnect`) is refused by name for every authenticated caller, Admin included: the executor served them before, the reference's answer
+  to a caller who cannot read the target was never recorded. Recording it (a writable object with a relation to an object the caller cannot read) would let them back.
+* **Objects the store does not import** (the nine denied ones and others: 819 cases of the twin) are refused by name as not served; the reference refuses the nine with the
+  recorded API message. Answering that message for them is possible (the table has it) and was not done: nothing is served wrongly either way.
+* **The cost** of the per-request computation (28 ms median in a debug build, section above) and whether a release build, or a cache keyed by the stored state's version, is wanted.
+* `search`, group-by, merge of an ordinary object, `upsert` and the REST doors stay refused by name (the engine does not serve them).

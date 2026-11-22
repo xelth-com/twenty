@@ -599,8 +599,29 @@ fn clause_the_many_form_of_a_write_has_its_own_rule_on_a_system_object() {
             Envelope::RootNull,
         );
     }
-    // a many form that was never recorded on a system object is unsupported, not borrowed from the one form
-    let (_, _, mut access) = decide(w, "A-system", "S.noteTarget.write.delete.admin");
+    // every many form was recorded on every system object (stage 2: `system-many`): the many form of a delete is its own rule, and
+    // where the recordings show nothing but a data-level bad request (the blocklist) it is unsupported, never borrowed from the one form
+    for c in ALL {
+        allowed_as_recorded(w, "A-system", &format!("S.noteTarget.write.deletemany.{c}"));
+        allowed_as_recorded(
+            w,
+            "A-system",
+            &format!("S.noteTarget.write.destroymany.{c}"),
+        );
+        refused_as_recorded(
+            w,
+            "A-system",
+            &format!("S.workspaceMember.write.destroymany.{c}"),
+            Envelope::RootNull,
+        );
+        refused_as_recorded(
+            w,
+            "A-system",
+            &format!("S.calendarChannelEventAssociation.write.restoremany.{c}"),
+            Envelope::RootNull,
+        );
+    }
+    let (_, _, mut access) = decide(w, "A-system", "S.blocklist.write.delete.admin");
     assert_eq!(
         enforce(&w.computed["admin"], w.table.enforcement(), &access),
         Decision::Allow

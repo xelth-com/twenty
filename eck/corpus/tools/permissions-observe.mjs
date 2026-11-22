@@ -16,6 +16,7 @@
 //              calendarChannelEventAssociation, messageChannelMessageAssociation), gated (workflowRun, workflowVersion: WORKFLOWS;
 //              workspaceMember: WORKSPACE_MEMBERS)
 //   system-extra  WP-067: the kinds `system` did not ask (aggregate, search naming the object, create-many, upsert, update-many, merge dry and real), for every system object
+//   system-many   WP-067 stage 2: soft-delete many, restore many and destroy many of every system object, on ids no row has
 //   viewer     Part B, agentChatThread and agentChatThreadParticipant: who sees which rows
 //   viewerdm   --thread <id>: asks every caller to destroy / soft-delete / REST-delete an existing direct-message thread and to give it an owner (makes nothing)
 //   cleanup    destroys whatever the ledger still lists (rows made by an interrupted chunk)
@@ -631,6 +632,27 @@ const partSystemExtra = async () => {
   }
 };
 
+// ---- part: system-many (WP-067 stage 2) -------------------------------------------------------------------------------------------------
+// The three many forms the other parts did not ask of a system object - soft-delete many, restore many, destroy many - for EVERY system
+// object, on rows that do not exist (a UUID no row has): an allowed caller gets an empty list, a refused one the refusal. The frontend
+// bulk-deletes records of some system objects (note targets, attachments ...), so what the reference does with them decides whether the
+// engine may serve them.
+const partSystemMany = async () => {
+  setDir('A-system');
+  await openSessions(CALLERS);
+  const part = 'S';
+  for (const so of SYSTEM.filter((x) => !OBJECT_FILTER.length || OBJECT_FILTER.includes(x.s))) {
+    const o = { ...so, S: cap(so.s), P: cap(so.p) };
+    for (const caller of CALLERS) {
+      const m1 = uuid();
+      await G(caller, part, so.s, 'write.deletemany', 'soft-delete many (filter id, an id no row has)', `mutation { delete${o.P}(filter:{id:{in:${lit([m1])}}}) { id } }`);
+      await G(caller, part, so.s, 'write.restoremany', 'restore many (filter id, deletedAt not null, an id no row has)', `mutation { restore${o.P}(filter:{id:{in:${lit([m1])}}, deletedAt:{is:NOT_NULL}}) { id } }`);
+      await G(caller, part, so.s, 'write.destroymany', 'destroy many (filter id, an id no row has)', `mutation { destroy${o.P}(filter:{id:{in:${lit([m1])}}}) { id } }`);
+    }
+    console.log(`system-many ${so.s}`);
+  }
+};
+
 // ---- part: viewer ----------------------------------------------------------------------------------------------------------------------
 const partViewer = async () => {
   setDir('B-viewer-scoped');
@@ -901,7 +923,7 @@ const partTold = async () => {
 };
 
 // ---- main ------------------------------------------------------------------------------------------------------------------------------
-const PARTS = { check: partCheck, counts: partCounts, core: partCore, fields: partFields, relations: partRelations, system: partSystem, 'system-extra': partSystemExtra, viewer: partViewer, cleanup: partCleanup, index: partIndex, readbacks: partReadbacks, told: partTold, viewerdm: partViewerDm };
+const PARTS = { check: partCheck, counts: partCounts, core: partCore, fields: partFields, relations: partRelations, system: partSystem, 'system-extra': partSystemExtra, 'system-many': partSystemMany, viewer: partViewer, cleanup: partCleanup, index: partIndex, readbacks: partReadbacks, told: partTold, viewerdm: partViewerDm };
 if (!PARTS[PART]) throw new Error(`unknown part ${PART}`);
 fs.mkdirSync(OUT, { recursive: true });
 const t0 = Date.now();
