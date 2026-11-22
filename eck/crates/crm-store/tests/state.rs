@@ -531,6 +531,7 @@ tests!(
     a_stale_revision_and_a_stale_generation_are_refused_and_change_nothing,
     a_malformed_change_and_a_missing_or_stale_state_are_faults_not_moves,
     a_commit_whose_outcome_was_not_told_is_reconciled_from_the_mark,
+    many_writers_on_one_mark_one_winner_per_revision,
 );
 
 /// Not a test: what a real imported store holds, for the notes of WP-064 stage 2b-1. Run with
@@ -707,4 +708,85 @@ async fn a_commit_whose_outcome_was_not_told_is_reconciled_from_the_mark() {
         store.write_state_change(third).await,
         Err(StateWriteError::Moved(_))
     ));
+}
+
+/// WP-064 stage 3, part D: many writers race on one mark. In every round eight changes are made against the same revision
+/// and sent at once: exactly one lands, the others are `Moved` with nothing of theirs written; the revisions and the event
+/// sequences are contiguous, and no event is doubled.
+async fn many_writers_on_one_mark_one_winner_per_revision() {
+    let store = std::sync::Arc::new(
+        StandaloneStore::in_memory(Options::default())
+            .await
+            .unwrap(),
+    );
+    let first = store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let mut last_seq = first.last_seq;
+    for round in 0..5u64 {
+        let revision = 4 + round;
+        let mut tasks = Vec::new();
+        for writer in 0..8u64 {
+            let store = store.clone();
+            let mut c = change(&generation);
+            c.id = format!("r{round}-w{writer}");
+            c.expect_revision = revision;
+            c.control.revision = revision + 1;
+            c.put_rows = vec![view_row(
+                "view",
+                "v1",
+                10 + round * 10 + writer,
+                &format!(r#"{{"id":"v1","name":"r{round} w{writer}","position":0}}"#),
+            )];
+            c.remove_rows = vec![];
+            c.remove_entities = vec![];
+            tasks.push(tokio::spawn(
+                async move { store.write_state_change(c).await },
+            ));
+        }
+        let mut won = Vec::new();
+        for (writer, t) in tasks.into_iter().enumerate() {
+            match t.await.unwrap() {
+                Ok(w) => won.push((writer, w)),
+                Err(StateWriteError::Moved(_)) => {}
+                Err(other) => panic!("round {round}: {other:?}"),
+            }
+        }
+        assert_eq!(won.len(), 1, "round {round}: one winner");
+        let (writer, w) = won[0];
+        assert_eq!(w.revision, revision + 1);
+        assert_eq!(
+            w.first_seq,
+            last_seq + 1,
+            "round {round}: the sequence is contiguous"
+        );
+        assert_eq!(w.last_seq, w.first_seq + 1, "the row and the control");
+        last_seq = w.last_seq;
+        let (mark, back, _) = what_the_store_holds(&store).await;
+        assert_eq!(mark.revision, revision + 1);
+        assert_eq!(mark.change, Some(format!("r{round}-w{writer}")));
+        let v1 = back.view_rows.iter().find(|r| r.kind == "view").unwrap();
+        assert!(
+            v1.text.contains(&format!("r{round} w{writer}")),
+            "the winner's row is stored"
+        );
+    }
+    let rows = store
+        .read(
+            "SELECT seq FROM crm_state_event ORDER BY seq",
+            serde_json::Map::new(),
+        )
+        .await
+        .unwrap();
+    let seqs: Vec<u64> = rows[0]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["seq"].as_u64().unwrap())
+        .collect();
+    assert_eq!(
+        seqs.len() as u64,
+        last_seq,
+        "one event per sequence number, none doubled"
+    );
+    assert!(seqs.windows(2).all(|w| w[1] == w[0] + 1));
 }

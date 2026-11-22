@@ -94,6 +94,19 @@ fn state() -> State {
         ("view".into(), "token-view-0".into()),
         ("viewField".into(), "token-view-field-0".into()),
     ];
+    // the other collections a `createView` moves (WP-064 stage 3, part D)
+    for c in [
+        "fieldMetadata",
+        "navigationMenuItem",
+        "objectMetadata",
+        "viewFieldGroup",
+        "viewFilter",
+        "viewFilterGroup",
+        "viewGroup",
+        "viewSort",
+    ] {
+        st.hashes.push((c.into(), format!("token-{c}-0")));
+    }
     st
 }
 
@@ -879,5 +892,184 @@ fn a_stale_state_and_a_foreign_import_are_met() {
             }
             other => panic!("{other:?}"),
         }
+    });
+}
+
+fn create_view(id: &str, name: &str) -> Vec<u8> {
+    json!({
+        "operationName": "CreateView",
+        "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name objectMetadataId __typename } }",
+        "variables": {"input": {"id": id, "name": name, "icon": "IconList", "objectMetadataId": OBJ}}
+    })
+    .to_string()
+    .into_bytes()
+}
+
+/// The `metadataEvents` of the next frame of a stream (the frame's text checked by the caller).
+async fn next_events(
+    body: &mut (impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin),
+) -> Value {
+    let frame = chunk(body).await.expect("a frame");
+    let data = frame.strip_prefix("event: next\ndata: ").unwrap().trim();
+    let v: Value = serde_json::from_str(data).unwrap();
+    v["data"]["onEventSubscription"]["metadataEvents"].clone()
+}
+
+/// The view rows the store holds, by id: the name of each.
+async fn stored_views(rig: &Rig) -> std::collections::BTreeMap<String, String> {
+    let (_, rows) = read_state(rig.store.as_ref()).await.unwrap();
+    rows.view_rows
+        .iter()
+        .filter(|r| r.kind == "view")
+        .map(|r| {
+            let v: Value = serde_json::from_str(&r.text).unwrap();
+            (r.id.clone(), v["name"].as_str().unwrap().to_string())
+        })
+        .collect()
+}
+
+/// WP-064 stage 3, part D: two view writes through the gateway at once, one of them a `createView`. Both land, one after the
+/// other; each answer's ids are the stored rows' ids; the frames come in commit order (the order of the store's events).
+#[test]
+fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0001";
+        let (one, two) = {
+            let (s1, s2) = (rig.serving.clone(), rig.serving.clone());
+            let w1 = tokio::spawn(async move {
+                let who = caller(&["VIEWS"]);
+                s1.handle(&rename("Raced"), None, Some(&who)).await
+            });
+            let w2 = tokio::spawn(async move {
+                let who = caller(&["VIEWS"]);
+                s2.handle(&create_view(made, "Made in a race"), None, Some(&who))
+                    .await
+            });
+            (w1.await.unwrap(), w2.await.unwrap())
+        };
+        let (s1, b1) = reply(one);
+        let (s2, b2) = reply(two);
+        assert_eq!((s1, s2), (200, 200), "{b1} {b2}");
+        assert_eq!(b1["data"]["updateView"]["id"], V1);
+        assert_eq!(b2["data"]["createView"]["id"], made);
+        let views = stored_views(&rig).await;
+        assert_eq!(views.get(V1).map(String::as_str), Some("Raced"));
+        assert_eq!(views.get(made).map(String::as_str), Some("Made in a race"));
+        assert_eq!(views.len(), 2, "nothing doubled");
+        assert_eq!(
+            read_state_mark(rig.store.as_ref())
+                .await
+                .unwrap()
+                .unwrap()
+                .revision,
+            2,
+            "two revisions, one per write"
+        );
+        // the commit order, from the store's events of the two view rows
+        let events = rig
+            .store
+            .read(
+                "SELECT name, seq FROM crm_state_event WHERE what = 'view_row' AND kind != 'destroyed' ORDER BY seq",
+                Bindings::new(),
+            )
+            .await
+            .unwrap();
+        let order: Vec<String> = events[0]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["name"].as_str().unwrap().to_string())
+            .filter(|n| n.starts_with("view/"))
+            .collect();
+        let first = next_events(&mut a).await;
+        let second = next_events(&mut a).await;
+        let announced: Vec<String> = [&first, &second]
+            .iter()
+            .map(|e| {
+                let row = e
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|x| x["metadataName"] == "view")
+                    .expect("a view event");
+                format!("view/{}", row["recordId"].as_str().unwrap())
+            })
+            .collect();
+        let committed: Vec<String> = order
+            .iter()
+            .filter(|n| *n == &format!("view/{V1}") || *n == &format!("view/{made}"))
+            .cloned()
+            .collect();
+        // the import made V1 first; the two writes are the last two view events, one each
+        let committed = committed[committed.len().saturating_sub(2)..].to_vec();
+        assert_eq!(announced, committed, "the frames in commit order");
+    });
+}
+
+/// WP-064 stage 3, part D: a `createView` whose state moved under it is made again on the new state: it lands once, with the
+/// id it was asked with, and is announced once.
+#[test]
+fn a_create_view_whose_state_moved_is_made_again_once() {
+    run(async {
+        let rig = rig().await;
+        let stored = state().to_stored();
+        let mut row = stored.view_rows[0].clone();
+        row.text = row.text.replace("All things", "Another writer");
+        row.ord = stored.control.next_ord;
+        let mut control = stored.control.clone();
+        control.revision = 1;
+        control.next_ord += 1;
+        let generation = read_state_mark(rig.store.as_ref())
+            .await
+            .unwrap()
+            .unwrap()
+            .generation;
+        rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
+            expect_generation: generation,
+            expect_revision: 0,
+            put_rows: vec![row],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: {
+                let mut h = state().hashes;
+                h[0].1 = "token-view-other".into();
+                h
+            },
+            control,
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        });
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0002";
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&create_view(made, "After a move"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["data"]["createView"]["id"], made);
+        assert_eq!(counted(&rig).0, 2, "moved once, made again once");
+        let views = stored_views(&rig).await;
+        assert_eq!(views.len(), 2, "the other writer's view and ours, once");
+        assert_eq!(views.get(V1).map(String::as_str), Some("Another writer"));
+        assert_eq!(views.get(made).map(String::as_str), Some("After a move"));
+        let events = next_events(&mut a).await;
+        assert!(
+            events
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["type"] == "CREATED" && e["recordId"] == made),
+            "{events}"
+        );
+        assert!(silent(&mut a).await, "announced once");
     });
 }
