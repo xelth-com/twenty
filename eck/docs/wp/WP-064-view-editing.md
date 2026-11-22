@@ -314,6 +314,36 @@ From the review of 2b-1, binding on 2b-2:
   ("wp069 store check") the reference does not have; `wp064-store` no longer
   does. New store copies are made from `wp064-store`.
 
+## The supervisor's decisions after 2b-4 (the package is accepted, 2026-11-22)
+
+Stage 2b-4 gave every expected number on the fresh base `wp064-store2` and the
+browser run passed (12 gestures, two sessions, no reload). The branch is
+merged (`ea243827bd`). Decided:
+
+- **The importer's lost override is a defect that was fixed, not a finding
+  about the reference.** A store imported by a build before `2a49ea87fc`
+  lacks the override of "All Rockets"; `wp064-store2` is the only base, and
+  the older copies are deleted.
+- **The rename of an INDEX view is not a gesture of the stock frontend.** No
+  screen offers it; the tool had to send the document from the page. The
+  refusal by name stays, and the first override on an INDEX view is a
+  follow-up of low priority.
+- **Filter and sort chips on a second screen.** With the same view open, a
+  filter or a sort saved elsewhere shows as an unsaved difference (`Reset` /
+  `Update view`), and the chip appears when the view is entered again, with
+  no request. The events arrive and equal the reference's (live twin, 156
+  events), so this is taken to be the frontend's own handling of an open
+  view. It was **not** compared with the reference in a browser; that
+  comparison is a follow-up, and until it is made nobody may state that the
+  reference behaves the same.
+- **A board shows no cards.** The record query of a board
+  (`opportunitiesGroupBy`) is refused by name, as before this package; view
+  editing made it visible. It is the next thing a user of the demonstration
+  meets, and gets its own package.
+- **No oracle rests on the number of requests of a first boot** (41 to 54 in
+  five runs of one build); the 80 rows and the classes of the answers are the
+  oracle.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
