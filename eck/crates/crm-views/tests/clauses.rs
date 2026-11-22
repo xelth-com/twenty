@@ -879,3 +879,103 @@ fn lower_first(s: &str) -> String {
         .map(|f| f.to_lowercase().collect::<String>() + c.as_str())
         .unwrap_or_default()
 }
+
+/// Found by the twin of WP-064 stage 2b-2 (stage 1 bound every server-made uuid by position and so could not see it): the reference
+/// gives a filter group `universalIdentifier` = its own `id` (3 of 3 recorded CREATED events), where every other kind's is a
+/// uuid of its own. The data file says it (`$row-id`), the rule does it, and the recorded events are the evidence.
+#[test]
+fn a_filter_groups_universal_identifier_is_its_own_id_and_no_other_kinds() {
+    let t = table();
+    let rules = Rules::embedded();
+    assert_eq!(
+        rules.get("flat.fillins.viewFilterGroup.universalIdentifier"),
+        Some(&json!("$row-id"))
+    );
+    for kind in ["viewField", "viewSort", "viewFilter", "viewGroup"] {
+        assert_eq!(
+            rules.get(&format!("flat.fillins.{kind}.universalIdentifier")),
+            Some(&json!("$id")),
+            "{kind}"
+        );
+    }
+    // the evidence (the events of the table: 1 filter group, 15 rows of other kinds; the three streams hold 3 of 3): every CREATED event of a filter
+    // group has it equal to its id, and no other kind has
+    let mut seen: std::collections::BTreeMap<String, (usize, usize)> = Default::default();
+    for e in t.cases["events"].as_object().into_iter().flatten() {
+        for frame in e.1["frames"].as_array().into_iter().flatten() {
+            for ev in frame.as_array().into_iter().flatten() {
+                if ev["type"] != "CREATED" {
+                    continue;
+                }
+                let after = &ev["properties"]["after"];
+                let slot = seen
+                    .entry(ev["metadataName"].as_str().unwrap_or("").to_string())
+                    .or_default();
+                slot.0 += 1;
+                if after["universalIdentifier"] == after["id"] {
+                    slot.1 += 1;
+                }
+            }
+        }
+    }
+    let (made, same) = seen["viewFilterGroup"];
+    assert!(made >= 1 && made == same, "{seen:?}");
+    for (kind, (made, same)) in &seen {
+        if kind != "viewFilterGroup" {
+            assert!(
+                *made > 0 && *same == 0,
+                "{kind}: {made} made, {same} with uid = id"
+            );
+        }
+    }
+    // the rule: the row and its event carry it (the client made the id; a server-made one is the same)
+    let e = effects(&t, "M.life.createViewFilterGroup-minimal");
+    let row = e
+        .puts
+        .iter()
+        .find(|r| r.kind() == crm_views::Kind::ViewFilterGroup)
+        .expect("the group row");
+    let v = row.to_value();
+    assert_eq!(v["universalIdentifier"], v["id"]);
+    let created = &e.frames[0][0]
+        .after
+        .clone()
+        .expect("the event carries the row");
+    assert_eq!(created["universalIdentifier"], created["id"]);
+}
+
+/// Found by the twin of WP-064 stage 2b-2 (recorded `V.kan.groupby`): the groups a change of the group-by field destroys are announced
+/// in the order they were made, not in the physical order of the table - a group updated before (`V.kan.group-hide`) has moved to the
+/// end of the table and is still second in the recorded frame.
+#[test]
+fn the_groups_a_group_by_change_destroys_are_announced_in_the_order_they_were_made() {
+    let t = table();
+    let c = case(&t, "V.kan.groupby");
+    let ids = |e: &Effects| -> Vec<String> {
+        e.frames[1]
+            .iter()
+            .map(|x| x.record_id.clone())
+            .collect::<Vec<_>>()
+    };
+    let plain = match run_case(&t, c).1 {
+        Outcome::Effects(e) => e,
+        other => panic!("{other:?}"),
+    };
+    let plain_ids = ids(&plain);
+    assert!(plain_ids.len() >= 3, "{plain_ids:?}");
+    // the physical order changes: the first group of the view is taken out and put back, as an update does
+    let moved = match run_case_in(&t, c, false, &|world| {
+        let first = plain_ids[0].clone();
+        if let Some(rows) = world["rows"].as_object_mut() {
+            if let Some(row) = rows.remove(&first) {
+                rows.insert(first, row);
+            }
+        }
+    })
+    .1
+    {
+        Outcome::Effects(e) => e,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(ids(&moved), plain_ids);
+}

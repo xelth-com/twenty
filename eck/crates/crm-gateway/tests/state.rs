@@ -348,16 +348,24 @@ fn the_stale_mark() {
             "the view mutation was not forwarded"
         );
 
-        // a mutation that is not on the list (a delete is not one of the seventeen): forwarded, and the mark is set
-        // before it goes
+        // the sixteen the rule refuses by name (a delete among them) are not forwarded either, and set no mark
         let (_, headers, body) = post(&rig, json!({"query": "mutation DeleteView($id: String!) { deleteView(id: $id) { id } }", "variables": {"id": "v"}})).await;
+        assert!(!native(&headers));
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE,
+            "{body}"
+        );
+        assert_eq!(stale_reason(&rig).await, None);
+
+        // a mutation that is no view mutation and not on the list: forwarded, and the mark is set before it goes
+        let (_, headers, body) = post(&rig, json!({"query": "mutation CreateOneField($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id } }", "variables": {"input": {}}})).await;
         assert!(!native(&headers));
         assert_eq!(
             body["data"]["from"], "upstream",
             "the mutation went on to the reference"
         );
         let reason = stale_reason(&rig).await.expect("the mark is set");
-        assert!(reason.contains("deleteView"), "{reason}");
+        assert!(reason.contains("createOneField"), "{reason}");
 
         // state reads are no longer served: refused by name, and the log says why
         let (status, headers, body) = post(&rig, read.clone()).await;

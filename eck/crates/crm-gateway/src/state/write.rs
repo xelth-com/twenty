@@ -57,12 +57,20 @@ pub trait Callers: Send + Sync {
     async fn view_caller(&self) -> Result<ViewCaller, String>;
 }
 
-/// Is `name` one of the seventeen mutations of the frontend?
+/// Is `name` one of the seventeen mutations of the frontend, or one of the sixteen the rule names and refuses by name (decision 1:
+/// every `delete*`, the singular `createViewField` / `createViewGroup` / `updateViewGroup`, the view field groups,
+/// `upsertViewWidget`)? Either way the document is a view write: served, or refused by name, and never forwarded - the reference is
+/// not to learn of it, and a refusal that nothing changed is no reason to mark the stored state stale.
 pub(super) fn is_view_mutation(name: &str) -> bool {
-    Rules::embedded()
+    let rules = Rules::embedded();
+    rules
         .str_list("frontend_mutations")
         .iter()
         .any(|m| m == name)
+        || rules
+            .get("unsupported_mutations")
+            .and_then(Value::as_object)
+            .is_some_and(|m| m.contains_key(name))
 }
 
 /// Ids, the time and hash tokens of a write: uuids and the clock.

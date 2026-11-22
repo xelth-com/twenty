@@ -125,7 +125,8 @@ for (const k of Object.keys(graphqlKeys)) {
     const s = flatConst[k]?.[key];
     if (key === 'workspaceId') flatFillins[k][key] = '$workspace';
     else if (key === 'applicationId') flatFillins[k][key] = '$application';
-    else if (key === 'universalIdentifier') flatFillins[k][key] = '$id';
+    // a filter group's universalIdentifier is its own id (3 of 3 recorded CREATED events: V.tbl.group*, ...); every other kind's is made apart
+    else if (key === 'universalIdentifier') flatFillins[k][key] = k === 'viewFilterGroup' ? '$row-id' : '$id';
     else if (['createdAt', 'updatedAt', 'deletedAt'].includes(key)) continue;
     else if (s?.same) flatFillins[k][key] = s.v;
   }

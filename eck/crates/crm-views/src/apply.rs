@@ -260,12 +260,18 @@ impl Run<'_> {
     fn make_row(&mut self, kind: Kind, input: &M, now: &str, skip: &[&str]) -> Res<Row> {
         let mut row = M::new();
         let name = kind.name();
+        // keys whose value is the row's own id (`$row-id`): a filter group's `universalIdentifier` (3 of 3 recorded events)
+        let mut row_id_keys: Vec<String> = Vec::new();
         for section in [format!("fillins.{name}"), format!("flat.fillins.{name}")] {
             let Some(Value::Object(fill)) = self.rules.get(&section).cloned() else {
                 continue;
             };
             for (k, v) in fill {
                 if skip.contains(&k.as_str()) {
+                    continue;
+                }
+                if v.as_str() == Some("$row-id") {
+                    row_id_keys.push(k);
                     continue;
                 }
                 let v = match v.as_str() {
@@ -285,6 +291,12 @@ impl Run<'_> {
         }
         if !row.contains_key("id") {
             row.insert("id".into(), json!(self.src.id()));
+        }
+        for k in row_id_keys {
+            if !row.contains_key(&k) {
+                let id = row.get("id").cloned().unwrap_or(Value::Null);
+                row.insert(k, id);
+            }
         }
         row.insert("createdAt".into(), json!(now));
         row.insert("updatedAt".into(), json!(now));
@@ -883,11 +895,23 @@ impl Run<'_> {
         let ev = self.updated(&before, &after);
         self.event(0, ev);
         if regroup {
-            let old: Vec<Row> = self
+            // the groups are announced in the order they were made (the reference lists them from the view's own list of group ids,
+            // which an update does not touch: recorded `V.kan.groupby`, where a group updated before is still second), not in the
+            // physical order of the table, where an updated row has moved to the end; made together they were made in position order
+            let mut made: Vec<&ViewGroupRow> = self
                 .cur
                 .view_groups
                 .iter()
                 .filter(|g| g.view_id == id)
+                .collect();
+            made.sort_by(|a, b| {
+                a.created_at
+                    .cmp(&b.created_at)
+                    .then(a.position.total_cmp(&b.position))
+                    .then(a.id.cmp(&b.id))
+            });
+            let old: Vec<Row> = made
+                .into_iter()
                 .map(|g| Row::ViewGroup(g.clone()))
                 .collect();
             for g in &old {
