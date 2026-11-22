@@ -552,6 +552,109 @@ fn a_view_mutation_in_a_root_fragment_is_refused_by_name_with_no_store_call() {
     });
 }
 
+/// WP-064 stage 3, part B: only the document the recordings show is served. A document that leaves an argument unbound, declares
+/// a variable of another type, declares one more, passes an unknown argument, carries a directive or a default, holds a second
+/// operation or a fragment it does not use is refused by name - for a caller who may write views, with no store call and no
+/// frame. The rule receives the bound arguments, never the variable map.
+#[test]
+fn only_the_observed_document_is_served() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let head = "mutation UpdateView($id: String!, $input: UpdateViewInput!)";
+        let call = "updateView(id: $id, input: $input) { id name }";
+        let cases: Vec<(&str, String)> = vec![
+            (
+                "an argument left unbound (the variable is supplied)",
+                format!("{head} {{ updateView(id: $id) {{ id name }} }}"),
+            ),
+            (
+                "a variable of another type",
+                format!("mutation UpdateView($id: ID!, $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "a nullable variable where the recordings declare a required one",
+                format!("mutation UpdateView($id: String, $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "one variable more",
+                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!, $x: String) {{ {call} }}"),
+            ),
+            (
+                "the variables in another order",
+                format!("mutation UpdateView($input: UpdateViewInput!, $id: String!) {{ {call} }}"),
+            ),
+            (
+                "an unknown argument",
+                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!, $extra: String!) {{ updateView(id: $id, input: $input, extra: $extra) {{ id name }} }}"),
+            ),
+            (
+                "a directive on the operation",
+                format!("{head} @deprecated {{ {call} }}"),
+            ),
+            (
+                "a directive on the root field",
+                format!("{head} {{ updateView(id: $id, input: $input) @include(if: true) {{ id name }} }}"),
+            ),
+            (
+                "a default on a variable",
+                format!("mutation UpdateView($id: String! = \"{V1}\", $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "an alias on the root field",
+                format!("{head} {{ renamed: {call} }}"),
+            ),
+            (
+                "a second operation in the document",
+                format!("{head} {{ {call} }} query Other {{ getViews {{ id }} }}"),
+            ),
+            (
+                "a fragment the operation does not use",
+                format!("{head} {{ {call} }} fragment Unused on View {{ id }}"),
+            ),
+            (
+                "an argument bound to a variable of another name",
+                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ updateView(id: $id, input: $id) {{ id name }} }}"),
+            ),
+        ];
+        for (what, query) in &cases {
+            let body = json!({
+                "operationName": "UpdateView",
+                "query": query,
+                "variables": {"id": V1, "input": {"name": "Not observed"}, "x": "x", "extra": "x"}
+            })
+            .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert_eq!(
+                    b["errors"][0]["extensions"]["code"], "eck_unsupported",
+                    "{what}: {b}"
+                ),
+                other => panic!("{what}: served or answered: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        // the observed document, with a fragment it uses, is still served
+        let body = json!({
+            "operationName": "UpdateView",
+            "query": format!("{head} {{ updateView(id: $id, input: $input) {{ ...V }} }} fragment V on View {{ id name }}"),
+            "variables": {"id": V1, "input": {"name": "Observed"}, "unused": 1}
+        })
+        .to_string();
+        let (status, body) = reply(rig.serving.handle(body.as_bytes(), None, Some(&who)).await);
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            json!({"data": {"updateView": {"id": V1, "name": "Observed"}}})
+        );
+        assert_eq!(counted(&rig), (1, 0));
+    });
+}
+
 #[test]
 fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
     run(async {

@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay, corpusCases, indexCases, jsonbOrder } from './view-rules-lib.mjs';
+import { REC, readJson, replay, corpusCases, indexCases, jsonbOrder, documents, documentHead } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -50,6 +50,36 @@ for (const name of FRONTEND) {
   mutations[name].verb = m[1];
   mutations[name].plural = Boolean(m[2]);
   mutations[name].kind = KIND[kindName] ?? KIND[kindName.replace(/s$/, '')] ?? fail(`no kind for ${name}`);
+}
+
+// ---- the documents the recordings show (WP-064 stage 3, part B) ----------------------------------------------------------------------------
+// The native route serves a view mutation only in the shape its recorded documents have: the operation's variable definitions (names
+// and types, in order) and the root field's arguments, each bound to the variable of its name. Every recorded document of one mutation
+// must have the same shape, or the derivation stops; a document that is not one mutation operation with one plain root field of the
+// seventeen is not a shape of any of them. A mutation with no recorded document gets none, and the route refuses it by name.
+{
+  const shapes = {};
+  for (const d of documents()) {
+    let head;
+    try { head = documentHead(d.query); } catch (e) { fail(`${d.file}: the recorded document cannot be read: ${e.message}`); }
+    const ops = head.operations.filter((o) => o.kind === 'mutation');
+    const roots = ops.flatMap((o) => o.roots.filter((r) => r.field && FRONTEND.includes(r.field)));
+    if (!roots.length) continue;
+    if (head.operations.length !== 1 || ops.length !== 1) fail(`${d.file}: a view mutation in a document of ${head.operations.length} operations`);
+    const [op] = ops;
+    if (op.roots.length !== 1) fail(`${d.file}: a view mutation beside other root selections`);
+    const [root] = op.roots;
+    if (root.alias || root.directives || op.directives) fail(`${d.file}: a view mutation with an alias or a directive`);
+    if (op.variables.some((v) => v.default || v.directives)) fail(`${d.file}: a variable with a default or a directive`);
+    for (const a of root.arguments) if (a.value.variable !== a.name) fail(`${d.file}: ${root.field}(${a.name}:) is not bound to $${a.name}`);
+    const shape = { variables: op.variables.map((v) => ({ name: v.name, type: v.type })), arguments: root.arguments.map((a) => a.name) };
+    if (shape.variables.map((v) => v.name).join() !== shape.arguments.join()) fail(`${d.file}: the variables of ${root.field} are not its arguments`);
+    const seen = shapes[root.field];
+    if (!seen) shapes[root.field] = { shape, n: 1 };
+    else if (JSON.stringify(seen.shape) !== JSON.stringify(shape)) fail(`${d.file}: ${root.field} is recorded in two shapes`);
+    else seen.n++;
+  }
+  for (const name of FRONTEND) if (shapes[name]) mutations[name].document = shapes[name].shape;
 }
 
 // ---- the fill-ins: what the server puts in for a value left out (the `*-minimal` / `-no-ids` lives) -----------------------------------

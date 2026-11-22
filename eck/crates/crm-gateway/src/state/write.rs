@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use crm_state::norm::State;
-use crm_state::query::{collect_fields, effective_variables, parse, pick_operation, Sel};
+use crm_state::query::{collect_fields, parse, pick_operation, Sel};
 use crm_state::schema::{Kind, TypeRef};
 use crm_state::viewstate::{StoredControl, StoredViewRow, Written};
 use crm_store::{StateChange, StateWriteError};
@@ -183,30 +183,16 @@ impl StateServing {
         let Some(mutation_type) = self.schema.mutation.as_deref() else {
             return by_name("the schema has no mutation type");
         };
-        let roots =
-            match collect_fields(&self.schema, &op.fragments, &[op.selection], mutation_type) {
-                Ok(r) => r,
-                Err(r) => return by_name(format!("the document is not served: {r}")),
-            };
-        let [root] = roots.as_slice() else {
-            return by_name("a view write is one root field");
+        // only the document the recordings show is served; the rule receives the bound arguments, never the variable map
+        let (root, vars) = match observed_document(&doc, Rules::embedded(), variables) {
+            Ok(r) => r,
+            Err(why) => return by_name(why),
         };
         let name = root.name.clone();
-        // the rule takes the variables by the name of the argument they are passed to: `name: $name`
-        for (argument, value) in &root.field.arguments {
-            match value {
-                gql::Value::Variable(v) if v == argument => {}
-                _ => {
-                    return by_name(format!(
-                    "{name}: the argument {argument} is not passed as the variable ${argument}; \
-                         the rule was observed only with variables of the arguments' names"
-                ))
-                }
-            }
-        }
-        let vars = match effective_variables(&op, variables) {
-            Ok(m) => Value::Object(m),
-            Err(r) => return by_name(format!("the variables are not served: {r}")),
+        let root_selections: Vec<&Sel> = if root.selection_set.items.is_empty() {
+            Vec::new()
+        } else {
+            vec![&root.selection_set]
         };
         let Some(field_def) = self.schema.field(mutation_type, &name) else {
             return by_name(format!("{name} is not a mutation of the schema"));
@@ -277,7 +263,7 @@ impl StateServing {
             let answer = match self.project(
                 &op.fragments,
                 &field_def.ty,
-                &root.selections,
+                &root_selections,
                 &effects.answer,
             ) {
                 Ok(a) => a,
@@ -432,6 +418,192 @@ impl StateServing {
             }
         }
     }
+}
+
+/// The view mutation of a document **in the shape the recordings show it** (WP-064 stage 3, part B), and the arguments of its
+/// root field bound to the request's variables - what the rule receives, never the bare variable map.
+///
+/// Served: a document of one operation, a mutation with no directive, whose one root selection is the mutation as a plain field
+/// (no fragment, no alias, no directive); its variable definitions are, name, type and order, the ones the recordings show for
+/// that mutation (`compat/view-rules.json` `mutations.<name>.document`, derived by `derive-view-rules.mjs`), with no default; its
+/// arguments are the recorded ones, each bound to the variable of its name, none besides; every fragment the document defines is
+/// used. Everything else is a refusal, by name. A mutation the rule refuses whatever its document (the sixteen of
+/// `unsupported_mutations`) has no recorded shape and is left to the rule, which refuses it by name as before.
+fn observed_document<'d>(
+    doc: &'d crm_state::query::Doc,
+    rules: &Rules,
+    variables: &Value,
+) -> Result<(&'d crm_state::query::Fld, Value), String> {
+    use gql::{Definition, OperationDefinition, Selection};
+    let operations: Vec<&OperationDefinition<'static, String>> = doc
+        .definitions
+        .iter()
+        .filter_map(|d| match d {
+            Definition::Operation(o) => Some(o),
+            Definition::Fragment(_) => None,
+        })
+        .collect();
+    let [OperationDefinition::Mutation(m)] = operations.as_slice() else {
+        return Err(format!(
+            "a view mutation in a document of {} operations is not served: the recordings show one mutation operation",
+            operations.len()
+        ));
+    };
+    let [Selection::Field(root)] = m.selection_set.items.as_slice() else {
+        return Err(
+            "a view mutation that is not the one plain root field of the operation is not served: the recordings show no other shape"
+                .into(),
+        );
+    };
+    let name = root.name.as_str();
+    let Some(shape) = rules.get(&format!("mutations.{name}.document")) else {
+        if is_view_mutation(name)
+            && !rules
+                .str_list("frontend_mutations")
+                .iter()
+                .any(|m| m == name)
+        {
+            // one of the sixteen: the rule refuses it by name whatever the document says
+            return Ok((root, Value::Object(Map::new())));
+        }
+        return Err(format!(
+            "{name}: no recorded document shows this mutation, so no shape of it is served"
+        ));
+    };
+    if root.alias.is_some() || !root.directives.is_empty() || !m.directives.is_empty() {
+        return Err(format!(
+            "{name}: an alias or a directive was never observed on a view mutation"
+        ));
+    }
+    let observed: Vec<(String, String)> = shape
+        .get("variables")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| {
+                    Some((
+                        v.get("name")?.as_str()?.to_string(),
+                        v.get("type")?.as_str()?.to_string(),
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let declared: Vec<(String, String)> = m
+        .variable_definitions
+        .iter()
+        .map(|d| (d.name.clone(), render_type(&d.var_type)))
+        .collect();
+    if m.variable_definitions
+        .iter()
+        .any(|d| d.default_value.is_some())
+        || declared != observed
+    {
+        return Err(format!(
+            "{name}: the variable definitions ({}) are not the recorded ones ({}); only the observed document is served",
+            render_variables(&declared),
+            render_variables(&observed)
+        ));
+    }
+    let arguments: Vec<String> = shape
+        .get("arguments")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    let passed: Vec<&str> = root.arguments.iter().map(|(a, _)| a.as_str()).collect();
+    if passed != arguments.iter().map(String::as_str).collect::<Vec<_>>() {
+        return Err(format!(
+            "{name}: the arguments ({}) are not the recorded ones ({}); only the observed document is served",
+            passed.join(", "),
+            arguments.join(", ")
+        ));
+    }
+    let supplied = match variables {
+        Value::Object(m) => Some(m),
+        Value::Null => None,
+        _ => return Err("the variables are not an object".into()),
+    };
+    let mut bound = Map::new();
+    for (argument, value) in &root.arguments {
+        match value {
+            gql::Value::Variable(v) if v == argument => {
+                if let Some(x) = supplied.and_then(|s| s.get(v)) {
+                    bound.insert(argument.clone(), x.clone());
+                }
+            }
+            _ => {
+                return Err(format!(
+                    "{name}: the argument {argument} is not passed as the variable ${argument}; the rule was observed only with variables of the arguments' names"
+                ))
+            }
+        }
+    }
+    let defined: BTreeSet<&str> = doc
+        .definitions
+        .iter()
+        .filter_map(|d| match d {
+            Definition::Fragment(f) => Some(f.name.as_str()),
+            Definition::Operation(_) => None,
+        })
+        .collect();
+    let used = fragments_used(doc, &root.selection_set);
+    if let Some(unused) = defined.iter().find(|f| !used.contains(**f)) {
+        return Err(format!(
+            "{name}: the fragment {unused} is defined and not used; the reference rejects such a document, and it is not served"
+        ));
+    }
+    Ok((root, Value::Object(bound)))
+}
+
+/// A variable's type as the document writes it: `String!`, `[CreateViewFieldInput!]!`.
+fn render_type(t: &gql::Type<'static, String>) -> String {
+    match t {
+        gql::Type::NamedType(n) => n.clone(),
+        gql::Type::ListType(t) => format!("[{}]", render_type(t)),
+        gql::Type::NonNullType(t) => format!("{}!", render_type(t)),
+    }
+}
+
+fn render_variables(v: &[(String, String)]) -> String {
+    v.iter()
+        .map(|(n, t)| format!("${n}: {t}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The names of the fragments a selection set uses, through every level and every fragment it enters (iterative).
+fn fragments_used<'d>(doc: &'d crm_state::query::Doc, set: &'d Sel) -> BTreeSet<&'d str> {
+    use gql::{Definition, Selection};
+    let defs: HashMap<&str, &crm_state::query::FragDef> = doc
+        .definitions
+        .iter()
+        .filter_map(|d| match d {
+            Definition::Fragment(f) => Some((f.name.as_str(), f)),
+            Definition::Operation(_) => None,
+        })
+        .collect();
+    let mut used = BTreeSet::new();
+    let mut todo: Vec<&Sel> = vec![set];
+    while let Some(s) = todo.pop() {
+        for item in &s.items {
+            match item {
+                Selection::Field(f) => todo.push(&f.selection_set),
+                Selection::InlineFragment(i) => todo.push(&i.selection_set),
+                Selection::FragmentSpread(sp) => {
+                    if let Some(f) = defs.get(sp.fragment_name.as_str()) {
+                        if used.insert(f.name.as_str()) {
+                            todo.push(&f.selection_set);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    used
 }
 
 /// The change the store takes, from the state after the write and the rule's effects.
