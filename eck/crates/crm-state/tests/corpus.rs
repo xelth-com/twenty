@@ -170,7 +170,9 @@ fn the_corpus_reads_of_workspace_state() {
                 }
                 Ok(Outcome::AnsweredWithErrors { errors, data }) => {
                     let got = serde_json::json!({ "errors": errors, "data": data });
-                    if got.to_string() == rec["response"]["body"].to_string() {
+                    let (got_text, want_text) =
+                        (got.to_string(), rec["response"]["body"].to_string());
+                    if got_text == want_text {
                         t.equal += 1;
                     } else {
                         t.different.push(format!(

@@ -289,3 +289,79 @@ tests!(
     an_import_of_another_format_is_refused_and_writes_nothing,
     a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state,
 );
+
+/// Not a test: what a real imported store holds, for the notes of WP-064 stage 2b-1. Run with
+/// `ECK_WP064_STORE=<store directory> cargo test -p crm-store --test state -- --ignored --nocapture inspect`
+/// (the store must not be open in another process).
+#[test]
+#[ignore]
+fn inspect_a_real_store() {
+    let Ok(path) = std::env::var("ECK_WP064_STORE") else {
+        return;
+    };
+    run(async move {
+        let store = StandaloneStore::open_existing(std::path::Path::new(&path), Options::default())
+            .await
+            .unwrap();
+        let mark = read_state_mark(&store).await.unwrap().unwrap();
+        let stored = read_state_rows(&store).await.unwrap();
+        println!(
+            "mark: format {} revision {} view_rows {} entities {} roots {}",
+            mark.format, mark.revision, mark.view_rows, mark.entities, mark.roots
+        );
+        println!(
+            "stored: {} entities, {} roots, {} view rows, {} hashes, next_ord {}, custom application {:?}, field group orders {}",
+            stored.entities.len(),
+            stored.roots.len(),
+            stored.view_rows.len(),
+            stored.hashes.len(),
+            stored.control.next_ord,
+            stored.control.custom_application_id,
+            stored.control.field_group_order.len()
+        );
+        let state = State::from_stored(stored).unwrap();
+        let docs = |t: &str| -> Vec<_> {
+            state
+                .entities
+                .iter()
+                .filter(|(k, _)| k.type_name == t)
+                .map(|(_, d)| d)
+                .collect()
+        };
+        let nav = docs("NavigationMenuItem");
+        let with_view = nav
+            .iter()
+            .filter(|d| matches!(d.get("viewId"), Some(serde_json::Value::String(_))))
+            .count();
+        let has_key = nav.iter().filter(|d| d.contains_key("viewId")).count();
+        println!(
+            "NavigationMenuItem: {} entities, {} carry the key viewId, {} of them name a view",
+            nav.len(),
+            has_key,
+            with_view
+        );
+        let widgets = docs("PageLayoutWidget");
+        let with_config = widgets
+            .iter()
+            .filter(|d| d.contains_key("configuration"))
+            .count();
+        println!(
+            "PageLayoutWidget: {} entities, {} carry `configuration`",
+            widgets.len(),
+            with_config
+        );
+        let pointed = state.pointed_at();
+        let views: std::collections::BTreeSet<String> = state
+            .views
+            .rows
+            .keys()
+            .filter(|(k, _)| crm_state::viewstate::type_of(*k) == "View")
+            .map(|(_, id)| id.clone())
+            .collect();
+        println!(
+            "pointed_at: {} views ({} of them stored views)",
+            pointed.len(),
+            pointed.iter().filter(|v| views.contains(*v)).count()
+        );
+    });
+}
