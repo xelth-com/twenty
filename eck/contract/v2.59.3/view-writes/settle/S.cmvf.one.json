@@ -1,0 +1,56 @@
+{
+  "case": "S.cmvf.one",
+  "caller": "admin (Admin)",
+  "title": "createManyViewFields: one more field, plain (isCanonical true), on a view that has fields",
+  "tags": [
+    "CreateManyViewFields",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "9163d780-69d2-49f8-b3f8-4494d4bbe71a",
+          "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075",
+          "position": 5,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "aggregateOperation": "MIN",
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "9163d780-69d2-49f8-b3f8-4494d4bbe71a",
+            "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 5,
+            "size": 150,
+            "aggregateOperation": "MIN",
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:46:22.621Z",
+            "updatedAt": "2026-11-22T11:46:22.621Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

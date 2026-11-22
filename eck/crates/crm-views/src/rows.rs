@@ -123,6 +123,12 @@ pub struct ViewRow {
     pub universal_identifier: Option<String>,
     #[serde(default)]
     pub workspace_id: Option<String>,
+    /// A rename of an INDEX view is written here, keyed by the workspace's custom application, and the base `name` stays (WP-064
+    /// stage 2b-3, `index/`). Present only when the view has one: the flat row of an event has no such key otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overrides: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub universal_overrides: Option<Value>,
 }
 
 fn yes() -> bool {
@@ -281,6 +287,7 @@ pub struct ViewFieldGroupRef {
 
 /// One stored row of any kind.
 #[derive(Clone, Debug, PartialEq)]
+#[allow(clippy::large_enum_variant)] // a view row is the largest by far (its two override keys); boxing it is a change of the row API of its own
 pub enum Row {
     View(ViewRow),
     ViewField(ViewFieldRow),
@@ -386,4 +393,27 @@ pub fn patched(row: &Row, patch: &Map<String, Value>) -> Result<Row, serde_json:
         }
     }
     Row::from_value(row.kind(), v)
+}
+
+/// A json value as the reference's jsonb column gives it back in an ANSWER (the GraphQL answer and the reads; an event carries the value as it was
+/// sent, recorded `G.filter.create-relation`): the keys of every object by length, then bytes. Lists keep their order.
+pub fn jsonb_order(v: Value) -> Value {
+    match v {
+        Value::Object(m) => {
+            let mut entries: Vec<(String, Value)> = m.into_iter().collect();
+            entries.sort_by(|a, b| {
+                a.0.len()
+                    .cmp(&b.0.len())
+                    .then_with(|| a.0.as_bytes().cmp(b.0.as_bytes()))
+            });
+            Value::Object(
+                entries
+                    .into_iter()
+                    .map(|(k, x)| (k, jsonb_order(x)))
+                    .collect(),
+            )
+        }
+        Value::Array(a) => Value::Array(a.into_iter().map(jsonb_order).collect()),
+        other => other,
+    }
 }

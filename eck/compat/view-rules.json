@@ -1419,6 +1419,117 @@
         "workspaceId"
       ]
     },
+    "event_key_order": {
+      "view": [
+        "isSystemSideEffect",
+        "key",
+        "deletedAt",
+        "createdByUserWorkspaceId",
+        "name",
+        "type",
+        "icon",
+        "position",
+        "isCompact",
+        "openRecordIn",
+        "kanbanAggregateOperation",
+        "kanbanAggregateOperationFieldMetadataId",
+        "anyFieldFilterValue",
+        "calendarLayout",
+        "calendarFieldMetadataId",
+        "calendarEndFieldMetadataId",
+        "visibility",
+        "mainGroupByFieldMetadataId",
+        "shouldHideEmptyGroups",
+        "shouldDisplayGroupsAsTabs",
+        "kanbanColumnWidth",
+        "groupLoadLimit",
+        "isActive",
+        "objectMetadataId",
+        "createdAt",
+        "updatedAt",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ],
+      "viewField": [
+        "isSystemSideEffect",
+        "isCanonical",
+        "isVisible",
+        "size",
+        "position",
+        "aggregateOperation",
+        "viewFieldGroupId",
+        "relationTargetFieldMetadataId",
+        "deletedAt",
+        "createdAt",
+        "updatedAt",
+        "fieldMetadataId",
+        "viewId",
+        "isActive",
+        "overrides",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ],
+      "viewSort": [
+        "direction",
+        "subFieldName",
+        "fieldMetadataId",
+        "createdAt",
+        "updatedAt",
+        "viewId",
+        "deletedAt",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ],
+      "viewFilterGroup": [
+        "viewId",
+        "deletedAt",
+        "parentViewFilterGroupId",
+        "logicalOperator",
+        "positionInViewFilterGroup",
+        "createdAt",
+        "updatedAt",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ],
+      "viewFilter": [
+        "viewId",
+        "deletedAt",
+        "fieldMetadataId",
+        "operand",
+        "value",
+        "viewFilterGroupId",
+        "positionInViewFilterGroup",
+        "subFieldName",
+        "relationTargetFieldMetadataId",
+        "createdAt",
+        "updatedAt",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ],
+      "viewGroup": [
+        "isVisible",
+        "fieldValue",
+        "position",
+        "deletedAt",
+        "createdAt",
+        "updatedAt",
+        "viewId",
+        "id",
+        "workspaceId",
+        "applicationId",
+        "universalIdentifier"
+      ]
+    },
     "fillins": {
       "view": {
         "isSystemSideEffect": false,
@@ -1571,9 +1682,21 @@
     ]
   },
   "index_views": {
-    "observed_mutations": [],
+    "observed_mutations": [
+      "updateView"
+    ],
+    "observed_update_keys": [
+      "icon",
+      "isCompact",
+      "name"
+    ],
+    "override_keys": [
+      "name"
+    ],
     "corpus_view_mutations": 11,
+    "index_view_mutations": 6,
     "corpus_scan": {
+      "updateView | INDEX view | ok": 6,
       "updateView | view with key null | ok": 3,
       "updateViewField | view with key null | ok": 8
     }
@@ -1732,14 +1855,13 @@
       ]
     },
     "createManyViewFields": {
-      "when": "always (only the lookup was recorded alone; a plain one is taken as the same set: moving more than the reference is harmless, moving fewer would leave a client stale)",
+      "when": "always (observed live in stage 2b-3: a plain one, five fields and one field, on a view that exists, and the lookup move the same four)",
       "moves": [
         "fieldMetadata",
         "view",
         "viewField",
         "viewFieldGroup"
-      ],
-      "inferred": true
+      ]
     },
     "updateViewSort": {
       "when": "always",

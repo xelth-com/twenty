@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay, corpusCases } from './view-rules-lib.mjs';
+import { REC, readJson, replay, corpusCases, indexCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -322,7 +322,7 @@ refusals['view-filter.operand-unsupported.template'] = { message: inner['view-fi
 
 // ---- the hash table: which collections move on which write ----------------------------------------------------------------------------
 const afterOf = (caseId) => {
-  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'who']) {
+  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'who', 'settle']) {
     const f = path.join(REC, part, `${caseId}.after.json`);
     if (fs.existsSync(f)) return readJson(f).hashesChanged;
   }
@@ -338,7 +338,7 @@ const hashMoves = {
   'updateView:aggregate': { when: 'kanbanAggregateOperation or its field in the input', moves: moves('G.kan.opt-aggregate', 'G.kan.opt-aggregate-clear') },
   'updateView:group-by': { when: 'mainGroupByFieldMetadataId in the input (the groups are made again)', moves: moves('G.kan.groupby-owner', 'G.kan.groupby-null', 'G.kan.to-board') },
   'updateViewField': { when: 'always', moves: moves('G.field.hide', 'G.field.aggregate-clear', 'G.field.move-drag') },
-  'createManyViewFields': { when: 'always (only the lookup was recorded alone; a plain one is taken as the same set: moving more than the reference is harmless, moving fewer would leave a client stale)', moves: moves('G.field.create-lookup'), inferred: true },
+  'createManyViewFields': { when: 'always (observed live in stage 2b-3: a plain one, five fields and one field, on a view that exists, and the lookup move the same four)', moves: moves('S.cmvf.plain', 'S.cmvf.one', 'G.field.create-lookup') },
   'updateViewSort': { when: 'always', moves: moves('G.sort.update-direction') },
   'createViewSort': { when: 'always', moves: moves('G.sort.create') },
   'destroyViewSort': { when: 'always', moves: moves('G.sort.destroy-two') },
@@ -417,14 +417,45 @@ const nullOut = Object.fromEntries(Object.entries(nullAccepted).map(([k, v]) => 
 // The observation tool wrote only views it made (key null). The corpus sessions are the stock frontend at work: every view mutation they
 // recorded, with the key of the view it wrote. A mutation may be written to an INDEX view only if it is listed here.
 const corpusMutations = corpusCases();
+// WP-064 stage 2b-3: the sanctioned observation on one INDEX view (`index/`): each kind of updateView it answered, with the keys of its input
+const indexRecorded = indexCases();
+const indexKeys = new Set();
+for (const c of indexRecorded) if (c.viewKey === 'INDEX' && !c.body?.errors && lower(c.op) === 'updateView') for (const k of Object.keys(c.variables.input ?? {})) indexKeys.add(k);
+// the keys of an INDEX view that the reference writes into `overrides` (keyed by the custom application) instead of the base column: what the
+// flat row of the view held after the rename, and at the end of the runs that wrote icon and isCompact (those two are not in it)
+const overrideKeys = new Set();
+{
+  const dir = path.join(REC, 'index');
+  const rows = [];
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).sort()) {
+    const j = readJson(path.join(dir, f));
+    if (/^I\.before\./.test(f) && f !== 'I.before.json') rows.push(j.flatRow?.overrides);
+    if (/^I\.summary\./.test(f)) rows.push(j.flatRowAtTheEnd?.overrides);
+  }
+  for (const o of rows) for (const entry of Object.values(o ?? {})) for (const k of Object.keys(entry ?? {})) overrideKeys.add(k);
+}
 const indexObserved = new Set();
 const indexScan = {};
-for (const c of corpusMutations) {
+for (const c of [...corpusMutations, ...indexRecorded]) {
   const k = `${lower(c.op)} | ${c.viewKey === 'INDEX' ? 'INDEX view' : c.viewSeen ? 'view with key null' : 'view not seen'} | ${c.body?.errors ? c.body.errors[0].extensions?.code : 'ok'}`;
   indexScan[k] = (indexScan[k] ?? 0) + 1;
   if (c.viewKey === 'INDEX' && !c.body?.errors) indexObserved.add(lower(c.op));
 }
-const indexViews = { observed_mutations: [...indexObserved].sort(), corpus_view_mutations: corpusMutations.length, corpus_scan: Object.fromEntries(Object.entries(indexScan).sort()) };
+const indexViews = { observed_mutations: [...indexObserved].sort(), observed_update_keys: [...indexKeys].sort(), override_keys: [...overrideKeys].sort(), corpus_view_mutations: corpusMutations.length, index_view_mutations: indexRecorded.length, corpus_scan: Object.fromEntries(Object.entries(indexScan).sort()) };
+
+// ---- the order of the keys of a flat row in an event (WP-064 stage 2b-3: the live twin compares frames key for key) ----------------------------------
+const eventKeyOrder = {};
+for (const f of fs.readdirSync(path.join(REC, 'events')).filter((x) => /^V\.stream\..*\.json$/.test(x))) {
+  for (const fr of readJson(path.join(REC, 'events', f)).frames) {
+    for (const e of fr.data?.data?.onEventSubscription?.metadataEvents ?? []) {
+      const row = e.properties.after ?? e.properties.before;
+      if (!row) continue;
+      const keys = Object.keys(row);
+      if (!eventKeyOrder[e.metadataName]) eventKeyOrder[e.metadataName] = keys;
+      else if (eventKeyOrder[e.metadataName].join() !== keys.join()) fail(`${f}: the keys of a ${e.metadataName} event come in two orders`);
+    }
+  }
+}
 
 // ---- the file ------------------------------------------------------------------------------------------------------------------------------
 const file = {
@@ -437,7 +468,7 @@ const file = {
   types,
   enums,
   fillins,
-  flat: { keys: flatKeysOut, fillins: flatFillins, not_in_the_import: notInImport },
+  flat: { keys: flatKeysOut, event_key_order: eventKeyOrder, fillins: flatFillins, not_in_the_import: notInImport },
   limits,
   group_by: { accepted_on_own_object: [...groupBy.accepted].sort(), refused_on_any_object: [...groupBy.refused].sort() },
   relation_lookups_seen: [...relationLookups].sort(),

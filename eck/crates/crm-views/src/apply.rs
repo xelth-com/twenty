@@ -343,13 +343,39 @@ impl Run<'_> {
         self.frames[frame].push(e);
     }
 
+    /// The flat row of an event with its keys in the order the reference sends them (`flat.event_key_order`, derived from the recorded
+    /// frames): the order is the entity's, not the order of the row's own struct. A key the table does not know goes last.
+    fn flat_for_event(&self, row: &Row) -> Value {
+        let v = row.to_value();
+        let Value::Object(m) = v else { return v };
+        let Some(order) = self
+            .rules
+            .get(&format!("flat.event_key_order.{}", row.kind().name()))
+            .and_then(Value::as_array)
+        else {
+            return Value::Object(m);
+        };
+        let mut out = Map::new();
+        for k in order.iter().filter_map(Value::as_str) {
+            if let Some(x) = m.get(k) {
+                out.insert(k.to_string(), x.clone());
+            }
+        }
+        for (k, x) in &m {
+            if !out.contains_key(k) {
+                out.insert(k.clone(), x.clone());
+            }
+        }
+        Value::Object(out)
+    }
+
     fn created(&self, row: &Row) -> Ev {
         Ev {
             event_type: "CREATED",
             kind: row.kind(),
             record_id: row.id().to_string(),
             before: None,
-            after: Some(row.to_value()),
+            after: Some(self.flat_for_event(row)),
             updated_fields: None,
             diff: None,
         }
@@ -360,7 +386,7 @@ impl Run<'_> {
             event_type: "DELETED",
             kind: row.kind(),
             record_id: row.id().to_string(),
-            before: Some(row.to_value()),
+            before: Some(self.flat_for_event(row)),
             after: None,
             updated_fields: None,
             diff: None,
@@ -368,7 +394,7 @@ impl Run<'_> {
     }
 
     fn updated(&self, before: &Row, after: &Row) -> Ev {
-        let (b, a) = (before.to_value(), after.to_value());
+        let (b, a) = (self.flat_for_event(before), self.flat_for_event(after));
         let (fields, diff) = changed(&b, &a);
         Ev {
             event_type: "UPDATED",
@@ -382,7 +408,8 @@ impl Run<'_> {
     }
 
     /// The effects of the write: the hash table row `key` says which collections move; each gets a token, and the events carry it.
-    fn finish(&mut self, key: &str, answer: Value) -> Res<Effects> {
+    fn finish(&mut self, key: &str, mut answer: Value) -> Res<Effects> {
+        jsonb_filter_values(&mut answer);
         let Some(list) = self
             .rules
             .get(&format!("hash_moves.{key}.moves"))
@@ -402,6 +429,10 @@ impl Run<'_> {
         }
         let mut frames = Vec::new();
         for f in std::mem::take(&mut self.frames) {
+            // a frame no event fell into (a regroup that destroyed no group) is not a frame: the reference sends none
+            if f.is_empty() {
+                continue;
+            }
             let mut out = Vec::new();
             for e in f {
                 let Some((_, tok)) = moves.iter().find(|(c, _)| c == e.kind.name()) else {
@@ -438,6 +469,19 @@ impl Run<'_> {
             return unsupported("row-shape", "the view is gone");
         };
         let mut out = Row::View(v.clone()).to_value();
+        // while an override is present the GraphQL view answers it (the base value stays in the flat row)
+        if let (Value::Object(m), Some(Value::Object(entry))) = (
+            &mut out,
+            v.overrides
+                .as_ref()
+                .and_then(|o| o.get(&self.cx.application_id)),
+        ) {
+            for (k, x) in entry {
+                if m.contains_key(k) {
+                    m.insert(k.clone(), x.clone());
+                }
+            }
+        }
         let list = |rows: Vec<Value>| Value::Array(rows);
         if let Value::Object(m) = &mut out {
             m.insert(
@@ -856,6 +900,21 @@ impl Run<'_> {
             return self.rules.refuse("forbidden.modify-view", &[]);
         }
         self.guard_write(&view)?;
+        // an INDEX view is written only with the keys the sanctioned observation answered on one (WP-064 stage 2b-3, `index/`): the
+        // kinds of updateView it showed (rename, icon, compact), nothing else (a type, a visibility, a group-by, a board option)
+        if view.key.is_some() {
+            for k in input.keys() {
+                if !self
+                    .rules
+                    .has_in_list("index_views.observed_update_keys", k)
+                {
+                    return unsupported(
+                        "index-view-not-observed",
+                        format!("updateView with {k} on a view with key {:?}", view.key),
+                    );
+                }
+            }
+        }
         self.check_view_keys(&input, false)?;
         let now = self.src.now();
         let new_type = text(&input, "type").unwrap_or_else(|| view.view_type.clone());
@@ -880,9 +939,48 @@ impl Run<'_> {
             input.contains_key("type"),
             view.universal_identifier.clone(),
         )?;
-        let Ok(Row::View(mut next)) = patched(&Row::View(view.clone()), &input) else {
+        // an INDEX view keeps the base value of the keys the reference overrides (`index_views.override_keys`, derived from the recordings of
+        // `index/`: the name) and writes the new value into `overrides` / `universalOverrides`, keyed by the custom application
+        let mut overridden = Map::new();
+        let mut base_input = input.clone();
+        if view.key.is_some() {
+            let keys: Vec<String> = self
+                .rules
+                .get("index_views.override_keys")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default();
+            for k in keys {
+                if let Some(v) = base_input.remove(&k) {
+                    overridden.insert(k, v);
+                }
+            }
+        }
+        let Ok(Row::View(mut next)) = patched(&Row::View(view.clone()), &base_input) else {
             return unsupported("row-shape", "the patched view");
         };
+        if !overridden.is_empty() {
+            let app = self.cx.application_id.clone();
+            for slot in [&mut next.overrides, &mut next.universal_overrides] {
+                let mut root = match slot.take() {
+                    Some(Value::Object(m)) => m,
+                    _ => Map::new(),
+                };
+                let mut entry = match root.remove(&app) {
+                    Some(Value::Object(m)) => m,
+                    _ => Map::new(),
+                };
+                for (k, v) in &overridden {
+                    entry.insert(k.clone(), v.clone());
+                }
+                root.insert(app.clone(), Value::Object(entry));
+                *slot = Some(Value::Object(root));
+            }
+        }
         let regroup = group_key;
         if next == view && !regroup {
             let answer = self.view_json(&id)?;
@@ -895,21 +993,15 @@ impl Run<'_> {
         let ev = self.updated(&before, &after);
         self.event(0, ev);
         if regroup {
-            // the groups are announced in the order they were made (the reference lists them from the view's own list of group ids,
-            // which an update does not touch: recorded `V.kan.groupby`, where a group updated before is still second), not in the
-            // physical order of the table, where an updated row has moved to the end; made together they were made in position order
-            let mut made: Vec<&ViewGroupRow> = self
+            // the groups are announced in the order they were made (recorded `V.kan.groupby`, `S.cas.*`: the reference lists them from the
+            // view's own list of group ids, which an update does not touch; positions and updates do not change it). The state keeps that
+            // order for the groups of a view (an update of a group keeps its place), so the stored order is the made order.
+            let made: Vec<&ViewGroupRow> = self
                 .cur
                 .view_groups
                 .iter()
                 .filter(|g| g.view_id == id)
                 .collect();
-            made.sort_by(|a, b| {
-                a.created_at
-                    .cmp(&b.created_at)
-                    .then(a.position.total_cmp(&b.position))
-                    .then(a.id.cmp(&b.id))
-            });
             let old: Vec<Row> = made
                 .into_iter()
                 .map(|g| Row::ViewGroup(g.clone()))
@@ -1909,3 +2001,21 @@ impl ViewKids {
 
 #[allow(dead_code)]
 fn _unused(_: ViewGroupRow, _: Stop) {}
+
+/// The `value` of a filter in an answer is a jsonb column: its object keys come back by length, then bytes (the event carries it as sent).
+fn jsonb_filter_values(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            if m.contains_key("operand") {
+                if let Some(x) = m.get_mut("value") {
+                    *x = crate::rows::jsonb_order(std::mem::take(x));
+                }
+            }
+            for x in m.values_mut() {
+                jsonb_filter_values(x);
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(jsonb_filter_values),
+        _ => {}
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "case": "S.cas.destroy-board",
+  "caller": "admin (Admin)",
+  "title": "destroyView of a board that holds groups made later",
+  "tags": [
+    "DestroyView",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "4fb96d28-47e8-4494-891c-eb162d8d87cc"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

@@ -682,3 +682,81 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
         .unwrap_err();
     assert_eq!(e.kind, "argument-form");
 }
+
+/// WP-064 stage 2b-3, from the live reference: an updated group keeps its place in the list of its view (`S.ord.groups-*`: three groups
+/// updated in one write left `viewGroups` of `FindAllViews` as it was), where every other kind of row moves to the end.
+#[test]
+fn an_updated_group_keeps_its_place_and_an_updated_field_does_not() {
+    let (_, _, state) = base();
+    let group = state
+        .views
+        .of_kind(Kind::ViewGroup)
+        .into_iter()
+        .next()
+        .expect("the recorded state holds a board with groups");
+    let Row::ViewGroup(g) = &group.row else {
+        panic!()
+    };
+    let mut changed = g.clone();
+    changed.is_visible = !changed.is_visible;
+    changed.updated_at = Some("2099-01-01T00:00:00.001Z".into());
+    let next = state
+        .apply_effects(&effects(
+            vec![Row::ViewGroup(changed.clone())],
+            vec![],
+            vec![("viewGroup".into(), "token-g".into())],
+        ))
+        .unwrap();
+    let kept = next.views.get(Kind::ViewGroup, &g.id).unwrap();
+    assert_eq!(kept.ord, group.ord, "the group stays where it was");
+    assert_eq!(kept.row, Row::ViewGroup(changed));
+    assert_eq!(
+        next.views.next_ord, state.views.next_ord,
+        "no place was taken"
+    );
+    let order = |s: &State| -> Vec<String> {
+        s.views
+            .children(Kind::ViewGroup, &g.view_id)
+            .iter()
+            .map(|h| h.row.id().to_string())
+            .collect()
+    };
+    assert_eq!(order(&next), order(&state));
+}
+
+/// A rename of an INDEX view is an override (`index/I.rename`): the base name stays in the flat row and the GraphQL view answers the
+/// override while it is present.
+#[test]
+fn the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_name() {
+    let (schema, cfg, state) = base();
+    let app = state
+        .views
+        .custom_application_id
+        .clone()
+        .expect("the recorded state names the custom application");
+    let view = state.views.of_kind(Kind::View).into_iter().next().unwrap();
+    let Row::View(v) = &view.row else { panic!() };
+    let mut changed = v.clone();
+    changed.overrides = Some(json!({ app.clone(): { "name": "Renamed by override" } }));
+    changed.universal_overrides = changed.overrides.clone();
+    changed.updated_at = Some("2099-01-01T00:00:00.001Z".into());
+    let next = state
+        .apply_effects(&effects(
+            vec![Row::View(changed)],
+            vec![],
+            vec![("view".into(), "token-v".into())],
+        ))
+        .unwrap();
+    let reads = StartReads::new();
+    let answer = reads.answer(&schema, &cfg, &next, "FindAllViews");
+    assert!(
+        answer.to_string().contains("Renamed by override"),
+        "the answer carries the override"
+    );
+    let held_row = next.views.get(Kind::View, &v.id).unwrap().row.clone();
+    let Row::View(held) = &held_row else { panic!() };
+    assert_eq!(held.name, v.name, "the base name stays in the row");
+    assert!(held_row.to_value().get("overrides").is_some());
+    // a view with no override has no such keys in its flat row
+    assert!(Row::View(v.clone()).to_value().get("overrides").is_none());
+}

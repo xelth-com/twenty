@@ -18,6 +18,7 @@ export const PARTS = {
   hashes: ['Hashes'],
   events: ['Events'],
   who: ['Who'],
+  settle: ['Settle'], // WP-064 stage 2b-3: what only the live reference settles
 };
 
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -30,6 +31,7 @@ export const recordings = () => {
   const out = [];
   for (const part of Object.keys(PARTS)) {
     const dir = path.join(REC, part);
+    if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir).sort()) {
       if (!file.endsWith('.json')) continue;
       const j = readJson(path.join(dir, file));
@@ -55,7 +57,7 @@ export const recordings = () => {
 // top to bottom. So a case is placed by the first line of its function that names it (its id, or its id without the prefix of the
 // helper that adds one); the cases the tool makes with `mkView` (`<base>.createView`, `<base>.createManyViewFields`) by the line of
 // `<base>`, the view first. A case that cannot be placed is returned apart, never guessed.
-const PREFIXES = ['M.life.', 'M.probe.', 'M2.', 'M.fix.', 'G.', 'E.', 'H.kind.', 'H.', 'V.', 'W.'];
+const PREFIXES = ['S.', 'M.life.', 'M.probe.', 'M2.', 'M.fix.', 'G.', 'E.', 'H.kind.', 'H.', 'V.', 'W.'];
 
 export const planOrder = (cases) => {
   const src = fs.readFileSync(TOOL, 'utf8').split('\n');
@@ -260,6 +262,32 @@ export const corpusCases = () => {
       out.push({ ...c, before, viewKey: view ? (view.key ?? null) : undefined, viewSeen: Boolean(view) });
       applyRecorded(world, c);
     }
+  }
+  return out;
+};
+
+// ---- the sanctioned observation on an INDEX view (WP-064 stage 2b-3, `--part index`) ---------------------------------------------------------------
+const INDEX_ORDER = ['rename', 'rename.back', 'icon', 'icon.back', 'compact', 'compact.back'];
+
+/**
+ * The cases of `index/`: updateView on the one INDEX view of the sanctioned observation, in the order the tool sent them (each probe and its
+ * write-back), each with the stored state it met, rebuilt from `I.before.json` (the whole view as read before the first write) and the
+ * recorded answers before it. `[]` while the part has not been recorded.
+ */
+export const indexCases = () => {
+  const dir = path.join(REC, 'index');
+  if (!fs.existsSync(path.join(dir, 'I.before.json'))) return [];
+  const before = readJson(path.join(dir, 'I.before.json'));
+  const world = new World();
+  world.putView(before.view);
+  const out = [];
+  for (const name of INDEX_ORDER) {
+    const f = path.join(dir, `I.${name}.json`);
+    if (!fs.existsSync(f)) continue;
+    const j = readJson(f);
+    const c = { part: 'index', file: `index/I.${name}.json`, case: j.case, caller: 'admin', op: j.request.operationName, variables: j.request.variables ?? {}, status: j.response.status, body: j.response.body };
+    out.push({ ...c, before: slice(world, c), viewKey: before.view.key ?? null, viewSeen: true });
+    applyRecorded(world, c);
   }
   return out;
 };

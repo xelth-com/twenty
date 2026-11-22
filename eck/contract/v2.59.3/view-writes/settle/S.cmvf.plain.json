@@ -1,0 +1,164 @@
+{
+  "case": "S.cmvf.plain",
+  "caller": "admin (Admin)",
+  "title": "createManyViewFields: five fields on the view that exists (a plain one)",
+  "tags": [
+    "CreateManyViewFields",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "4d1c263a-3d89-44f5-976a-09466e4c8eaf",
+          "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+          "position": 0,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 210,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        },
+        {
+          "id": "b3f70e20-dd8a-47dc-bdf0-85c2c8d13a7c",
+          "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+          "position": 1,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "aggregateOperation": "COUNT_UNIQUE_VALUES",
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        },
+        {
+          "id": "1fd39219-69be-40eb-9efe-1cac2c432a86",
+          "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+          "position": 2,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        },
+        {
+          "id": "2980dcb0-83f7-48f5-a917-25e90d64bf90",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "position": 3,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        },
+        {
+          "id": "f3aad80d-d907-45b7-9962-82a590ffef17",
+          "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+          "position": 4,
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "aggregateOperation": "PERCENTAGE_EMPTY",
+          "viewFieldGroupId": null,
+          "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "4d1c263a-3d89-44f5-976a-09466e4c8eaf",
+            "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 0,
+            "size": 210,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:45:48.008Z",
+            "updatedAt": "2026-11-22T11:45:48.008Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "b3f70e20-dd8a-47dc-bdf0-85c2c8d13a7c",
+            "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 1,
+            "size": 150,
+            "aggregateOperation": "COUNT_UNIQUE_VALUES",
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:45:48.008Z",
+            "updatedAt": "2026-11-22T11:45:48.008Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "1fd39219-69be-40eb-9efe-1cac2c432a86",
+            "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 2,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:45:48.008Z",
+            "updatedAt": "2026-11-22T11:45:48.008Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "2980dcb0-83f7-48f5-a917-25e90d64bf90",
+            "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 3,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:45:48.008Z",
+            "updatedAt": "2026-11-22T11:45:48.008Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          },
+          {
+            "id": "f3aad80d-d907-45b7-9962-82a590ffef17",
+            "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+            "viewId": "61f7bb69-0825-4fa5-abd3-f7446e0c4ed2",
+            "isVisible": true,
+            "isCanonical": true,
+            "position": 4,
+            "size": 150,
+            "aggregateOperation": "PERCENTAGE_EMPTY",
+            "viewFieldGroupId": null,
+            "isActive": true,
+            "createdAt": "2026-11-22T11:45:48.008Z",
+            "updatedAt": "2026-11-22T11:45:48.008Z",
+            "deletedAt": null,
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

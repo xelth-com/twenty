@@ -255,6 +255,19 @@ impl State {
         }
         match &h.row {
             Row::View(v) => {
+                // while an override is present the GraphQL view answers it (the base value stays in the flat row)
+                if let Some(Value::Object(entry)) = self
+                    .views
+                    .custom_application_id
+                    .as_ref()
+                    .and_then(|app| v.overrides.as_ref().and_then(|o| o.get(app)))
+                {
+                    for (k, x) in entry {
+                        if m.contains_key(k) {
+                            m.insert(k.clone(), x.clone());
+                        }
+                    }
+                }
                 for k in KINDS.into_iter().skip(1) {
                     m.insert(list_of(k).into(), refs(k, &self.views.children(k, &v.id)));
                 }
@@ -275,6 +288,12 @@ impl State {
                         "isCustom".into(),
                         Value::Bool(v.application_id.as_deref() == Some(custom.as_str())),
                     );
+                }
+            }
+            Row::ViewFilter(_) => {
+                // a jsonb column: the keys of an object value come back by length, then bytes
+                if let Some(x) = m.get_mut("value") {
+                    *x = crm_views::rows::jsonb_order(std::mem::take(x));
                 }
             }
             Row::ViewField(f) if !h.absent.contains("overrides") => {
@@ -469,8 +488,16 @@ impl State {
                 None => BTreeSet::new(),
             };
             debug_assert!(absent.iter().all(|k| flat_keys.contains(k)));
-            let ord = next.views.next_ord;
-            next.views.next_ord += 1;
+            // an updated group keeps its place: the reference lists the groups of a view in the order they were made (`S.ord.groups-*`);
+            // every other kind of row an update moves to the end of its list
+            let ord = match (row.kind(), next.views.rows.get(&key)) {
+                (Kind::ViewGroup, Some(old)) => old.ord,
+                _ => {
+                    let o = next.views.next_ord;
+                    next.views.next_ord += 1;
+                    o
+                }
+            };
             next.views.rows.insert(
                 key,
                 Held {
