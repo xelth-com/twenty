@@ -261,6 +261,41 @@ that each part fits one worker:
   while another build used the machine; not seen again without one) is
   recorded as known, not fixed in this package.
 
+**The supervisor's decisions after 2b-3b (2026-11-22).** The last live run
+gave answers 71/71, hashes 71/71, frames 70/71, and 60 of 71 state reads
+different, only in the order of a view's children in `FindAllViews`. The
+reference shows them in the order they were made only until a create or a
+destroy under the view; after that, in its physical order. That is its cache
+being rebuilt from its heap. A restart of the reference would rebuild every
+view's cache the same way, and nothing in an import shows the heap order of a
+view's children. So no stored order can follow the reference in general, and a
+second stored number would only fit the history of one run.
+
+- **List order is not part of the contract for these lists:** a view's
+  children (`viewFields`, `viewFilters`, `viewFilterGroups`, `viewSorts`,
+  `viewGroups`, `viewFieldGroups`), in `FindAllViews`, in `FindMinimalMetadata`
+  and in a mutation's answer, and `FindMinimalMetadata.views`. Our engine
+  serves one stable order: the order the rows were made in, and at an import
+  the order `FindAllViews` shows. Every comparison (the round trip where it
+  needs it, the offline and live twins, the state replay) compares exactly
+  these lists as sets of rows by id, each row still compared as text, with
+  the paths named in the tool. Every other list stays compared in order. No
+  state format 3.
+- **The importer does not stop on an order contradiction** among these lists
+  (for example `FindAllViews` and `FindMinimalMetadata.views` placing a view
+  differently). It takes the order of `FindAllViews` and counts and reports
+  each contradiction as a finding, not as a conflict. Any other disagreement
+  still stops the import of views.
+- **The contract the client sees is checked in the browser (2b-4).** The
+  frontend orders columns, groups and views by `position`, which the live twin
+  shows equal to the reference's. In the browser, the on-screen order after
+  each gesture must be the order by `position`.
+- **The first override on an INDEX view stays refused by name.** Its event was
+  never observed, and observing it would leave an override on a second INDEX
+  view of the reference. This refuses a rename, an icon or a compact toggle on
+  every INDEX view without an override. It is recorded as a follow-up, not
+  observed in this package.
+
 From the review of 2b-1, binding on 2b-2:
 
 - The state revision restarts with every import, so the transaction compares
