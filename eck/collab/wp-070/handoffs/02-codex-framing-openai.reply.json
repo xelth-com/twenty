@@ -1,0 +1,239 @@
+{
+  "schema_version": "1",
+  "verdict": "ADVISE",
+  "verdict_reason": "Decision 3 can return a card under its old column after a concurrent write, so prove a consistent read path before expanding group-by coverage.",
+  "reply_markdown": "**Most likely wrong production answer — decision 3.** A card can move after Rust assigns it to a group and before hydration reads it. The old column then contains a card whose `stage` says it belongs in the new column. Related records can change between reads too.\n\n**Q1.** Start with Rust grouping for the recorded board shapes. Compare a bounded read that captures the required data in one snapshot with an audited read transaction that can span Rust bucketing and relation loads. The former spends memory and the latter requires a store API change. Keep SQL grouping as a measured option for simple keys and counts. Choose using peak memory, concurrency and parity on raw keys. A row cap leaves bytes unbounded, and discovering overflow by reading violates the zero-table refusal rule. Admit against trusted bounds available before reading or use a path that can complete within budget.\n\n**Q2.** One `StandaloneStore::read` opens one read-only transaction. Projection, page hydration and `load_around` open separate transactions. The 4.0.0 benchmark found a scan for 60 `data.id IN` values and a much faster record-key lookup. The 4.0.1 ceiling is unmeasured. Project sort keys, rank in Rust and fetch only winning record keys in the same snapshot. Measure against the batched plan on skewed and wide inputs. Implement rank-window semantics for negative, fractional and huge offsets. With no edges, the recorded pageInfo-only answer has null cursors.\n\n**Q3.** Put a narrow compatibility adapter between parsing and planning. Normalize the recorded singleton input and join keys, preserve recorded lenient selection shapes, and match the entire error envelope and precedence. The port alone accepts `{amount:true}` at the argument stage, while the reference refuses the request. Ignore record order when edges are absent. With edges, check unreadable sort fields by name, as the demo-user recording requires. Use `eck_unsupported` wherever coercion, precedence or a workspace-specific error cannot be reproduced.\n\n**Q4.** Recorded boards look groups up by value and request all distinct visible stage/status groups. `viewId` is omitted and the recorded limits are small. Broader frontend use still needs evidence from a text-sorted board and the calendar, which omits `limit` and defaults to 50. Set comparison can ignore group order only when membership is settled. An unordered cut or a tie across the cut can change membership. Serve cuts with proven membership and use explicit ordering where callers control it. Retain the non-null `viewId` refusal pending an ordinary filtered-view case.\n\n**Q5.** Freeze a reference clone or capture the raw dependencies and expected answers in one quiescent run. Pin build, schema, roles, clock and row-level digests. Equal totals can hide exchanged rows or changed sort keys. Recapture expected answers alongside a new import when the historical input is unavailable. Report live comparisons, drift and named refusals separately from exact matches.\n\n**Q6.** Start with an end-to-end board slice and its twin before generalizing to every object. Capture calendar navigation and owner regrouping, and exercise the drag with an explicit requery unless SSE enters scope. Test the demo sort denial, a concurrent move, and cuts through ties. Compare group membership and record order independently using resolved variables. The current ledger marks a position-sorted board replay D. Require exact record windows and successful board responses even where group array order is ignored.\n\n## Requested checks\n\n- **RC1** — `eck/`, workspace-write. On 4.0.1 SurrealKV, pause after projection, commit a stage move and related-row edit, then finish hydration. Confirm coherent old or new values throughout for finding #1. Budget 30 minutes.\n- **RC2** — `eck/`, workspace-write. Benchmark batched `IN` against ranked record-key reads with 32, 60, 1,800 and 50,000 IDs and up to 200 groups. Record plans, exact pages, peak memory and latency for finding #4. Budget 45 minutes.\n- **RC3** — `eck/`, workspace-write. Use a disposable browser workspace to capture a text sort, owner regrouping and calendar navigation. Verify arguments and rendered cards against reference for findings #10 and #11. Budget three gestures.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 53},
+        {"path": "eck/crates/crm-store/src/standalone.rs", "line": 592},
+        {"path": "eck/crates/crm-exec/src/lib.rs", "line": 1208}
+      ],
+      "claim": "Separate transactions for group membership, record hydration and relations can return a response that combines incompatible row versions.",
+      "trigger": "A stage, filter value, sort key, record, or related row changes after projection and before the relevant hydration read.",
+      "evidence": [
+        {"kind": "read-code", "reference": "crm-store/src/standalone.rs:578–646", "observation": "Every standalone read opens and ends its own read-only transaction."},
+        {"kind": "read-code", "reference": "crm-exec/src/lib.rs:1121–1208", "observation": "The relation loader issues additional store reads after the root rows are available."},
+        {"kind": "inferred", "reference": "WP-070 decisions 2 and 3", "observation": "The page query uses IDs from the earlier projection and can hydrate a row whose new value places it in another group."}
+      ],
+      "verification": "Run RC1 with a barrier at each store-read boundary.",
+      "remedy": "Capture all required values in one proven snapshot or introduce an audited transaction-scoped reader that keeps the same snapshot through projection, page hydration and relation loading.",
+      "supersedes": []
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 72},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 103},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 223}
+      ],
+      "claim": "Sorting groups by raw value before an unordered cut can change the returned group membership, and an aggregate tie crossing a cut creates the same problem.",
+      "trigger": "A request has more groups than its effective limit and lacks a unique order at the boundary.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §3.5 and §3.7", "observation": "The reference uses a stable database order without explicit order, uses it for aggregate ties, and silently returns 50 of 599 company names by default."},
+        {"kind": "ran-command", "reference": "Get-Content eck/contract/v2.59.3/group-by/twin-cases.json", "observation": "`limits.none` is class C, which still requires the same group membership."}
+      ],
+      "verification": "Compare the raw-value first 50 company names from a matched frozen input with the reference's recorded first 50 as sets, then repeat with a tied aggregate at the cut.",
+      "remedy": "Approve an unordered response only when the cut preserves proven membership. Use a fully determined order where the caller controls it, and refuse unresolved cuts under the admission rule.",
+      "supersedes": []
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 47},
+        {"path": "eck/collab/wp-070/handoffs/01-fable-framing.md", "line": 35},
+        {"path": "eck/crates/crm-exec/tests/store_calls.rs", "line": 421}
+      ],
+      "claim": "The proposed projection overflow refusal requires a table read, which conflicts with the fixed zero-table refusal invariant.",
+      "trigger": "A permitted filter matches 50,001 rows and the executor reads the overflow sentinel before returning `eck_unsupported`.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/wp/WP-070-group-by.md and eck/collab/wp-070/handoffs/01-fable-framing.md", "observation": "Decision 2 discovers overflow by reading cap plus one rows. The handoff says a refused request touches no table."},
+        {"kind": "read-code", "reference": "crm-exec/tests/store_calls.rs:421", "observation": "The existing net checks that a request refused before authorization or denied by the gate touches no table."}
+      ],
+      "verification": "Run an admitted 50,001-row case through the tracing store and assert the refusal and zero-table invariant together.",
+      "remedy": "Use conservative admission bounds available before record reads, or choose a bounded execution path that can complete the admitted query.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 54},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 77},
+        {"path": "eck/docs/notes/table-per-object-measured.md", "line": 70},
+        {"path": "eck/docs/notes/surrealdb-4.0.1.md", "line": 228}
+      ],
+      "claim": "A limit on statement count alone leaves per-group scans and projection memory unbounded by the proposed resource budgets.",
+      "trigger": "Large matching groups, many retained groups, or wide text and array values.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "rg Q9/Q10 eck/docs/notes/table-per-object-measured.md", "observation": "On 4.0.0 SurrealKV the 60-ID data-column query used a table scan and measured 141 ms p95 at 100,000 rows. The record-key query measured 5.84 ms p95."},
+        {"kind": "inferred", "reference": "WP-070 decisions 2, 3 and 9", "observation": "The row and requested-group caps provide no byte budget, and a batch can repeat the expensive scan."}
+      ],
+      "verification": "Run RC2 with one large group and with many groups over the same table.",
+      "remedy": "Benchmark projecting sort keys and fetching only selected pages by record key. Set budgets for working bytes, total statements and examined work from the selected plan.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 54},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 215}
+      ],
+      "claim": "A literal `LIMIT 10 START $offsetForRecords` fails to specify the recorded rank window for nonstandard offsets.",
+      "trigger": "`offsetForRecords` is `-1`, fractional, null or beyond the GraphQL Int range.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §3.6", "observation": "Offset -1 returns ranks 1 through 9, 1.5 acts as 1, null acts as zero, and the tested very large offsets leave empty pages in otherwise present groups."}
+      ],
+      "verification": "Replay `records.offset.neg`, `limits.offset.float` and `limits.offset.big` through the native path and compare page IDs, count and cursors.",
+      "remedy": "Implement the recorded rank-window intersection with the valid ranks before forming a SQL slice or Rust range.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 53},
+        {"path": "eck/contract/v2.59.3/group-by/records/records.sel.pageinfo.only.json", "line": null}
+      ],
+      "claim": "Unconditional page hydration and cursor shaping would give non-null cursors to a recorded pageInfo-only selection.",
+      "trigger": "A populated group selects `pageInfo { startCursor endCursor }` and omits `edges`.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/contract/v2.59.3/group-by/records/records.sel.pageinfo.only.json", "observation": "Both groups return false page flags and null start and end cursors despite explicit position order."}
+      ],
+      "verification": "Replay the pageInfo-only case beside the corresponding edge selection and compare cursor values and store calls.",
+      "remedy": "Plan record reads and cursor production from the recorded selection behavior. Shape pageInfo-only cursors as null for the proven case.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 62},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 66},
+        {"path": "eck/crates/crm-port/src/group_by_args.rs", "line": 675},
+        {"path": "eck/crates/crm-port/src/group_by_args.rs", "line": 710},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 270}
+      ],
+      "claim": "The argument port alone implements neither the full coercion boundary nor all recorded request refusals.",
+      "trigger": "The board passes a singleton `groupBy` object, or a request uses `{amount:true}`.",
+      "evidence": [
+        {"kind": "read-code", "reference": "crm-port/src/group_by_args.rs:675–677 and 710–717", "observation": "The plain true branch accepts the resolved field and the entry point expects an array or iterable string."},
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §1.1 and §4", "observation": "The board passes an object that succeeds, while a composite supplied as a Boolean returns `Data validation error.`"}
+      ],
+      "verification": "Replay the board singleton, `validate.composite.bool`, and the unknown edge selection through the gateway adapter and compare full envelopes.",
+      "remedy": "Wrap port reuse in observed normalization, selection and refusal rules. Evaluate precedence in the gateway-facing plan and refuse unknown combinations by name.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 79},
+        {"path": "eck/crates/crm-exec/src/access.rs", "line": 341},
+        {"path": "eck/crates/crm-perm/src/enforce.rs", "line": 89},
+        {"path": "eck/contract/v2.59.3/group-by/who/who.company.linkedin.ofr.demo.json", "line": null},
+        {"path": "eck/contract/v2.59.3/group-by/validate/validate.ofr.noedges.json", "line": null}
+      ],
+      "claim": "Treating `orderByForRecords` as a list-style filtered permission misstates the recorded denial. Evaluating it without edges can also reject a recorded successful request.",
+      "trigger": "The demo user orders edges by `linkedinLink.primaryLinkUrl`, or an aggregate-only request supplies an invalid record order.",
+      "evidence": [
+        {"kind": "read-code", "reference": "crm-exec/src/access.rs:334–359 and crm-perm/src/enforce.rs:89", "observation": "The list order path places direct order fields in filtered access, whose refusal omits the field name."},
+        {"kind": "ran-command", "reference": "Get-Content of the two group-by recordings listed in locations", "observation": "The demo refusal names `linkedinLink`. The malformed order without edges returns data."}
+      ],
+      "verification": "Run both recordings and the corresponding unreadable filter through the access and store-call test, asserting exact messages and zero store calls for the denials.",
+      "remedy": "Activate record order only for an applicable selection. Represent its direct and traversed field reads with the recorded named permission behavior.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 84},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 395}
+      ],
+      "claim": "Validating a fresh import by totals cannot establish the input state of the historical oracle.",
+      "trigger": "Rows are exchanged between equally sized groups, an amount changes, or sort keys change while totals remain stable.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §8", "observation": "The observation ties expected answers to the seeded data on 2026-11-22 and says its ground-truth dump is absent from the repository."},
+        {"kind": "inferred", "reference": "WP-070 decision 12", "observation": "Equal totals allow different identifiers, projections, relations and record order."}
+      ],
+      "verification": "Exchange two stage values on an isolated fixture while preserving totals and check that a canonical dependency digest flags drift.",
+      "remedy": "Use an immutable import and matching observations captured at the same revision or during a quiescent run. Retain dependency digests and report drift explicitly.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 59},
+        {"path": "eck/corpus/tools/groupby-observe.mjs", "line": 160},
+        {"path": "eck/contract/v2.59.3/group-by/twin-cases.json", "line": null},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 73}
+      ],
+      "claim": "A frontend board sort can reach the text-order refusal, while the twin's classifier already treats a variable-driven position sort as unordered.",
+      "trigger": "A board sort feeds a supported text field to `orderByForRecords`, or the recorded board passes position ordering through a variable.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §1.2", "observation": "The documented sort gesture sends a new `orderByForRecords`; the gesture is marked source-only."},
+        {"kind": "read-code", "reference": "eck/corpus/tools/groupby-observe.mjs:149–161", "observation": "The classifier recognizes a literal position-order pattern and does not resolve variables."},
+        {"kind": "ran-command", "reference": "Get-Content of fe.03.OpportunitiesGroupByRecords.admin.json and twin-cases.json", "observation": "The replay supplies position ordering and offset 10 in variables, yet its ledger class is D."}
+      ],
+      "verification": "Run RC3 for the text-sort gesture, then swap two ordered edges in the fe.03 expected result and confirm a variable-aware twin rejects it.",
+      "remedy": "Capture the stock sort envelope before deciding text support. Resolve variables and test group order, membership, edge order and tied boundary membership independently.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 43},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 97},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 63}
+      ],
+      "claim": "Calendar acceptance has no recorded frontend replay or browser-stage step despite being part of the stated initial acceptance.",
+      "trigger": "The stock calendar loads or navigates to another visible date range with DAY grouping, a user zone and no limit.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/upstream/15-group-by-observed.md §1.1 and §9", "observation": "The exact calendar frontend document is source-only and absent from the corpus."},
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/wp/WP-070-group-by.md stages and acceptance", "observation": "The browser stage tests a board and grouped table and relies on the 24 existing frontend recordings."}
+      ],
+      "verification": "Run RC3 for calendar navigation, including the visible range change and a day near a time-zone boundary.",
+      "remedy": "Capture and replay a real calendar request before committing to calendar support, then add its visible date navigation to browser acceptance.",
+      "supersedes": []
+    },
+    {
+      "severity": "minor",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 98},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 114},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 79}
+      ],
+      "claim": "The browser stage leaves second-session freshness ambiguous while excluding the stock live-refetch mechanism.",
+      "trigger": "One session drags a card and the second session keeps its preexisting board query active.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/docs/wp/WP-070-group-by.md and eck/docs/upstream/15-group-by-observed.md §1.2", "observation": "Stage 3 says both sessions follow the move, the scope excludes event-driven refetch, and the observer attributes cross-session refetch to SSE."}
+      ],
+      "verification": "In two sessions, move a card, explicitly requery in the second session and verify membership and figures after that requery.",
+      "remedy": "Make the second-session requery explicit in this package and attach automatic update acceptance to the live-updates phase.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 95},
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 103},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 392}
+      ],
+      "claim": "The acceptance tally leaves class D outside its stated denominator and allows required frontend successes to be obscured by named refusals.",
+      "trigger": "A replay run reports zero differences while excluding D or substituting `eck_unsupported` for a mandatory board response.",
+      "evidence": [
+        {"kind": "ran-command", "reference": "Get-Content eck/contract/v2.59.3/group-by/twin-cases.json and eck/docs/wp/WP-070-group-by.md", "observation": "A, B and C sum to 708 and D adds 55. The draft mentions D comparison alongside the 708 total and also allows cases to be refused by name."}
+      ],
+      "verification": "Generate an acceptance report with one required board refusal and one missing D result and check that both conditions fail the acceptance criteria.",
+      "remedy": "Publish denominators by class and route, with exact-match, documented normalization, named refusal and drift outcomes separately counted. Require success for the designated stock frontend cases.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [],
+  "unproven": [
+    "Snapshot isolation under a forced concurrent write for the proposed transaction-scoped read path, and whether the reference can itself mix phases under that race.",
+    "SurrealDB 4.0.1 production limits and performance for skewed groups, wide projections and large batches.",
+    "The stock calendar and text-sort gestures in a browser, including date ranges at the 50-group cut.",
+    "Ordinary filtered views, row-level sharing, and aggregate parity outside the observed field and object combinations.",
+    "Availability of a complete immutable input set matching the historical recordings."
+  ],
+  "first_run_checklist": []
+}

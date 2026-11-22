@@ -1,0 +1,2520 @@
+{
+    "task_id":  "wp-070",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  592
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  1208
+                                           }
+                                       ],
+                         "claim":  "Separate transactions for group membership, record hydration and relations can return a response that combines incompatible row versions.",
+                         "trigger":  "A stage, filter value, sort key, record, or related row changes after projection and before the relevant hydration read.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "crm-store/src/standalone.rs:578–646",
+                                              "observation":  "Every standalone read opens and ends its own read-only transaction."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "crm-exec/src/lib.rs:1121–1208",
+                                              "observation":  "The relation loader issues additional store reads after the root rows are available."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "WP-070 decisions 2 and 3",
+                                              "observation":  "The page query uses IDs from the earlier projection and can hydrate a row whose new value places it in another group."
+                                          }
+                                      ],
+                         "verification":  "Run RC1 with a barrier at each store-read boundary.",
+                         "remedy":  "Capture all required values in one proven snapshot or introduce an audited transaction-scoped reader that keeps the same snapshot through projection, page hydration and relation loading.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  72
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  103
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  223
+                                           }
+                                       ],
+                         "claim":  "Sorting groups by raw value before an unordered cut can change the returned group membership, and an aggregate tie crossing a cut creates the same problem.",
+                         "trigger":  "A request has more groups than its effective limit and lacks a unique order at the boundary.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §3.5 and §3.7",
+                                              "observation":  "The reference uses a stable database order without explicit order, uses it for aggregate ties, and silently returns 50 of 599 company names by default."
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/contract/v2.59.3/group-by/twin-cases.json",
+                                              "observation":  "`limits.none` is class C, which still requires the same group membership."
+                                          }
+                                      ],
+                         "verification":  "Compare the raw-value first 50 company names from a matched frozen input with the reference\u0027s recorded first 50 as sets, then repeat with a tied aggregate at the cut.",
+                         "remedy":  "Approve an unordered response only when the cut preserves proven membership. Use a fully determined order where the caller controls it, and refuse unresolved cuts under the admission rule.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  47
+                                           },
+                                           {
+                                               "path":  "eck/collab/wp-070/handoffs/01-fable-framing.md",
+                                               "line":  35
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/tests/store_calls.rs",
+                                               "line":  421
+                                           }
+                                       ],
+                         "claim":  "The proposed projection overflow refusal requires a table read, which conflicts with the fixed zero-table refusal invariant.",
+                         "trigger":  "A permitted filter matches 50,001 rows and the executor reads the overflow sentinel before returning `eck_unsupported`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/wp/WP-070-group-by.md and eck/collab/wp-070/handoffs/01-fable-framing.md",
+                                              "observation":  "Decision 2 discovers overflow by reading cap plus one rows. The handoff says a refused request touches no table."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "crm-exec/tests/store_calls.rs:421",
+                                              "observation":  "The existing net checks that a request refused before authorization or denied by the gate touches no table."
+                                          }
+                                      ],
+                         "verification":  "Run an admitted 50,001-row case through the tracing store and assert the refusal and zero-table invariant together.",
+                         "remedy":  "Use conservative admission bounds available before record reads, or choose a bounded execution path that can complete the admitted query.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  54
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  77
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/table-per-object-measured.md",
+                                               "line":  70
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/surrealdb-4.0.1.md",
+                                               "line":  228
+                                           }
+                                       ],
+                         "claim":  "A limit on statement count alone leaves per-group scans and projection memory unbounded by the proposed resource budgets.",
+                         "trigger":  "Large matching groups, many retained groups, or wide text and array values.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "rg Q9/Q10 eck/docs/notes/table-per-object-measured.md",
+                                              "observation":  "On 4.0.0 SurrealKV the 60-ID data-column query used a table scan and measured 141 ms p95 at 100,000 rows. The record-key query measured 5.84 ms p95."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "WP-070 decisions 2, 3 and 9",
+                                              "observation":  "The row and requested-group caps provide no byte budget, and a batch can repeat the expensive scan."
+                                          }
+                                      ],
+                         "verification":  "Run RC2 with one large group and with many groups over the same table.",
+                         "remedy":  "Benchmark projecting sort keys and fetching only selected pages by record key. Set budgets for working bytes, total statements and examined work from the selected plan.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  54
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  215
+                                           }
+                                       ],
+                         "claim":  "A literal `LIMIT 10 START $offsetForRecords` fails to specify the recorded rank window for nonstandard offsets.",
+                         "trigger":  "`offsetForRecords` is `-1`, fractional, null or beyond the GraphQL Int range.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §3.6",
+                                              "observation":  "Offset -1 returns ranks 1 through 9, 1.5 acts as 1, null acts as zero, and the tested very large offsets leave empty pages in otherwise present groups."
+                                          }
+                                      ],
+                         "verification":  "Replay `records.offset.neg`, `limits.offset.float` and `limits.offset.big` through the native path and compare page IDs, count and cursors.",
+                         "remedy":  "Implement the recorded rank-window intersection with the valid ranks before forming a SQL slice or Rust range.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/records/records.sel.pageinfo.only.json",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Unconditional page hydration and cursor shaping would give non-null cursors to a recorded pageInfo-only selection.",
+                         "trigger":  "A populated group selects `pageInfo { startCursor endCursor }` and omits `edges`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/contract/v2.59.3/group-by/records/records.sel.pageinfo.only.json",
+                                              "observation":  "Both groups return false page flags and null start and end cursors despite explicit position order."
+                                          }
+                                      ],
+                         "verification":  "Replay the pageInfo-only case beside the corresponding edge selection and compare cursor values and store calls.",
+                         "remedy":  "Plan record reads and cursor production from the recorded selection behavior. Shape pageInfo-only cursors as null for the proven case.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  62
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  66
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/group_by_args.rs",
+                                               "line":  675
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/group_by_args.rs",
+                                               "line":  710
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  270
+                                           }
+                                       ],
+                         "claim":  "The argument port alone implements neither the full coercion boundary nor all recorded request refusals.",
+                         "trigger":  "The board passes a singleton `groupBy` object, or a request uses `{amount:true}`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "crm-port/src/group_by_args.rs:675–677 and 710–717",
+                                              "observation":  "The plain true branch accepts the resolved field and the entry point expects an array or iterable string."
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §1.1 and §4",
+                                              "observation":  "The board passes an object that succeeds, while a composite supplied as a Boolean returns `Data validation error.`"
+                                          }
+                                      ],
+                         "verification":  "Replay the board singleton, `validate.composite.bool`, and the unknown edge selection through the gateway adapter and compare full envelopes.",
+                         "remedy":  "Wrap port reuse in observed normalization, selection and refusal rules. Evaluate precedence in the gateway-facing plan and refuse unknown combinations by name.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-8",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  79
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/access.rs",
+                                               "line":  341
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-perm/src/enforce.rs",
+                                               "line":  89
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/who/who.company.linkedin.ofr.demo.json",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/validate/validate.ofr.noedges.json",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Treating `orderByForRecords` as a list-style filtered permission misstates the recorded denial. Evaluating it without edges can also reject a recorded successful request.",
+                         "trigger":  "The demo user orders edges by `linkedinLink.primaryLinkUrl`, or an aggregate-only request supplies an invalid record order.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "crm-exec/src/access.rs:334–359 and crm-perm/src/enforce.rs:89",
+                                              "observation":  "The list order path places direct order fields in filtered access, whose refusal omits the field name."
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content of the two group-by recordings listed in locations",
+                                              "observation":  "The demo refusal names `linkedinLink`. The malformed order without edges returns data."
+                                          }
+                                      ],
+                         "verification":  "Run both recordings and the corresponding unreadable filter through the access and store-call test, asserting exact messages and zero store calls for the denials.",
+                         "remedy":  "Activate record order only for an applicable selection. Represent its direct and traversed field reads with the recorded named permission behavior.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-9",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  84
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  395
+                                           }
+                                       ],
+                         "claim":  "Validating a fresh import by totals cannot establish the input state of the historical oracle.",
+                         "trigger":  "Rows are exchanged between equally sized groups, an amount changes, or sort keys change while totals remain stable.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §8",
+                                              "observation":  "The observation ties expected answers to the seeded data on 2026-11-22 and says its ground-truth dump is absent from the repository."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "WP-070 decision 12",
+                                              "observation":  "Equal totals allow different identifiers, projections, relations and record order."
+                                          }
+                                      ],
+                         "verification":  "Exchange two stage values on an isolated fixture while preserving totals and check that a canonical dependency digest flags drift.",
+                         "remedy":  "Use an immutable import and matching observations captured at the same revision or during a quiescent run. Retain dependency digests and report drift explicitly.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-10",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  59
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-observe.mjs",
+                                               "line":  160
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  73
+                                           }
+                                       ],
+                         "claim":  "A frontend board sort can reach the text-order refusal, while the twin\u0027s classifier already treats a variable-driven position sort as unordered.",
+                         "trigger":  "A board sort feeds a supported text field to `orderByForRecords`, or the recorded board passes position ordering through a variable.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §1.2",
+                                              "observation":  "The documented sort gesture sends a new `orderByForRecords`; the gesture is marked source-only."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-observe.mjs:149–161",
+                                              "observation":  "The classifier recognizes a literal position-order pattern and does not resolve variables."
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content of fe.03.OpportunitiesGroupByRecords.admin.json and twin-cases.json",
+                                              "observation":  "The replay supplies position ordering and offset 10 in variables, yet its ledger class is D."
+                                          }
+                                      ],
+                         "verification":  "Run RC3 for the text-sort gesture, then swap two ordered edges in the fe.03 expected result and confirm a variable-aware twin rejects it.",
+                         "remedy":  "Capture the stock sort envelope before deciding text support. Resolve variables and test group order, membership, edge order and tied boundary membership independently.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-11",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  43
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  97
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  63
+                                           }
+                                       ],
+                         "claim":  "Calendar acceptance has no recorded frontend replay or browser-stage step despite being part of the stated initial acceptance.",
+                         "trigger":  "The stock calendar loads or navigates to another visible date range with DAY grouping, a user zone and no limit.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/upstream/15-group-by-observed.md §1.1 and §9",
+                                              "observation":  "The exact calendar frontend document is source-only and absent from the corpus."
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/wp/WP-070-group-by.md stages and acceptance",
+                                              "observation":  "The browser stage tests a board and grouped table and relies on the 24 existing frontend recordings."
+                                          }
+                                      ],
+                         "verification":  "Run RC3 for calendar navigation, including the visible range change and a day near a time-zone boundary.",
+                         "remedy":  "Capture and replay a real calendar request before committing to calendar support, then add its visible date navigation to browser acceptance.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-12",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  98
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  114
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  79
+                                           }
+                                       ],
+                         "claim":  "The browser stage leaves second-session freshness ambiguous while excluding the stock live-refetch mechanism.",
+                         "trigger":  "One session drags a card and the second session keeps its preexisting board query active.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/docs/wp/WP-070-group-by.md and eck/docs/upstream/15-group-by-observed.md §1.2",
+                                              "observation":  "Stage 3 says both sessions follow the move, the scope excludes event-driven refetch, and the observer attributes cross-session refetch to SSE."
+                                          }
+                                      ],
+                         "verification":  "In two sessions, move a card, explicitly requery in the second session and verify membership and figures after that requery.",
+                         "remedy":  "Make the second-session requery explicit in this package and attach automatic update acceptance to the live-updates phase.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-13",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  95
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  103
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  392
+                                           }
+                                       ],
+                         "claim":  "The acceptance tally leaves class D outside its stated denominator and allows required frontend successes to be obscured by named refusals.",
+                         "trigger":  "A replay run reports zero differences while excluding D or substituting `eck_unsupported` for a mandatory board response.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Get-Content eck/contract/v2.59.3/group-by/twin-cases.json and eck/docs/wp/WP-070-group-by.md",
+                                              "observation":  "A, B and C sum to 708 and D adds 55. The draft mentions D comparison alongside the 708 total and also allows cases to be refused by name."
+                                          }
+                                      ],
+                         "verification":  "Generate an acceptance report with one required board refusal and one missing D result and check that both conditions fail the acceptance criteria.",
+                         "remedy":  "Publish denominators by class and route, with exact-match, documented normalization, named refusal and drift outcomes separately counted. Require success for the designated stock frontend cases.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a2056d-95b4-76e0-8de8-84e1c460efd4",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:52:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  45
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  583
+                                           }
+                                       ],
+                         "claim":  "The projection and node reads can combine groups and aggregates from one store state with nodes from another, producing an answer that never represented one request snapshot.",
+                         "trigger":  "A record is created, removed, soft-deleted, filtered differently, or moved between groups after the projection read and before the id-based node read.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:578-606",
+                                              "observation":  "Every Store::read call begins and ends its own read-only transaction."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:45-58",
+                                              "observation":  "The design makes separate projection and node calls and fetches by previously obtained ids without revalidating membership or revisions."
+                                          }
+                                      ],
+                         "verification":  "Pause execution between the two reads, apply a group-changing write, and confirm that the response is retried or refused rather than returned.",
+                         "remedy":  "Guard the entire operation, including relation loads, with the global store sequence and bounded whole-request retry; refuse on repeated movement, or introduce a transaction-scoped execution API.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  69
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  200
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/aggregate.rs",
+                                               "line":  17
+                                           }
+                                       ],
+                         "claim":  "The canonical store loses empty-versus-null information required by some recorded array aggregates, so Decision 6 cannot always compute the reference answer from its projection.",
+                         "trigger":  "An ARRAY, MULTI_SELECT, or similar stored value is an empty container in the reference and an aggregate asks for emptiness, non-emptiness, percentage, or distinct values.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:200-206",
+                                              "observation":  "Canonicalization converts an empty ARRAY or MULTI_SELECT to null."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/aggregate.rs:17-21",
+                                              "observation":  "The existing aggregate implementation explicitly refuses list/JSON fields because Postgres emptiness differs from this store."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/aggs/aggs.field.eckProbes.FArray.json:25-52",
+                                              "observation":  "The reference serves countUniqueValues, countEmpty, countNotEmpty, and percentage aggregates for ARRAY fields."
+                                          }
+                                      ],
+                         "verification":  "Compare null and genuinely empty-array rows for every count/percentage/distinct aggregate and show whether the local projection can distinguish them.",
+                         "remedy":  "Preserve empty-container provenance in the import/store format, or refuse every affected aggregate by name until that information exists.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  69
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/aggs/aggs.field.eckProbes.FNumber.json",
+                                               "line":  48
+                                           }
+                                       ],
+                         "claim":  "Decision 6 specifies aggregate result types but not the numeric accumulation and coercion semantics; straightforward f64 accumulation can differ from exact numeric accumulation followed by one final JavaScript-number conversion.",
+                         "trigger":  "Large integers beyond 2^53, mixed-magnitude decimals, cancellation, or sufficiently many values are summed or averaged.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/aggs/aggs.field.eckProbes.FNumber.json:48-60",
+                                              "observation":  "Recorded aggregates include values around 1e21 and long decimal expansions."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/graphql_format_result.rs:177-194",
+                                              "observation":  "The ported response formatter converts numeric strings to JavaScript-like numbers at output time."
+                                          }
+                                      ],
+                         "verification":  "Run exact-decimal reference vectors and adversarial local vectors through the chosen accumulation algorithm and compare serialized results.",
+                         "remedy":  "Specify and implement exact decimal or otherwise proven-equivalent accumulation, with one final output conversion; add large-value and mixed-magnitude goldens and explicitly cover countTrue/countFalse.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  949
+                                           }
+                                       ],
+                         "claim":  "Binding every id of every group is an unmeasured scaling risk, and the 200-group cap does not bound the size of an individual IN list.",
+                         "trigger":  "One retained group contains most of 50,000 projected rows, or many groups produce a large multi-statement call.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/lib.rs:949-986",
+                                              "observation":  "The existing page reader uses record-id mapping and documents an IN scan as about seven times slower on 21,000 records."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:53-60",
+                                              "observation":  "The draft instead supplies all group ids to one statement per group and introduces an arbitrary statement-count limit."
+                                          }
+                                      ],
+                         "verification":  "Execute the proposed query shapes at the requested size matrix and measure correctness, time, memory, and database errors.",
+                         "remedy":  "Select each group\u0027s ten page ids in Rust and batch only those ids through the record-mapping reader; retain explicit byte, work, and output budgets.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  95
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  103
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  3
+                                           }
+                                       ],
+                         "claim":  "The acceptance oracle is internally inconsistent: 708 cases exclude class D, and the 24 frontend replays cannot all be byte-exact under the deliberately different undefined orders.",
+                         "trigger":  "Acceptance is assessed using the draft\u0027s stated counts and byte-for-byte frontend rule.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json:3-8",
+                                              "observation":  "Classes A+B+C total 708 and class D contains another 55 recordings."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json:2647-2740",
+                                              "observation":  "Frontend records cases are classified D; the summary also classifies frontend replays as C or D."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:95-104",
+                                              "observation":  "The draft simultaneously limits the twin to 708 and demands byte-for-byte frontend replays."
+                                          }
+                                      ],
+                         "verification":  "Generate acceptance counts directly from twin-cases.json and apply each class\u0027s comparator to the frontend subset.",
+                         "remedy":  "Run all 763 A–D cases with semantic C/D comparison, include applicable E comparisons separately, and define an explicit served/refused coverage baseline.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  62
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/group_by_args.rs",
+                                               "line":  625
+                                           }
+                                       ],
+                         "claim":  "Following the ported processor without a separate recorded-capability gate would serve explicit unnest behavior that the observation never recorded.",
+                         "trigger":  "A caller sends groupBy containing an ARRAY or MULTI_SELECT definition with unnest:true.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/group_by_args.rs:625-638",
+                                              "observation":  "The port accepts explicit unnest on array-kind fields."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/**/*.json",
+                                              "observation":  "A search of the recordings found no request member named unnest; validate.multi.unnest actually uses two ordinary groupings."
+                                          }
+                                      ],
+                         "verification":  "Send an explicit unnest request through the planned capability gate and require eck_unsupported until a corresponding recording exists.",
+                         "remedy":  "Add a post-port allowlist keyed to observed behavior; do not infer runtime support solely from ported source behavior.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  48
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/tail_zoned.rs",
+                                               "line":  325
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  349
+                                           }
+                                       ],
+                         "claim":  "Directly using tail_zoned for time-zone validation would accept inputs for which group-by has a recorded exact refusal.",
+                         "trigger":  "A DATE_TIME grouping uses timeZone:\"europe/berlin\" or another case-variant/fixed-offset form.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/tail_zoned.rs:322-336",
+                                              "observation":  "Zone lookup is case-insensitive and accepts fixed-offset identifiers."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/dates/dates.tz.07.createdAt.DAY.json:14-43",
+                                              "observation":  "The reference rejects lowercase europe/berlin with INVALID_TIMEZONE and an exact message."
+                                          }
+                                      ],
+                         "verification":  "Replay every recorded invalid-zone case through the adapter before any bucketing occurs.",
+                         "remedy":  "Add a group-by-specific exact-case IANA validator that excludes unrecorded offset forms, then use tail_zoned only for arithmetic.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  84
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  395
+                                           }
+                                       ],
+                         "claim":  "Agreement with recordings\u0027 totals cannot establish that their underlying data is unchanged or that exact replay remains valid.",
+                         "trigger":  "Rows outside returned groups, non-total fields, ordering keys, or node values change while aggregate totals stay constant.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:380-395",
+                                              "observation":  "Group cuts can be silent, class D has undecided record order, and the dump used for independent checks is not in the repository."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:84-87",
+                                              "observation":  "Decision 12 names only totals as the proof before deciding which recordings moved."
+                                          }
+                                      ],
+                         "verification":  "Change a row outside a limited answer while preserving totals and show that the proposed freshness test still labels the recording current.",
+                         "remedy":  "Fingerprint complete canonical read sets per fixture generation; without historical fingerprints, refresh from the live reference or mark affected old cases incomparable.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-9",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  97
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  401
+                                           }
+                                       ],
+                         "claim":  "Browser acceptance omits the calendar even though it is an objective and its exact document remains unrecorded.",
+                         "trigger":  "The package passes the listed browser checks without ever exercising a calendar request.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:97-99",
+                                              "observation":  "The browser stage covers boards and grouped tables but not calendars."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:399-404",
+                                              "observation":  "The calendar document is explicitly open because it came from source only."
+                                          }
+                                      ],
+                         "verification":  "Drive a stock calendar through a visible-range navigation and capture its actual request and response.",
+                         "remedy":  "Add a read-only calendar corpus and browser acceptance for its records, time-zone buckets, default group limit, and paging fields.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-kimi-framing-kimi.md",
+                                        "thread":  "session_ad713d5f-ca9d-4ed1-a1c7-c568e7c7a129",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:01:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  96
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  103
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  2635
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  2649
+                                           }
+                                       ],
+                         "claim":  "The acceptance criterion \u0027the frontend\u0027s 24 replays byte for byte\u0027 is unachievable as written and contradicts decision 7 and the twin\u0027s own classification: all 24 frontend replays are class C (10) or D (14), whose group order is the reference\u0027s non-derivable hash order and whose record order is not decided, so an engine that (per decision 7) orders groups by raw value cannot equal them byte for byte.",
+                         "trigger":  "Running stage 2 acceptance against the frozen corpus recordings for fe.01 (C) and fe.02 (D).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json:2633-2691",
+                                              "observation":  "fe.01.OpportunitiesGroupByAggregates.* class C; fe.02.OpportunitiesGroupByRecords.* class D; byKind frontend-replay = C 10, D 14."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:96,103-104",
+                                              "observation":  "Stage 2 requires \u0027the frontend\u0027s 24 replays byte for byte\u0027; acceptance compares C as sets of groups and D as sets of records."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:205,355",
+                                              "observation":  "Rule 15: without orderBy the group order is a stable hash order an engine cannot reproduce; compare as a set."
+                                          }
+                                      ],
+                         "verification":  "Run the existing twin-lib firstDiff on fe.01\u0027s corpus body against the same body with its groups reordered; it reports a difference, confirming byte/order equality is impossible for class C.",
+                         "remedy":  "Replace \u0027byte for byte\u0027 with class-based acceptance: A/B exact (define exact via firstDiff: key order counted, numbers normalized by JS parse/stringify), C as sets of groups including totalCount and every selected aggregate, D as sets of records per group; the 24 replays follow their class.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  69
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  103
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/aggs/aggs.probe.round.json",
+                                               "line":  48
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/twin-lib.mjs",
+                                               "line":  87
+                                           }
+                                       ],
+                         "claim":  "Decision 6 specifies aggregate value types but not the accumulation algorithm, and the draft never defines what class C (\u0027a set of groups\u0027) and D compare; if C compares only group identity (dimension values) and not totalCount/aggregate values, a wrong sum/avg passes the twin (most aggregate recordings are C) and reaches production as wrong column figures. The reference\u0027s float8 accumulation (PG compensated sum vs JS naive) is unverified, and naive Rust f64 summation can diverge on mixed-magnitude data the seed does not exercise.",
+                         "trigger":  "A group whose NUMBER values have mixed magnitudes and enough rows that naive f64 accumulation loses low bits across a rounding boundary, or a C-class aggregate recording whose aggregates the comparator skips.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/aggs/aggs.probe.round.json:48-51",
+                                              "observation":  "avgFNumber 111113112710945500000, sumFNumber 1.0000180143985095e+21, maxFNumber 1e+21 — large float aggregates pinned by a recording."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json:69-79",
+                                              "observation":  "byKind aggregate C 11 B 1; aggregate-by-field C 36 B 26 — most aggregate recordings are class C."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/twin-lib.mjs:85-98",
+                                              "observation":  "firstDiff compares parsed JSON with key order counted and numbers normalized via JS stringify; the draft does not say whether C/D use it or what fields they include."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "PostgreSQL float8_accum uses Neumaier compensated summation (PG12+); upstream may instead sum in JS",
+                                              "observation":  "The accumulation rule that produced 1.0000180143985095e+21 is not identified by the observation; it must be settled before decision 6 is built."
+                                          }
+                                      ],
+                         "verification":  "RC2: recompute the null-group sum/avg from a fresh reads-only list of the rows under naive, Neumaier and exact→Number accumulation and see which reproduces the recording.",
+                         "remedy":  "Add a decision fixing (a) the C/D comparison payloads (C includes totalCount and every selected aggregate value; D the record sets), (b) the accumulation algorithm proven by RC2 (or refuse aggregates the engine cannot compute exactly), and (c) the number convention (firstDiff normalization; integer-valued aggregates emitted as integers).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  45
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  583
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  951
+                                           }
+                                       ],
+                         "claim":  "Decisions 2+3 produce the answer from two Store::read calls (projection, then per-group records), each its own read-only transaction and snapshot; decision 3\u0027s record SQL \u0027WHERE data.id IN $ids\u0027 re-applies neither the filter nor the soft-delete clause, so a row written between the two reads (moved to another group, or soft-deleted) is still returned as a node of the old group while totalCount/aggregates describe the old snapshot. This wrong answer is invisible to the static twin and is exercised by the board\u0027s own drag gesture and stage 3\u0027s two-session test.",
+                         "trigger":  "A concurrent record write (card drag to another column, or delete) committing between the projection read and the records read of one group-by request.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:583-598",
+                                              "observation":  "Each read begins its own read_only transaction; a new transaction sees newly committed data (surrealdb-4-observed.md:185)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:53-58",
+                                              "observation":  "Decision 3: \u0027SELECT data FROM \u003ctable\u003e WHERE data.id IN $ids_of_the_group ORDER BY ... LIMIT 10 START $offsetForRecords\u0027 — no filter/deletedAt re-application."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/lib.rs:951-968",
+                                              "observation":  "The list\u0027s text-order path already re-reads by id (read_page) in a second call — the two-snapshot pattern exists, but group-by widens the window with Rust bucketing/ordering between reads."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:79",
+                                              "observation":  "The frontend refetches active group-by queries on SSE record events; writes and refetches race in normal board use."
+                                          }
+                                      ],
+                         "verification":  "RC1 plus a two-session probe: drag a card while a second session\u0027s board refetches, and check whether a node appears in a column whose dimension value it no longer holds.",
+                         "remedy":  "When edges are selected, read the node\u0027s fields and record-order keys in the projection itself (one capped statement), bucket/rank/slice in Rust, and reuse only load_around for relations: one snapshot for the object\u0027s rows, no per-group statements, no IN-by-id filter gap. Keep the slim projection for aggregates-only queries.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  54
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  76
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  215
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  509
+                                           }
+                                       ],
+                         "claim":  "No decision specifies offsetForRecords coercion, although rule 21 and the recordings settle it: -1 yields 9 records (window [-1,9) clipped to [0,size)), 1.5 acts as 1, null as 0, 2147483647/2147483648 yield none. Decision 3 passes the value raw into \u0027START $offsetForRecords\u0027; SurrealQL START with a negative or float is not the reference\u0027s semantics and risks a statement error (a fault, not a named refusal). Decision 9 covers limit coercion only.",
+                         "trigger":  "offsetForRecords = -1, 1.5, or a value beyond Int32 (records.offset.neg, limits.offset.float/big/huge).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:215,361",
+                                              "observation":  "Rule 21: -1 yields 9 records, 1.5 acts as 1, null as 0; big/huge offsets answer no records."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:54,76-78",
+                                              "observation":  "Decision 3 uses START $offsetForRecords raw; decision 9 normalizes limit but says nothing of offset."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/lib.rs:509-519",
+                                              "observation":  "The list path refuses a non-integer/negative offset by name; group-by must instead answer the recorded window, so the list\u0027s parsing cannot be reused unchanged."
+                                          }
+                                      ],
+                         "verification":  "RC1: run START -1 and START 1.5 through Store::read on SurrealDB 4.0.1 and observe whether they error or clamp differently from the recorded window.",
+                         "remedy":  "Add a decision: normalize offsetForRecords in Rust (floor; window [offset, offset+10) intersected with [0, group size)); trivial under the single-projection option of finding #3.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  62
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  66
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  79
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/group_by_args.rs",
+                                               "line":  808
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/resolver_args_assertions.rs",
+                                               "line":  189
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  290
+                                           }
+                                       ],
+                         "claim":  "Decision 4 overstates the ported processor\u0027s coverage and decision 5 draws the leniency line too broadly. group_by_args ports groupBy-input validation and validateAggregateFieldKeysOrThrow (which emits the plural \u0027Unknown aggregate field(s): ...\u0027, a different check), but the six rule-19 orderBy refusal sentences exist nowhere in crm-port; resolver_args_assertions\u0027 GroupBy spec accepts \u0027includeRecords\u0027, a key the schema does not declare and no recording exercises; and \u0027unknown selected field -\u003e null\u0027 contradicts the recorded edges{nope} -\u003e INTERNAL_SERVER_ERROR \u0027Cannot read properties of undefined (reading id)\u0027. Decision 10\u0027s \u0027order fields are filtered fields\u0027 would, if wired before the order check, produce FORBIDDEN where who.company.linkedin.order records BAD_USER_INPUT for all five callers.",
+                         "trigger":  "orderBy on a non-grouped/unreadable field; an unknown aggregate in orderBy; includeRecords:true; edges{nope}; a document one step beyond a recorded lenient case.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/group_by_args.rs:777-811",
+                                              "observation":  "validate_aggregate_field_keys_or_throw emits \u0027Unknown aggregate field(s): {}\u0027 (plural); grep across crm-port finds none of the rule-19 orderBy sentences."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/resolver_args_assertions.rs:189-210",
+                                              "observation":  "GroupBy allowed keys include \u0027includeRecords\u0027; checks OptionalNumber(limit/offsetForRecords) only — no silent-50 fallback, no offset window."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:290,317,359",
+                                              "observation":  "validate.sel.edges.unknown is a 500-class fault (class A); rule 19 order refusals come before permission; who.company.linkedin.order is BAD_USER_INPUT to all five callers."
+                                          }
+                                      ],
+                         "verification":  "Grep crm-port for \u0027Cannot order by\u0027 / \u0027Cannot orderBy\u0027 / \u0027Unknown orderBy\u0027 (absent) and run the ported processor on includeRecords:true and orderBy[{nope:...}] to see what it emits versus the recordings.",
+                         "remedy":  "State the line: the ported code proposes the mechanism, the recordings dispose — every served branch needs a recording (A word for word); unexercised branches (includeRecords, unported orderBy sentences, unrecorded depths) are eck_unsupported. Port the rule-19 sentences, use the golden-pinned formatter for leniency, and run order validation before read_access.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  49
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  84
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  301
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/empty_text.rs",
+                                               "line":  3
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  167
+                                           }
+                                       ],
+                         "claim":  "The raw CURRENCY amountMicros dimension value beyond 2^53 is unrecoverable from the API import and no decision refuses it. The importer reads the public GraphQL API (empty_text.rs: \u0027through the public API only\u0027), whose node amountMicros is a JS number (f64); document.rs PartKind::Number stores it as a number and rejects strings, and serde_json Number cannot hold integers beyond u64. The recorded raw PG numeric string (e.g. \u0027123456789012345680000000000000\u0027) cannot in general be reproduced from the stored f64, so decision 2\u0027s \u0027a bigint as a string\u0027 assumes a raw value the engine does not have; decision 12\u0027s totals-proof is blind to this.",
+                         "trigger":  "Grouping or aggregating opportunity/eckProbe amount.amountMicros where |micros| \u003e 2^53 (or a numeric with scale whose exact decimal string differs from the f64 rendering).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/empty_text.rs:1-14 and fetch.rs:1-21",
+                                              "observation":  "The importer reads records through the public GraphQL API; null-vs-\u0027\u0027 was recovered by filter probes, but no equivalent exists for exact numeric micros (the GraphQL filter is Float too)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:301,319-324",
+                                              "observation":  "amountMicros is PartKind::Number, accepting only Value::Number; a raw decimal string is rejected."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:167",
+                                              "observation":  "dims records amountMicros as the exact string \u0027123456789012345680000000000000\u0027 (and \u0027-5\u0027, \u00271.5\u0027) — the driver\u0027s raw numeric text."
+                                          }
+                                      ],
+                         "verification":  "RC4: read the huge-micros row via REST and check whether amountMicros arrives as an exact string or a rounded number; if no read-only surface exposes the exact value, the refusal branch is forced.",
+                         "remedy":  "Decide now: either extend the import to capture exact micros from a surface that exposes them (if RC4 finds one), or refuse by name any grouping/aggregation on amountMicros whose stored value is not an exact integer of magnitude \u003c= 2^53, and state it in the spec; prove the import against the dims recordings, not totals.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  59
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  74
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  77
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  61
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  401
+                                           }
+                                       ],
+                         "claim":  "Three refusals/choices can be met by the stock frontend: (1) decision 3\u0027s refusal of text orderByForRecords is hit by sorting a board by name or company.name (a stock gesture), losing the board\u0027s cards even though the recordings settle the record set (class D) and crm-collate exists; (2) decision 8\u0027s non-null viewId refusal could kill the calendar, which declares $viewId and is absent from the corpus, so \u0027the frontend never sends it\u0027 is unproven for it; (3) decision 9\u0027s limit\u003e200-with-records refusal is hit by a board with \u003e200 visible columns (rare).",
+                         "trigger":  "User sorts a board by a text field; a calendar view whose hook passes viewId; a SELECT field with \u003e200 options shown as columns.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:61,73,401",
+                                              "observation":  "The calendar document declares $viewId and is from source only (open point 3); \u0027change the board\u0027s filter or sort\u0027 issues a new orderByForRecords; open point 1\u0027s \u0027never sends viewId\u0027 is corpus-based and the corpus has no calendar."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json:3446-3470",
+                                              "observation":  "records.order.* (incl. text keys) are class D — the record set is settled even where order is not."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:59,74-78",
+                                              "observation":  "Decision 3 refuses text orderByForRecords; decision 8 refuses non-null viewId; decision 9 refuses limit\u003e200 with records."
+                                          }
+                                      ],
+                         "verification":  "RC3: read useRecordCalendarGroupByRecords.ts / generateGroupByRecordsQuery.ts to confirm whether the calendar passes viewId/orderBy.",
+                         "remedy":  "Serve text orderByForRecords by reusing the list\u0027s text ranking per group (or schedule it as an immediate follow-up rather than silent scope); verify the calendar\u0027s viewId before relying on decision 8; note the \u003e200-column case as a named refusal.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-8",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  97
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  114
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  79
+                                           }
+                                       ],
+                         "claim":  "Stage 3 acceptance (\u0027a card is dragged ... both the board and a second session follow\u0027) contradicts the out-of-scope item \u0027live refetch of a board on a record event (the live-updates phase)\u0027, unless the existing SSE stream plus the frontend\u0027s RecordCacheStaleQueriesSSEEffect already drive the refetch with no new engine work — which the draft does not state.",
+                         "trigger":  "Attempting stage 3 acceptance while live refetch is declared out of scope.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:97-99,114-115",
+                                              "observation":  "Stage 3 requires a second session to follow a drag; out of scope lists live refetch of a board on a record event."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:79,81-82",
+                                              "observation":  "The frontend refetches active group-by queries on SSE events; the event-stream subscription calls are \u0027nothing new for the engine\u0027."
+                                          }
+                                      ],
+                         "verification":  "Confirm the native SSE stream already emits record events the frontend\u0027s stale-query effect consumes, so the second-session refetch needs no new engine work.",
+                         "remedy":  "Reword out-of-scope to \u0027no new engine work for live refetch (the existing SSE drives it)\u0027 or move the second-session criterion to the live-updates phase.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-9",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  48
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/tail_zoned.rs",
+                                               "line":  14
+                                           }
+                                       ],
+                         "claim":  "tail_zoned answers named zones only over 1970-01-01..2100-01-01 and raises RangeError outside it; no decision turns that into a named refusal for DAY..YEAR bucketing of a DATE_TIME row outside the window, and the tz data is frozen at 2025b (future rule changes could diverge from a reference with updated tzdata).",
+                         "trigger":  "A DATE_TIME row before 1970 or after 2100 grouped by DAY/WEEK/MONTH/QUARTER/YEAR in a named zone.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/tail_zoned.rs:12-15,146",
+                                              "observation":  "Offsets are data over 1970-2100; a named zone queried outside the window is a RangeError, never a guess."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:48-49",
+                                              "observation":  "Decision 2 says \u0027dates by tail_zoned\u0027 without naming the window refusal."
+                                          }
+                                      ],
+                         "verification":  "Bucket a 1969 DATE_TIME instant in Europe/Berlin through tail_zoned and confirm it raises RangeError; ensure the executor maps that to eck_unsupported.",
+                         "remedy":  "Add a decision: a date bucket outside the tz data window is refused by name (not a panic); note the frozen tzdata version.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-10",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  46
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  79
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  546
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  181
+                                           }
+                                       ],
+                         "claim":  "Decision 2\u0027s projection SQL is single-table, but grouping by a relation sub-field (company.name, owner.name.firstName) joins the related table; the projection must reuse the list\u0027s via-join machinery and the joined table must be in the audited Access (the store-call net). The group value of a soft-deleted relation target (null vs its name) is unrecorded.",
+                         "trigger":  "groupBy {company:{name:true}} or {owner:{name:{firstName:true}}}; a related record that is soft-deleted.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:181-183,318",
+                                              "observation":  "Relation sub-field grouping joins the related table; who.* checks the target object\u0027s fields wherever used in grouping."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/lib.rs:546-567",
+                                              "observation":  "The list\u0027s orderBy via a relation already guards the join key and target object and reads its table — the machinery to reuse."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:46-48",
+                                              "observation":  "Decision 2 sketches \u0027SELECT ... FROM \u003ctable\u003e WHERE ...\u0027 with no join."
+                                          }
+                                      ],
+                         "verification":  "Extend the store-call net with a relation-dimension group-by case and assert the joined table is in Access; probe the reference (reads-only) for a soft-deleted target\u0027s group value.",
+                         "remedy":  "State the projection\u0027s join for relation dimensions and include the joined table in Access; record or refuse the soft-deleted-target case.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-11",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  49
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  163
+                                           }
+                                       ],
+                         "claim":  "The MULTI_SELECT dimension is the PostgreSQL array literal string; the draft gives only the bare form \u0027{A,B}\u0027. PG quotes elements containing commas, quotes, braces, whitespace or backslashes (e.g. \u0027{\"IN PROGRESS\"}\u0027); no recording exercises a special-character option, so the literal-synthesis rule is unspecified and a naive join would answer wrongly for such options.",
+                         "trigger":  "A MULTI_SELECT option value containing a space, comma, quote, brace or backslash, grouped as a dimension.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md:163",
+                                              "observation":  "dims shows \u0027{ONE,THREE}\u0027, \u0027{CURIOUS,FRIENDLY}\u0027 — bare options only; the quoting rule for special characters is not recorded."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:49-50",
+                                              "observation":  "Decision 2 names \u0027a multi-select as \"{A,B}\"\u0027 without the quoting/escaping rule."
+                                          }
+                                      ],
+                         "verification":  "Unit-test the literal synthesizer against PG\u0027s array-literal quoting rules for elements with spaces/commas/quotes; since creating such an option is a write, pin the algorithm rather than a recording.",
+                         "remedy":  "Implement PG\u0027s array-literal quoting exactly (stable, documented algorithm) with unit tests, or refuse by name a multi-select dimension whose elements need quoting; state the choice.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "7516cf3d-deb2-4e40-affd-2463f048a52d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T00:06:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  72
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  60
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  2907
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  2956
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                               "line":  3362
+                                           }
+                                       ],
+                         "claim":  "Decisions 7 and 3 substitute an engine order for an order the recordings call undefined, then cut. The resulting proper subset is a different answer: limits.none is class C and keeps 50 of 599 company-name groups, limits.people.email.default is class C and keeps 50 of 1,200 groups, and records.noorder.1 is class D and keeps an unordered page of 10 records. Set comparison does not make that subset contract-free.",
+                         "trigger":  "A group-by with no orderBy when distinct groups exceed limit, or with no orderByForRecords when a returned group has more than 10 records.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md lines 53-73",
+                                              "observation":  "Decision 7 serves ascending raw-value order with nulls first and calls it not contract because class C is compared as a set. Decision 3 serves the list default order when orderByForRecords is absent and cites class D."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/twin-cases.json",
+                                              "observation":  "limits.none and limits.people.email.default are class C; records.noorder.1 is class D."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md sections 3.5-3.7 and rules 15, 20 and 22",
+                                              "observation":  "No orderBy is a hash order and the silent limit keeps the first groups of that order. company.name answers 50 of 599. With no orderByForRecords the page is physical order, 10 records, not the list default."
+                                          }
+                                      ],
+                         "verification":  "Implement decisions 3 and 7 and compare the set of groupByDimensionValues in limits.none and the set of edge ids in records.noorder.1 with the recordings.",
+                         "remedy":  "Refuse by name when a cut depends on an order the recordings call undefined. Serve an engine order only when every group, and every record of each returned group, is in the answer.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-framing-grok.md",
+                                        "thread":  "01a2056d-cbba-7790-9ba9-6c3476f2f47d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:59:07+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  53
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  583
+                                           }
+                                       ],
+                         "claim":  "The projection read and the per-group record read are two Store::read calls, so they are two read-only transactions. A write between them can place a record in a group whose current dimension no longer matches, or pair a totalCount from one snapshot with edges from another. Batching the group statements into the second call does not include the projection, because the id lists are chosen in Rust after it returns.",
+                         "trigger":  "A concurrent update or delete of a matched record between the two reads.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs Store::read",
+                                              "observation":  "Each read opens its own transaction with begin().read_only() and runs every statement of that call inside it."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md decision 2 and decision 3",
+                                              "observation":  "The draft specifies one projection statement, then a later batched SELECT data WHERE data.id IN $ids per group."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/surrealdb-4-observed.md",
+                                              "observation":  "A failed statement does not by itself invent rows; the store returns StoreError::Statement. No IN-list ceiling is recorded. One hundred statements in one query took seconds in a debug build. Default query_timeout is 30s."
+                                          }
+                                      ],
+                         "verification":  "In a test, pause between the two reads, change the grouped field of an id the projection returned, then complete the record read and check which group contains that edge.",
+                         "remedy":  "Read the columns needed for keys, aggregates and the page in the one projection statement, capped at 50,001 rows, and slice each page in Rust. Do not issue a second read for the page.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-framing-grok.md",
+                                        "thread":  "01a2056d-cbba-7790-9ba9-6c3476f2f47d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:59:07+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  47
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  200
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  301
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/graphql_format_result.rs",
+                                               "line":  190
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/aggregate.rs",
+                                               "line":  17
+                                           }
+                                       ],
+                         "claim":  "A stored row is not a reference dimension value, and the draft\u0027s blanket use of tail_zoned buckets dates the recordings say must ignore the zone. MULTI_SELECT and ARRAY are JSON arrays, and an empty array is stored as null, while groupByDimensionValues for a multi-select is a Postgres array literal such as \"{ONE,THREE}\" and for an array is a JSON list. amountMicros, addressLat and addressLng are JSON numbers, while rule 5 requires strings. numeric_string_to_number turns a numeric string into a JSON number. Rules 11 and 12 compute the three \"of the\" granularities and every DATE bucket without the timeZone argument. countEmpty on lists is refused on the list path because emptiness differs from Postgres. A one-table projection also has no company.name; ownerId is on the row.",
+                         "trigger":  "Group by a multi-select, a currency amount, an address latitude, a relation sub-field, or an \"of the\" granularity; or select countEmpty of an array; or format a dimension through the port\u0027s numeric-string conversion.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs",
+                                              "observation":  "Array and MultiSelect store a JSON array, empty becomes null. PartKind::Number covers amountMicros, addressLat and addressLng."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/validate/validate.multi.unnest.json",
+                                              "observation":  "The answered dimensions include the string \"{ONE,THREE}\" beside the JSON list [\"a\",\"b\",\"c\"]."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md rules 5, 11 and 12",
+                                              "observation":  "Dimension forms are raw database values. DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR and QUARTER_OF_THE_YEAR ignore timeZone. A DATE never uses a time zone. The 32 equal cases were recomputed with JavaScript Intl, not with tail_zoned."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/aggregate.rs module comment",
+                                              "observation":  "sum, avg, numeric min and list or JSON emptiness are refused by name because Postgres and this store disagree."
+                                          }
+                                      ],
+                         "verification":  "Run RC3, and compare a pure dimension_value function to dims.eckProbe.fMultiSelect and dims of amountMicros and addressLat before any gateway route is served.",
+                         "remedy":  "Pin a dimension formatter to dims.* . Apply the zone only for DAY, WEEK, MONTH, QUARTER and YEAR on a DATE_TIME. Refuse relation sub-fields until the related value is in the same statement. Derive array emptiness from aggs.field.* or refuse it. Leave dimension strings unconverted.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-framing-grok.md",
+                                        "thread":  "01a2056d-cbba-7790-9ba9-6c3476f2f47d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:59:07+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  62
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/group_by_args.rs",
+                                               "line":  675
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/15-group-by-observed.md",
+                                               "line":  270
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/access.rs",
+                                               "line":  279
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-perm/src/enforce.rs",
+                                               "line":  51
+                                           }
+                                       ],
+                         "claim":  "Decision 4 says the port decides what is groupable, but the port accepts two documents the recordings refuse, and the existing access helper does not implement group-by. is_true pushes any supported field whose definition is boolean true. {amount:true} is a composite boolean and {owner:true} is a relation name, not the join-column key ownerId, so both take that success path. Section 4 records both as INTERNAL_SERVER_ERROR Data validation error. Separately, read_access sets OpKind::Aggregate only when the connection has no rows, while enforce.rs says a group-by is Aggregate so that a relation filter does not take the match-nothing shortcut.",
+                         "trigger":  "groupBy {amount:true} or {owner:true}; or a group-by that selects edges and is gated with the find-many Read access.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/group_by_args.rs validate_and_transform_single_group_by_field_or_throw",
+                                              "observation":  "After the object-relation and join-column branches, is_true returns Ok and pushes the field. Join-column keys are name plus Id, so owner is not one."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/15-group-by-observed.md section 4 rows composite.bool and rel.bool",
+                                              "observation":  "{amount:true}, {company:true} and {owner:true} answer Data validation error. with no sub-code."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/access.rs read_access and eck/crates/crm-perm/src/enforce.rs OpKind",
+                                              "observation":  "Aggregate is chosen only when wants_rows is false and aggregates are present. The enum comment says an aggregate or a group-by uses Aggregate because its filters shape no match-nothing."
+                                          }
+                                      ],
+                         "verification":  "Run the port validator on {amount:true} and {owner:true} and confirm Ok; then confirm a group-by with edges built through read_access is OpKind::Read.",
+                         "remedy":  "Treat a port Ok as groupable only when a recording answers that document. For these two, emit the recorded Data validation error. sentence or refuse by name. Build group-by access as OpKind::Aggregate, including the groupBy fields, even when edges are selected. Order refusals still run before the permission check.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-grok-framing-grok.md",
+                                        "thread":  "01a2056d-cbba-7790-9ba9-6c3476f2f47d",
+                                        "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                        "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-22T23:59:07+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
+                                             "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "fab49ed1-d68c-40d0-b32d-73791cd938bf",
+                        "lineage":  "openai :: gpt-6.2-sol",
+                        "provider":  "openai",
+                        "model":  "gpt-6.2-sol",
+                        "engine":  "codex",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T23:43:12+01:00",
+                        "useful":  "yes",
+                        "note":  "framing: the two-snapshot answer and the unordered cut found by all; adopted into the specification (2026-11-23)",
+                        "when":  "2026-11-23T00:07:43+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795388863
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "3c25ea0a-6c6d-47be-aba5-0c8ae84749a9",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T23:43:10+01:00",
+                        "useful":  "yes",
+                        "note":  "framing: the two-snapshot answer and the unordered cut found by all; adopted into the specification (2026-11-23)",
+                        "when":  "2026-11-23T00:07:44+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795388864
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "8af74726-c8e5-419a-a003-d2fa710a7d34",
+                        "lineage":  "alibaba-claude :: qwen4-max [claude]",
+                        "provider":  "alibaba-claude",
+                        "model":  "qwen4-max",
+                        "engine":  "claude",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T23:43:10+01:00",
+                        "useful":  "yes",
+                        "note":  "framing: the two-snapshot answer and the unordered cut found by all; adopted into the specification (2026-11-23)",
+                        "when":  "2026-11-23T00:07:44+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795388864
+                    },
+                    {
+                        "n":  4,
+                        "consult_id":  "dfb055fa-a941-4015-b25a-35dfedfdc7d1",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-22T23:43:21+01:00",
+                        "useful":  "yes",
+                        "note":  "framing: the two-snapshot answer and the unordered cut found by all; adopted into the specification (2026-11-23)",
+                        "when":  "2026-11-23T00:07:45+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795388865
+                    }
+                ]
+}
