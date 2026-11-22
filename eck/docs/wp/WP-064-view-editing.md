@@ -344,6 +344,88 @@ merged (`ea243827bd`). Decided:
   five runs of one build); the 80 rows and the classes of the answers are the
   oracle.
 
+## Stage 3 - the findings of acceptance round 1 (2026-11-22)
+
+A panel of four outside reviewers read the package and all four said HOLD
+(`eck/collab/wp-064/`: the brief, the four replies, `state.md` with the
+supervisor's judgement of every finding). **The "accepted" above is
+withdrawn**: the package is merged but not accepted until stage 3 is done and
+the same reviewers have read it again. Binding on stage 3, in this order:
+
+A. **The stale mark and the routing** (blocker; reproduced on a gateway with
+   no upstream: a view mutation inside a root fragment, and the stock
+   `createOneField`, each marked the stored state stale, after which every
+   state read was refused).
+   - With **no upstream configured** nothing is ever marked stale: a
+     `/metadata` request that would be forwarded is refused by name before
+     any write to the store. A reference that does not exist cannot have
+     changed.
+   - A document whose root fields, **resolved through fragments**, include a
+     view mutation is never forwarded and never marks anything: it goes to
+     the native route, which serves the observed shape and refuses every
+     other shape by name (a root fragment is such a shape).
+   - A body that is a JSON array (a batch): each element is read; if any is a
+     view mutation the whole body is refused by name; with an upstream the
+     old rule (mark, forward) stays for a batch that holds none.
+B. **Only the observed document is served** (blocker). The native route
+   serves a view mutation only when the operation's variable definitions
+   (names and types) and the root field's arguments (each argument present
+   and bound to the variable of its name, none besides) are the ones the
+   recordings show for that mutation; the rule receives the bound arguments,
+   never the bare variable map. Everything else is refused by name. The list
+   of observed shapes is derived from the recordings, not written by hand.
+C. **An unknown commit outcome is reconciled.** Each state change carries its
+   own id, written into the mark in the same transaction. After a commit
+   error that is not a confirmed conflict the store reads the mark again:
+   the change's id is there - the write landed (swap, publish, answer); the
+   mark is as it was - nothing landed (`Fault`, refused); the mark moved
+   otherwise - `Moved`; the mark cannot be read - the outcome is unknown: the
+   answer says so by name, the in-memory state is dropped and every stream of
+   the workspace is closed, so that nobody keeps a view of a state that may
+   be wrong. A conflict is recognised from the SDK's typed error where it
+   gives one, and from the message only for the commit statement itself.
+D. **Writers racing, tested.** Kept tests: many concurrent
+   `write_state_change` on one mark (one winner per revision, the others
+   `Moved`, revisions and event sequences contiguous, nothing doubled); two
+   view writes through the gateway at once, one of them a `createView` (each
+   answer's ids are the stored rows' ids, the frames in commit order); a
+   `Moved` retry of a `createView`.
+E. **The caller is computed for the attempt**, inside the lock, again on
+   every retry.
+F. **Who receives a view event is unsettled** (the observation left it open):
+   observe it on the reference - a subscriber who may not read the view's
+   object, while another caller edits a view of that object the tool made -
+   and make the engine do what was observed. Where it stays unsettled, a
+   stream that would have to carry such an event is closed (the subscriber
+   reads the state again), never fed and never silently skipped.
+G. **A session that ended gets nothing more**: its streams are closed at
+   sign-out, revocation and expiry, and a queued frame is not sent after
+   that.
+H. **A stream's registration has its own identity**: the guard of an evicted
+   stream cannot remove a newer registration of the same id.
+I. **One workspace**: the importer stops on a view row of another workspace;
+   the write guard compares the workspace of the view with the caller's.
+J. **The live twin fails when its proof is missing**: a final read that
+   throws, a cleanup that could not list, or a final difference outside the
+   expected hash tokens is a non-zero exit and a line in the report.
+K. **Fail closed on a damaged state**: a duplicate collection name among the
+   hash tokens, a missing control record, row counts that differ from the
+   mark, a REST row without an id or with one twice - each stops the import
+   or the start, by name.
+L. **A row removed and put again in one write**: prove by a test over every
+   rule that no mutation emits it, or make it an update that keeps the row's
+   place.
+
+Not built, recorded: an import cannot overlap a write today (a second process
+cannot open the embedded store while a gateway holds it - checked by a run);
+with a shared store it could, and that mode needs the replacement guarded by
+the mark and the streams invalidated. A process that dies between the commit
+and the publication loses the live announcement; reads stay correct.
+
+Every fix starts from a test that fails on the code as merged. Acceptance of
+stage 3: those tests, every oracle of stage 2b-4 with its number unchanged,
+and acceptance round 2 by the same four reviewers.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
