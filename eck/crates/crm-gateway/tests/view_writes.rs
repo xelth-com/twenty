@@ -1,0 +1,696 @@
+//! View writes on `/metadata` (WP-064 stage 2b-2), through `StateServing::handle`: a store that counts what is written to it,
+//! a state with one object, one TABLE view of it and the tokens a rename moves, and a caller that is told to the gateway as
+//! `Callers`.
+//!
+//! * a write is committed (the store holds it, the next read answers it), the frames of it go to every stream of the workspace;
+//! * a **refused or unsupported write makes no store call** (the counting store: `write_state_change`, `replace_state`,
+//!   `mark_state_stale`, `apply` all zero), sends no frame, and is answered as the rule says;
+//! * a document that mixes a view mutation with anything else is refused by name; with no caller (native identity off) too;
+//! * "the state moved" (another writer got in between): the state is read again and the rule applied again; always moved: refused
+//!   by name after the bounded number of attempts; a store fault: refused by name, the state in memory as it was, no frame.
+
+use std::collections::BTreeSet;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use async_trait::async_trait;
+use crm_gateway::config::Unserved;
+use crm_gateway::state::{Callers, StateServing, StateVerdict, ViewCaller};
+use crm_gateway::stream::{frame_text, Caps, Streams};
+use crm_state::config::Config as StateConfig;
+use crm_state::norm::State;
+use crm_state::viewstate::Held;
+use crm_store::{
+    read_state, read_state_mark, Applied, Bindings, Event, IndexSpec, IndexState, Options,
+    StandaloneStore, StateChange, StateChangeWritten, StateImport, StateWriteError, StateWritten,
+    Store, StoreError, WriteBatch,
+};
+use crm_views::{CallerKind, Kind, Row};
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+const WS: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+const APP: &str = "c2a8c66c-6085-41e3-a809-38b0d6dc515a";
+const OBJ: &str = "2ab92952-e431-4607-ae85-0cee76f46de2";
+const LABEL: &str = "0b3f0f1a-0000-4000-8000-000000000001";
+const V1: &str = "33f6e1f1-22e8-49a7-a622-09e79e403907";
+const MEMBER: &str = "20202020-3957-4908-9c36-2929a23f8353";
+
+fn run<F>(future: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    rt.block_on(async move { tokio::spawn(future).await.unwrap() });
+}
+
+fn reference() -> String {
+    StateConfig::parse(include_str!("../../../compat/workspace-state.json"))
+        .unwrap()
+        .reference
+}
+
+/// One object with a name field, one TABLE view of it.
+fn state() -> State {
+    let object = json!({"id": OBJ, "labelIdentifierFieldMetadataId": LABEL}).to_string();
+    let field =
+        json!({"id": LABEL, "objectMetadataId": OBJ, "type": "TEXT", "options": null}).to_string();
+    let mut st = State::from_rows(
+        vec![
+            ("Object".to_string(), OBJ.to_string(), object),
+            ("Field".to_string(), LABEL.to_string(), field),
+        ],
+        vec![],
+    )
+    .unwrap();
+    let view = json!({
+        "anyFieldFilterValue": null, "applicationId": APP, "calendarEndFieldMetadataId": null,
+        "calendarFieldMetadataId": null, "calendarLayout": null, "createdAt": "2026-11-01T00:00:00.000Z",
+        "createdByUserWorkspaceId": null, "deletedAt": null, "groupLoadLimit": 8, "icon": "IconTable", "id": V1,
+        "isActive": true, "isCompact": false, "isSystemSideEffect": false, "kanbanAggregateOperation": null,
+        "kanbanAggregateOperationFieldMetadataId": null, "kanbanColumnWidth": null, "key": null,
+        "mainGroupByFieldMetadataId": null, "name": "All things", "objectMetadataId": OBJ,
+        "openRecordIn": "SIDE_PANEL", "position": 1, "shouldDisplayGroupsAsTabs": false,
+        "shouldHideEmptyGroups": false, "type": "TABLE", "universalIdentifier": "45ba8a0c-c4bc-426c-94f1-3df3ac193b81",
+        "updatedAt": "2026-11-01T00:00:00.000Z", "visibility": "WORKSPACE", "workspaceId": WS
+    });
+    st.views.rows.insert(
+        (Kind::View, V1.to_string()),
+        Held {
+            ord: 0,
+            row: Row::from_value(Kind::View, view).unwrap(),
+            absent: BTreeSet::new(),
+        },
+    );
+    st.views.next_ord = 1;
+    st.views.custom_application_id = Some(APP.to_string());
+    st.hashes = vec![
+        ("view".into(), "token-view-0".into()),
+        ("viewField".into(), "token-view-field-0".into()),
+    ];
+    st
+}
+
+/// A store that counts what is written to it, and can be told to misbehave.
+struct Counting {
+    inner: Arc<StandaloneStore>,
+    writes: AtomicUsize,
+    other_writes: AtomicUsize,
+    /// What another writer does just before the write at hand reaches the store: each call takes one off the list.
+    before: Mutex<Vec<StateChange>>,
+    /// Every write reaching the store is a fault.
+    fault: Mutex<bool>,
+    /// Every write reaching the store finds the state moved (another writer got in: made up here).
+    always_moved: Mutex<bool>,
+}
+
+#[async_trait]
+impl Store for Counting {
+    async fn read(&self, q: &str, b: Bindings) -> Result<Vec<Value>, StoreError> {
+        self.inner.read(q, b).await
+    }
+    async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
+        self.other_writes.fetch_add(1, Ordering::SeqCst);
+        self.inner.apply(batch).await
+    }
+    async fn events_after(&self, after: u64, limit: usize) -> Result<Vec<Event>, StoreError> {
+        self.inner.events_after(after, limit).await
+    }
+    async fn ensure_object(&self, w: Uuid, o: Uuid) -> Result<(), StoreError> {
+        self.inner.ensure_object(w, o).await
+    }
+    async fn ensure_index(&self, o: Uuid, s: &IndexSpec) -> Result<IndexState, StoreError> {
+        self.inner.ensure_index(o, s).await
+    }
+    async fn indexes(&self, o: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+        self.inner.indexes(o).await
+    }
+    async fn replace_state(&self, i: StateImport) -> Result<StateWritten, StoreError> {
+        self.other_writes.fetch_add(1, Ordering::SeqCst);
+        self.inner.replace_state(i).await
+    }
+    async fn write_state_change(
+        &self,
+        change: StateChange,
+    ) -> Result<StateChangeWritten, StateWriteError> {
+        self.writes.fetch_add(1, Ordering::SeqCst);
+        if *self.fault.lock().unwrap() {
+            return Err(StateWriteError::Fault(StoreError::Unavailable(
+                "the disk is full".into(),
+            )));
+        }
+        if *self.always_moved.lock().unwrap() {
+            return Err(StateWriteError::Moved("another writer".into()));
+        }
+        let competitor = {
+            let mut before = self.before.lock().unwrap();
+            if before.is_empty() {
+                None
+            } else {
+                Some(before.remove(0))
+            }
+        };
+        if let Some(c) = competitor {
+            self.inner.write_state_change(c).await.unwrap();
+        }
+        self.inner.write_state_change(change).await
+    }
+    async fn mark_state_stale(&self, at: &str, reason: &str) -> Result<(), StoreError> {
+        self.other_writes.fetch_add(1, Ordering::SeqCst);
+        self.inner.mark_state_stale(at, reason).await
+    }
+    fn origin(&self) -> &str {
+        self.inner.origin()
+    }
+}
+
+struct Who(Result<ViewCaller, String>);
+
+#[async_trait]
+impl Callers for Who {
+    async fn view_caller(&self) -> Result<ViewCaller, String> {
+        self.0.clone()
+    }
+}
+
+fn caller(flags: &[&str]) -> Who {
+    Who(Ok(ViewCaller {
+        kind: CallerKind::User,
+        user_workspace_id: Some(MEMBER.into()),
+        workspace_id: WS.into(),
+        flags: flags.iter().map(|f| f.to_string()).collect(),
+        readable_objects: [OBJ.to_string()].into(),
+    }))
+}
+
+struct Rig {
+    serving: Arc<StateServing>,
+    store: Arc<Counting>,
+    streams: Arc<Streams>,
+}
+
+async fn rig() -> Rig {
+    let inner = Arc::new(
+        StandaloneStore::in_memory(Options::default())
+            .await
+            .unwrap(),
+    );
+    inner
+        .replace_state(StateImport::from_stored(
+            state().to_stored(),
+            reference(),
+            "http://127.0.0.1:3411".into(),
+            "2026-11-20T10:00:00.000000Z".into(),
+            vec![],
+        ))
+        .await
+        .unwrap();
+    let store = Arc::new(Counting {
+        inner,
+        writes: AtomicUsize::new(0),
+        other_writes: AtomicUsize::new(0),
+        before: Mutex::new(Vec::new()),
+        fault: Mutex::new(false),
+        always_moved: Mutex::new(false),
+    });
+    let serving = Arc::new(
+        StateServing::open(store.clone(), Unserved::Refuse)
+            .await
+            .unwrap(),
+    );
+    let streams = Streams::new(Caps {
+        per_session: 4,
+        total: 8,
+        queries: 4,
+        queued: 8,
+    });
+    serving.attach_streams(streams.clone());
+    Rig {
+        serving,
+        store,
+        streams,
+    }
+}
+
+fn rename(name: &str) -> Vec<u8> {
+    json!({
+        "operationName": "UpdateView",
+        "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name __typename } }",
+        "variables": {"id": V1, "input": {"name": name}}
+    })
+    .to_string()
+    .into_bytes()
+}
+
+async fn names(rig: &Rig) -> Value {
+    let body = json!({"query": "query GetViews { getViews { id name } }"}).to_string();
+    match rig.serving.handle(body.as_bytes(), None, None).await {
+        StateVerdict::Answer(v) => v["data"]["getViews"].clone(),
+        other => panic!("{other:?}"),
+    }
+}
+
+fn counted(rig: &Rig) -> (usize, usize) {
+    (
+        rig.store.writes.load(Ordering::SeqCst),
+        rig.store.other_writes.load(Ordering::SeqCst),
+    )
+}
+
+fn reply(v: StateVerdict) -> (u16, Value) {
+    match v {
+        StateVerdict::Reply { status, body } => (status, body),
+        other => panic!("not a reply of the rule: {other:?}"),
+    }
+}
+
+async fn chunk(
+    body: &mut (impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin),
+) -> Option<String> {
+    use futures_util::StreamExt;
+    match tokio::time::timeout(Duration::from_secs(5), body.next()).await {
+        Ok(Some(Ok(b))) => Some(String::from_utf8(b.to_vec()).unwrap()),
+        _ => None,
+    }
+}
+
+async fn silent(
+    body: &mut (impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin),
+) -> bool {
+    use futures_util::StreamExt;
+    tokio::time::timeout(Duration::from_millis(150), body.next())
+        .await
+        .is_err()
+}
+
+fn open_stream(
+    rig: &Rig,
+    id: &str,
+) -> impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin {
+    let guard = rig.streams.open_in(id, "alice", WS, false).unwrap();
+    let alive: crm_gateway::stream::Alive = Arc::new(|| Box::pin(async { true }));
+    let response = crm_gateway::stream::response_with(
+        guard,
+        Duration::from_secs(3600),
+        Duration::from_secs(3600),
+        alive,
+    );
+    Box::pin(response.into_body().into_data_stream())
+}
+
+#[test]
+fn a_view_write_is_committed_answered_announced_and_read_back() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        let mut b = open_stream(&rig, "s-b");
+        for s in [&mut a, &mut b] {
+            chunk(s).await.unwrap();
+            chunk(s).await.unwrap();
+        }
+        let before = read_state_mark(rig.store.as_ref()).await.unwrap().unwrap();
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&rename("Renamed"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            json!({"data": {"updateView": {"id": V1, "name": "Renamed", "__typename": "View"}}}),
+            "answered through the request's selection, in its order"
+        );
+        assert_eq!(counted(&rig), (1, 0));
+        // the store holds it: the revision is one more, the generation the same, the row has the name, the tokens moved
+        let (mark, rows) = read_state(rig.store.as_ref()).await.unwrap();
+        assert_eq!(mark.revision, before.revision + 1);
+        assert_eq!(mark.generation, before.generation);
+        assert!(rows.view_rows[0].text.contains("\"name\":\"Renamed\""));
+        assert_ne!(
+            rows.hashes[0].1, "token-view-0",
+            "the view collection's hash moved"
+        );
+        assert_eq!(rows.hashes[1].1, "token-view-field-0", "the others did not");
+        // the next read answers it, from the state in memory
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Renamed"}]));
+        // the frames went to every stream of the workspace, with the hash the state holds
+        let token = rows.hashes[0].1.clone();
+        for (s, id) in [(&mut a, "s-a"), (&mut b, "s-b")] {
+            let frame = chunk(s).await.unwrap();
+            let data = frame.strip_prefix("event: next\ndata: ").unwrap().trim();
+            let v: Value = serde_json::from_str(data).unwrap();
+            let events = &v["data"]["onEventSubscription"]["metadataEvents"];
+            assert_eq!(v["data"]["onEventSubscription"]["eventStreamId"], id);
+            assert_eq!(events.as_array().unwrap().len(), 1);
+            assert_eq!(events[0]["type"], "UPDATED");
+            assert_eq!(events[0]["metadataName"], "view");
+            assert_eq!(events[0]["recordId"], V1);
+            assert_eq!(events[0]["updatedCollectionHash"], token);
+            assert_eq!(events[0]["properties"]["updatedFields"], json!(["name"]));
+            assert_eq!(frame, frame_text(id, false, events));
+        }
+        // the engine's own events of the change are in the store
+        let events = rig
+            .store
+            .read(
+                "SELECT what, name FROM crm_state_event ORDER BY seq DESC LIMIT 2",
+                Bindings::new(),
+            )
+            .await
+            .unwrap();
+        let names: BTreeSet<String> = events[0]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                format!(
+                    "{}:{}",
+                    r["what"].as_str().unwrap(),
+                    r["name"].as_str().unwrap()
+                )
+            })
+            .collect();
+        assert_eq!(
+            names,
+            BTreeSet::from(["control:control".to_string(), format!("view_row:view/{V1}")])
+        );
+    });
+}
+
+#[test]
+fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let no_flag = caller(&[]);
+        let no_one = Who(Err("the caller's role is not in the stored state".into()));
+
+        // the rule's refusal in the reference's words: the caller has no VIEWS flag
+        let (status, body) = reply(rig.serving.handle(&rename("x"), None, Some(&no_flag)).await);
+        assert_eq!(status, 200);
+        assert_eq!(body["data"], Value::Null);
+        assert_eq!(body["errors"][0]["extensions"]["code"], "FORBIDDEN");
+        assert_eq!(
+            body["errors"][0]["message"],
+            "You do not have permission to modify this view"
+        );
+        // HTTP 400 for what GraphQL itself rejects: a name that is not text
+        let bad = json!({
+            "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } }",
+            "variables": {"id": V1, "input": {"name": 7}}
+        })
+        .to_string();
+        let (status, body) = reply(rig.serving.handle(bad.as_bytes(), None, Some(&who)).await);
+        assert_eq!(status, 400);
+        assert!(body.get("data").is_none(), "{body}");
+        // BAD_USER_INPUT: an empty name
+        let (status, body) = reply(rig.serving.handle(&rename(""), None, Some(&who)).await);
+        assert_eq!(status, 200);
+        assert_eq!(body["errors"][0]["extensions"]["code"], "BAD_USER_INPUT");
+        // a view that is not there
+        let missing = json!({
+            "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } }",
+            "variables": {"id": "33f6e1f1-22e8-49a7-a622-000000000000", "input": {"name": "x"}}
+        })
+        .to_string();
+        let (_, body) = reply(
+            rig.serving
+                .handle(missing.as_bytes(), None, Some(&who))
+                .await,
+        );
+        assert_eq!(body["errors"][0]["extensions"]["code"], "NOT_FOUND");
+
+        // refused by name: the rule's `unsupported` (destroyViewField was never observed to the end)
+        let unsupported = json!({
+            "query": "mutation D($id: String!) { destroyViewField(id: $id) { id } }",
+            "variables": {"id": V1}
+        })
+        .to_string();
+        let v = rig
+            .serving
+            .handle(unsupported.as_bytes(), None, Some(&who))
+            .await;
+        assert!(matches!(v, StateVerdict::Refused(_)), "{v:?}");
+        // refused by name: a document that mixes a view mutation with anything else
+        let mixed = json!({
+            "query": "mutation M($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } trackAnalytics(type: PAGEVIEW, name: \"x\", properties: {}) { success } }",
+            "variables": {"id": V1, "input": {"name": "x"}}
+        })
+        .to_string();
+        match rig.serving.handle(mixed.as_bytes(), None, Some(&who)).await {
+            StateVerdict::Refused(b) => assert!(
+                b["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("mixes a view mutation"),
+                "{b}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        // refused by name: several view mutations in one document
+        let two = json!({
+            "query": "mutation M($id: String!, $input: UpdateViewInput!) { a: updateView(id: $id, input: $input) { id } updateView(id: $id, input: $input) { id } }",
+            "variables": {"id": V1, "input": {"name": "x"}}
+        })
+        .to_string();
+        assert!(matches!(
+            rig.serving.handle(two.as_bytes(), None, Some(&who)).await,
+            StateVerdict::Refused(_)
+        ));
+        // refused by name: with no caller (native identity off), and for a caller whose permissions cannot be told
+        assert!(matches!(
+            rig.serving.handle(&rename("x"), None, None).await,
+            StateVerdict::Refused(_)
+        ));
+        assert!(matches!(
+            rig.serving.handle(&rename("x"), None, Some(&no_one)).await,
+            StateVerdict::Refused(_)
+        ));
+        // refused by name: a selection the answer cannot satisfy is refused before the store is written
+        let odd = json!({
+            "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id isCustom } }",
+            "variables": {"id": V1, "input": {"name": "x"}}
+        })
+        .to_string();
+        assert!(matches!(
+            rig.serving.handle(odd.as_bytes(), None, Some(&who)).await,
+            StateVerdict::Refused(_)
+        ));
+        // an argument not passed as the variable of its name
+        let literal = json!({
+            "query": "mutation U($input: UpdateViewInput!) { updateView(id: \"33f6e1f1-22e8-49a7-a622-09e79e403907\", input: $input) { id } }",
+            "variables": {"input": {"name": "x"}}
+        })
+        .to_string();
+        assert!(matches!(
+            rig.serving
+                .handle(literal.as_bytes(), None, Some(&who))
+                .await,
+            StateVerdict::Refused(_)
+        ));
+
+        assert_eq!(
+            counted(&rig),
+            (0, 0),
+            "not one store call: no write, no stale mark, nothing"
+        );
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        assert_eq!(
+            read_state_mark(rig.store.as_ref())
+                .await
+                .unwrap()
+                .unwrap()
+                .revision,
+            0
+        );
+    });
+}
+
+#[test]
+fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
+    run(async {
+        let rig = rig().await;
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&rename("All things"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(body["data"]["updateView"]["name"], "All things");
+        assert_eq!(
+            counted(&rig),
+            (0, 0),
+            "no row, no event, no hash, no store call"
+        );
+    });
+}
+
+#[test]
+fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
+    run(async {
+        let rig = rig().await;
+        // another writer gets in just before ours reaches the store: it renames the view too and moves the revision
+        let stored = state().to_stored();
+        let mut row = stored.view_rows[0].clone();
+        row.text = row.text.replace("All things", "Another writer");
+        row.ord = stored.control.next_ord;
+        let mut control = stored.control.clone();
+        control.revision = 1;
+        control.next_ord += 1;
+        let generation = read_state_mark(rig.store.as_ref())
+            .await
+            .unwrap()
+            .unwrap()
+            .generation;
+        rig.store.before.lock().unwrap().push(StateChange {
+            expect_generation: generation,
+            expect_revision: 0,
+            put_rows: vec![row],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: vec![
+                ("view".into(), "token-view-other".into()),
+                ("viewField".into(), "token-view-field-0".into()),
+            ],
+            control,
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        });
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(rig.serving.handle(&rename("Ours"), None, Some(&who)).await);
+        assert_eq!(status, 200);
+        assert_eq!(body["data"]["updateView"]["name"], "Ours");
+        // the first try found the mark moved, the second landed on top of the other writer's state
+        assert_eq!(counted(&rig).0, 2);
+        let (mark, _) = read_state(rig.store.as_ref()).await.unwrap();
+        assert_eq!(mark.revision, 2);
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Ours"}]));
+
+        // a state that always moves is refused by name after a bounded number of tries, and changes nothing
+        let rig = self::rig().await;
+        *rig.store.always_moved.lock().unwrap() = true;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        match rig.serving.handle(&rename("Never"), None, Some(&who)).await {
+            StateVerdict::Refused(b) => {
+                assert!(
+                    b["errors"][0]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains("moved"),
+                    "{b}"
+                )
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(counted(&rig).0, crm_gateway::state::MAX_ATTEMPTS);
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        assert!(silent(&mut a).await);
+    });
+}
+
+#[test]
+fn a_store_fault_is_refused_by_name_leaves_the_state_as_it_was_and_sends_no_frame() {
+    run(async {
+        let rig = rig().await;
+        *rig.store.fault.lock().unwrap() = true;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        match rig.serving.handle(&rename("Lost"), None, Some(&who)).await {
+            StateVerdict::Refused(b) => assert!(
+                b["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("disk is full"),
+                "{b}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            counted(&rig).0,
+            1,
+            "a fault is not retried as if the state had moved"
+        );
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        assert!(silent(&mut a).await);
+        // the fault gone, the same write lands
+        *rig.store.fault.lock().unwrap() = false;
+        let (status, _) = reply(rig.serving.handle(&rename("Found"), None, Some(&who)).await);
+        assert_eq!(status, 200);
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Found"}]));
+    });
+}
+
+#[test]
+fn a_stale_state_and_a_foreign_import_are_met() {
+    run(async {
+        let rig = rig().await;
+        let who = caller(&["VIEWS"]);
+        // an import in between moves the generation: the next write reads the state again (the same revision number)
+        let imported = {
+            let mut st = state();
+            st.views.rows.values_mut().for_each(|h| {
+                if let Row::View(v) = &mut h.row {
+                    v.name = "Imported".into();
+                }
+            });
+            st
+        };
+        rig.store
+            .inner
+            .replace_state(StateImport::from_stored(
+                imported.to_stored(),
+                reference(),
+                "http://127.0.0.1:3411".into(),
+                "2026-11-22T10:00:00.000000Z".into(),
+                vec![],
+            ))
+            .await
+            .unwrap();
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Imported"}]));
+        let (status, _) = reply(
+            rig.serving
+                .handle(&rename("After import"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            names(&rig).await,
+            json!([{"id": V1, "name": "After import"}])
+        );
+
+        // a state marked stale is not written to
+        rig.store
+            .inner
+            .mark_state_stale("2026-11-22T12:00:00.000000Z", "a forwarded mutation")
+            .await
+            .unwrap();
+        match rig.serving.handle(&rename("Stale"), None, Some(&who)).await {
+            StateVerdict::Refused(b) => {
+                assert!(
+                    b["errors"][0]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains("stale"),
+                    "{b}"
+                )
+            }
+            other => panic!("{other:?}"),
+        }
+    });
+}

@@ -16,7 +16,9 @@
 //! upload) marks the state stale too; one that the reference would reject at once (a document that
 //! does not parse) does not.
 
-use std::sync::Arc;
+mod write;
+
+use std::sync::{Arc, OnceLock};
 use std::time::SystemTime;
 
 use anyhow::{bail, Context};
@@ -26,13 +28,16 @@ use crm_state::query::{collect_fields, parse, pick_operation, OpKind};
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
-use crm_store::{read_state_mark, read_state_rows, StateMark, StateStale, Store};
+use crm_store::{read_state, read_state_mark, StateStale, Store};
 use serde_json::{json, Value};
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 use tracing::{info, warn};
 
 use crate::config::Unserved;
 use crate::native::refusal;
+use crate::stream::Streams;
+
+pub use write::{Callers, ViewCaller, MAX_ATTEMPTS};
 
 /// The schema snapshot and the data file the gateway is built with: fixed by the reference it
 /// serves (Twenty v2.59.3), so they are in the binary.
@@ -48,11 +53,25 @@ pub enum StateVerdict {
     Refused(Value),
     /// Not ours (or not served and `ECK_CRM_UNSERVED=forward`): the proxy.
     Forward,
+    /// A view write that the rule answered (WP-064): the HTTP status and the whole body in the reference's words (the
+    /// four forms of doc 14, or the answer of the mutation). Served natively.
+    Reply { status: u16, body: Value },
 }
 
+/// What is loaded: the state in memory, and the mark it was read with. A write by another process moves the revision, an
+/// import the generation (and restarts the revision): the state is read again when either differs from the mark.
 struct Loaded {
     generation: String,
+    revision: u64,
     state: Arc<State>,
+}
+
+/// The stored state as `current_marked` gives it.
+pub(crate) struct Current {
+    pub state: Arc<State>,
+    pub generation: String,
+    pub revision: u64,
+    pub stale: Option<StateStale>,
 }
 
 pub struct StateServing {
@@ -61,6 +80,12 @@ pub struct StateServing {
     config: StateConfig,
     unserved: Unserved,
     loaded: RwLock<Option<Loaded>>,
+    /// The writes of this workspace, one at a time in this process (decision 7): held from the read of the state the
+    /// rule is applied to until the swap of the new one.
+    writing: Mutex<()>,
+    /// The event streams of the signed-in sessions, once the start-up layer has made them (`attach_streams`): the frames
+    /// of a committed write go to every stream of the workspace.
+    streams: OnceLock<Arc<Streams>>,
 }
 
 impl StateServing {
@@ -78,6 +103,8 @@ impl StateServing {
             config,
             unserved,
             loaded: RwLock::new(None),
+            writing: Mutex::new(()),
+            streams: OnceLock::new(),
         };
         let Some(mark) = read_state_mark(serving.store.as_ref())
             .await
@@ -145,31 +172,66 @@ impl StateServing {
         }
     }
 
-    /// The stored state (loaded again when an import replaced it) and the stale flag.
+    /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
+    pub fn attach_streams(&self, streams: Arc<Streams>) {
+        let _ = self.streams.set(streams);
+    }
+
+    /// The stored state (loaded again when an import or a write of another process replaced it) and the stale flag.
     async fn current(&self) -> anyhow::Result<(Arc<State>, Option<StateStale>)> {
-        let mark: StateMark = read_state_mark(self.store.as_ref())
+        let c = self.current_marked().await?;
+        Ok((c.state, c.stale))
+    }
+
+    /// Like `current`, with the generation and the revision of the mark the state was read with. The mark and the rows
+    /// are read together (one read): a state is never built from a mark of one moment and rows of another. It is loaded
+    /// again when the mark's generation **or** revision differs from the loaded one.
+    pub(crate) async fn current_marked(&self) -> anyhow::Result<Current> {
+        let mark = read_state_mark(self.store.as_ref())
             .await?
             .ok_or_else(|| anyhow::anyhow!("the store holds no workspace state"))?;
         {
             let loaded = self.loaded.read().await;
-            if let Some(l) = loaded.as_ref().filter(|l| l.generation == mark.generation) {
-                return Ok((l.state.clone(), mark.stale));
+            if let Some(l) = loaded
+                .as_ref()
+                .filter(|l| l.generation == mark.generation && l.revision == mark.revision)
+            {
+                return Ok(Current {
+                    state: l.state.clone(),
+                    generation: l.generation.clone(),
+                    revision: l.revision,
+                    stale: mark.stale,
+                });
             }
         }
         let mut loaded = self.loaded.write().await;
-        if let Some(l) = loaded.as_ref().filter(|l| l.generation == mark.generation) {
-            return Ok((l.state.clone(), mark.stale));
+        if let Some(l) = loaded
+            .as_ref()
+            .filter(|l| l.generation == mark.generation && l.revision == mark.revision)
+        {
+            return Ok(Current {
+                state: l.state.clone(),
+                generation: l.generation.clone(),
+                revision: l.revision,
+                stale: mark.stale,
+            });
         }
+        let (mark, stored) = read_state(self.store.as_ref()).await?;
         if mark.format != STATE_FORMAT {
             bail!("{}", wrong_format(mark.format));
         }
-        let stored = read_state_rows(self.store.as_ref()).await?;
         let state = Arc::new(State::from_stored(stored)?);
         *loaded = Some(Loaded {
-            generation: mark.generation,
+            generation: mark.generation.clone(),
+            revision: mark.revision,
             state: state.clone(),
         });
-        Ok((state, mark.stale))
+        Ok(Current {
+            state,
+            generation: mark.generation,
+            revision: mark.revision,
+            stale: mark.stale,
+        })
     }
 
     fn unserved_verdict(&self, why: String) -> StateVerdict {
@@ -225,7 +287,15 @@ impl StateServing {
     /// `locale` is the request's `x-locale`: the reference translates the labels and names of the
     /// workspace by it, and the copy is in one language (the data file's), so a request that asks for
     /// another is not served from it.
-    pub async fn handle(&self, body: &[u8], locale: Option<&str>) -> StateVerdict {
+    ///
+    /// `callers` is who asks, made only for a view write (WP-064): with none (native identity or native writes off) a view
+    /// write is refused by name.
+    pub async fn handle(
+        self: &Arc<Self>,
+        body: &[u8],
+        locale: Option<&str>,
+        callers: Option<&dyn Callers>,
+    ) -> StateVerdict {
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             return self.note_unreadable("not one JSON object").await;
         };
@@ -244,6 +314,22 @@ impl StateServing {
         match op.kind {
             OpKind::Subscription => StateVerdict::Forward,
             OpKind::Mutation => {
+                // a document whose root fields include one of the seventeen view mutations is a view write (or refused by
+                // name), never forwarded: the reference is not to learn of it, and the copy is the truth
+                let top: Option<Vec<String>> = op
+                    .selection
+                    .items
+                    .iter()
+                    .map(|i| match i {
+                        graphql_parser::query::Selection::Field(f) => Some(f.name.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                if let Some(top) = top.filter(|t| t.iter().any(|n| write::is_view_mutation(n))) {
+                    return self
+                        .view_write(query, operation_name, &variables, &top, callers)
+                        .await;
+                }
                 let roots = self
                     .schema
                     .mutation

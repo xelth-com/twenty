@@ -308,13 +308,36 @@ async fn metadata_authenticated(
             return response;
         }
     }
-    let mut response = match serving.handle(&bytes, locale.as_deref()).await {
+    // who asks, for a view write: made only when there is one (native identity and native writes on)
+    let native_caller = match (state.native.as_ref(), caller.as_ref()) {
+        (Some(native), Some(auth)) if native.writes_enabled() => {
+            Some(NativeCaller { native, auth })
+        }
+        _ => None,
+    };
+    let mut response = match serving
+        .handle(
+            &bytes,
+            locale.as_deref(),
+            native_caller
+                .as_ref()
+                .map(|c| c as &dyn crate::state::Callers),
+        )
+        .await
+    {
         StateVerdict::Forward => {
             let req = Request::from_parts(parts, Body::from(bytes));
             return forward(State(state), req).await;
         }
         StateVerdict::Answer(body) => json_response(&body, true),
         StateVerdict::Refused(body) => json_response(&body, false),
+        StateVerdict::Reply { status, body } => {
+            let mut response = json_response(&body, true);
+            if let Ok(code) = StatusCode::from_u16(status) {
+                *response.status_mut() = code;
+            }
+            response
+        }
     };
     if let Some(identity) = &identity {
         crate::identity::reply::apply_cors(
@@ -323,6 +346,20 @@ async fn metadata_authenticated(
         );
     }
     response
+}
+
+/// The caller of a `/metadata` request, for a view write (WP-064): the permissions are computed from the stored state, per
+/// request, as for the records.
+struct NativeCaller<'a> {
+    native: &'a crate::native::Native,
+    auth: &'a Authenticated,
+}
+
+#[async_trait::async_trait]
+impl crate::state::Callers for NativeCaller<'_> {
+    async fn view_caller(&self) -> Result<crate::state::ViewCaller, String> {
+        self.native.view_caller(self.auth).await
+    }
 }
 
 fn json_response(body: &serde_json::Value, native: bool) -> Response {

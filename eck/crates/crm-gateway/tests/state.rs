@@ -318,15 +318,46 @@ fn the_stale_mark() {
         assert!(!native(&headers));
         assert_eq!(stale_reason(&rig).await, None);
 
-        // a mutation that is not on the list: forwarded, and the mark is set before it goes
-        let (_, headers, body) = post(&rig, json!({"query": "mutation UpdateView($id: String!) { updateView(id: $id, input: {name: \"x\"}) { id } }", "variables": {"id": "v"}})).await;
+        // one of the seventeen view mutations is served by this gateway, never forwarded and never a reason for the mark
+        // (WP-064): with no caller known (this rig has no native identity) it is refused by name
+        let (_, headers, body) = post(&rig, json!({"query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } }", "variables": {"id": "v", "input": {"name": "x"}}})).await;
+        assert!(!native(&headers));
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE,
+            "{body}"
+        );
+        assert!(
+            body["errors"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains("native identity"),
+            "{body}"
+        );
+        assert_eq!(
+            stale_reason(&rig).await,
+            None,
+            "a refused view write does not mark the state"
+        );
+        assert!(
+            rig.upstream
+                .bodies
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|b| !b.contains("UpdateViewInput")),
+            "the view mutation was not forwarded"
+        );
+
+        // a mutation that is not on the list (a delete is not one of the seventeen): forwarded, and the mark is set
+        // before it goes
+        let (_, headers, body) = post(&rig, json!({"query": "mutation DeleteView($id: String!) { deleteView(id: $id) { id } }", "variables": {"id": "v"}})).await;
         assert!(!native(&headers));
         assert_eq!(
             body["data"]["from"], "upstream",
             "the mutation went on to the reference"
         );
         let reason = stale_reason(&rig).await.expect("the mark is set");
-        assert!(reason.contains("updateView"), "{reason}");
+        assert!(reason.contains("deleteView"), "{reason}");
 
         // state reads are no longer served: refused by name, and the log says why
         let (status, headers, body) = post(&rig, read.clone()).await;

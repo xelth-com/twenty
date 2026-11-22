@@ -137,10 +137,14 @@ async fn run() -> anyhow::Result<()> {
                 config::ENV_STARTUP,
                 config::ENV_NATIVE_STATE
             ))?;
-        let _ = native_ref;
-        extras.startup = Some(Arc::new(Startup::new(StartupConfig::from_lookup(
-            |name| std::env::var(name).ok(),
-        )?)?));
+        let startup = Arc::new(Startup::new(StartupConfig::from_lookup(|name| {
+            std::env::var(name).ok()
+        })?)?);
+        // the frames of a view write go to the streams this layer opens
+        if let Some(state) = native_ref.state() {
+            state.attach_streams(startup.streams().clone());
+        }
+        extras.startup = Some(startup);
         // no reference is configured unless ECK_CRM_UPSTREAM was set: nothing is forwarded to the default address
         extras.no_upstream = std::env::var_os(config::ENV_UPSTREAM).is_none();
         info!(
