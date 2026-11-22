@@ -1,0 +1,39 @@
+{
+  "case": "S.taskTarget.write.create.guest",
+  "caller": "guest (Guest)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createTaskTarget:{id:\"8512893c-fac3-4f17-9d7..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createTaskTarget(data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createTaskTarget": {
+          "id": "8512893c-fac3-4f17-9d79-855060c8270b"
+        }
+      }
+    }
+  }
+}

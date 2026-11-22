@@ -1,0 +1,47 @@
+{
+  "case": "S.taskTarget.write.mergedry.admin",
+  "caller": "admin (Admin)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'taskTarget'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeTaskTargets:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeTaskTargets(ids:[\"f66aeccd-109f-4bfc-b45b-02a430115b8a\",\"067b9cf5-0a4b-42f0-8ea6-a8b95fa0d186\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeTaskTargets": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'taskTarget'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

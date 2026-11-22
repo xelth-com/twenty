@@ -1,0 +1,39 @@
+{
+  "case": "S.taskTarget.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createTaskTarget:{id:\"f7ad332a-e65b-4e78-825..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createTaskTarget(data:{id:\"f7ad332a-e65b-4e78-8258-3c3d1aa671ef\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createTaskTarget": {
+          "id": "f7ad332a-e65b-4e78-8258-3c3d1aa671ef"
+        }
+      }
+    }
+  }
+}

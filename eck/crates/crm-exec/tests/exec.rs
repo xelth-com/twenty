@@ -305,6 +305,7 @@ async fn answer(f: &Fixture, query: &str, variables: Value) -> Result<Value, Exe
         store: &f.store,
         workspace: &f.workspace,
         options: &f.options,
+        gate: None,
     };
     let executed = executor
         .execute(
@@ -335,6 +336,7 @@ async fn answer_with_errors(
         store: &f.store,
         workspace: &f.workspace,
         options: &f.options,
+        gate: None,
     };
     executor
         .execute(

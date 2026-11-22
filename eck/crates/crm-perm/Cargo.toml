@@ -10,3 +10,7 @@ description = "What a role lets a caller do, as `currentUser.currentUserWorkspac
 [dependencies]
 serde_json.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+# the recorded-case table (tests/enforced.rs) reads the recorded GraphQL requests; test-only, pure
+graphql-parser.workspace = true

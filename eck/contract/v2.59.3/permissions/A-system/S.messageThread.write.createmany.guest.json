@@ -1,0 +1,41 @@
+{
+  "case": "S.messageThread.write.createmany.guest",
+  "caller": "guest (Guest)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThreads:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThreads(data:[{id:\"482d4a2f-b603-4a41-8fce-d59a239cc5f4\",subject:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThreads": [
+          {
+            "id": "482d4a2f-b603-4a41-8fce-d59a239cc5f4"
+          }
+        ]
+      }
+    }
+  }
+}

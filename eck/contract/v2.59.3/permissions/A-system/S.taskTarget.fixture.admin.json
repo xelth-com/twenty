@@ -1,0 +1,38 @@
+{
+  "case": "S.taskTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of taskTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createTaskTarget:{id:\"a6988f27-f31a-4737-a87..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createTaskTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createTaskTarget": {
+          "id": "a6988f27-f31a-4737-a876-ec05246f4ef2"
+        }
+      }
+    }
+  }
+}

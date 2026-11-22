@@ -15,6 +15,8 @@
 //   system     Part A, one system object of each class: open (noteTarget), denied (agentTurn), read-only (agentChatThreadParticipant,
 //              calendarChannelEventAssociation, messageChannelMessageAssociation), gated (workflowRun, workflowVersion: WORKFLOWS;
 //              workspaceMember: WORKSPACE_MEMBERS)
+//   system-extra  WP-067: the kinds `system` did not ask (aggregate, search naming the object, create-many, upsert, update-many, merge dry and real), for every system object
+//   system-many   WP-067 stage 2: soft-delete many, restore many and destroy many of every system object, on ids no row has
 //   viewer     Part B, agentChatThread and agentChatThreadParticipant: who sees which rows
 //   viewerdm   --thread <id>: asks every caller to destroy / soft-delete / REST-delete an existing direct-message thread and to give it an owner (makes nothing)
 //   cleanup    destroys whatever the ledger still lists (rows made by an interrupted chunk)
@@ -180,6 +182,7 @@ const idsOfAnswer = (body) => {
 const run = async ({ caller, part, target, op, title, gql, rest: rq, note: why, makes }) => {
   const id = `${part}.${target}.${op}.${caller}`;
   if (/[<>:"/\|?*]/.test(id)) throw new Error(`case id ${id} is not a file name (a colon makes an alternate data stream on Windows)`);
+  if (rq && process.env.ECK_PERM_GRAPHQL_ONLY === '1') return { r: { status: 0, body: null, headers: {} }, d: {}, ok: false, id, skipped: true }; // /rest is not served by our gateway (WP-067 decision 5)
   let r; let asked;
   if (gql) { asked = { method: 'POST', route: gql.route ?? '/graphql', query: gql.query, variables: gql.variables ?? {} }; r = await L.gql(tok(caller), gql.query, gql.variables, { route: asked.route }); }
   else { asked = { method: rq.method, route: `/rest${rq.path}`, ...(rq.body !== undefined ? { body: rq.body } : {}) }; r = await L.rest(tok(caller), rq.method, rq.path, rq.body); }
@@ -511,14 +514,58 @@ const SYSTEM = [
   { s: 'messageChannelMessageAssociation', p: 'messageChannelMessageAssociations', klass: 'read-only', create: {} },
   { s: 'workflowRun', p: 'workflowRuns', klass: 'gated: WORKFLOWS', create: { name: `${MARK} run` } },
   { s: 'workflowVersion', p: 'workflowVersions', klass: 'gated: WORKFLOWS', create: { name: `${MARK} version` } },
-  { s: 'workspaceMember', p: 'workspaceMembers', klass: 'gated: WORKSPACE_MEMBERS (writes)', create: { name: { firstName: MARK, lastName: 'sys' } } },
+  { s: 'workspaceMember', p: 'workspaceMembers', klass: 'gated: WORKSPACE_MEMBERS (writes)', create: { name: { firstName: MARK, lastName: 'sys' } }, upd: (c) => ({ name: { firstName: MARK, lastName: `upd-${c}` } }) },
 ];
+// WP-067 part A: the other imported system objects (every system object of the told table except the two viewer-scoped ones, which stay refused
+// by name). `create` is a body that names only fields the object has (so validation, which comes before permission, passes for everybody and the
+// answer shows the permission rule); a body that cannot make a row (a required relation is missing) is answered by the reference after the
+// permission check, which is all the observation needs. `upd` is the body of an update, a function of the caller's label.
+const T_ = (field) => ({ create: { [field]: `${MARK} sys` }, upd: (c) => ({ [field]: `${MARK} upd-${c}` }) });
+const E_ = { create: {}, upd: () => ({}) };
+const SYSTEM_MORE = [
+  { s: 'agentChatThreadTarget', p: 'agentChatThreadTargets', ...E_ },
+  { s: 'agentMessage', p: 'agentMessages', ...T_('role') },
+  { s: 'agentMessagePart', p: 'agentMessageParts', ...T_('type') },
+  { s: 'agentMessageReaction', p: 'agentMessageReactions', ...T_('emoji') },
+  { s: 'campaignDelivery', p: 'campaignDeliveries', ...T_('recipientEmail') },
+  { s: 'messageSuppression', p: 'messageSuppressions', ...T_('emailAddress') },
+  { s: 'attachment', p: 'attachments', ...T_('name') },
+  { s: 'blocklist', p: 'blocklists', create: { handle: `wp067a-sys@example.invalid` }, upd: (c) => ({ handle: `wp067a-${c}@example.invalid` }) }, // a handle that is not an e-mail address is a validation error of its own
+  { s: 'calendarEventParticipant', p: 'calendarEventParticipants', ...T_('handle') },
+  { s: 'calendarEvent', p: 'calendarEvents', ...T_('title') },
+  { s: 'calendarEventTarget', p: 'calendarEventTargets', ...E_ },
+  { s: 'callRecording', p: 'callRecordings', ...T_('title') },
+  { s: 'messageCampaign', p: 'messageCampaigns', ...T_('name') },
+  { s: 'messageList', p: 'messageLists', ...T_('name') },
+  { s: 'messageListMember', p: 'messageListMembers', ...E_ },
+  { s: 'messageChannelMessageAssociationMessageFolder', p: 'messageChannelMessageAssociationMessageFolders', ...E_ },
+  { s: 'messageParticipant', p: 'messageParticipants', ...T_('handle') },
+  { s: 'messageThread', p: 'messageThreads', ...T_('subject') },
+  { s: 'messageThreadTarget', p: 'messageThreadTargets', ...E_ },
+  { s: 'message', p: 'messages', ...T_('subject') },
+  { s: 'accessGroup', p: 'accessGroups', ...T_('groupHash') },
+  { s: 'recordShare', p: 'recordShares', ...E_ },
+  { s: 'shortLink', p: 'shortLinks', ...T_('authoredTemplateUrl') },
+  { s: 'taskTarget', p: 'taskTargets', ...E_ },
+  { s: 'timelineActivity', p: 'timelineActivities', ...T_('linkedRecordCachedName') },
+];
+for (const x of SYSTEM_MORE) SYSTEM.push({ klass: 'to be observed (WP-067)', ...x });
+/** A body a create needs that only the reference can supply: a timeline entry needs the id of one of its types (read from an existing entry, by Admin). */
+const prepare = async (so) => {
+  if (so.s === 'timelineActivity' && !so.create.timelineActivityTypeId) {
+    const r = await L.gql(tok('admin'), '{ timelineActivities(first:1) { edges { node { timelineActivityTypeId } } } }');
+    const id = r.body?.data?.timelineActivities?.edges?.[0]?.node?.timelineActivityTypeId;
+    if (!id) throw new Error('no timeline entry to take a type id from');
+    so.create = { timelineActivityTypeId: id, linkedRecordCachedName: `${MARK} sys` };
+  }
+};
 const partSystem = async () => {
   setDir('A-system');
   await openSessions(CALLERS);
   const part = 'S';
   const no = CORE.note; const pe = CORE.person;
   for (const so of SYSTEM.filter((x) => !OBJECT_FILTER.length || OBJECT_FILTER.includes(x.s))) {
+    await prepare(so);
     const o = { ...so, S: cap(so.s), P: cap(so.p), sel: 'id', byLabel: () => '{}' };
     // a fixture row of my own where Admin can make one (the system object's class says whether it works; it is observed, not assumed)
     let fx = null; let N; let Pp;
@@ -542,18 +589,67 @@ const partSystem = async () => {
       await R(caller, part, T, 'rest.list', 'REST list, limit 2', 'GET', `/${so.p}?limit=2&depth=0`);
       await R(caller, part, T, 'rest.one', 'REST one', 'GET', `/${so.p}/${row}?depth=0`);
       await G(caller, part, T, 'write.create', 'create one', `mutation { create${o.S}(data:${lit(mine(nq1))}) { id } }`, undefined, { makes: so });
-      await G(caller, part, T, 'write.update', 'update one (the fixture, or a UUID no row has)', `mutation { update${o.S}(id:${JSON.stringify(row)}, data:${lit(so.s === 'workspaceMember' ? { name: { firstName: MARK, lastName: `upd-${caller}` } } : so.s === 'noteTarget' ? { noteId: N } : so.create && Object.keys(so.create).length ? { name: `${MARK} upd-${caller}` } : {})}) { id } }`);
+      await G(caller, part, T, 'write.update', 'update one (the fixture, or a UUID no row has)', `mutation { update${o.S}(id:${JSON.stringify(row)}, data:${lit(so.upd ? so.upd(caller) : so.s === 'workspaceMember' ? { name: { firstName: MARK, lastName: `upd-${caller}` } } : so.s === 'noteTarget' ? { noteId: N } : so.create && Object.keys(so.create).length ? { name: `${MARK} upd-${caller}` } : {})}) { id } }`);
       await G(caller, part, T, 'write.delete', 'soft-delete one', `mutation { delete${o.S}(id:${JSON.stringify(row)}) { id deletedAt } }`);
       await G(caller, part, T, 'write.restore', 'restore one', `mutation { restore${o.S}(id:${JSON.stringify(row)}) { id deletedAt } }`);
       await G(caller, part, T, 'write.destroy', 'destroy one', `mutation { destroy${o.S}(id:${JSON.stringify(row)}) { id } }`);
       await G(caller, part, T, 'invalid.update-bad-id', 'update with an id that is not a UUID', `mutation { update${o.S}(id:"not-a-uuid", data:{}) { id } }`);
       await R(caller, part, T, 'rest.post', 'REST create one', 'POST', `/${so.p}`, mine(nq2), { makes: so });
-      await R(caller, part, T, 'rest.patch', 'REST update one (the fixture, or a UUID no row has)', 'PATCH', `/${so.p}/${row}`, so.s === 'workspaceMember' ? { name: { firstName: MARK, lastName: `r-${caller}` } } : {});
+      await R(caller, part, T, 'rest.patch', 'REST update one (the fixture, or a UUID no row has)', 'PATCH', `/${so.p}/${row}`, so.upd ? so.upd(`r-${caller}`) : so.s === 'workspaceMember' ? { name: { firstName: MARK, lastName: `r-${caller}` } } : {});
       await R(caller, part, T, 'rest.delete-soft', 'REST soft-delete one', 'DELETE', `/${so.p}/${row}?soft_delete=true`);
       // the fixture may have been consumed (an allowed caller destroyed it): make it again for the next caller
       if (fx) { const chk = await L.gql(tok('admin'), `{ ${so.p}(first:1, filter:{id:{eq:${JSON.stringify(fx)}}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount } }`); if (!(chk.body?.data?.[so.p]?.totalCount > 0)) await L.gql(tok('admin'), `mutation { create${o.S}(data:${lit({ id: fx, ...createData })}) { id } }`); else await L.gql(tok('admin'), `mutation { restore${o.S}(id:${JSON.stringify(fx)}) { id } }`); }
     }
     console.log(`system ${so.s} (${so.klass}): fixture ${fx ? 'made by Admin' : 'refused to Admin'}; left over ${await destroyLedger()}`);
+  }
+};
+
+// ---- part: system-extra (WP-067) --------------------------------------------------------------------------------------------------------
+// The kinds the part above did not ask, for EVERY system object of SYSTEM (also the eight of WP-067a): the aggregate and the search that names
+// the object (reads), create-many, create with upsert, update-many, and the merge of two rows with dryRun true and false. Every write names rows
+// that do not exist (a UUID no row has), except create / upsert, which may make a row: its id is written to the ledger first.
+const partSystemExtra = async () => {
+  setDir('A-system');
+  await openSessions(CALLERS);
+  const part = 'S';
+  for (const so of SYSTEM.filter((x) => !OBJECT_FILTER.length || OBJECT_FILTER.includes(x.s))) {
+    await prepare(so);
+    const o = { ...so, S: cap(so.s), P: cap(so.p) };
+    const T = so.s;
+    const data = so.s === 'noteTarget' ? {} : (so.create ?? {});
+    for (const caller of CALLERS) {
+      const [m1, m2, m3, m4] = [uuid(), uuid(), uuid(), uuid()];
+      note(so.s, so.p, m3, caller); note(so.s, so.p, m4, caller);
+      await G(caller, part, T, 'read.aggregate', 'aggregate: count of non-empty ids', `{ ${so.p} { totalCount countNotEmptyId } }`);
+      await G(caller, part, T, 'read.search', 'search, included object = this one', `{ search(searchInput:${JSON.stringify(MARK)}, limit:5, includedObjectNameSingulars:[${JSON.stringify(so.s)}]) { edges { node { recordId objectNameSingular label } } } }`);
+      await G(caller, part, T, 'write.createmany', 'create many (a row that may not be makeable)', `mutation { create${o.P}(data:[${lit({ id: m3, ...data })}]) { id } }`, undefined, { makes: so });
+      await G(caller, part, T, 'write.upsert', 'create with upsert true, an id no row has', `mutation { create${o.S}(data:${lit({ id: m4, ...data })}, upsert:true) { id } }`, undefined, { makes: so });
+      await G(caller, part, T, 'write.updatemany', 'update many (filter id, an id no row has)', `mutation { update${o.P}(data:${lit(so.upd ? so.upd(caller) : {})}, filter:{id:{in:${lit([m1])}}}) { id } }`);
+      await G(caller, part, T, 'write.mergedry', 'merge two ids no row has, dryRun true', `mutation { merge${o.P}(ids:${lit([m1, m2])}, conflictPriorityIndex:0, dryRun:true) { id } }`);
+      await G(caller, part, T, 'write.merge', 'merge two ids no row has, dryRun false', `mutation { merge${o.P}(ids:${lit([m1, m2])}, conflictPriorityIndex:0, dryRun:false) { id } }`);
+    }
+    console.log(`system-extra ${so.s}: left over ${await destroyLedger()}`);
+  }
+};
+
+// ---- part: system-many (WP-067 stage 2) -------------------------------------------------------------------------------------------------
+// The three many forms the other parts did not ask of a system object - soft-delete many, restore many, destroy many - for EVERY system
+// object, on rows that do not exist (a UUID no row has): an allowed caller gets an empty list, a refused one the refusal. The frontend
+// bulk-deletes records of some system objects (note targets, attachments ...), so what the reference does with them decides whether the
+// engine may serve them.
+const partSystemMany = async () => {
+  setDir('A-system');
+  await openSessions(CALLERS);
+  const part = 'S';
+  for (const so of SYSTEM.filter((x) => !OBJECT_FILTER.length || OBJECT_FILTER.includes(x.s))) {
+    const o = { ...so, S: cap(so.s), P: cap(so.p) };
+    for (const caller of CALLERS) {
+      const m1 = uuid();
+      await G(caller, part, so.s, 'write.deletemany', 'soft-delete many (filter id, an id no row has)', `mutation { delete${o.P}(filter:{id:{in:${lit([m1])}}}) { id } }`);
+      await G(caller, part, so.s, 'write.restoremany', 'restore many (filter id, deletedAt not null, an id no row has)', `mutation { restore${o.P}(filter:{id:{in:${lit([m1])}}, deletedAt:{is:NOT_NULL}}) { id } }`);
+      await G(caller, part, so.s, 'write.destroymany', 'destroy many (filter id, an id no row has)', `mutation { destroy${o.P}(filter:{id:{in:${lit([m1])}}}) { id } }`);
+    }
+    console.log(`system-many ${so.s}`);
   }
 };
 
@@ -827,7 +923,7 @@ const partTold = async () => {
 };
 
 // ---- main ------------------------------------------------------------------------------------------------------------------------------
-const PARTS = { check: partCheck, counts: partCounts, core: partCore, fields: partFields, relations: partRelations, system: partSystem, viewer: partViewer, cleanup: partCleanup, index: partIndex, readbacks: partReadbacks, told: partTold, viewerdm: partViewerDm };
+const PARTS = { check: partCheck, counts: partCounts, core: partCore, fields: partFields, relations: partRelations, system: partSystem, 'system-extra': partSystemExtra, 'system-many': partSystemMany, viewer: partViewer, cleanup: partCleanup, index: partIndex, readbacks: partReadbacks, told: partTold, viewerdm: partViewerDm };
 if (!PARTS[PART]) throw new Error(`unknown part ${PART}`);
 fs.mkdirSync(OUT, { recursive: true });
 const t0 = Date.now();

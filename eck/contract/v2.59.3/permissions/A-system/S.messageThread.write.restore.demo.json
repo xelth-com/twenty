@@ -1,0 +1,40 @@
+{
+  "case": "S.messageThread.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreMessageThread:{id:\"0c9e40ef-4f36-46e3-ab7..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageThread(id:\"0c9e40ef-4f36-46e3-ab71-43f43e529f60\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageThread": {
+          "id": "0c9e40ef-4f36-46e3-ab71-43f43e529f60",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

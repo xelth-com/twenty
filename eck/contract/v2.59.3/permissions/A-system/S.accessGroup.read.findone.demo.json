@@ -1,0 +1,47 @@
+{
+  "case": "S.accessGroup.read.findone.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "accessGroup",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"accessGroup\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{accessGroup:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ accessGroup(filter:{id:{eq:\"30b7e75a-8b4c-4778-8936-fab98e2f8dde\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "accessGroup": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"accessGroup\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

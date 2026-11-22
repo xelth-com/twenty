@@ -22,6 +22,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::phone::ProductionPhones;
@@ -68,8 +69,11 @@ use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
+use crm_perm::{Access, OpKind};
+
 use crate::{
-    data_of, record_not_found, rows_of, Arguments, ExecError, Executed, Executor, QUERY_MAX_RECORDS,
+    data_of, record_not_found, rows_of, Arguments, ExecError, Executed, Executor, Gated,
+    QUERY_MAX_RECORDS,
 };
 
 /// How often an update reads its rows again after a revision conflict.
@@ -487,6 +491,8 @@ struct Ctx<'a> {
     setup: &'a WriteSetup,
     caller: &'a Caller,
     instant: String,
+    /// The access of the write, as it was asked of the permission rule (empty without a gate).
+    accesses: Mutex<Vec<Access>>,
 }
 
 fn tree_value(tree: &JsTree) -> Option<Value> {
@@ -533,6 +539,21 @@ fn is_unset(value: &Value) -> bool {
     }
 }
 
+/// The keys of the `data` of a write, each once, in the order met (for a many form: the union over the rows).
+fn written_keys(items: &[Value]) -> Vec<String> {
+    let mut keys: Vec<String> = Vec::new();
+    for item in items {
+        if let Value::Object(map) = item {
+            for key in map.keys() {
+                if !keys.contains(key) {
+                    keys.push(key.clone());
+                }
+            }
+        }
+    }
+    keys
+}
+
 fn actor_parts(actor: &Map<String, Value>) -> Map<String, Value> {
     actor.clone()
 }
@@ -571,6 +592,7 @@ impl Executor<'_> {
             setup,
             caller,
             instant: instant_now(),
+            accesses: Mutex::new(Vec::new()),
         };
         let mut data = Map::new();
         let mut errors = Vec::new();
@@ -588,6 +610,7 @@ impl Executor<'_> {
         Ok(Executed {
             data: Value::Object(data),
             errors,
+            accesses: ctx.accesses.into_inner().unwrap_or_default(),
         })
     }
 
@@ -615,6 +638,20 @@ impl Executor<'_> {
             if let Some(value) = to_json(value, variables)? {
                 arguments.0.insert(name.clone(), value);
             }
+        }
+        // The merge of a system object is refused by the reference in validation, before permission and to every caller alike (the
+        // enforcement table's `validation` kind, 33 of 33 system objects recorded: `S.<o>.write.merge.<c>`, `write.mergedry.<c>`).
+        // Merge is not built (a merge of any other object is refused by name below); this is only that one validation answer.
+        if operation.method == ResolverMethod::MergeMany && object.is_system {
+            return Err(Fail::Answer(gql_error(
+                &format!(
+                    "Merge is not available on system object '{}'.",
+                    object.name_singular
+                ),
+                "BAD_USER_INPUT",
+                Some("INVALID_QUERY_INPUT"),
+                Some("This type of record cannot be merged."),
+            )));
         }
         // upstream's argument gate (`assert-<method>-args`): what the reference checks first, with its own messages
         let gate = match operation.method {
@@ -670,7 +707,7 @@ impl Executor<'_> {
 
         match operation.method {
             ResolverMethod::CreateOne => {
-                let rows = self.create(ctx, object, &arguments, false).await?;
+                let rows = self.create(ctx, object, &arguments, false, &plan).await?;
                 self.answer(
                     object,
                     &plan,
@@ -680,54 +717,54 @@ impl Executor<'_> {
                 .await
             }
             ResolverMethod::CreateMany => {
-                let rows = self.create(ctx, object, &arguments, true).await?;
+                let rows = self.create(ctx, object, &arguments, true, &plan).await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::UpdateOne => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Update, true)
+                    .change(ctx, object, &arguments, Kind::Update, true, &plan)
                     .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::UpdateMany => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Update, false)
+                    .change(ctx, object, &arguments, Kind::Update, false, &plan)
                     .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::DeleteOne => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::SoftDelete, true)
+                    .change(ctx, object, &arguments, Kind::SoftDelete, true, &plan)
                     .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::DeleteMany => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::SoftDelete, false)
+                    .change(ctx, object, &arguments, Kind::SoftDelete, false, &plan)
                     .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::RestoreOne => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Restore, true)
+                    .change(ctx, object, &arguments, Kind::Restore, true, &plan)
                     .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::RestoreMany => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Restore, false)
+                    .change(ctx, object, &arguments, Kind::Restore, false, &plan)
                     .await?;
                 self.answer(object, &plan, rows, true).await
             }
             ResolverMethod::DestroyOne => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Destroy, true)
+                    .change(ctx, object, &arguments, Kind::Destroy, true, &plan)
                     .await?;
                 self.answer_one(object, &plan, rows).await
             }
             ResolverMethod::DestroyMany => {
                 let rows = self
-                    .change(ctx, object, &arguments, Kind::Destroy, false)
+                    .change(ctx, object, &arguments, Kind::Destroy, false, &plan)
                     .await?;
                 self.answer(object, &plan, rows, true).await
             }
@@ -778,6 +815,7 @@ impl Executor<'_> {
         object: &ObjectMetadata,
         arguments: &Arguments,
         many: bool,
+        plan: &NodePlan,
     ) -> Result<Vec<Data>, Fail> {
         if arguments
             .get("upsert")
@@ -822,6 +860,19 @@ impl Executor<'_> {
                 }
             }
         }
+        // validation answers first (a pure pass over the data: its errors reach every caller alike), then permission, before the first
+        // store call (the position read below)
+        self.process_data(ctx, object, &items, true, None, None)?;
+        self.gate_write(
+            ctx,
+            object,
+            OpKind::Create,
+            many,
+            plan,
+            &written_keys(&items),
+            None,
+            &[],
+        )?;
         let (source, source_bindings) = object_source(object.id);
         let live = "(data.deletedAt = NONE OR data.deletedAt = NULL)";
         let mut bindings: Bindings = source_bindings;
@@ -893,6 +944,7 @@ impl Executor<'_> {
         arguments: &Arguments,
         kind: Kind,
         one: bool,
+        plan: &NodePlan,
     ) -> Result<Vec<Data>, Fail> {
         // upstream's `validate` and argument checks
         let id: Option<String> = if one {
@@ -940,14 +992,44 @@ impl Executor<'_> {
             },
             _ => None,
         };
-        let processed: Option<Map<String, Value>> = match &given {
-            Some(data) => {
-                let mut processed = self
-                    .process_data(ctx, object, std::slice::from_ref(data), false, None, None)?
+        // validation first: the data is processed (pure), the filter of a many form compiled (pure); then permission, before the
+        // first store call; then what needs the store (relation inputs, foreign keys)
+        let validated: Option<Map<String, Value>> = match &given {
+            Some(data) => Some(
+                self.process_data(ctx, object, std::slice::from_ref(data), false, None, None)?
                     .records
                     .into_iter()
                     .next()
-                    .unwrap_or_default();
+                    .unwrap_or_default(),
+            ),
+            None => None,
+        };
+        let filter_fields: Vec<String> = if one {
+            Vec::new()
+        } else {
+            filter::compile_with(object, filter_value.as_ref(), &mut Binds::new(), false)?.fields
+        };
+        let op = match kind {
+            Kind::Update => OpKind::Update,
+            Kind::SoftDelete => OpKind::SoftDelete,
+            Kind::Restore => OpKind::Restore,
+            Kind::Destroy => OpKind::Destroy,
+        };
+        self.gate_write(
+            ctx,
+            object,
+            op,
+            !one,
+            plan,
+            &given
+                .iter()
+                .flat_map(|d| written_keys(std::slice::from_ref(d)))
+                .collect::<Vec<_>>(),
+            if one { None } else { filter_value.as_ref() },
+            &filter_fields,
+        )?;
+        let processed: Option<Map<String, Value>> = match validated {
+            Some(mut processed) => {
                 self.resolve_relations(object, &mut processed).await?;
                 self.check_foreign_keys(object, &processed).await?;
                 Some(processed)
@@ -960,7 +1042,7 @@ impl Executor<'_> {
                 .read_rows(object, id.as_deref(), filter_value.as_ref(), kind)
                 .await?;
             if one && rows.is_empty() {
-                return Err(Fail::Answer(record_not_found()));
+                return Err(Fail::Answer(self.not_found_of(object, op)));
             }
             if kind == Kind::Update && rows.len() as u64 > QUERY_MAX_RECORDS {
                 return Err(common_error(
@@ -1294,6 +1376,45 @@ impl Executor<'_> {
             }
         }
         Ok(Processed { records })
+    }
+
+    /// Asks the permission rule about this write, from the same compiled pieces the write runs with. A refusal is the answer of the
+    /// root field (`null` and the reference's error); what the recordings do not settle is refused by name.
+    #[allow(clippy::too_many_arguments)]
+    fn gate_write(
+        &self,
+        ctx: &Ctx<'_>,
+        object: &ObjectMetadata,
+        kind: OpKind,
+        many: bool,
+        plan: &NodePlan,
+        written: &[String],
+        filter_value: Option<&Value>,
+        filter_fields: &[String],
+    ) -> Result<(), Fail> {
+        if self.gate.is_none() {
+            return Ok(());
+        }
+        let access = self.write_access(
+            object,
+            kind,
+            many,
+            plan,
+            written,
+            filter_value,
+            filter_fields,
+        )?;
+        let gated = self.decide(&access)?;
+        if let Ok(mut accesses) = ctx.accesses.lock() {
+            accesses.push(access);
+        }
+        match gated {
+            Gated::Open => Ok(()),
+            Gated::Refused(entry) => Err(Fail::Answer(entry)),
+            Gated::MatchNothing => unsupported(
+                "a write whose filter matches nothing through a relation: never recorded",
+            ),
+        }
     }
 
     /// `fRelation: { connect | disconnect }` becomes the join column's value; what cannot be done exactly is refused.
@@ -1664,14 +1785,14 @@ impl Executor<'_> {
         // The NOT NULL columns: a default of `''` satisfies the column (and is stored as the `''`, WP-052); a client's `""` reached here as a null,
         // `crm-port`'s text transformers having turned it into one, so it does not.
         // An update is judged on the columns it names (the rows already there were valid).
-        let violated: Vec<String> = key_entries(object)
+        let violated: Vec<(String, bool)> = key_entries(object)
             .into_iter()
             .filter(|entry| !matches!(entry.kind, KeyKind::Composite))
             .filter(|entry| touched.is_none_or(|record| record.contains_key(&entry.key)))
             .filter(|entry| {
                 !entry.field.is_nullable && doc.get(&entry.key).is_none_or(Value::is_null)
             })
-            .map(|entry| entry.key)
+            .map(|entry| (entry.key, entry.kind == KeyKind::Join))
             .collect();
         let canonical = canonicalize(object, &doc).map_err(|error| {
             Fail::Unsupported(format!(
@@ -1681,13 +1802,26 @@ impl Executor<'_> {
         })?;
         match violated.as_slice() {
             [] => {}
-            [column] => return Err(not_null_violation(object, column)),
+            [(column, true)] => {
+                // recorded (twin of the system objects): the reference stores a record whose required relation is left empty (a
+                // participant, a target, a list member made without its parent) where the metadata says NOT NULL; the text this
+                // check would answer is not the reference's. Refused by name, never answered.
+                return unsupported(format!(
+                    "`{column}` of `{}` is a required relation left empty: the reference stores such a record, and this engine's NOT NULL check would answer otherwise",
+                    object.name_singular
+                ));
+            }
+            [(column, false)] => return Err(not_null_violation(object, column)),
             several => {
                 // Postgres names the first of them in its table's column order, which the definitions do not carry
                 return unsupported(format!(
                     "several NOT NULL columns of `{}` are null at once ({}): the reference names the first in the order of its table's columns",
                     object.name_singular,
-                    several.join(", ")
+                    several
+                        .iter()
+                        .map(|(column, _)| column.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 ));
             }
         }

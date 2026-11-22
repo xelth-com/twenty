@@ -1,0 +1,37 @@
+{
+  "case": "S.callRecording.write.updatemany.member",
+  "caller": "member (Member)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCallRecordings:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCallRecordings(data:{title:\"WP067A upd-member\"}, filter:{id:{in:[\"349149e9-cbc7-45e5-87af-32db00aa6064\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCallRecordings": []
+      }
+    }
+  }
+}

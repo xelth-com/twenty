@@ -1,0 +1,47 @@
+{
+  "case": "S.workflowVersion.write.destroymany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workflowVersion",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "FORBIDDEN",
+    "message": "Method not allowed.",
+    "userMessage": "You do not have permission to perform this workflow action.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyWorkflowVersions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyWorkflowVersions(filter:{id:{in:[\"d42f35fa-afb1-45a1-be09-3c2f4659bf34\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyWorkflowVersions": null
+      },
+      "errors": [
+        {
+          "message": "Method not allowed.",
+          "extensions": {
+            "subCode": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this workflow action.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

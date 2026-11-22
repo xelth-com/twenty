@@ -1,0 +1,40 @@
+{
+  "case": "S.calendarEventParticipant.write.restore.member",
+  "caller": "member (Member)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCalendarEventParticipant:{id:\"4da2e22f-8e8f-427c-9cd..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCalendarEventParticipant(id:\"4da2e22f-8e8f-427c-9cdd-78570ddfcc91\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCalendarEventParticipant": {
+          "id": "4da2e22f-8e8f-427c-9cdd-78570ddfcc91",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

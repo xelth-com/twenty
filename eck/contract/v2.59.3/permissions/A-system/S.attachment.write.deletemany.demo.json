@@ -1,0 +1,37 @@
+{
+  "case": "S.attachment.write.deletemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteAttachments:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteAttachments(filter:{id:{in:[\"aac00fe9-b719-4a53-8011-869fc3f52e02\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteAttachments": []
+      }
+    }
+  }
+}

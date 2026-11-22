@@ -16,8 +16,11 @@
 
 #![forbid(unsafe_code)]
 
+mod access;
 mod phone;
 mod write;
+
+pub use access::{Gate, Gated};
 
 pub use phone::ProductionPhones;
 pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
@@ -34,10 +37,11 @@ use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
 use crm_core::relation::Children;
 use crm_core::select::{
-    plan_connection, plan_node, relation_ids, shape_connection, shape_node, NodeItem, NodePlan,
-    PageData, PageRow, Place, Related, ToManyPlan,
+    plan_connection, plan_node, relation_ids, shape_connection, shape_node, ConnectionPlan,
+    NodeItem, NodePlan, PageData, PageRow, Place, Related, ToManyPlan,
 };
 use crm_core::{Binds, Rejection, Unsupported};
+use crm_perm::Access;
 use crm_store::{object_source, table_of, Bindings, Store, StoreError};
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{Map, Value};
@@ -183,6 +187,7 @@ fn compile_filter(
             filter::Compiled {
                 condition: "false".into(),
                 names_deleted_at: true,
+                fields: Vec::new(),
             },
             Some(rejection),
         )),
@@ -200,6 +205,9 @@ fn unsupported<T>(message: impl Into<String>) -> Result<T, ExecError> {
 pub struct Executed {
     pub data: Value,
     pub errors: Vec<Value>,
+    /// What each root field asked of the permission rule, as built from its compiled form (empty when permissions are off): the
+    /// store-call test checks that no table was touched outside it.
+    pub accesses: Vec<Access>,
 }
 
 /// What one root field came to.
@@ -230,6 +238,52 @@ pub struct Executor<'a> {
     pub store: &'a dyn Store,
     pub workspace: &'a WorkspaceMetadata,
     pub options: &'a Options,
+    /// The caller's permissions (WP-067). `None` only where no caller is known (development tools and tests): every request of a
+    /// gateway with native identity runs under one.
+    pub gate: Option<&'a Gate<'a>>,
+}
+
+/// A root field compiled, with its access when permissions are on.
+enum Prepared<'w> {
+    Many(Box<FindManyPlan<'w>>),
+    One(Box<FindOnePlan<'w>>),
+}
+
+impl Prepared<'_> {
+    fn access(&self) -> Option<&Access> {
+        match self {
+            Prepared::Many(p) => p.access.as_ref(),
+            Prepared::One(p) => p.access.as_ref(),
+        }
+    }
+    fn rejection(&self) -> Option<&Rejection> {
+        match self {
+            Prepared::Many(p) => p.rejection.as_ref(),
+            Prepared::One(p) => p.rejection.as_ref(),
+        }
+    }
+}
+
+struct FindManyPlan<'w> {
+    object: &'w ObjectMetadata,
+    plan: ConnectionPlan,
+    binds: Binds,
+    filtered: filter::Compiled,
+    rejection: Option<Rejection>,
+    terms: Vec<Term>,
+    text_terms: Option<usize>,
+    page_size: u64,
+    offset: u64,
+    access: Option<Access>,
+}
+
+struct FindOnePlan<'w> {
+    object: &'w ObjectMetadata,
+    plan: NodePlan,
+    binds: Binds,
+    filtered: filter::Compiled,
+    rejection: Option<Rejection>,
+    access: Option<Access>,
 }
 
 /// The arguments of a root field, JSON by name; a null counts as not given.
@@ -255,6 +309,9 @@ impl Executor<'_> {
 
     /// Answers every root field of the request: `data` with its keys in
     /// document order, and the errors of the root fields that failed.
+    ///
+    /// The order: every root field is compiled first (no store call), then - with permissions on - every access is decided, and only
+    /// then does the first store call happen. A refused, empty-matching or unsupported request makes none.
     pub async fn execute(
         &self,
         request: &RecordRequest,
@@ -274,15 +331,48 @@ impl Executor<'_> {
                 return unsupported("a mutation or a subscription")
             }
         };
-        let mut data = Map::new();
-        let mut errors = Vec::new();
+        let mut prepared = Vec::new();
         for record_operation in &request.operations {
             let Some(Selection::Field(field)) =
                 selection_set.items.get(record_operation.root_index)
             else {
                 return unsupported("a root field that is not a field");
             };
-            let value = match self.root_field(record_operation, field, &variables).await? {
+            prepared.push((
+                record_operation,
+                self.prepare_root(record_operation, field, &variables)?,
+            ));
+        }
+        // the gate: validation answers first (a rejected request is not looked at), then permission, before any store call
+        let mut gated = Vec::new();
+        let mut accesses = Vec::new();
+        for (_, p) in &prepared {
+            match (p.rejection(), p.access()) {
+                (Some(_), _) | (None, None) => gated.push(Gated::Open),
+                (None, Some(access)) => {
+                    gated.push(self.decide(access)?);
+                    accesses.push(access.clone());
+                }
+            }
+        }
+        if prepared.len() > 1 && gated.iter().any(|g| !matches!(g, Gated::Open)) {
+            return unsupported(
+                "several root fields in one request, one of them refused or matching nothing: what the reference answers was never recorded",
+            );
+        }
+        let mut data = Map::new();
+        let mut errors = Vec::new();
+        for ((record_operation, prepared), gate) in prepared.into_iter().zip(gated) {
+            let root = match gate {
+                Gated::Open => self.run_root(prepared).await?,
+                Gated::Refused(entry) => {
+                    errors.push(entry);
+                    data.insert(record_operation.response_key.clone(), Value::Null);
+                    continue;
+                }
+                Gated::MatchNothing => self.match_nothing(prepared)?,
+            };
+            let value = match root {
                 Root::Value(value) => value,
                 Root::NotFound => {
                     errors.push(record_not_found());
@@ -298,15 +388,17 @@ impl Executor<'_> {
         Ok(Executed {
             data: Value::Object(data),
             errors,
+            accesses,
         })
     }
 
-    async fn root_field(
-        &self,
+    /// Compiles one root field: the checks that refuse by name, the plan, the filter and ordering. No store call.
+    fn prepare_root<'w>(
+        &'w self,
         operation: &RecordOperation,
         field: &Field<'static, String>,
         variables: &Map<String, Value>,
-    ) -> Result<Root, ExecError> {
+    ) -> Result<Prepared<'w>, ExecError> {
         let Some(object) = self.workspace.object_by_id(operation.object_id) else {
             return unsupported("an object that is not in the workspace's definitions");
         };
@@ -326,8 +418,8 @@ impl Executor<'_> {
             }
         }
         match operation.method {
-            ResolverMethod::FindMany => self.find_many(object, field, &arguments).await,
-            ResolverMethod::FindOne => self.find_one(object, field, &arguments).await,
+            ResolverMethod::FindMany => self.prepare_find_many(object, field, &arguments),
+            ResolverMethod::FindOne => self.prepare_find_one(object, field, &arguments),
             other => unsupported(format!(
                 "the {other:?} operation on `{}`",
                 object.name_singular
@@ -335,12 +427,58 @@ impl Executor<'_> {
         }
     }
 
-    async fn find_many(
-        &self,
-        object: &ObjectMetadata,
+    async fn run_root(&self, prepared: Prepared<'_>) -> Result<Root, ExecError> {
+        match prepared {
+            Prepared::Many(plan) => {
+                if let Some(rejection) = plan.rejection.clone() {
+                    return Ok(Root::Rejected(rejection));
+                }
+                self.run_find_many(*plan).await
+            }
+            Prepared::One(plan) => {
+                if let Some(rejection) = plan.rejection.clone() {
+                    return Ok(Root::Rejected(rejection));
+                }
+                self.run_find_one(*plan).await
+            }
+        }
+    }
+
+    /// The answer of a read whose filter reaches a forbidden object only through a relation: no rows, a total of 0, no store call.
+    fn match_nothing(&self, prepared: Prepared<'_>) -> Result<Root, ExecError> {
+        match prepared {
+            Prepared::One(_) => Ok(Root::NotFound),
+            Prepared::Many(plan) => {
+                if !plan.plan.aggregates().is_empty() {
+                    return unsupported(
+                        "a filter that matches nothing in a read that also asks for aggregates: never recorded",
+                    );
+                }
+                let page = PageData {
+                    rows: Vec::new(),
+                    total_count: plan.plan.wants_total_count().then_some(0),
+                    aggregates: HashMap::new(),
+                    has_next_page: false,
+                    has_previous_page: false,
+                };
+                shaped(shape_connection(
+                    self.workspace,
+                    &plan.plan,
+                    &page,
+                    &Related::new(),
+                ))
+            }
+        }
+    }
+
+    /// Everything a find-many needs that does not touch the store: the arguments, the plan of the selection, the compiled filter and
+    /// ordering, the access it makes (when permissions are on). The one compiled form: what it reads is what is asked of the gate.
+    fn prepare_find_many<'w>(
+        &'w self,
+        object: &'w ObjectMetadata,
         field: &Field<'static, String>,
         arguments: &Arguments,
-    ) -> Result<Root, ExecError> {
+    ) -> Result<Prepared<'w>, ExecError> {
         for name in arguments.0.keys() {
             if !matches!(
                 name.as_str(),
@@ -427,19 +565,50 @@ impl Executor<'_> {
                 }
             }
         }
-        // A text ordering (WP-053): the text terms lead the ordering; the database orders by
-        // the remaining terms and the executor sorts the text keys in Rust.
         let text_terms = if self.options.text_order == TextOrder::Collate {
             order::text_plan(&terms)?
         } else {
             None
         };
+        let access = match self.gate {
+            None => None,
+            Some(_) => Some(self.read_access(
+                object,
+                &plan,
+                arguments.get("filter"),
+                &filtered.fields,
+                &terms,
+            )?),
+        };
+        Ok(Prepared::Many(Box::new(FindManyPlan {
+            object,
+            plan,
+            binds,
+            filtered,
+            rejection,
+            terms,
+            text_terms,
+            page_size,
+            offset,
+            access,
+        })))
+    }
+
+    async fn run_find_many(&self, prepared: FindManyPlan<'_>) -> Result<Root, ExecError> {
+        let FindManyPlan {
+            object,
+            plan,
+            binds,
+            filtered,
+            rejection: _,
+            terms,
+            text_terms,
+            page_size,
+            offset,
+            access: _,
+        } = prepared;
         let text_keys = text_terms.map(|n| order::text_keys_sql(&terms, n));
         let ordering = order::to_sql(&terms);
-        if let Some(rejection) = rejection {
-            return Ok(Root::Rejected(rejection));
-        }
-
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
@@ -655,12 +824,12 @@ impl Executor<'_> {
         shaped(shape_connection(self.workspace, &plan, &page, &related))
     }
 
-    async fn find_one(
-        &self,
-        object: &ObjectMetadata,
+    fn prepare_find_one<'w>(
+        &'w self,
+        object: &'w ObjectMetadata,
         field: &Field<'static, String>,
         arguments: &Arguments,
-    ) -> Result<Root, ExecError> {
+    ) -> Result<Prepared<'w>, ExecError> {
         for name in arguments.0.keys() {
             if name != "filter" {
                 return unsupported(format!(
@@ -683,9 +852,31 @@ impl Executor<'_> {
         self.guard_arguments(object, &filter_value)?;
         let mut binds = Binds::new();
         let (filtered, rejection) = compile_filter(object, Some(&filter_value), &mut binds)?;
-        if let Some(rejection) = rejection {
-            return Ok(Root::Rejected(rejection));
-        }
+        let access = match self.gate {
+            None => None,
+            Some(_) => {
+                Some(self.read_access_one(object, &plan, Some(&filter_value), &filtered.fields)?)
+            }
+        };
+        Ok(Prepared::One(Box::new(FindOnePlan {
+            object,
+            plan,
+            binds,
+            filtered,
+            rejection,
+            access,
+        })))
+    }
+
+    async fn run_find_one(&self, prepared: FindOnePlan<'_>) -> Result<Root, ExecError> {
+        let FindOnePlan {
+            object,
+            plan,
+            binds,
+            filtered,
+            rejection: _,
+            access: _,
+        } = prepared;
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);

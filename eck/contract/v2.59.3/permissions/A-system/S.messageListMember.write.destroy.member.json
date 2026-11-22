@@ -1,0 +1,39 @@
+{
+  "case": "S.messageListMember.write.destroy.member",
+  "caller": "member (Member)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyMessageListMember:{id:\"3c1dbf37-de9d-4348-ad2..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyMessageListMember(id:\"3c1dbf37-de9d-4348-ad21-fa195a0edae0\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyMessageListMember": {
+          "id": "3c1dbf37-de9d-4348-ad21-fa195a0edae0"
+        }
+      }
+    }
+  }
+}

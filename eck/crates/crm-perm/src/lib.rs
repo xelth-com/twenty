@@ -34,6 +34,13 @@
 
 #![forbid(unsafe_code)]
 
+mod enforce;
+
+pub use enforce::{
+    enforce, enforce_as, Access, CallerKind, Crossing, Decision, Denial, Enforcement, Envelope,
+    FieldUse, FilterOp, ObjectUse, OpKind, Position,
+};
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
@@ -88,6 +95,8 @@ struct Entry {
 pub struct Intrinsics {
     objects: BTreeMap<String, Entry>,
     refused_when_on: Vec<String>,
+    enforcement: Enforcement,
+    not_served: NotServed,
 }
 
 impl Intrinsics {
@@ -179,10 +188,92 @@ impl Intrinsics {
                 .ok_or_else(|| Refusal("the permission table lists no feature flags".into()))?,
             "feature_flags_observed_false",
         )?;
+        let enforcement =
+            Enforcement::parse(root.get("enforcement").ok_or_else(|| {
+                Refusal("the permission table has no enforcement section".into())
+            })?)?;
+        let not_served =
+            NotServed::parse(root.get("not_served").ok_or_else(|| {
+                Refusal("the permission table has no not_served section".into())
+            })?)?;
         Ok(Intrinsics {
             objects,
             refused_when_on,
+            enforcement,
+            not_served,
         })
+    }
+
+    /// What this server does not serve and answers off (WP-067 decision 6).
+    pub fn not_served(&self) -> &NotServed {
+        &self.not_served
+    }
+
+    /// The same table with nothing answered off: what the recorded `GetCurrentUser` answers say (the told rule of WP-066).
+    pub fn as_recorded(&self) -> Intrinsics {
+        Intrinsics {
+            not_served: NotServed::default(),
+            ..self.clone()
+        }
+    }
+
+    /// The enforcement table (WP-067): what the reference does per system object and kind of operation.
+    pub fn enforcement(&self) -> &Enforcement {
+        &self.enforcement
+    }
+}
+
+/// Three stored values that only open a door to operations this server refuses, answered off (WP-067 decision 6): data in the
+/// permission table, never names in code. Each is a named difference from the reference.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NotServed {
+    /// Feature flags answered `false` in `currentWorkspace.featureFlags`.
+    pub feature_flags: Vec<String>,
+    /// Entitlements answered `false` in `currentWorkspace.billingEntitlements`.
+    pub entitlements: Vec<String>,
+    /// Permission flags no role holds here: the object gated by one is all-false for everybody.
+    pub permission_flags: Vec<String>,
+}
+
+impl NotServed {
+    fn parse(v: &Value) -> Result<NotServed, Refusal> {
+        let list = |key: &str| -> Result<Vec<String>, Refusal> {
+            texts(
+                v.get(key).ok_or_else(|| {
+                    Refusal(format!("the permission table: not_served has no {key}"))
+                })?,
+                key,
+            )
+        };
+        Ok(NotServed {
+            feature_flags: list("feature_flags")?,
+            entitlements: list("entitlements")?,
+            permission_flags: list("permission_flags")?,
+        })
+    }
+
+    /// Answers off, in a `currentWorkspace` value, the feature flags and entitlements this server does not serve. Returns how many
+    /// values it changed. A list entry that is not in the expected form is left alone.
+    pub fn apply_to_workspace(&self, workspace: &mut serde_json::Map<String, Value>) -> usize {
+        let mut changed = 0;
+        for (field, names) in [
+            ("featureFlags", &self.feature_flags),
+            ("billingEntitlements", &self.entitlements),
+        ] {
+            if let Some(Value::Array(items)) = workspace.get_mut(field) {
+                for item in items {
+                    let named = item
+                        .get("key")
+                        .and_then(Value::as_str)
+                        .is_some_and(|k| names.iter().any(|n| n == k));
+                    if named && item.get("value") == Some(&Value::Bool(true)) {
+                        item["value"] = Value::Bool(false);
+                        changed += 1;
+                    }
+                }
+            }
+        }
+        changed
     }
 }
 
@@ -675,7 +766,9 @@ pub fn compute(
                             None => return refuse(format!("the permission table names the role setting {other}, which is not known")),
                         }
                     }
-                    if !has {
+                    // a flag this server does not serve is held by nobody, whatever the role stores (the agreement above is of the
+                    // stored value, as recorded)
+                    if !has || intrinsics.not_served.permission_flags.contains(&gate.flag) {
                         five = if gate.all {
                             Five::NONE
                         } else {
@@ -723,6 +816,10 @@ pub fn compute(
             uneditable_fields: uneditable,
         });
     }
+    let permission_flags = permission_flags
+        .into_iter()
+        .filter(|f| !intrinsics.not_served.permission_flags.contains(f))
+        .collect();
     Ok(Computed {
         permission_flags,
         objects: out,

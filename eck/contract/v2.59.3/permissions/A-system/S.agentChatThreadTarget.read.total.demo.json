@@ -1,0 +1,39 @@
+{
+  "case": "S.agentChatThreadTarget.read.total.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{agentChatThreadTargets:{totalCount:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ agentChatThreadTargets { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "agentChatThreadTargets": {
+          "totalCount": 1
+        }
+      }
+    }
+  }
+}

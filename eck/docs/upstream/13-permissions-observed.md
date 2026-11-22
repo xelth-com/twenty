@@ -471,6 +471,8 @@ The tool asked, per caller and per target, the reads and writes listed as rows o
 ### 1.1 What the tables show, in words (each with its recordings)
 
 **The refusal's whole form.** A GraphQL refusal is **HTTP 200**; `errors` holds **one** entry `{ "message", "extensions": { "userFriendlyMessage", "subCode", "code" } }`
+
+> **Correction 2026-11-22 (WP-067, recordings `A-fields/F.company.linkedinLink.read.filter.demo`, `read.order.demo`, `read.filter-via-relation.demo`):** the field is named in the refusal only when the field is *selected, aggregated, grouped, or written*. A refusal for **filtering or ordering** by an unreadable field is the plain object message with no field named (`Entity performing the request does not have permission`); and a field both written and selected in the answer is named as a *read* (`F.company.linkedinLink.write.create-with-field-select.demo`). The sentence above that the field rule is "the same" with the field appended is true only for those uses.
 (no `path`, no `locations`); `data` is an object with the operation's root field `null` (`{"rockets":null}`, `{"updateRocket":null}`), except `search`, whose answer is
 `{"errors":[..],"data":null}` (key order: `errors` first). Object rule: message "Entity performing the request does not have permission", `subCode` `PERMISSION_DENIED`,
 `code` `FORBIDDEN`, user-facing "User does not have permission." (`A-records/A.rocket.read.findmany.demo`, `...write.update.demo`, `...read.search.demo`,
@@ -526,6 +528,8 @@ fields is answered (`write.update-allowed-select-field.demo`). `person.jobTitle`
 Guest cells in these tables are the object rule (read-only), not the field rule.
 
 ### 1.4 The system objects (one per class)
+
+> **Correction 2026-11-22 (WP-067 Part A, `A-system/S.calendarChannelEventAssociation.write.update.admin` and the 24 other system objects recorded since):** the refusal of a write to a read-only system object is not the plain object message but `... does not have permission: records of "<object>" are not writable through the API` (the same form as the denied class, writes), and an `upsert` of a denied or read-only object is refused as *not readable*; the plain "DENIED" of the tables below is the class, not the message. The merge of any system object, dry or not, is `BAD_USER_INPUT` / `INVALID_QUERY_INPUT` "Merge is not available on system object '<o>'." to every caller (`A-system/S.<o>.write.merge.<c>`, `write.mergedry.<c>`), before permission. The full table is in `docs/notes/permissions-enforced.md` and `compat/permission-intrinsics.json`.
 
 Tables above. **denied** (`agentTurn`): every read and every write is refused for every caller, **Admin and the key included**, with the object-named message `records of "agentTurn" are not readable through the API` / `are not writable through the API`
 (`A-system/S.agentTurn.read.findmany.admin`... all five; REST 403). **read-only** (`agentChatThreadParticipant`, `calendarChannelEventAssociation`, `messageChannelMessageAssociation`): reads answered for everyone, every write `DENIED` for everyone
@@ -746,6 +750,8 @@ permission flag (it shows the whole chat/inbox tab, which our engine cannot serv
 
 ## 4. The rules the evidence settles
 
+> **Correction 2026-11-22 (WP-067):** rule 1 and rule 6 below say the refusal names the field for every use; it does not for a filter or an order by an unreadable field (see the correction in 1.1), and rule 11's "read-only ... refuses every write" is worded as in the correction in 1.4. Rule 6's "first field" order is recorded only as read before write for the same field.
+
 Each rule names the recordings (directory `eck/contract/v2.59.3/permissions/`; `<c>` stands for the five callers). A rule holds for the callers and objects it names; nothing is extended to a shape that was not run.
 
 | # | Rule | Recordings |
@@ -794,6 +800,8 @@ Two more disagreements the pair test cannot show:
 - **`agentChatThread` for Guest.** Told: all five false (gated by `AI`). Enforced: Guest **reads** the threads it can see (4 seeded, `B.thread.read.findmany.guest`: the one it made and three whose visibility is not derived), and `recordPermissions` says `canRead` for them; only create is refused (`createChatThread` `DENIED`).
   For the other three callers told is all true while the reference's rule is per thread (section 2): `canDelete` only for a thread's maker. The object-level booleans do not carry viewer scope; `recordPermissions` does.
 - **Dry-run merge and duplicates** are reads for the reference (answered to a read-only caller); `crm-perm` has no booleans for them.
+
+  > **Correction 2026-11-22 (WP-067 Part A):** that holds for ordinary objects only (`A.pet.write.mergedry.guest`, `A.pet.rest.duplicates.demo`); on every system object the merge, dry or not, is refused by validation for everybody (`A-system/S.<o>.write.mergedry.<c>`: "Merge is not available on system object"), so no caller reads through it. Duplicates were observed through REST on ordinary objects only.
 
 Agreements worth keeping: `pet` read-only and `rocket` nothing for the demo user; `person.jobTitle` uneditable and `company.linkedinLink` unreadable (the refused cases name exactly those fields); Guest read-only on every ordinary and every system object it was told; the open, denied and read-only system classes; the `WORKFLOWS` gate on workflow reads (Member and Guest refused).
 

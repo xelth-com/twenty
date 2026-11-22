@@ -1,0 +1,47 @@
+{
+  "case": "S.agentChatThreadParticipant.write.merge.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two ids no row has, dryRun false",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadParticipant",
+    "op": "write.merge",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'agentChatThreadParticipant'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeAgentChatThreadParticipants:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeAgentChatThreadParticipants(ids:[\"58c2f7b5-295f-4c21-b6c9-99f72ef73ef9\",\"299f89f1-d4d1-4ae0-9c76-b392b28b168e\"], conflictPriorityIndex:0, dryRun:false) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeAgentChatThreadParticipants": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'agentChatThreadParticipant'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

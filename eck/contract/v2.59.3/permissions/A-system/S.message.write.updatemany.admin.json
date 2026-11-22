@@ -1,0 +1,37 @@
+{
+  "case": "S.message.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "message",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessages:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessages(data:{subject:\"WP067A upd-admin\"}, filter:{id:{in:[\"8484069b-c0c4-4e14-8d8a-a54f99d9f4e9\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessages": []
+      }
+    }
+  }
+}

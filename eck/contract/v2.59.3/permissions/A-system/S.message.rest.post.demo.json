@@ -1,0 +1,64 @@
+{
+  "case": "S.message.rest.post.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "message",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessage:{id:\"05b4423e-933b-4e43-a90..\", createdAt:\"2026-11-21T22:08:10.689Z\", updatedAt:\"2026-11-21T22:08:10.689Z\", deletedAt:null, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, position:-12, searchVector:\"'sys':2 'wp067a':1\", headerMessageId:\"\", subject:\"FIELD_RESTRICTED_ADDIT..\", text:\"FIELD_RESTRICTED_ADDIT..\", receivedAt:null, isDraft:false, messageCampaignId:null, messageThreadId:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/messages",
+    "body": {
+      "subject": "WP067A sys"
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createMessage": {
+          "id": "05b4423e-933b-4e43-a904-8fba1a844e12",
+          "createdAt": "2026-11-21T22:08:10.689Z",
+          "updatedAt": "2026-11-21T22:08:10.689Z",
+          "deletedAt": null,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "position": -12,
+          "searchVector": "'sys':2 'wp067a':1",
+          "headerMessageId": "",
+          "subject": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+          "text": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+          "receivedAt": null,
+          "isDraft": false,
+          "messageCampaignId": null,
+          "messageThreadId": null
+        }
+      }
+    }
+  }
+}

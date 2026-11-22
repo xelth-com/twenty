@@ -1,0 +1,75 @@
+{
+  "case": "S.attachment.read.search.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"attachment\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "1c29692d-9b45-466c-8897-afb0eeee922d",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "4f05a037-766b-4556-b9e8-943df26973d2",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "5a3b19ae-2c42-4b47-bcf7-614006893d36",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "d63ac5f4-5642-4f09-b5d3-33a1662e0d6a",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "f88e02d6-e0f9-4c8b-889c-49dc177627ab",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

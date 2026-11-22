@@ -1,0 +1,58 @@
+{
+  "case": "S.messageThread.rest.post.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThread:{id:\"10d2a2a1-1da7-4b4c-9bb..\", createdAt:\"2026-11-21T22:04:21.349Z\", updatedAt:\"2026-11-21T22:04:21.349Z\", deletedAt:null, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, position:-12, searchVector:\"'sys':2 'wp067a':1\", subject:\"WP067A sys\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/messageThreads",
+    "body": {
+      "subject": "WP067A sys"
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createMessageThread": {
+          "id": "10d2a2a1-1da7-4b4c-9bba-36a9c0178731",
+          "createdAt": "2026-11-21T22:04:21.349Z",
+          "updatedAt": "2026-11-21T22:04:21.349Z",
+          "deletedAt": null,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "position": -12,
+          "searchVector": "'sys':2 'wp067a':1",
+          "subject": "WP067A sys"
+        }
+      }
+    }
+  }
+}

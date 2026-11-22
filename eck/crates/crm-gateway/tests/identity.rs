@@ -431,6 +431,24 @@ async fn rig_on(
     now_ms: Arc<AtomicI64>,
     upstream: Upstream,
 ) -> Rig {
+    // what a role allows is WP-067's own test (`tests/permissions.rs`); here every caller may do everything
+    let allow_everything = crm_perm::Computed {
+        permission_flags: Vec::new(),
+        objects: ws
+            .objects()
+            .iter()
+            .map(|o| crm_perm::ObjectPermissions {
+                object_id: o.id.to_string(),
+                can_create: true,
+                can_read: true,
+                can_update: true,
+                can_soft_delete: true,
+                can_destroy: true,
+                unreadable_fields: Vec::new(),
+                uneditable_fields: Vec::new(),
+            })
+            .collect(),
+    };
     let counting = Arc::new(Counting {
         inner: auth.clone(),
         reads: AtomicUsize::new(0),
@@ -480,6 +498,11 @@ async fn rig_on(
     )
     .unwrap();
     native.set_identity(Arc::new(identity));
+    native.set_permissions(
+        crm_gateway::permissions::Permissions::new(&definitions())
+            .unwrap()
+            .fixed_for_tests(allow_everything),
+    );
     if options.writes {
         let native_config = NativeConfig {
             store: dir.path().join("store"),
@@ -2479,4 +2502,83 @@ fn native_identity_needs_its_public_origins_and_reads_its_limits() {
         ("ECK_CRM_THROTTLE_PER_ACCOUNT", "0")
     ])
     .is_err());
+}
+
+const TRACK: &str = "mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) { trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) { success } }";
+
+#[test]
+fn track_analytics_before_sign_in_is_a_public_operation_that_keeps_nothing_and_is_throttled_per_address(
+) {
+    run(async {
+        let rig = new_rig(Options {
+            limits: ThrottleLimits {
+                window_ms: 900_000,
+                max_per_account: 10,
+                max_per_address: 3,
+            },
+            ..Options::default()
+        })
+        .await;
+        let reads = || rig.counting.reads.load(Ordering::SeqCst);
+        let applies = || rig.counting.applies.load(Ordering::SeqCst);
+        let upstream_before = rig.upstream.count();
+        let track = op(
+            "TrackAnalytics",
+            TRACK,
+            json!({"type": "Page", "name": "Sign in", "properties": {"hostname": "x"}}),
+        );
+        let (r0, a0) = (reads(), applies());
+        // no credential at all: answered, as the reference answers the sign-in page
+        for _ in 0..3 {
+            let a = send(
+                &rig,
+                "POST",
+                "/metadata",
+                &[("origin", rig.origin.clone())],
+                Some(track.clone()),
+            )
+            .await;
+            assert_eq!(
+                a.json["data"]["trackAnalytics"],
+                json!({"success": true}),
+                "{}",
+                a.text
+            );
+            assert!(a.json.get("errors").is_none(), "{}", a.text);
+        }
+        // nothing was read, nothing written, nothing sent to the reference
+        assert_eq!((reads(), applies()), (r0, a0));
+        assert_eq!(rig.upstream.count(), upstream_before);
+        // the fourth from the same address is throttled, like a sign-in attempt
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("origin", rig.origin.clone())],
+            Some(track.clone()),
+        )
+        .await;
+        assert_eq!(
+            a.json["errors"][0]["extensions"]["code"], "eck_throttled",
+            "{}",
+            a.text
+        );
+        assert!(a.headers.get("retry-after").is_some());
+        // after the window the counter is gone
+        rig.advance(901_000);
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("origin", rig.origin.clone())],
+            Some(track),
+        )
+        .await;
+        assert_eq!(
+            a.json["data"]["trackAnalytics"],
+            json!({"success": true}),
+            "{}",
+            a.text
+        );
+    });
 }

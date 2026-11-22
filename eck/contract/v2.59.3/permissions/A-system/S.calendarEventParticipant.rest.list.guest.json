@@ -1,0 +1,97 @@
+{
+  "case": "S.calendarEventParticipant.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventParticipants:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/calendarEventParticipants?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "calendarEventParticipants": [
+          {
+            "id": "0059d378-2850-44fc-940c-47396745ab6e",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'david.rodriguez@company.com':1",
+            "handle": "david.rodriguez@company.com",
+            "displayName": "David Rodriguez",
+            "isOrganizer": false,
+            "responseStatus": "ACCEPTED",
+            "calendarEventId": "20202020-031b-4e7c-8001-123456789cde",
+            "personId": null,
+            "workspaceMemberId": null
+          },
+          {
+            "id": "07c825a6-5642-46c9-ad60-67469fd2a181",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'jennifer.martinez@company.com':1",
+            "handle": "jennifer.martinez@company.com",
+            "displayName": "Jennifer Martinez",
+            "isOrganizer": false,
+            "responseStatus": "NEEDS_ACTION",
+            "calendarEventId": "20202020-030f-4e7c-8001-123456789cde",
+            "personId": null,
+            "workspaceMemberId": null
+          }
+        ]
+      },
+      "totalCount": 2064,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

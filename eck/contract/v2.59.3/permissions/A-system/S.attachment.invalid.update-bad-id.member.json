@@ -1,0 +1,47 @@
+{
+  "case": "S.attachment.invalid.update-bad-id.member",
+  "caller": "member (Member)",
+  "title": "update with an id that is not a UUID",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "invalid.update-bad-id",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Missing required argument: \"id\" (UUID)",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateAttachment:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAttachment(id:\"not-a-uuid\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAttachment": null
+      },
+      "errors": [
+        {
+          "message": "Missing required argument: \"id\" (UUID)",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

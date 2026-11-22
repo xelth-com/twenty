@@ -34,7 +34,7 @@ pub mod reply;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use anyhow::{bail, Context};
 use axum::http::header::{self, HeaderMap, HeaderName, HeaderValue};
@@ -70,7 +70,7 @@ const ENV_UPSTREAM: &str = crate::config::ENV_UPSTREAM;
 
 /// The root fields this layer answers (or refuses by name): a request with one of them is never
 /// forwarded, whatever else it says.
-pub const IDENTITY_FIELDS: [&str; 7] = [
+pub const IDENTITY_FIELDS: [&str; 8] = [
     "getPublicWorkspaceDataByDomain",
     "checkUserExists",
     "getLoginTokenFromCredentials",
@@ -78,6 +78,8 @@ pub const IDENTITY_FIELDS: [&str; 7] = [
     "signOut",
     "currentUserSessions",
     "renewToken",
+    // the sign-in page sends it before anybody is signed in (WP-066 review, decision 1): answered, nothing kept
+    "trackAnalytics",
 ];
 
 /// The configuration of native identity.
@@ -232,6 +234,9 @@ pub struct Identity {
     hasher: Argon2Hasher,
     clock: Clock,
     bridge: Option<Bridge>,
+    /// `trackAnalytics` before sign-in: how many were answered to each address (hashed) in the current window. In memory only: it
+    /// is the throttle, not a record of who sent what.
+    analytics: Mutex<HashMap<[u8; 32], (i64, u32)>>,
 }
 
 impl std::fmt::Debug for Identity {
@@ -401,6 +406,7 @@ impl Identity {
             hasher: Argon2Hasher::new(),
             clock,
             bridge,
+            analytics: Mutex::new(HashMap::new()),
         })
     }
 

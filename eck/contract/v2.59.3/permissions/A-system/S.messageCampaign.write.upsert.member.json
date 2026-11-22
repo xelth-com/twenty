@@ -1,0 +1,39 @@
+{
+  "case": "S.messageCampaign.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageCampaign:{id:\"c686a563-95c1-4ac6-ab3..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageCampaign(data:{id:\"c686a563-95c1-4ac6-ab30-2075da974184\",name:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageCampaign": {
+          "id": "c686a563-95c1-4ac6-ab30-2075da974184"
+        }
+      }
+    }
+  }
+}

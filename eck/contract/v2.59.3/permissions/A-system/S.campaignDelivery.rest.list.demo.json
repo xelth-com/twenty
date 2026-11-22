@@ -1,0 +1,38 @@
+{
+  "case": "S.campaignDelivery.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "campaignDelivery",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/campaignDeliveries?limit=2&depth=0"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"campaignDelivery\" are not readable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

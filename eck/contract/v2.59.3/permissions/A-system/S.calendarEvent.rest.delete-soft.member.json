@@ -1,0 +1,37 @@
+{
+  "case": "S.calendarEvent.rest.delete-soft.member",
+  "caller": "member (Member)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/calendarEvents/b2f9e06c-f9f2-4230-a9c8-e066c4578a4f?soft_delete=true"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

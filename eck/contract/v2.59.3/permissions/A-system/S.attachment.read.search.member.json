@@ -1,0 +1,54 @@
+{
+  "case": "S.attachment.read.search.member",
+  "caller": "member (Member)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"attachment\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "1c29692d-9b45-466c-8897-afb0eeee922d",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "f88e02d6-e0f9-4c8b-889c-49dc177627ab",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

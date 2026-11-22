@@ -1,0 +1,37 @@
+{
+  "case": "S.calendarEvent.write.deletemany.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCalendarEvents:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteCalendarEvents(filter:{id:{in:[\"081267dd-8545-4bb6-829a-ae9571cbd390\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteCalendarEvents": []
+      }
+    }
+  }
+}

@@ -38,6 +38,12 @@ sha2.workspace = true
 bytes = "1"
 futures-util = "0.3"
 
+[features]
+# Tests only: `Permissions::fixed_for_tests`, which gives every caller fixed permissions. The crate turns it on for its own tests (the
+# dev-dependency on itself below); no binary has it.
+test-hooks = []
+
 [dev-dependencies]
+crm-gateway = { path = ".", features = ["test-hooks"] }
 async-trait.workspace = true
 tempfile.workspace = true

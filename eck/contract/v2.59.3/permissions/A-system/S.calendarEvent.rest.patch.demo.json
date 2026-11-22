@@ -1,0 +1,40 @@
+{
+  "case": "S.calendarEvent.rest.patch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/calendarEvents/b2f9e06c-f9f2-4230-a9c8-e066c4578a4f",
+    "body": {
+      "title": "WP067A upd-r-demo"
+    }
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

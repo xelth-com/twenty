@@ -1,0 +1,64 @@
+{
+  "case": "S.messageParticipant.rest.post.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageParticipant:{id:\"d213f51f-4bcd-49fd-906..\", createdAt:\"2026-11-21T22:02:36.467Z\", updatedAt:\"2026-11-21T22:02:36.467Z\", deletedAt:null, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, position:-12, searchVector:\"'sys':2 'wp067a':1\", role:\"FROM\", handle:\"WP067A sys\", displayName:\"\", messageCampaignId:null, messageId:null, personId:null, workspaceMemberId:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/messageParticipants",
+    "body": {
+      "handle": "WP067A sys"
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createMessageParticipant": {
+          "id": "d213f51f-4bcd-49fd-9062-51119b366fc5",
+          "createdAt": "2026-11-21T22:02:36.467Z",
+          "updatedAt": "2026-11-21T22:02:36.467Z",
+          "deletedAt": null,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "position": -12,
+          "searchVector": "'sys':2 'wp067a':1",
+          "role": "FROM",
+          "handle": "WP067A sys",
+          "displayName": "",
+          "messageCampaignId": null,
+          "messageId": null,
+          "personId": null,
+          "workspaceMemberId": null
+        }
+      }
+    }
+  }
+}

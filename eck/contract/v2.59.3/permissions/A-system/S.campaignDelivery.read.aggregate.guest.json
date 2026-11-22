@@ -1,0 +1,47 @@
+{
+  "case": "S.campaignDelivery.read.aggregate.guest",
+  "caller": "guest (Guest)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "campaignDelivery",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{campaignDeliveries:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ campaignDeliveries { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "campaignDeliveries": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

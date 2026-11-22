@@ -123,7 +123,7 @@ fn role(f: &Fixtures, label: &str) -> RoleDef {
 
 fn run(f: &Fixtures, role: &RoleDef) -> Result<Computed, Refusal> {
     compute(
-        &Intrinsics::builtin().expect("table"),
+        &Intrinsics::builtin().expect("table").as_recorded(),
         role,
         &f.objects,
         &f.catalogue,

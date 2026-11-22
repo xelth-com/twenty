@@ -1,0 +1,39 @@
+{
+  "case": "S.agentChatThreadTarget.write.update.guest",
+  "caller": "guest (Guest)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "agentChatThreadTarget",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateAgentChatThreadTarget:{id:\"3c72f86d-bea2-4bb3-807..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateAgentChatThreadTarget(id:\"3c72f86d-bea2-4bb3-8072-b68e710eb6cc\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateAgentChatThreadTarget": {
+          "id": "3c72f86d-bea2-4bb3-8072-b68e710eb6cc"
+        }
+      }
+    }
+  }
+}
