@@ -357,6 +357,11 @@ async fn net(dir: PathBuf) {
             computed: &computed[case.caller],
             enforcement: intrinsics.enforcement(),
             universal: &universal,
+            caller: if case.caller == "key" {
+                crm_perm::CallerKind::Key
+            } else {
+                crm_perm::CallerKind::Session
+            },
             audit: Some(&audit),
         };
         let Ok(document) = parse(&case.query) else {

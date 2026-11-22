@@ -15,8 +15,8 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use crm_perm::{
-    compute, enforce, Access, Computed, Crossing, Decision, Envelope, FieldUse, FlagDef,
-    Intrinsics, ObjectDef, ObjectUse, OpKind, Position, RoleDef,
+    compute, enforce, enforce_as, Access, CallerKind, Computed, Crossing, Decision, Envelope,
+    FieldUse, FlagDef, Intrinsics, ObjectDef, ObjectUse, OpKind, Position, RoleDef,
 };
 use graphql_parser::query::{
     parse_query, Definition, OperationDefinition, Selection, SelectionSet, Value as Gv,
@@ -208,6 +208,7 @@ impl<'a> Meta<'a> {
             is_system: o["isSystem"].as_bool().expect("isSystem"),
             fields,
             filtered: Vec::new(),
+            relations: Vec::new(),
         }
     }
     fn use_filtered(&self, o: &Value, filtered: Vec<FieldUse>) -> ObjectUse {
@@ -594,6 +595,7 @@ fn access_of(b: &Built) -> Access {
         related: b.related.clone(),
         scope: b.scope.clone(),
         written: b.written.clone(),
+        written_relations: Vec::new(),
         crossings: b.crossings.clone(),
         ordered_through: Vec::new(),
         pointed_at: Vec::new(),
@@ -623,7 +625,8 @@ fn fixed_answers() -> Vec<String> {
             !matches!(
                 k.as_str(),
                 "object" | "field" | "api-read" | "api-write" | "not-allowed"
-            ) && v["message"].is_string()
+            ) && !k.starts_with("not-found-")
+                && v["message"].is_string()
         })
         .map(|(_, v)| serde_json::to_string(v).expect("json"))
         .collect()
@@ -671,6 +674,28 @@ fn table_key(kind: OpKind, many: bool) -> &'static str {
 
 /// Whether the table records this kind of operation on the root object as unsettled (a validation error that every caller met first,
 /// so that nothing shows whether permission or validation comes first).
+/// Whether the table marks this kind of operation on the root object as one a key meets differently from a session of its role.
+fn is_key_marked(access: &Access) -> bool {
+    let Some(root) = &access.root else {
+        return false;
+    };
+    let table = json("compat/permission-intrinsics.json");
+    table["enforcement"]["objects"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|o| o["universalIdentifier"] == root.universal_identifier.as_str())
+        .is_some_and(|o| o["key"][table_key(access.kind, access.many)].is_string())
+}
+
+fn caller_kind(caller: &str) -> CallerKind {
+    if caller == "key" {
+        CallerKind::Key
+    } else {
+        CallerKind::Session
+    }
+}
+
 fn is_unsettled(access: &Access) -> bool {
     let Some(root) = &access.root else {
         return false;
@@ -687,6 +712,7 @@ fn is_unsettled(access: &Access) -> bool {
 #[derive(Default, Debug)]
 struct Tally {
     unsettled: usize,
+    key_by_name: usize,
     cases: usize,
     allow: usize,
     refuse: usize,
@@ -749,7 +775,14 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
                 continue;
             }
             let access = access_of(&built);
-            let decision = enforce(computed, enf, &access);
+            let decision = enforce_as(computed, enf, caller_kind(&caller), &access);
+            if matches!(decision, Decision::Unsupported(_))
+                && caller == "key"
+                && is_key_marked(&access)
+            {
+                t.key_by_name += 1;
+                continue;
+            }
             if matches!(decision, Decision::Unsupported(_)) && is_unsettled(&access) {
                 t.unsettled += 1;
                 continue;
@@ -805,8 +838,8 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
         }
     }
     eprintln!(
-        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} REST (not served); {} wrong",
-        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.rest, t.wrong.len()
+        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} refused by name to a key (answered to its role's session otherwise), {} REST (not served); {} wrong",
+        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.key_by_name, t.rest, t.wrong.len()
     );
     assert!(
         t.wrong.is_empty(),

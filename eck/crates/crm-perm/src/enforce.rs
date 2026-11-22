@@ -89,6 +89,11 @@ pub struct ObjectUse {
     /// The fields the request **filters or orders** the object by (a refusal does not name the field: it is the plain object
     /// message), each once.
     pub filtered: Vec<FieldUse>,
+    /// The **relation fields** of this object the request goes through - a to-one or to-many selected under it, an ordering or a filter
+    /// through it - or whose join column it selects, filters by, orders by or aggregates (a join column belongs to its relation field:
+    /// it is listed here and not in `fields` / `filtered`). No recording covers a role that restricts a relation field: a request
+    /// that touches one is unsupported.
+    pub relations: Vec<FieldUse>,
 }
 
 /// Where in a filter a relation to another object is crossed.
@@ -150,8 +155,10 @@ pub struct Access {
     /// consult the permission on it (doc 13 rule 9, `noteTarget` pointing at a `rocket` the caller cannot read). Listed so that
     /// everything the executor touches is in the access; not asked.
     pub pointed_at: Vec<ObjectUse>,
-    /// The fields written on the root object (a foreign-key column is an ordinary field).
+    /// The fields written on the root object.
     pub written: Vec<FieldUse>,
+    /// The relation fields of the root object whose join column is written (a foreign-key column belongs to its relation field).
+    pub written_relations: Vec<FieldUse>,
     /// The objects a filter reaches through relations.
     pub crossings: Vec<Crossing>,
 }
@@ -255,6 +262,15 @@ impl TableKind {
     }
 }
 
+/// Who asks, as far as the table cares: a session of a member, or an API key. A key has the role it was issued with but is not a user:
+/// where the reference answers a key differently from a session of the same role (an object that needs a user), the table marks the cell
+/// and the rule refuses it by name for a key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CallerKind {
+    Session,
+    Key,
+}
+
 /// What the table says about one operation kind of a system object.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Rule {
@@ -283,6 +299,10 @@ struct Entry {
     /// The whole object is refused by name, with this reason.
     refused: Option<String>,
     rules: BTreeMap<TableKind, Rule>,
+    /// Kinds a key is answered differently in than a session of its role, with what the reference answered it: refused by name for a key.
+    key_differs: BTreeMap<TableKind, String>,
+    /// Per kind, the name of the answer the reference gives when the record the write names is not there (an object's own text).
+    not_found: BTreeMap<TableKind, String>,
 }
 
 /// The enforcement table: per system object and operation kind, what the reference does; and the reference's refusals in its
@@ -346,6 +366,8 @@ impl Enforcement {
                 }
             };
             let mut rules = BTreeMap::new();
+            let mut key_differs = BTreeMap::new();
+            let mut not_found = BTreeMap::new();
             let Some(map) = item.as_object() else {
                 return Err(Refusal(
                     "the enforcement table: an object is not a map".into(),
@@ -358,6 +380,43 @@ impl Enforcement {
                     key.as_str(),
                     "universalIdentifier" | "name" | "refused" | "recorded_cells"
                 ) {
+                    continue;
+                }
+                if key == "key" {
+                    let Some(map) = value.as_object() else {
+                        return Err(Refusal(format!(
+                            "the enforcement table: {uid} has a `key` that is not a map"
+                        )));
+                    };
+                    for (k, why) in map {
+                        let (Some(kind), Some(why)) = (TableKind::parse(k), why.as_str()) else {
+                            return Err(Refusal(format!(
+                                "the enforcement table: {uid} has a key entry {k:?} that is not a kind with a reason"
+                            )));
+                        };
+                        key_differs.insert(kind, why.to_owned());
+                    }
+                    continue;
+                }
+                if key == "not_found" {
+                    let Some(map) = value.as_object() else {
+                        return Err(Refusal(format!(
+                            "the enforcement table: {uid} has a `not_found` that is not a map"
+                        )));
+                    };
+                    for (k, name) in map {
+                        let (Some(kind), Some(name)) = (TableKind::parse(k), name.as_str()) else {
+                            return Err(Refusal(format!(
+                                "the enforcement table: {uid} has a not_found entry {k:?} that is not a kind with an answer"
+                            )));
+                        };
+                        if !answers.contains_key(name) {
+                            return Err(Refusal(format!(
+                                "the enforcement table: {uid} names the not-found answer {name}, which the table lacks"
+                            )));
+                        }
+                        not_found.insert(kind, name.to_owned());
+                    }
                     continue;
                 }
                 if key == "unsettled" {
@@ -413,7 +472,15 @@ impl Enforcement {
                 rules.insert(kind, rule);
             }
             if objects
-                .insert(uid.clone(), Entry { refused, rules })
+                .insert(
+                    uid.clone(),
+                    Entry {
+                        refused,
+                        rules,
+                        key_differs,
+                        not_found,
+                    },
+                )
                 .is_some()
             {
                 return Err(Refusal(format!("the enforcement table lists {uid} twice")));
@@ -434,6 +501,18 @@ impl Enforcement {
     /// Whether the table has an entry (a rule or a named refusal) for the object.
     pub fn knows(&self, universal_identifier: &str) -> bool {
         self.objects.contains_key(universal_identifier)
+    }
+
+    /// The answer the reference gives when the record a write of this kind names is not there, where the object has its own text.
+    pub fn not_found(
+        &self,
+        universal_identifier: &str,
+        kind: OpKind,
+        many: bool,
+    ) -> Option<&Value> {
+        let entry = self.objects.get(universal_identifier)?;
+        let name = entry.not_found.get(&TableKind::of(kind, many))?;
+        self.answers.get(name)
     }
 
     /// Why the table refuses the whole object by name, if it does.
@@ -492,6 +571,7 @@ fn role_allows(p: &ObjectPermissions, kind: TableKind) -> bool {
 fn check_object(
     computed: &Computed,
     table: &Enforcement,
+    caller: CallerKind,
     object: &ObjectUse,
     kind: TableKind,
 ) -> Verdict {
@@ -522,6 +602,14 @@ fn check_object(
                     "the system object {} is refused by name: {why}",
                     object.name
                 ));
+            }
+            if caller == CallerKind::Key {
+                if let Some(why) = e.key_differs.get(&kind) {
+                    return Verdict::Unsupported(format!(
+                        "a key is answered differently from a session of its role on the system object {} (the reference: {why}); refused by name for a key",
+                        object.name
+                    ));
+                }
             }
             match e.rules.get(&kind) {
                 Some(r) => r.clone(),
@@ -628,14 +716,57 @@ fn check_fields(
     Ok(())
 }
 
+/// A relation field (or join column) the request uses that the role restricts: unsupported. `used` are the relation fields gone through or
+/// read by their join column; `written` those whose join column is written (an uneditable one counts there too).
+fn check_relations(
+    computed: &Computed,
+    object: &ObjectUse,
+    used: &[FieldUse],
+    written: &[FieldUse],
+) -> Result<(), String> {
+    let Some(p) = permissions_of(computed, object) else {
+        return Err(format!(
+            "the role's permissions do not list the object {}",
+            object.name
+        ));
+    };
+    for f in used.iter().chain(written.iter()) {
+        if p.unreadable_fields.contains(&f.id) {
+            return Err(format!(
+                "the relation field `{}` of {} is restricted for this role; no recording covers a restricted relation field",
+                f.name, object.name
+            ));
+        }
+    }
+    for f in written {
+        if p.uneditable_fields.contains(&f.id) {
+            return Err(format!(
+                "the relation field `{}` of {} cannot be updated by this role; no recording covers a restricted relation field",
+                f.name, object.name
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn push(v: Value, denials: &mut Vec<Value>) {
     if !denials.contains(&v) {
         denials.push(v);
     }
 }
 
-/// Decides one request. See the module's clauses.
+/// Decides one request of a session. See the module's clauses.
 pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Decision {
+    enforce_as(computed, table, CallerKind::Session, access)
+}
+
+/// Decides one request. See the module's clauses.
+pub fn enforce_as(
+    computed: &Computed,
+    table: &Enforcement,
+    caller: CallerKind,
+    access: &Access,
+) -> Decision {
     // clause 1: the shape
     let search = access.kind == OpKind::Search;
     match (&access.root, search) {
@@ -676,13 +807,42 @@ pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Dec
     }
     let mut refused_objects: Vec<&str> = Vec::new();
     for (object, k, _) in &objects_checked {
-        match check_object(computed, table, object, *k) {
+        match check_object(computed, table, caller, object, *k) {
             Verdict::Pass => {}
             Verdict::Deny(v) => {
                 refused_objects.push(object.id.as_str());
                 push(v, &mut denials);
             }
             Verdict::Unsupported(why) => return Decision::Unsupported(why),
+        }
+    }
+
+    // a restricted relation field: no recording covers it (a role's field permission on a relation field, or on its join column)
+    for (object, _, is_root) in &objects_checked {
+        if refused_objects.contains(&object.id.as_str()) {
+            continue;
+        }
+        if let Err(why) = check_relations(
+            computed,
+            object,
+            &object.relations,
+            if *is_root {
+                &access.written_relations
+            } else {
+                &[]
+            },
+        ) {
+            return Decision::Unsupported(why);
+        }
+    }
+    for object in access
+        .crossings
+        .iter()
+        .map(|c| &c.object)
+        .chain(access.ordered_through.iter())
+    {
+        if let Err(why) = check_relations(computed, object, &object.relations, &[]) {
+            return Decision::Unsupported(why);
         }
     }
 
@@ -711,7 +871,7 @@ pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Dec
     // clause 7: the objects a filter reaches through relations
     let mut matches_nothing = false;
     for c in &access.crossings {
-        match check_object(computed, table, &c.object, TableKind::Read) {
+        match check_object(computed, table, caller, &c.object, TableKind::Read) {
             Verdict::Unsupported(why) => return Decision::Unsupported(why),
             Verdict::Deny(_) => {
                 if access.kind != OpKind::Read {
@@ -742,7 +902,7 @@ pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Dec
 
     // the objects an ordering reads through a relation: never recorded for a forbidden one
     for o in &access.ordered_through {
-        match check_object(computed, table, o, TableKind::Read) {
+        match check_object(computed, table, caller, o, TableKind::Read) {
             Verdict::Unsupported(why) => return Decision::Unsupported(why),
             Verdict::Deny(_) => {
                 return Decision::Unsupported(format!(

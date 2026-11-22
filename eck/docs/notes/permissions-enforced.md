@@ -66,7 +66,7 @@ five callers' answers equal what the four recorded `GetCurrentUser` say the role
   because their type is immutable"). A valid body would settle the first two (a blocklist entry of the caller's own member, a timeline entry
   with one target); that was not done in this run (a note for later). These kinds have no rule: `enforce` says unsupported.
 * the import key meets `UNAUTHENTICATED` / `INVALID_AUTH_CONTEXT` "Blocklist entries can only be managed by an authenticated user" on every
-  blocklist write after permission (`S.blocklist.write.update.key` ...): not a permission refusal, `enforce` allows it; the executor needs a user.
+  blocklist write on an existing row (`S.blocklist.write.update.key` ...) where the Admin session reaches the row: since the stage 2 review the table marks those cells and a key is refused by name there.
 * `S.agentChatThreadTarget.write.create.*`: `INTERNAL_SERVER_ERROR` ("An INSERT ... needs at least one column and one row") for all five. It is the
   weakest `role` cell: a store error can only come after the gate, but no valid create was recorded.
 
@@ -153,8 +153,8 @@ unit test. Part B of the contract directory (184 cases) is not in the table by t
   match-nothing filter; a filter through a forbidden relation under `or`/`not`, in an aggregate or in a write.
 * a role `compute` refuses (three of nine), roles with their own object or field permission shapes no recording has, row-level permissions,
   record sharing, private records, create-versus-update as separate permissions (all unchanged from WP-066 and doc 13 section 5).
-* whether a field permission on a relation field covers its foreign-key column (the test reader gives the column the relation field's id; no
-  recorded role restricts one).
+* a field permission on a relation field, or on its join column: a request that goes through such a relation or uses its join column is unsupported (stage 2,
+  section 7, review item 1); no recorded role restricts one.
 * `/rest` (not served natively).
 
 ## 5. Where the specification, and doc 13, were wrong or incomplete
@@ -210,10 +210,9 @@ permission on it (doc 13 rule 9), so they are listed and not asked.
 
 **Instruction 2, the safety net** (`crates/crm-exec/tests/store_calls.rs`, needs a copy of an imported store: `ECK_WP067_NET_STORE`). The store is wrapped; every table a
 statement binds and every record a batch changes is recorded; the recorded permission cases (GraphQL, 4,168 of the four directories of part A, now with the many forms) and
-the recorded record corpus (477 reads) run through the real executor for every caller. The gate keeps a test-only audit of every access it decided on. Result: **4,645
-cases, 0 wrong**: 2,149 answered with every table touched inside the access of its request; 429 refused and 42 unsupported by the rule with **no** table touched; 526
-answered by validation before the rule, none touched; 1,299 refused by name by the engine (not served, not imported, data-dependent), none outside the access; 200 not
-record requests. The same run compares the executor's own answers with the recordings: **2,717 equal** (the class, and for a refusal or a validation error the entry), 0
+the recorded record corpus (477 reads) run through the real executor for every caller. The gate keeps a test-only audit of every access it decided on. Result: **4,645 cases, 0 wrong**: 2,090 answered with every table touched inside the access of its request; 429 refused and 52 unsupported by the rule with **no** table touched; 526
+answered by validation before the rule, none touched; 1,348 refused by name by the engine (not served, not imported, data-dependent), none outside the access; 200 not
+record requests. The same run compares the executor's own answers with the recordings: **2,658 equal** (the class, and for a refusal or a validation error the entry), 0
 different - the offline table of part B, again, with the executor's access instead of the test reader's.
 
 **Instruction 3, `Position::Conjunctive`.** `Position::within(FilterOp)`: conjunctive only while every ancestor is `and` (or the filter's root); one `or` or `not` anywhere
@@ -249,15 +248,15 @@ workspace flags) and the computation of 48 objects; a release build was not meas
 
 | check | result |
 |---|---|
-| offline table, executor's access | 2,717 recorded permission cases equal, 0 different (`store_calls.rs`); the test reader's table: 5,558 cases of part A, 0 different (`enforced.rs`) |
-| twin per caller, our gateway against the reference's recordings (`perm-twin.mjs`, Admin, Member, Guest, the demo user, a key of ours with the Admin role, GraphQL: `/rest` is not served) | 4,168 cases: **equal 2,502** (refusals byte for byte, in the reference's key order), **same class 225** (past permission on both sides; the later-stage text differs: a required column, "Record not found" against the reference's own message, the key on a blocklist), **refused by name 1,441**, **different 0** |
+| offline table, executor's access | 2,658 recorded permission cases equal, 0 different (`store_calls.rs`); the test reader's table: 5,558 cases of part A, 0 different (`enforced.rs`) |
+| twin per caller, our gateway against the reference's recordings (`perm-twin.mjs`, Admin, Member, Guest, the demo user, a key of ours with the Admin role, GraphQL: `/rest` is not served) | 4,168 cases: **equal 2,518** (refusals byte for byte, in the reference's key order), **same class, other text 0**, **refused by name 1,650**, **different 0** |
 | what everything created was left as | live and soft-deleted counts of all 48 objects before and after the twin: **equal, 0 objects different** |
-| the refused by name, by reason | object not imported or not served 819; search 200; upsert 150; viewer-scoped 101; merge of an ordinary object 50; no rule for the kind (the unsettled ones) 42; group-by 35; a relation in a filter, to-many order, withheld field 33; a NOT NULL column 11 |
+| the refused by name, by reason | object not imported or not served 819; search 200; upsert 150; viewer-scoped 101; needs a fixture row this engine refuses to create 150; merge of an ordinary object 50; a required relation left empty 49; no rule for the kind (unsettled) 48; group-by 35; a relation in a filter, to-many order, withheld field 33; `messageListMember` several NOT NULL 11; a key answered differently from a session of its role 4 |
 | state replay (`native-state-replay.mjs --b-key-file`, key of ours) | 93 reads: **equal 93**, refused 0, forwarded 0, different 0 |
 | record replay (`native-replay.mjs --identity`, the demo user) | **equal 390, unsupported 92, different 2** of 484; the two are `FindManyWorkflowRuns` and `AggregateWorkflowRuns`, whose totals the reference moved by itself; the 92 refusals are the ones of WP-066 (viewer-scoped objects 83, withheld `calendarEvent.title` 2, signed file urls 6, a to-many with no stated order 1): **none of the 92 became an equal answer**, because none of them is the role's: the demo user's restrictions change no recorded read of this corpus; the first run before the re-import of `company` and `workflowRun` into the store copy (a stray row of another package's check) showed 53 differences, all of them that row and the moved runs |
-| twin writes (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours named `eck-r1-test`, the demo member signed in at the gateway) | **sent 593, equal 564, refused 29 by name, different 0; read-backs 261, equal 261; clean-up 16 destroy calls, records left on either side 0** |
-| first boot (`first-boot.mjs`) | the demo user and Guest, signed in at the gateway with no reference: the People table shows **80 rows** and 1,200 in the header for both; API requests demo 55 (native 33, answered by identity 10, refused by name 10, 2 streams), Guest 47 (native 31, identity 10, refused by name 4, 2 streams); the by-name refusals are WP-066's (connected accounts, message and calendar channels, the front component by id, the workspace member's chat participants); no `TrackAnalytics` refusal any more; the two console messages are React's `HydrateFallback` warnings (`first-boot-demo.json`, `first-boot-guest.json`) |
-| tests | `cargo test`: crm-perm 50 + 1 unit, crm-core 174, crm-exec 79 (+ the store-call test, which needs its store), crm-gateway 127, crm-state and crm-import 57: **0 failed**; `cargo fmt --check` and `cargo clippy --all-targets -D warnings` clean on crm-core, crm-exec, crm-gateway, crm-perm |
+| twin writes (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours named `eck-r1-test`, the demo member signed in at the gateway) | **repeated after the review's changes: sent 593, equal 564, refused 29 by name, different 0; read-backs 261, equal 261; clean-up 16 destroy calls, records left on either side 0** |
+| first boot (`first-boot.mjs`) | the demo user, signed in at the gateway with no reference, after the review's changes: the People table shows **80 rows**; API requests 55 (native 33, answered by identity 10, refused by name 10, 2 streams); the by-name refusals are WP-066's (connected accounts, message and calendar channels, the front component by id, the workspace member's chat participants); the two console messages are React's `HydrateFallback` warnings (`first-boot-demo.json`; Guest's, from the first stage-2 run, is `first-boot-guest.json`) |
+| tests | `cargo test`: crm-perm 27 + 24 + 1 unit, crm-core 174, crm-exec 80 (+ the store-call test, which needs its store: run, above), crm-gateway 127, crm-state and crm-import 57: **0 failed**; `cargo fmt --check` and `cargo clippy --all-targets -D warnings` clean on crm-core, crm-exec, crm-gateway, crm-perm |
 | fork guard, secret search | `check-fork-diff.sh` OK; the credential search over what is committed: no hit |
 
 **The reference, after stage 2.** The counts of all 48 objects equal the counts of the end of stage 1 (`counts-wp067-stage2-after.json`) except `workflowRun`, +2, which the
@@ -266,8 +265,44 @@ entries - and they were found (by the marker of the run and by the rule of the o
 sign-in or a failed sign-out (the system-many chunk and the counts print their own count: 0 failed sign-ins).
 
 **Named differences** (by design, each in the data or the notes above): the told `GetCurrentUser` answers `AI` off, and `IS_MCP_SERVERS_ENABLED` and `CUSTOM_ROLES` `false`; the
-key meets no `UNAUTHENTICATED` on the blocklist (the reference needs a user for it: `S.blocklist.write.*.key`); later-stage error texts (`INTERNAL_SERVER_ERROR` of an empty
-insert against a not-null message, `Blocklist item not found` against `Record not found`); the refusals by name above.
+the refusals by name above (a key on a blocklist write is one of them). There is no other difference of text: an answer whose text differs from the reference's is a wrong answer, and each such kind is data in the table or refused by name (review items 2 and 3).
+
+**Stage 2 review (seven items).**
+
+1. **A restricted relation field (fail-open, fixed).** `ObjectUse::relations` lists the relation fields of an object the request goes through (a to-one or to-many selected under it, an ordering or a
+   filter through it) or whose join column it selects, filters by, orders by or aggregates; `Access::written_relations` those whose join column is written. A join key is in `relations` and **not** in
+   `fields` / `filtered` / `written`. `enforce`: a relation field in the object's unreadable set (any use), or in its uneditable set (a written join column), is `Unsupported`, naming the field and saying no
+   recording covers a restricted relation field. No recording covers one in either set (the uneditable sets of the table are the text-search vector and, for the denied and read-only objects, everything, refused at
+   the object first), so nothing of the recorded table moved. Tests: the pure rule (`a_restricted_relation_field_is_unsupported_in_every_use_by_the_rule_itself`) and the executor, over a synthetic role with the two
+   recorded field-permission shapes put on a relation field (`a_restricted_relation_field_is_refused_by_name_in_every_use_...`): the to-one selected, the join column selected / filtered / ordered by, an ordering
+   through the relation, the reverse to-many selected with the restriction on that side, the join column written - each refused by name with no store call under "cannot read nor update"; under "cannot update" only the
+   written join column is; with no restriction all seven are answered and their accesses name the relation field.
+2. **A key is not a user where the reference says so.** `derive-enforcement.mjs` compares, for every object and kind, the key's cell with the Admin session's (the same role). Cells that differ: **4**, all
+   `blocklist` on an existing row - update, soft-delete, restore, destroy: the session reaches the row (`NOT_FOUND`), the key meets `UNAUTHENTICATED` / `INVALID_AUTH_CONTEXT` "Blocklist entries can only be managed by an
+   authenticated user". (The key's other cells that differ are in kinds already refused to everybody: blocklist create / many forms / upsert, and the viewer-scoped objects.) The table marks them (`key`), `Gate::caller`
+   says whether the caller is a key (`CallerKind`, from `Authenticated`), and `enforce_as` refuses them **by name** for a key; the session is unchanged. A chosen by-name rather than the recorded entry: the entry is
+   about a user the key does not have, and a key issued for such an object is a different request.
+3. **The 225 same-class answers of other text** (before: 225; now 0). Breakdown and what each became:
+
+   | object, kinds | count | ours | theirs | became |
+   |---|---|---|---|---|
+   | `blocklist` update, soft-delete, restore, destroy of a missing row | 16 | `Record not found` | `Blocklist item not found` (subCode `RECORD_NOT_FOUND`, user text "Blocklist item not found.") | **data**: the object's own not-found entry is in the table (`not_found`), the executor answers it for that object and kind |
+   | `agentChatThreadTarget` create | 5 | `null value in column "threadId" ... not-null` | `INTERNAL_SERVER_ERROR` "An INSERT ... needs at least one column and one row" | **refused by name** (the reference's own internal error: the table marks the kind unsettled) |
+   | create / create-many of `agentChatThreadTarget`, `calendarEventParticipant`, `calendarEventTarget`, `messageParticipant`, `messageThreadTarget` (and the fixture row) | 49 | not-null on the join column (`threadId`, `calendarEventId`, `messageId`, `messageThreadId`) | the reference **creates** the record with its required relation empty | **refused by name**: the engine's NOT NULL check on a join column is no longer answered, it is `Unsupported` (`write.rs` `finish`) |
+   | find-one, update, soft-delete, restore, destroy of those five objects and `messageListMember` on the reference's fixture row | 150 | `Record not found` | answered (the reference's fixture row exists) | **by name, by cause**: the row the cell needs is one this engine refuses to create; `perm-twin.mjs` counts such a cell as refused by name with that reason, never as equal |
+
+   The cost of the last two rows: creating a record of those objects with its parent missing is refused by name, where the reference stores it; with the parent present it is unchanged.
+4. **`Permissions::fixed_for_tests`** and its `fixed` field and branch in `computed_of` are behind the cargo feature `test-hooks` (the crate's own tests enable it through a dev-dependency on itself; no
+   binary has it). `Gate::audit` stays (it only records).
+5. **`gate_of`** returns `Result<Option<Gate>, String>`: a caller whose permissions were computed and a missing table is a refusal (`the permission table is not set up`), never an ungated run. A WARN at
+   start-up says that records are served with native identity off (who asks is not checked, permissions are not enforced).
+6. **`read_access_with`**: an ordering term with an empty `leaf.path` is refused by name (`an ordering term that names no field`), no longer skipped. (The compilers make a path from a key, so no request has one.)
+7. **The two workflow runs on the reference (+2).** `1bd58b91-3efb-4d44-8232-c51e2981cf93` (created 2026-11-22T01:03:02Z, run #666) and `1d772930-3871-4e64-bc9b-755475ba307d` (01:04:56Z, run #689), both "Create company when
+   adding a new person", FAILED, whose trigger persons ("Ada Lovelace" and one with no name) were created by the key `eck-r1-test` - the first steps of the twin-write run, which sends recorded
+   cases that carry no marker. They were **ours**; destroyed, and the counts of all 48 objects were taken again: equal to the end of stage 1 (`counts-wp067-stage2-after.json`).
+
+**Did the write path that ordinary objects run through change?** Yes (the NOT NULL branch of `finish`, the object's not-found text in `change`, and the gate's reads of relation fields): the twin-write run was repeated against the reference
+(593 sent, 564 equal, 29 refused by name, 0 different; its side effects on the reference - 52 workflow runs of its records, 137 timeline entries, and one more run its sweep missed (`a2ac5680-198f-42a4-b460-853f0835a0a4`, created 2026-11-22T02:19:29Z) - were destroyed, and the counts of all 48 objects equal those of the end of stage 1).
 
 **Open for the supervisor.**
 

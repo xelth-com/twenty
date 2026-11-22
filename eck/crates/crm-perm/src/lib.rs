@@ -37,8 +37,8 @@
 mod enforce;
 
 pub use enforce::{
-    enforce, Access, Crossing, Decision, Denial, Enforcement, Envelope, FieldUse, FilterOp,
-    ObjectUse, OpKind, Position,
+    enforce, enforce_as, Access, CallerKind, Crossing, Decision, Denial, Enforcement, Envelope,
+    FieldUse, FilterOp, ObjectUse, OpKind, Position,
 };
 
 use std::collections::{BTreeMap, BTreeSet};

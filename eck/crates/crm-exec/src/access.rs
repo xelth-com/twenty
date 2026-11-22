@@ -7,9 +7,13 @@
 //! ([`Term`]s, also through a relation), the keys of the `data` it writes, and the objects a foreign key points at (their
 //! existence is checked: the reference does not consult their permission, doc 13 rule 9, so they are listed but not asked).
 //!
+//! A **relation field** is not an ordinary field: going through it (selecting it, ordering or filtering through it) or using its
+//! join column (selecting, filtering, ordering, aggregating, writing `companyId`) puts it in the `relations` of its object, and
+//! the rule refuses a role that restricts it by name: no recording covers one.
+//!
 //! [`Gate`] holds the caller's computed permissions and the enforcement table; [`Executor::decide`] asks
-//! [`crm_perm::enforce`] and turns its decision into what the executor does: go on, answer the refusal, answer an empty page, or
-//! refuse by name. With no gate the executor behaves as before (development tools and tests).
+//! [`crm_perm::enforce_as`] and turns its decision into what the executor does: go on, answer the refusal, answer an empty page,
+//! or refuse by name. With no gate the executor behaves as before (development tools and tests).
 
 use std::collections::HashMap;
 
@@ -18,8 +22,8 @@ use crm_core::metadata::ObjectMetadata;
 use crm_core::order::Term;
 use crm_core::select::{ConnectionPlan, NodeItem, NodePlan};
 use crm_perm::{
-    enforce, Access, Computed, Crossing, Decision, Enforcement, FieldUse, FilterOp, ObjectUse,
-    OpKind, Position,
+    enforce_as, Access, CallerKind, Computed, Crossing, Decision, Enforcement, FieldUse, FilterOp,
+    ObjectUse, OpKind, Position,
 };
 use serde_json::Value;
 use uuid::Uuid;
@@ -34,6 +38,8 @@ pub struct Gate<'a> {
     pub enforcement: &'a Enforcement,
     /// Per object of the workspace, its `universalIdentifier` (the key of the enforcement table).
     pub universal: &'a HashMap<Uuid, String>,
+    /// A session or an API key: a key has its role but is not a user.
+    pub caller: CallerKind,
     /// A test's record of every access the rule decided on, and whether it was let through (`true`) or not. `None` in a gateway.
     pub audit: Option<&'a std::sync::Mutex<Vec<(Access, bool)>>>,
 }
@@ -53,9 +59,17 @@ fn unsupported<T>(message: impl Into<String>) -> Result<T, ExecError> {
     Err(ExecError::Unsupported(message.into()))
 }
 
-/// The field a stored key stands for in `object`: the name of a field, or the join column of a relation (an ordinary field of
-/// the relation, doc 13 rule 9). The table is the one the filter and order compilers resolve keys with.
-pub(crate) fn field_of_key(object: &ObjectMetadata, key: &str) -> Result<FieldUse, ExecError> {
+/// What a stored key stands for in an object.
+pub(crate) enum Key {
+    /// A field (its own name).
+    Field(FieldUse),
+    /// The join column of a relation field: it belongs to the relation field, which is what is asked about.
+    Relation(FieldUse),
+}
+
+/// The field or relation field a stored key stands for in `object`. The table is the one the filter and order compilers resolve keys
+/// with.
+pub(crate) fn key_of(object: &ObjectMetadata, key: &str) -> Result<Key, ExecError> {
     let entries = key_entries(object);
     let Some(entry) = entries.iter().find(|entry| entry.key == key) else {
         return unsupported(format!(
@@ -63,18 +77,47 @@ pub(crate) fn field_of_key(object: &ObjectMetadata, key: &str) -> Result<FieldUs
             object.name_singular
         ));
     };
-    Ok(FieldUse {
+    let field = FieldUse {
         id: entry.field.id.to_string(),
-        name: match entry.kind {
-            KeyKind::Join => entry.key.clone(),
-            _ => entry.field.name.clone(),
-        },
+        name: entry.field.name.clone(),
+    };
+    Ok(match entry.kind {
+        KeyKind::Join => Key::Relation(field),
+        _ => Key::Field(field),
     })
+}
+
+/// The relation field a join column belongs to.
+fn relation_of_join(object: &ObjectMetadata, join_key: &str) -> Result<FieldUse, ExecError> {
+    match key_of(object, join_key)? {
+        Key::Relation(field) => Ok(field),
+        Key::Field(_) => unsupported(format!(
+            "the join key `{join_key}` of `{}` is not the join column of a relation",
+            object.name_singular
+        )),
+    }
 }
 
 fn push(into: &mut Vec<FieldUse>, field: FieldUse) {
     if !into.contains(&field) {
         into.push(field);
+    }
+}
+
+/// What is used of one object: the fields (named), the relation fields.
+#[derive(Default)]
+pub(crate) struct Used {
+    fields: Vec<FieldUse>,
+    relations: Vec<FieldUse>,
+}
+
+impl Used {
+    fn key(&mut self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
+        match key_of(object, key)? {
+            Key::Field(f) => push(&mut self.fields, f),
+            Key::Relation(f) => push(&mut self.relations, f),
+        }
+        Ok(())
     }
 }
 
@@ -84,7 +127,7 @@ impl Executor<'_> {
         let Some(gate) = self.gate else {
             return Ok(Gated::Open);
         };
-        let outcome = match enforce(gate.computed, gate.enforcement, access) {
+        let outcome = match enforce_as(gate.computed, gate.enforcement, gate.caller, access) {
             Decision::Allow => Ok(Gated::Open),
             Decision::Refuse(denial) => Ok(Gated::Refused(denial.entry)),
             Decision::MatchNothing => Ok(Gated::MatchNothing),
@@ -98,11 +141,22 @@ impl Executor<'_> {
         outcome
     }
 
+    /// What the reference answers when the record a write names is not there: its standard entry, or - where the enforcement table
+    /// records one for this object and kind (`blocklist` says `Blocklist item not found`) - the object's own.
+    pub(crate) fn not_found_of(&self, object: &ObjectMetadata, kind: OpKind) -> Value {
+        self.gate
+            .and_then(|gate| {
+                let uid = gate.universal.get(&object.id)?;
+                gate.enforcement.not_found(uid, kind, false).cloned()
+            })
+            .unwrap_or_else(crate::record_not_found)
+    }
+
     /// An object as the rule sees it.
     pub(crate) fn object_use(
         &self,
         object: &ObjectMetadata,
-        fields: Vec<FieldUse>,
+        used: Used,
         filtered: Vec<FieldUse>,
     ) -> Result<ObjectUse, ExecError> {
         let Some(gate) = self.gate else {
@@ -119,8 +173,9 @@ impl Executor<'_> {
             universal_identifier: universal.clone(),
             name: object.name_singular.clone(),
             is_system: object.is_system,
-            fields,
+            fields: used.fields,
             filtered,
+            relations: used.relations,
         })
     }
 
@@ -131,28 +186,47 @@ impl Executor<'_> {
         }
     }
 
-    /// The fields a record plan selects, by name (a refusal names them), and, pushed to `related`, the objects of the relations it
-    /// loads with what is selected of them - at every depth.
+    /// What a record plan selects of its object - the fields, by name (a refusal names them), and the relation fields it goes through
+    /// or reads the join column of - and, pushed to `related`, the objects of the relations it loads with what is selected of them, at
+    /// every depth.
     fn node_fields(
         &self,
         plan: &NodePlan,
         related: &mut Vec<ObjectUse>,
-    ) -> Result<Vec<FieldUse>, ExecError> {
+    ) -> Result<Used, ExecError> {
         let object = self.object_of(plan.object_id)?;
-        let mut fields = Vec::new();
+        let mut used = Used::default();
         for item in &plan.items {
             match item {
                 NodeItem::Value { stored_key, .. }
                 | NodeItem::Composite { stored_key, .. }
-                | NodeItem::Files { stored_key, .. } => {
-                    push(&mut fields, field_of_key(object, stored_key)?);
-                }
-                NodeItem::Relation { target, .. } => {
+                | NodeItem::Files { stored_key, .. } => used.key(object, stored_key)?,
+                NodeItem::Relation {
+                    join_key, target, ..
+                } => {
+                    push(&mut used.relations, relation_of_join(object, join_key)?);
                     let target_object = self.object_of(target.object_id)?;
                     let inner = self.node_fields(target, related)?;
                     related.push(self.object_use(target_object, inner, Vec::new())?);
                 }
                 NodeItem::ToMany(many) => {
+                    // the relation field of this object the to-many is selected through
+                    let Some(field) = object
+                        .field_by_name(&many.field)
+                        .filter(|f| f.field_type.is_relation())
+                    else {
+                        return unsupported(format!(
+                            "the to-many `{}` selected in `{}` is not a relation field this server can name, so no permission can be asked about it",
+                            many.field, object.name_singular
+                        ));
+                    };
+                    push(
+                        &mut used.relations,
+                        FieldUse {
+                            id: field.id.to_string(),
+                            name: field.name.clone(),
+                        },
+                    );
                     let target_object = self.object_of(many.target)?;
                     let inner = self.connection_fields(target_object, &many.connection, related)?;
                     related.push(self.object_use(target_object, inner, Vec::new())?);
@@ -160,28 +234,28 @@ impl Executor<'_> {
                 NodeItem::Typename { .. } => {}
             }
         }
-        Ok(fields)
+        Ok(used)
     }
 
-    /// The fields a connection plan reads of `object`: those of its node and the columns of its aggregates.
+    /// What a connection plan reads of `object`: those of its node and the columns of its aggregates.
     fn connection_fields(
         &self,
         object: &ObjectMetadata,
         connection: &ConnectionPlan,
         related: &mut Vec<ObjectUse>,
-    ) -> Result<Vec<FieldUse>, ExecError> {
-        let mut fields = match connection.node_plan() {
+    ) -> Result<Used, ExecError> {
+        let mut used = match connection.node_plan() {
             Some(node) => self.node_fields(node, related)?,
-            None => Vec::new(),
+            None => Used::default(),
         };
         for (_, aggregate) in connection.aggregates() {
             for column in &aggregate.columns {
                 if let Some(key) = column.first() {
-                    push(&mut fields, field_of_key(object, key)?);
+                    used.key(object, key)?;
                 }
             }
         }
-        Ok(fields)
+        Ok(used)
     }
 
     /// The access of a find-many.
@@ -194,7 +268,7 @@ impl Executor<'_> {
         terms: &[Term],
     ) -> Result<Access, ExecError> {
         let mut related = Vec::new();
-        let fields = self.connection_fields(object, connection, &mut related)?;
+        let used = self.connection_fields(object, connection, &mut related)?;
         let kind = if !connection.wants_rows() && !connection.aggregates().is_empty() {
             OpKind::Aggregate
         } else {
@@ -203,7 +277,7 @@ impl Executor<'_> {
         self.read_access_with(
             object,
             kind,
-            fields,
+            used,
             related,
             filter_value,
             filter_fields,
@@ -220,11 +294,11 @@ impl Executor<'_> {
         filter_fields: &[String],
     ) -> Result<Access, ExecError> {
         let mut related = Vec::new();
-        let fields = self.node_fields(plan, &mut related)?;
+        let used = self.node_fields(plan, &mut related)?;
         self.read_access_with(
             object,
             OpKind::Read,
-            fields,
+            used,
             related,
             filter_value,
             filter_fields,
@@ -237,7 +311,7 @@ impl Executor<'_> {
         &self,
         object: &ObjectMetadata,
         kind: OpKind,
-        fields: Vec<FieldUse>,
+        mut used: Used,
         related: Vec<ObjectUse>,
         filter_value: Option<&Value>,
         filter_fields: &[String],
@@ -245,33 +319,58 @@ impl Executor<'_> {
     ) -> Result<Access, ExecError> {
         let mut filtered = Vec::new();
         for key in filter_fields {
-            push(&mut filtered, field_of_key(object, key)?);
+            match key_of(object, key)? {
+                Key::Field(f) => push(&mut filtered, f),
+                Key::Relation(f) => push(&mut used.relations, f),
+            }
         }
         let mut ordered_through = Vec::new();
         for term in terms {
             let Some(key) = term.leaf.path.first() else {
-                continue;
+                return unsupported(
+                    "an ordering term that names no field: what it reads cannot be asked about",
+                );
             };
             match &term.via {
-                None => push(&mut filtered, field_of_key(object, key)?),
+                None => match key_of(object, key)? {
+                    Key::Field(f) => push(&mut filtered, f),
+                    Key::Relation(f) => push(&mut used.relations, f),
+                },
                 Some(via) => {
+                    // the ordering goes through the relation of this object, and reads a field of the object it points at
+                    push(
+                        &mut used.relations,
+                        relation_of_join(object, &via.join_key)?,
+                    );
                     let target = self.object_of(via.target)?;
-                    let field = field_of_key(target, key)?;
-                    ordered_through.push(self.object_use(target, Vec::new(), vec![field])?);
+                    let mut inner = Used::default();
+                    let mut ordered = Vec::new();
+                    match key_of(target, key)? {
+                        Key::Field(f) => push(&mut ordered, f),
+                        Key::Relation(f) => push(&mut inner.relations, f),
+                    }
+                    ordered_through.push(self.object_use(target, inner, ordered)?);
                 }
             }
         }
         let mut crossings = Vec::new();
         if let Some(value) = filter_value {
-            self.filter_crossings(object, value, Position::Conjunctive, &mut crossings)?;
+            self.filter_crossings(
+                object,
+                value,
+                Position::Conjunctive,
+                &mut crossings,
+                &mut used.relations,
+            )?;
         }
         Ok(Access {
             kind,
             many: false,
-            root: Some(self.object_use(object, fields, filtered)?),
+            root: Some(self.object_use(object, used, filtered)?),
             related,
             scope: Vec::new(),
             written: Vec::new(),
+            written_relations: Vec::new(),
             crossings,
             ordered_through,
             pointed_at: Vec::new(),
@@ -280,7 +379,8 @@ impl Executor<'_> {
 
     /// The objects a filter reaches through relations, each with the fields it filters it by and the position it was met at. A
     /// crossing is conjunctive only while **every** ancestor of it in the filter is `and` or the filter's root; one `or` or `not`
-    /// anywhere above makes it non-conjunctive for good ([`Position::within`]).
+    /// anywhere above makes it non-conjunctive for good ([`Position::within`]). The relation fields of `object` the filter goes
+    /// through are pushed to `relations`.
     ///
     /// The filter compiler refuses a relation in a filter today (so a request with one never gets here); the walk is kept so that
     /// the access is right by construction the day it does not.
@@ -290,11 +390,12 @@ impl Executor<'_> {
         value: &Value,
         position: Position,
         out: &mut Vec<Crossing>,
+        relations: &mut Vec<FieldUse>,
     ) -> Result<(), ExecError> {
         match value {
             Value::Array(items) => {
                 for item in items {
-                    self.filter_crossings(object, item, position, out)?;
+                    self.filter_crossings(object, item, position, out, relations)?;
                 }
             }
             Value::Object(map) => {
@@ -306,23 +407,36 @@ impl Executor<'_> {
                         _ => None,
                     };
                     if let Some(op) = op {
-                        self.filter_crossings(object, inner, position.within(op), out)?;
+                        self.filter_crossings(object, inner, position.within(op), out, relations)?;
                         continue;
                     }
-                    let relation = object
+                    let field = object
                         .field_by_name(key)
-                        .filter(|field| field.field_type.is_relation())
-                        .and_then(|field| field.relation.as_ref())
-                        .and_then(|relation| relation.target_object_id);
-                    let Some(target_id) = relation else {
+                        .filter(|field| field.field_type.is_relation());
+                    let Some(field) = field else {
+                        continue;
+                    };
+                    push(
+                        relations,
+                        FieldUse {
+                            id: field.id.to_string(),
+                            name: field.name.clone(),
+                        },
+                    );
+                    let Some(target_id) = field
+                        .relation
+                        .as_ref()
+                        .and_then(|relation| relation.target_object_id)
+                    else {
                         continue;
                     };
                     let target = self.object_of(target_id)?;
                     let mut filtered = Vec::new();
-                    self.filter_keys(target, inner, &mut filtered);
-                    self.filter_crossings(target, inner, position, out)?;
+                    let mut inner_used = Used::default();
+                    self.filter_keys(target, inner, &mut filtered, &mut inner_used.relations);
+                    self.filter_crossings(target, inner, position, out, &mut inner_used.relations)?;
                     out.push(Crossing {
-                        object: self.object_use(target, Vec::new(), filtered)?,
+                        object: self.object_use(target, inner_used, filtered)?,
                         position,
                     });
                 }
@@ -333,19 +447,29 @@ impl Executor<'_> {
     }
 
     /// The keys of the object a filter object names at its own level (below `and`, `or` and `not`, not through relations).
-    fn filter_keys(&self, object: &ObjectMetadata, value: &Value, out: &mut Vec<FieldUse>) {
+    fn filter_keys(
+        &self,
+        object: &ObjectMetadata,
+        value: &Value,
+        out: &mut Vec<FieldUse>,
+        relations: &mut Vec<FieldUse>,
+    ) {
         match value {
             Value::Array(items) => {
                 for item in items {
-                    self.filter_keys(object, item, out);
+                    self.filter_keys(object, item, out, relations);
                 }
             }
             Value::Object(map) => {
                 for (key, inner) in map {
                     if matches!(key.as_str(), "and" | "or" | "not") {
-                        self.filter_keys(object, inner, out);
-                    } else if let Ok(field) = field_of_key(object, key) {
-                        push(out, field);
+                        self.filter_keys(object, inner, out, relations);
+                    } else {
+                        match key_of(object, key) {
+                            Ok(Key::Field(f)) => push(out, f),
+                            Ok(Key::Relation(f)) => push(relations, f),
+                            Err(_) => {}
+                        }
                     }
                 }
             }
@@ -367,8 +491,9 @@ impl Executor<'_> {
         filter_fields: &[String],
     ) -> Result<Access, ExecError> {
         let mut related = Vec::new();
-        let fields = self.node_fields(plan, &mut related)?;
+        let mut used = self.node_fields(plan, &mut related)?;
         let mut written = Vec::new();
+        let mut written_relations = Vec::new();
         let mut pointed_at = Vec::new();
         let entries = key_entries(object);
         for key in written_keys {
@@ -380,7 +505,10 @@ impl Executor<'_> {
                     object.name_singular
                 ));
             };
-            push(&mut written, field_of_key(object, key)?);
+            match key_of(object, key)? {
+                Key::Field(f) => push(&mut written, f),
+                Key::Relation(f) => push(&mut written_relations, f),
+            }
             if entry.kind == KeyKind::Join {
                 if let Some(target) = entry
                     .field
@@ -389,7 +517,7 @@ impl Executor<'_> {
                     .and_then(|relation| relation.target_object_id)
                 {
                     let target_object = self.object_of(target)?;
-                    let target_use = self.object_use(target_object, Vec::new(), Vec::new())?;
+                    let target_use = self.object_use(target_object, Used::default(), Vec::new())?;
                     if !pointed_at.contains(&target_use) {
                         pointed_at.push(target_use);
                     }
@@ -398,19 +526,29 @@ impl Executor<'_> {
         }
         let mut filtered = Vec::new();
         for key in filter_fields {
-            push(&mut filtered, field_of_key(object, key)?);
+            match key_of(object, key)? {
+                Key::Field(f) => push(&mut filtered, f),
+                Key::Relation(f) => push(&mut used.relations, f),
+            }
         }
         let mut crossings = Vec::new();
         if let Some(value) = filter_value {
-            self.filter_crossings(object, value, Position::Conjunctive, &mut crossings)?;
+            self.filter_crossings(
+                object,
+                value,
+                Position::Conjunctive,
+                &mut crossings,
+                &mut used.relations,
+            )?;
         }
         Ok(Access {
             kind,
             many,
-            root: Some(self.object_use(object, fields, filtered)?),
+            root: Some(self.object_use(object, used, filtered)?),
             related,
             scope: Vec::new(),
             written,
+            written_relations,
             crossings,
             ordered_through: Vec::new(),
             pointed_at,

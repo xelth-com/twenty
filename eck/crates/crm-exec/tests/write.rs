@@ -209,7 +209,13 @@ struct Rig {
 }
 
 async fn rig_with(wrap: impl FnOnce(StandaloneStore) -> Arc<dyn Store>) -> Rig {
-    let defs = definitions();
+    rig_with_definitions(definitions(), wrap).await
+}
+
+async fn rig_with_definitions(
+    defs: Value,
+    wrap: impl FnOnce(StandaloneStore) -> Arc<dyn Store>,
+) -> Rig {
     let workspace = workspace_from_api_json(&defs).unwrap();
     let store = wrap(
         StandaloneStore::in_memory(StoreOptions::default())
@@ -1294,7 +1300,15 @@ mod permission {
     async fn gated() -> Gated {
         let seen = Arc::new(Mutex::new(Vec::new()));
         let shared = seen.clone();
-        let rig = rig_with(move |s| {
+        // the definitions with the two sides of person.company / company.people pointing at each other (the plain ones do not: a
+        // to-many selection is refused there), so that a to-many can be selected
+        let mut defs = definitions();
+        for f in defs["fields"].as_array_mut().unwrap() {
+            if f["name"] == "company" && f["objectMetadataId"] == PERSON {
+                f["id"] = json!("20000000-0000-4000-8000-0000000eeeee");
+            }
+        }
+        let rig = rig_with_definitions(defs, move |s| {
             Arc::new(Touching {
                 inner: s,
                 seen: shared,
@@ -1374,6 +1388,7 @@ mod permission {
                 computed,
                 enforcement: self.intrinsics.enforcement(),
                 universal: &self.universal,
+                caller: crm_perm::CallerKind::Session,
                 audit: None,
             };
             let document = parse(query).unwrap();
@@ -1402,6 +1417,7 @@ mod permission {
                 computed,
                 enforcement: self.intrinsics.enforcement(),
                 universal: &self.universal,
+                caller: crm_perm::CallerKind::Session,
                 audit: None,
             };
             let document = parse(query).unwrap();
@@ -1772,7 +1788,9 @@ mod permission {
             let access = &executed.accesses[0];
             assert_eq!(access.pointed_at.len(), 1);
             assert_eq!(access.pointed_at[0].name, "company");
-            assert!(access.written.iter().any(|f| f.name == "companyId"));
+            // a join column belongs to its relation field
+            assert!(access.written_relations.iter().any(|f| f.name == "company"));
+            assert!(!access.written.iter().any(|f| f.name == "companyId"));
             // the record it points at was looked for, and that table is in the access, by construction
             let company_table = crm_store::table_of(COMPANY.parse().unwrap());
             assert!(g.touched().contains(&company_table));
@@ -1857,6 +1875,7 @@ mod permission {
                 computed: &computed,
                 enforcement: g.intrinsics.enforcement(),
                 universal: &g.universal,
+                caller: crm_perm::CallerKind::Session,
                 audit: None,
             };
             let executor = Executor {
@@ -1869,7 +1888,13 @@ mod permission {
             let cross = |filter: Value| -> Vec<Position> {
                 let mut out = Vec::new();
                 executor
-                    .filter_crossings(person, &filter, Position::Conjunctive, &mut out)
+                    .filter_crossings(
+                        person,
+                        &filter,
+                        Position::Conjunctive,
+                        &mut out,
+                        &mut Vec::new(),
+                    )
                     .unwrap();
                 out.into_iter().map(|c| c.position).collect()
             };
@@ -1900,10 +1925,124 @@ mod permission {
             // the fields it filters the crossed object by
             let mut out = Vec::new();
             executor
-                .filter_crossings(person, &c, Position::Conjunctive, &mut out)
+                .filter_crossings(person, &c, Position::Conjunctive, &mut out, &mut Vec::new())
                 .unwrap();
             assert_eq!(out[0].object.name, "company");
             assert_eq!(out[0].object.filtered[0].name, "name");
+        });
+    }
+    // ---- a restricted relation field (WP-067 stage 2 review, item 1) -----------------------------------------------------------
+
+    const COMPANY_ID: &str = "40000000-0000-4000-8000-0000000000c1";
+
+    /// The seven ways a request goes through a relation field or uses its join column: (label, the restricted side, the request).
+    fn relation_requests() -> Vec<(&'static str, (&'static str, &'static str), String)> {
+        let person_company = ("person", "company");
+        let company_people = ("company", "people");
+        vec![
+            ("the to-one selected", person_company, "{ people(first: 1) { edges { node { id company { id } } } } }".into()),
+            ("the join column selected", person_company, "{ people(first: 1) { edges { node { id companyId } } } }".into()),
+            ("the join column filtered by", person_company, "{ people(first: 1, filter: {companyId: {is: NULL}}) { totalCount } }".into()),
+            ("the join column ordered by", person_company, "{ people(first: 1, orderBy: [{companyId: AscNullsFirst}]) { totalCount } }".into()),
+            ("an ordering through the relation", person_company, "{ people(first: 1, orderBy: [{company: {position: AscNullsFirst}}]) { totalCount } }".into()),
+            ("the reverse to-many selected", company_people, "{ companies(first: 1) { edges { node { id people { totalCount edges { node { id } } } } } } }".into()),
+            ("the join column written", person_company, format!("mutation {{ createPerson(data: {{companyId: \"{COMPANY_ID}\"}}) {{ id }} }}")),
+        ]
+    }
+
+    async fn run_relation(
+        g: &Gated,
+        computed: &Computed,
+        request: &str,
+    ) -> Result<Executed, ExecError> {
+        if request.starts_with("mutation") {
+            g.write(computed, request).await
+        } else {
+            g.read(computed, request).await
+        }
+    }
+
+    #[test]
+    fn a_restricted_relation_field_is_refused_by_name_in_every_use_and_without_the_restriction_nothing_changes(
+    ) {
+        run(async {
+            let g = gated().await;
+            g.rig
+                .run(&format!("mutation {{ createCompany(data: {{id: \"{COMPANY_ID}\", name: \"Acme\"}}) {{ id }} }}"), json!({}))
+                .await
+                .unwrap();
+            // the control: no restriction, every one of the seven is answered, and their accesses name the relation field
+            let open = g.computed(&everything, &[], &[]);
+            for (label, (object, field), request) in relation_requests() {
+                g.forget();
+                let executed = run_relation(&g, &open, &request)
+                    .await
+                    .unwrap_or_else(|e| panic!("{label}: {e:?}"));
+                assert!(executed.errors.is_empty(), "{label}: {:?}", executed.errors);
+                let access = &executed.accesses[0];
+                let uses: Vec<&crm_perm::ObjectUse> = access
+                    .root
+                    .iter()
+                    .chain(access.related.iter())
+                    .chain(access.ordered_through.iter())
+                    .collect();
+                let in_relations = uses
+                    .iter()
+                    .any(|o| o.name == object && o.relations.iter().any(|r| r.name == field))
+                    || access.written_relations.iter().any(|r| r.name == field);
+                assert!(
+                    in_relations,
+                    "{label}: the relation field {object}.{field} is in no `relations`: {access:?}"
+                );
+                // a join column is not an ordinary field of the object
+                let root = access.root.as_ref().unwrap();
+                assert!(
+                    !root
+                        .fields
+                        .iter()
+                        .chain(root.filtered.iter())
+                        .chain(access.written.iter())
+                        .any(|f| f.name == "companyId"),
+                    "{label}"
+                );
+                g.assert_tables_in_access(&executed);
+            }
+            // the two recorded shapes of a field permission, put on the relation field: "cannot read nor update" ...
+            for (label, restricted, request) in relation_requests() {
+                let computed = g.computed(&everything, &[restricted], &[restricted]);
+                g.forget();
+                match run_relation(&g, &computed, &request).await {
+                    Err(ExecError::Unsupported(why)) => {
+                        assert!(
+                            why.contains("relation field") && why.contains("no recording"),
+                            "{label}: {why}"
+                        );
+                    }
+                    other => panic!("{label}: {other:?}"),
+                }
+                assert!(g.touched().is_empty(), "{label}: {:?}", g.touched());
+            }
+            // ... and "cannot update" (read stays open): only the written join column is refused
+            for (label, restricted, request) in relation_requests() {
+                let computed = g.computed(&everything, &[], &[restricted]);
+                g.forget();
+                let result = run_relation(&g, &computed, &request).await;
+                if label == "the join column written" {
+                    assert!(
+                        matches!(result, Err(ExecError::Unsupported(_))),
+                        "{label}: {result:?}"
+                    );
+                    assert!(g.touched().is_empty(), "{label}: {:?}", g.touched());
+                } else {
+                    assert!(
+                        result
+                            .unwrap_or_else(|e| panic!("{label}: {e:?}"))
+                            .errors
+                            .is_empty(),
+                        "{label}"
+                    );
+                }
+            }
         });
     }
 }

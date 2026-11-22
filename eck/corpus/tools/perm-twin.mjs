@@ -39,6 +39,7 @@ const classOf = (j) => {
 };
 const byNameReasons = new Map();
 const differences = [];
+const sameClass = []; // past permission on both sides, the later-stage text differs: listed, never counted as equal
 const perCaller = {};
 
 for (const dir of DIRS) {
@@ -61,12 +62,24 @@ for (const dir of DIRS) {
       byNameReasons.set(k, (byNameReasons.get(k) ?? 0) + 1);
       continue;
     }
+    // a cell that needs the reference's fixture row, where our engine refuses to create that row by name (a record whose required relation is
+    // empty): there is no row here to answer about; counted as refused by name, with that reason
+    if (!eo && et === null && dir === 'A-system') { /* theirs answered and ours answered too: nothing to explain */ }
+    if (eo && eo.extensions?.code === 'NOT_FOUND' && !et) {
+      const fx = path.join(mine, `S.${theirs.tags?.target}.fixture.admin.json`);
+      if (fs.existsSync(fx) && JSON.parse(fs.readFileSync(fx, 'utf8')).response?.body?.errors?.[0]?.extensions?.code === 'eck_unsupported') {
+        tally.byName += 1; perCaller[caller].byName += 1;
+        const k = `${theirs.tags?.op}: needs the fixture row of ${theirs.tags?.target}, which this engine refuses to create (a required relation left empty)`;
+        byNameReasons.set(k, (byNameReasons.get(k) ?? 0) + 1);
+        continue;
+      }
+    }
     const co = classOf(ours); const ct = classOf(theirs);
     let same;
     if (co !== ct) same = false;
     else if (co === 'passed') {
       same = true;
-      if (JSON.stringify(eo) !== JSON.stringify(et)) { tally.equalClass += 1; perCaller[caller].equalClass = (perCaller[caller].equalClass ?? 0) + 1; continue; }
+      if (JSON.stringify(eo) !== JSON.stringify(et)) { sameClass.push({ case: file.replace(/.json$/, ''), target: theirs.tags?.target, op: theirs.tags?.op, ours: eo ? `${eo.extensions?.code}/${eo.extensions?.subCode}: ${eo.message}` : 'answered', theirs: et ? `${et.extensions?.code}/${et.extensions?.subCode}: ${et.message}` : 'answered' }); tally.equalClass += 1; perCaller[caller].equalClass = (perCaller[caller].equalClass ?? 0) + 1; continue; }
     } else same = JSON.stringify(eo) === JSON.stringify(et) && dataKind(ours) === dataKind(theirs);
     if (same) { tally.equal += 1; perCaller[caller].equal += 1; continue; }
     tally.different += 1; perCaller[caller].different += 1;
@@ -76,7 +89,11 @@ for (const dir of DIRS) {
 console.log(JSON.stringify({ tally, perCaller }, null, 1));
 console.log('refused by name, by operation and reason:');
 for (const [k, n] of [...byNameReasons].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${k}`);
+const bySame = new Map();
+for (const s of sameClass) { const k = `${s.target} ${s.op} | ours: ${s.ours.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>').slice(0, 110)} | theirs: ${s.theirs.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>').slice(0, 110)}`; bySame.set(k, (bySame.get(k) ?? 0) + 1); }
+console.log(`same class, other text: ${sameClass.length}`);
+for (const [k, n] of [...bySame].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${k}`);
 console.log(`different: ${differences.length}`);
 for (const d of differences.slice(0, 40)) console.log(`  ${d.case}\n    ours   ${JSON.stringify(d.ours).slice(0, 230)}\n    theirs ${JSON.stringify(d.theirs).slice(0, 230)}`);
 const report = opt('report', '');
-if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), differences }, null, 1)}\n`);
+if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), sameClass, differences }, null, 1)}\n`);

@@ -1,46 +1,41 @@
 {
  "tally": {
-  "equal": 2502,
-  "equalClass": 225,
-  "byName": 1441,
+  "equal": 2518,
+  "equalClass": 0,
+  "byName": 1650,
   "different": 0,
   "missing": 0
  },
  "perCaller": {
   "admin": {
-   "equal": 512,
-   "byName": 299,
+   "equal": 516,
+   "byName": 344,
    "different": 0,
-   "missing": 0,
-   "equalClass": 49
+   "missing": 0
   },
   "demo": {
-   "equal": 499,
-   "byName": 284,
+   "equal": 503,
+   "byName": 324,
    "different": 0,
-   "missing": 0,
-   "equalClass": 44
+   "missing": 0
   },
   "guest": {
-   "equal": 497,
-   "byName": 286,
+   "equal": 501,
+   "byName": 326,
    "different": 0,
-   "missing": 0,
-   "equalClass": 44
+   "missing": 0
   },
   "key": {
    "equal": 497,
-   "byName": 286,
+   "byName": 330,
    "different": 0,
-   "missing": 0,
-   "equalClass": 44
+   "missing": 0
   },
   "member": {
-   "equal": 497,
-   "byName": 286,
+   "equal": 501,
+   "byName": 326,
    "different": 0,
-   "missing": 0,
-   "equalClass": 44
+   "missing": 0
   }
  },
  "byName": {
@@ -111,6 +106,14 @@
   "write.update: not served natively: records of `agentChatThreadParticipant` depend on who asks; sessions are not built yet": 5,
   "write.updatemany: not served natively: records of `agentChatThreadParticipant` depend on who asks; sessions are not built yet": 5,
   "write.upsert: not served natively: records of `agentChatThreadParticipant` depend on who asks; sessions are not built yet": 5,
+  "fixture: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object agentChatThreadTarget": 1,
+  "read.findone: needs the fixture row of agentChatThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.create: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object agentChatThreadTarget": 5,
+  "write.createmany: not served natively: `threadId` of `agentChatThreadTarget` is a required relation left empty: the reference stores such a record, and this e": 5,
+  "write.delete: needs the fixture row of agentChatThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of agentChatThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of agentChatThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of agentChatThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
   "fixture: not served natively: records of `agentMessage` are not served natively": 1,
   "invalid.update-bad-id: not served natively: records of `agentMessage` are not served natively": 5,
   "read.aggregate: not served natively: records of `agentMessage` are not served natively": 5,
@@ -190,10 +193,30 @@
   "fixture: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 1,
   "write.create: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
   "write.createmany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
+  "write.delete: not served natively: permissions: a key is answered differently from a session of its role on the system object blocklist (the reference: UN": 1,
   "write.deletemany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
+  "write.destroy: not served natively: permissions: a key is answered differently from a session of its role on the system object blocklist (the reference: UN": 1,
   "write.destroymany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
+  "write.restore: not served natively: permissions: a key is answered differently from a session of its role on the system object blocklist (the reference: UN": 1,
   "write.restoremany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
+  "write.update: not served natively: permissions: a key is answered differently from a session of its role on the system object blocklist (the reference: UN": 1,
   "write.updatemany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object blocklist": 5,
+  "fixture: not served natively: `calendarEventId` of `calendarEventParticipant` is a required relation left empty: the reference stores such a record, ": 1,
+  "read.findone: needs the fixture row of calendarEventParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.create: not served natively: `calendarEventId` of `calendarEventParticipant` is a required relation left empty: the reference stores such a record, ": 5,
+  "write.createmany: not served natively: `calendarEventId` of `calendarEventParticipant` is a required relation left empty: the reference stores such a record, ": 5,
+  "write.delete: needs the fixture row of calendarEventParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of calendarEventParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of calendarEventParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of calendarEventParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "fixture: not served natively: `calendarEventId` of `calendarEventTarget` is a required relation left empty: the reference stores such a record, and t": 1,
+  "read.findone: needs the fixture row of calendarEventTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.create: not served natively: `calendarEventId` of `calendarEventTarget` is a required relation left empty: the reference stores such a record, and t": 5,
+  "write.createmany: not served natively: `calendarEventId` of `calendarEventTarget` is a required relation left empty: the reference stores such a record, and t": 5,
+  "write.delete: needs the fixture row of calendarEventTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of calendarEventTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of calendarEventTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of calendarEventTarget, which this engine refuses to create (a required relation left empty)": 5,
   "fixture: not served natively: records of `campaignDelivery` are not served natively": 1,
   "invalid.update-bad-id: not served natively: records of `campaignDelivery` are not served natively": 5,
   "read.aggregate: not served natively: records of `campaignDelivery` are not served natively": 5,
@@ -214,8 +237,21 @@
   "write.updatemany: not served natively: records of `campaignDelivery` are not served natively": 5,
   "write.upsert: not served natively: records of `campaignDelivery` are not served natively": 5,
   "fixture: not served natively: several NOT NULL columns of `messageListMember` are null at once (personId, listId): the reference names the first in t": 1,
+  "read.findone: needs the fixture row of messageListMember, which this engine refuses to create (a required relation left empty)": 5,
   "write.create: not served natively: several NOT NULL columns of `messageListMember` are null at once (personId, listId): the reference names the first in t": 5,
   "write.createmany: not served natively: several NOT NULL columns of `messageListMember` are null at once (personId, listId): the reference names the first in t": 5,
+  "write.delete: needs the fixture row of messageListMember, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of messageListMember, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of messageListMember, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of messageListMember, which this engine refuses to create (a required relation left empty)": 5,
+  "fixture: not served natively: `messageId` of `messageParticipant` is a required relation left empty: the reference stores such a record, and this eng": 1,
+  "read.findone: needs the fixture row of messageParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.create: not served natively: `messageId` of `messageParticipant` is a required relation left empty: the reference stores such a record, and this eng": 5,
+  "write.createmany: not served natively: `messageId` of `messageParticipant` is a required relation left empty: the reference stores such a record, and this eng": 5,
+  "write.delete: needs the fixture row of messageParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of messageParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of messageParticipant, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of messageParticipant, which this engine refuses to create (a required relation left empty)": 5,
   "fixture: not served natively: records of `messageSuppression` are not served natively": 1,
   "invalid.update-bad-id: not served natively: records of `messageSuppression` are not served natively": 5,
   "read.aggregate: not served natively: records of `messageSuppression` are not served natively": 5,
@@ -235,6 +271,14 @@
   "write.update: not served natively: records of `messageSuppression` are not served natively": 5,
   "write.updatemany: not served natively: records of `messageSuppression` are not served natively": 5,
   "write.upsert: not served natively: records of `messageSuppression` are not served natively": 5,
+  "fixture: not served natively: `messageThreadId` of `messageThreadTarget` is a required relation left empty: the reference stores such a record, and t": 1,
+  "read.findone: needs the fixture row of messageThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.create: not served natively: `messageThreadId` of `messageThreadTarget` is a required relation left empty: the reference stores such a record, and t": 5,
+  "write.createmany: not served natively: `messageThreadId` of `messageThreadTarget` is a required relation left empty: the reference stores such a record, and t": 5,
+  "write.delete: needs the fixture row of messageThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.destroy: needs the fixture row of messageThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.restore: needs the fixture row of messageThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
+  "write.update: needs the fixture row of messageThreadTarget, which this engine refuses to create (a required relation left empty)": 5,
   "fixture: not served natively: records of `recordShare` are not served natively": 1,
   "invalid.update-bad-id: not served natively: records of `recordShare` are not served natively": 5,
   "read.aggregate: not served natively: records of `recordShare` are not served natively": 5,
@@ -277,5 +321,6 @@
   "write.create: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object timelineActivity": 5,
   "write.createmany: not served natively: permissions: the enforcement table has no rule for this kind of operation on the system object timelineActivity": 5
  },
+ "sameClass": [],
  "differences": []
 }

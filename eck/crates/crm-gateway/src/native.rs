@@ -28,7 +28,7 @@ use tracing::{info, warn};
 use uuid::Uuid;
 
 use crm_exec::{Caller, Gate};
-use crm_perm::Computed;
+use crm_perm::{CallerKind, Computed};
 use crm_store::AuthStore;
 
 use crate::caller::CallerResolver;
@@ -338,7 +338,10 @@ impl Native {
     /// authenticated (development mode without native identity, which does not check who asks and serves loopback only). An
     /// authenticated caller whose role is not found, is refused by `compute`, or whose permissions cannot be computed gets the
     /// reason, and every record request is refused with it.
-    async fn computed_of(&self, source: &CallerSource<'_>) -> Result<Option<Computed>, String> {
+    async fn computed_of(
+        &self,
+        source: &CallerSource<'_>,
+    ) -> Result<Option<(Computed, CallerKind)>, String> {
         let CallerSource::Authenticated(auth) = source else {
             return Ok(None);
         };
@@ -346,13 +349,24 @@ impl Native {
             .permissions
             .as_ref()
             .ok_or("the permission table is not set up, so what the caller may do is not known")?;
+        #[cfg(feature = "test-hooks")]
         if let Some(fixed) = permissions.fixed() {
-            return Ok(Some(fixed.clone()));
+            return Ok(Some((
+                fixed.clone(),
+                match auth {
+                    Authenticated::ApiKey { .. } => CallerKind::Key,
+                    Authenticated::Session { .. } => CallerKind::Session,
+                },
+            )));
         }
         let state = self
             .state
             .as_ref()
             .ok_or("native state is not on, so what the caller's role allows cannot be computed")?;
+        let kind = match auth {
+            Authenticated::ApiKey { .. } => CallerKind::Key,
+            Authenticated::Session { .. } => CallerKind::Session,
+        };
         let role_id = match auth {
             Authenticated::ApiKey { key } => key.role_id.as_str().to_owned(),
             Authenticated::Session { session, .. } => {
@@ -372,7 +386,7 @@ impl Native {
         permissions
             .computed_for_role(state, &role_id)
             .await
-            .map(Some)
+            .map(|computed| Some((computed, kind)))
     }
 
     /// Native identity, when it is on.
@@ -506,14 +520,26 @@ impl Native {
     }
 
     /// The gate of one request: the caller's computed permissions with the enforcement table.
-    fn gate_of<'a>(&'a self, computed: Option<&'a Computed>) -> Option<Gate<'a>> {
-        let (computed, permissions) = (computed?, self.permissions.as_ref()?);
-        Some(Gate {
+    ///
+    /// A caller whose permissions were computed never gets no gate: without the table the request is refused, not run unchecked.
+    fn gate_of<'a>(
+        &'a self,
+        computed: Option<&'a (Computed, CallerKind)>,
+    ) -> Result<Option<Gate<'a>>, String> {
+        let Some((computed, caller)) = computed else {
+            return Ok(None);
+        };
+        let permissions = self
+            .permissions
+            .as_ref()
+            .ok_or("the permission table is not set up, so what the caller may do is not known")?;
+        Ok(Some(Gate {
             computed,
             enforcement: permissions.intrinsics.enforcement(),
             universal: &permissions.universal,
+            caller: *caller,
             audit: None,
-        })
+        }))
     }
 
     fn unserved_verdict(&self, why: String) -> Verdict {
@@ -639,7 +665,13 @@ impl Native {
             permissions_us = permissions_started.elapsed().as_micros() as u64,
             "the caller's permissions were computed"
         );
-        let gate = self.gate_of(computed.as_ref());
+        let gate = match self.gate_of(computed.as_ref()) {
+            Ok(gate) => gate,
+            Err(why) => {
+                info!(%why, "refused: no permission table");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
         match self
             .executor_with(gate.as_ref())
             .execute(&request, &document, &variables)
@@ -719,7 +751,13 @@ impl Native {
                 return Verdict::Refused(refusal(&why));
             }
         };
-        let gate = self.gate_of(computed.as_ref());
+        let gate = match self.gate_of(computed.as_ref()) {
+            Ok(gate) => gate,
+            Err(why) => {
+                info!(%why, "refused: no permission table");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
         match self
             .executor_with(gate.as_ref())
             .execute_write(&writes.setup, request, document, variables, &caller)

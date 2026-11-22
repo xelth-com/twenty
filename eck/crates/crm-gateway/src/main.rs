@@ -71,6 +71,11 @@ async fn run() -> anyhow::Result<()> {
     let native = match &native_config {
         Some(native_config) => {
             let mut native = Native::open(native_config, config.listen).await?;
+            if identity_config.is_none() {
+                tracing::warn!(
+                    "DEVELOPMENT MODE: records are served with native identity off - who asks is NOT checked and permissions are NOT enforced (loopback only). Set ECK_CRM_NATIVE_IDENTITY=on for a gateway that enforces them."
+                );
+            }
             if config::native_state_from_env()? {
                 native.enable_state().await?;
             }

@@ -13,7 +13,12 @@ fn decide(w: &World, dir: &str, case: &str) -> (Decision, Recorded, Access) {
     .unwrap_or_else(|e| panic!("{case}: {e}"));
     let access = access_of(&built);
     (
-        enforce(&w.computed[caller], w.table.enforcement(), &access),
+        enforce_as(
+            &w.computed[caller],
+            w.table.enforcement(),
+            caller_kind(caller),
+            &access,
+        ),
         outcome(&rec),
         access,
     )
@@ -705,22 +710,6 @@ fn clause_a_field_both_written_and_selected_is_refused_as_a_read() {
 }
 
 #[test]
-fn a_blocklist_that_needs_a_user_is_not_a_permission_refusal() {
-    // the key meets "Blocklist entries can only be managed by an authenticated user" (UNAUTHENTICATED) after permission: enforce allows
-    let w = world();
-    for op in [
-        "write.update",
-        "write.delete",
-        "write.destroy",
-        "write.restore",
-    ] {
-        let (d, r, _) = decide(w, "A-system", &format!("S.blocklist.{op}.key"));
-        assert_eq!(r, Recorded::Passed, "{op}");
-        assert_eq!(d, Decision::Allow, "{op}");
-    }
-}
-
-#[test]
 fn soft_delete_restore_and_destroy_cannot_be_told_apart_by_any_computed_role() {
     // WP-067: the booleans are equal in every role `compute` accepts, so which of them a kind of operation needs is not settled
     // by the recordings; the rule uses the one the reference's words name (soft-delete for soft-delete and restore)
@@ -944,4 +933,165 @@ fn the_merge_of_a_system_object_is_the_one_validation_the_compile_step_answers()
         "This type of record cannot be merged."
     );
     assert_eq!(entry["extensions"]["code"], "BAD_USER_INPUT");
+}
+
+#[test]
+fn a_restricted_relation_field_is_unsupported_in_every_use_by_the_rule_itself() {
+    // WP-067 stage 2 review, item 1: the pure rule, on the access of a recorded read (note, Admin)
+    let w = world();
+    let enf = w.table.enforcement();
+    let (_, _, access) = decide(w, "A-records", "A.note.read.findmany.admin");
+    let root = access.root.clone().expect("a root");
+    let relation = FieldUse {
+        id: "relation-field".into(),
+        name: "company".into(),
+    };
+    let mut computed = w.computed["admin"].clone();
+    let object_of = |c: &mut Computed| -> usize {
+        c.objects
+            .iter()
+            .position(|o| o.object_id == root.id)
+            .expect("the object")
+    };
+    // no restriction: the relation field in `relations` changes nothing
+    let mut with = access.clone();
+    with.root
+        .as_mut()
+        .expect("root")
+        .relations
+        .push(relation.clone());
+    assert_eq!(enforce(&computed, enf, &with), Decision::Allow);
+    // cannot read (and update): any use of the relation field is unsupported, naming it
+    let at = object_of(&mut computed);
+    computed.objects[at]
+        .unreadable_fields
+        .push(relation.id.clone());
+    computed.objects[at]
+        .uneditable_fields
+        .push(relation.id.clone());
+    let Decision::Unsupported(why) = enforce(&computed, enf, &with) else {
+        panic!("a restricted relation field must be unsupported")
+    };
+    assert!(
+        why.contains("`company`")
+            && why.contains("no recording covers a restricted relation field"),
+        "{why}"
+    );
+    // the same through a related object, an ordering through a relation, and a crossing
+    let mut related = access.clone();
+    related.related.push(ObjectUse {
+        relations: vec![relation.clone()],
+        ..root.clone()
+    });
+    assert!(matches!(
+        enforce(&computed, enf, &related),
+        Decision::Unsupported(_)
+    ));
+    let mut ordered = access.clone();
+    ordered.ordered_through.push(ObjectUse {
+        relations: vec![relation.clone()],
+        ..root.clone()
+    });
+    assert!(matches!(
+        enforce(&computed, enf, &ordered),
+        Decision::Unsupported(_)
+    ));
+    // a written join column
+    let mut written = access.clone();
+    written.written_relations.push(relation.clone());
+    assert!(
+        matches!(enforce(&computed, enf, &written), Decision::Unsupported(_)),
+        "{written:?}"
+    );
+    // cannot update only: reading it is fine, writing the join column is not
+    computed.objects[at].unreadable_fields.clear();
+    assert_eq!(enforce(&computed, enf, &with), Decision::Allow);
+    assert!(matches!(
+        enforce(&computed, enf, &written),
+        Decision::Unsupported(_)
+    ));
+}
+
+#[test]
+fn a_key_is_refused_by_name_where_the_reference_answers_it_differently_from_a_session_of_its_role()
+{
+    // WP-067 stage 2 review, item 2: `blocklist` writes on an existing row: the session reaches the row, the key meets "an authenticated user"
+    let w = world();
+    let enf = w.table.enforcement();
+    for op in ["update", "delete", "restore", "destroy"] {
+        let (d, _, access) = decide(w, "A-system", &format!("S.blocklist.write.{op}.key"));
+        let Decision::Unsupported(why) = d else {
+            panic!("{op}: a key must be refused by name, got {d:?}")
+        };
+        assert!(why.contains("a key is answered differently"), "{why}");
+        // the same access, asked as the Admin session of the same role, is let through
+        assert_eq!(
+            enforce_as(&w.computed["admin"], enf, CallerKind::Session, &access),
+            Decision::Allow,
+            "{op}"
+        );
+        let (d, _, _) = decide(w, "A-system", &format!("S.blocklist.write.{op}.admin"));
+        assert_eq!(d, Decision::Allow, "{op}");
+    }
+    // a key on an object where its answers equal a session's is unchanged
+    let (d, r, _) = decide(w, "A-system", "S.noteTarget.write.create.key");
+    assert_eq!((d, r), (Decision::Allow, Recorded::Passed));
+    // the parser holds the table's `key` section to kinds with reasons
+    let mut s = section();
+    let o = s["objects"]
+        .as_array_mut()
+        .expect("objects")
+        .iter_mut()
+        .find(|o| o["name"] == "blocklist")
+        .expect("blocklist");
+    o["key"]["updat"] = Value::String("x".into());
+    assert!(crm_perm::Enforcement::parse(&s).is_err());
+}
+
+#[test]
+fn an_objects_own_not_found_text_is_data_of_the_table() {
+    // WP-067 stage 2 review, item 3a: `blocklist` writes name a missing row with the object's own text
+    let w = world();
+    let enf = w.table.enforcement();
+    let table = json("compat/permission-intrinsics.json");
+    let uid = table["objects"]
+        .as_array()
+        .expect("objects")
+        .iter()
+        .find(|o| o["name"] == "blocklist")
+        .expect("blocklist")["universalIdentifier"]
+        .as_str()
+        .expect("uid")
+        .to_owned();
+    for kind in [
+        OpKind::Update,
+        OpKind::SoftDelete,
+        OpKind::Restore,
+        OpKind::Destroy,
+    ] {
+        let answer = enf.not_found(&uid, kind, false).expect("an own text");
+        assert_eq!(answer["message"], "Blocklist item not found");
+        assert_eq!(answer["extensions"]["subCode"], "RECORD_NOT_FOUND");
+        assert_eq!(answer["extensions"]["code"], "NOT_FOUND");
+    }
+    assert!(enf.not_found(&uid, OpKind::Read, false).is_none());
+    assert!(enf.not_found(&uid, OpKind::Update, true).is_none());
+    // and every other object has the standard text: none is listed
+    let listed = table["enforcement"]["objects"]
+        .as_array()
+        .expect("objects")
+        .iter()
+        .filter(|o| o["not_found"].is_object())
+        .count();
+    assert_eq!(listed, 1);
+    // a not_found entry that names an answer the table lacks is refused
+    let mut s = section();
+    let o = s["objects"]
+        .as_array_mut()
+        .expect("objects")
+        .iter_mut()
+        .find(|o| o["name"] == "blocklist")
+        .expect("blocklist");
+    o["not_found"]["update"] = Value::String("nowhere".into());
+    assert!(crm_perm::Enforcement::parse(&s).is_err());
 }

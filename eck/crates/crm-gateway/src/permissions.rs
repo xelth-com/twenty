@@ -26,9 +26,9 @@ pub struct Permissions {
     pub intrinsics: Intrinsics,
     /// Per object of the workspace, its `universalIdentifier`.
     pub universal: HashMap<Uuid, String>,
-    /// **Tests only** ([`Permissions::fixed_for_tests`]): the permissions every caller gets, whatever its role, so that a test of
-    /// something else (identity, the actor of a write) needs no stored state. `None` in every gateway: nothing sets it from
-    /// configuration.
+    /// **Tests only** (cargo feature `test-hooks`, which the crate's own tests turn on and no binary does): the permissions every
+    /// caller gets, whatever its role, so that a test of something else (identity, the actor of a write) needs no stored state.
+    #[cfg(feature = "test-hooks")]
     fixed: Option<Computed>,
 }
 
@@ -50,11 +50,13 @@ impl Permissions {
         Ok(Permissions {
             intrinsics,
             universal,
+            #[cfg(feature = "test-hooks")]
             fixed: None,
         })
     }
 
     /// Tests only: every caller gets these permissions (see the field).
+    #[cfg(feature = "test-hooks")]
     #[doc(hidden)]
     pub fn fixed_for_tests(mut self, computed: Computed) -> Permissions {
         self.fixed = Some(computed);
@@ -62,6 +64,7 @@ impl Permissions {
     }
 
     /// The fixed permissions of a test, if any.
+    #[cfg(feature = "test-hooks")]
     pub(crate) fn fixed(&self) -> Option<&Computed> {
         self.fixed.as_ref()
     }

@@ -439,6 +439,38 @@
           "code": "FORBIDDEN"
         }
       },
+      "not-found-blocklist-update": {
+        "message": "Blocklist item not found",
+        "extensions": {
+          "subCode": "RECORD_NOT_FOUND",
+          "userFriendlyMessage": "Blocklist item not found.",
+          "code": "NOT_FOUND"
+        }
+      },
+      "not-found-blocklist-softDelete": {
+        "message": "Blocklist item not found",
+        "extensions": {
+          "subCode": "RECORD_NOT_FOUND",
+          "userFriendlyMessage": "Blocklist item not found.",
+          "code": "NOT_FOUND"
+        }
+      },
+      "not-found-blocklist-restore": {
+        "message": "Blocklist item not found",
+        "extensions": {
+          "subCode": "RECORD_NOT_FOUND",
+          "userFriendlyMessage": "Blocklist item not found.",
+          "code": "NOT_FOUND"
+        }
+      },
+      "not-found-blocklist-destroy": {
+        "message": "Blocklist item not found",
+        "extensions": {
+          "subCode": "RECORD_NOT_FOUND",
+          "userFriendlyMessage": "Blocklist item not found.",
+          "code": "NOT_FOUND"
+        }
+      },
       "bad_user_input-bad_request": {
         "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
         "extensions": {
@@ -458,7 +490,9 @@
         "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
         "name": "agentChatThreadTarget",
         "read": "role",
-        "create": "role",
+        "unsettled": {
+          "create": "INTERNAL_SERVER_ERROR: An INSERT on \"agentChatThreadTarget\" needs at least one column and one row"
+        },
         "createMany": "role",
         "update": "role",
         "updateMany": "role",
@@ -471,7 +505,7 @@
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 13
       },
       {
         "universalIdentifier": "63697477-8606-415e-86cb-be078d7fcf7e",
@@ -625,6 +659,18 @@
           "upsert": "A workspace-member-scoped blocklist entry must target its own workspace member"
         },
         "update": "role",
+        "not_found": {
+          "update": "not-found-blocklist-update",
+          "softDelete": "not-found-blocklist-softDelete",
+          "restore": "not-found-blocklist-restore",
+          "destroy": "not-found-blocklist-destroy"
+        },
+        "key": {
+          "update": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
+          "softDelete": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
+          "restore": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
+          "destroy": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user"
+        },
         "softDelete": "role",
         "restore": "role",
         "destroy": "role",

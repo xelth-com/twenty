@@ -95,6 +95,7 @@ const cls = (j) => {
 const restPass = (j) => j.ok || ![403].includes(j.digest.status); // REST: 403 is a refusal; 400/404 come after the permission check (or are the fixed answer)
 
 const problems = [];
+const keyCells = [];
 const table = [];
 const gateOf = (uid) => (intr.objects.find((o) => o.universalIdentifier === uid)?.gates ?? []);
 const answers = {};
@@ -131,6 +132,12 @@ for (const o of objectsOfTable) {
     for (const [op, v] of Object.entries(vec)) for (const c of CALLERS) if (v[c]?.startsWith('VALIDATION')) problems.push(`${name} ${op} ${c}: ${v[c]}`);
     if (!main || CALLERS.some((c) => !main[c])) { problems.push(`${name} ${kind}: ${FIRST[kind]} is not recorded for all five callers`); continue; }
     // the other forms of the same kind must give the same classes
+    // the reference's own INTERNAL_SERVER_ERROR (an insert with no column): the text is a server's, not derivable from data: unsettled
+    const internal = ops.filter((op) => op !== 'read.search').flatMap((op) => CALLERS.map((c) => cell.get(`${name}|${op}|${c}`))).filter((j) => j && j.digest.code === 'INTERNAL_SERVER_ERROR');
+    if (internal.length) {
+      (entry.unsettled ??= {})[kind] = `INTERNAL_SERVER_ERROR: ${internal[0].digest.message}`;
+      continue;
+    }
     // a bad request met only by callers the told table allows (it could be a validation that comes before permission or a rule of the
     // data that comes after) shows nothing about permission: unsettled, whatever the other callers met
     const fixedHolders = CALLERS.filter((c) => main[c].startsWith('fixed:'));
@@ -176,6 +183,34 @@ for (const o of objectsOfTable) {
       }
     } else problems.push(`${name} ${kind}: ${JSON.stringify(Object.fromEntries(CALLERS.map((c) => [c, main[c]])))}`);
     if (rule) { entry[kind] = rule; recorded_ += 1; }
+    // the object's own "not found" text: where every session that got past permission to a missing row was told one entry that is not the
+    // standard one, that entry is data (the engine answers it for this object and kind)
+    {
+      const STANDARD = 'Record not found';
+      const texts = new Map();
+      for (const op of ops) for (const c of CALLERS) {
+        if (c === 'key') continue;
+        const j = cell.get(`${name}|${op}|${c}`);
+        if (j && !j.ok && j.digest.code === 'NOT_FOUND') texts.set(JSON.stringify(j.response.body.errors[0]), j.response.body.errors[0]);
+      }
+      const own = [...texts.values()].filter((e) => e.message !== STANDARD);
+      if (own.length === 1 && texts.size === 1) {
+        const key = `not-found-${name}-${kind}`;
+        answers[key] = own[0];
+        (entry.not_found ??= {})[kind] = key;
+      } else if (own.length && texts.size > 1) problems.push(`${name} ${kind}: several different not-found answers: ${[...texts.keys()].join(' | ')}`);
+    }
+    // a key has its role but is not a user: where its answer differs from the answer of the Admin session (the same role) in any
+    // operation of this kind, the cell is marked and the engine refuses it by name for a key
+    for (const op of ops) {
+      const a = cell.get(`${name}|${op}|admin`); const k = cell.get(`${name}|${op}|key`);
+      if (!a || !k) continue;
+      const sig = (j) => (j.ok ? 'ok' : `${j.digest.code}/${j.digest.sub}`);
+      if (sig(a) !== sig(k)) {
+        (entry.key ??= {})[kind] = entry.key?.[kind] ?? `${k.digest.code}/${k.digest.sub}: ${k.digest.message}`;
+        keyCells.push(`${name} ${op}: session ${sig(a)}, key ${sig(k)}`);
+      }
+    }
     // REST consistency (list = read, post = create, patch = update, delete-soft = softDelete)
     const restOp = { read: 'rest.list', create: 'rest.post', update: 'rest.patch', softDelete: 'rest.delete-soft' }[kind];
     if (restOp) for (const c of CALLERS) {
@@ -222,6 +257,8 @@ if (problems.length) {
 const count = (kind) => Object.entries(table.reduce((m, e) => { if (e[kind]) m[e[kind]] = (m[e[kind]] ?? 0) + 1; return m; }, {})).map(([k, n]) => `${k} ${n}`).join(', ');
 console.log(`${table.length} system objects`);
 for (const k of Object.keys(KINDS)) console.log(`  ${k.padEnd(10)} ${count(k)}`);
+console.log(`cells where the key's answer differs from the Admin session's: ${keyCells.length}`);
+for (const c of keyCells) console.log(`  ${c}`);
 if (PRINT) for (const e of table) console.log(JSON.stringify(e));
 if (WRITE) {
   intr.enforcement = {

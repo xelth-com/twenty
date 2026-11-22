@@ -1042,7 +1042,7 @@ impl Executor<'_> {
                 .read_rows(object, id.as_deref(), filter_value.as_ref(), kind)
                 .await?;
             if one && rows.is_empty() {
-                return Err(Fail::Answer(record_not_found()));
+                return Err(Fail::Answer(self.not_found_of(object, op)));
             }
             if kind == Kind::Update && rows.len() as u64 > QUERY_MAX_RECORDS {
                 return Err(common_error(
@@ -1785,14 +1785,14 @@ impl Executor<'_> {
         // The NOT NULL columns: a default of `''` satisfies the column (and is stored as the `''`, WP-052); a client's `""` reached here as a null,
         // `crm-port`'s text transformers having turned it into one, so it does not.
         // An update is judged on the columns it names (the rows already there were valid).
-        let violated: Vec<String> = key_entries(object)
+        let violated: Vec<(String, bool)> = key_entries(object)
             .into_iter()
             .filter(|entry| !matches!(entry.kind, KeyKind::Composite))
             .filter(|entry| touched.is_none_or(|record| record.contains_key(&entry.key)))
             .filter(|entry| {
                 !entry.field.is_nullable && doc.get(&entry.key).is_none_or(Value::is_null)
             })
-            .map(|entry| entry.key)
+            .map(|entry| (entry.key, entry.kind == KeyKind::Join))
             .collect();
         let canonical = canonicalize(object, &doc).map_err(|error| {
             Fail::Unsupported(format!(
@@ -1802,13 +1802,26 @@ impl Executor<'_> {
         })?;
         match violated.as_slice() {
             [] => {}
-            [column] => return Err(not_null_violation(object, column)),
+            [(column, true)] => {
+                // recorded (twin of the system objects): the reference stores a record whose required relation is left empty (a
+                // participant, a target, a list member made without its parent) where the metadata says NOT NULL; the text this
+                // check would answer is not the reference's. Refused by name, never answered.
+                return unsupported(format!(
+                    "`{column}` of `{}` is a required relation left empty: the reference stores such a record, and this engine's NOT NULL check would answer otherwise",
+                    object.name_singular
+                ));
+            }
+            [(column, false)] => return Err(not_null_violation(object, column)),
             several => {
                 // Postgres names the first of them in its table's column order, which the definitions do not carry
                 return unsupported(format!(
                     "several NOT NULL columns of `{}` are null at once ({}): the reference names the first in the order of its table's columns",
                     object.name_singular,
-                    several.join(", ")
+                    several
+                        .iter()
+                        .map(|(column, _)| column.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 ));
             }
         }
