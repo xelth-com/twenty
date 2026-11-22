@@ -60,6 +60,24 @@ pub struct StandaloneStore {
     /// idempotent definition runs once per table, not once per batch. Only a
     /// cache: the database is the truth, and a definition is `IF NOT EXISTS`.
     known_tables: StdMutex<HashSet<String>>,
+    /// A fault to put at the next commit of a state change (tests only, through [`StandaloneStore::inject_commit_fault`]):
+    /// taken by that commit, so it acts once.
+    commit_fault: StdMutex<Option<CommitFault>>,
+}
+
+/// A fault put at the commit of a state change, to test what the store does when the commit's outcome is not what it was
+/// told (WP-064 stage 3, part C). Never set outside tests.
+#[doc(hidden)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommitFault {
+    /// The transaction commits, and the commit reports an error that is not a conflict (an acknowledgement lost).
+    AfterCommit,
+    /// The transaction is cancelled, and the commit reports an error that is not a conflict.
+    WithoutCommit,
+    /// The transaction commits, the commit reports an error, and the mark cannot be read again.
+    AfterCommitRereadFails,
+    /// The transaction is cancelled, and the commit reports a conflict (typed).
+    Conflict,
 }
 
 impl std::fmt::Debug for StandaloneStore {
@@ -186,6 +204,7 @@ impl StandaloneStore {
             origin,
             options,
             apply_lock: Mutex::new(()),
+            commit_fault: StdMutex::new(None),
             auth_lock: Mutex::new(()),
             known_tables: StdMutex::new(HashSet::new()),
         })
@@ -284,6 +303,86 @@ impl StandaloneStore {
         query.await.map_err(db_error)
     }
 
+    /// Puts a fault at the next commit of a state change (tests only; see [`CommitFault`]).
+    #[doc(hidden)]
+    pub fn inject_commit_fault(&self, fault: CommitFault) {
+        *self.commit_fault.lock().unwrap_or_else(|e| e.into_inner()) = Some(fault);
+    }
+
+    /// The commit of a state change's transaction, or the fault a test put there.
+    async fn commit_state(
+        &self,
+        tx: surrealdb::method::Transaction<Db>,
+        fault: Option<CommitFault>,
+    ) -> Result<(), surrealdb::Error> {
+        let lost =
+            || surrealdb::Error::thrown("injected: the commit's acknowledgement was lost".into());
+        match fault {
+            None => tx.commit().await.map(|_| ()),
+            Some(CommitFault::AfterCommit | CommitFault::AfterCommitRereadFails) => {
+                tx.commit().await?;
+                Err(lost())
+            }
+            Some(CommitFault::WithoutCommit) => {
+                tx.cancel().await?;
+                Err(lost())
+            }
+            Some(CommitFault::Conflict) => {
+                tx.cancel().await?;
+                Err(surrealdb::Error::query(
+                    "This transaction can be retried".into(),
+                    QueryError::TransactionConflict,
+                ))
+            }
+        }
+    }
+
+    /// After a commit that reported an error that is not a confirmed conflict (`why`): the mark is read again. It holds the
+    /// change's id - the change landed, and `written` is what it wrote; it is as the change expected it - nothing landed, the
+    /// fault stands; it moved otherwise - `Moved`; it cannot be read - the outcome is `Unknown`.
+    async fn reconcile(
+        &self,
+        change: &StateChange,
+        written: StateChangeWritten,
+        why: &StateWriteError,
+        fault: Option<CommitFault>,
+    ) -> Result<StateChangeWritten, StateWriteError> {
+        let reread = if fault == Some(CommitFault::AfterCommitRereadFails) {
+            Err(StoreError::Unavailable(
+                "injected: the mark cannot be read".into(),
+            ))
+        } else {
+            crate::state::read_state_mark(self).await
+        };
+        match reread {
+            Ok(Some(mark)) if mark.change.as_deref() == Some(change.id.as_str()) => {
+                tracing::warn!(change = %change.id, %why, "the commit of a state change reported an error, and the change landed");
+                Ok(written)
+            }
+            Ok(Some(mark))
+                if mark.generation == change.expect_generation
+                    && mark.revision == change.expect_revision =>
+            {
+                Err(match why {
+                    StateWriteError::Fault(e) => StateWriteError::Fault(StoreError::Unavailable(
+                        format!("the commit failed and nothing landed (the mark is as it was): {e}"),
+                    )),
+                    other => other.clone(),
+                })
+            }
+            Ok(Some(mark)) => Err(StateWriteError::Moved(format!(
+                "the commit reported {why}, and the mark is at generation {} revision {} with another change",
+                mark.generation, mark.revision
+            ))),
+            Ok(None) => Err(StateWriteError::Unknown(format!(
+                "the commit reported {why}, and the store holds no state mark any more"
+            ))),
+            Err(e) => Err(StateWriteError::Unknown(format!(
+                "the commit reported {why}, and the mark cannot be read again: {e}"
+            ))),
+        }
+    }
+
     /// The body of `write_state_change`, inside its transaction: reads the mark and what the events need, compares the mark's
     /// generation and revision with the change's, writes everything in one query and reads every statement's error.
     async fn state_change_in(
@@ -326,7 +425,7 @@ impl StandaloneStore {
         let mut read = self.run(read).await.map_err(fault)?;
         let errors = read.take_errors();
         if !errors.is_empty() {
-            return Err(classify_state_errors(errors.into_iter().collect()));
+            return Err(classify_state_errors(errors.into_iter().collect(), false));
         }
         let mut take = |index: usize| -> Result<Vec<Value>, StateWriteError> {
             into_rows(read.take::<Value>(index).map_err(|e| fault(db_error(e)))?).map_err(fault)
@@ -536,8 +635,9 @@ impl StandaloneStore {
         statements.push("UPSERT crm_state_seq:current SET seq = $seq RETURN NONE");
         vars.insert("seq", last_seq as i64);
         statements.push(
-            "UPDATE crm_state_mark:current SET data.revision = $revision, data.view_rows = $count, data.entities = $entities RETURN NONE",
+            "UPDATE crm_state_mark:current SET data.revision = $revision, data.view_rows = $count, data.entities = $entities, data.change = $change RETURN NONE",
         );
+        vars.insert("change", change.id.clone());
         vars.insert("revision", change.control.revision as i64);
         vars.insert("count", change.view_rows as i64);
         vars.insert(
@@ -549,7 +649,7 @@ impl StandaloneStore {
         let mut written = self.run(writes).await.map_err(fault)?;
         let errors = written.take_errors();
         if !errors.is_empty() {
-            return Err(classify_state_errors(errors.into_iter().collect()));
+            return Err(classify_state_errors(errors.into_iter().collect(), false));
         }
         Ok(StateChangeWritten {
             revision: change.control.revision,
@@ -1084,6 +1184,7 @@ impl Store for StandaloneStore {
             roots: import.roots.len() as u64,
             left_out: import.left_out.clone(),
             stale: None,
+            change: None,
         };
         statements.push("UPSERT crm_state_mark:current SET data = $mark RETURN NONE");
         vars.insert(
@@ -1119,10 +1220,20 @@ impl Store for StandaloneStore {
             .begin()
             .await
             .map_err(|e| StateWriteError::Fault(db_error(e)))?;
+        let injected = self
+            .commit_fault
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
         match self.state_change_in(&tx, &change).await {
-            Ok(written) => match tx.commit().await {
-                Ok(_) => Ok(written),
-                Err(e) => Err(classify_state_errors(vec![(0, e)])),
+            Ok(written) => match self.commit_state(tx, injected).await {
+                Ok(()) => Ok(written),
+                Err(e) => match classify_state_errors(vec![(0, e)], true) {
+                    // a confirmed conflict: the transaction was aborted, nothing landed
+                    moved @ StateWriteError::Moved(_) => Err(moved),
+                    // anything else may have landed: the mark says
+                    other => self.reconcile(&change, written, &other, injected).await,
+                },
             },
             Err(e) => {
                 if let Err(c) = tx.cancel().await {
@@ -1481,7 +1592,13 @@ fn plan_state(import: &StateImport, now: &StoredNow) -> Result<StatePlan, StoreE
 /// `Err` for them, and `check()` gives statement 1's "not executed due to a failed transaction", never the cause), or the
 /// error of the commit. A `TransactionConflict` ("this transaction can be retried") is "the state moved": the caller reads
 /// again and applies its rule again. Anything else is a fault, to be refused and never retried as if it were that.
-fn classify_state_errors(mut errors: Vec<(usize, surrealdb::Error)>) -> StateWriteError {
+///
+/// A conflict is told from the SDK's typed error; from its message ("This transaction can be retried") **only for the commit**
+/// (`commit`), where the SDK may give the text alone (WP-064 stage 3, part C).
+fn classify_state_errors(
+    mut errors: Vec<(usize, surrealdb::Error)>,
+    commit: bool,
+) -> StateWriteError {
     errors.sort_by_key(|(index, _)| *index);
     // the statements after the failed one are answered "not executed": they say nothing of the cause
     let causes: Vec<&(usize, surrealdb::Error)> = errors
@@ -1490,7 +1607,7 @@ fn classify_state_errors(mut errors: Vec<(usize, surrealdb::Error)>) -> StateWri
         .collect();
     let conflict = |e: &surrealdb::Error| {
         matches!(e.query_details(), Some(QueryError::TransactionConflict))
-            || e.to_string().contains("This transaction can be retried")
+            || (commit && e.to_string().contains("This transaction can be retried"))
     };
     if let Some((_, e)) = causes.iter().find(|(_, e)| conflict(e)) {
         return StateWriteError::Moved(format!("a transaction conflict: {e}"));
@@ -1518,6 +1635,9 @@ fn check_state_change(change: &StateChange) -> Result<(), StoreError> {
         "viewGroup",
     ];
     let bad = |what: String| Err(StoreError::Invalid(what));
+    if change.id.is_empty() || change.id.len() > 128 {
+        return bad("a state change needs an id of 1 to 128 characters".into());
+    }
     if change.control.revision != change.expect_revision.saturating_add(1) {
         return bad(format!(
             "the change makes revision {} against revision {}: it must be one more",
@@ -1930,18 +2050,24 @@ mod state_change_tests {
         let thrown = surrealdb::Error::thrown("a field is not what it should be".into());
         // the SDK reports the cause on one statement and "not executed" on the others, in no order
         assert!(matches!(
-            classify_state_errors(vec![(0, not_executed.clone()), (2, conflict.clone())]),
+            classify_state_errors(
+                vec![(0, not_executed.clone()), (2, conflict.clone())],
+                false
+            ),
             StateWriteError::Moved(_)
         ));
         assert!(matches!(
-            classify_state_errors(vec![(3, conflict.clone())]),
+            classify_state_errors(vec![(3, conflict.clone())], false),
             StateWriteError::Moved(_)
         ));
-        match classify_state_errors(vec![
-            (0, not_executed.clone()),
-            (1, thrown.clone()),
-            (2, not_executed.clone()),
-        ]) {
+        match classify_state_errors(
+            vec![
+                (0, not_executed.clone()),
+                (1, thrown.clone()),
+                (2, not_executed.clone()),
+            ],
+            false,
+        ) {
             StateWriteError::Fault(StoreError::Statement { index, message }) => {
                 assert_eq!(index, 1);
                 assert!(message.contains("not what it should be"), "{message}");
@@ -1950,13 +2076,23 @@ mod state_change_tests {
         }
         // a fault next to a conflict is still a move: the caller reads again and the fault, if it is real, comes back
         assert!(matches!(
-            classify_state_errors(vec![(1, thrown), (2, conflict)]),
+            classify_state_errors(vec![(1, thrown), (2, conflict)], false),
             StateWriteError::Moved(_)
         ));
         // only "not executed": no cause is known, and that is a fault, never a move
         assert!(matches!(
-            classify_state_errors(vec![(0, not_executed)]),
+            classify_state_errors(vec![(0, not_executed)], false),
             StateWriteError::Fault(StoreError::Unavailable(_))
+        ));
+        // the message alone is a conflict only at the commit; on a statement it is that statement's fault
+        let text_only = surrealdb::Error::thrown("This transaction can be retried".into());
+        assert!(matches!(
+            classify_state_errors(vec![(1, text_only.clone())], false),
+            StateWriteError::Fault(StoreError::Statement { .. })
+        ));
+        assert!(matches!(
+            classify_state_errors(vec![(0, text_only)], true),
+            StateWriteError::Moved(_)
         ));
     }
 
@@ -1987,6 +2123,7 @@ mod state_change_tests {
 
     fn change(generation: &str) -> StateChange {
         StateChange {
+            id: "change-1".into(),
             expect_generation: generation.into(),
             expect_revision: 0,
             put_rows: vec![StoredViewRow {

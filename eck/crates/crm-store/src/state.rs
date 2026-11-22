@@ -88,6 +88,9 @@ impl StateImport {
 /// `expect_revision`: the revision restarts with every import, so the two are compared together, never the revision alone.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateChange {
+    /// The change's own id (WP-064 stage 3, part C): written into the mark in the same transaction, so that after a commit
+    /// whose outcome the store was not told it can read the mark again and see whether this change landed.
+    pub id: String,
     /// The generation of the mark the change was made against.
     pub expect_generation: String,
     /// The revision of the mark the change was made against; the mark gets `control.revision` (it must be one more).
@@ -130,6 +133,10 @@ pub enum StateWriteError {
     /// Never to be retried as if it were "moved".
     #[error("{0}")]
     Fault(StoreError),
+    /// The commit reported an error that is not a conflict and the mark could not be read again: whether the change landed
+    /// is **not known**. The caller drops what it holds of the state and makes everyone read it again (WP-064 stage 3, C).
+    #[error("the outcome of the state change is unknown: {0}")]
+    Unknown(String),
 }
 
 /// What a replacement changed.
@@ -171,6 +178,9 @@ pub struct StateMark {
     pub roots: u64,
     pub left_out: Vec<String>,
     pub stale: Option<StateStale>,
+    /// The id of the last state change written (WP-064 stage 3, part C); `None`: no change recorded - an import, or a store
+    /// written before the id was kept.
+    pub change: Option<String>,
 }
 
 impl StateMark {
@@ -188,6 +198,7 @@ impl StateMark {
             "roots": self.roots,
             "left_out": self.left_out,
             "stale": self.stale.as_ref().map(|s| json!({"at": s.at, "reason": s.reason})),
+            "change": self.change,
         }) else {
             unreachable!("a JSON object literal")
         };
@@ -246,7 +257,13 @@ impl StateMark {
             }),
             Some(_) => return Err("the state mark's `stale` is neither null nor an object".into()),
         };
+        let change = match data.get("change") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) => Some(s.clone()),
+            Some(_) => return Err("the state mark's `change` is neither null nor text".into()),
+        };
         Ok(StateMark {
+            change,
             format,
             revision,
             view_rows,
@@ -464,7 +481,24 @@ mod tests {
             roots: 73,
             left_out: vec!["Webhook.secret".into()],
             stale: None,
+            change: None,
         }
+    }
+
+    #[test]
+    fn a_mark_without_a_change_id_is_no_change_recorded() {
+        // the mark of a store written before stage 3 has no `change`: it opens, with none recorded
+        let mut data = mark().to_data();
+        data.remove("change");
+        assert_eq!(StateMark::from_data(&data).unwrap().change, None);
+        let mut m = mark();
+        m.change = Some("c-1".into());
+        assert_eq!(StateMark::from_data(&m.to_data()).unwrap(), m);
+        data.insert("change".into(), json!(7));
+        assert!(
+            StateMark::from_data(&data).is_err(),
+            "a change id that is not text"
+        );
     }
 
     #[test]

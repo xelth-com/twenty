@@ -108,6 +108,8 @@ struct Counting {
     fault: Mutex<bool>,
     /// Every write reaching the store finds the state moved (another writer got in: made up here).
     always_moved: Mutex<bool>,
+    /// Every write reaching the store commits, and its outcome is reported unknown (WP-064 stage 3, part C).
+    unknown: Mutex<bool>,
 }
 
 #[async_trait]
@@ -147,6 +149,12 @@ impl Store for Counting {
         }
         if *self.always_moved.lock().unwrap() {
             return Err(StateWriteError::Moved("another writer".into()));
+        }
+        if *self.unknown.lock().unwrap() {
+            self.inner.write_state_change(change).await?;
+            return Err(StateWriteError::Unknown(
+                "the commit reported an error and the mark cannot be read".into(),
+            ));
         }
         let competitor = {
             let mut before = self.before.lock().unwrap();
@@ -218,6 +226,7 @@ async fn rig() -> Rig {
         before: Mutex::new(Vec::new()),
         fault: Mutex::new(false),
         always_moved: Mutex::new(false),
+        unknown: Mutex::new(false),
     });
     let serving = Arc::new(
         StateServing::open(store.clone(), Unserved::Refuse)
@@ -693,6 +702,7 @@ fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
             .unwrap()
             .generation;
         rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
             expect_generation: generation,
             expect_revision: 0,
             put_rows: vec![row],
@@ -771,6 +781,45 @@ fn a_store_fault_is_refused_by_name_leaves_the_state_as_it_was_and_sends_no_fram
         let (status, _) = reply(rig.serving.handle(&rename("Found"), None, Some(&who)).await);
         assert_eq!(status, 200);
         assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Found"}]));
+    });
+}
+
+/// WP-064 stage 3, part C: a write whose outcome the store reports unknown is refused by name, the state in memory is dropped
+/// (the next read loads what the store holds - here the write did land) and every stream of the workspace is closed.
+#[test]
+fn a_write_whose_outcome_is_unknown_drops_the_state_and_closes_the_streams() {
+    run(async {
+        let rig = rig().await;
+        *rig.store.unknown.lock().unwrap() = true;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        match rig.serving.handle(&rename("Maybe"), None, Some(&who)).await {
+            StateVerdict::Refused(b) => assert!(
+                b["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("unknown"),
+                "{b}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            rig.streams.open_count(),
+            0,
+            "the workspace's streams are closed"
+        );
+        use futures_util::StreamExt;
+        assert!(
+            matches!(
+                tokio::time::timeout(Duration::from_secs(5), a.next()).await,
+                Ok(None)
+            ),
+            "the stream ended, with no frame of the write"
+        );
+        // the state in memory was dropped: the next read is what the store holds
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Maybe"}]));
     });
 }
 

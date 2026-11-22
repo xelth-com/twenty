@@ -224,6 +224,15 @@ impl Streams {
         out
     }
 
+    /// Closes every stream of `workspace`: each is taken out of the registry and its response ends, and its client reconnects
+    /// and reads the state again (a write whose outcome is unknown, WP-064 stage 3, part C). Returns how many were closed.
+    pub fn close_workspace(&self, workspace: &str) -> usize {
+        let mut inner = self.lock();
+        let before = inner.streams.len();
+        inner.streams.retain(|_, e| e.workspace != workspace);
+        before - inner.streams.len()
+    }
+
     /// `AddQueryToEventStream`: `true` when the caller's own stream is open, `false` for any other id (another
     /// session's stream included: it is never told to exist).
     pub fn add_query(

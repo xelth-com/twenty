@@ -308,6 +308,19 @@ impl StateServing {
                     warn!(mutation = %name, error = %e, "the store could not write a view change; the state in memory is as it was");
                     return by_name(format!("{name}: the store could not write the change: {e}"));
                 }
+                Err(StateWriteError::Unknown(why)) => {
+                    // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next read
+                    // loads it from the store) and every stream of the workspace is closed (its client reads again)
+                    *self.loaded.write().await = None;
+                    let closed = self
+                        .streams
+                        .get()
+                        .map_or(0, |s| s.close_workspace(&who.workspace_id));
+                    warn!(mutation = %name, %why, closed, "the outcome of a view write is unknown: the state in memory is dropped and the workspace's streams are closed");
+                    return by_name(format!(
+                        "{name}: the outcome of the write is unknown ({why}); the state in memory was dropped and every event stream of the workspace was closed, so that everybody reads the state again"
+                    ));
+                }
             }
         }
         by_name(format!(
@@ -660,6 +673,9 @@ fn change_of(
         }
     }
     Ok(StateChange {
+        // the change's own id: the store writes it into the mark in the same transaction, and reads it back when the commit's
+        // outcome was not told (WP-064 stage 3, part C)
+        id: Uuid::new_v4().to_string(),
         expect_generation: generation.to_owned(),
         expect_revision,
         put_rows,
