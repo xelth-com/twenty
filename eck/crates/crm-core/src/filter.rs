@@ -34,6 +34,9 @@ pub struct Compiled {
     /// Whether the filter named `deletedAt` (and so the soft-delete rule was
     /// not added).
     pub names_deleted_at: bool,
+    /// The stored keys (a field's name, or a join column's name) the filter reads, each once, in the order they were met. The
+    /// soft-delete rule the compiler adds is the engine's own and is not in it. This is what a permission check asks about.
+    pub fields: Vec<String>,
 }
 
 /// A condition as the pair described in the module documentation.
@@ -64,6 +67,7 @@ struct Ctx<'a> {
     object: &'a ObjectMetadata,
     binds: &'a mut Binds,
     names_deleted_at: bool,
+    fields: Vec<String>,
 }
 
 /// Compiles the filter argument of a request (`None` when absent) and adds
@@ -89,6 +93,7 @@ pub fn compile_with(
         object,
         binds,
         names_deleted_at: false,
+        fields: Vec::new(),
     };
     let tri = match filter {
         None | Some(Value::Null) => None,
@@ -112,6 +117,7 @@ pub fn compile_with(
     Ok(Compiled {
         condition,
         names_deleted_at: ctx.names_deleted_at,
+        fields: ctx.fields,
     })
 }
 
@@ -266,6 +272,7 @@ fn field_condition(
     if is_composite_key(ctx.object, field) {
         for (part, operators) in map {
             let leaf = resolve_leaf(ctx.object, field, Some(part))?;
+            note_field(ctx, &leaf);
             let Value::Object(operators) = operators else {
                 return Err(Unsupported::new(format!(
                     "a filter on `{field}.{part}` that is {} instead of an object",
@@ -278,11 +285,21 @@ fn field_condition(
         }
     } else {
         let leaf = resolve_leaf(ctx.object, field, None)?;
+        note_field(ctx, &leaf);
         for (operator, value) in map {
             parts.push(leaf_condition(ctx, &leaf, operator, value)?);
         }
     }
     Ok(and_all(parts))
+}
+
+/// Notes the stored key a leaf reads (the first segment of its path), once.
+fn note_field(ctx: &mut Ctx<'_>, leaf: &Leaf) {
+    if let Some(key) = leaf.path.first() {
+        if !ctx.fields.contains(key) {
+            ctx.fields.push(key.clone());
+        }
+    }
 }
 
 /// A UUID as the reference's filter validation accepts it

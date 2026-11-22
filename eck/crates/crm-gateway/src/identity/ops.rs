@@ -126,6 +126,7 @@ impl Identity {
             "getAuthTokensFromLoginToken" => self.exchange(ctx, &args, now, accepts).await,
             "signOut" => self.sign_out(ctx, auth.as_ref()).await,
             "currentUserSessions" => self.current_sessions(auth.as_ref(), now, ctx, accepts).await,
+            "trackAnalytics" => self.track_analytics(ctx, now, accepts),
             "renewToken" => Err(refuse_by_name(
                 "renewToken is not served: the stock frontend never calls it, and the reference's behaviour \
                  (a new session on every call, a refresh token that still works after sign-out) is not reproduced",
@@ -201,6 +202,46 @@ impl Identity {
             json!({ "exists": exists, "availableWorkspacesCount": count, "isEmailVerified": exists }),
             Vec::new(),
         ))
+    }
+
+    /// `trackAnalytics`: the sign-in page sends it before anybody is signed in. Answered `{ success: true }` as the reference answers
+    /// and **kept nowhere**: the body limit is the gateway's (`MAX_GRAPHQL_BODY`), and each address may send as many in the window as
+    /// it may sign-in attempts (`max_per_address`); beyond that it is throttled like a sign-in. The counter is in memory.
+    fn track_analytics(&self, ctx: &RequestCtx<'_>, now: Timestamp, accepts: bool) -> Served {
+        let address: [u8; 32] = Sha256::digest(
+            format!(
+                "analytics\0{}",
+                ctx.peer
+                    .map_or_else(|| "unknown".to_owned(), |p| ip_text(p.ip()))
+            )
+            .as_bytes(),
+        )
+        .into();
+        let limits = &self.config.limits;
+        let refuse_in_ms = {
+            let Ok(mut counters) = self.analytics.lock() else {
+                return Err(reply::throttled(1, accepts));
+            };
+            // the counters of other windows are dropped, and the map is bounded
+            counters.retain(|_, (start, _)| now.since_ms(Timestamp(*start)) < limits.window_ms);
+            if counters.len() >= 4096 && !counters.contains_key(&address) {
+                Some(limits.window_ms)
+            } else {
+                let entry = counters.entry(address).or_insert((now.0, 0));
+                if entry.1 >= limits.max_per_address {
+                    Some((limits.window_ms - now.since_ms(Timestamp(entry.0))).max(1))
+                } else {
+                    entry.1 += 1;
+                    None
+                }
+            }
+        };
+        if let Some(ms) = refuse_in_ms {
+            let seconds = u64::try_from(ms.max(1)).unwrap_or(1).div_ceil(1000);
+            info!("a trackAnalytics call was throttled");
+            return Err(reply::throttled(seconds.max(1), accepts));
+        }
+        Ok((json!({ "success": true }), Vec::new()))
     }
 
     fn store_failure(&self, error: &crm_store::StoreError, accepts: bool) -> Reply {

@@ -54,6 +54,11 @@ struct World {
     table: Intrinsics,
     /// caller -> computed permissions
     computed: BTreeMap<&'static str, Computed>,
+    /// What `compute` was given, to run it again (with something answered off, or not).
+    roles: BTreeMap<&'static str, RoleDef>,
+    objects: Vec<ObjectDef>,
+    catalogue: Vec<FlagDef>,
+    feature_flags: BTreeMap<String, bool>,
 }
 
 const CALLER_ROLE: [(&str, &str, &str); 4] = [
@@ -117,6 +122,7 @@ fn build_world() -> World {
     }
     let table = Intrinsics::builtin().expect("the table");
     let mut computed = BTreeMap::new();
+    let mut role_defs = BTreeMap::new();
     for (caller, label, _) in CALLER_ROLE {
         let role = roles["data"]["getRoles"]
             .as_array()
@@ -128,6 +134,7 @@ fn build_world() -> World {
         let c = compute(&table, &role, &objects, &catalogue, &feature_flags)
             .unwrap_or_else(|r| panic!("{caller}: {r}"));
         computed.insert(caller, c);
+        role_defs.insert(caller, role);
     }
     let admin = computed["admin"].clone();
     computed.insert("key", admin); // the import key is Admin: recording `check/check.key.role`
@@ -135,6 +142,10 @@ fn build_world() -> World {
         meta,
         table,
         computed,
+        roles: role_defs,
+        objects,
+        catalogue,
+        feature_flags,
     }
 }
 
@@ -584,6 +595,8 @@ fn access_of(b: &Built) -> Access {
         scope: b.scope.clone(),
         written: b.written.clone(),
         crossings: b.crossings.clone(),
+        ordered_through: Vec::new(),
+        pointed_at: Vec::new(),
     }
 }
 

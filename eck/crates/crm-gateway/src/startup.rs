@@ -79,7 +79,7 @@ const WORKSPACE_PARTS: [(&str, &str); 13] = [
 ];
 
 /// What `crm-perm` reads of the roles, the flag catalogue and the objects: asked of the stored state.
-const ROLES_QUERY: &str = "{ getRoles { id canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels \
+pub(crate) const ROLES_QUERY: &str = "{ getRoles { id canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels \
     canReadAllObjectRecords canUpdateAllObjectRecords canSoftDeleteAllObjectRecords canDestroyAllObjectRecords \
     permissionFlags { id roleId flag } \
     objectPermissions { objectMetadataId canReadObjectRecords canUpdateObjectRecords canSoftDeleteObjectRecords \
@@ -87,8 +87,8 @@ const ROLES_QUERY: &str = "{ getRoles { id canUpdateAllSettings canAccessAllTool
     fieldPermissions { id objectMetadataId fieldMetadataId roleId canReadFieldValue canUpdateFieldValue } \
     rowLevelPermissionFieldPermissions { id } rowLevelPermissionPredicates { id } \
     rowLevelPermissionPredicateGroups { id } rowLevelPermissionRules { id } } }";
-const FLAGS_QUERY: &str = "{ getPermissionFlags { key permissionType } }";
-const OBJECTS_QUERY: &str =
+pub(crate) const FLAGS_QUERY: &str = "{ getPermissionFlags { key permissionType } }";
+pub(crate) const OBJECTS_QUERY: &str =
     "{ objects(paging: {first: 1000}) { edges { node { id universalIdentifier isSystem \
     isActive isRemote createdAt fieldsList { id universalIdentifier type } } } } }";
 
@@ -550,6 +550,10 @@ impl Startup {
             &feature_flags,
         )
         .map_err(|r| format!("GetCurrentUser is refused for this caller: {r}"))?;
+        // what this server does not serve is answered off (WP-067 decision 6): named differences, data of the permission table
+        self.intrinsics
+            .not_served()
+            .apply_to_workspace(&mut workspace);
 
         // the members
         let own_member = self

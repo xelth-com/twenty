@@ -714,3 +714,213 @@ fn soft_delete_restore_and_destroy_cannot_be_told_apart_by_any_computed_role() {
         }
     }
 }
+
+// ---- the table's own parser refuses what it does not understand ----------------------------------------------------------------
+
+fn section() -> Value {
+    json("compat/permission-intrinsics.json")["enforcement"].clone()
+}
+
+#[test]
+fn the_enforcement_table_is_parsed_strictly() {
+    use crm_perm::Enforcement;
+    assert!(Enforcement::parse(&section()).is_ok());
+    let object_with = |f: &dyn Fn(&mut Value)| {
+        let mut s = section();
+        // the first object that has a rule for `read`
+        let o = s["objects"]
+            .as_array_mut()
+            .expect("objects")
+            .iter_mut()
+            .find(|o| o["read"].is_string())
+            .expect("an object");
+        f(o);
+        s
+    };
+    // an unknown rule word
+    let bad = object_with(&|o| o["read"] = Value::String("sometimes".into()));
+    assert!(Enforcement::parse(&bad).is_err());
+    // a rule that is not text
+    let bad = object_with(&|o| o["read"] = Value::Bool(true));
+    assert!(Enforcement::parse(&bad).is_err());
+    // an unknown kind of operation (a misspelt one must not silently not apply)
+    let bad = object_with(&|o| {
+        o["readd"] = Value::String("role".into());
+    });
+    assert!(Enforcement::parse(&bad).is_err());
+    // an unknown kind among the unsettled ones, and a reason that is not text
+    let bad = object_with(&|o| o["unsettled"] = serde_json::json!({ "createe": "why" }));
+    assert!(Enforcement::parse(&bad).is_err());
+    let bad = object_with(&|o| o["unsettled"] = serde_json::json!({ "create": 1 }));
+    assert!(Enforcement::parse(&bad).is_err());
+    // a rule that names an answer the table lacks
+    let bad = object_with(&|o| o["read"] = Value::String("answer:nowhere".into()));
+    assert!(Enforcement::parse(&bad).is_err());
+    // a missing answer, each of the five the rules need
+    for name in ["object", "field", "api-read", "api-write", "not-allowed"] {
+        let mut s = section();
+        s["answers"].as_object_mut().expect("answers").remove(name);
+        assert!(Enforcement::parse(&s).is_err(), "without the answer {name}");
+    }
+    // an answer that is not an error entry
+    let mut s = section();
+    s["answers"]["object"] = Value::String("no".into());
+    assert!(Enforcement::parse(&s).is_err());
+    // no answers, no objects, an object listed twice
+    let mut s = section();
+    s.as_object_mut().expect("map").remove("answers");
+    assert!(Enforcement::parse(&s).is_err());
+    let mut s = section();
+    s.as_object_mut().expect("map").remove("objects");
+    assert!(Enforcement::parse(&s).is_err());
+    let mut s = section();
+    let first = s["objects"][0].clone();
+    s["objects"].as_array_mut().expect("objects").push(first);
+    assert!(Enforcement::parse(&s).is_err());
+    // an object without its identifier
+    let mut s = section();
+    s["objects"][0]
+        .as_object_mut()
+        .expect("map")
+        .remove("universalIdentifier");
+    assert!(Enforcement::parse(&s).is_err());
+}
+
+#[test]
+fn what_this_server_does_not_serve_is_answered_off_and_nothing_else_changes() {
+    // WP-067 decision 6: `AI`, `IS_MCP_SERVERS_ENABLED`, `CUSTOM_ROLES`: data in the table
+    let w = world();
+    let served = w.table.not_served();
+    assert_eq!(served.permission_flags, ["AI"]);
+    assert_eq!(served.feature_flags, ["IS_MCP_SERVERS_ENABLED"]);
+    assert_eq!(served.entitlements, ["CUSTOM_ROLES"]);
+    let recorded_table = w.table.as_recorded();
+    for caller in ["admin", "member", "guest", "demo"] {
+        let as_recorded = compute(
+            &recorded_table,
+            &w.roles[caller],
+            &w.objects,
+            &w.catalogue,
+            &w.feature_flags,
+        )
+        .expect("computed");
+        let now = &w.computed[caller];
+        // the flag AI is held by nobody
+        let without: Vec<String> = as_recorded
+            .permission_flags
+            .iter()
+            .filter(|f| *f != "AI")
+            .cloned()
+            .collect();
+        assert_eq!(now.permission_flags, without, "{caller}");
+        assert!(!now.permission_flags.contains(&"AI".to_string()));
+        // the gated chat object is all-false for everybody; every other object is as recorded
+        assert_eq!(now.objects.len(), as_recorded.objects.len());
+        let mut changed = 0;
+        for (a, b) in now.objects.iter().zip(as_recorded.objects.iter()) {
+            if a != b {
+                changed += 1;
+                assert!(
+                    !a.can_create
+                        && !a.can_read
+                        && !a.can_update
+                        && !a.can_soft_delete
+                        && !a.can_destroy,
+                    "{caller}"
+                );
+            }
+        }
+        // Guest's recorded answer for it is already all false: nothing to change
+        assert_eq!(changed, usize::from(caller != "guest"), "{caller}");
+    }
+    // the stored workspace: the flag and the entitlement are answered off, the others stay
+    let ws =
+        recorded(CALLER_ROLE[0].2, "GetCurrentUser")["currentUser"]["currentWorkspace"].clone();
+    let mut workspace = ws.as_object().expect("workspace").clone();
+    assert!(workspace["featureFlags"]
+        .as_array()
+        .expect("flags")
+        .iter()
+        .any(|f| f["key"] == "IS_MCP_SERVERS_ENABLED" && f["value"] == true));
+    let before = workspace.clone();
+    let changed = served.apply_to_workspace(&mut workspace);
+    assert!(changed >= 1, "{changed}");
+    for f in workspace["featureFlags"].as_array().expect("flags") {
+        let was = before["featureFlags"]
+            .as_array()
+            .expect("flags")
+            .iter()
+            .find(|b| b["key"] == f["key"])
+            .expect("the same flag");
+        if f["key"] == "IS_MCP_SERVERS_ENABLED" {
+            assert_eq!(f["value"], false);
+        } else {
+            assert_eq!(f, was);
+        }
+    }
+    // it is idempotent
+    assert_eq!(served.apply_to_workspace(&mut workspace), 0);
+}
+
+#[test]
+fn a_crossing_is_conjunctive_only_below_and_alone() {
+    // WP-067 instruction: one `or` or `not` anywhere above a crossing makes it non-conjunctive, however deep it sits
+    use crm_perm::FilterOp::{And, Not, Or};
+    let walk = |ops: &[crm_perm::FilterOp]| {
+        ops.iter()
+            .fold(Position::Conjunctive, |p, op| p.within(*op))
+    };
+    assert_eq!(walk(&[]), Position::Conjunctive);
+    assert_eq!(walk(&[And]), Position::Conjunctive);
+    assert_eq!(walk(&[And, And]), Position::Conjunctive);
+    assert_eq!(walk(&[Or]), Position::UnderOr);
+    assert_eq!(walk(&[Not]), Position::UnderNot);
+    // two levels down
+    assert_eq!(walk(&[Or, And]), Position::UnderOr);
+    assert_eq!(walk(&[And, Or]), Position::UnderOr);
+    assert_eq!(walk(&[And, Not]), Position::UnderNot);
+    assert_eq!(walk(&[Not, And]), Position::UnderNot);
+    // three levels, and never conjunctive again
+    assert_eq!(walk(&[Or, And, And]), Position::UnderOr);
+    assert_ne!(walk(&[Not, Not]), Position::Conjunctive);
+    assert_ne!(walk(&[Or, Not, And, And]), Position::Conjunctive);
+}
+
+#[test]
+fn the_merge_of_a_system_object_is_the_one_validation_the_compile_step_answers() {
+    // WP-067 instruction 5: the executor answers "Merge is not available on system object" for every system object, and the table says
+    // `validation` for the merge and the dry merge of exactly those (a non-system object has no entry and merges by the role)
+    let w = world();
+    let table = json("compat/permission-intrinsics.json");
+    let mut checked = 0;
+    for entry in table["enforcement"]["objects"].as_array().expect("objects") {
+        let uid = entry["universalIdentifier"].as_str().expect("uid");
+        let meta = w
+            .meta
+            .iter()
+            .find(|o| o["universalIdentifier"] == uid)
+            .expect("an object");
+        assert_eq!(meta["isSystem"], true, "{uid}");
+        if entry["refused"].is_string() {
+            continue;
+        }
+        assert_eq!(entry["merge"], "validation", "{}", entry["name"]);
+        assert_eq!(entry["mergeDry"], "validation", "{}", entry["name"]);
+        checked += 1;
+    }
+    assert_eq!(checked, 32);
+    // and the recordings are what the executor answers: one entry shape, the object named
+    let recorded =
+        json("contract/v2.59.3/permissions/A-system/S.noteTarget.write.merge.admin.json");
+    let entry = &recorded["response"]["body"]["errors"][0];
+    assert_eq!(
+        entry["message"],
+        "Merge is not available on system object 'noteTarget'."
+    );
+    assert_eq!(entry["extensions"]["subCode"], "INVALID_QUERY_INPUT");
+    assert_eq!(
+        entry["extensions"]["userFriendlyMessage"],
+        "This type of record cannot be merged."
+    );
+    assert_eq!(entry["extensions"]["code"], "BAD_USER_INPUT");
+}

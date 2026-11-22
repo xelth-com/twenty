@@ -15,9 +15,13 @@ import path from 'node:path';
 import http from 'node:http';
 import { sleep, DEMO_PASSWORD } from './lib.mjs';
 
-export const HOST = 'localhost:3410'; // the address the reference was told is its own
+// the address the reference was told is its own; `ECK_PERM_HOST` (host:port) for another server (WP-067: our gateway, whose public origin is `http://127.0.0.1:3480`)
+export const HOST = process.env.ECK_PERM_HOST ?? 'localhost:3410';
 export const ORIGIN = `http://${HOST}`;
+/** True when the target is not the reference: no pacing (the budget is the reference's), and the cases the target does not serve are asked as they are. */
+export const LOCAL_TARGET = process.env.ECK_PERM_LOCAL === '1';
 export const REFERENCE = new URL(process.env.ECK_REFERENCE ?? 'http://127.0.0.1:3411');
+if (process.env.ECK_PERM_LOCAL === '1' && REFERENCE.port === '3411') throw new Error('ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off');
 
 export const CALLERS = {
   admin: { email: 'jane.austen@apple.dev', role: 'Admin' },
@@ -35,6 +39,7 @@ export const stats = { requests: 0, failedSignIns: 0, retries: 0 };
 export const FAILED_SIGN_IN_MAX = 10;
 
 const pace = async () => {
+  if (LOCAL_TARGET) return;
   for (;;) {
     const now = Date.now();
     let hits = [];

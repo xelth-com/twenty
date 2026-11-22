@@ -120,6 +120,8 @@ const out = {
   flag_catalogue: { settings: catalogue.filter((f) => f.permissionType === 'settings').length, tool: catalogue.filter((f) => f.permissionType === 'tool').length },
   feature_flags_observed_false: ['IS_CREATE_RECORDS_PERMISSION_ENABLED', 'IS_ACCESS_GROUPS_ENABLED', 'IS_PRIVATE_RECORDS_ENABLED', 'IS_PERMISSION_TABLES_ENABLED', 'IS_RECORD_LEVEL_SHARING_ENABLED', 'IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED'],
   observed_roles: observedRoles,
+  // WP-067 decision 6: three stored values that only open a door to operations this server refuses, answered off (named differences)
+  not_served: { feature_flags: ['IS_MCP_SERVERS_ENABLED'], entitlements: ['CUSTOM_ROLES'], permission_flags: ['AI'] },
   objects: table,
 };
 if (problems.length) {

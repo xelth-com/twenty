@@ -268,6 +268,7 @@ impl Rig {
             store: self.store.as_ref(),
             workspace: &self.workspace,
             options: &self.options,
+            gate: None,
         };
         match executor
             .execute_write(
@@ -1223,4 +1224,686 @@ fn a_write_that_reaches_a_viewer_scoped_object_is_refused_and_writes_nothing() {
             .unwrap();
         assert_eq!(rig.rows(PERSON).await.len(), 1);
     });
+}
+
+// ---- permissions (WP-067 part C): the access is built from the compiled form, a refused request touches nothing ----------------------
+
+mod permission {
+    use super::*;
+    use crm_exec::{Executed, Gate};
+    use crm_perm::{Computed, Intrinsics, ObjectPermissions, Position};
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+
+    /// Records every table a statement binds and every record a batch changes.
+    struct Touching {
+        inner: StandaloneStore,
+        seen: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl Touching {
+        fn note(&self, name: String) {
+            if let Ok(mut seen) = self.seen.lock() {
+                seen.push(name);
+            }
+        }
+    }
+
+    #[async_trait]
+    impl Store for Touching {
+        async fn read(&self, q: &str, b: Bindings) -> Result<Vec<Value>, StoreError> {
+            for value in b.values() {
+                if let Some(text) = value.as_str() {
+                    if text.starts_with("crm_r_") {
+                        self.note(text.to_string());
+                    }
+                }
+            }
+            self.inner.read(q, b).await
+        }
+        async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
+            for change in &batch.changes {
+                self.note(change.key().table());
+            }
+            self.inner.apply(batch).await
+        }
+        async fn events_after(&self, a: u64, l: usize) -> Result<Vec<Event>, StoreError> {
+            self.inner.events_after(a, l).await
+        }
+        async fn ensure_object(&self, w: Uuid, o: Uuid) -> Result<(), StoreError> {
+            self.inner.ensure_object(w, o).await
+        }
+        async fn ensure_index(&self, o: Uuid, i: &IndexSpec) -> Result<IndexState, StoreError> {
+            self.inner.ensure_index(o, i).await
+        }
+        async fn indexes(&self, o: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+            self.inner.indexes(o).await
+        }
+        fn origin(&self) -> &str {
+            self.inner.origin()
+        }
+    }
+
+    struct Gated {
+        rig: Rig,
+        seen: Arc<Mutex<Vec<String>>>,
+        intrinsics: Intrinsics,
+        universal: HashMap<Uuid, String>,
+    }
+
+    async fn gated() -> Gated {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let shared = seen.clone();
+        let rig = rig_with(move |s| {
+            Arc::new(Touching {
+                inner: s,
+                seen: shared,
+            })
+        })
+        .await;
+        let universal = rig
+            .workspace
+            .objects()
+            .iter()
+            .map(|o| (o.id, format!("uid-{}", o.name_singular)))
+            .collect();
+        Gated {
+            rig,
+            seen,
+            intrinsics: Intrinsics::builtin().unwrap(),
+            universal,
+        }
+    }
+
+    impl Gated {
+        fn forget(&self) {
+            self.seen.lock().unwrap().clear();
+        }
+
+        fn touched(&self) -> Vec<String> {
+            self.seen.lock().unwrap().clone()
+        }
+
+        /// What a role allows: per object name, (read, write); unreadable and uneditable fields as (object, field) names.
+        fn computed(
+            &self,
+            allow: &dyn Fn(&str) -> (bool, bool),
+            unreadable: &[(&str, &str)],
+            uneditable: &[(&str, &str)],
+        ) -> Computed {
+            let ids = |list: &[(&str, &str)], object: &str| -> Vec<String> {
+                list.iter()
+                    .filter(|(o, _)| *o == object)
+                    .map(|(o, f)| {
+                        self.rig
+                            .workspace
+                            .object_by_name_singular(o)
+                            .and_then(|o| o.field_by_name(f))
+                            .unwrap()
+                            .id
+                            .to_string()
+                    })
+                    .collect()
+            };
+            Computed {
+                permission_flags: Vec::new(),
+                objects: self
+                    .rig
+                    .workspace
+                    .objects()
+                    .iter()
+                    .map(|o| {
+                        let (read, write) = allow(&o.name_singular);
+                        ObjectPermissions {
+                            object_id: o.id.to_string(),
+                            can_create: write,
+                            can_read: read,
+                            can_update: write,
+                            can_soft_delete: write,
+                            can_destroy: write,
+                            unreadable_fields: ids(unreadable, &o.name_singular),
+                            uneditable_fields: ids(uneditable, &o.name_singular),
+                        }
+                    })
+                    .collect(),
+            }
+        }
+
+        async fn read(&self, computed: &Computed, query: &str) -> Result<Executed, ExecError> {
+            let gate = Gate {
+                computed,
+                enforcement: self.intrinsics.enforcement(),
+                universal: &self.universal,
+                audit: None,
+            };
+            let document = parse(query).unwrap();
+            let options = ClassifyOptions {
+                max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
+                record_derived_static_fields: &[],
+            };
+            let Classification::Records(request) =
+                classify(&document, None, &self.rig.workspace, &options)
+            else {
+                panic!("not a record request");
+            };
+            let executor = Executor {
+                store: self.rig.store.as_ref(),
+                workspace: &self.rig.workspace,
+                options: &self.rig.options,
+                gate: Some(&gate),
+            };
+            executor
+                .execute(&request, &document, &serde_json::Map::new())
+                .await
+        }
+
+        async fn write(&self, computed: &Computed, query: &str) -> Result<Executed, ExecError> {
+            let gate = Gate {
+                computed,
+                enforcement: self.intrinsics.enforcement(),
+                universal: &self.universal,
+                audit: None,
+            };
+            let document = parse(query).unwrap();
+            let options = ClassifyOptions {
+                max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
+                record_derived_static_fields: &[],
+            };
+            let Classification::Records(request) =
+                classify(&document, None, &self.rig.workspace, &options)
+            else {
+                panic!("not a record request");
+            };
+            let executor = Executor {
+                store: self.rig.store.as_ref(),
+                workspace: &self.rig.workspace,
+                options: &self.rig.options,
+                gate: Some(&gate),
+            };
+            executor
+                .execute_write(
+                    &self.rig.setup,
+                    &request,
+                    &document,
+                    &serde_json::Map::new(),
+                    &Caller::api_key("perm-test"),
+                )
+                .await
+        }
+
+        /// The safety net, for one executed request: every table touched belongs to an object of its access.
+        fn assert_tables_in_access(&self, executed: &Executed) {
+            let mut allowed: HashSet<String> = HashSet::new();
+            for a in &executed.accesses {
+                let objects = a
+                    .root
+                    .iter()
+                    .chain(a.related.iter())
+                    .chain(a.scope.iter())
+                    .chain(a.crossings.iter().map(|c| &c.object))
+                    .chain(a.ordered_through.iter())
+                    .chain(a.pointed_at.iter());
+                for o in objects {
+                    allowed.insert(crm_store::table_of(o.id.parse().unwrap()));
+                }
+            }
+            for table in self.touched() {
+                assert!(
+                    allowed.contains(&table),
+                    "{table} was touched but is in no access: {allowed:?}"
+                );
+            }
+        }
+    }
+
+    /// The reference's refusal, as recorded.
+    fn recorded_entry(case: &str) -> Value {
+        let dir = if case.starts_with("F.") {
+            "A-fields"
+        } else {
+            "A-records"
+        };
+        let path = format!(
+            "{}/../../contract/v2.59.3/permissions/{dir}/{case}.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let text = std::fs::read_to_string(path).unwrap();
+        serde_json::from_str::<Value>(&text).unwrap()["response"]["body"]["errors"][0].clone()
+    }
+
+    fn everything(_: &str) -> (bool, bool) {
+        (true, true)
+    }
+
+    const PEOPLE: &str = "{ people(first: 5) { totalCount edges { node { id name { firstName } jobTitle company { id name } } } } }";
+
+    #[test]
+    fn a_refused_read_is_the_recorded_entry_and_touches_no_table() {
+        run(async {
+            let g = gated().await;
+            // the role cannot read companies (the demo user's `rocket`)
+            let computed = g.computed(&|o| (o != "company", o != "company"), &[], &[]);
+            g.forget();
+            let executed = g
+                .read(
+                    &computed,
+                    "{ companies { totalCount edges { node { id } } } }",
+                )
+                .await
+                .unwrap();
+            assert_eq!(executed.data, json!({"companies": null}));
+            assert_eq!(
+                serde_json::to_string(&executed.errors[0]).unwrap(),
+                serde_json::to_string(&recorded_entry("A.rocket.read.findmany.demo")).unwrap()
+            );
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+            // a relation to the forbidden object refuses the whole request, the allowed fields with it
+            let executed = g.read(&computed, PEOPLE).await.unwrap();
+            assert_eq!(executed.data, json!({"people": null}));
+            assert_eq!(executed.errors.len(), 1);
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+        });
+    }
+
+    #[test]
+    fn an_unreadable_field_is_named_when_selected_and_not_when_filtered() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[("person", "jobTitle")], &[]);
+            g.forget();
+            let selected = g
+                .read(
+                    &computed,
+                    "{ people(first: 2) { edges { node { id jobTitle } } } }",
+                )
+                .await
+                .unwrap();
+            assert_eq!(selected.data, json!({"people": null}));
+            assert!(selected.errors[0]["message"]
+                .as_str()
+                .unwrap()
+                .ends_with(": no permission to read field \"jobTitle\" on \"person\""));
+            let filtered = g
+                .read(
+                    &computed,
+                    "{ people(first: 2, filter: {jobTitle: {eq: \"x\"}}) { totalCount } }",
+                )
+                .await
+                .unwrap();
+            assert_eq!(
+                filtered.errors[0]["message"],
+                "Entity performing the request does not have permission"
+            );
+            let ordered = g
+                .read(
+                    &computed,
+                    "{ people(first: 2, orderBy: [{jobTitle: AscNullsFirst}]) { totalCount } }",
+                )
+                .await;
+            // (a text ordering is refused by name in this rig; a boolean one shows the refusal)
+            assert!(ordered.is_err());
+            let computed_vip = g.computed(&everything, &[("person", "vip")], &[]);
+            let ordered = g
+                .read(
+                    &computed_vip,
+                    "{ people(first: 2, orderBy: [{vip: AscNullsFirst}]) { totalCount } }",
+                )
+                .await
+                .unwrap();
+            let filtered_vip = g
+                .read(
+                    &computed_vip,
+                    "{ people(first: 2, filter: {vip: {eq: true}}) { totalCount } }",
+                )
+                .await
+                .unwrap();
+            assert_eq!(ordered.errors[0], filtered_vip.errors[0]);
+            assert_eq!(ordered.errors[0], filtered.errors[0]);
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+        });
+    }
+
+    #[test]
+    fn an_allowed_read_touches_only_the_tables_of_its_access() {
+        run(async {
+            let g = gated().await;
+            g.rig
+                .run(
+                    "mutation { createCompany(data: {id: \"40000000-0000-4000-8000-0000000000c1\", name: \"Acme\"}) { id } }",
+                    json!({}),
+                )
+                .await
+                .unwrap();
+            g.rig
+                .run(
+                    "mutation { createPerson(data: {id: \"40000000-0000-4000-8000-0000000000a1\", name: {firstName: \"Ada\"}, companyId: \"40000000-0000-4000-8000-0000000000c1\"}) { id } }",
+                    json!({}),
+                )
+                .await
+                .unwrap();
+            let computed = g.computed(&everything, &[], &[]);
+            g.forget();
+            let executed = g.read(&computed, PEOPLE).await.unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+            assert_eq!(executed.data["people"]["totalCount"], 1);
+            assert_eq!(executed.accesses.len(), 1);
+            let access = &executed.accesses[0];
+            assert_eq!(access.root.as_ref().unwrap().name, "person");
+            assert_eq!(access.related.len(), 1);
+            assert_eq!(access.related[0].name, "company");
+            // what is selected of the relation is in the access, by name
+            assert!(access.related[0].fields.iter().any(|f| f.name == "name"));
+            assert!(!g.touched().is_empty());
+            g.assert_tables_in_access(&executed);
+            // an aggregate is in the access, as a read of the field it counts
+            g.forget();
+            let executed = g
+                .read(&computed, "{ companies { totalCount countNotEmptyName } }")
+                .await
+                .unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+            let access = &executed.accesses[0];
+            assert_eq!(access.kind, crm_perm::OpKind::Aggregate);
+            assert!(
+                access
+                    .root
+                    .as_ref()
+                    .unwrap()
+                    .fields
+                    .iter()
+                    .any(|f| f.name == "name"),
+                "{access:?}"
+            );
+            g.assert_tables_in_access(&executed);
+        });
+    }
+
+    #[test]
+    fn several_root_fields_one_of_them_refused_are_refused_by_name_without_a_read() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&|o| (o != "company", o != "company"), &[], &[]);
+            g.forget();
+            let result = g
+                .read(
+                    &computed,
+                    "{ people { totalCount } companies { totalCount } }",
+                )
+                .await;
+            assert!(
+                matches!(result, Err(ExecError::Unsupported(_))),
+                "{result:?}"
+            );
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+        });
+    }
+
+    #[test]
+    fn a_refused_write_is_the_recorded_entry_writes_nothing_and_touches_no_table() {
+        run(async {
+            let g = gated().await;
+            // read-only for everybody: Guest
+            let computed = g.computed(&|_| (true, false), &[], &[]);
+            g.forget();
+            let executed = g
+                .write(
+                    &computed,
+                    "mutation { createPerson(data: {name: {firstName: \"Ada\"}}) { id } }",
+                )
+                .await
+                .unwrap();
+            assert_eq!(executed.data, json!({"createPerson": null}));
+            assert_eq!(
+                serde_json::to_string(&executed.errors[0]).unwrap(),
+                serde_json::to_string(&recorded_entry("A.note.write.update.guest")).unwrap()
+            );
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+            assert!(g.rig.rows(PERSON).await.is_empty());
+            assert!(g.rig.events().await.is_empty());
+            // every kind of write, one and many
+            for query in [
+                "mutation { updatePerson(id: \"40000000-0000-4000-8000-0000000000a1\", data: {vip: true}) { id } }",
+                "mutation { updatePeople(filter: {vip: {eq: false}}, data: {vip: true}) { id } }",
+                "mutation { deletePerson(id: \"40000000-0000-4000-8000-0000000000a1\") { id } }",
+                "mutation { restorePeople(filter: {vip: {eq: false}}) { id } }",
+                "mutation { destroyPerson(id: \"40000000-0000-4000-8000-0000000000a1\") { id } }",
+                "mutation { createPeople(data: [{vip: true}]) { id } }",
+            ] {
+                g.forget();
+                let executed = g.write(&computed, query).await.unwrap();
+                assert_eq!(executed.errors.len(), 1, "{query}");
+                assert!(g.touched().is_empty(), "{query}: {:?}", g.touched());
+            }
+        });
+    }
+
+    #[test]
+    fn validation_answers_before_permission() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&|_| (true, false), &[], &[]);
+            g.forget();
+            // an unknown field and a wrong type are `BAD_USER_INPUT` to a caller who may not write at all
+            for query in [
+                "mutation { updatePerson(id: \"40000000-0000-4000-8000-0000000000a1\", data: {zzUnknown: \"x\"}) { id } }",
+                "mutation { createPerson(data: {zzUnknown: \"x\"}) { id } }",
+                "mutation { updatePerson(id: \"40000000-0000-4000-8000-0000000000a1\", data: {jobTitle: 123}) { id } }",
+            ] {
+                let executed = g.write(&computed, query).await.unwrap();
+                assert_eq!(executed.errors[0]["extensions"]["subCode"], "INVALID_ARGS_DATA", "{query}: {:?}", executed.errors);
+            }
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+            // a valid id with no row: permission first (`DENIED`), not `NOT_FOUND`
+            let executed = g
+                .write(&computed, "mutation { deletePerson(id: \"40000000-0000-4000-8000-0000000000a1\") { id } }")
+                .await
+                .unwrap();
+            assert_eq!(
+                executed.errors[0]["extensions"]["subCode"],
+                "PERMISSION_DENIED"
+            );
+            // and to a caller who may write, the same id is `NOT_FOUND`
+            let computed = g.computed(&everything, &[], &[]);
+            let executed = g
+                .write(&computed, "mutation { deletePerson(id: \"40000000-0000-4000-8000-0000000000a1\") { id } }")
+                .await
+                .unwrap();
+            assert_eq!(
+                executed.errors[0]["extensions"]["subCode"],
+                "RECORD_NOT_FOUND"
+            );
+        });
+    }
+
+    #[test]
+    fn a_field_that_cannot_be_updated_refuses_any_write_that_names_it_and_the_foreign_key_is_an_ordinary_field(
+    ) {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[], &[("person", "jobTitle")]);
+            g.forget();
+            for query in [
+                "mutation { createPerson(data: {jobTitle: \"x\"}) { id } }",
+                "mutation { updatePerson(id: \"40000000-0000-4000-8000-0000000000a1\", data: {jobTitle: \"x\", vip: true}) { id } }",
+                "mutation { updatePeople(filter: {vip: {eq: true}}, data: {jobTitle: \"x\"}) { id } }",
+            ] {
+                let executed = g.write(&computed, query).await.unwrap();
+                assert!(executed.errors[0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .ends_with(": no permission to write field \"jobTitle\" on \"person\""), "{query}");
+            }
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+            // a write that names other fields is answered, and what it selects of the field it cannot update is readable
+            let executed = g
+                .write(
+                    &computed,
+                    "mutation { createPerson(data: {vip: true}) { id jobTitle } }",
+                )
+                .await
+                .unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+            g.assert_tables_in_access(&executed);
+        });
+    }
+
+    #[test]
+    fn a_write_that_points_at_a_forbidden_object_is_allowed_and_its_table_is_in_the_access() {
+        run(async {
+            let g = gated().await;
+            g.rig
+                .run(
+                    "mutation { createCompany(data: {id: \"40000000-0000-4000-8000-0000000000c1\", name: \"Acme\"}) { id } }",
+                    json!({}),
+                )
+                .await
+                .unwrap();
+            // companies cannot be read; people can be written (doc 13 rule 9: the pointed-at object is not consulted)
+            let computed = g.computed(&|o| (o != "company", true), &[], &[]);
+            g.forget();
+            let executed = g
+                .write(
+                    &computed,
+                    "mutation { createPerson(data: {vip: true, companyId: \"40000000-0000-4000-8000-0000000000c1\"}) { id vip } }",
+                )
+                .await
+                .unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+            let access = &executed.accesses[0];
+            assert_eq!(access.pointed_at.len(), 1);
+            assert_eq!(access.pointed_at[0].name, "company");
+            assert!(access.written.iter().any(|f| f.name == "companyId"));
+            // the record it points at was looked for, and that table is in the access, by construction
+            let company_table = crm_store::table_of(COMPANY.parse().unwrap());
+            assert!(g.touched().contains(&company_table));
+            g.assert_tables_in_access(&executed);
+        });
+    }
+
+    #[test]
+    fn a_nested_relation_write_is_refused_by_name_without_a_read() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[], &[]);
+            g.forget();
+            for query in [
+                "mutation { createPerson(data: {company: {connect: {where: {id: \"40000000-0000-4000-8000-0000000000c1\"}}}}) { id } }",
+                "mutation { updatePerson(id: \"40000000-0000-4000-8000-0000000000a1\", data: {company: {disconnect: true}}) { id } }",
+            ] {
+                let result = g.write(&computed, query).await;
+                match result {
+                    Err(ExecError::Unsupported(why)) => {
+                        assert!(why.contains("nested relation write"), "{why}")
+                    }
+                    other => panic!("{query}: {other:?}"),
+                }
+            }
+            assert!(g.touched().is_empty(), "{:?}", g.touched());
+        });
+    }
+
+    #[test]
+    fn the_fields_written_by_a_many_form_are_the_union_over_its_rows() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[], &[]);
+            let executed = g
+                .write(
+                    &computed,
+                    "mutation { createPeople(data: [{vip: true}, {jobTitle: \"x\"}, {vip: false, city: \"y\"}]) { id } }",
+                )
+                .await
+                .unwrap();
+            assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+            let names: Vec<&str> = executed.accesses[0]
+                .written
+                .iter()
+                .map(|f| f.name.as_str())
+                .collect();
+            for expected in ["vip", "jobTitle", "city"] {
+                assert!(names.contains(&expected), "{names:?}");
+            }
+            assert!(executed.accesses[0].many);
+        });
+    }
+
+    #[test]
+    fn a_relation_in_a_filter_is_refused_by_the_compiler_so_no_crossing_is_ever_built_from_a_request(
+    ) {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[], &[]);
+            g.forget();
+            let result = g
+                .read(
+                    &computed,
+                    "{ people(filter: {company: {name: {eq: \"Acme\"}}}) { totalCount } }",
+                )
+                .await;
+            assert!(
+                matches!(result, Err(ExecError::Unsupported(_))),
+                "{result:?}"
+            );
+            assert!(g.touched().is_empty());
+        });
+    }
+
+    #[test]
+    fn the_crossings_of_a_filter_are_conjunctive_only_below_and_alone() {
+        run(async {
+            let g = gated().await;
+            let computed = g.computed(&everything, &[], &[]);
+            let gate = Gate {
+                computed: &computed,
+                enforcement: g.intrinsics.enforcement(),
+                universal: &g.universal,
+                audit: None,
+            };
+            let executor = Executor {
+                store: g.rig.store.as_ref(),
+                workspace: &g.rig.workspace,
+                options: &g.rig.options,
+                gate: Some(&gate),
+            };
+            let person = g.rig.workspace.object_by_name_singular("person").unwrap();
+            let cross = |filter: Value| -> Vec<Position> {
+                let mut out = Vec::new();
+                executor
+                    .filter_crossings(person, &filter, Position::Conjunctive, &mut out)
+                    .unwrap();
+                out.into_iter().map(|c| c.position).collect()
+            };
+            let c = json!({"company": {"name": {"eq": "x"}}});
+            assert_eq!(cross(c.clone()), [Position::Conjunctive]);
+            assert_eq!(cross(json!({"and": [c.clone()]})), [Position::Conjunctive]);
+            // two levels down
+            assert_eq!(
+                cross(json!({"and": [{"and": [c.clone()]}]})),
+                [Position::Conjunctive]
+            );
+            assert_eq!(
+                cross(json!({"and": [{"or": [c.clone()]}]})),
+                [Position::UnderOr]
+            );
+            assert_eq!(
+                cross(json!({"or": [{"and": [c.clone()]}]})),
+                [Position::UnderOr]
+            );
+            assert_eq!(
+                cross(json!({"and": [{"not": {"and": [c.clone()]}}]})),
+                [Position::UnderNot]
+            );
+            assert_eq!(
+                cross(json!({"not": {"or": [c.clone()]}})),
+                [Position::UnderNot]
+            );
+            // the fields it filters the crossed object by
+            let mut out = Vec::new();
+            executor
+                .filter_crossings(person, &c, Position::Conjunctive, &mut out)
+                .unwrap();
+            assert_eq!(out[0].object.name, "company");
+            assert_eq!(out[0].object.filtered[0].name, "name");
+        });
+    }
 }

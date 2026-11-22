@@ -431,6 +431,24 @@ async fn rig_on(
     now_ms: Arc<AtomicI64>,
     upstream: Upstream,
 ) -> Rig {
+    // what a role allows is WP-067's own test (`tests/permissions.rs`); here every caller may do everything
+    let allow_everything = crm_perm::Computed {
+        permission_flags: Vec::new(),
+        objects: ws
+            .objects()
+            .iter()
+            .map(|o| crm_perm::ObjectPermissions {
+                object_id: o.id.to_string(),
+                can_create: true,
+                can_read: true,
+                can_update: true,
+                can_soft_delete: true,
+                can_destroy: true,
+                unreadable_fields: Vec::new(),
+                uneditable_fields: Vec::new(),
+            })
+            .collect(),
+    };
     let counting = Arc::new(Counting {
         inner: auth.clone(),
         reads: AtomicUsize::new(0),
@@ -480,6 +498,11 @@ async fn rig_on(
     )
     .unwrap();
     native.set_identity(Arc::new(identity));
+    native.set_permissions(
+        crm_gateway::permissions::Permissions::new(&definitions())
+            .unwrap()
+            .fixed_for_tests(allow_everything),
+    );
     if options.writes {
         let native_config = NativeConfig {
             store: dir.path().join("store"),

@@ -181,6 +181,7 @@ const idsOfAnswer = (body) => {
 const run = async ({ caller, part, target, op, title, gql, rest: rq, note: why, makes }) => {
   const id = `${part}.${target}.${op}.${caller}`;
   if (/[<>:"/\|?*]/.test(id)) throw new Error(`case id ${id} is not a file name (a colon makes an alternate data stream on Windows)`);
+  if (rq && process.env.ECK_PERM_GRAPHQL_ONLY === '1') return { r: { status: 0, body: null, headers: {} }, d: {}, ok: false, id, skipped: true }; // /rest is not served by our gateway (WP-067 decision 5)
   let r; let asked;
   if (gql) { asked = { method: 'POST', route: gql.route ?? '/graphql', query: gql.query, variables: gql.variables ?? {} }; r = await L.gql(tok(caller), gql.query, gql.variables, { route: asked.route }); }
   else { asked = { method: rq.method, route: `/rest${rq.path}`, ...(rq.body !== undefined ? { body: rq.body } : {}) }; r = await L.rest(tok(caller), rq.method, rq.path, rq.body); }

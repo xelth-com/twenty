@@ -1,0 +1,109 @@
+//! What a caller may do with records (WP-067, part C): the caller's role, found where the identity layer stored it, and its
+//! computed permissions, **per request, from the stored state** (no cache to go stale).
+//!
+//! * A session's role is its membership's `role_id`; an API key's role is the `role_id` every key of ours carries (WP-065b: `key
+//!   issue` requires one). A caller with neither, a role that is not in the stored state, or one `crm_perm::compute` refuses (three
+//!   of the nine recorded roles) has every record request refused by name, with the reason: never a guess.
+//! * The computed permissions and the enforcement table go to the executor as its [`crm_exec::Gate`]; the table of
+//!   `universalIdentifier`s is the definitions' (`Native::open`).
+
+use std::collections::{BTreeMap, HashMap};
+
+use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
+use serde_json::Value;
+use uuid::Uuid;
+
+use crate::startup::{FLAGS_QUERY, OBJECTS_QUERY, ROLES_QUERY};
+use crate::state::StateServing;
+
+/// The workspace's feature flags (`currentWorkspace.featureFlags`), as the stored parts hold them.
+const FEATURE_FLAGS_QUERY: &str = include_str!(
+    "../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-featureFlags.graphql"
+);
+
+/// The permission table and the objects' identifiers.
+pub struct Permissions {
+    pub intrinsics: Intrinsics,
+    /// Per object of the workspace, its `universalIdentifier`.
+    pub universal: HashMap<Uuid, String>,
+    /// **Tests only** ([`Permissions::fixed_for_tests`]): the permissions every caller gets, whatever its role, so that a test of
+    /// something else (identity, the actor of a write) needs no stored state. `None` in every gateway: nothing sets it from
+    /// configuration.
+    fixed: Option<Computed>,
+}
+
+impl Permissions {
+    /// The table the crate is built with and the identifiers of the definitions' objects.
+    pub fn new(definitions: &Value) -> Result<Permissions, String> {
+        let intrinsics = Intrinsics::builtin().map_err(|e| e.to_string())?;
+        let mut universal = HashMap::new();
+        for object in definitions["objects"].as_array().into_iter().flatten() {
+            let (Some(id), Some(uid)) = (
+                object["id"].as_str().and_then(|s| s.parse::<Uuid>().ok()),
+                object["universalIdentifier"].as_str(),
+            ) else {
+                // an object without one is not asked about: the first request that touches it is refused by name
+                continue;
+            };
+            universal.insert(id, uid.to_owned());
+        }
+        Ok(Permissions {
+            intrinsics,
+            universal,
+            fixed: None,
+        })
+    }
+
+    /// Tests only: every caller gets these permissions (see the field).
+    #[doc(hidden)]
+    pub fn fixed_for_tests(mut self, computed: Computed) -> Permissions {
+        self.fixed = Some(computed);
+        self
+    }
+
+    /// The fixed permissions of a test, if any.
+    pub(crate) fn fixed(&self) -> Option<&Computed> {
+        self.fixed.as_ref()
+    }
+
+    /// The computed permissions of a role, from the stored state.
+    pub async fn computed_for_role(
+        &self,
+        state: &StateServing,
+        role_id: &str,
+    ) -> Result<Computed, String> {
+        let roles = state.ask(ROLES_QUERY).await?;
+        let role_json = roles["getRoles"]
+            .as_array()
+            .and_then(|all| all.iter().find(|r| r["id"].as_str() == Some(role_id)))
+            .ok_or("the caller's role is not in the stored state")?;
+        let role = RoleDef::from_json(role_json).map_err(|r| r.to_string())?;
+        let catalogue: Vec<FlagDef> = state.ask(FLAGS_QUERY).await?["getPermissionFlags"]
+            .as_array()
+            .ok_or("the flag catalogue is not in the stored state")?
+            .iter()
+            .map(|f| FlagDef::from_json(f).map_err(|r| r.to_string()))
+            .collect::<Result<_, _>>()?;
+        let objects: Vec<ObjectDef> = state.ask(OBJECTS_QUERY).await?["objects"]["edges"]
+            .as_array()
+            .ok_or("the object list is not in the stored state")?
+            .iter()
+            .map(|e| ObjectDef::from_json(&e["node"]).map_err(|r| r.to_string()))
+            .collect::<Result<_, _>>()?;
+        let flags = state.ask(FEATURE_FLAGS_QUERY).await?;
+        let feature_flags: BTreeMap<String, bool> = flags["currentWorkspace"]["featureFlags"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|f| Some((f["key"].as_str()?.to_owned(), f["value"].as_bool()?)))
+            .collect();
+        compute(
+            &self.intrinsics,
+            &role,
+            &objects,
+            &catalogue,
+            &feature_flags,
+        )
+        .map_err(|r| format!("records are refused to this caller: {r}"))
+    }
+}

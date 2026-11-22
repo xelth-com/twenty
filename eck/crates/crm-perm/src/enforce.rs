@@ -102,6 +102,27 @@ pub enum Position {
     UnderNot,
 }
 
+/// A step of a filter's tree on the way to a crossing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FilterOp {
+    And,
+    Or,
+    Not,
+}
+
+impl Position {
+    /// The position of a crossing one step further down: it stays conjunctive only while **every** ancestor is `and` (or the
+    /// filter's root); one `or` or `not` anywhere above makes it non-conjunctive for good.
+    pub fn within(self, op: FilterOp) -> Position {
+        match (self, op) {
+            (Position::Conjunctive, FilterOp::And) => Position::Conjunctive,
+            (Position::Conjunctive, FilterOp::Or) => Position::UnderOr,
+            (Position::Conjunctive, FilterOp::Not) => Position::UnderNot,
+            (other, _) => other,
+        }
+    }
+}
+
 /// An object a filter reaches through a relation (and the fields it filters that object by).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Crossing {
@@ -122,6 +143,13 @@ pub struct Access {
     pub related: Vec<ObjectUse>,
     /// A search's objects: the ones it names, or every searchable object when it names none.
     pub scope: Vec<ObjectUse>,
+    /// Objects whose records an ordering reads (an ordering by a field of a related record), with the fields ordered by in
+    /// `filtered`. Not recorded for a forbidden object: unsupported there.
+    pub ordered_through: Vec<ObjectUse>,
+    /// Objects a write only **points at** by a foreign key: the executor checks that the record exists, and the reference does not
+    /// consult the permission on it (doc 13 rule 9, `noteTarget` pointing at a `rocket` the caller cannot read). Listed so that
+    /// everything the executor touches is in the access; not asked.
+    pub pointed_at: Vec<ObjectUse>,
     /// The fields written on the root object (a foreign-key column is an ordinary field).
     pub written: Vec<FieldUse>,
     /// The objects a filter reaches through relations.
@@ -294,7 +322,7 @@ impl Enforcement {
             }
             answers.insert(name.clone(), entry.clone());
         }
-        for needed in ["object", "field", "api-read", "api-write"] {
+        for needed in ["object", "field", "api-read", "api-write", "not-allowed"] {
             if !answers.contains_key(needed) {
                 return Err(Refusal(format!(
                     "the enforcement table lacks the answer {needed}"
@@ -324,8 +352,33 @@ impl Enforcement {
                 ));
             };
             for (key, value) in map {
-                let Some(kind) = TableKind::parse(key) else {
+                // the keys that are not rules; any other key must be a kind of operation, so that a misspelt kind is a refusal of the
+                // table and not a rule that silently does not apply
+                if matches!(
+                    key.as_str(),
+                    "universalIdentifier" | "name" | "refused" | "recorded_cells"
+                ) {
                     continue;
+                }
+                if key == "unsettled" {
+                    let Some(unsettled) = value.as_object() else {
+                        return Err(Refusal(format!(
+                            "the enforcement table: {uid} has an `unsettled` that is not a map"
+                        )));
+                    };
+                    for (k, why) in unsettled {
+                        if TableKind::parse(k).is_none() || !why.is_string() {
+                            return Err(Refusal(format!(
+                                "the enforcement table: {uid} has an unsettled entry {k:?} that is not a kind with a reason"
+                            )));
+                        }
+                    }
+                    continue;
+                }
+                let Some(kind) = TableKind::parse(key) else {
+                    return Err(Refusal(format!(
+                        "the enforcement table: {uid} has the key {key:?}, which is not a kind of operation"
+                    )));
                 };
                 let Some(s) = value.as_str() else {
                     return Err(Refusal(format!(
@@ -678,6 +731,28 @@ pub fn enforce(computed: &Computed, table: &Enforcement, access: &Access) -> Dec
             Verdict::Pass => {
                 let mut fd = Vec::new();
                 if let Err(why) = check_fields(computed, table, &c.object, &[], false, &mut fd) {
+                    return Decision::Unsupported(why);
+                }
+                for v in fd {
+                    push(v, &mut denials);
+                }
+            }
+        }
+    }
+
+    // the objects an ordering reads through a relation: never recorded for a forbidden one
+    for o in &access.ordered_through {
+        match check_object(computed, table, o, TableKind::Read) {
+            Verdict::Unsupported(why) => return Decision::Unsupported(why),
+            Verdict::Deny(_) => {
+                return Decision::Unsupported(format!(
+                    "an ordering reads the forbidden object {} through a relation; never recorded",
+                    o.name
+                ))
+            }
+            Verdict::Pass => {
+                let mut fd = Vec::new();
+                if let Err(why) = check_fields(computed, table, o, &[], false, &mut fd) {
                     return Decision::Unsupported(why);
                 }
                 for v in fd {

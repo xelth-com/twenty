@@ -12,6 +12,7 @@ pub mod config;
 pub mod files;
 pub mod identity;
 pub mod native;
+pub mod permissions;
 pub mod proxy;
 pub mod record;
 pub mod startup;

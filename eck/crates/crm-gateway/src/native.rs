@@ -27,12 +27,14 @@ use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
 
-use crm_exec::Caller;
+use crm_exec::{Caller, Gate};
+use crm_perm::Computed;
 use crm_store::AuthStore;
 
 use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
 use crate::identity::{Authenticated, Identity, IdentityConfig};
+use crate::permissions::Permissions;
 use crate::state::StateServing;
 
 /// The header of a natively answered response.
@@ -87,6 +89,9 @@ pub struct Native {
     auth_handle: Option<Arc<dyn AuthStore>>,
     /// Native identity (WP-065b); `None` unless `ECK_CRM_NATIVE_IDENTITY=on`.
     identity: Option<Arc<Identity>>,
+    /// The permission table and the objects' identifiers (WP-067). With native identity on, a record request of an
+    /// authenticated caller is served only under them: without them it is refused, never served unchecked.
+    permissions: Option<Arc<Permissions>>,
 }
 
 impl Native {
@@ -132,6 +137,10 @@ impl Native {
             &config.store,
         )?;
         native.auth_handle = Some(auth_handle);
+        native.permissions =
+            Some(Arc::new(Permissions::new(&definitions).map_err(|e| {
+                anyhow::anyhow!("the permission table does not load: {e}")
+            })?));
         if config.text_order == TextOrder::CodePoint {
             warn!(
                 "ECK_CRM_TEXT_ORDER=code-point: text columns are ordered by code point, which is NOT the                  reference's order (Postgres collation). For measuring that difference only."
@@ -287,6 +296,7 @@ impl Native {
             state: None,
             auth_handle: None,
             identity: None,
+            permissions: None,
         }
     }
 
@@ -317,6 +327,52 @@ impl Native {
         }
         self.identity = Some(Arc::new(identity));
         Ok(())
+    }
+
+    /// The permission table from parts (tests; `open` sets it from the definitions).
+    pub fn set_permissions(&mut self, permissions: Permissions) {
+        self.permissions = Some(Arc::new(permissions));
+    }
+
+    /// What a request is asked of: the caller's computed permissions, **per request** from the stored state; `None` when no caller was
+    /// authenticated (development mode without native identity, which does not check who asks and serves loopback only). An
+    /// authenticated caller whose role is not found, is refused by `compute`, or whose permissions cannot be computed gets the
+    /// reason, and every record request is refused with it.
+    async fn computed_of(&self, source: &CallerSource<'_>) -> Result<Option<Computed>, String> {
+        let CallerSource::Authenticated(auth) = source else {
+            return Ok(None);
+        };
+        let permissions = self
+            .permissions
+            .as_ref()
+            .ok_or("the permission table is not set up, so what the caller may do is not known")?;
+        if let Some(fixed) = permissions.fixed() {
+            return Ok(Some(fixed.clone()));
+        }
+        let state = self
+            .state
+            .as_ref()
+            .ok_or("native state is not on, so what the caller's role allows cannot be computed")?;
+        let role_id = match auth {
+            Authenticated::ApiKey { key } => key.role_id.as_str().to_owned(),
+            Authenticated::Session { session, .. } => {
+                let identity = self.identity.as_ref().ok_or("native identity is not on")?;
+                identity
+                    .store()
+                    .membership_by_id(&session.membership_id)
+                    .await
+                    .map_err(|e| e.to_string())?
+                    .ok_or("the session's membership is gone")?
+                    .role_id
+                    .ok_or("the caller's membership has no role, so what the caller may do is not known")?
+                    .as_str()
+                    .to_owned()
+            }
+        };
+        permissions
+            .computed_for_role(state, &role_id)
+            .await
+            .map(Some)
     }
 
     /// Native identity, when it is on.
@@ -437,11 +493,27 @@ impl Native {
     }
 
     fn executor(&self) -> Executor<'_> {
+        self.executor_with(None)
+    }
+
+    fn executor_with<'a>(&'a self, gate: Option<&'a Gate<'a>>) -> Executor<'a> {
         Executor {
             store: self.store.as_ref(),
             workspace: &self.workspace,
             options: &self.options,
+            gate,
         }
+    }
+
+    /// The gate of one request: the caller's computed permissions with the enforcement table.
+    fn gate_of<'a>(&'a self, computed: Option<&'a Computed>) -> Option<Gate<'a>> {
+        let (computed, permissions) = (computed?, self.permissions.as_ref()?);
+        Some(Gate {
+            computed,
+            enforcement: permissions.intrinsics.enforcement(),
+            universal: &permissions.universal,
+            audit: None,
+        })
     }
 
     fn unserved_verdict(&self, why: String) -> Verdict {
@@ -555,8 +627,16 @@ impl Native {
             .map(|operation| operation.field_name.as_str())
             .collect::<Vec<_>>()
             .join(",");
+        let computed = match self.computed_of(&source).await {
+            Ok(computed) => computed,
+            Err(why) => {
+                info!(%why, "refused: the caller's permissions are not known");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
+        let gate = self.gate_of(computed.as_ref());
         match self
-            .executor()
+            .executor_with(gate.as_ref())
             .execute(&request, &document, &variables)
             .await
         {
@@ -627,8 +707,16 @@ impl Native {
                 }));
             }
         };
+        let computed = match self.computed_of(source).await {
+            Ok(computed) => computed,
+            Err(why) => {
+                info!(%why, "refused: the caller's permissions are not known");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
+        let gate = self.gate_of(computed.as_ref());
         match self
-            .executor()
+            .executor_with(gate.as_ref())
             .execute_write(&writes.setup, request, document, variables, &caller)
             .await
         {
