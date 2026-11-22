@@ -1,7 +1,7 @@
 {
   "case": "W.guest.member-unlisted.field",
   "caller": "guest (Guest)",
-  "title": "guest hides a column of member-unlisted",
+  "title": "guest resizes a column (jobTitle) of it",
   "tags": [
     "UpdateViewField",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "ba35f001-8d80-4bf1-9721-3c613df0993d",
+        "id": "7bb25a23-e994-4166-9dad-6a1ecbd96b1f",
         "update": {
-          "isVisible": false
+          "size": 211
         }
       }
     }
@@ -27,10 +27,10 @@
     "body": {
       "errors": [
         {
-          "message": "View field to update not found",
+          "message": "You do not have permission to modify this view",
           "extensions": {
-            "code": "NOT_FOUND",
-            "userFriendlyMessage": "An error occurred."
+            "userFriendlyMessage": "You don't have permission to modify this view.",
+            "code": "FORBIDDEN"
           }
         }
       ],

@@ -1,7 +1,7 @@
 {
   "case": "W.guest.own-unlisted.field",
   "caller": "guest (Guest)",
-  "title": "guest hides a column of own-unlisted",
+  "title": "guest resizes a column (jobTitle) of it",
   "tags": [
     "UpdateViewField",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "6e6e92f0-09cf-4fc2-b502-f0baf7b244a2",
+        "id": "a7f410ac-a28b-41a7-a00a-7de924599d55",
         "update": {
-          "isVisible": false
+          "size": 211
         }
       }
     }
@@ -25,42 +25,24 @@
     "status": 200,
     "contentType": "application/json; charset=utf-8",
     "body": {
-      "errors": [
-        {
-          "message": "Multiple validation errors occurred while updating view field",
-          "extensions": {
-            "code": "METADATA_VALIDATION_FAILED",
-            "errors": {
-              "viewField": [
-                {
-                  "status": "fail",
-                  "errors": [
-                    {
-                      "code": "INVALID_VIEW_DATA",
-                      "message": "Label identifier view field has to be visible",
-                      "userFriendlyMessage": "Label identifier view field has to be visible"
-                    }
-                  ],
-                  "flatEntityMinimalInformation": {
-                    "universalIdentifier": "270d2e34-6640-445e-bc0c-d113db8a652c",
-                    "viewUniversalIdentifier": "29f86fc1-724d-4031-9076-1e8934b49c87",
-                    "fieldMetadataUniversalIdentifier": "20202020-3875-44d5-8c33-a6239011cab8"
-                  },
-                  "metadataName": "viewField",
-                  "type": "update"
-                }
-              ]
-            },
-            "summary": {
-              "totalErrors": 1,
-              "viewField": 1
-            },
-            "userFriendlyMessage": "Label identifier view field has to be visible",
-            "message": "Validation failed for 1 viewField"
-          }
+      "data": {
+        "updateViewField": {
+          "id": "a7f410ac-a28b-41a7-a00a-7de924599d55",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "8ce39e37-1836-4942-8e59-65230a890595",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 1,
+          "size": 211,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:58:01.999Z",
+          "updatedAt": "2026-11-22T05:58:05.316Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
         }
-      ],
-      "data": null
+      }
     }
   }
 }

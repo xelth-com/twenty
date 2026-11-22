@@ -1,7 +1,7 @@
 {
   "case": "W.member.own-unlisted.sort",
   "caller": "member (Member)",
-  "title": "member adds a sort to own-unlisted",
+  "title": "member adds a sort to it",
   "tags": [
     "CreateViewSort",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "cbc4ca56-530c-4a5d-9269-e5716a559644",
+        "id": "470ab1a8-0063-4ef7-8dfc-9b7f76dbc4ef",
         "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
-        "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+        "viewId": "429b204c-3480-4965-8233-85c15789857b",
         "direction": "ASC"
       }
     }
@@ -25,41 +25,19 @@
     "status": 200,
     "contentType": "application/json; charset=utf-8",
     "body": {
-      "errors": [
-        {
-          "message": "Multiple validation errors occurred while creating view sort",
-          "extensions": {
-            "code": "METADATA_VALIDATION_FAILED",
-            "errors": {
-              "viewSort": [
-                {
-                  "status": "fail",
-                  "errors": [
-                    {
-                      "code": "INVALID_VIEW_SORT_DATA",
-                      "message": "View sort with same fieldMetadataId and viewId already exists",
-                      "userFriendlyMessage": "View sort already exists"
-                    }
-                  ],
-                  "flatEntityMinimalInformation": {
-                    "universalIdentifier": "5eb211ad-5d59-45a0-a002-dfa966460588",
-                    "viewUniversalIdentifier": "4d631aa1-5048-4b7b-a647-d8fd27ddcfc1"
-                  },
-                  "metadataName": "viewSort",
-                  "type": "create"
-                }
-              ]
-            },
-            "summary": {
-              "totalErrors": 1,
-              "viewSort": 1
-            },
-            "userFriendlyMessage": "View sort already exists",
-            "message": "Validation failed for 1 viewSort"
-          }
+      "data": {
+        "createViewSort": {
+          "id": "470ab1a8-0063-4ef7-8dfc-9b7f76dbc4ef",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "ASC",
+          "subFieldName": null,
+          "viewId": "429b204c-3480-4965-8233-85c15789857b",
+          "createdAt": "2026-11-22T05:57:38.703Z",
+          "deletedAt": null,
+          "updatedAt": "2026-11-22T05:57:38.703Z",
+          "__typename": "ViewSort"
         }
-      ],
-      "data": null
+      }
     }
   }
 }

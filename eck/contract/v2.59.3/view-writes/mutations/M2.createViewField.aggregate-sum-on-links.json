@@ -1,0 +1,52 @@
+{
+  "case": "M2.createViewField.aggregate-sum-on-links",
+  "caller": "admin (Admin)",
+  "title": "SUM aggregate on a LINKS field",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "8ff5d4e8-9f19-4cb7-a7b7-d38ec938ccc0",
+        "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "position": 12,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100,
+        "aggregateOperation": "SUM"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "8ff5d4e8-9f19-4cb7-a7b7-d38ec938ccc0",
+          "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 12,
+          "size": 100,
+          "aggregateOperation": "SUM",
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:53:34.408Z",
+          "updatedAt": "2026-11-22T05:53:34.408Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "case": "M2.updateViewField.size-negative",
+  "caller": "admin (Admin)",
+  "title": "size -1",
+  "tags": [
+    "UpdateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "e587a5b7-387b-42e3-a621-cbdbb089b248",
+        "update": {
+          "size": -1
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "e587a5b7-387b-42e3-a621-cbdbb089b248",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": -1,
+          "size": -1,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:53:19.850Z",
+          "updatedAt": "2026-11-22T05:53:44.794Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

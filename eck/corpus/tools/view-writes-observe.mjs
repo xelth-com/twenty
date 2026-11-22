@@ -9,6 +9,7 @@
 //   schema     the server's view mutations, queries, input types and enums (introspection, one request)
 //   gestures   Q1/Q3: the chains the frontend sends for each gesture, on views of this tool (table on person, board on opportunity)
 //   mutations  Q2: every mutation of the server on views, once for real (what the server fills in) and the refusals word for word
+//   refine     Q2: the view-field and filter probes again on a view that does not already hold the field, label-identifier rules, default operands
 //   effects    Q3: what a view takes with it when it is destroyed or soft-deleted, what the reads show of a soft-deleted view
 //   hashes     Q4: `collectionHashes` against writes: a read twice, create then destroy, a change and the change back, a refused write
 //   events     Q4: the event stream of a SECOND signed-in session while Admin writes (every frame)
@@ -976,13 +977,65 @@ const partMutations = async () => {
   console.log(`mutations: ${results.length} cases; succeeded: ${results.filter((x) => x.outcome === 'ok' && x.case.includes('.probe.')).map((x) => x.case.replace('M.probe.', '')).join(', ') || 'none'}`);
 };
 
+
+// ---- refine (Q2): the view-field probes of `mutations` again, on a view that does not already hold the field ------------------------------------------
+// In `mutations` the fixture view held the 14 fields of the source view, so several probes on fields that were already in it ran into "already
+// exists" first, and the probes on its first field ran into the rules of the label-identifier field. Here the view starts empty and every probe
+// names a field that is not in it.
+const partRefine = async () => {
+  setPart('mutations');
+  await discover();
+  const A = 'admin';
+  const results = [];
+  const run = async (id, title, doc, vars) => { const x = await send(A, `M2.${id}`, title, doc, vars, { tags: ['probe', 'refine'] }); results.push({ case: `M2.${id}`, doc, outcome: errLine(x) }); say(`M2.${id}`, x); return x; };
+  const P = await mkView(A, 'M2.fix.table', { obj: 'person', fields: false, tag: 'refineA' });
+  const VB = await mkView(A, 'M2.fix.table-b', { obj: 'person', fields: false, tag: 'refineB' });
+  const fieldIn = (view, n, pos, extra = {}) => ({ id: fresh(), fieldMetadataId: F('person', n), viewId: view, position: pos, isVisible: true, isCanonical: true, size: 100, ...extra });
+  const many = await send(A, 'M2.fix.fields', 'the view starts with the label field and three more', 'CreateManyViewFields', { inputs: [fieldIn(P.id, 'name', 0), fieldIn(P.id, 'jobTitle', 1), fieldIn(P.id, 'intro', 2), fieldIn(P.id, 'performanceRating', 3)] }, { tags: ['fixture'] });
+  say('M2.fix.fields', many);
+  const by = Object.fromEntries(arr(many.data).map((f) => [f.fieldMetadataId, f]));
+  const label = by[F('person', 'name')], job = by[F('person', 'jobTitle')], intro = by[F('person', 'intro')];
+  // creation, each on a field the view does not have
+  await run('createViewField.size-negative', 'a new field with size -5', 'CreateViewField', { input: fieldIn(P.id, 'whatsapp', 10, { size: -5 }) });
+  await run('createViewField.size-zero', 'a new field with size 0', 'CreateViewField', { input: fieldIn(P.id, 'workPreference', 11, { size: 0 }) });
+  await run('createViewField.position-taken', 'a new field at the position of jobTitle (1)', 'CreateViewField', { input: fieldIn(P.id, 'phones', 1) });
+  await run('createViewField.position-negative', 'a new field at position -3', 'CreateViewField', { input: fieldIn(P.id, 'emails', -3) });
+  await run('createViewField.aggregate-sum-on-links', 'SUM aggregate on a LINKS field', 'CreateViewField', { input: fieldIn(P.id, 'linkedinLink', 12, { aggregateOperation: 'SUM' }) });
+  await run('createViewField.aggregate-count-on-relation', 'COUNT aggregate on a relation field', 'CreateViewField', { input: fieldIn(P.id, 'caredForPets', 13, { aggregateOperation: 'COUNT' }) });
+  await run('createViewField.duplicate-id', 'a new field with the id of an existing view field', 'CreateViewField', { input: fieldIn(P.id, 'previousCompanies', 14, { id: job?.id ?? fresh() }) });
+  await run('createViewField.invisible', 'a new field created hidden', 'CreateViewField', { input: fieldIn(P.id, 'company', 15, { isVisible: false }) });
+  // the label-identifier field
+  await run('label.second-view-label-high', 'the label field alone at position 5', 'CreateViewField', { input: fieldIn(VB.id, 'name', 5) });
+  await run('label.field-below-label', 'a field below the label field (position 1 < 5)', 'CreateViewField', { input: fieldIn(VB.id, 'jobTitle', 1) });
+  await run('label.update-hide', 'hide the label field', 'UpdateViewField', { input: { id: label?.id ?? fresh(), update: { isVisible: false } } });
+  await run('label.update-move-up', 'move the label field to position 10', 'UpdateViewField', { input: { id: label?.id ?? fresh(), update: { position: 10 } } });
+  await run('label.update-other-below', 'move another field below the label field (position -1)', 'UpdateViewField', { input: { id: job?.id ?? fresh(), update: { position: -1 } } });
+  await run('label.update-size', 'resize the label field', 'UpdateViewField', { input: { id: label?.id ?? fresh(), update: { size: 321 } } });
+  // update, on a field that is not the label field
+  await run('updateViewField.size-negative', 'size -1', 'UpdateViewField', { input: { id: job?.id ?? fresh(), update: { size: -1 } } });
+  await run('updateViewField.position-null', 'position null', 'UpdateViewField', { input: { id: job?.id ?? fresh(), update: { position: null } } });
+  await run('updateViewField.isVisible-null', 'isVisible null', 'UpdateViewField', { input: { id: job?.id ?? fresh(), update: { isVisible: null } } });
+  await run('updateViewField.aggregate-sum-on-text', 'SUM aggregate on a text field', 'UpdateViewField', { input: { id: intro?.id ?? fresh(), update: { aggregateOperation: 'SUM' } } });
+  await run('updateViewField.aggregate-count-true-on-text', 'COUNT_TRUE aggregate on a text field', 'UpdateViewField', { input: { id: intro?.id ?? fresh(), update: { aggregateOperation: 'COUNT_TRUE' } } });
+  await run('updateViewField.aggregate-null-after', 'the aggregate cleared again', 'UpdateViewField', { input: { id: intro?.id ?? fresh(), update: { aggregateOperation: null } } });
+  const gOther = (await send(A, 'M2.fix.group-other', 'a view field group in the other view', 'CreateViewFieldGroup', { input: { id: fresh(), name: 'eck-other', viewId: VB.id } }, { tags: ['fixture'] })).data;
+  await run('updateViewField.group-of-other-view', 'viewFieldGroupId of a group in another view', 'UpdateViewField', { input: { id: job?.id ?? fresh(), update: { viewFieldGroupId: gOther?.id ?? fresh() } } });
+  // operands left out: which default does the server pick for each field type?
+  for (const n of ['createdAt', 'performanceRating', 'emails', 'workPreference', 'name']) {
+    await run(`createViewFilter.operand-default.${n}`, `a filter on ${n} (${X.obj.person.f[n]?.type}) without an operand`, 'CreateViewFilter', { input: { fieldMetadataId: F('person', n), viewId: P.id, value: n === 'createdAt' ? '2026-01-01T00:00:00.000Z' : 'x', ...(n === 'name' ? { subFieldName: 'firstName' } : {}) } });
+  }
+  await run('createViewFilter.name-without-subfield', 'a filter on the composite name without subFieldName', 'CreateViewFilter', { input: { fieldMetadataId: F('person', 'name'), viewId: P.id, value: 'x', operand: 'CONTAINS' } });
+  await run('createViewFilter.workspace-member-variable', 'a relation filter with a variable value', 'CreateViewFilter', { input: { fieldMetadataId: F('person', 'company'), viewId: P.id, value: '{{CURRENT_WORKSPACE_MEMBER}}', operand: 'IS' } });
+  saveJson('mutations/M2.probes.summary.json', { case: 'M2.probes.summary', caller: 'admin', note: 'the view-field probes again on a view that did not hold the field (see the comment in the tool), the label-identifier rules, the default operand by field type', probes: results });
+  await checkpoint('M2.end', { full: true });
+};
+
 // ---- who (Q5): every kind of write by every caller ----------------------------------------------------------------------------------------------------
 const CALLER_LIST = ['admin', 'member', 'guest', 'demo', 'key'];
 
 const partWho = async () => {
   setPart('who');
   await discover();
-  if (DRY) { console.log('  [dry] who: roles, flags, own and foreign views, five callers'); }
   // what the reference says about each caller: roles and permission flags (read only)
   if (!DRY) {
     const roles = await L.gql(tok('admin'), 'query Roles { getRoles { id label isEditable canUpdateAllSettings canAccessAllTools canReadAllObjectRecords canUpdateAllObjectRecords canSoftDeleteAllObjectRecords canDestroyAllObjectRecords permissionFlags { flag } } }', {}, { route: '/metadata', operationName: 'Roles' });
@@ -995,66 +1048,62 @@ const partWho = async () => {
     const kr = await L.gql(tok('key'), 'query KeyRoles { getApiKeyRoles { id label permissionFlags { flag } } }', {}, { route: '/metadata', operationName: 'KeyRoles' });
     flags.key = { roles: (kr.body?.data?.getApiKeyRoles ?? []).map((r) => ({ label: r.label, permissionFlags: (r.permissionFlags ?? []).map((f) => f.flag) })), errors: kr.body?.errors ?? null };
     saveJson('who/W.flags.json', { case: 'W.flags', note: 'what each caller is told: currentUser.currentUserWorkspace.permissionFlags (key: the roles of the key)', callers: flags });
-    console.log(`  flags: ${Object.entries(flags).map(([c, f]) => `${c}=${(f.permissionFlags ?? f.roles?.[0]?.permissionFlags ?? []).includes('VIEWS')}`).join(' ')} (VIEWS)`);
   }
   const results = [];
   const go = async (who, id, title, doc, vars, tags = []) => { const x = await send(who, `W.${id}`, title, doc, vars, { tags: ['who', ...tags] }); results.push({ case: `W.${id}`, caller: who, doc, outcome: errLine(x) }); say(`W.${id}`, x); return x; };
-  // targets made by Admin: a WORKSPACE view and an UNLISTED one, both with fields
-  const targets = {};
-  const aW = await mkView('admin', 'W.t.admin-workspace', { visibility: 'WORKSPACE', tag: 'wsAdmin' });
-  const aU = await mkView('admin', 'W.t.admin-unlisted', { visibility: 'UNLISTED', tag: 'unlAdmin' });
-  targets.adminW = aW; targets.adminU = aU;
-  // the other callers make views of their own: as WORKSPACE and as UNLISTED (what they may make is itself a finding)
-  const own = {};
-  for (const c of CALLER_LIST.filter((x) => x !== 'admin')) {
+  // a target: made by `maker` with the given visibility and three fields (the label field, jobTitle, intro); every operation of every caller gets a target of its own
+  const target = async (maker, vis, tag, key) => {
+    const id = newViewId(maker);
+    const input = { id, name: `${MARK}-${tag}`, icon: 'IconTable', key: null, type: 'TABLE', objectMetadataId: X.obj.person.id, visibility: vis };
+    const x = await go(maker, `t.${key}.createView`, `${maker} makes a ${vis} view (target ${tag})`, 'CreateView', { input }, ['setup']);
+    if (x.err) return null;
+    const fl = (n, pos) => ({ id: fresh(), fieldMetadataId: F('person', n), viewId: id, position: pos, isVisible: true, isCanonical: true, size: 100 });
+    const m = await go(maker, `t.${key}.createManyViewFields`, `${maker} gives it three fields`, 'CreateManyViewFields', { inputs: [fl('name', 0), fl('jobTitle', 1), fl('intro', 2)] }, ['setup']);
+    const fields = arr(m.data);
+    return { id, maker, vis, job: fields.find((f) => f.fieldMetadataId === F('person', 'jobTitle')) };
+  };
+  // the operations a caller tries on a target, destroy last
+  const ops = async (c, label, t) => {
+    if (!t) { results.push({ case: `W.${c}.${label}`, caller: c, outcome: 'no target (it could not be made)' }); return; }
+    const p = `${c}.${label}`;
+    await go(c, `${p}.read`, `${c} reads the view (getView)`, 'GetView', { id: t.id }, ['read']);
+    await go(c, `${p}.rename`, `${c} renames it`, 'UpdateView', { id: t.id, input: { name: `${MARK}-by-${c}` } }, ['update']);
+    if (t.job) await go(c, `${p}.field`, `${c} resizes a column (jobTitle) of it`, 'UpdateViewField', { input: { id: t.job.id, update: { size: 211 } } }, ['update']);
+    await go(c, `${p}.sort`, `${c} adds a sort to it`, 'CreateViewSort', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: t.id, direction: 'ASC' } }, ['create']);
+    await go(c, `${p}.filter`, `${c} adds a filter to it`, 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: t.id, value: 'w', operand: 'CONTAINS', subFieldName: null } }, ['create']);
+    if (t.vis === 'UNLISTED') await go(c, `${p}.share`, `${c} makes it WORKSPACE-visible`, 'UpdateView', { id: t.id, input: { visibility: 'WORKSPACE' } }, ['update', 'visibility']);
+    await go(c, `${p}.destroy`, `${c} destroys it`, 'DestroyView', { id: t.id }, ['destroy']);
+  };
+  for (const c of CALLER_LIST) {
+    console.log(`-- ${c}`);
+    // views of its own: WORKSPACE and UNLISTED
     for (const vis of ['WORKSPACE', 'UNLISTED']) {
-      const id = newViewId(c);
-      const input = { id, name: `${MARK}-own-${c}-${vis.toLowerCase()}`, icon: 'IconTable', key: null, type: 'TABLE', objectMetadataId: X.obj.person.id, visibility: vis };
-      const x = await go(c, `own.${c}.${vis.toLowerCase()}.createView`, `${c} creates a ${vis} view of its own`, 'CreateView', { input }, ['create']);
-      if (!x.err && x.data) {
-        const inputs = X.src.person.slice(0, 3).map((f) => ({ id: fresh(), fieldMetadataId: f.fieldMetadataId, position: f.position, isVisible: f.isVisible, isCanonical: f.isCanonical, size: f.size, viewId: id }));
-        const m = await go(c, `own.${c}.${vis.toLowerCase()}.createManyViewFields`, `${c} adds fields to its own ${vis} view`, 'CreateManyViewFields', { inputs }, ['create']);
-        own[`${c}.${vis}`] = { id, fields: arr(m.data) };
-      }
+      const t = await target(c, vis, `own-${c}-${vis.toLowerCase()}`, `own.${c}.${vis.toLowerCase()}`);
+      await ops(c, `own-${vis.toLowerCase()}`, t);
     }
+    // views of others, one fresh target per kind: Admin's WORKSPACE and UNLISTED, the member's UNLISTED
+    if (c !== 'admin') {
+      await ops(c, 'admin-workspace', await target('admin', 'WORKSPACE', `aw-for-${c}`, `admin-workspace.for.${c}`));
+      await ops(c, 'admin-unlisted', await target('admin', 'UNLISTED', `au-for-${c}`, `admin-unlisted.for.${c}`));
+    }
+    if (c !== 'member') await ops(c, 'member-unlisted', await target('member', 'UNLISTED', `mu-for-${c}`, `member-unlisted.for.${c}`));
+    if (c !== 'member') await ops(c, 'member-workspace', await target('member', 'WORKSPACE', `mw-for-${c}`, `member-workspace.for.${c}`));
   }
+  // who sees which of the views: each caller lists the views it can read, one made by each maker and kind left standing
   if (!DRY) {
-    // who sees which of the views: each caller lists the views it can read, our marker views only
+    const keep = {};
+    for (const [maker, vis] of [['admin', 'WORKSPACE'], ['admin', 'UNLISTED'], ['member', 'UNLISTED'], ['member', 'WORKSPACE'], ['guest', 'UNLISTED'], ['demo', 'UNLISTED'], ['key', 'WORKSPACE']]) keep[`${maker}.${vis}`] = await target(maker, vis, `seen-${maker}-${vis.toLowerCase()}`, `seen.${maker}.${vis.toLowerCase()}`);
+    const seenBy = {};
     for (const c of CALLER_LIST) {
       const vs = await listViews(c);
-      saveJson(`who/W.visible.${c}.json`, { case: `W.visible.${c}`, caller: c, note: 'getViews: the views of this tool that the caller can read (the full list is not kept)', totalViews: vs?.length ?? null, ofThisTool: (vs ?? []).filter((v) => String(v.name).startsWith(MARK)).map((v) => ({ id: v.id, name: v.name, visibility: v.visibility, createdByUserWorkspaceId: v.createdByUserWorkspaceId, isActive: v.isActive, deletedAt: v.deletedAt })) });
-      console.log(`  ${c} sees ${(vs ?? []).filter((v) => String(v.name).startsWith(MARK)).length} views of this tool`);
+      seenBy[c] = (vs ?? []).filter((v) => String(v.name).startsWith(`${MARK}-seen-`)).map((v) => ({ name: v.name.slice(MARK.length + 1), visibility: v.visibility, createdByUserWorkspaceId: v.createdByUserWorkspaceId }));
+      console.log(`  ${c} sees ${seenBy[c].length} of ${Object.values(keep).filter(Boolean).length} views left standing`);
     }
+    saveJson('who/W.visible.json', { case: 'W.visible', note: 'views made by each maker (admin, member, guest, demo, key) with each visibility they could make; the list of views (getViews) each caller then gets, our `seen-*` views only', made: Object.fromEntries(Object.entries(keep).map(([k, v]) => [k, v ? v.vis : 'not made'])), seenBy });
+    // one more kind of read: getView of each by each caller
+    for (const c of CALLER_LIST) for (const [k, t] of Object.entries(keep)) if (t) await go(c, `seen.get.${c}.of.${k}`, `${c} reads by id the ${k} view`, 'GetView', { id: t.id }, ['read']);
   }
-  // the operations, each by each caller, on: its own views, Admin's two views, and the member's UNLISTED view
-  const field0 = (t) => t?.fields?.[0];
-  const ops = async (c, label, t, { freshTarget } = {}) => {
-    if (!t) return;
-    await go(c, `${c}.${label}.read`, `${c} reads ${label} (getView)`, 'GetView', { id: t.id }, ['read']);
-    await go(c, `${c}.${label}.rename`, `${c} renames ${label}`, 'UpdateView', { id: t.id, input: { name: `${MARK}-by-${c}` } }, ['update']);
-    if (field0(t)) await go(c, `${c}.${label}.field`, `${c} hides a column of ${label}`, 'UpdateViewField', { input: { id: field0(t).id, update: { isVisible: false } } }, ['update']);
-    await go(c, `${c}.${label}.sort`, `${c} adds a sort to ${label}`, 'CreateViewSort', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: t.id, direction: 'ASC' } }, ['create']);
-    if (freshTarget) {
-      const ft = await freshTarget();
-      if (ft) await go(c, `${c}.${label}.destroy`, `${c} destroys ${label} (a fresh copy of the same kind)`, 'DestroyView', { id: ft.id }, ['destroy']);
-    } else {
-      await go(c, `${c}.${label}.destroy`, `${c} destroys ${label}`, 'DestroyView', { id: t.id }, ['destroy']);
-    }
-  };
-  const freshAdmin = (vis) => async () => mkView('admin', `W.t.fresh-${vis.toLowerCase()}-${cid('F')}`, { visibility: vis, fields: false, tag: 'fresh' });
-  for (const c of CALLER_LIST) {
-    for (const vis of ['WORKSPACE', 'UNLISTED']) if (c !== 'admin') await ops(c, `own-${vis.toLowerCase()}`, own[`${c}.${vis}`]);
-    if (c === 'admin') {
-      // Admin on a view it made: the two, then on the member's UNLISTED view
-      await ops('admin', 'own-workspace', aW, { freshTarget: freshAdmin('WORKSPACE') });
-      await ops('admin', 'own-unlisted', aU, { freshTarget: freshAdmin('UNLISTED') });
-    } else {
-      await ops(c, 'admin-workspace', aW, { freshTarget: freshAdmin('WORKSPACE') });
-      await ops(c, 'admin-unlisted', aU, { freshTarget: freshAdmin('UNLISTED') });
-    }
-    if (c !== 'member') await ops(c, 'member-unlisted', own['member.UNLISTED'], { freshTarget: async () => { const id = newViewId('member'); const x = await send('member', `W.t.fresh-member-unlisted-${cid('FM')}`, 'the member makes an UNLISTED view to be destroyed by another caller', 'CreateView', { input: { id, name: `${MARK}-fm`, icon: 'IconTable', key: null, type: 'TABLE', objectMetadataId: X.obj.person.id, visibility: 'UNLISTED' } }, { tags: ['who', 'create'] }); return x.err ? null : { id }; } });
-  }
-  saveJson('who/W.summary.json', { case: 'W.summary', note: 'one row per case: caller, document, outcome in one line', results });
+  saveJson('who/W.summary.json', { case: 'W.summary', note: 'one row per case: caller, outcome in one line', results });
   await checkpoint('W.end', { full: true });
 };
 
@@ -1120,8 +1169,10 @@ const partEvents = async () => {
   const fieldsRes = await act('createManyViewFields', S(A, 'tbl.fields', 'createManyViewFields on the view just made', 'CreateManyViewFields', { inputs: X.src.person.slice(0, 3).map((f) => ({ id: fresh(), fieldMetadataId: f.fieldMetadataId, position: f.position, isVisible: f.isVisible, isCanonical: f.isCanonical, size: f.size, viewId: T.id })) }, ['create']));
   const vfs = arr(fieldsRes.data);
   await act('updateView rename', S(A, 'tbl.rename', 'rename', 'UpdateView', { id: T.id, input: { name: `${MARK}-evt-renamed` } }, ['update']));
-  if (vfs[0]) await act('updateViewField hide', S(A, 'tbl.hide', 'hide a column', 'UpdateViewField', { input: { id: vfs[0].id, update: { isVisible: false } } }, ['update']));
-  await act('createViewSort', S(A, 'tbl.sort', 'add a sort', 'CreateViewSort', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: T.id, direction: 'ASC' } }, ['create']));
+  if (vfs[1]) await act('updateViewField hide (a column that is not the label field)', S(A, 'tbl.hide', 'hide a column', 'UpdateViewField', { input: { id: vfs[1].id, update: { isVisible: false } } }, ['update']));
+  const srt = await act('createViewSort', S(A, 'tbl.sort', 'add a sort', 'CreateViewSort', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: T.id, direction: 'ASC' } }, ['create']));
+  if (srt.data) await act('updateViewSort', S(A, 'tbl.sort-update', 'change the sort', 'UpdateViewSort', { input: { id: srt.data.id, update: { direction: 'DESC' } } }, ['update']));
+  if (srt.data) await act('destroyViewSort', S(A, 'tbl.sort-destroy', 'remove the sort', 'DestroyViewSort', { input: { id: srt.data.id } }, ['destroy']));
   const grp = await act('createViewFilterGroup', S(A, 'tbl.group', 'filter group', 'CreateViewFilterGroup', { input: { id: fresh(), viewId: T.id, logicalOperator: 'AND', positionInViewFilterGroup: 0 } }, ['create']));
   if (grp.data) {
     await act('createViewFilter in group', S(A, 'tbl.filter', 'filter inside the group', 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: T.id, value: 'e', operand: 'CONTAINS', viewFilterGroupId: grp.data.id, positionInViewFilterGroup: 0, subFieldName: null } }, ['create']));
@@ -1129,6 +1180,8 @@ const partEvents = async () => {
   }
   await act('destroyView table', S(A, 'tbl.destroy', 'destroy the table with its fields and sort', 'DestroyView', { id: T.id }, ['destroy']));
   const K = await act('createView KANBAN (the server makes the groups)', async () => mkView(A, 'V.kan', { obj: 'opportunity', type: 'KANBAN', mainGroupBy: F('opportunity', 'stage'), fields: false, tag: 'evtK' }));
+  const kg = arr(K.view?.viewGroups)[1];
+  if (kg) await act('updateManyViewGroups hide a group', S(A, 'kan.group-hide', 'hide a board group', 'UpdateManyViewGroups', { inputs: [{ id: kg.id, update: { isVisible: false, position: kg.position, fieldValue: kg.fieldValue } }] }, ['update']));
   await act('updateView group-by Owner (groups made again)', S(A, 'kan.groupby', 'change the group-by field', 'UpdateView', { id: K.id, input: { mainGroupByFieldMetadataId: F('opportunity', 'owner') } }, ['update', 'groupBy']));
   await act('destroyView board', S(A, 'kan.destroy', 'destroy the board', 'DestroyView', { id: K.id }, ['destroy']));
   const U = await act('createView UNLISTED by Admin', async () => mkView(A, 'V.unl', { obj: 'person', visibility: 'UNLISTED', fields: false, tag: 'evtU' }));
@@ -1229,10 +1282,10 @@ const partRest = async () => {
 // =====================================================================================================================================
 // main
 // =====================================================================================================================================
-const PARTS = { schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
-const WRITING = new Set(['gestures', 'mutations', 'effects', 'hashes', 'events', 'who', 'rest']);
-const NEED = { schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
-const ALL = ['schema', 'gestures', 'mutations', 'effects', 'hashes', 'events', 'who', 'rest'];
+const PARTS = { schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
+const WRITING = new Set(['gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
+const NEED = { refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
+const ALL = ['schema', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest'];
 
 const main = async () => {
   const parts = PART_ARG === 'all' ? ALL : PART_ARG.split(',').filter(Boolean);

@@ -1,7 +1,7 @@
 {
   "case": "W.guest.admin-unlisted.field",
   "caller": "guest (Guest)",
-  "title": "guest hides a column of admin-unlisted",
+  "title": "guest resizes a column (jobTitle) of it",
   "tags": [
     "UpdateViewField",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "daeff4dd-3093-4e1b-9cbc-7a3e5380a985",
+        "id": "b3893764-50f3-4551-92d9-4c4c81cc5420",
         "update": {
-          "isVisible": false
+          "size": 211
         }
       }
     }

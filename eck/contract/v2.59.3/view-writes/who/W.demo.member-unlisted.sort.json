@@ -1,7 +1,7 @@
 {
   "case": "W.demo.member-unlisted.sort",
   "caller": "demo (Object-restricted)",
-  "title": "demo adds a sort to member-unlisted",
+  "title": "demo adds a sort to it",
   "tags": [
     "CreateViewSort",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "569ae421-ef4f-483b-99ca-1d3f548ab84e",
+        "id": "bfce0742-fd82-4b2e-8b1f-b7ecc80718c5",
         "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
-        "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+        "viewId": "93cf0166-80b6-4f47-a223-dcf22d0619a2",
         "direction": "ASC"
       }
     }
@@ -25,17 +25,19 @@
     "status": 200,
     "contentType": "application/json; charset=utf-8",
     "body": {
-      "errors": [
-        {
-          "message": "Could not find view for given viewId",
-          "extensions": {
-            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
-            "userFriendlyMessage": "An error occurred.",
-            "code": "NOT_FOUND"
-          }
+      "data": {
+        "createViewSort": {
+          "id": "bfce0742-fd82-4b2e-8b1f-b7ecc80718c5",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "ASC",
+          "subFieldName": null,
+          "viewId": "93cf0166-80b6-4f47-a223-dcf22d0619a2",
+          "createdAt": "2026-11-22T05:59:42.965Z",
+          "deletedAt": null,
+          "updatedAt": "2026-11-22T05:59:42.965Z",
+          "__typename": "ViewSort"
         }
-      ],
-      "data": null
+      }
     }
   }
 }

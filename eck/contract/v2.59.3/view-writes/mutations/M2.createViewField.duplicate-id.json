@@ -1,0 +1,43 @@
+{
+  "case": "M2.createViewField.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "a new field with the id of an existing view field",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "e587a5b7-387b-42e3-a621-cbdbb089b248",
+        "fieldMetadataId": "28bf9b9f-579e-475a-bde4-b64b7e1a67f1",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "position": 14,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'viewField' (universalIdentifier: aa8f5674-8b66-4f05-939a-768ed3c982e8) failed: [metadata] duplicate key value violates unique constraint \"PK_ba2a5aa5f0bd7ac82788fae921e\" (pg code: 23505, detail: Key (id)=(e587a5b7-387b-42e3-a621-cbdbb089b248) already exists.)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

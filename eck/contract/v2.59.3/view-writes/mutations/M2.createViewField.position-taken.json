@@ -1,0 +1,51 @@
+{
+  "case": "M2.createViewField.position-taken",
+  "caller": "admin (Admin)",
+  "title": "a new field at the position of jobTitle (1)",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "8cc472b5-ba5a-4ab8-b8ea-cf6c554e4955",
+        "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+        "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+        "position": 1,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "8cc472b5-ba5a-4ab8-b8ea-cf6c554e4955",
+          "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+          "viewId": "a30beb90-ca49-404c-8dc3-4280764ae46c",
+          "isVisible": true,
+          "isCanonical": true,
+          "position": 1,
+          "size": 100,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T05:53:32.416Z",
+          "updatedAt": "2026-11-22T05:53:32.416Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

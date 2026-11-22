@@ -1,7 +1,7 @@
 {
   "case": "W.guest.member-unlisted.sort",
   "caller": "guest (Guest)",
-  "title": "guest adds a sort to member-unlisted",
+  "title": "guest adds a sort to it",
   "tags": [
     "CreateViewSort",
     "who",
@@ -14,9 +14,9 @@
     "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
     "variables": {
       "input": {
-        "id": "419af013-48a6-4b20-8bcc-bde09eea08fa",
+        "id": "32281fd5-dc1e-4c85-9ecb-bfb772b3512a",
         "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
-        "viewId": "7706f6f1-e5bb-4baf-a4ad-f898227546e5",
+        "viewId": "e0fc0e94-7c36-4363-9f77-165100b90bff",
         "direction": "ASC"
       }
     }
@@ -27,11 +27,10 @@
     "body": {
       "errors": [
         {
-          "message": "Could not find view for given viewId",
+          "message": "You do not have permission to modify this view",
           "extensions": {
-            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
-            "userFriendlyMessage": "An error occurred.",
-            "code": "NOT_FOUND"
+            "userFriendlyMessage": "You don't have permission to modify this view.",
+            "code": "FORBIDDEN"
           }
         }
       ],
