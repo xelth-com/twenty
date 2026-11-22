@@ -87,9 +87,10 @@ pub struct StateServing {
     config: StateConfig,
     unserved: Unserved,
     loaded: RwLock<Option<Loaded>>,
-    /// The writes of this workspace, one at a time in this process (decision 7): held from the read of the state the
-    /// rule is applied to until the swap of the new one.
-    writing: Mutex<()>,
+    /// The writes of this workspace, one at a time in this process (decision 7): held from the computation of the caller
+    /// and the read of the state the rule is applied to until the swap of the new one and its frames (owned, so that the
+    /// commit's own task holds it to its end).
+    writing: Arc<Mutex<()>>,
     /// The event streams of the signed-in sessions, once the start-up layer has made them (`attach_streams`): the frames
     /// of a committed write go to every stream of the workspace.
     streams: OnceLock<Arc<Streams>>,
@@ -110,7 +111,7 @@ impl StateServing {
             config,
             unserved,
             loaded: RwLock::new(None),
-            writing: Mutex::new(()),
+            writing: Arc::new(Mutex::new(())),
             streams: OnceLock::new(),
         };
         let Some(mark) = read_state_mark(serving.store.as_ref())

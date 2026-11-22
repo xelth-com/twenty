@@ -1073,3 +1073,82 @@ fn a_create_view_whose_state_moved_is_made_again_once() {
         assert!(silent(&mut a).await, "announced once");
     });
 }
+
+/// Who asks, told anew at every call: the answers are taken off a list, the last one stays; the calls are counted.
+struct Changing {
+    answers: Mutex<Vec<Result<ViewCaller, String>>>,
+    calls: AtomicUsize,
+}
+
+#[async_trait]
+impl Callers for Changing {
+    async fn view_caller(&self) -> Result<ViewCaller, String> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let mut answers = self.answers.lock().unwrap();
+        if answers.len() > 1 {
+            answers.remove(0)
+        } else {
+            answers[0].clone()
+        }
+    }
+}
+
+/// WP-064 stage 3, part E: the caller is computed for the attempt, inside the lock, again on every retry. A write whose state
+/// moved, and whose caller lost the VIEWS flag in between, is refused on the second attempt in the rule's words, and nothing
+/// of it lands.
+#[test]
+fn the_caller_is_computed_again_for_every_attempt() {
+    run(async {
+        let rig = rig().await;
+        let stored = state().to_stored();
+        let mut row = stored.view_rows[0].clone();
+        row.text = row.text.replace("All things", "Another writer");
+        row.ord = stored.control.next_ord;
+        let mut control = stored.control.clone();
+        control.revision = 1;
+        control.next_ord += 1;
+        let generation = read_state_mark(rig.store.as_ref())
+            .await
+            .unwrap()
+            .unwrap()
+            .generation;
+        rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
+            expect_generation: generation,
+            expect_revision: 0,
+            put_rows: vec![row],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: vec![
+                ("view".into(), "token-view-other".into()),
+                ("viewField".into(), "token-view-field-0".into()),
+            ],
+            control,
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        });
+        let with_flag = caller(&["VIEWS"]).0;
+        let without = caller(&[]).0;
+        let who = Changing {
+            answers: Mutex::new(vec![with_flag, without]),
+            calls: AtomicUsize::new(0),
+        };
+        let (status, body) = reply(rig.serving.handle(&rename("Ours"), None, Some(&who)).await);
+        assert_eq!(who.calls.load(Ordering::SeqCst), 2, "once for each attempt");
+        assert_eq!(status, 200);
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], "FORBIDDEN",
+            "{body}"
+        );
+        assert_eq!(
+            counted(&rig).0,
+            1,
+            "the second attempt did not reach the store"
+        );
+        assert_eq!(
+            names(&rig).await,
+            json!([{"id": V1, "name": "Another writer"}]),
+            "nothing of the refused write landed"
+        );
+    });
+}

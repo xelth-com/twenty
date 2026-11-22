@@ -142,37 +142,20 @@ impl StateServing {
                 "a view write needs native identity and native writes (ECK_CRM_NATIVE_IDENTITY=on, ECK_CRM_NATIVE_WRITES=on): without them nobody is known to be asking, and view writes are never served unchecked",
             );
         };
-        let who = match callers.view_caller().await {
-            Ok(w) => w,
-            Err(why) => return by_name(format!("view writes are refused to this caller: {why}")),
-        };
-        // the write runs to its end whatever the client does
-        let this = self.clone();
-        let (query, operation_name, variables) = (
-            query.to_owned(),
-            operation_name.map(str::to_owned),
-            variables.clone(),
-        );
-        match tokio::spawn(async move {
-            this.run_view_write(&query, operation_name.as_deref(), &variables, &who)
-                .await
-        })
-        .await
-        {
-            Ok(verdict) => verdict,
-            Err(e) => {
-                warn!(error = %e, "a view write stopped unexpectedly");
-                by_name("the view write stopped unexpectedly; see the gateway's log")
-            }
-        }
+        self.run_view_write(query, operation_name, variables, callers)
+            .await
     }
 
+    /// The write, attempt by attempt. Each attempt takes the lock, then computes **who asks** (the caller's permissions are
+    /// those of this moment, never of an earlier attempt: WP-064 stage 3, part E), reads the state and applies the rule; the
+    /// commit, the swap and the frames run in a task of their own that holds the lock to its end, so a client that goes away
+    /// after the commit does not leave it unannounced, and before it leaves nothing behind.
     async fn run_view_write(
-        &self,
+        self: &Arc<Self>,
         query: &str,
         operation_name: Option<&str>,
         variables: &Value,
-        who: &ViewCaller,
+        callers: &dyn Callers,
     ) -> StateVerdict {
         let Ok(doc) = parse(query) else {
             return by_name("the document does not parse");
@@ -199,7 +182,13 @@ impl StateServing {
         };
 
         for attempt in 1..=MAX_ATTEMPTS {
-            let _one_at_a_time = self.writing.lock().await;
+            let one_at_a_time = self.writing.clone().lock_owned().await;
+            let who = match callers.view_caller().await {
+                Ok(w) => w,
+                Err(why) => {
+                    return by_name(format!("view writes are refused to this caller: {why}"))
+                }
+            };
             let current = match self.current_marked().await {
                 Ok(c) => c,
                 Err(e) => {
@@ -288,7 +277,38 @@ impl StateServing {
                 Ok(c) => c,
                 Err(why) => return by_name(format!("{name}: {why}")),
             };
-            match self.store.write_state_change(change).await {
+            let this = self.clone();
+            let generation = current.generation.clone();
+            let workspace = who.workspace_id.clone();
+            let committed = tokio::spawn(async move {
+                let _held = one_at_a_time;
+                let written = this.store.write_state_change(change).await;
+                match &written {
+                    Ok(_) => {
+                        this.swap(&generation, next).await;
+                        this.publish(&workspace, &effects);
+                    }
+                    Err(StateWriteError::Unknown(_)) => {
+                        // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
+                        // read loads it from the store) and every stream of the workspace is closed (its client reads again)
+                        *this.loaded.write().await = None;
+                        if let Some(s) = this.streams.get() {
+                            s.close_workspace(&workspace);
+                        }
+                    }
+                    Err(_) => {}
+                }
+                written
+            })
+            .await;
+            let committed = match committed {
+                Ok(c) => c,
+                Err(e) => {
+                    warn!(error = %e, "a view write stopped unexpectedly");
+                    return by_name("the view write stopped unexpectedly; see the gateway's log");
+                }
+            };
+            match committed {
                 Ok(written) => {
                     info!(
                         mutation = %name,
@@ -296,8 +316,6 @@ impl StateServing {
                         events = written.last_seq - written.first_seq + 1,
                         "a view write committed"
                     );
-                    self.swap(&current.generation, next).await;
-                    self.publish(&who.workspace_id, &effects);
                     return StateVerdict::Reply { status: 200, body };
                 }
                 Err(StateWriteError::Moved(why)) => {
@@ -309,14 +327,7 @@ impl StateServing {
                     return by_name(format!("{name}: the store could not write the change: {e}"));
                 }
                 Err(StateWriteError::Unknown(why)) => {
-                    // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next read
-                    // loads it from the store) and every stream of the workspace is closed (its client reads again)
-                    *self.loaded.write().await = None;
-                    let closed = self
-                        .streams
-                        .get()
-                        .map_or(0, |s| s.close_workspace(&who.workspace_id));
-                    warn!(mutation = %name, %why, closed, "the outcome of a view write is unknown: the state in memory is dropped and the workspace's streams are closed");
+                    warn!(mutation = %name, %why, "the outcome of a view write is unknown: the state in memory is dropped and the workspace's streams are closed");
                     return by_name(format!(
                         "{name}: the outcome of the write is unknown ({why}); the state in memory was dropped and every event stream of the workspace was closed, so that everybody reads the state again"
                     ));
