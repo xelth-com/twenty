@@ -8,18 +8,20 @@ repository).
 ## The demonstration without Node (since WP-066)
 
 Needs nothing but the gateway: no tunnel, no reference, no Node, Postgres or
-Redis. A debug build of the merged code is kept as `demo/eck-crm-066.exe`;
-its store is `demo-store-066` (a copy of the store WP-066 prepared: records,
-workspace state, identity, the four seeded callers' passwords set).
+Redis. A debug build of the merged code is kept as `demo/eck-crm-067.exe`
+(built 2026-11-22 after WP-067, SurrealDB 4.0.1: **permissions are enforced** -
+a caller gets only what his role allows); its store is `demo-store-067` (a
+copy of the store WP-066 prepared, opened by 4.0.1: records, workspace state,
+identity, the four seeded callers' passwords set).
 
 ```
 cd /c/Users/Dmytro/twenty-crm-wt
 ECK_CRM_LISTEN=127.0.0.1:3410 ECK_CRM_PUBLIC_ORIGINS=http://localhost:3410 \
-ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\demo-store-066\store' \
-ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\demo-store-066\definitions.json' \
+ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\demo-store-067\store' \
+ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\demo-store-067\definitions.json' \
 ECK_CRM_UNSERVED=refuse ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on \
 ECK_CRM_NATIVE_WRITES=on ECK_CRM_STARTUP=on \
-ECK_CRM_FRONT_DIR='C:\Users\Dmytro\twenty-crm-wt\front-2.59.3' RUST_LOG=warn demo/eck-crm-066.exe
+ECK_CRM_FRONT_DIR='C:\Users\Dmytro\twenty-crm-wt\front-2.59.3' RUST_LOG=warn demo/eck-crm-067.exe
 ```
 
 Open exactly `http://localhost:3410` (the configured public origin; another
