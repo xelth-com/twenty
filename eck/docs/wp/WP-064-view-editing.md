@@ -231,6 +231,36 @@ that each part fits one worker:
 - **2b-4 - the browser.** The browser run with a second session, no Node
   (acceptance 3); then the merge of the whole branch.
 
+**The supervisor's decisions after the first run of 2b-3 (2026-11-22).**
+
+- *The order of the nested lists.* The reference shows a view's children in
+  two orders. `FindAllViews` keeps the order the rows were made in, whatever
+  is updated later. The answer of a mutation lists them in its database's
+  physical order: an updated row moves to the end. `FindMinimalMetadata.views`
+  is in that physical order as well. These orders come from the reference's
+  heap and cache, not from anything the client asks for; the frontend orders
+  children by `position`. Decision: **one stored order, the order the rows
+  were made in** - a row's place is given when it is created and an update
+  never moves it, for every kind. No second number and no new state format.
+  `FindAllViews`, the state reads and the cascade events then follow the
+  reference as text. In the twins (offline and live), **only** these lists
+  are compared as sets of rows by id, every row still compared as text: the
+  children's lists inside a mutation's answer, and `FindMinimalMetadata.views`.
+  Each path compared this way is named in the tool and in the note. The
+  browser run (2b-4) checks that the column order on screen is the
+  reference's.
+- *A write to an INDEX view.* Its event and its hash row were not observed,
+  and a guess is not served. The override of the first rename is already on
+  "All Rockets", so a rename and its write-back now leave that view exactly
+  as found. The three kinds (`name`, `icon`, `isCompact`) are observed once
+  more on that view only, with a second session listening and the hashes read
+  after each write, under the same expected-after-state check and the same
+  stop. Then the event and the hash row are derived. Until then an INDEX
+  write is refused by name.
+- *The gateway's death on Windows error 1450* (inside tokio's I/O driver,
+  while another build used the machine; not seen again without one) is
+  recorded as known, not fixed in this package.
+
 From the review of 2b-1, binding on 2b-2:
 
 - The state revision restarts with every import, so the transaction compares
