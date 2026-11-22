@@ -8,6 +8,7 @@
 //! it out, or the answer it came from never had it); a field that is derived from records and is
 //! not null; a field that differs by where it is reached, at a path it was not seen at.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 
 use serde_json::{Map, Value};
@@ -24,6 +25,9 @@ use crate::Refusal;
 pub enum Outcome {
     /// The `data` of the answer, the keys in the order of the request.
     Answered(Value),
+    /// A read by id of a view row that is not there (WP-064): the reference answers `NOT_FOUND` with `data.<root>` null, the
+    /// other roots as they are. `errors` are the entries of the answer, `data` its `data`.
+    AnsweredWithErrors { errors: Vec<Value>, data: Value },
     /// The request is invalid; this is the reference's error for it.
     Invalid(Invalid),
 }
@@ -116,12 +120,21 @@ impl<'a> Reader<'a> {
             return Ok(Outcome::Invalid(invalid));
         }
         let mut data = Map::new();
+        let mut errors: Vec<Value> = Vec::new();
         for c in roots {
             let fdef = self
                 .schema
                 .field(&self.schema.query, &c.name)
                 .ok_or_else(|| Refusal::new("root", format!("Query has no field {}", c.name)))?;
             let args = resolve_args(&c.field.arguments, &ctx.variables)?;
+            if let Some(message) = self.state.not_found(&c.name, &args) {
+                errors.push(serde_json::json!({
+                    "message": message,
+                    "extensions": { "code": "NOT_FOUND", "userFriendlyMessage": "An error occurred." }
+                }));
+                data.insert(c.name.clone(), Value::Null);
+                continue;
+            }
             let top = self.resolve_root(&c.name, &args)?;
             let mut path = vec![c.name.clone()];
             data.insert(
@@ -129,14 +142,21 @@ impl<'a> Reader<'a> {
                 self.project(&ctx, &fdef.ty, &c.selections, &top, &mut path)?,
             );
         }
-        Ok(Outcome::Answered(Value::Object(data)))
+        if errors.is_empty() {
+            Ok(Outcome::Answered(Value::Object(data)))
+        } else {
+            Ok(Outcome::AnsweredWithErrors {
+                errors,
+                data: Value::Object(data),
+            })
+        }
     }
 
     /// The stored top of a root field asked with `args`: stored under exactly those arguments, or
     /// derived by a rule of the configuration from one that is.
     fn resolve_root(&self, field: &str, args: &Map<String, Value>) -> Result<Value, Refusal> {
-        if let Some(v) = self.state.root(field, args) {
-            return Ok(v.clone());
+        if let Some(v) = self.state.top(field, args) {
+            return Ok(v);
         }
         if args.len() == 1 {
             let (arg, value) = args.iter().next().expect("one argument");
@@ -172,7 +192,7 @@ impl<'a> Reader<'a> {
         rule: &crate::config::Derived,
         value: &Value,
     ) -> Result<Value, Refusal> {
-        let whole = self.state.root(field, &Map::new()).ok_or_else(|| {
+        let whole = self.state.top(field, &Map::new()).ok_or_else(|| {
             Refusal::new(
                 "not-imported",
                 format!(
@@ -183,7 +203,8 @@ impl<'a> Reader<'a> {
         })?;
         let items = whole
             .as_array()
-            .ok_or_else(|| Refusal::new("not-imported", format!("{field}() is not a list")))?;
+            .ok_or_else(|| Refusal::new("not-imported", format!("{field}() is not a list")))?
+            .clone();
         let wanted: Vec<&Value> = match (rule.op, value) {
             (DerivedOp::Eq, Value::String(_)) => vec![value],
             (DerivedOp::In, Value::Array(a)) if !a.is_empty() && a.iter().all(Value::is_string) => {
@@ -200,7 +221,7 @@ impl<'a> Reader<'a> {
             }
         };
         let mut out = Vec::new();
-        for item in items {
+        for item in &items {
             let (t, id) = ref_of(item).ok_or_else(|| {
                 Refusal::new(
                     "not-imported",
@@ -209,7 +230,7 @@ impl<'a> Reader<'a> {
             })?;
             let ent = self
                 .state
-                .entity(t, id)
+                .doc(t, id)
                 .ok_or_else(|| Refusal::new("not-imported", format!("{t}:{id} is missing")))?;
             let v = ent.get(&rule.item_field).ok_or_else(|| {
                 Refusal::new(
@@ -250,7 +271,7 @@ impl<'a> Reader<'a> {
                     ),
                 )
             })?;
-        let whole = self.state.root(field, &rule.import_args).ok_or_else(|| {
+        let whole = self.state.top(field, &rule.import_args).ok_or_else(|| {
             Refusal::new(
                 "not-imported",
                 format!(
@@ -323,9 +344,9 @@ impl<'a> Reader<'a> {
         stored: &Value,
         path: &mut Vec<String>,
     ) -> Result<Value, Refusal> {
-        let (concrete, doc, is_entity): (String, &Map<String, Value>, bool) =
+        let (concrete, doc, is_entity): (String, Cow<'_, Map<String, Value>>, bool) =
             if let Some((t, id)) = ref_of(stored) {
-                let doc = self.state.entity(t, id).ok_or_else(|| {
+                let doc = self.state.doc(t, id).ok_or_else(|| {
                     Refusal::new(
                         "not-imported",
                         format!("{t}:{id} is referred to and not stored"),
@@ -355,7 +376,7 @@ impl<'a> Reader<'a> {
                         })?
                         .to_string()
                 };
-                (concrete, m, false)
+                (concrete, Cow::Borrowed(m), false)
             };
         let collected = collect_fields(self.schema, &ctx.fragments, sels, &concrete)?;
         let here = path.join("/");
@@ -447,7 +468,7 @@ mod tests {
         }});
         n.ingest_response(FULL, None, &Value::Null, &answer)
             .unwrap();
-        let (st, c) = n.finish();
+        let (st, c) = n.finish().unwrap();
         assert!(c.is_empty());
         (sch, config(), st)
     }
@@ -532,7 +553,7 @@ mod tests {
             &json!({"data": {"items": [{"id": "i1", "name": "one"}]}}),
         )
         .unwrap();
-        let (st, c) = n.finish();
+        let (st, c) = n.finish().unwrap();
         assert_eq!(c.len(), 1);
         let cfg = config();
         let r = Reader::new(&sch, &cfg, &st);

@@ -12,6 +12,10 @@
 //! which root fields are state, which forms of their arguments are served, and what is never
 //! imported - each entry with its evidence.
 //!
+//! **Views are not entities.** A view and each of its six kinds of children is one flat row ([`viewstate`], the rows of
+//! `crm-views`), kept once; the reader builds every answer about a view from that row, `MinimalMetadata.collectionHashes` is a
+//! list of stored tokens, and [`norm::State::apply_effects`] is the one way a view write changes the state (WP-064 stage 2a).
+//!
 //! The crate does no I/O and does not link the database engine: the store, the importer and the
 //! gateway (WP-062 stage 2) are the callers.
 
@@ -24,6 +28,8 @@ pub mod query;
 pub mod reader;
 pub mod schema;
 pub mod validate;
+mod viewimport;
+pub mod viewstate;
 
 use std::fmt;
 

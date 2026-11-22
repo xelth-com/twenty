@@ -117,5 +117,81 @@ pub fn normalise(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
         n.ingest_response(&r.ingest_query, None, &r.variables, &r.ingest_response)
             .unwrap_or_else(|e| panic!("{} {}: {e}", r.field, r.variables));
     }
-    n.finish()
+    n.finish().unwrap_or_else(|e| panic!("normalise: {e}"))
 }
+
+/// The lists whose order is not contract (the supervisor's decision after WP-064 stage 2b-3b), compared as SETS of rows by id (each
+/// row still compared as text): `got`'s rows are put in the order of `want`'s - a row with the id of one of `want`'s takes that row's
+/// place, the rows no id pairs are paired in order - so that the two compare as text and a difference is a difference of a row. The
+/// lists: a view's children (`viewFields`, `viewFilters`, `viewFilterGroups`, `viewSorts`, `viewGroups`, `viewFieldGroups` of an
+/// object that is a view) and `FindMinimalMetadata.views` (`/data/minimalMetadata/views`). Every other list keeps its order.
+/// Returns how many lists were compared as sets.
+pub fn as_sets(got: &mut Value, want: &Value) -> usize {
+    const CHILDREN: [&str; 6] = [
+        "viewFields",
+        "viewFilters",
+        "viewFilterGroups",
+        "viewSorts",
+        "viewGroups",
+        "viewFieldGroups",
+    ];
+    fn id(x: &Value) -> Option<&str> {
+        x.get("id").and_then(Value::as_str)
+    }
+    fn align(got: &mut Vec<Value>, want: &[Value]) {
+        let mut slots: Vec<Option<Value>> = vec![None; want.len()];
+        let mut rest: Vec<Value> = Vec::new();
+        for row in std::mem::take(got) {
+            let place = id(&row).and_then(|i| {
+                want.iter()
+                    .enumerate()
+                    .position(|(j, w)| id(w) == Some(i) && slots[j].is_none())
+            });
+            match place {
+                Some(j) => slots[j] = Some(row),
+                None => rest.push(row),
+            }
+        }
+        let mut rest = rest.into_iter();
+        for slot in slots.iter_mut().filter(|s| s.is_none()) {
+            *slot = rest.next();
+        }
+        got.extend(slots.into_iter().flatten());
+        got.extend(rest);
+    }
+    fn walk(got: &mut Value, want: &Value, n: &mut usize) {
+        match (got, want) {
+            (Value::Object(g), Value::Object(w)) => {
+                let is_view = g.contains_key("objectMetadataId") && g.contains_key("type");
+                for (k, gx) in g.iter_mut() {
+                    let Some(wx) = w.get(k) else { continue };
+                    if is_view && CHILDREN.contains(&k.as_str()) {
+                        if let (Value::Array(gl), Value::Array(wl)) = (&mut *gx, wx) {
+                            align(gl, wl);
+                            *n += 1;
+                        }
+                    }
+                    walk(gx, wx, n);
+                }
+            }
+            (Value::Array(g), Value::Array(w)) => {
+                for (gx, wx) in g.iter_mut().zip(w) {
+                    walk(gx, wx, n);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut n = 0;
+    if let (Some(Value::Array(g)), Some(Value::Array(w))) = (
+        got.pointer_mut("/data/minimalMetadata/views"),
+        want.pointer("/data/minimalMetadata/views"),
+    ) {
+        align(g, w);
+        n += 1;
+    }
+    walk(got, want, &mut n);
+    n
+}
+
+pub mod views;

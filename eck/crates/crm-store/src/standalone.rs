@@ -24,8 +24,8 @@ use crate::schema::{
 };
 use crate::{
     Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, ImportMark,
-    IndexSpec, IndexState, RecordKey, StateImport, StateMark, StateWritten, Store, StoreError,
-    WriteBatch,
+    IndexSpec, IndexState, RecordKey, StateChange, StateChangeWritten, StateImport, StateMark,
+    StateWriteError, StateWritten, Store, StoreError, WriteBatch,
 };
 
 const EVENT_TABLE: &str = "crm_event";
@@ -282,6 +282,280 @@ impl StandaloneStore {
         query: surrealdb::method::Query<'_, Db>,
     ) -> Result<surrealdb::IndexedResults, StoreError> {
         query.await.map_err(db_error)
+    }
+
+    /// The body of `write_state_change`, inside its transaction: reads the mark and what the events need, compares the mark's
+    /// generation and revision with the change's, writes everything in one query and reads every statement's error.
+    async fn state_change_in(
+        &self,
+        tx: &surrealdb::method::Transaction<Db>,
+        change: &StateChange,
+    ) -> Result<StateChangeWritten, StateWriteError> {
+        let fault = StateWriteError::Fault;
+        let row_id =
+            |kind: &str, id: &str| RecordId::new("crm_state_view_row", format!("{kind}/{id}"));
+        let entity_id = |t: &str, id: &str| RecordId::new("crm_state_entity", format!("{t}/{id}"));
+        let mut row_ids: Vec<Value> = change
+            .put_rows
+            .iter()
+            .map(|r| Value::RecordId(row_id(&r.kind, &r.id)))
+            .collect();
+        row_ids.extend(
+            change
+                .remove_rows
+                .iter()
+                .map(|(k, id)| Value::RecordId(row_id(k, id))),
+        );
+        let entity_ids: Vec<Value> = change
+            .remove_entities
+            .iter()
+            .map(|(t, id)| Value::RecordId(entity_id(t, id)))
+            .collect();
+        let mut vars = Object::new();
+        vars.insert("rows", Value::Array(row_ids.clone().into()));
+        vars.insert("entities", Value::Array(entity_ids.clone().into()));
+        let read = tx
+            .query(
+                "SELECT VALUE data FROM crm_state_mark:current;\n\
+                 SELECT VALUE seq FROM crm_state_seq:current;\n\
+                 SELECT kind, row_id, ord, text FROM $rows;\n\
+                 SELECT type_name, entity_id, doc FROM $entities;\n\
+                 SELECT VALUE text FROM crm_state_control:current",
+            )
+            .bind(Value::Object(vars));
+        let mut read = self.run(read).await.map_err(fault)?;
+        let errors = read.take_errors();
+        if !errors.is_empty() {
+            return Err(classify_state_errors(errors.into_iter().collect()));
+        }
+        let mut take = |index: usize| -> Result<Vec<Value>, StateWriteError> {
+            into_rows(read.take::<Value>(index).map_err(|e| fault(db_error(e)))?).map_err(fault)
+        };
+        let mark = match take(0)?.into_iter().next() {
+            Some(Value::Object(data)) => {
+                let serde_json::Value::Object(map) = Value::Object(data).into_json_value() else {
+                    return Err(fault(StoreError::Unavailable(
+                        "the state mark is not an object".into(),
+                    )));
+                };
+                StateMark::from_data(&map).map_err(|e| fault(StoreError::Unavailable(e)))?
+            }
+            _ => {
+                return Err(fault(StoreError::Unavailable(
+                    "the store holds no workspace state (no state mark)".into(),
+                )))
+            }
+        };
+        let seq = take(1)?
+            .into_iter()
+            .next()
+            .map(|v| as_u64(&v, "crm_state_seq.seq"))
+            .transpose()
+            .map_err(fault)?
+            .unwrap_or(0);
+        let mut old_rows: HashMap<(String, String), (u64, String)> = HashMap::new();
+        for row in take(2)? {
+            let Value::Object(row) = row else {
+                return Err(fault(StoreError::Unavailable(
+                    "a state view row is not an object".into(),
+                )));
+            };
+            let ord = row.get("ord").ok_or_else(|| {
+                fault(StoreError::Unavailable(
+                    "a state view row has no `ord`".into(),
+                ))
+            })?;
+            old_rows.insert(
+                (
+                    get_string(&row, "kind").map_err(fault)?,
+                    get_string(&row, "row_id").map_err(fault)?,
+                ),
+                (
+                    as_u64(ord, "crm_state_view_row.ord").map_err(fault)?,
+                    get_string(&row, "text").map_err(fault)?,
+                ),
+            );
+        }
+        let mut old_entities: HashMap<(String, String), String> = HashMap::new();
+        for row in take(3)? {
+            let Value::Object(row) = row else {
+                return Err(fault(StoreError::Unavailable(
+                    "a state entity is not an object".into(),
+                )));
+            };
+            old_entities.insert(
+                (
+                    get_string(&row, "type_name").map_err(fault)?,
+                    get_string(&row, "entity_id").map_err(fault)?,
+                ),
+                get_string(&row, "doc").map_err(fault)?,
+            );
+        }
+        let old_control = match take(4)?.into_iter().next() {
+            Some(Value::String(text)) => Some(text),
+            Some(_) => {
+                return Err(fault(StoreError::Unavailable(
+                    "the state control text is not text".into(),
+                )))
+            }
+            None => None,
+        };
+
+        // The compare: the generation and the revision together (the revision restarts with every import).
+        if mark.format != crm_state::viewstate::STATE_FORMAT {
+            return Err(fault(StoreError::Unavailable(format!(
+                "the stored state is of format {}, this store writes format {}",
+                mark.format,
+                crm_state::viewstate::STATE_FORMAT
+            ))));
+        }
+        if mark.generation != change.expect_generation || mark.revision != change.expect_revision {
+            return Err(StateWriteError::Moved(format!(
+                "the change was made against generation {} revision {}, the store holds generation {} revision {}",
+                change.expect_generation, change.expect_revision, mark.generation, mark.revision
+            )));
+        }
+        if let Some(s) = &mark.stale {
+            return Err(fault(StoreError::Unavailable(format!(
+                "the stored workspace state is marked stale since {}: it is not written to",
+                s.at
+            ))));
+        }
+
+        // The events: one per view row put or removed, one per entity removed, and the control.
+        let batch = Uuid::new_v4().to_string();
+        let joined = |ord: u64, text: &str| format!("{ord}\n{text}");
+        let mut events: Vec<Value> = Vec::new();
+        let mut seq_now = seq;
+        let mut event = |kind: &str,
+                         what: &str,
+                         name: String,
+                         before: Option<String>,
+                         after: Option<String>| {
+            seq_now += 1;
+            let mut row = Object::new();
+            row.insert(
+                "id",
+                Value::RecordId(RecordId::new("crm_state_event", format!("{seq_now:020}"))),
+            );
+            row.insert("seq", seq_now as i64);
+            row.insert("batch", batch.clone());
+            row.insert("kind", kind);
+            row.insert("what", what);
+            row.insert("name", name);
+            row.insert("before", before.map_or(Value::Null, Value::String));
+            row.insert("after", after.map_or(Value::Null, Value::String));
+            row.insert("at", change.at.clone());
+            events.push(Value::Object(row));
+        };
+        let mut gone: Vec<Value> = Vec::new();
+        let mut insert_rows: Vec<Value> = Vec::new();
+        for r in &change.put_rows {
+            let before = old_rows
+                .get(&(r.kind.clone(), r.id.clone()))
+                .map(|(o, t)| joined(*o, t));
+            let record = row_id(&r.kind, &r.id);
+            gone.push(Value::RecordId(record.clone()));
+            let mut row = Object::new();
+            row.insert("id", Value::RecordId(record));
+            row.insert("kind", r.kind.clone());
+            row.insert("row_id", r.id.clone());
+            row.insert("ord", r.ord as i64);
+            row.insert("text", r.text.clone());
+            insert_rows.push(Value::Object(row));
+            event(
+                if before.is_some() {
+                    "updated"
+                } else {
+                    "created"
+                },
+                "view_row",
+                format!("{}/{}", r.kind, r.id),
+                before,
+                Some(joined(r.ord, &r.text)),
+            );
+        }
+        for (kind, id) in &change.remove_rows {
+            let Some((ord, text)) = old_rows.get(&(kind.clone(), id.clone())) else {
+                return Err(fault(StoreError::Invalid(format!(
+                    "the view row {kind}/{id} to remove is not stored"
+                ))));
+            };
+            gone.push(Value::RecordId(row_id(kind, id)));
+            event(
+                "destroyed",
+                "view_row",
+                format!("{kind}/{id}"),
+                Some(joined(*ord, text)),
+                None,
+            );
+        }
+        for (t, id) in &change.remove_entities {
+            let Some(doc) = old_entities.get(&(t.clone(), id.clone())) else {
+                return Err(fault(StoreError::Invalid(format!(
+                    "the entity {t}/{id} to remove is not stored"
+                ))));
+            };
+            gone.push(Value::RecordId(entity_id(t, id)));
+            event(
+                "destroyed",
+                "entity",
+                format!("{t}/{id}"),
+                Some(doc.clone()),
+                None,
+            );
+        }
+        let control = crate::state::control_text(&change.hashes, &change.control);
+        event(
+            if old_control.is_some() {
+                "updated"
+            } else {
+                "created"
+            },
+            "control",
+            "control".into(),
+            old_control,
+            Some(control.clone()),
+        );
+        let (first_seq, last_seq) = (seq + 1, seq_now);
+
+        let mut statements: Vec<&str> = Vec::new();
+        let mut vars = Object::new();
+        if !gone.is_empty() {
+            statements.push("DELETE $gone RETURN NONE");
+            vars.insert("gone", Value::Array(gone.into()));
+        }
+        if !insert_rows.is_empty() {
+            statements.push("INSERT INTO crm_state_view_row $view_rows RETURN NONE");
+            vars.insert("view_rows", Value::Array(insert_rows.into()));
+        }
+        statements.push("UPSERT crm_state_control:current SET text = $control RETURN NONE");
+        vars.insert("control", control);
+        statements.push("INSERT INTO crm_state_event $events RETURN NONE");
+        vars.insert("events", Value::Array(events.into()));
+        statements.push("UPSERT crm_state_seq:current SET seq = $seq RETURN NONE");
+        vars.insert("seq", last_seq as i64);
+        statements.push(
+            "UPDATE crm_state_mark:current SET data.revision = $revision, data.view_rows = $count, data.entities = $entities RETURN NONE",
+        );
+        vars.insert("revision", change.control.revision as i64);
+        vars.insert("count", change.view_rows as i64);
+        vars.insert(
+            "entities",
+            mark.entities
+                .saturating_sub(change.remove_entities.len() as u64) as i64,
+        );
+        let writes = tx.query(statements.join(";\n")).bind(Value::Object(vars));
+        let mut written = self.run(writes).await.map_err(fault)?;
+        let errors = written.take_errors();
+        if !errors.is_empty() {
+            return Err(classify_state_errors(errors.into_iter().collect()));
+        }
+        Ok(StateChangeWritten {
+            revision: change.control.revision,
+            first_seq,
+            last_seq,
+        })
     }
 
     /// Runs definition statements and checks every one of them.
@@ -741,6 +1015,13 @@ impl Store for StandaloneStore {
     }
 
     async fn replace_state(&self, import: StateImport) -> Result<StateWritten, StoreError> {
+        if import.format != crm_state::viewstate::STATE_FORMAT {
+            return Err(StoreError::Invalid(format!(
+                "the import is of state format {}, this store writes format {}",
+                import.format,
+                crm_state::viewstate::STATE_FORMAT
+            )));
+        }
         // One at a time with `apply` and the other writes: the state events have a sequence of
         // their own, read and written inside the transaction.
         let _serial = self.apply_lock.lock().await;
@@ -748,16 +1029,18 @@ impl Store for StandaloneStore {
         let read = tx
             .query("SELECT type_name, entity_id, doc FROM crm_state_entity")
             .query("SELECT field, args, top FROM crm_state_root")
-            .query("SELECT VALUE seq FROM crm_state_seq:current");
+            .query("SELECT VALUE seq FROM crm_state_seq:current")
+            .query("SELECT kind, row_id, ord, text FROM crm_state_view_row")
+            .query("SELECT VALUE text FROM crm_state_control:current");
         let stored = match self.run(read).await {
             Ok(mut read) => stored_state_rows(&mut read),
             Err(e) => Err(e),
         };
-        let (old_entities, old_roots, seq_before) = match stored {
+        let old = match stored {
             Ok(s) => s,
             Err(e) => return abandon(tx, e).await,
         };
-        let plan = match plan_state(&import, &old_entities, &old_roots, seq_before) {
+        let plan = match plan_state(&import, &old) {
             Ok(plan) => plan,
             Err(e) => return abandon(tx, e).await,
         };
@@ -775,6 +1058,14 @@ impl Store for StandaloneStore {
             statements.push("INSERT INTO crm_state_root $root_rows RETURN NONE");
             vars.insert("root_rows", Value::Array(plan.root_rows.into()));
         }
+        if !plan.view_rows.is_empty() {
+            statements.push("INSERT INTO crm_state_view_row $view_rows RETURN NONE");
+            vars.insert("view_rows", Value::Array(plan.view_rows.into()));
+        }
+        if let Some(text) = plan.control {
+            statements.push("UPSERT crm_state_control:current SET text = $control RETURN NONE");
+            vars.insert("control", text);
+        }
         if !plan.events.is_empty() {
             statements.push("INSERT INTO crm_state_event $events RETURN NONE");
             statements.push("UPSERT crm_state_seq:current SET seq = $seq RETURN NONE");
@@ -782,6 +1073,9 @@ impl Store for StandaloneStore {
             vars.insert("seq", plan.written.last_seq as i64);
         }
         let mark = StateMark {
+            format: import.format,
+            revision: import.control.revision,
+            view_rows: import.view_rows.len() as u64,
             generation: Uuid::new_v4().to_string(),
             reference: import.reference.clone(),
             source: import.source.clone(),
@@ -811,6 +1105,34 @@ impl Store for StandaloneStore {
         Ok(plan.written)
     }
 
+    async fn write_state_change(
+        &self,
+        change: StateChange,
+    ) -> Result<StateChangeWritten, StateWriteError> {
+        check_state_change(&change).map_err(StateWriteError::Fault)?;
+        // One at a time with `apply`, `replace_state` and the other writes: the state events have a sequence of their own,
+        // read and written inside the transaction.
+        let _serial = self.apply_lock.lock().await;
+        let tx = self
+            .db
+            .clone()
+            .begin()
+            .await
+            .map_err(|e| StateWriteError::Fault(db_error(e)))?;
+        match self.state_change_in(&tx, &change).await {
+            Ok(written) => match tx.commit().await {
+                Ok(_) => Ok(written),
+                Err(e) => Err(classify_state_errors(vec![(0, e)])),
+            },
+            Err(e) => {
+                if let Err(c) = tx.cancel().await {
+                    tracing::warn!("cancelling an abandoned state transaction failed: {c}");
+                }
+                Err(e)
+            }
+        }
+    }
+
     async fn mark_state_stale(&self, at: &str, reason: &str) -> Result<(), StoreError> {
         let stale = serde_json::json!({ "at": at, "reason": reason }).into_value();
         let _serial = self.apply_lock.lock().await;
@@ -832,16 +1154,27 @@ struct StatePlan {
     gone: Vec<Value>,
     entity_rows: Vec<Value>,
     root_rows: Vec<Value>,
+    view_rows: Vec<Value>,
+    /// The text of the control row, when it is new or changed.
+    control: Option<Value>,
     events: Vec<Value>,
     written: StateWritten,
 }
 
 type StateTexts = HashMap<(String, String), String>;
 
+/// What the store holds of the state before a replacement.
+struct StoredNow {
+    entities: StateTexts,
+    roots: StateTexts,
+    /// (kind, id) -> (ord, text).
+    view_rows: HashMap<(String, String), (u64, String)>,
+    control: Option<String>,
+    seq: u64,
+}
+
 /// The first query of `replace_state`: the rows now stored and the last event sequence.
-fn stored_state_rows(
-    read: &mut surrealdb::IndexedResults,
-) -> Result<(StateTexts, StateTexts, u64), StoreError> {
+fn stored_state_rows(read: &mut surrealdb::IndexedResults) -> Result<StoredNow, StoreError> {
     let mut texts = |index: usize, names: [&str; 3]| -> Result<StateTexts, StoreError> {
         let mut out = HashMap::new();
         for row in into_rows(read.take::<Value>(index).map_err(db_error)?)? {
@@ -865,26 +1198,62 @@ fn stored_state_rows(
         .map(|v| as_u64(&v, "crm_state_seq.seq"))
         .transpose()?
         .unwrap_or(0);
-    Ok((entities, roots, seq))
+    let mut view_rows = HashMap::new();
+    for row in into_rows(read.take::<Value>(3).map_err(db_error)?)? {
+        let Value::Object(row) = row else {
+            return Err(StoreError::Unavailable(
+                "a state view row is not an object".into(),
+            ));
+        };
+        view_rows.insert(
+            (get_string(&row, "kind")?, get_string(&row, "row_id")?),
+            (
+                as_u64(
+                    row.get("ord").ok_or_else(|| {
+                        StoreError::Unavailable("a state view row has no `ord`".into())
+                    })?,
+                    "crm_state_view_row.ord",
+                )?,
+                get_string(&row, "text")?,
+            ),
+        );
+    }
+    let control = match into_rows(read.take::<Value>(4).map_err(db_error)?)?
+        .into_iter()
+        .next()
+    {
+        Some(Value::String(text)) => Some(text),
+        Some(_) => {
+            return Err(StoreError::Unavailable(
+                "the state control text is not text".into(),
+            ))
+        }
+        None => None,
+    };
+    Ok(StoredNow {
+        entities,
+        roots,
+        view_rows,
+        control,
+        seq,
+    })
 }
 
 /// The diff between the stored state and the import: what to delete, what to insert, and one
 /// event per row that is new, changed or gone.
-fn plan_state(
-    import: &StateImport,
-    old_entities: &StateTexts,
-    old_roots: &StateTexts,
-    seq_before: u64,
-) -> Result<StatePlan, StoreError> {
+fn plan_state(import: &StateImport, now: &StoredNow) -> Result<StatePlan, StoreError> {
+    let (old_entities, old_roots) = (&now.entities, &now.roots);
     let batch = Uuid::new_v4().to_string();
     let mut plan = StatePlan {
         gone: Vec::new(),
         entity_rows: Vec::new(),
         root_rows: Vec::new(),
+        view_rows: Vec::new(),
+        control: None,
         events: Vec::new(),
         written: StateWritten::default(),
     };
-    let mut seq = seq_before;
+    let mut seq = now.seq;
     let mut event = |plan: &mut StatePlan,
                      kind: &str,
                      what: &str,
@@ -1019,7 +1388,165 @@ fn plan_state(
             None,
         );
     }
+    // The view rows (format 2): the row's place and its text are one thing; the event carries `ord` and the text.
+    let joined = |ord: u64, text: &str| format!("{ord}\n{text}");
+    let mut seen_rows: HashSet<(&str, &str)> = HashSet::new();
+    for r in &import.view_rows {
+        if !seen_rows.insert((r.kind.as_str(), r.id.as_str())) {
+            return Err(StoreError::Invalid(format!(
+                "the view row {}:{} is in the import twice",
+                r.kind, r.id
+            )));
+        }
+        let record = RecordId::new("crm_state_view_row", format!("{}/{}", r.kind, r.id));
+        let after = joined(r.ord, &r.text);
+        let key = (r.kind.clone(), r.id.clone());
+        let before = now.view_rows.get(&key).map(|(o, t)| joined(*o, t));
+        match &before {
+            Some(b) if *b == after => plan.written.unchanged += 1,
+            old => {
+                let kind = if old.is_some() {
+                    plan.gone.push(Value::RecordId(record.clone()));
+                    plan.written.updated += 1;
+                    "updated"
+                } else {
+                    plan.written.created += 1;
+                    "created"
+                };
+                let mut row = Object::new();
+                row.insert("id", Value::RecordId(record));
+                row.insert("kind", r.kind.clone());
+                row.insert("row_id", r.id.clone());
+                row.insert("ord", r.ord as i64);
+                row.insert("text", r.text.clone());
+                plan.view_rows.push(Value::Object(row));
+                event(
+                    &mut plan,
+                    kind,
+                    "view_row",
+                    format!("{}/{}", r.kind, r.id),
+                    old.as_ref(),
+                    Some(&after),
+                );
+            }
+        }
+    }
+    let mut removed: Vec<(&(String, String), String)> = now
+        .view_rows
+        .iter()
+        .filter(|(k, _)| !seen_rows.contains(&(k.0.as_str(), k.1.as_str())))
+        .map(|(k, (o, t))| (k, joined(*o, t)))
+        .collect();
+    removed.sort();
+    for ((k, id), old) in removed {
+        plan.gone.push(Value::RecordId(RecordId::new(
+            "crm_state_view_row",
+            format!("{k}/{id}"),
+        )));
+        plan.written.removed += 1;
+        event(
+            &mut plan,
+            "destroyed",
+            "view_row",
+            format!("{k}/{id}"),
+            Some(&old),
+            None,
+        );
+    }
+    // The control row: the hash tokens and the rest of what a write needs.
+    let control = crate::state::control_text(&import.hashes, &import.control);
+    match &now.control {
+        Some(old) if *old == control => plan.written.unchanged += 1,
+        old => {
+            if old.is_some() {
+                plan.written.updated += 1;
+            } else {
+                plan.written.created += 1;
+            }
+            event(
+                &mut plan,
+                if old.is_some() { "updated" } else { "created" },
+                "control",
+                "control".into(),
+                old.as_ref(),
+                Some(&control),
+            );
+            plan.control = Some(Value::String(control));
+        }
+    }
     Ok(plan)
+}
+
+/// What a failed transaction of a state change was: the per-statement errors the SDK reports (its `.await` never returns
+/// `Err` for them, and `check()` gives statement 1's "not executed due to a failed transaction", never the cause), or the
+/// error of the commit. A `TransactionConflict` ("this transaction can be retried") is "the state moved": the caller reads
+/// again and applies its rule again. Anything else is a fault, to be refused and never retried as if it were that.
+fn classify_state_errors(mut errors: Vec<(usize, surrealdb::Error)>) -> StateWriteError {
+    errors.sort_by_key(|(index, _)| *index);
+    // the statements after the failed one are answered "not executed": they say nothing of the cause
+    let causes: Vec<&(usize, surrealdb::Error)> = errors
+        .iter()
+        .filter(|(_, e)| !matches!(e.query_details(), Some(QueryError::NotExecuted)))
+        .collect();
+    let conflict = |e: &surrealdb::Error| {
+        matches!(e.query_details(), Some(QueryError::TransactionConflict))
+            || e.to_string().contains("This transaction can be retried")
+    };
+    if let Some((_, e)) = causes.iter().find(|(_, e)| conflict(e)) {
+        return StateWriteError::Moved(format!("a transaction conflict: {e}"));
+    }
+    match causes.first() {
+        Some((_, e)) if is_timeout(e) => StateWriteError::Fault(StoreError::Timeout),
+        Some((index, e)) => StateWriteError::Fault(StoreError::Statement {
+            index: *index,
+            message: e.to_string(),
+        }),
+        None => StateWriteError::Fault(StoreError::Unavailable(
+            "the state transaction failed and no statement says why".into(),
+        )),
+    }
+}
+
+/// The checks of a [`StateChange`] that need no database.
+fn check_state_change(change: &StateChange) -> Result<(), StoreError> {
+    const KINDS: [&str; 6] = [
+        "view",
+        "viewField",
+        "viewFilter",
+        "viewFilterGroup",
+        "viewSort",
+        "viewGroup",
+    ];
+    let bad = |what: String| Err(StoreError::Invalid(what));
+    if change.control.revision != change.expect_revision.saturating_add(1) {
+        return bad(format!(
+            "the change makes revision {} against revision {}: it must be one more",
+            change.control.revision, change.expect_revision
+        ));
+    }
+    if !valid_instant(&change.at) {
+        return bad(format!("`at` is not an instant: {:?}", change.at));
+    }
+    let mut seen: HashSet<(&str, &str)> = HashSet::new();
+    for r in &change.put_rows {
+        if !KINDS.contains(&r.kind.as_str()) || r.id.is_empty() {
+            return bad(format!("not a view row: {}/{}", r.kind, r.id));
+        }
+        if !seen.insert((r.kind.as_str(), r.id.as_str())) {
+            return bad(format!("the view row {}/{} is put twice", r.kind, r.id));
+        }
+    }
+    for (kind, id) in &change.remove_rows {
+        if !KINDS.contains(&kind.as_str()) || id.is_empty() {
+            return bad(format!("not a view row: {kind}/{id}"));
+        }
+    }
+    for (t, id) in &change.remove_entities {
+        if t.is_empty() || id.is_empty() {
+            return bad("an entity to remove has no type or id".into());
+        }
+    }
+    Ok(())
 }
 
 /// Does `crm_meta:store` exist? A database without the table, or without the
@@ -1366,4 +1893,182 @@ async fn abandon<T>(
         tracing::warn!("cancelling an abandoned transaction failed: {e}");
     }
     Err(error)
+}
+
+#[cfg(test)]
+mod state_change_tests {
+    use super::*;
+    use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
+
+    fn run<F>(body: F)
+    where
+        F: std::future::Future<Output = ()> + Send + 'static,
+    {
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .thread_stack_size(10 * 1024 * 1024)
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            if let Err(e) = tokio::spawn(body).await {
+                std::panic::resume_unwind(e.into_panic());
+            }
+        });
+    }
+
+    #[test]
+    fn a_conflict_is_a_move_and_everything_else_is_a_fault() {
+        let conflict = surrealdb::Error::query(
+            "This transaction can be retried".into(),
+            QueryError::TransactionConflict,
+        );
+        let not_executed = surrealdb::Error::query(
+            "The query was not executed due to a failed transaction".into(),
+            QueryError::NotExecuted,
+        );
+        let thrown = surrealdb::Error::thrown("a field is not what it should be".into());
+        // the SDK reports the cause on one statement and "not executed" on the others, in no order
+        assert!(matches!(
+            classify_state_errors(vec![(0, not_executed.clone()), (2, conflict.clone())]),
+            StateWriteError::Moved(_)
+        ));
+        assert!(matches!(
+            classify_state_errors(vec![(3, conflict.clone())]),
+            StateWriteError::Moved(_)
+        ));
+        match classify_state_errors(vec![
+            (0, not_executed.clone()),
+            (1, thrown.clone()),
+            (2, not_executed.clone()),
+        ]) {
+            StateWriteError::Fault(StoreError::Statement { index, message }) => {
+                assert_eq!(index, 1);
+                assert!(message.contains("not what it should be"), "{message}");
+            }
+            other => panic!("{other:?}"),
+        }
+        // a fault next to a conflict is still a move: the caller reads again and the fault, if it is real, comes back
+        assert!(matches!(
+            classify_state_errors(vec![(1, thrown), (2, conflict)]),
+            StateWriteError::Moved(_)
+        ));
+        // only "not executed": no cause is known, and that is a fault, never a move
+        assert!(matches!(
+            classify_state_errors(vec![(0, not_executed)]),
+            StateWriteError::Fault(StoreError::Unavailable(_))
+        ));
+    }
+
+    fn import() -> StateImport {
+        StateImport {
+            format: STATE_FORMAT,
+            entities: vec![],
+            roots: vec![],
+            view_rows: vec![StoredViewRow {
+                kind: "view".into(),
+                id: "v1".into(),
+                ord: 0,
+                text: r#"{"id":"v1"}"#.into(),
+            }],
+            hashes: vec![("view".into(), "t1".into())],
+            control: StoredControl {
+                revision: 0,
+                next_ord: 1,
+                custom_application_id: None,
+                field_group_order: vec![],
+            },
+            reference: "Twenty v2.59.3".into(),
+            source: "http://127.0.0.1:3411".into(),
+            at: "2026-11-22T10:00:00.000000Z".into(),
+            left_out: vec![],
+        }
+    }
+
+    fn change(generation: &str) -> StateChange {
+        StateChange {
+            expect_generation: generation.into(),
+            expect_revision: 0,
+            put_rows: vec![StoredViewRow {
+                kind: "view".into(),
+                id: "v1".into(),
+                ord: 1,
+                text: r#"{"id":"v1","name":"x"}"#.into(),
+            }],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: vec![("view".into(), "t2".into())],
+            control: StoredControl {
+                revision: 1,
+                next_ord: 2,
+                custom_application_id: None,
+                field_group_order: vec![],
+            },
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        }
+    }
+
+    /// A statement the database refuses in the middle of the transaction is a fault - not "moved" - and leaves nothing
+    /// behind (the rows, the control, the events and the mark are as before); once the cause is gone the same change lands.
+    #[test]
+    fn a_statement_the_database_refuses_is_a_fault_and_changes_nothing() {
+        run(async {
+            let store = StandaloneStore::in_memory(Options::default())
+                .await
+                .unwrap();
+            store.replace_state(import()).await.unwrap();
+            let mark = crate::read_state_mark(&store).await.unwrap().unwrap();
+            let before = crate::read_state(&store).await.unwrap();
+
+            // the cause: an event of the table the rows go to refuses them, under the store
+            store
+                .db
+                .query("DEFINE EVENT refuse ON TABLE crm_state_view_row WHEN $event = 'CREATE' THEN { THROW 'an event of the table refuses the row' }")
+                .await
+                .unwrap()
+                .check()
+                .unwrap();
+            let error = store
+                .write_state_change(change(&mark.generation))
+                .await
+                .unwrap_err();
+            match &error {
+                StateWriteError::Fault(StoreError::Statement { message, .. }) => {
+                    assert!(!message.is_empty())
+                }
+                other => panic!("a fault, not a move: {other:?}"),
+            }
+            store
+                .db
+                .query("REMOVE EVENT refuse ON TABLE crm_state_view_row")
+                .await
+                .unwrap()
+                .check()
+                .unwrap();
+            assert_eq!(
+                crate::read_state(&store).await.unwrap(),
+                before,
+                "the transaction left nothing"
+            );
+            let events: Vec<Value> = store
+                .db
+                .query("SELECT VALUE seq FROM crm_state_event")
+                .await
+                .unwrap()
+                .take::<Vec<Value>>(0)
+                .unwrap();
+            assert_eq!(
+                events.len(),
+                2,
+                "only the import's two events (view row, control)"
+            );
+
+            let written = store
+                .write_state_change(change(&mark.generation))
+                .await
+                .unwrap();
+            assert_eq!(written.revision, 1);
+        });
+    }
 }

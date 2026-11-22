@@ -215,3 +215,544 @@ exist. UNLISTED filtering (per entry user) is the later package. One process onl
 - **The order of the recordings.** The recordings carry no clock; the table places each case by the line of the observation tool's source that
   makes it (`view-rules-lib.mjs`, `planOrder`) and rebuilds each stored "before" by replaying the recorded answers in that order. The one case
   doc 14 names as order-sensitive (`M2.label.update-size`) is equal, which is the check of the method.
+
+
+## Stage 2a: the state (WP-064, pure; 2026-11-22)
+
+`crates/crm-state` (now depending on the pure `crm-views`, nothing else) holds a view as **one flat row**, answers every read about
+a view from that row, takes the effects of a write, and gives its rows out in a new format. No store, gateway, importer run or request
+to the reference. `cargo test -p crm-state -p crm-views`, `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` for the
+two crates are clean; `crm-views` itself is unchanged (564 cases, 389 equal, 175 refused by name, 0 different).
+
+### What is stored now, and how it is read
+
+| what | stored as | read as |
+|---|---|---|
+| a view and its five kinds of children (`view`, `viewField`, `viewFilter`, `viewFilterGroup`, `viewSort`, `viewGroup`) | `ViewState.rows: (Kind, id) -> Held { ord, row: crm_views::Row, absent }` | `State::doc(type, id)` builds the GraphQL object from the row: the flat keys the row has, the six nested lists as references, `View.isCustom`, `ViewField.isOverridden` |
+| `MinimalView` | not stored | `State::doc("MinimalView", id)`: `{id, type, key, objectMetadataId}` of the view row |
+| the roots `getViews`, `getView`, `getViewFields`, `getViewField`, `getViewFilters`, `getViewFilter`, `getViewFilterGroups`, `getViewSorts`, `getViewGroups`, `getViewGroup` | not stored | `State::top(field, args)`: derived from the rows, only in the forms that were imported (the others are refused as before) |
+| `FindMinimalMetadata.views` | not stored | all views, in physical order |
+| `collectionHashes` | `State.hashes: Vec<(collection, token)>` (43, in the reference's order) | spliced back into the `minimalMetadata` root by `State::top`; `apply_effects` replaces tokens |
+| view field groups | stay entities (`ViewFieldGroup`, 38) plus `ViewState.field_group_order: view -> [group id]` | `ViewFieldGroup.viewFields` is derived from the rows with that `viewFieldGroupId` (38 of 38 groups equal the recorded list, set and order) |
+| everything else (every other entity and root) | unchanged | unchanged |
+
+`Held.absent` is the set of keys of the flat row that no source of the import had. In the row they are `None`, which is not `null`: the
+reader leaves them out of the document, so a selection of one is refused as before (`View.createdAt is not in the imported state`).
+Nothing is filled in. `View.isCustom` is "made by the workspace's own application": the importer finds that application from the views
+that GraphQL says are custom (all of them must agree; none of the not-custom views may come from it, or the import of views stops) and the
+state keeps it in `ViewState.custom_application_id`; without it `isCustom` is refused. `ViewField.isOverridden` is "the row has
+`overrides`" (GraphQL `isOverridden: false` is stored as `overrides: null`; `true` without the overrides stops the import).
+
+**Orders** (found in the recordings; three different ones, which one stored order could not give):
+
+* The nested lists of a `View`, the whole-table roots (`getViewFilters`, ...) and `MinimalMetadata.views` are the **physical** order of
+  their table: every row has `ord`, the place in it. The normaliser makes `ord` by merging the orders the answers show (each nested
+  list, each whole-table root, `MinimalMetadata.views`) into one total order; two answers that contradict each other are a `Conflict`
+  (none in the recordings). A row that is written moves to the end (`next_ord`): the finding of stage 1 (f), extended to every list.
+* `getViews()` is sorted by (position, id): the 79 views are, and the three tied positions are in id order.
+* `getViewFields(viewId)` is sorted by (position, id): one of the three recorded lists (13 fields, four ties, in id order) differs from the
+  nested physical order of the same view, so the two cannot be one stored order. Only these recordings show it (ties by id 4 of 4);
+  a tie-break by `createdAt` fits them equally. It is the weakest rule here, and it is a rule of this engine, not observed in the reference.
+
+### The normaliser
+
+The walk of an answer is unchanged (so sightings still merge and conflict field by field). At `finish()` the entities of the six types
+and `MinimalView` are taken out and made into rows (`viewimport.rs`):
+
+* `finish()` is now `Result<(State, Vec<Conflict>), StateError>`: the import of views stops, with the reason, when a view's list was never
+  selected (`view X: viewFilters was never selected`), a listed child was never selected with its fields, a child is listed by no view
+  (or by another one), a key is not a key of the flat row, a row does not fit its type (`Row::from_value`), `MinimalMetadata.views` and
+  the views are not the same set, or anything left in the copy still refers to a type that is gone.
+* `Normaliser::ingest_rest(kind, rows)` takes the flat rows of a REST list route (all pages). **The REST row is the base**; a key both
+  have must agree (numbers by value) or it is a `Conflict { first_path: "REST", second_path: "GraphQL" }` (the REST value is kept); a row only
+  one source has stops the import of views (`ViewFilter: 1 row(s) only the REST list has (first: ...)`). A kind given as an empty list is
+  given: GraphQL's rows are then "only GraphQL has". With no REST for a kind the rows are GraphQL's alone and the keys only REST has stay absent.
+* **The REST list recordings are trimmed** (`"data": {"_trimmed": true, "items": 60}`): there is no REST list to build rows from. The merge
+  is proved (`tests/views_state.rs`) on the single rows the recordings do have: the view of the REST calls, as the frontend's `GetView`
+  answered it after the rename (GraphQL: 24 of the 30 keys; the six it lacks are exactly `flat.not_in_the_import.view` of the data file)
+  against the REST row after the rename (patch, empty patch: **agreement, 0 conflicts, all 30 keys present**), against the REST row from before
+  the rename (**one conflict, `name`**, REST kept), against REST lists with another view, with no view, and with a filter no view lists
+  (**stops with the reason**). Stage 2b's import run is the proof for the lists.
+
+### The store format (version 2)
+
+`State::to_stored() -> StoredState` and `State::from_stored(StoredState)` replace `from_rows` for the store (`STATE_FORMAT = 2`; format 1,
+which had no number, is any store that was written before). `from_stored` of another format is an error that names the format and the
+command (`import the state again (crm-import --state-only)`): no converter and no second reader.
+
+| field | content |
+|---|---|
+| `format` | `2` |
+| `entities` | `(type, id, text)`, as before, **without** the six types and `MinimalView`; text is JSON with its key order |
+| `roots` | `(field, canonical arguments, text)`, as before, **without** the ten row roots; the `minimalMetadata` root no longer holds `views` or `collectionHashes` |
+| `view_rows` | `StoredViewRow { kind: "view" \| "viewField" \| ..., id, ord, text }`: `text` is the flat row as JSON with **only the keys the import had** (an absent key is a missing key; `null` is `null`) |
+| `hashes` | `(collection name, token)` in the reference's order (position matters: it is the order of `collectionHashes`) |
+| `control` | `revision`, `next_ord`, `custom_application_id`, `field_group_order: [(view id, [group id])]` |
+
+`from_stored` also checks that every child names a view that is there, every listed view field group is an entity, and every `ord` is below
+`next_ord`. Stage 2b writes `view_rows`, `hashes` and `control` (the revision is what its transaction compares) with the entities and roots it
+writes today; one row per view row keeps a write at the size of the rows it changes.
+
+### Applying a write, and what the rule needs from a state
+
+* `State::apply_effects(&Effects) -> Result<State, StateError>`: the removes (a destroyed view field group is an entity: it and its place in
+  `field_group_order` go), the puts (a put row moves to the end; a key that was absent and is still `None` stays absent), the new tokens, `revision + 1`.
+  Effects that change nothing return the state as it is, revision untouched. An effect that does not fit (a row to remove that is not there, a
+  collection without a token, a child whose view is not there afterwards) is an `Err`, and the caller keeps its state (`&self` is never changed).
+* `State::write(rules, caller, context, readable, mutation, source) -> Result<Written, StateError>`: `stored_for` + `meta_for` + `crm_views::apply`
+  + `apply_effects`. `Written::Applied { state, effects }`, `Refused`, `Unsupported`; the last two give no state: the engine keeps the one it has.
+* `State::stored_for(&variables) -> Stored`: every view and every row whose id (any uuid anywhere in the variables) the request names, a row's
+  view too, each view with its six lists and its view field groups, and `pointed_at`: the views that a stored `NavigationMenuItem.viewId` or a
+  `viewId` anywhere in a `PageLayoutWidget.configuration` points at (29 views in the recordings).
+* `State::meta_for(&readable) -> Meta`: fields (object, type, universal identifier, option values in order, relation type) from the `Field`
+  entities, objects (label field) from the `Object` entities, the INDEX view of each object from the rows; an object or field whose needed key
+  differs by where it was seen is left out (the rule then refuses by name). **Proved equal to the table of stage 1** (`meta.json`): 846 fields, 48 objects.
+
+### Public interface of `crm-state`, before and after (stage 2b's first task)
+
+`crm-store`, `crm-exec`, `crm-gateway` and `crm-import` do not compile against this; nothing of them was built.
+
+| before | after |
+|---|---|
+| `State { entities, roots }` | `State { entities, roots, views: ViewState, hashes, revision }` (a struct literal needs `..State::default()`) |
+| `State::entity(type, id)` serves every entity | the same, but `None` for the six view types and `MinimalView`: use **`State::doc(type, id)`** (Cow; entity or row document) |
+| `State::root(field, args)` | still the stored roots only; **`State::top(field, args) -> Option<Value>`** is what a read uses (derived row roots, `minimalMetadata` with `views` and `collectionHashes`) |
+| `State::entity_counts()` | the same, without the 7 types |
+| `State::from_rows(entities, roots)` | kept (entities and roots only, no views); the store uses **`to_stored` / `from_stored`** and `StoredState`, `StoredViewRow`, `StoredControl`, `STATE_FORMAT` |
+| `Normaliser::finish() -> (State, Vec<Conflict>)` | **`-> Result<(State, Vec<Conflict>), StateError>`**; new `ingest_rest(kind, rows)`. `entity_ids("View")`, `entity_count()` still count the entities seen while ingesting, view types included (the importer's per-id requests are unchanged) |
+| - | `State::{apply_effects, write, stored_for, meta_for, pointed_at, check_links}`, `viewstate::{ViewState, Held, KINDS, flat_keys, type_of, kind_of, list_of, is_row_root, is_row_type, Written}` |
+| `Reader::{new, read, root_fields}` | unchanged signatures; the reader answers from `doc`/`top`; `Refusal` kinds and messages unchanged |
+| `Cargo.toml` | + `crm-views = { path = "../crm-views" }` |
+
+What stage 2b must also do: the importer asks the per-id forms from the **normaliser's** entity ids as today, then calls `ingest_rest` for the six lists
+(at the reference's page size) before `finish()`; the store's `replace_state` diffs rows, tokens and control as well as entities and roots; **a read of
+the id of a destroyed view is refused by name** (`getView(id)` is `argument-form`), whereas the reference answered it (`E.destroy.after.getView`): decide
+in 2b whether the gateway answers that read itself; `ViewFieldGroup` rows are never written here (only removed with their view).
+
+### The round trip (tests/roundtrip.rs)
+
+Every one of the 104 recorded answers (91 plus the 13 parts of `currentWorkspace`) is read back from the state **equal as text, key order
+included**. The numbers the test asserts changed where entities became rows, and no answer changed:
+
+* entities **4686 -> 3851**: the six types and `MinimalView` are rows now (View 79, MinimalView 79, ViewField 663, ViewFilter 2, ViewGroup 12,
+  ViewFilterGroup 0, ViewSort 0 = 835);
+* roots **92 -> 73**: the 19 that list view rows are derived (`getViews`, `getView` x3, `getViewFields` x3, `getViewField` x3, `getViewFilters`,
+  `getViewFilter` x2, `getViewFilterGroups`, `getViewSorts`, `getViewGroups`, `getViewGroup` x3);
+* new: 79 + 663 + 2 + 0 + 0 + 12 rows, 43 tokens, revision 0; `ViewFieldGroup` 38 stays an entity; the 19 conflicts (12 + 7) are unchanged.
+* `tests/corpus.rs`: **read 93, equal 65, refused 18, different 10**, the same paths of drift: unchanged. The other tests of the crate: unchanged.
+
+### The chains (tests/chains.rs, `corpus/tools/derive-view-chains.mjs`, `tests/chains/chains.json`)
+
+The recordings of each run (gestures, mutations, effects, events) in the order the tool ran them, with the checkpoints (`*.after.json`)
+placed after the case of the same id (`step`) or where the tool's source calls `checkpoint(...)`; `chains.json` is derived and `--check`ed.
+Each write is run through `State::write` on a state built from the recorded answers, server-made ids bound by position from the answers of the
+writes that made them, times and tokens from the test's source. After each checkpoint the state is asked what the recording says:
+
+1. `hashesChanged`: the collections whose token differs from the previous checkpoint;
+2. `minimalViewsOfThisTool`: the views of the run in `FindMinimalMetadata.views` (by the bound ids);
+3. for a full checkpoint, `changedReads`: **the recordings keep only the difference** of the 19 start-up reads against the last full read of the run
+   (a count and up to 24 collapsed paths such as `/data/getViews[id]/viewFields[id]/isVisible x1`), **not the answers** (the brief's "whole of
+   `FindAllViews` and `FindMinimalMetadata` for 23 writes" is not in the files). The same difference of the same two reads of the state is made with
+   the tool's own diff (`diffPaths` / `collapsePaths`, ported) and compared: count and set of paths.
+
+| | gestures | mutations | effects | events | all |
+|---|--:|--:|--:|--:|--:|
+| writes in the chains (of the 564 cases; `who`, `hashes` and the corpus have no checkpoints) | 72 | 236 | 10 | 20 | **338** |
+| accepted by the reference | 71 | 101 | 9 | 20 | 201 |
+| refused by the reference and by the rule | 1 | 131 | 1 | 0 | 133 |
+| **refused by the reference and made by the rule** | 0 | 0 | 0 | 0 | **0** |
+| accepted by the reference, applied by the rule | 70 | 66 | 7 | 17 | 160 |
+| accepted by the reference, **not applied** by the rule | 1 | 35 | 2 | 3 | 41 |
+
+The 41 not applied: `mutation-not-served` 33 (every `delete*` - a soft delete cannot be reproduced and the rows stay in ours -, the singular
+`createViewField` / `createViewGroup` / `updateViewGroup`, the view field groups), `unlisted` 2, `not-observed` 1 (`destroyViewField`), and 5 refusals
+`NOT_FOUND` that follow from an earlier one that was not applied (the row it names was never made). A window with one of these, and any write
+that touches a view an earlier one touched (149 writes), is **not covered**: the state of the reference moved where ours did not. Nothing was
+weakened: a check is covered or it is not.
+
+| check | covered | equal | different | not covered |
+|---|--:|--:|--:|--:|
+| hashes moved (70 checkpoints) | 62 | 62 | **0** | 8 |
+| views of the run in `FindMinimalMetadata` (70) | 64 | 64 | **0** | 6 |
+| `FindAllViews` against the last full read (24 full checkpoints) | 12 | 12 | **0** | 12 |
+| `FindMinimalMetadata` against the last full read (24) | 12 | 12 | **0** | 12 |
+
+70 applied writes lie in a window whose hashes were compared, 36 in one whose reads were compared (a write is counted in the window of the checkpoint
+after it). The 12 full checkpoints that are not covered are those whose window held one of the writes above (gestures 6, mutations 4, effects 2). A control
+(`a_chain_with_a_write_missing_is_seen`) leaves `G.field.hide` out of the gestures and the checks do see it. **0 different among the covered.**
+Two things the chains settled: the first run found the checkpoints of a loop of the tool (`G.kan.groupby-owner/-poc/-stage`) placed after all three writes
+instead of each after its own (fixed in the derivation: a step checkpoint follows its case), and after a write the rule answers differently the later
+writes on that view are no longer compared (the first run reported them as differences; they were consequences).
+
+### Refused by name (nothing becomes servable by accident)
+
+The reader refuses what it refused: `getViews(objectMetadataId: ...)`, `getViews(viewTypes: [])`, the id of a view that is not stored, `getViewSort(id)`
+and `getViewFilterGroup(id)` (not served roots), a key the import did not have (`View.createdAt` after a GraphQL-only import of the frontend's `GetView`,
+`View.isCustom` without a known custom application) - `tests/views_state.rs`, `what_the_reader_refused_before_it_still_refuses`; and the 18 refusals of the
+corpus test are unchanged. New refusals, all at import or at `from_stored`/`apply_effects`, none at a read that worked: those of "The normaliser" above, a
+stored state of another format, a stored row that does not fit its kind, an effect that does not fit the state.
+
+### What turned out wrong or incomplete
+
+* **Stage 1 (c)** proposed rows that hold the keys the import lacks as `Option`: an `Option` cannot say "absent" from "null"; the state keeps the set of absent keys
+  (`Held.absent`) and a missing key in the stored text. `isCustom` and `isOverridden` are in no flat row (the data file's 30 and 19 keys) and are derived (above).
+* **The specification's "every read from that one row"** holds for the content; the **order** of a list is not in the row: a view's lists, the whole-table roots and the
+  minimal list are the physical order (`ord`), `getViews` and `getViewFields(viewId)` are sorted by (position, id). The stage 1 note's finding "nested lists come in the
+  database's physical order" is true of every nested list, and also of `FindMinimalMetadata.views`, which is neither `getViews`' order nor sorted by position.
+* **Doc 14 / the brief**: the REST list recordings are trimmed and the `*.after.json` files hold differences, not answers (above).
+* The hash row of a plain `createManyViewFields` (`inferred: true`) is exercised by the chains (`G.dup.createManyViewFields`, `G.tbl.created` ...) and
+  agrees with the reference wherever the window was covered; 2b's live twin still settles the flag.
+* `ViewFieldGroup` is not a row: it stays an entity, and `View.viewFieldGroups` is a stored order list. Nothing here writes one; if a later package edits
+  field groups they belong in the rows.
+
+## Stage 2b-1: the engine carries the new state (WP-064, 2026-11-22)
+
+The engine crates build and run on the state as stage 2a left it (format 2: views as flat rows), the importer brings the REST rows of the six
+view lists, a fresh import of the state from the reference is in a copy of `wp069-store`, and what a reader sees did not change. **No view write
+is served**: a `/metadata` mutation is still forwarded and marks the state stale, as before.
+
+### What changed in each crate
+
+| crate | change |
+|---|---|
+| `crm-store` | depends on the pure `crm-state` (for the stored form only). `StateImport` carries `format`, `view_rows`, `hashes`, `control` (built by `StateImport::from_stored(State::to_stored(), ...)`); `replace_state` refuses another format and diffs **view rows and the control row** as well as entities and roots, each change with its event; `read_state_rows` gives back a `crm_state::viewstate::StoredState`; `StateMark` carries `format`, `revision`, `view_rows` (mark version 2; a mark of version 1 is read as "format 1" and nothing more). Tests: `tests/state.rs` (4, and one `#[ignore]`d inspection of a real store) and 2 new unit tests |
+| `crm-import` | `TwentyApi::rest_get` (default `None`: an API with no REST routes, the mocks); `HttpApi::exchange` is the one request loop (pacing, retries) for `post` and `rest_get`; `fetch_state` reads the six lists (`/rest/metadata/<kind>s?limit=60[&starting_after=<last id>]`, cursor pages, read to the end, `totalCount` checked against the rows read, a list that does not end stops the import), hands each to `Normaliser::ingest_rest` and calls `finish()` (now a `Result`: its reason stops the import and nothing is written); `import_state` writes `State::to_stored()`; `verify_state` compares view rows (place and text), tokens and control as well; the report says the view rows, the REST lists (rows/pages) and the keys of the flat rows no source had. Tests: the REST lists page by page and in agreement; a disagreement is a conflict (REST kept); a row only REST has stops the import; a wrong `totalCount` stops it |
+| `crm-gateway` | `StateServing::open` stops with a message when the mark's format is not 2 (`crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`); `current()` loads with `State::from_stored`; `Outcome::AnsweredWithErrors` is answered as `{errors, data}` (below). Test: a store of format 1 (a version-1 mark written straight into a store) is not opened and the message names the command; after the import of format 2 the same store opens |
+| `crm-state` | the one change the brief asked for in part 5: `State::not_found` and `Outcome::AnsweredWithErrors` (reads by id of a row that is not there). Test in `tests/views_state.rs` against the recordings. Nothing else; `crm-views` untouched |
+| `crm-exec`, `crm-difftest` | no change (neither uses `crm-state`) |
+
+### The store format as written
+
+Besides `crm_state_entity` and `crm_state_root` (unchanged in form: the six view types and `MinimalView` are no longer among the entities, the ten row roots are not roots):
+
+* `crm_state_view_row`: one row per view row, record id `<kind>/<id>`, fields `kind` (`view`, `viewField`, ...), `row_id`, `ord` (int), `text` (the flat row as JSON with only the keys the import had);
+* `crm_state_control:current`: `text`, JSON `{hashes: [[collection, token], ...] (the reference's order), next_ord, custom_application_id, field_group_order: [[view, [group ids]], ...]}` - the revision is not in it, it is the mark's;
+* `crm_state_mark:current.data`: version 2 with `format` (2), `revision`, `view_rows`, besides what it had;
+* `crm_state_event`: `what` is now `entity`, `root`, `view_row` or `control`. The definition of that one field is `OVERWRITE` (every other definition is `IF NOT EXISTS`, which would have left the old assertion in an existing store and refused the new events); an old binary opening a store that a new one defined only loses the right to write `what` values it does not know.
+
+`replace_state` is one transaction as before (entities, roots, view rows, control, events, mark with a new generation). A forwarded mutation still sets `stale` in the mark.
+**A store of format 1 is not opened for native state**: run on the real store before the import, the gateway stopped at start with
+`native state: the stored workspace state is of format 1, this gateway reads format 2; import the state again: crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`.
+No converter, no second reader: the importer writes format 2 over a store of format 1 (the old entities of the six types and the roots by id of the rows go by the same diff: 1,675 rows removed in that import, mostly those).
+
+### The real import with REST (reference at `http://127.0.0.1:3411`, the key, 50 requests a minute)
+
+`crm-import --state-only` on a copy of `wp069-store`: **1,952 requests in 2,347 s** (1,934 as before + 18 REST pages), 1,081 root answers, 2,925 entities, **756 view rows**
+(View 79, ViewField 663, ViewFilter 2, ViewGroup 12, ViewFilterGroup 0, ViewSort 0); written 757 created, 39 updated, 1,675 removed, 3,967 unchanged. Exit 0.
+
+* **REST lists** (route rows/pages): views 79/2, viewFields 663/12, viewFilters 2/1, viewFilterGroups 0/1, viewSorts 0/1, viewGroups 12/1. The cursor parameter is `starting_after=<id of the last row>` and the pages are ordered by id (they say nothing about the physical order). `totalCount` was the number of rows read in all six.
+* **Conflicts: 19, all as before** (12 `Role`, 7 `Application`: sightings of one entity from two roots differ). **None among view rows**: every key that both GraphQL and REST had agreed, in 756 rows.
+* **Rows only one source has: none** (the sets of ids are equal in all six kinds; no soft-deleted row appears in either).
+* **Keys still absent after the real import: none.** Every key of a view (30) and of the five child kinds is in every row (REST brings the six keys that GraphQL lacks). `View.isCustom` is derived from the custom application `c2a8c66c-6085-41e3-a809-38b0d6dc515a` (all the custom views agree, none of the others comes from it); `ViewField.isOverridden` agreed with `overrides` in all 663 rows.
+* The store afterwards: mark format 2, revision 0, 756 view rows, 43 hash tokens, `next_ord` 756, 79 field group orders; `State::from_stored` of what the store holds is accepted.
+
+### The three things of part 5
+
+1. **Navigation items and widgets name the views they point at.** All 23 stored `NavigationMenuItem` entities carry the key `viewId` (1 of them names a view; the others are `null`); all 257 `PageLayoutWidget` entities carry `configuration`. `State::pointed_at()` on the real state returns **29 views, all of them stored views** (the same 29 as in the recordings). Stage 2b-2 can trust `pointed_at` as a complete answer for this workspace and refuse `destroyView` of those 29 by name; it must still refuse by name when a state lacks either key (not the case here). Inspect a store with `ECK_WP064_STORE=<dir> cargo test -p crm-store --test state -- --ignored --nocapture inspect`.
+2. **A read by id of a row that is not there** is answered as the reference does, for the roots whose recording shows it: `getView`, `getViewField`, `getViewFilter`, `getViewGroup`, `getViewFieldGroup` (HTTP 200, `{"errors":[{"message":"View (id: <id>) not found","extensions":{"code":"NOT_FOUND","userFriendlyMessage":"An error occurred."}}],"data":{"<root>":null}}`; the field group's message is `View field group with id <id> not found`). The condition: the state holds views at all, the root is one of these five, the only argument is `id` and it is a uuid, and `State::top` has no row. Equal as text to the `E.destroy.after.*` recordings (test), and **equal to the live reference** for an id that exists nowhere (5 of 5 byte-equal, status 200; a control run before the change showed the gateway refusing all five). `getViewSort` and `getViewFilterGroup` by id are not served roots at all (the reference's NOT_FOUND for them is recorded too, but this engine cannot answer them for a row that exists, so both are refused by name whatever the id, as before), and an id that is not a uuid is refused by name (the reference answers a database error there, decision 4). The lists by the id of a view that is gone (`E.destroy.after.list.*`, `[]`) are not reads by id: still refused by name.
+3. **The three orders after the fresh import.** The recorded reads are equal as text to the reference's live answers: the state replay is **93 equal, 0 refused, 0 forwarded, 0 different** (it includes `FindAllViews`, `FindMinimalMetadata`, `FindFieldsWidgetViews`, `FindTableWidgetViews`, 5 asks each). What each order rests on, as the import now shows it: the **physical order** (`ord`) of the nested lists, of the whole-table roots and of `MinimalMetadata.views` is merged by the normaliser from those answers, and it stops on a contradiction - the real import did not stop, so the three kinds of answer agree on one total order for the 756 rows; REST adds nothing to it (its pages are ordered by id). `getViews()` by (position, id) and `getViewFields(viewId)` by (position, id) rest on the recorded answers only; the live replay being equal says they hold for today's data too (79 views, 663 fields), but it is one workspace's evidence and the tie-break of `getViewFields(viewId)` remains the weakest rule of 2a.
+
+### The oracles
+
+| oracle | expected | now |
+|---|---|---|
+| state replay (`native-state-replay.mjs --b-key-file`, a key of ours issued with the Admin role, gateway on `127.0.0.1:3480`) | 93 equal, 0 refused, 0 forwarded, 0 different | **93 equal, 0 refused, 0 forwarded, 0 different** (run twice: before and after the change of part 5.2) |
+| record replay (`native-replay.mjs --identity`, demo user) | 390 equal, 92 unsupported, 2 different (`workflowRun` totals) | **390 equal, 92 unsupported, 2 different** of 484: the two are `FindManyWorkflowRuns` and `AggregateWorkflowRuns` (`workflowRun` totals 662 against 609 at the reference after the corpus was recorded, known drift). A first run of the copy gave **339 equal, 92 unsupported, 53 different**: the 51 other differences were `companies` (totals 599 against 600, and every page that sorts the extra row in): the copy of `wp069-store` holds a company `a0690000-0000-4000-8000-000000000069` "wp069 store check" (created 2026-11-21T17:39:59Z by the store-opening check of WP-069, in no reference). Asked of both (`companies` created since 2026-11-21): the reference 0, ours 1 (that row). It was destroyed in the copy (through the gateway, as the key of ours), the replay run again: the numbers above. It is a record of the copy, not of the state, and not the stage's doing |
+| first boot without Node (`first-boot.mjs`, demo user, gateway on 3480, no upstream) | People table, 80 rows | **80 rows**; 55 API requests: native 33, answered by identity 10, refused by name 10, 2 streams (as WP-067); 2 console errors |
+| tests, one crate at a time | all pass | crm-state and crm-views 61 passed; fmt and `clippy --all-targets -D warnings` clean for crm-state, crm-views, crm-store, crm-import, crm-gateway (`views_state` 7, one new; `corpus` read 93, equal 65, refused 18, different 10, as before); crm-store 102 passed (4 new, 4 ignored of which one new); crm-import 30 passed (2 new); crm-gateway 128 passed (1 new); crm-exec 80 passed; store-call net (`store_calls.rs`, `ECK_WP067_NET_STORE` a copy of the imported store): 4,645 cases, 2,658 equal to the recording, 0 wrong (the same numbers as WP-067) |
+
+The record replay starts its own gateway (`--port 3481`) on the same store, so the gateway on 3480 was stopped for its run; the state replay and the first boot ran against the gateway on 3480.
+A gateway killed with `taskkill` leaves the store's `LOCK`: it was deleted before the next start (a stale lock of the copy). The replay tools wait 10 s for a gateway to come up; the first start after a kill took longer once and the replay was started again.
+
+### What stage 2b-2 meets (the code as it stands)
+
+* **Where a write enters the gateway.** `StateServing::handle` (`crates/crm-gateway/src/state.rs`), the `OpKind::Mutation` branch: today every mutation not on the no-state list marks the state stale (`stale()`) and returns `Forward`. A view write is a branch before that one: all root fields among the seventeen -> identity and permissions (`Native::computed_of`, `permissions.rs`) -> `State::write(...)` on `current()`'s `Arc<State>` -> the store -> swap the in-memory state -> frames. `Native::enable_state` / `StateServing::open` is where the state is loaded and checked for format 2.
+* **What the store lacks.** `Store` has `replace_state` (the whole state diffed) and `mark_state_stale`. A write needs a `Store` method that, in one transaction, compares the mark's `revision` with the caller's, then writes the changed `crm_state_view_row` rows (delete + insert, as `plan_state` does for a changed row), the removed rows, the `crm_state_control:current` text (new tokens, `next_ord`, `field_group_order`) and the mark with `revision + 1`, with the events (`what` `view_row` / `control` exist; the engine's own event of the change for the stream is not stored yet). `plan_state`'s view-row and control parts are the pieces to reuse (they key on `(kind, id)` and compare `ord` + text). The mark's `generation` is what `current()` uses to decide to reload: a write by this process either keeps the generation and swaps `loaded` itself, or changes it and is reloaded; a write by another process is told by `revision`.
+* **What the state gives.** `State::write(rules, caller, context, readable, mutation, source)`, `stored_for`, `meta_for`, `apply_effects`, `to_stored` (2a). The control row changes with every write (tokens, `next_ord`), so it is written each time (43 tokens, 79 orders: small).
+* **The reads in between.** A view read after a write is served from the swapped state: `Reader` takes `&State`; the not-found answers of part 5.2 hold for a destroyed view with no further work (its id is no longer a row).
+* **Left as found.** `crm_state_event` has no reader; `stream.rs` sends no frame. REST mutations and forwarded `/metadata` mutations still mark the state stale: with a write path they must keep doing so for what is not served.
+
+## Stage 2b-2: the write path (WP-064, 2026-11-22)
+
+The engine serves the seventeen view mutations: a store transaction, the gateway route behind the gate, the event stream, and a twin that sends every recorded case to **our** gateway. Nothing was sent to the reference except the reads of the state replay and the record replay; nothing was written there. Branch `eck-wp/064-2a`; four commits (store, stream, route, twin and the two defects it found).
+
+### The store's write and how a failure is classified
+
+`Store::write_state_change(StateChange) -> Result<StateChangeWritten, StateWriteError>` (default: refuses). A `StateChange` is the view rows put (kind, id, place, text as `State::to_stored` gives them) and removed, the entities removed (a destroyed view's view field groups), the hash tokens, the control (its `revision` is the new one, it must be `expect_revision + 1`), the number of view rows and the instant. `StandaloneStore` does it in **one transaction** under the same lock as `apply` and `replace_state`: it reads inside the transaction the mark, the event sequence, the rows and entities the change touches and the control text, compares the mark's **generation and revision together** with the change's (the revision restarts with every import), refuses a mark that is stale or of another format, then writes `DELETE` + `INSERT` of the changed rows, the control, the engine's own `crm_state_event` rows (`view_row` created / updated / destroyed with `before` and `after` as `<place>\n<text>`, `entity` destroyed, `control` updated; the sequence goes on from the import's) and the mark's new revision, view-row count and entity count (the generation is kept).
+
+A failure is told from the per-statement errors, never from `check()`: through the Rust SDK a failed transaction's `.await` does not return `Err`, and `check()` gives statement 1's "not executed", never the cause (`surrealdb-4.0.1.md`). `classify_state_errors` drops the `NotExecuted` echoes; a `TransactionConflict` (or its text "This transaction can be retried"), from a statement or from the commit, is `StateWriteError::Moved`; the mark's generation or revision differing is `Moved`; anything else is `Fault(StoreError)` - a timeout, a statement the database refused, a malformed change, no mark, a stale mark, a row to remove that is not there. A fault is never retried as if the state had moved. Tests: `crm-store/tests/state.rs` (a write lands with its five events; a stale revision and a stale generation are refused and change nothing - including an import in between that restarts the revision at the same number; malformed change, no state and a stale mark are faults) and, in the crate, the classifier on constructed errors and a **real** fault (an event of the table, defined under the store, refuses the rows: `Fault(Statement)`, nothing left behind, the same change lands once the event is removed).
+
+The read: `read_state(store) -> (StateMark, StoredState)` is **one** read (one read-only transaction); no mark is an error (`read_state_rows` is it without the mark). `StateServing::current()` loads from it and keeps the generation and the revision of that same mark; it loads again when the mark's generation **or** revision differs from the loaded one.
+
+### The route and the gate, in order
+
+`StateServing::handle(&Arc<Self>, body, locale, callers)` (`crm-gateway/src/state.rs`, `state/write.rs`). A mutation document whose root fields include one of the seventeen **or one of the sixteen the rule refuses by name** (decision 1) is a view write: it is never forwarded and never marks the state stale (before this stage a refused-by-name `deleteView` marked the state stale with no reference to forward to, and killed every later write). Then, in order:
+
+1. **document shape**: one root field; a document that mixes a view mutation with anything else, or holds several, is refused by name; every argument must be passed as the variable of its name (`id: $id`, `input: $input`: the rule coerces variables by that name), anything else is refused by name.
+2. **identity**: the caller the gateway authenticated. With native identity or native writes off (`Native::writes_enabled`) there is no caller and view writes are refused by name.
+3. **the caller's computed permissions** (`Native::view_caller`: `crm-perm`'s flags and the objects readable, per request from the stored state; the user workspace of a session is its membership's id, a key has none); a caller whose permissions cannot be computed is refused by name with the reason.
+4. the write runs in **its own task** (a client that goes away between the commit and the swap does not leave a committed write unannounced), one at a time per process (`writing`): the state is read (`current_marked`; stale: refused by name), `State::write` = `meta_for` + `stored_for` + `crm_views::apply` + `apply_effects`.
+5. **the rule's words**: a refusal is answered as the rule says (HTTP status and body, the four forms), an `unsupported` by name. **Neither calls the store** (test with a counting store: not one `write_state_change`, `replace_state`, `mark_state_stale` or `apply`).
+6. the answer is projected through the request's selection **before** the store is written (a selection the answer cannot satisfy, e.g. `isCustom`, is refused by name and leaves no write behind); an update that changes nothing is answered with no store call.
+7. `write_state_change`; **moved**: the state is read again and the rule applied again, at most `MAX_ATTEMPTS` (4), then refused by name; **fault**: refused by name, the state in memory untouched, no frame.
+8. **the swap** of the in-memory state (unless an import or a reload has already replaced it), and only then the frames (`Streams::publish`).
+
+Tests (`crm-gateway/tests/view_writes.rs`, through `handle`, a counting store, a state with one object and one view): committed, answered through the selection, announced to two streams with the hash the store holds, read back; the rule's refusals (FORBIDDEN, HTTP 400, BAD_USER_INPUT, NOT_FOUND), `unsupported`, a mixed document, two view mutations, no caller, a caller without permissions, an unanswerable selection, a literal argument: **zero store calls, no frame, the revision untouched**; the state moved once (another writer got in: written on top of its state) and always (refused by name after 4 tries, nothing changed); a store fault; an import in between; a stale mark. `tests/state.rs` `the_stale_mark` now says that a view mutation is refused by name and sets no mark, and uses `createOneField` for the forwarded one.
+
+### The stream
+
+`Streams` (`stream.rs`): a bounded channel per open stream (`Caps::queued`, 64) with the session's workspace; `publish(workspace, frames)` `try_send`s every frame of the write, in order, to every stream of the workspace (the writer's own included); a stream whose channel is full is taken out of the registry and its response ends once what it has queued is sent (the client reconnects and resyncs by the hashes); nothing ever waits. The response selects over the channel, the comment every 12 s and **the empty `next` every 30 s** (it did not send one; `Startup` takes `next_every`); frames follow the subscription: `__typename: "EventSubscription"` is sent when the subscription selects it (the recorded frame has it; the first frame now too). `StateServing::attach_streams` is called by `main` after the start-up layer has made them. Tests (`stream.rs`): two streams receive a write's frames in order and another workspace's none; a full channel closes only its stream, which still gets what it had queued; the empty `next` comes besides the comment; a refused write sends nothing (`view_writes.rs`).
+
+### The twin (`corpus/tools/view-twin.mjs`)
+
+```
+ECK_PERM_LOCAL=1 ECK_PERM_HOST=127.0.0.1:3480 ECK_REFERENCE=http://127.0.0.1:3480 \
+node eck/corpus/tools/view-twin.mjs --key-file <a key of ours, Admin role> --out <dir>
+```
+It refuses to run unless the target is local. It sends the recorded request of each of the 564 cases of `tests/recorded/cases.json` as it is, as the recorded caller (Admin, Member, Guest, the demo user, our key), in the order the observation ran them (gestures, mutations, effects, hashes, events, who; the 11 corpus cases last, so that the baselines of the checkpoints are the tool's own), on a **fresh copy** of the store. Each part is a run of the recorded observation: it starts from the state it finds. Masks: times (both sides a time); ids and hash tokens the server makes (not in the request, one binding per id, recorded -> ours, used to rewrite later requests); the rows the server made are paired by what they say apart from ids and times; nested lists are matched by id. Everything else, key for key, counts. Classes: **equal**, **by name** (ours is `eck_unsupported`, with its reason), **not compared** (with its reason) and **different**. A refused-by-name write the reference accepted taints the ids it names and makes; a later case that names a tainted id (in its request or in the recorded answer, where the rows of an UNLISTED view that the tool made unrecorded appear) and answers otherwise is *not compared*, and the checkpoint windows it falls in are not covered.
+
+**Numbers** (run 5, fresh store, 1,296 requests, 0 failed sign-ins): 564 sent: **358 equal, 126 by name, 80 not compared, 0 different** (no "same class, other text": an answer is equal or it is not). Per part (equal / by name / not compared): gestures 71/1/0, mutations 140/87/9, effects 8/1/1, hashes 19/0/0, events 17/1/2, who 92/36/68, corpus 11/0/0.
+
+* **By name, 126**: `mutation-not-served` 70 (the sixteen, and `createViewField` / `createViewGroup` / `updateViewGroup` singular), `guest-and-no-view` 20, `unlisted` 18, `reference-database-error` 13, `not-observed` 3 (`destroyViewField` hashes), `view-type` 2.
+* **Not compared, 80, one reason**: the case names a row that an earlier case this gateway refused by name left out of our store (the UNLISTED views of the who and events parts, a calendar view...); our answer is NOT_FOUND where the reference answers about a row. This is where the expected 389 equal / 175 by name of the offline table differ: the table rebuilds each case's stored "before" from the recordings, a live run has the state our own writes made. 389 + 175 = 564 = 358 + 126 + 80; the 31 equal of the table that are not equal here are among the 80, and none became different.
+* **Checkpoints** (`*.after.json`, 70): 0 different; 27 had every check compared and equal, 47 had a check not covered (a window with a write the gateway refused by name, or a write that touched what such a write left different); of the checks compared: the views of the tool in `FindMinimalMetadata` 21 of 21, the difference of the 19 start-up reads 3 of 3.
+* **Event frames** of a second admin session (20 cases): 17 equal to the recorded frames (hash tokens and server-made ids bound), 3 not compared (the write itself was refused by name or not comparable), 0 different.
+* **The 19 start-up reads**, before the first write and after the last (no clean-up: the tool's views stay): only `FindMinimalMetadata` and `FindAllViews` differ (rule 12), for the key and for Admin.
+
+**What the twin found** (stage 1 bound every server-made uuid by position and could not see either): (1) a filter group's `universalIdentifier` is its **own id** (3 of 3 recorded CREATED events; every other kind's is a uuid of its own): `compat/view-rules.json` says `$row-id`, derived (`derive-view-rules.mjs`), the rule does it; test `a_filter_groups_universal_identifier_is_its_own_id_and_no_other_kinds`. (2) The groups a change of the group-by destroys are announced in the order they were **made**, not in the physical order, where an updated row has moved to the end (recorded `V.kan.groupby`: a group updated before is still second): `the_groups_a_group_by_change_destroys_are_announced_in_the_order_they_were_made` (fails without the fix). The offline table is unchanged: 564 cases, 389 equal, 175 by name, 0 different. Both fixes are in `crm-views`, the only change there.
+
+### The oracles
+
+| oracle | expected | now |
+|---|---|---|
+| state replay (`native-state-replay.mjs`, our key, gateway on 3480) | 93 / 0 / 0 / 0 | **93 equal, 0 refused, 0 forwarded, 0 different** |
+| record replay (`native-replay.mjs --identity`, demo user; needs `ECK_CRM_NATIVE_STATE=on` in the environment) | 390 equal, 92 unsupported, 2 different | **390, 92, 2** (`workflowRun` drift) |
+| first boot without Node (`first-boot.mjs`) | People 80 rows | **80 rows**; 55 API requests (native 33, answered 10, refused by name 10, 2 streams); 2 console errors |
+| store-call net (`store_calls.rs`, `ECK_WP067_NET_STORE` = the store's root directory) | 4,645 cases, 2,658 equal, 0 wrong | **4,645, 2,658, 0 wrong** |
+| twin writes of WP-067 (`twin-write.mjs`) | 593 sent, 564 equal, 29 by name, 0 different | **not run**: it creates and destroys records **on the reference**, which this stage's brief forbids; nothing in this stage touches the record path (the store-call net and the record replay, which do, are unchanged). To be run by the supervisor's word |
+| tests, one crate at a time | all pass | crm-state (chains, roundtrip, views_state 7, corpus) and crm-views (`clauses` 24 with the two new, `recorded` 564 / 389 / 175 / 0) pass; crm-store 16 + 14 + 18 + 9 + 7 + 43 (3 new in `state`, 2 in the crate); crm-import 30; crm-gateway 137 (9 new: `view_writes` 6, 3 in `stream`); crm-exec 81; fmt and `clippy --all-targets -D warnings` clean for crm-store, crm-views, crm-gateway, crm-state, crm-import; the fork guard OK; the credential scan of the files this stage changed: no hit |
+
+### What stage 2b-3 meets
+
+* **Running our gateway for a twin**: the store copy is `wp064-store` (format 2); issue a key with the Admin role in the copy (`eck-crm key issue --store <dir>/store --name ... --role 3e5532cc-55e1-4040-88b7-40980616bd60`, the secret to a file), the four callers' passwords are the seed's (`tim@apple.dev`); start with `ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on ECK_CRM_NATIVE_WRITES=on ECK_CRM_STARTUP=on` and the public origin = the address the tool uses; a run is about three minutes. A store used by a twin is not fresh: copy again.
+* **The live twin** (reference and ours side by side) needs the same requests in the same order on both; `view-twin.mjs` has the tainting and the per-part baselines. The reference **accepts** what ours refuses by name (UNLISTED views, calendar views, the sixteen), so the cases that follow them stay *not compared* live too; only a gesture-level live run of the table and board chains is meaningful there, where nothing is refused.
+* **The browser run** needs: frames with `__typename` (done, follows the subscription), the stream of the writer's own session receives its write (done, tested), an event for a write of a second process is not delivered (one process per store). The frontend sends `isCustom`-free documents (`ViewFragment`); a selection the answer cannot satisfy is refused by name, so the browser run shows whether any frontend document asks a key the rows lack.
+* **Settled only by the live reference**: the `inferred` hash row of a plain `createManyViewFields` (the twin's checkpoint after `G.tbl.created` agrees, but it is one case); the order of the DELETED events of a cascade other than a group-by change (a destroyed view announces only itself); the physical order of the nested lists after a multi-row update (the covered checkpoints agree; the weakest rule of 2a stands); the stale mark when an upstream **is** configured (a forwarded REST mutation still marks it, as decision 10 says; not exercised here).
+* **Not built, by decision**: UNLISTED, calendar / list / widget views, view field groups, REST, delivery to another process; a document with several root fields is refused by name.
+
+## Stage 2b-3: the live half (WP-064, 2026-11-22)
+
+What this stage did against the **live reference** (`http://127.0.0.1:3411`; only views of its own and the one INDEX view of part 3 were written): a live twin of the gesture chains, the things only the live reference settles, and the sanctioned observation on one INDEX view. **The live twin does not give 0 different yet.** It found five things in the reference that the offline table could not see; three are fixed here, two are decisions for the supervisor (last section). The WP-067 twin writes on this build are in the last section: unchanged numbers.
+
+### The live twin (`corpus/tools/view-live-twin.mjs`)
+
+```
+node eck/corpus/tools/view-live-twin.mjs --key-file <the reference's api key> --ours-key-file <a key of ours, Admin role> [--out <dir>] [--run <id>]
+```
+The `gestures` plan of the observation tool (a table on person with its sorts, filters, filter groups and a duplicate; a board on opportunity; a table on company: 71 steps) is sent to the reference AND to our gateway (`127.0.0.1:3480`, a fresh copy of `wp064-store`, native state, identity and writes on), the same request to both, the reference first. After each write it compares: the two answers (key for key, key order and list order included), the hashes that moved, `FindMinimalMetadata` and `FindAllViews` (the 19 start-up reads at the 18 steps the plan marks `full`), and the metadata frames a SECOND signed-in session (a second Admin session) receives on each side's event stream. The client makes every id, so both sides get one request; the ids the server makes (a board's groups, `universalIdentifier`) and the hash tokens are bound by consistency, one binding per id (reference to ours, used to rewrite later requests); times are masked; nothing else is.
+
+Not run, each with its reason: the two UNLISTED steps (decision 2 refuses them by name here, the reference accepts them, so the two sides cannot be run in step after them); `GetViewGroups` (a document the frontend never sends, refused by name; the groups are taken from the answers of `updateView`); the three **concurrent pairs** of the frontend (swap of two columns, two sorts added, two destroyed) are sent one after the other in the recorded order, because which of two racing writes lands first is a race on the reference, not a rule.
+
+The reference side keeps every rule of the observation tool: own views only (`eck-wp064b-<run>-<n>`), the guard before every request, the ledger, the clean-up by destroy, the 19 start-up reads as the key and as Admin before and after with every differing path named, at most 45 requests a minute (623 in a run), 0 failed sign-ins in every run.
+
+* **The control** (both sides OURS: two gateways on two store copies, `ECK_PERM_LOCAL=1`): 71 steps, **0 different** in answers, hashes, reads, frames (156 events) and the 19 reads. It shows that the comparison does not invent differences; a first control, before the ids the server makes were bound apart from the ids the tool makes, showed 4 differences, as it should.
+* **Baseline** (the 19 reads as the key and as Admin, reference against ours, before the first write): **0 different of 38**, once the sanctioned writes of part 3 are replayed on our copy (`view-index-replay.mjs`; before that the order of `FindMinimalMetadata.views` differed, because the reference had moved the INDEX view it was written to).
+* **Run 1** stopped at step 13: **our gateway process died** (below); the reference was left as found. **Run 2** and **run 3** ran to the end. **Run 3**, with this stage's fixes in the gateway, 71 steps: answers 65 equal / 6 different; hashes that moved 71 of 71 equal; `FindMinimalMetadata` and `FindAllViews` 37 equal / 34 different; frames 69 equal / 2 different (156 events); the 19 reads at the 18 full steps 12 equal / 6 different. By chain (table 42 steps, duplicate 6, board 19, company 4): the company and duplicate chains are equal in answers and frames, the table chain differs only in the reads, the board chain in six answers, one frame and its reads.
+* **The 19 start-up reads before and after** (views destroyed at the end): on the reference and on ours the same one difference, `FindMinimalMetadata` (`collectionHashes[i]/hash` x10: the tokens of the collections the run touched), for the key and for Admin. **Left on the reference by the runs: 0 views.**
+
+**What the live twin found**, in the order of finding:
+
+1. **The key order of the flat row in an event.** The reference sends a row's keys in the entity's order (`isSystemSideEffect, key, deletedAt, createdByUserWorkspaceId, name, ...`), ours in the order of its struct; no earlier stage compared it (the offline table compares objects by key). `compat/view-rules.json` now carries `flat.event_key_order`, derived from the recorded frames (they agree on one order per kind), and the rule orders the rows of its events by it. Run 3: the key order is no longer a difference.
+2. **A filter's `value` is a jsonb column in the answer, and as sent in the event.** The answer of `G.filter.create-relation` has the object keys by length, then bytes (`selectedRecordIds` before `isCurrentWorkspaceMemberSelected`); the event has them as sent. The rule now orders the answer and the state's read that way and leaves the event alone (test `a_filter_value_is_jsonb_ordered_in_the_answer_and_as_sent_in_the_event`). Not yet seen equal live.
+3. **A regroup that destroys no group sends no empty frame** (the offline table's two cases `S.cas.groupby-stage` and `S.cas.to-board` failed on it): fixed in `finish`.
+4. **The nested lists have two orders in the reference** (decision for the supervisor). In `FindAllViews` the lists of a view (`viewFields`, `viewGroups`, `viewFilterGroups`) keep the order the rows were **made** in, whatever is updated afterwards, positions included: `S.ord.groups-before/after` (three groups updated by one `updateManyViewGroups`: the list did not move) and, in the live twin, `viewFields` after `G.field.hide`, `move-drag` and the swap. In the **answer of an `updateView`** the nested lists are in the database's physical order, where an updated row has moved to the end: run 3 compares those answers strictly and they are equal for `viewFields`, different for `viewGroups`. `FindMinimalMetadata.views` is a third thing, the heap order of the reference's database: at `G.dup.createView` the reference lists the new view BEFORE the table written earlier, where the recorded run of stage 1 had it after; it is not a rule and cannot be compared in order (the twin should compare it as a set).
+5. **A cascade's DELETED events** (`S.cas.*`: 9 cases with frames from a second session, strict test `the_cascade_events_come_in_the_order_the_live_reference_sent_them`): the groups of a regroup come in the order they were made (groups made later by hand, at positions -1 and 2.5, last), for a change of the group-by, for the group-by taken away and for the switch to a table; a destroyed board and a destroyed filter group that holds two filters announce only themselves. As the rule had it; its one sort (creation time, position) is gone, the state's order is the made order.
+
+### What the reference settled (part 2: `contract/v2.59.3/view-writes/settle/`, 246 requests, 0 views left)
+
+* **The `inferred` hash row**: a plain `createManyViewFields` on a view that exists (five fields at once, then one field) moves `fieldMetadata, view, viewField, viewFieldGroup`, the lookup's four. `derive-view-rules.mjs` takes the row from `S.cmvf.plain`, `S.cmvf.one` and `G.field.create-lookup` (it fails if they disagree); the flag is gone; test `rule_11` holds both new cases.
+* **The order of the cascade-DELETED events**: item 5 above. **The physical order of nested lists after a multi-row update**: item 4 above; rows made by one `createManyViewFields` are listed in the input order (`S.ord.fields-created`).
+* `crm-state`: an updated **group** keeps its place (`ord` is not moved); test `an_updated_group_keeps_its_place_and_an_updated_field_does_not`. The settle recordings are in the offline table: 591 cases (564 + 21 settle + 6 index), **416 equal, 175 refused by name, 0 different**.
+
+### The sanctioned observation on one INDEX view (part 3: `index/`, `state/index-residue.json`)
+
+The view is `3d9c59e9-1ed6-48f2-bf86-78ca3adcd425`, "All Rockets" (the `rocket` object, TABLE, WORKSPACE; no other part uses that object; the only id the part may name, and kept out of every clean-up). None of the workspace's 38 INDEX views is a board, so **no board option applies**; the kinds observed are rename, icon and compact, each followed at once by its write-back.
+
+* **The rename is an override.** The reference writes the new name into `overrides` / `universalOverrides` of the view, keyed by the custom application (`c2a8c66c-...`), and leaves the base `name`; the GraphQL `name` answers the override. The write-back of the old name wrote the old name into that entry. The view is as found in every key of its GraphQL view, but its flat row now carries `overrides` and `universalOverrides` (`{c2a8c66c-...: {name: "All Rockets"}}`, before `null`) and `updatedAt` moved. **Accepted by the supervisor; nothing can undo it** (no mutation removes an entry, `UpdateViewInput` has no overrides key; a clear was not tried). The tool stopped there (run `ix001`), as ordered, and went on from the state it found (`ix002`, `--index-kinds icon,compact`), stating before each probe the after-state it expects (`index/I.<kind>.expected.json`) and checking it: icon and `isCompact` are written to the base column and their probes and write-backs left the overrides as they were. Every after-state was the expected one; the 19 start-up reads before and after differ only in `FindMinimalMetadata`'s hash tokens.
+* **The rule**: `index_views` of the data file carries what the recordings show: `observed_mutations` `["updateView"]`, `observed_update_keys` `["icon","isCompact","name"]`, `override_keys` `["name"]` (the keys the flat row held in `overrides` after the rename and after the other two probes), derived by `derive-view-rules.mjs` from `index/` (`view-rules-lib.mjs: indexCases`). An `updateView` of an INDEX view is served only with those keys; the name goes to `overrides` / `universalOverrides[custom application]` and the base name stays; the answer and the state's GraphQL view carry the override; the flat row of an event has the two keys only when the view has them. Tests: `an_index_view_is_written_only_as_the_sanctioned_observation_showed`, `a_rename_of_an_index_view_is_an_override_and_the_base_name_stays`, and in `crm-state` `the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_name`; the six index cases are in the offline table.
+* **Not observed**: the event and the hashes of a write to an INDEX view (the paragraph allowed no second session and no checkpoint on that view). The rule sends the ordinary `UPDATED view` event and the `updateView` hash row; that is a guess until a later stage looks.
+* Run against our gateway (`view-index-replay.mjs`): the six recorded index requests, **6 equal, 0 different**.
+
+### The gateway's death (run 1)
+
+Our gateway died with `thread 'tokio-rt-worker' panicked at tokio-1.54.1/src/runtime/io/driver.rs:207: unexpected error when polling the I/O driver: Os { code: 1450 }` (Windows `ERROR_NO_SYSTEM_RESOURCES`), then `worker thread panicking; aborting process`, while the other session was building. The error comes out of the completion port the runtime polls, **inside tokio**; none of our code is in the trace and no handler can catch it (the runtime aborts the process). It did not recur in the two later runs (about 600 requests and 17 minutes each) with no build running. Nothing small and local fixes it, and "a resource error must fail the request" cannot be kept for an error of the I/O driver itself.
+
+### Where this stopped, what is left, and the decisions
+
+* **Part 4, the WP-067 twin writes on this build** (`twin-write.mjs --sets many,seeded --objects person,company,task,note`, a key of ours named `eck-r1-test`, our gateway on a fresh copy of `wp064-store`, the gateway built with this stage's changes): **sent 593, equal 564, refused 29 by name, different 0; read-backs 261, equal 261; clean-up 16 destroy calls, records left on either side 0** - the numbers of WP-067, so the record path did not move under the stage 2b-2 routing. The refusals by reason: 16 rich text given as Markdown, 8 `upsert`, 4 the value of the unique field `emails` of `person` already held, 1 the unique field `domainName` of `company`. 665 mutations asked, 72 skipped because their record's create was refused. It left on the reference what its worker makes by side effect (workflow runs and timeline entries that name its test records), as in WP-067.
+* **Decision 1 (the two orders, item 4).** One order cannot serve both: the state has one `ord` per row. With the change made here (a group keeps its place) `FindAllViews` agrees for groups and the answers of `updateView` do not (6 answers of the board chain); fields are left as they were (answers equal, `FindAllViews` lists differ in the table chain: 34 of 71 reads differ, from the first `G.field.hide`). The honest fix is a second stored number per row (creation order), which changes the stored row of format 2: a state format 3 and a new import. Not done.
+* **Decision 2.** `FindMinimalMetadata.views` is a heap order: the twin must compare it as a set (not done), and the rule's physical order for it is only as good as one observation.
+* Open frame difference in run 3: `G.kan.to-table` (the order of the destroyed groups after a reorder and a hide; follows from decision 1).
+* **On the reference**: nothing of the twin or the settle part (0 views); **one INDEX view with a name override** (`state/index-residue.json`); the seven soft-deleted rows of the earlier run, no eighth.
+* **What the browser run of stage 2b-4 meets**: the two orders above (a second session sees a list in the order of a frame, a reload shows the made order); an INDEX view renamed in the browser: the state answers the override and the event is a guess; the gateway can die with a Windows resource error under load from another process.
+
+## Stage 2b-3b: the live half finished (WP-064, 2026-11-22)
+
+Carries out the supervisor's decisions after the first live run of 2b-3 and brings the live twin to the final build. **Three of the four parts are done as decided; the live twin does NOT give 0 different, and the cause is a finding against the decision "one stored order" (below, "What is left")**: answers 71 of 71 equal, hashes 71 of 71, frames 70 of 71, but 60 of 71 state reads differ, in the order of three nested lists only, reproduced in a second run. Branch `eck-wp/064-2a`; three commits (the one stored order; the sets only where decided; the INDEX event and hash row), then this note.
+
+### The one stored order
+
+A view row's place (`ord`) is given when the row is **created** and no update moves it, for all six kinds (`crm-state`, `State::apply_effects`: a put of a row that is there keeps its `ord` and takes no place; a created row takes `next_ord`; a destroyed and made again row is a new row and goes last). Stage 2b-3 did this for groups only; it is now one rule. `FindAllViews`, the whole-table roots, the state reads and the cascade events follow the order the rows were made in. The reference's other orders (the nested lists in the answer of a mutation, `FindMinimalMetadata.views`) are its heap and cache order; the twins compare exactly those as sets (below).
+
+What it changed in the tests: `applying_effects_moves_the_revision_by_one_and_the_row_to_the_end` became `..._and_the_row_keeps_its_place` (its assertion on the place is the decision itself: a written row used to move to the end; every other assertion of the test is as it was); `an_updated_group_keeps_its_place_and_an_updated_field_does_not` became `an_updated_group_keeps_its_place` (the field half is the old rule); new `one_stored_order_the_order_the_rows_were_made_in_for_every_kind` (an update of the first row of each kind keeps its place and the list, a destroyed and made again row goes last). The round trip, the chains, the corpus and prune tests of `crm-state`, and every test of `crm-views`, kept their outcome. The imported store's own `ord` is what the import merged from the recordings (the physical order of that day); the baseline of the live twin (0 different of 38) says it equals the reference's `FindAllViews`.
+
+### The set-compared paths (the only ones)
+
+In `view-live-twin.mjs` and `view-twin.mjs`, ONLY these lists are compared as sets of rows by id (each row still compared as text, key order included); every other list, the lists of the events and of every other read, `FindAllViews` included, is compared in order:
+
+1. `answer: viewFields | viewFieldGroups | viewFilters | viewFilterGroups | viewSorts | viewGroups`: the children's lists inside the answer of a mutation (`/data/<mutation>/<list>`);
+2. `FindMinimalMetadata.views` (`/data/minimalMetadata/views`), in every comparison of that read (live twin); in the twin against our gateway the checkpoint's views of the tool are compared as a sorted set of ids (they always were).
+
+A row is paired by its id (the ids both sides were given, and the bound ids of what the server made); rows the server made on both sides that no id pairs are paired in order; a row on one side only is a difference. Both tools count every set comparison in their output (`setCompared`). The twin against our gateway used to match EVERY keyed list by id (the stage 2b-2 behaviour); it now does so only for path 1 and only in the answer of a mutation, so the lists of the events and of the other reads are compared in order there too.
+
+### The second observation on the INDEX view (`index/I2.*`, run `ix003`)
+
+On `3d9c59e9-1ed6-48f2-bf86-78ca3adcd425` ("All Rockets") only: `name` (to `Rockets (eck-wp064b-ix003)` and back to "All Rockets"), `icon` (`IconStar`, back to `IconTable`), `isCompact` (`true`, back to `false`), each write-back at once; a second Admin session on the event stream; the collection hashes read after each write; the whole view (GraphQL and flat row, overrides included) read after each write-back and compared with the view as found (`updatedAt` excepted); the expected after-state stated before each probe. **Every probe left the view exactly as found; the 19 start-up reads before and after differ only in one `collectionHashes[i]/hash` (the `view` token), for the key and for Admin.** 105 requests, 0 retries, 0 failed sign-ins, the second session signed out.
+
+What it showed (derived from the recordings by `derive-view-rules.mjs`, which checks every fact against all six writes and stops where they disagree):
+
+* **All three kinds go to the override entry**, not only the name: the event of every one of the six writes says `updatedFields: ["overrides"]`. Stage 2b-3 had the icon and the compact mode in the base column (its check saw the overrides after the write-back and read "unchanged"; the write-back to the base value had **taken the key out of the entry again**). The base columns stay; the GraphQL answer carries the override.
+* **The event**: one frame, one `UPDATED view` event; `properties.updatedFields` `["overrides"]`; `before` and `after` are the view **with the override applied** (the key of the write holds the effective value) and have **no `overrides` / `universalOverrides` key**; `properties.diff` is `{ "overrides": { "before": <the whole column>, "after": <the whole column> } }`; the entry the probe wrote lists the probed key first (`{icon, name}`, `{isCompact, name}`), a stored entry is read back in jsonb order (`{name, isCompact}`: length, then bytes). In every state the rule serves the first-key-first order and the alphabetical order coincide, so the recordings cannot tell them apart; nothing is served where they would differ.
+* **Removal**: a write of `icon` or `isCompact` back to the base value takes the key out of the entry; a write of `name` to the base name (observed) leaves `{name: "All Rockets"}`.
+* **The hash row**: the collection `view`, for every probe and every write-back: the same row as an ordinary `updateView`. The stage 2b-3 guess (the ordinary `UPDATED` event with the key's name, `updateView` hash row) was right about the hash row and wrong about the event; it is dropped.
+* The empty `next` frame of the stream (every 30 s) arrived once between two writes; the table keeps only frames with events.
+
+The rule (`index_views.write` of the data file, `crm-views` `update_index_view`) serves an INDEX write **only as observed**: one key per write, among `name`, `icon`, `isCompact`; the view's `overrides` hold exactly the entry of the custom application (`{name}`, or `{name, <key>}`) and `universalOverrides` equal them; `name` is set whatever the value; `icon` / `isCompact` are added when the value is not the base's and the entry has none, and removed when the entry has the key and the value is the base's. Everything else is refused by name (`index-view-not-observed`, with the reason): a view with no override entry (the event of a first override was never observed), a replaced icon or compact mode, the base value written where the entry has none, a write that changes nothing, an entry with another key, another application's override, two keys in one write. Tests in `crm-views/tests/clauses.rs`: `a_write_to_an_index_view_is_an_override_with_the_event_the_second_observation_showed`, `an_index_write_the_recordings_do_not_show_is_refused_by_name`, and the six `I2.*` cases in the offline table with their frames.
+
+**The offline table is now 597 cases** (591 + the six `I2.*`): **421 equal, 176 refused by name, 0 different** (was 416 / 175). The six `I.*` cases of stage 2b-3 now meet the state they really met (the table's worlds are rebuilt from `viewBefore` of the recordings and the entry a probe left, no longer by replaying the answers, which show the resolved view): five are equal; `I.rename` (ix001, the first override on a view with none) is refused by name, as that event was never observed. The 11 of `index/` equal plus 1 by name.
+
+**What this means for the stores**: a store copy whose INDEX view holds no override entry refuses the INDEX writes by name. The reference's view holds the entry, so the base copy is seeded once: `wp064m-seeded` = `wp064-store` + a key of ours + the six `I.*` requests replayed by the gateway of stage 2b-3 (a copy of the executable built before this stage's rule: `view-index-replay.mjs --series I`, 6 equal). Every run copies `wp064m-seeded` fresh. The gateway of this stage then answers the six `I2.*` requests of `view-index-replay.mjs --series I2` equal to the recordings, **and the frames of a second session equal to the recorded frames, key order included, hash token masked** (6 of 6 answers, 6 of 6 frames).
+
+### The final runs, on the final build (each on a fresh copy of `wp064m-seeded`)
+
+**The live twin against the reference** (`view-live-twin.mjs`, run `fin02` with a correct key of ours; run `fin01` was the same with a key file that held the label "secret " in front of the secret, so ITS key reads on our side were UNAUTHENTICATED: baseline 19 different of 38 and nothing else; every other number of the two runs is the same): 71 steps, 623 requests to the reference, 0 failed sign-ins, **baseline 0 different of 38**.
+
+| | expected | `fin02` |
+|---|---|---|
+| answers | 0 different | **71 equal**, 0 different |
+| hashes that moved | 0 different | **71 of 71 equal** |
+| frames (156 events) | 0 different | **70 equal, 1 different** (`G.kan.to-table`: the order of the DELETED events of the groups) |
+| `FindMinimalMetadata` + `FindAllViews` after each write | 0 different | **11 equal, 60 different** (the 19 reads at the 18 `full` steps: 3 equal, 15 different) |
+| the 19 start-up reads before and after (reference; ours) | only the hash tokens | **only the hash tokens**: `FindMinimalMetadata` `collectionHashes[i]/hash` x10, for the key and for Admin, on both sides |
+
+Not compared, with the reason (2): `G.view.visibility-unlisted / -workspace` (an UNLISTED view is refused by name here and accepted by the reference, so the two sides cannot be run in step after it) and `G.kan.groups-now / groups-after-table` (`GetViewGroups` is not a document the frontend sends; the groups are taken from the answers). **Set-compared paths of the run** (lists / rows): `FindMinimalMetadata.views` 73 / 5,863; `answer: viewFields` 26 / 232; `viewFieldGroups` 26 / 0; `viewFilters` 26 / 0; `viewFilterGroups` 26 / 0; `viewSorts` 26 / 0; `viewGroups` 26 / 53.
+
+**The 60 read differences are one thing, in three lists.** Every one of them is the order of a view's child list in `FindAllViews`, never a value: `viewFields` of the table (from `G.field.create-hidden-then-shown` until the table is destroyed: 31 + 6 + 19 + 4 reads, the table stays while the other chains run), `viewGroups` of the board (7 reads, from `G.kan.group-add` to `G.kan.opt-aggregate-clear`) and, once, `viewFilterGroups` (`G.group.destroy-filter-b`). Our lists are in the order the rows were made in, as decided. The reference's are in **its physical order from the first create or destroy after updates**: after `G.field.hide`, `show`, `move-drag`, `move-swap`, `resize` and the aggregates (all updates) its list was still in the made order (those reads are equal), and the first write that is a **create** (a field added: `[.. 3553, b322, 152e, c3aa, b229]`, the three updated rows, in the order they were updated, ahead of the new row; a group added) or a **destroy** (`G.group.destroy-filter-b` right after `G.group.update-root`) shows the list with the rows updated since moved behind the rows that were not. So `FindAllViews` is the made order only while nothing has been created or destroyed under the view since the updates, and the physical order after: the list comes from a cache that a create or a destroy refreshes from the database. The same cause is the one frame difference (the groups the switch to a table destroys are announced in the physical order of that moment). The frontend orders children by `position`, so a client does not ask for this; but it means **one stored order cannot reproduce `FindAllViews` after a create or a destroy**, whatever the order is: the two orders the first live run found are not "the answer of a mutation against `FindAllViews`", they are "the cache against the database", and both appear in `FindAllViews`. The decision stands as built; this is for the supervisor (below).
+
+**The twin against our gateway** (`view-twin.mjs`, fresh copy, 1,296 requests, 0 failed sign-ins): **564 sent: 358 equal, 126 by name, 80 not compared, 0 different**: the same numbers as stage 2b-2, with the sets only where decided (the old matching of every keyed list by id is gone). The table is **597 cases** (591 + the six `I2.*`), but the twin runs its seven parts (gestures, mutations, effects, hashes, events, who, corpus), which are 564 cases; the 21 `settle` and the 12 `index` cases are in the offline table and, for the INDEX writes, in `view-index-replay.mjs`. Per part (equal / by name / not compared): gestures 71/1/0, mutations 140/87/9, effects 8/1/1, hashes 19/0/0, events 17/1/2, who 92/36/68, corpus 11/0/0. Checkpoints 70: 27 equal, 47 not covered, **0 different**; the views of the tool in `FindMinimalMetadata` 21 of 21 (as a sorted set), the difference of the 19 reads 3 of 3; event frames of a second session, 20 cases: 17 equal, 3 not compared, 0 different. Set-compared paths (lists / rows): `answer: viewFields` 82 / 336; `viewFieldGroups` 79 / 0; `viewFilters` 79 / 1; `viewFilterGroups` 79 / 1; `viewSorts` 79 / 1; `viewGroups` 79 / 88. The 19 start-up reads before and after (no clean-up): only `FindMinimalMetadata` and `FindAllViews` differ (rule 12), for the key and for Admin. The by-name (126) and not-compared (80, one reason) are those of 2b-2.
+
+**The oracles**
+
+| oracle | expected | now |
+|---|---|---|
+| state replay (`native-state-replay.mjs --b-key-file <ours>`, gateway on 3480) | 93 / 0 / 0 / 0 | **88 equal, 0 refused, 0 forwarded, 5 different**: all five are `FindMinimalMetadata`, one path, `views/68/id`: the reference lists the INDEX view at 68, where ours has it in its made place. That is the heap order of `FindMinimalMetadata.views` that the decision compares as a set **in the twins**; this older tool compares as text. Before, the replay of the six `I.*` requests on the copy made our physical order follow the reference's; with one stored order nothing moves a written row, so it no longer can. `FindAllViews` 5 of 5 equal |
+| record replay (`native-replay.mjs --identity --native-state on`, demo user, `--a-gap-ms 1100`) | 390 equal, 92 unsupported, 2 different | **390, 92, 2** (`AggregateWorkflowRuns`, `FindManyWorkflowRuns`: the reference moved), 0 errors |
+| first boot without Node (`first-boot.mjs`, gateway on 3480) | People 80 rows | **80 rows**; 54 API requests (native 26, answered 8, refused by name 5, 1 stream, 14 bodies not read); 2 console errors |
+| store-call net (`store_calls.rs`) | 4,645 cases, 2,658 equal, 0 wrong | **4,645, 2,658, 0 wrong** (answered 2,090; validation 526; refused 429; not a record request 200) |
+| tests, one crate at a time | all pass | `crm-state`: `views_state` 10, `chains` 2, `roundtrip` 1, `corpus` 1, `prune` 1, lib 26; `crm-views`: `clauses` 28, `recorded` 1 (597 / 421 / 176 / 0), lib 0; `crm-store` 16 + 14 + 18 + 9 + 7 + 43 (2 ignored); `crm-import` 12 + 14 + 4; `crm-gateway` 57 (lib and bin) + `commands` 1, `frontend` 5, `identity` 14, `native` 18, `proxy` 14, `record` 11, `state` 6, `view_writes` 6, `writes` 5 = 137; `crm-exec` 2 + 46 + 2 + 1 + 30 = 81 (1 ignored) |
+| `cargo fmt --all -- --check`; `clippy --all-targets -D warnings` for `crm-state`, `crm-views`, `crm-store`, `crm-import`, `crm-gateway` (every crate the branch changed; `crm-gateway` included this time) | clean | **clean** |
+| the WP-067 twin writes | not run (the record path is not touched) | not run |
+
+The gateway did not die in any run of this stage (no Windows error 1450; no build ran while a live run was under way).
+
+### What is left
+
+* **On the reference**: 0 views of the tool (`cleanup.ref.json` of both runs: every view destroyed by its maker, `left` 0, and a `GetView` of every id answers nothing); **the INDEX view `3d9c59e9-...` exactly as found** (the proof of `ix003`: the whole view, GraphQL and flat row, compared after each write-back; the 19 reads before and after differ only in the `view` hash token); nothing soft-deleted by this stage (no `Delete*` was sent). `state/index-residue.json` is still true: the override `{name: "All Rockets"}` from run `ix001`. Requests to the reference: `ix003` 105, live twin 623 + 623, state replay and record replay at their own pace; 0 failed sign-ins in the tools that count them; every session signed out.
+* **The decision "one stored order" does not reach `FindAllViews` after a create or a destroy** (above). For the supervisor: the reads are equal in values and differ in the order of three lists; the options are (a) to leave it (the frontend orders by `position`) and to name those three lists of `FindAllViews` in the twins as order-free, which the decision forbids today, or (b) a second stored order per row with the refresh rule (made order until a create or a destroy under the view, physical order after), which is a state format 3 and a new import. The recordings that bear on (b) are the two runs' reports (`view-live-twin.fin0*.json`, kept in `C:\Users\Dmytro\twenty-crm-wt\keep-wp064b`, outside the repository, until the supervisor has them).
+* `FindMinimalMetadata.views` in the state replay (above): the same order question, in a tool that is not a twin.
+* The seeding of the base copy (above): a store whose INDEX view has no override entry refuses INDEX writes by name. A new base copy of `wp064-store` needs the six `I.*` requests replayed by a gateway of stage 2b-3 (its executable is not kept); alternatively the supervisor decides to serve the first override too, which needs one more observation (the event of an override added to a view with none).
+* Not observed, so refused: an INDEX write of two keys, a replaced icon or compact mode, an entry with other keys, a write that changes nothing, the first override of a view.
+
+### What the browser run (stage 2b-4) meets
+
+* A second session sees a list in the order of a frame and a reload shows the order of `FindAllViews`; after a create or a destroy under a view the reference's reload order is its physical one (above), ours the made one: the column order after a reload can differ from the reference's after a hide-then-add. Check it first.
+* An INDEX view: icon, compact mode and name write into the override entry (the frontend's own toggles on a default view); our gateway serves them only on a view that holds the entry `{name}` (the demo store's "All Rockets" after seeding), everything else says so by name. The event the browser receives is the observed one.
+* The frontend sends `isCustom`-free documents; a selection the answer cannot satisfy is still refused by name.
+
+## Stage 2b-4: a fresh import and the browser (WP-064, 2026-11-22)
+
+Carries out the supervisor's order decision, imports the state afresh from the reference into a new base store (`wp064-store2`), runs every oracle on it (each on a fresh copy), and runs view editing in a real browser against our gateway alone, with a second signed-in session. Branch `eck-wp/064-2a`; commits: the order decision (part 1), the importer fix found by the fresh import (part 2), then the oracles' tools, the browser tool and this note. **Every number below is the expected one**; three findings are named where they were met (the `--to` path, the lost override, the filter chips of the second session), and the one number the brief asked to explain (the first-boot request count) is explained.
+
+### 1. The order decision, carried out
+
+**The set-compared paths** (the only ones; each row of a set is still compared as text, key order included; a row is paired by its id, rows no id pairs are paired in order, a row on one side only is a difference; every tool counts them):
+
+| tool | paths compared as sets | counted in the run |
+|---|---|---|
+| `crm-state` round trip (`roundtrip`, `common::as_sets`) | `FindMinimalMetadata.views` and a view's children in the answers | 493 lists |
+| `crm-state` corpus read (`corpus`) | the same | 2,375 lists |
+| `native-state-replay.mjs` (`alignSets` in `view-writes-lib.mjs`, used where an answer is not equal as text) | the same | `FindMinimalMetadata.views` 5 lists / 395 rows |
+| `view-twin.mjs` | the six children lists in the answer of a mutation; `FindMinimalMetadata.views` (the checkpoints: a sorted set of ids); **new:** `frame events: DELETED <kind>`, the events of ONE cascade within one frame | children 82/336, 79/0, 79/1, 79/1, 79/1, 79/88; frame events DELETED viewGroup 1 list / 5 rows |
+| `view-live-twin.mjs` | the six children lists in the answer of a mutation; **new:** the same six in `FindAllViews` (`/data/getViews[i]/<list>`, the list of views itself stays in order); `FindMinimalMetadata.views`; **new:** the frame cascade | `FindMinimalMetadata.views` 73/5,863; `FindAllViews` viewFields 3,819/28,875, viewFieldGroups 3,819/0, viewFilters 3,819/195, viewFilterGroups 3,819/46, viewSorts 3,819/53, viewGroups 3,819/955; answers viewFields 26/232, viewGroups 26/53 (the other four 26/0); frame events DELETED viewGroup 3 lists / 16 rows |
+
+A cascade is a run of two or more consecutive `DELETED` events of one metadata kind inside one frame (the groups a group-by change or a switch to a table destroys), paired by `recordId`; a run of another length or kind on the other side, any other event and the order of the frames are still differences. The checkpoint's "difference of the 19 reads" in `view-twin.mjs` pairs every list keyed by id, as the observation tool that recorded it did (it is a difference of two reads of one side, not an order): left as it was. Three existing `views_state` tests chose "the first view / field in the stored order" and relied on it being shown to the caller; with the order of `FindAllViews` the first two views are ones the caller is not shown, so they now pick the first one the answer shows (the assertions are the same).
+
+**The importer** takes the order `FindAllViews` shows (`getViews`, the nested lists of its views) first, merges the other answers' orders (`MinimalMetadata.views`, the whole-table roots) into it and, where they contradict, keeps the order of `FindAllViews`. Each answer that disagrees is an `OrderContradiction` (row type, the answer, its rows, the neighbouring pairs the other way round) in `State::order_contradictions`; the import report prints them under "order contradictions". It is **not a `Conflict` and not a stop**; every other disagreement is as before (a conflict, REST kept) or stops the import (a row only one source has, a list that does not end, a wrong `totalCount`). Test (`views_state`): the recorded answers contradict (`MinimalMetadata.views` against `getViews`, 79 rows, 39 pairs) and import with that count and no conflict; the same answer reversed gives the same state and the other 38 pairs; an answer in the order of `FindAllViews` gives none; with REST giving no views the import still stops ("only GraphQL has").
+
+### 2. The fresh import (`wp064-store2`)
+
+`crm-import --state-only --from http://127.0.0.1:3411 --key-file <file> --to <store directory> --rate 50`, onto a copy of `wp064-store`: **1,952 requests in 2,345.6 s**, 1,081 root answers, 2,925 entities, **756 view rows** (View 79, ViewField 663, ViewFilter 2, ViewFilterGroup 0, ViewSort 0, ViewGroup 12); REST lists (rows/pages) views 79/2, viewFields 663/12, viewFilters 2/1, viewFilterGroups 0/1, viewSorts 0/1, viewGroups 12/1.
+
+* **Conflicts: 19, all as before** (12 `Role`, 7 `Application`); **none among view rows**. **Rows only one source has: none**; **keys no source had: none**.
+* **Order contradictions: 1**: `View - MinimalMetadata.views`, 79 rows, 39 of 78 neighbouring pairs the other way round against `FindAllViews` (the reference's `FindMinimalMetadata.views` is its heap order, which the live runs moved; this is exactly the contradiction the decision names). The taken order is the one of `getViews`.
+* **Finding 1, the path of `--to`.** `--to` is the store directory itself (the one that holds `manifest`, `sstables`, `vlog`, `wal`: `<copy>/store`), not its parent. The first run was given the parent: it made a second, new store beside `store/` and wrote the 4,763 rows into it as "created" (events 1..4763); the copy was untouched. Its numbers are the same as above; the stray files were removed and the import run again with the right path (39 minutes lost, nothing else).
+* **Finding 2, the override of "All Rockets" was not imported (fixed).** The import of the right path wrote 0 created, 743 updated, 4,020 unchanged (the copy's state was older), and the base did NOT hold the override: `inspect_a_real_store` (now naming the views that hold one) printed none, and our gateway refused a write to "All Rockets" with "the view's overrides are not the one entry of the custom application". The reference has it (`overrides` and `universalOverrides` of that view in the REST list: `{c2a8c66c-...: {name: "All Rockets"}}`). Cause: the importer takes a REST key only if it is one of `flat_keys(kind)`, the keys of a skeleton row's serialisation, and a view's `overrides` / `universalOverrides` are `skip_serializing_if = Option::is_none`: they were never keys, so every import dropped them, silently (GraphQL has no such key, so nothing conflicted). Stage 2b-3 never met it because its base was seeded by replaying the writes. Fix (`viewimport.rs`): the two keys are accepted for a view (and are not counted as absent keys). Test: a REST row with the entry holds it, one without holds none. The import was run a third time (**0 created, 2 updated, 4,761 unchanged**; every other number as above): the base now holds the entry for exactly one view, `3d9c59e9-1ed6-48f2-bf86-78ca3adcd425`, and a `name` write to it reaches the rule's last check ("a write that changes nothing", refused by name): no replay of the stage 2b-3 writes is needed any more. A store imported by an earlier build is wrong in that one row and must be imported again.
+
+### 3. The oracles on the new base, final build (each on a fresh copy `wp064n-*`, deleted after)
+
+| oracle | expected | now |
+|---|---|---|
+| state replay (`native-state-replay.mjs`, a key of ours with the Admin role) | 93 / 0 / 0 / 0 | **93 equal, 0 refused, 0 forwarded, 0 different**; sets: `FindMinimalMetadata.views` 5 lists / 395 rows (the order contradiction above); every `FindAllViews` equal as text |
+| record replay (`native-replay.mjs --identity --native-state on --a-gap-ms 1100`, demo user) | 390 equal, 92 unsupported, 2 different | **390, 92, 2** (`FindManyWorkflowRuns`, `AggregateWorkflowRuns`), 0 errors |
+| first boot without Node (`first-boot.mjs`, demo user) | People, 80 rows | **80 rows** in every run (5 runs); 2 console messages, both the router's "No `HydrateFallback`" warning; the request count: below |
+| twin against our gateway (`view-twin.mjs`) | 564 sent, 358 equal, 126 by name, 80 not compared, 0 different | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; not compared 80, one reason (the case names a row that an earlier by-name refusal left out of the store or left different); checkpoints 70: 27 equal, 47 not covered, 0 different (the views of the tool in `FindMinimalMetadata` 21 of 21, the 19 reads 3 of 3); event frames 20: 17 equal, 3 not compared, 0 different |
+| live twin of the gesture plan against the reference (`view-live-twin.mjs`, run `fin5`) | **0 different** | answers **71 of 71**, hashes that moved **71 of 71**, `FindMinimalMetadata` + `FindAllViews` after each write **71 of 71**, frames **71 of 71** (156 events), the 19 reads at the 18 full steps **18 of 18**, baseline **0 different of 38**; the 19 start-up reads before and after differ only in `collectionHashes[i]/hash` x10, for the key and for Admin, on both sides; 623 requests, 0 failed sign-ins, **left on the reference: 0 views** (the clean-up's "not found" attempts are the views already destroyed); not run: the two UNLISTED steps and `GetViewGroups`, as before. The report is `view-live-twin.fin5.json` in `C:/Users/Dmytro/twenty-crm-wt/keep-wp064b` (outside the repository) |
+| store-call net (`store_calls.rs`, `ECK_WP067_NET_STORE` a copy) | 4,645 cases, 2,658 equal, 0 wrong | **4,645 cases, 2,658 equal, 0 wrong** (answered 2,090; validation 526; refused 429; not a record request 200; unsupported by the engine 1,348; by the rule 52) |
+| tests, one crate at a time | all pass | `crm-state` lib 26, `chains` 2, `corpus` 1, `prune` 1, `roundtrip` 1, `views_state` 11 (2 new); `crm-views` `clauses` 28, `recorded` 1; `crm-store` 16 + 14 + 18 + 9 + 7 + 43 (3 ignored); `crm-import` 12 + 14 + 4; `crm-gateway` 57 + 1 + 5 + 14 + 18 + 14 + 11 + 6 + 6 + 5; `crm-exec` 2 + 46 + 2 + 1 + 30; `cargo fmt --all -- --check` and `clippy --all-targets -D warnings` for `crm-state`, `crm-views`, `crm-store`, `crm-import`, `crm-gateway`: clean |
+
+**The first-boot request count.** The last run of stage 2b-3b made 54 API requests where earlier runs made 55; on this build five runs on fresh copies (three on the base before the override fix, two after) made **42, 54, 43, 52 and 41**, always with the People table at 80 rows. The count is not a property of the build: it depends on whether the page's start-up wave (the 12 reads `FindMinimalMetadata`, `ObjectMetadataItems`, `FindAllViews`, ... `FindManyFrontComponents`, plus `GetCurrentUser`, `TrackAnalytics`) runs twice. After the sign-in the app starts it; the tool then navigates the page to `/objects/people`, and if that lands while the first wave is still under way the second page load asks for the whole wave again (the 54-request run shows the wave twice, 12 requests more than the 43-request run); the rest is how many `AddQueryToEventStream`, `TrackAnalytics` and `AggregatePeople` have been sent when the tool stops reading, and how many are still in flight (4 or 5, not classified). No refusal, error or answer differs between runs; 55 and 54 are two points of the same spread.
+
+### 4. The browser run (acceptance 3: `corpus/tools/view-browser.mjs`, report `corpus/out/view-browser.json`)
+
+```
+node eck/corpus/tools/view-browser.mjs --base http://127.0.0.1:3480 --out <dir> --password-file <file> [--shots <dir>]
+```
+Our gateway alone on `127.0.0.1:3480` (a fresh copy of the base; native state, identity and writes on; **no upstream configured**, nothing behind it), two headless browsers each with its own profile (so its own cookies), both signed in as the demo user and on the same view. After each gesture, in both sessions, the tool reads what the user sees from the screen (columns and their order, the view's name, the board's groups and their order, the filter and sort chips, the list of views in the picker) and checks it against what the gesture meant and against the state, read through the session's own `FindAllViews` and ordered by `position` (the frontend orders by `position`; the live twin shows our positions equal to the reference's). Each page carries a marker set after its first load; none of the 12 gestures lost it in either session: **no reload anywhere**. Screenshots of every step are in the scratch directory (not committed); the report holds the screens as text, the checks, the operations each session sent, the console errors and the mutations with their outcomes. **12 gestures, every check true.** The time is how long the second session needed to show the change.
+
+| gesture (how it is made) | session 1 | session 2, no reload | against the state |
+|---|---|---|---|
+| hide "Job Title" of "All People" (Options > Fields, the eye) | the column is gone, the others as before | the same, 0.8 s | the field is hidden; both screens = order by position |
+| move "Emails" down one place (drag in Options > Fields) | Name, Created by, Emails, Company, ... | the same, 0.6 s | both screens = order by position |
+| make a table view (Add view) | the view opens, named as made, with its columns | its picker lists it (the new view and All People), 2.2 s; opening it in the app gives the same columns | a TABLE view; columns = order by position in both |
+| rename it (picker, More options, Edit) | title and list say the new name | title (it had the view open) and list changed, 0.8 s | the view carries the name |
+| make a board on Opportunities (Add view, Kanban) | opens, groups New, Screening, Meeting, Proposal, Customer | its picker lists it, 2.0 s; opening it gives the same groups | KANBAN grouped by Stage; groups = order by position |
+| change the group-by to Owner | one group, "No Value" | the same, 0.6 s | group-by Owner; groups = order by position |
+| change it back to Stage | the five groups again | the same, 0.6 s | group-by Stage; groups = order by position |
+| save a filter (Job Title contains Engineer; Filter, then Update view) | chip "Job Title : Engineer", nothing left to save | see finding 3 | one filter, CONTAINS "Engineer" |
+| save a sort (Name; Sort, then Update view) | chips "Name · First name" and the filter | see finding 3 | one sort on Name, ASC |
+| destroy the table view (picker, More options, Delete) | gone from the list; the app moves to "All People" | gone from its list, 2.2 s | the view and its rows are gone |
+| destroy the board (both sessions looking at it) | gone from the list; the app moves to the Opportunities index view | gone from its list and the app moved to "By Stage", 2.2 s | the view and its groups are gone |
+
+The 13 mutations the pages sent (`UpdateViewField` 2, `CreateView` 2, `CreateManyViewFields` 2, `UpdateView` 3, `CreateViewFilter`, `CreateViewSort`, `DestroyView` 2) were all answered, none refused; the views the run made are all destroyed (**nothing left in the state**; the frontend made no view of its own).
+
+* **Finding 3, the filter and the sort do not follow live on a screen that has the view open.** Session 2 had the view open when session 1 saved the filter: its chips stayed empty (and it shows "Reset" and "Update view": it sees a difference between what it displays and what the view now holds); for the sort the same. The change IS in its store: it sent no request about views or metadata during the gesture, and after switching to another view and back inside the app (still no reload) it shows exactly the saved chips ("Job Title : Engineer"; then "Name · First name" with it), having asked only for records. So the events arrived (they equal the reference's: 71 of 71 frames in the live twin); the stock frontend initialises the chips of the open view only when the view is selected. Every other change (columns, name, list, groups) did follow live. **Not run against the reference in a browser** (nothing may be written there by a browser): whether the reference's frontend does the same is open.
+* **The refused rename of the INDEX view "All People".** (a) The stock frontend has **no screen that renames an INDEX view**: in the picker the INDEX row's "More options" menu holds only "Add to Favorite" (the other views have Add to Favorite, Edit, Delete), and the view's Options menu holds only "Default View", "Fields", "Copy link to view", "Create custom view"; the same for the INDEX-only "Runs" of Workflow Runs. (b) The INDEX "All People" (`23807da7-...`) is not in the picker while another view is open (the picker lists the non-INDEX "All People", `1958193d-...`, a table view of the same name from 11-18); it is listed when it is the open view, which its address (`/objects/people?viewId=<id>`) makes it. So the tool opens that address in session 1 and sends the frontend's own `UpdateView` document with `{id, input: {name}}` from the page. **What happened:** the answer is `eck_unsupported`, "not served natively: updateView: updateView on a view with key Some("INDEX"): the view's overrides are not the one entry of the custom application that was observed (index-view-not-observed)", no `data`; the title stays "All People", session 2's list is unchanged, and **nothing changed in the state**: every view (the INDEX view with all its children included) is equal before and after as JSON, and the collection hashes did not move. The user sees nothing, because no screen makes the gesture (the red toast the app shows for an error answer was not observed: no gesture reaches it).
+* **Console errors** (session 1: 3, session 2: 1; none from a view mutation): `CombinedGraphQLErrors: not served natively: the GroupBy operation opportunitiesGroupBy` (both sessions, when a board is open: the grouped record query of a board is refused by name; **new** relative to the first-boot runs, which open no board), and `CombinedGraphQLErrors: not served natively: previousCompanies of person ...: 2 related records, and the reference gives a parent's records in no stated order` twice (session 1, from the 14-column INDEX "All People" opened for the refused gesture; the same family of refusals as 5 of the 92 unsupported of the record replay: **old**). The router's two warnings of the first boot are not repeated (the tool does not reload the page).
+
+### 5. Left open after WP-064
+
+* The INDEX gesture of the browser run is not one a user can make (above): an INDEX view's name, icon and compact toggle are reachable only by a client that sends them. Whether another frontend version offers them is not known.
+* Finding 3 (the chips of a second screen that has the view open) is the frontend's; the reference's behaviour in a browser is not compared.
+* `opportunitiesGroupBy` (the record query of a board) is refused by name: a board shows its groups and no records until it is built.
+* The importer: a base imported before part 2 of this stage lacks every override. `--to` takes the store directory (finding 1); the importer could refuse a directory that holds no store files.
+* The first-boot request count varies from run to run (41 to 54); no oracle should rest on it.

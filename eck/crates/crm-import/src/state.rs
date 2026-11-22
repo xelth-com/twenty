@@ -6,7 +6,10 @@
 //! fields that are never imported taken out (`crm_state::prune`); the forms of a field's arguments
 //! the data file lists besides the plain one (the frontend's `objects(paging: {first: 1000})`); and
 //! for a field whose argument is an id, one request per entity of the type that id names. Queries
-//! only; the answers go to the normaliser, never to a file.
+//! only; the answers go to the normaliser, never to a file. Besides the GraphQL answers the flat rows of the six
+//! REST list routes of the views (`/rest/metadata/views`, `viewFields`, ... as the key, cursor pages of 60) go to
+//! the normaliser too (WP-064): the REST row is the base of a view row, a key both have must agree, a row only
+//! one source has stops the import of views.
 //!
 //! `--verify`: the same requests again, into memory, compared with what the store holds: every
 //! entity's document and every root's top, as text.
@@ -22,6 +25,7 @@ use crm_state::config::Config as StateConfig;
 use crm_state::norm::{Conflict, Normaliser, State};
 use crm_state::prune::{prune, with_arguments, with_root_identity};
 use crm_state::schema::Schema;
+use crm_state::viewstate::KINDS;
 use crm_store::{read_state_rows, StateImport, StateWritten, Store};
 
 use crate::api::{Endpoint, GraphqlErrors, TwentyApi};
@@ -77,7 +81,16 @@ pub struct StateFetch {
     pub left_out: Vec<String>,
     pub seconds: f64,
     pub state: State,
+    /// The keys of the flat view rows that no source of this import had, per type: (type, key, rows).
+    pub absent_keys: Vec<(String, String, usize)>,
+    /// What each REST list came to: (route, rows, pages). Empty when the API has no REST routes.
+    pub rest: Vec<(String, usize, usize)>,
 }
+
+/// The page size of the REST list routes of the reference (`limit` is accepted; this is its default).
+const REST_PAGE: usize = 60;
+/// A list that needs more pages than this is not read to its end: something is wrong.
+const REST_MAX_PAGES: usize = 500;
 
 /// One pass: asks every request, in the order that lets the ids be known, and normalises the answers.
 pub async fn fetch_state(
@@ -231,7 +244,34 @@ pub async fn fetch_state(
         .await?;
     }
 
-    let (mut state, conflicts) = normaliser.finish();
+    // The flat rows of the REST lists of the views, as the key: the base of the view rows.
+    let mut rest: Vec<(String, usize, usize)> = Vec::new();
+    for kind in KINDS {
+        let route = format!("{}s", kind.name());
+        let Some((rows, pages)) = rest_list(api, &route).await? else {
+            break;
+        };
+        requests += pages;
+        *per_field.entry(format!("(REST) {route}")).or_insert(0) += pages;
+        rest.push((route, rows.len(), pages));
+        normaliser
+            .ingest_rest(kind, &rows)
+            .map_err(|e| anyhow!("REST {}s: {e}", kind.name()))?;
+    }
+    let (mut state, conflicts) = normaliser
+        .finish()
+        .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
+    let mut absent: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for ((kind, _), held) in &state.views.rows {
+        for key in &held.absent {
+            *absent
+                .entry((
+                    crm_state::viewstate::type_of(*kind).to_string(),
+                    key.clone(),
+                ))
+                .or_insert(0) += 1;
+        }
+    }
     // A root the reader derives from another one is not stored: the rule answers it, and a write to the
     // whole list is then a write to every form.
     state.roots.retain(|key, _| {
@@ -255,7 +295,62 @@ pub async fn fetch_state(
         left_out,
         seconds: started.elapsed().as_secs_f64(),
         state,
+        absent_keys: absent.into_iter().map(|((t, k), n)| (t, k, n)).collect(),
+        rest,
     })
+}
+
+/// Every row of one REST list route of the metadata API (`/rest/metadata/<route>`): cursor pages of [`REST_PAGE`],
+/// read to the end and counted against `totalCount`. `None`: the API has no REST routes. Returns the rows and the number
+/// of requests.
+async fn rest_list(api: &dyn TwentyApi, route: &str) -> Result<Option<(Vec<Value>, usize)>> {
+    let mut rows: Vec<Value> = Vec::new();
+    let mut after: Option<String> = None;
+    let mut pages = 0usize;
+    loop {
+        let mut path = format!("/rest/metadata/{route}?limit={REST_PAGE}");
+        if let Some(cursor) = &after {
+            path.push_str("&starting_after=");
+            path.push_str(cursor);
+        }
+        let Some(body) = api
+            .rest_get(&path)
+            .await
+            .map_err(|e| anyhow!("REST {route}: {e}"))?
+        else {
+            return Ok(None);
+        };
+        pages += 1;
+        let page = body
+            .get("data")
+            .and_then(Value::as_array)
+            .ok_or_else(|| anyhow!("REST {route}: the answer has no `data` list"))?;
+        rows.extend(page.iter().cloned());
+        let info = body.get("pageInfo");
+        let more = info
+            .and_then(|i| i.get("hasNextPage"))
+            .and_then(Value::as_bool)
+            .ok_or_else(|| anyhow!("REST {route}: the answer has no `pageInfo.hasNextPage`"))?;
+        if !more {
+            if let Some(total) = body.get("totalCount").and_then(Value::as_u64) {
+                if total != rows.len() as u64 {
+                    bail!(
+                        "REST {route}: totalCount is {total} and {} rows were read",
+                        rows.len()
+                    );
+                }
+            }
+            return Ok(Some((rows, pages)));
+        }
+        let next = info
+            .and_then(|i| i.get("endCursor"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| anyhow!("REST {route}: a next page and no `endCursor`"))?;
+        if after.as_deref() == Some(next) || pages >= REST_MAX_PAGES {
+            bail!("REST {route}: the list does not come to an end ({pages} pages)");
+        }
+        after = Some(next.to_string());
+    }
 }
 
 async fn ask(
@@ -340,27 +435,14 @@ pub async fn import_state(
             written: None,
         });
     }
-    let entities = fetch
-        .state
-        .entities
-        .iter()
-        .map(|(k, d)| (k.type_name.clone(), k.id.clone(), State::entity_text(d)))
-        .collect();
-    let roots = fetch
-        .state
-        .roots
-        .iter()
-        .map(|(k, v)| (k.field.clone(), k.args.clone(), v.to_string()))
-        .collect();
     let written = store
-        .replace_state(StateImport {
-            entities,
-            roots,
-            reference: files.config.reference.clone(),
-            source: origin_of(source),
-            at: at.to_string(),
-            left_out: fetch.left_out.clone(),
-        })
+        .replace_state(StateImport::from_stored(
+            fetch.state.to_stored(),
+            files.config.reference.clone(),
+            origin_of(source),
+            at.to_string(),
+            fetch.left_out.clone(),
+        ))
         .await
         .map_err(|e| anyhow!("writing the state: {e}"))?;
     Ok(StateImported {
@@ -385,6 +467,7 @@ fn origin_of(url: &str) -> String {
 pub struct StateVerify {
     pub entities_compared: usize,
     pub roots_compared: usize,
+    pub view_rows_compared: usize,
     /// (kind, key, what).
     pub differences: Vec<(String, String, String)>,
     pub missing_in_store: usize,
@@ -405,10 +488,10 @@ pub async fn verify_state(
     progress: bool,
 ) -> Result<(StateFetch, StateVerify)> {
     let fetch = fetch_state(api, files, progress).await?;
-    let (entities, roots) = read_state_rows(store)
+    let stored_rows = read_state_rows(store)
         .await
         .map_err(|e| anyhow!("reading the stored state: {e}"))?;
-    let stored = State::from_rows(entities, roots).map_err(|e| anyhow!("{e}"))?;
+    let stored = State::from_stored(stored_rows.clone()).map_err(|e| anyhow!("{e}"))?;
     let mut v = StateVerify::default();
     for (key, doc) in &fetch.state.entities {
         match stored.entities.get(key) {
@@ -466,6 +549,59 @@ pub async fn verify_state(
         .keys()
         .filter(|k| !fetch.state.roots.contains_key(*k))
         .count();
+    // The view rows, the hash tokens and the control, as the store keeps them (the revision is the store's own).
+    let fresh = fetch.state.to_stored();
+    let have: BTreeMap<(&str, &str), (u64, &str)> = stored_rows
+        .view_rows
+        .iter()
+        .map(|r| ((r.kind.as_str(), r.id.as_str()), (r.ord, r.text.as_str())))
+        .collect();
+    let mut seen: std::collections::BTreeSet<(&str, &str)> = std::collections::BTreeSet::new();
+    for r in &fresh.view_rows {
+        let key = (r.kind.as_str(), r.id.as_str());
+        seen.insert(key);
+        match have.get(&key) {
+            None => {
+                v.missing_in_store += 1;
+                v.differences.push((
+                    "view row".into(),
+                    format!("{}/{}", r.kind, r.id),
+                    "not in the store".into(),
+                ));
+            }
+            Some((ord, text)) => {
+                v.view_rows_compared += 1;
+                if *ord != r.ord || *text != r.text {
+                    v.differences.push((
+                        "view row".into(),
+                        format!("{}/{}", r.kind, r.id),
+                        if *ord != r.ord {
+                            format!("the place differs: {ord} against {}", r.ord)
+                        } else {
+                            "the row differs".into()
+                        },
+                    ));
+                }
+            }
+        }
+    }
+    v.extra_in_store += have.keys().filter(|k| !seen.contains(*k)).count();
+    if stored_rows.hashes != fresh.hashes {
+        v.differences.push((
+            "hashes".into(),
+            "collectionHashes".into(),
+            "the tokens differ".into(),
+        ));
+    }
+    let (mut a, mut b) = (stored_rows.control.clone(), fresh.control.clone());
+    (a.revision, b.revision) = (0, 0);
+    if a != b {
+        v.differences.push((
+            "control".into(),
+            "control".into(),
+            "the control differs".into(),
+        ));
+    }
     Ok((fetch, v))
 }
 
@@ -524,12 +660,70 @@ pub fn state_report(
             .collect::<Vec<_>>()
             .join(", ")
     );
+    let _ = writeln!(
+        out,
+        "view rows: {}",
+        fetch
+            .state
+            .views
+            .rows
+            .keys()
+            .fold(BTreeMap::new(), |mut m: BTreeMap<&str, usize>, (k, _)| {
+                *m.entry(crm_state::viewstate::type_of(*k)).or_insert(0) += 1;
+                m
+            })
+            .iter()
+            .map(|(t, n)| format!("{t} {n}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let _ = writeln!(
+        out,
+        "REST lists (route rows/pages): {}",
+        if fetch.rest.is_empty() {
+            "none (no REST routes)".to_string()
+        } else {
+            fetch
+                .rest
+                .iter()
+                .map(|(r, n, p)| format!("{r} {n}/{p}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+    );
+    let _ = writeln!(
+        out,
+        "keys of the flat view rows that no source had (type.key rows): {}",
+        if fetch.absent_keys.is_empty() {
+            "none".to_string()
+        } else {
+            fetch
+                .absent_keys
+                .iter()
+                .map(|(t, k, n)| format!("{t}.{k} x{n}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+    );
     let _ = writeln!(out, "conflicts: {}", fetch.conflicts.len());
     for c in &fetch.conflicts {
         let _ = writeln!(
             out,
             "  {}:{} {} - first seen at {}, then at {}",
             c.type_name, c.id, c.field, c.first_path, c.second_path
+        );
+    }
+    // not conflicts and not a stop: the order of a view's children is not contract; the order `FindAllViews` shows is taken
+    let _ = writeln!(
+        out,
+        "order contradictions (the order FindAllViews shows is taken): {}",
+        fetch.state.order_contradictions.len()
+    );
+    for c in &fetch.state.order_contradictions {
+        let _ = writeln!(
+            out,
+            "  {} - {}: {} rows, {} neighbouring pairs the other way round",
+            c.type_name, c.source, c.rows, c.inversions
         );
     }
     let _ = writeln!(out, "left out: {}", fetch.left_out.join(", "));
@@ -546,9 +740,10 @@ pub fn state_report(
     if let Some(v) = verify {
         let _ = writeln!(
             out,
-            "verify: {} entities and {} roots compared, {} differences, {} missing in the store, {} extra in the store",
+            "verify: {} entities, {} roots and {} view rows compared, {} differences, {} missing in the store, {} extra in the store",
             v.entities_compared,
             v.roots_compared,
+            v.view_rows_compared,
             v.differences.len(),
             v.missing_in_store,
             v.extra_in_store

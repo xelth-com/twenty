@@ -412,8 +412,9 @@ pub fn run_case_rules(
     (rec, out)
 }
 
-pub const DECISIONS: [&str; 6] = [
+pub const DECISIONS: [&str; 7] = [
     "mutation-not-served",
+    "index-view-not-observed",
     "view-type",
     "unlisted",
     "object-not-readable",

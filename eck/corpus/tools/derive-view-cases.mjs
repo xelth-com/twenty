@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { ECK } from './lib.mjs';
-import { REC, readJson, replay, isMutation, corpusCases } from './view-rules-lib.mjs';
+import { REC, readJson, replay, isMutation, corpusCases, indexCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
@@ -83,6 +83,14 @@ for (const c of corpusCases()) {
   table.push({ case: c.case, file: c.file, seq: c.seq, caller: c.caller, op: c.op, world });
 }
 
+// the sanctioned observation on an INDEX view (WP-064 stage 2b-3): updateView on the one view, each probe and its write-back
+for (const c of indexCases()) {
+  const w = { views: c.before.views, rows: c.before.rows };
+  const world = sha(w);
+  worlds[world] = w;
+  table.push({ case: c.case, file: c.file, caller: c.caller, op: c.op, world });
+}
+
 // ---- events: the frames each write of the events part put on the admin's stream -----------------------------------------------------------------
 const marks = readJson(path.join(REC, 'events', 'V.marks.json')).marks;
 const adminStream = readJson(path.join(REC, 'events', 'V.stream.admin.json')).frames;
@@ -98,6 +106,13 @@ eventCases.forEach((c, i) => {
     .filter((e) => e.length);
   events[c.case] = { label: marks[i].label, frames };
 });
+// the settle part (WP-064 stage 2b-3): the frames a second session received after each write, recorded with the write
+for (const c of all.filter((x) => x.part === 'settle' && isMutation(x.op))) {
+  const f = path.join(REC, 'settle', `${c.case}.frames.json`);
+  if (fs.existsSync(f)) events[c.case] = { label: c.title, frames: readJson(f).frames };
+}
+// the second observation on the INDEX view (WP-064 stage 2b-3b, `index/I2.*`): the frames a second session received after each write
+for (const c of indexCases()) if (c.frames) events[c.case] = { label: c.title, frames: c.frames };
 // UNLISTED views are viewer-dependent (decision 2): the rule refuses them by name, so their frames are not compared
 const out = {
   note: 'derived by eck/corpus/tools/derive-view-cases.mjs from contract/v2.59.3/view-writes/: do not edit, run it again',

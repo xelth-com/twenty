@@ -1,0 +1,30 @@
+{
+  "note": "What the sanctioned observation of WP-064 stage 2b-3 (`--part index`) left on the reference: ONE INDEX view whose flat row carries a name override. Accepted by the supervisor (2026-11-22). Nothing else on the reference is to be touched for it.",
+  "view": {
+    "id": "3d9c59e9-1ed6-48f2-bf86-78ca3adcd425",
+    "name": "All Rockets",
+    "key": "INDEX",
+    "object": "rocket",
+    "type": "TABLE",
+    "visibility": "WORKSPACE"
+  },
+  "keys": {
+    "overrides": {
+      "before": null,
+      "after": { "c2a8c66c-6085-41e3-a809-38b0d6dc515a": { "name": "All Rockets" } }
+    },
+    "universalOverrides": {
+      "before": null,
+      "after": { "c2a8c66c-6085-41e3-a809-38b0d6dc515a": { "name": "All Rockets" } }
+    }
+  },
+  "updatedAt": {
+    "before": "2026-11-18T17:05:57.795Z",
+    "after": "2026-11-22T11:56:02.447Z",
+    "note": "the last write of the observation (the write-back of isCompact); the flat row's only other difference"
+  },
+  "unchanged": "the GraphQL view (name, icon, isCompact, every list) equals the view read before the first write; the base name, icon and isCompact are as found",
+  "how": "run ix001 sent updateView {name: <probe>} and, at once, updateView {name: \"All Rockets\"}; run ix002 did the same for icon and isCompact. The reference writes a rename of an INDEX view into overrides / universalOverrides, keyed by the workspace's custom application (c2a8c66c-...), and leaves the base name; the write-back of the old name wrote the old name into that entry. icon and isCompact are written to the base column: after their write-backs the overrides were as before.",
+  "why_no_api_can_undo_it": "UpdateViewInput has no overrides key and no view mutation of the server removes an entry: an update of the name can only set the override to a value, never remove it. A clear was never tried (decision of the supervisor: no attempt to clear an override).",
+  "recordings": ["index/I.before.json", "index/I.rename.json", "index/I.rename.back.json", "index/I.before.icon.json", "index/I.icon.json", "index/I.icon.back.json", "index/I.compact.json", "index/I.compact.back.json", "index/I.summary.icon-compact.json"]
+}

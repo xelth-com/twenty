@@ -7,11 +7,13 @@
 //! once, one `event: next` frame with the stream's id and three empty lists right after, then a comment about every 12
 //! seconds; `AddQueryToEventStream` answers `true` for an open stream and `false` for an id no open stream has.
 //!
-//! Ours is that and no more - **no event is ever delivered** (live updates are a later package). It is for a
-//! signed-in caller only (the gate runs before anything here); a stream belongs to the session that opened it and no
-//! other session can register on it or learn that it exists; the number of open streams is capped per session and in
-//! total, and over the cap is a named refusal; a stream ends when its session ends (checked at every keep-alive tick) and
-//! when the client goes away (its guard is dropped with the response body).
+//! Ours is that, and **the frames of a committed view write** (WP-064): every stream has a bounded channel, `publish` puts
+//! the frames of a write into the channel of every stream of the workspace, and a stream whose channel is full is closed
+//! (the client reconnects and resyncs by the collection hashes). Besides the comment every 12 seconds the reference sends
+//! an empty `next` every 30 seconds; so do we. It is for a signed-in caller only (the gate runs before anything here); a
+//! stream belongs to the session that opened it and no other session can register on it or learn that it exists; the
+//! number of open streams is capped per session and in total, and over the cap is a named refusal; a stream ends when its
+//! session ends (checked at every tick) and when the client goes away (its guard is dropped with the response body).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -22,6 +24,9 @@ use axum::http::header::{self, HeaderValue};
 use axum::response::Response;
 use bytes::Bytes;
 use futures_util::stream;
+use serde_json::{json, Map, Value};
+use tokio::sync::mpsc;
+use tokio::time::Instant;
 
 /// Open streams per session.
 pub const MAX_STREAMS_PER_SESSION: usize = 8;
@@ -33,6 +38,10 @@ pub const MAX_QUERIES_PER_STREAM: usize = 512;
 const MAX_ID_BYTES: usize = 128;
 /// The reference's keep-alive interval, observed: 12 seconds.
 pub const KEEPALIVE: Duration = Duration::from_secs(12);
+/// The reference's empty `next` frame, besides the comment: every 30 seconds.
+pub const NEXT_EVERY: Duration = Duration::from_secs(30);
+/// Frames waiting in one stream's channel; one more and the stream is closed.
+pub const MAX_QUEUED_FRAMES: usize = 64;
 
 /// The caps; tests use smaller ones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +49,8 @@ pub struct Caps {
     pub per_session: usize,
     pub total: usize,
     pub queries: usize,
+    /// Frames queued per stream before it is closed.
+    pub queued: usize,
 }
 
 impl Default for Caps {
@@ -48,6 +59,7 @@ impl Default for Caps {
             per_session: MAX_STREAMS_PER_SESSION,
             total: MAX_STREAMS_TOTAL,
             queries: MAX_QUERIES_PER_STREAM,
+            queued: MAX_QUEUED_FRAMES,
         }
     }
 }
@@ -76,7 +88,21 @@ impl std::fmt::Display for Refused {
 
 struct Entry {
     session: String,
+    /// The workspace of the session: the frames of a write go to every stream of it.
+    workspace: String,
     queries: HashSet<String>,
+    /// Whether the subscription selected `__typename` (the reference's frames follow the selection).
+    typename: bool,
+    tx: mpsc::Sender<String>,
+}
+
+/// What `publish` did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Published {
+    /// Streams of the workspace that were handed every frame.
+    pub delivered: usize,
+    /// Streams closed: their channel was full.
+    pub closed: usize,
 }
 
 #[derive(Default)]
@@ -111,8 +137,20 @@ impl Streams {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// Opens a stream of `session`.
+    /// Opens a stream of `session` (of no workspace: it receives no published frame).
     pub fn open(self: &Arc<Self>, stream_id: &str, session: &str) -> Result<Guard, Refused> {
+        self.open_in(stream_id, session, "", false)
+    }
+
+    /// Opens a stream of `session`, of `workspace`: the frames published for the workspace are queued on it.
+    /// `typename` is whether the subscription selected `__typename`.
+    pub fn open_in(
+        self: &Arc<Self>,
+        stream_id: &str,
+        session: &str,
+        workspace: &str,
+        typename: bool,
+    ) -> Result<Guard, Refused> {
         if !plain_id(stream_id) {
             return Err(Refused::BadId);
         }
@@ -131,17 +169,59 @@ impl Streams {
         if mine >= self.caps.per_session {
             return Err(Refused::SessionCap(self.caps.per_session));
         }
+        let (tx, rx) = mpsc::channel(self.caps.queued.max(1));
         inner.streams.insert(
             stream_id.to_owned(),
             Entry {
                 session: session.to_owned(),
+                workspace: workspace.to_owned(),
                 queries: HashSet::new(),
+                typename,
+                tx,
             },
         );
         Ok(Guard {
             streams: self.clone(),
             id: stream_id.to_owned(),
+            typename,
+            rx: Some(rx),
         })
+    }
+
+    /// The frames of a committed write (each the `metadataEvents` list of one frame, in order) to every open stream of
+    /// `workspace`, the writer's own included. A stream whose channel is full - a client that does not read - is closed:
+    /// it is taken out of the registry and its response ends once what it has queued is sent, and the client, which
+    /// reconnects, resyncs by the collection hashes. Nothing waits: a slow stream never holds a write back.
+    pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
+        let mut inner = self.lock();
+        let mut out = Published::default();
+        let mut closing: Vec<String> = Vec::new();
+        for (id, entry) in inner.streams.iter() {
+            if entry.workspace != workspace {
+                continue;
+            }
+            let mut whole = true;
+            for events in frames {
+                if entry
+                    .tx
+                    .try_send(frame_text(id, entry.typename, events))
+                    .is_err()
+                {
+                    whole = false;
+                    break;
+                }
+            }
+            if whole {
+                out.delivered += 1;
+            } else {
+                closing.push(id.clone());
+            }
+        }
+        for id in closing {
+            inner.streams.remove(&id);
+            out.closed += 1;
+        }
+        out
     }
 
     /// `AddQueryToEventStream`: `true` when the caller's own stream is open, `false` for any other id (another
@@ -196,6 +276,8 @@ impl Streams {
 pub struct Guard {
     streams: Arc<Streams>,
     id: String,
+    typename: bool,
+    rx: Option<mpsc::Receiver<String>>,
 }
 
 impl Guard {
@@ -212,17 +294,31 @@ impl Drop for Guard {
 
 /// The first `next` frame: the stream's id and nothing in it.
 pub fn first_frame(stream_id: &str) -> String {
-    let body = serde_json::json!({
-        "data": {
-            "onEventSubscription": {
-                "eventStreamId": stream_id,
-                "objectRecordEventsWithQueryIds": [],
-                "metadataEvents": [],
-                "queueJobEvents": []
-            }
-        }
-    });
+    frame_text(stream_id, false, &json!([]))
+}
+
+/// A `next` frame: the stream's id and these `metadataEvents`. `typename` adds the `__typename` the reference sends when
+/// the subscription selects it.
+pub fn frame_text(stream_id: &str, typename: bool, metadata_events: &Value) -> String {
+    let mut inner = Map::new();
+    inner.insert("eventStreamId".into(), json!(stream_id));
+    inner.insert("objectRecordEventsWithQueryIds".into(), json!([]));
+    inner.insert("metadataEvents".into(), metadata_events.clone());
+    inner.insert("queueJobEvents".into(), json!([]));
+    if typename {
+        inner.insert("__typename".into(), json!("EventSubscription"));
+    }
+    let body = json!({ "data": { "onEventSubscription": Value::Object(inner) } });
     format!("event: next\ndata: {body}\n\n")
+}
+
+/// Whether a subscription's selection under `onEventSubscription` asks `__typename`.
+pub fn selects_typename(selections: &[&crm_state::query::Sel]) -> bool {
+    selections.iter().any(|set| {
+        set.items.iter().any(
+            |i| matches!(i, graphql_parser::query::Selection::Field(f) if f.name == "__typename"),
+        )
+    })
 }
 
 /// Asks, at every tick, whether the stream's session is still alive.
@@ -233,22 +329,45 @@ pub type Alive = Arc<
 enum Step {
     Comment,
     Next,
-    Tick,
+    Live,
 }
 
-/// The response of an opened stream: the comment, the empty `next`, then a comment every `interval` for as long as
-/// `alive` says yes and the client is there.
+/// The response of an opened stream: the comment, the empty `next`, then the frames of the writes as they are published,
+/// a comment every `interval` and an empty `next` every [`NEXT_EVERY`], for as long as `alive` says yes and the client is
+/// there. The stream also ends when its channel is closed (a full channel closed it).
 pub fn response(guard: Guard, interval: Duration, alive: Alive) -> Response {
-    struct State {
-        guard: Guard,
-        step: Step,
-        interval: Duration,
-        alive: Alive,
-    }
-    let state = State {
+    response_with(guard, interval, NEXT_EVERY, alive)
+}
+
+struct Live {
+    guard: Guard,
+    rx: mpsc::Receiver<String>,
+    step: Step,
+    interval: Duration,
+    next_every: Duration,
+    next_comment: Instant,
+    next_empty: Instant,
+    alive: Alive,
+}
+
+/// [`response`] with the empty `next` every `next_every` (tests use short ones).
+pub fn response_with(
+    mut guard: Guard,
+    interval: Duration,
+    next_every: Duration,
+    alive: Alive,
+) -> Response {
+    // a guard whose channel was taken before has nothing to receive: the keep-alives only
+    let rx = guard.rx.take().unwrap_or_else(|| mpsc::channel(1).1);
+    let now = Instant::now();
+    let state = Live {
         guard,
+        rx,
         step: Step::Comment,
         interval,
+        next_every,
+        next_comment: now + interval,
+        next_empty: now + next_every,
         alive,
     };
     let body = stream::unfold(state, |mut s| async move {
@@ -258,15 +377,35 @@ pub fn response(guard: Guard, interval: Duration, alive: Alive) -> Response {
                 ":\n\n".to_owned()
             }
             Step::Next => {
-                s.step = Step::Tick;
-                first_frame(s.guard.id())
+                s.step = Step::Live;
+                frame_text(s.guard.id(), s.guard.typename, &json!([]))
             }
-            Step::Tick => {
-                tokio::time::sleep(s.interval).await;
-                if !(s.alive)().await {
-                    return None;
+            Step::Live => {
+                let due = s.next_comment.min(s.next_empty);
+                tokio::select! {
+                    biased;
+                    frame = s.rx.recv() => match frame {
+                        Some(f) => f,
+                        // the registry let go of this stream: it was full, the client resyncs
+                        None => return None,
+                    },
+                    () = tokio::time::sleep_until(due) => {
+                        if !(s.alive)().await {
+                            return None;
+                        }
+                        // when both are due the comment goes now and the empty next at the very next turn
+                        let now = Instant::now();
+                        if now >= s.next_comment {
+                            s.next_comment = now + s.interval;
+                            ":
+
+".to_owned()
+                        } else {
+                            s.next_empty = now + s.next_every;
+                            frame_text(s.guard.id(), s.guard.typename, &json!([]))
+                        }
+                    }
                 }
-                ":\n\n".to_owned()
             }
         };
         Some((Ok::<Bytes, std::convert::Infallible>(Bytes::from(frame)), s))
@@ -290,6 +429,7 @@ mod tests {
             per_session: 2,
             total: 3,
             queries: 2,
+            queued: 2,
         }
     }
 
@@ -420,6 +560,160 @@ mod tests {
         assert_eq!(
             first_frame("da9661e4-3748-4071-9f7b-b79308bfeef3"),
             "event: next\ndata: {\"data\":{\"onEventSubscription\":{\"eventStreamId\":\"da9661e4-3748-4071-9f7b-b79308bfeef3\",\"objectRecordEventsWithQueryIds\":[],\"metadataEvents\":[],\"queueJobEvents\":[]}}}\n\n"
+        );
+    }
+
+    // ---- the frames of a write (WP-064) -----------------------------------------------------------------------------------
+
+    fn always_alive() -> Alive {
+        Arc::new(|| Box::pin(async { true }))
+    }
+
+    /// The next chunk of a response body, or `None` when it has ended or nothing comes within `wait`.
+    async fn chunk(
+        body: &mut (impl futures_util::Stream<Item = Result<Bytes, axum::Error>> + Unpin),
+        wait: Duration,
+    ) -> Option<String> {
+        use futures_util::StreamExt;
+        match tokio::time::timeout(wait, body.next()).await {
+            Ok(Some(Ok(b))) => Some(String::from_utf8(b.to_vec()).unwrap()),
+            _ => None,
+        }
+    }
+
+    fn opened(
+        streams: &Arc<Streams>,
+        id: &str,
+        workspace: &str,
+    ) -> impl futures_util::Stream<Item = Result<Bytes, axum::Error>> + Unpin {
+        let guard = streams.open_in(id, "alice", workspace, false).unwrap();
+        let response = response_with(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            always_alive(),
+        );
+        Box::pin(response.into_body().into_data_stream())
+    }
+
+    #[tokio::test]
+    async fn two_streams_of_a_workspace_receive_the_frames_of_a_write_in_order() {
+        let streams = Streams::new(Caps {
+            per_session: 8,
+            total: 8,
+            queued: 8,
+            ..caps()
+        });
+        let mut a = opened(&streams, "s-a", "w");
+        let mut b = opened(&streams, "s-b", "w");
+        let mut other = opened(&streams, "s-c", "another-workspace");
+        let wait = Duration::from_secs(5);
+        for body in [&mut a, &mut b, &mut other] {
+            assert_eq!(chunk(body, wait).await.as_deref(), Some(":\n\n"));
+            assert!(chunk(body, wait).await.unwrap().starts_with("event: next"));
+        }
+        let frames = vec![
+            json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]),
+            json!([{"type": "DELETED", "metadataName": "viewGroup", "recordId": "g1"}, {"type": "CREATED", "metadataName": "viewGroup", "recordId": "g2"}]),
+        ];
+        let sent = streams.publish("w", &frames);
+        assert_eq!((sent.delivered, sent.closed), (2, 0));
+        for (body, id) in [(&mut a, "s-a"), (&mut b, "s-b")] {
+            for events in &frames {
+                assert_eq!(
+                    chunk(body, wait).await.unwrap(),
+                    frame_text(id, false, events),
+                    "each stream gets every frame, with its own id, in the order of the write"
+                );
+            }
+        }
+        assert_eq!(
+            chunk(&mut other, Duration::from_millis(100)).await,
+            None,
+            "a stream of another workspace is sent nothing"
+        );
+        let sent = streams.publish("a workspace with no stream", &frames);
+        assert_eq!((sent.delivered, sent.closed), (0, 0));
+    }
+
+    #[tokio::test]
+    async fn a_stream_whose_channel_is_full_is_closed_and_the_others_go_on() {
+        let streams = Streams::new(Caps {
+            queued: 2,
+            ..caps()
+        });
+        let mut slow = opened(&streams, "s-slow", "w");
+        let mut quick = opened(&streams, "s-quick", "w");
+        let wait = Duration::from_secs(5);
+        for body in [&mut slow, &mut quick] {
+            chunk(body, wait).await.unwrap();
+            chunk(body, wait).await.unwrap();
+        }
+        // the quick one reads after every frame, the slow one never reads
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        let mut closed = 0;
+        for _ in 0..3 {
+            let sent = streams.publish("w", std::slice::from_ref(&frame));
+            closed += sent.closed;
+            assert!(
+                chunk(&mut quick, wait).await.is_some(),
+                "the quick stream still gets it"
+            );
+        }
+        assert_eq!(
+            closed, 1,
+            "the third frame did not fit in two places: closed, once"
+        );
+        assert_eq!(
+            streams.open_count(),
+            1,
+            "the closed stream left the registry"
+        );
+        // what the slow stream had queued is sent, then it ends: the client reconnects and resyncs by the hashes
+        assert!(chunk(&mut slow, wait)
+            .await
+            .unwrap()
+            .starts_with("event: next"));
+        assert!(chunk(&mut slow, wait)
+            .await
+            .unwrap()
+            .starts_with("event: next"));
+        assert_eq!(chunk(&mut slow, Duration::from_millis(200)).await, None);
+        let sent = streams.publish("w", std::slice::from_ref(&frame));
+        assert_eq!((sent.delivered, sent.closed), (1, 0));
+    }
+
+    #[tokio::test]
+    async fn the_empty_next_comes_besides_the_comment() {
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", true).unwrap();
+        let response = response_with(
+            guard,
+            Duration::from_millis(40),
+            Duration::from_millis(100),
+            always_alive(),
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let mut seen = Vec::new();
+        while seen.len() < 12 {
+            match chunk(&mut body, Duration::from_secs(5)).await {
+                Some(c) => seen.push(c),
+                None => break,
+            }
+        }
+        let empty = frame_text("s-1", true, &json!([]));
+        assert_eq!(
+            seen[1], empty,
+            "the first next follows the subscription's __typename"
+        );
+        assert!(seen[0] == ":\n\n");
+        assert!(
+            seen[2..].iter().filter(|c| **c == empty).count() >= 1,
+            "an empty next after the first one: {seen:?}"
+        );
+        assert!(
+            seen[2..].iter().filter(|c| **c == ":\n\n").count() >= 2,
+            "{seen:?}"
         );
     }
 }

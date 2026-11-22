@@ -19,7 +19,7 @@ use crm_gateway::app;
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_state::config::Config as StateConfig;
-use crm_state::norm::{Normaliser, State as StateCopy};
+use crm_state::norm::Normaliser;
 use crm_state::schema::Schema;
 use crm_store::{read_state_mark, Options as StoreOptions, StandaloneStore, StateImport, Store};
 use serde_json::{json, Value};
@@ -102,26 +102,17 @@ fn import_of(fields: &[&str]) -> StateImport {
         let (q, a) = recorded(f);
         n.ingest_response(&q, None, &Value::Null, &a).unwrap();
     }
-    let (state, conflicts) = n.finish();
+    let (state, conflicts) = n.finish().unwrap();
     assert!(conflicts.is_empty());
-    StateImport {
-        entities: state
-            .entities
-            .iter()
-            .map(|(k, d)| (k.type_name.clone(), k.id.clone(), StateCopy::entity_text(d)))
-            .collect(),
-        roots: state
-            .roots
-            .iter()
-            .map(|(k, v)| (k.field.clone(), k.args.clone(), v.to_string()))
-            .collect(),
-        reference: StateConfig::parse(&read("compat/workspace-state.json"))
+    StateImport::from_stored(
+        state.to_stored(),
+        StateConfig::parse(&read("compat/workspace-state.json"))
             .unwrap()
             .reference,
-        source: "http://127.0.0.1:3411".into(),
-        at: "2026-11-20T10:00:00.000000Z".into(),
-        left_out: vec![],
-    }
+        "http://127.0.0.1:3411".into(),
+        "2026-11-20T10:00:00.000000Z".into(),
+        vec![],
+    )
 }
 
 #[derive(Clone, Default)]
@@ -327,15 +318,54 @@ fn the_stale_mark() {
         assert!(!native(&headers));
         assert_eq!(stale_reason(&rig).await, None);
 
-        // a mutation that is not on the list: forwarded, and the mark is set before it goes
-        let (_, headers, body) = post(&rig, json!({"query": "mutation UpdateView($id: String!) { updateView(id: $id, input: {name: \"x\"}) { id } }", "variables": {"id": "v"}})).await;
+        // one of the seventeen view mutations is served by this gateway, never forwarded and never a reason for the mark
+        // (WP-064): with no caller known (this rig has no native identity) it is refused by name
+        let (_, headers, body) = post(&rig, json!({"query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } }", "variables": {"id": "v", "input": {"name": "x"}}})).await;
+        assert!(!native(&headers));
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE,
+            "{body}"
+        );
+        assert!(
+            body["errors"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains("native identity"),
+            "{body}"
+        );
+        assert_eq!(
+            stale_reason(&rig).await,
+            None,
+            "a refused view write does not mark the state"
+        );
+        assert!(
+            rig.upstream
+                .bodies
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|b| !b.contains("UpdateViewInput")),
+            "the view mutation was not forwarded"
+        );
+
+        // the sixteen the rule refuses by name (a delete among them) are not forwarded either, and set no mark
+        let (_, headers, body) = post(&rig, json!({"query": "mutation DeleteView($id: String!) { deleteView(id: $id) { id } }", "variables": {"id": "v"}})).await;
+        assert!(!native(&headers));
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE,
+            "{body}"
+        );
+        assert_eq!(stale_reason(&rig).await, None);
+
+        // a mutation that is no view mutation and not on the list: forwarded, and the mark is set before it goes
+        let (_, headers, body) = post(&rig, json!({"query": "mutation CreateOneField($input: CreateOneFieldMetadataInput!) { createOneField(input: $input) { id } }", "variables": {"input": {}}})).await;
         assert!(!native(&headers));
         assert_eq!(
             body["data"]["from"], "upstream",
             "the mutation went on to the reference"
         );
         let reason = stale_reason(&rig).await.expect("the mark is set");
-        assert!(reason.contains("updateView"), "{reason}");
+        assert!(reason.contains("createOneField"), "{reason}");
 
         // state reads are no longer served: refused by name, and the log says why
         let (status, headers, body) = post(&rig, read.clone()).await;
@@ -423,5 +453,61 @@ fn replacing_the_state_makes_events_for_what_changed() {
         let fewer = store.replace_state(import_of(&ROOTS[..1])).await.unwrap();
         assert!(fewer.removed > 0, "{fewer:?}");
         assert_eq!(fewer.first_seq, first.last_seq + 1, "the sequence goes on");
+    });
+}
+
+/// The store of a gateway that was started on a state of format 1 (what the code before view rows wrote): the gateway does
+/// not start native state, and says which command imports the state again. No converter and no second reader.
+#[test]
+fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_command() {
+    run(async {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("store");
+        drop(
+            StandaloneStore::open(&path, StoreOptions::default())
+                .await
+                .unwrap(),
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        {
+            let db = surrealdb::Surreal::new::<surrealdb::engine::local::SurrealKv>(path.clone())
+                .await
+                .unwrap();
+            db.use_ns("eck").use_db("crm").await.unwrap();
+            let reference = StateConfig::parse(&read("compat/workspace-state.json"))
+                .unwrap()
+                .reference;
+            db.query(format!(
+                "UPSERT crm_state_mark:current SET data = {{ version: 1, generation: 'g', reference: '{reference}',                  source: 'http://127.0.0.1:3411', at: '2026-11-20T10:00:00.000000Z', entities: 0, roots: 0, left_out: [], stale: null }}"
+            ))
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        let store = Arc::new(
+            StandaloneStore::open_existing(&path, StoreOptions::default())
+                .await
+                .unwrap(),
+        );
+        let mut native = Native::new(
+            store.clone(),
+            workspace(),
+            &["person".to_string()],
+            Unserved::Refuse,
+            TextOrder::Refuse,
+        )
+        .unwrap();
+        let refused = format!("{:#}", native.enable_state().await.unwrap_err());
+        assert!(refused.contains("format 1"), "{refused}");
+        assert!(refused.contains("format 2"), "{refused}");
+        assert!(
+            refused.contains("crm-import --state-only"),
+            "the message names the command: {refused}"
+        );
+        // after the import of format 2 the same store opens
+        store.replace_state(import_of(&ROOTS)).await.unwrap();
+        native.enable_state().await.unwrap();
     });
 }

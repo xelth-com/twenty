@@ -177,3 +177,42 @@ export const collapsePaths = (paths) => {
   }
   return [...m].map(([k, c]) => `${k} x${c}`);
 };
+
+// ---- the lists whose order is not contract (WP-064 stage 2b-4, the supervisor's decision after 2b-3b) -----------------------------------------
+export const CHILD_LISTS = ['viewFields', 'viewFilters', 'viewFilterGroups', 'viewSorts', 'viewGroups', 'viewFieldGroups'];
+/**
+ * Puts the rows of `got`'s lists whose order is not contract in the order of `want`'s, so that the two compare as SETS of rows by id (each row
+ * still as text): a row takes the place of the row of `want` that has its id, the rows no id pairs are paired in order; a row on one side only
+ * stays a difference (the two then differ in length or text). The lists: a view's children (`viewFields`, `viewFilters`, `viewFilterGroups`,
+ * `viewSorts`, `viewGroups`, `viewFieldGroups` of an object that is a view: it has `objectMetadataId` and `type`) and `FindMinimalMetadata.views`
+ * (`/data/minimalMetadata/views`). Every other list keeps its order. `counts` collects `{ <name>: { lists, rows } }`. Changes `got`.
+ */
+export const alignSets = (got, want, counts = {}) => {
+  const idOf = (x) => (x && typeof x === 'object' && typeof x.id === 'string' ? x.id : null);
+  const align = (g, w, name) => {
+    counts[name] ??= { lists: 0, rows: 0 };
+    counts[name].lists += 1; counts[name].rows += w.length;
+    const slots = new Array(w.length).fill(undefined); const rest = [];
+    for (const row of g) {
+      const i = idOf(row);
+      const j = i === null ? -1 : w.findIndex((x, at) => idOf(x) === i && slots[at] === undefined);
+      if (j >= 0) slots[j] = row; else rest.push(row);
+    }
+    let r = 0;
+    for (let k = 0; k < slots.length && r < rest.length; k++) if (slots[k] === undefined) slots[k] = rest[r++];
+    g.splice(0, g.length, ...slots.filter((x) => x !== undefined), ...rest.slice(r));
+  };
+  const walk = (g, w) => {
+    if (Array.isArray(g) && Array.isArray(w)) { for (let i = 0; i < Math.min(g.length, w.length); i++) walk(g[i], w[i]); return; }
+    if (!g || !w || typeof g !== 'object' || typeof w !== 'object' || Array.isArray(g) || Array.isArray(w)) return;
+    const isView = 'objectMetadataId' in g && 'type' in g;
+    for (const k of Object.keys(g)) {
+      if (!(k in w)) continue;
+      if (isView && CHILD_LISTS.includes(k) && Array.isArray(g[k]) && Array.isArray(w[k])) align(g[k], w[k], `view children: ${k}`);
+      walk(g[k], w[k]);
+    }
+  };
+  if (Array.isArray(got?.data?.minimalMetadata?.views) && Array.isArray(want?.data?.minimalMetadata?.views)) align(got.data.minimalMetadata.views, want.data.minimalMetadata.views, 'FindMinimalMetadata.views');
+  walk(got, want);
+  return counts;
+};

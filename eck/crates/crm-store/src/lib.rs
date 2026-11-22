@@ -51,7 +51,8 @@ pub use mark::{
 };
 pub use standalone::{Options, StandaloneStore};
 pub use state::{
-    read_state_mark, read_state_rows, StateImport, StateMark, StateStale, StateWritten,
+    control_from_text, control_text, read_state, read_state_mark, read_state_rows, StateChange,
+    StateChangeWritten, StateImport, StateMark, StateStale, StateWriteError, StateWritten,
 };
 
 /// Named parameters of a read statement.
@@ -120,6 +121,20 @@ pub trait Store: Send + Sync {
         Err(StoreError::Unavailable(
             "this store keeps no workspace state".into(),
         ))
+    }
+
+    /// Write one view write (WP-064, see [`state`]): the view rows it puts and removes, the control with the new hash
+    /// tokens, the mark's new revision and the engine's own `crm_state_event` rows, in ONE transaction - and only if the
+    /// stored mark still has the change's generation and revision ([`StateWriteError::Moved`] otherwise, with nothing
+    /// changed; a database fault is [`StateWriteError::Fault`]). The default refuses: a store that cannot keep the state
+    /// cannot write it.
+    async fn write_state_change(
+        &self,
+        _change: StateChange,
+    ) -> Result<StateChangeWritten, StateWriteError> {
+        Err(StateWriteError::Fault(StoreError::Unavailable(
+            "this store keeps no workspace state".into(),
+        )))
     }
 
     /// Say that the stored workspace state is no longer the reference's (a mutation was forwarded

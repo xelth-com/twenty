@@ -1,0 +1,1519 @@
+{
+  "run": "lv003",
+  "control": false,
+  "note": "view-live-twin.mjs: the reference (127.0.0.1:3411) against our gateway, side by side",
+  "total": {
+    "steps": 71,
+    "answers": {
+      "equal": 65,
+      "byName": 0,
+      "notCompared": 0,
+      "different": 6
+    },
+    "hashes": {
+      "compared": 71,
+      "equal": 71,
+      "different": 0
+    },
+    "reads": {
+      "compared": 71,
+      "equal": 37,
+      "different": 34,
+      "notCompared": 0
+    },
+    "frames": {
+      "compared": 71,
+      "equal": 69,
+      "different": 2,
+      "notCompared": 0,
+      "events": 156
+    },
+    "full": {
+      "compared": 18,
+      "equal": 12,
+      "different": 6,
+      "notCompared": 0
+    }
+  },
+  "chains": {
+    "table": {
+      "steps": 42,
+      "answers": {
+        "equal": 42,
+        "byName": 0,
+        "notCompared": 0,
+        "different": 0
+      },
+      "hashes": {
+        "compared": 42,
+        "equal": 42,
+        "different": 0
+      },
+      "reads": {
+        "compared": 42,
+        "equal": 32,
+        "different": 10,
+        "notCompared": 0
+      },
+      "frames": {
+        "compared": 42,
+        "equal": 41,
+        "different": 1,
+        "notCompared": 0,
+        "events": 55
+      },
+      "full": {
+        "compared": 9,
+        "equal": 8,
+        "different": 1,
+        "notCompared": 0
+      }
+    },
+    "table (duplicate)": {
+      "steps": 6,
+      "answers": {
+        "equal": 6,
+        "byName": 0,
+        "notCompared": 0,
+        "different": 0
+      },
+      "hashes": {
+        "compared": 6,
+        "equal": 6,
+        "different": 0
+      },
+      "reads": {
+        "compared": 6,
+        "equal": 1,
+        "different": 5,
+        "notCompared": 0
+      },
+      "frames": {
+        "compared": 6,
+        "equal": 6,
+        "different": 0,
+        "notCompared": 0,
+        "events": 20
+      },
+      "full": {
+        "compared": 2,
+        "equal": 1,
+        "different": 1,
+        "notCompared": 0
+      }
+    },
+    "board": {
+      "steps": 19,
+      "answers": {
+        "equal": 13,
+        "byName": 0,
+        "notCompared": 0,
+        "different": 6
+      },
+      "hashes": {
+        "compared": 19,
+        "equal": 19,
+        "different": 0
+      },
+      "reads": {
+        "compared": 19,
+        "equal": 3,
+        "different": 16,
+        "notCompared": 0
+      },
+      "frames": {
+        "compared": 19,
+        "equal": 18,
+        "different": 1,
+        "notCompared": 0,
+        "events": 61
+      },
+      "full": {
+        "compared": 7,
+        "equal": 3,
+        "different": 4,
+        "notCompared": 0
+      }
+    },
+    "company": {
+      "steps": 4,
+      "answers": {
+        "equal": 4,
+        "byName": 0,
+        "notCompared": 0,
+        "different": 0
+      },
+      "hashes": {
+        "compared": 4,
+        "equal": 4,
+        "different": 0
+      },
+      "reads": {
+        "compared": 4,
+        "equal": 1,
+        "different": 3,
+        "notCompared": 0
+      },
+      "frames": {
+        "compared": 4,
+        "equal": 4,
+        "different": 0,
+        "notCompared": 0,
+        "events": 20
+      },
+      "full": {
+        "compared": 0,
+        "equal": 0,
+        "different": 0,
+        "notCompared": 0
+      }
+    }
+  },
+  "baseline": {
+    "compared": 38,
+    "different": 0,
+    "first": []
+  },
+  "notCompared": [
+    {
+      "where": "plan",
+      "case": "G.view.visibility-unlisted / G.view.visibility-workspace",
+      "why": "not run: an UNLISTED view is refused by name here (decision 2) and accepted by the reference, so the two sides could not be run in step after it"
+    },
+    {
+      "where": "plan",
+      "case": "G.kan.groups-now / G.kan.groups-after-table",
+      "why": "not run: GetViewGroups (a read of the groups by viewId) is not a document the frontend sends and is refused by name here; the groups are taken from the answers of UpdateView and compared in FindAllViews"
+    }
+  ],
+  "notComparedReasons": [
+    [
+      "not run: an UNLISTED view is refused by name here (decision 2) and accepted by the reference, so the two sides could not be run in step after it",
+      1
+    ],
+    [
+      "not run: GetViewGroups (a read of the groups by viewId) is not a document the frontend sends and is refused by name here; the groups are taken from the answers of UpdateView and compared in FindAllViews",
+      1
+    ]
+  ],
+  "differences": [
+    {
+      "chain": "table",
+      "case": "G.field.hide",
+      "what": "19 reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"0b764503-0986-4186-bee0-549370c150d4\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.show",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"0b764503-0986-4186-bee0-549370c150d4\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.move-drag",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"0b764503-0986-4186-bee0-549370c150d4\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.move-swap.1",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"0b764503-0986-4186-bee0-549370c150d4\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.move-swap.2",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"f9e6e05b-f533-4082-a96b-85c43fc3a76f\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.resize",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"f9e6e05b-f533-4082-a96b-85c43fc3a76f\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.aggregate-set",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"f9e6e05b-f533-4082-a96b-85c43fc3a76f\""
+    },
+    {
+      "chain": "table",
+      "case": "G.field.aggregate-clear",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[1]/viewFields[2]/id: reference \"612c0cfd-82c5-45b7-8cf3-2ba7f69f7db7\", ours \"f9e6e05b-f533-4082-a96b-85c43fc3a76f\""
+    },
+    {
+      "chain": "table",
+      "case": "G.filter.create-relation",
+      "what": "frames",
+      "why": "[0][0]/properties/after/value: the keys are the same in another order (reference isCurrentWorkspaceMemberSelected,selectedRecordIds.. ours selectedRecordIds,isCurrentWorkspaceMemberSelected..)",
+      "ref": "[[{\"type\":\"CREATED\",\"metadataName\":\"viewFilter\",\"recordId\":\"43fdcba5-b368-4d60-b985-770a506f9eb1\",\"updatedCollectionHash\":\"c1c463bc-7e2e-430d-abc1-2166be4c2092\",\"properties\":{\"updatedFields\":null,\"before\":null,\"after\":{\"viewId\":\"0ace5839-e94d-4aef-ad58-a19379db85ab\",\"deletedAt\":null,\"fieldMetadataId\":\"d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31\",\"operand\":\"IS\",\"value\":{\"isCurrentWorkspaceMemberSelected\":",
+      "ours": "[[{\"type\":\"CREATED\",\"metadataName\":\"viewFilter\",\"recordId\":\"43fdcba5-b368-4d60-b985-770a506f9eb1\",\"updatedCollectionHash\":\"8a305bf4-a1cd-4a5b-a5bd-a9375e254d50\",\"properties\":{\"updatedFields\":null,\"before\":null,\"after\":{\"viewId\":\"0ace5839-e94d-4aef-ad58-a19379db85ab\",\"deletedAt\":null,\"fieldMetadataId\":\"d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31\",\"operand\":\"IS\",\"value\":{\"selectedRecordIds\":[\"c7b6448f-857f"
+    },
+    {
+      "chain": "table",
+      "case": "G.group.update-root",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[51]/viewFilterGroups[0]/id: reference \"1e09d96b-83d9-42e1-a723-957507894d0d\", ours \"6185a39b-7d4e-4199-8c5d-b3dfd20fcae7\""
+    },
+    {
+      "chain": "table",
+      "case": "G.group.destroy-filter-b",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[51]/viewFilterGroups[0]/id: reference \"1e09d96b-83d9-42e1-a723-957507894d0d\", ours \"6185a39b-7d4e-4199-8c5d-b3dfd20fcae7\""
+    },
+    {
+      "chain": "table (duplicate)",
+      "case": "G.dup.createView",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"be57dca5-d222-4f1b-a161-8faa40e28d89\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "table (duplicate)",
+      "case": "G.dup.createManyViewFields",
+      "what": "19 reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"be57dca5-d222-4f1b-a161-8faa40e28d89\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "table (duplicate)",
+      "case": "G.dup.createViewFilterGroup",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"be57dca5-d222-4f1b-a161-8faa40e28d89\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "table (duplicate)",
+      "case": "G.dup.createViewFilter",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"be57dca5-d222-4f1b-a161-8faa40e28d89\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "table (duplicate)",
+      "case": "G.dup.createViewSort",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"be57dca5-d222-4f1b-a161-8faa40e28d89\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.createView",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.createManyViewFields",
+      "what": "19 reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.groupby-owner",
+      "what": "19 reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.groupby-poc",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.groupby-stage",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.group-hide",
+      "what": "19 reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.group-show",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.group-reorder",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.group-add",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[79]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"0ace5839-e94d-4aef-ad58-a19379db85ab\" | 03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-hide-empty",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-hide-empty",
+      "what": "19 reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-load-limit",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-load-limit",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-tabs",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-tabs",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-column-width",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-column-width",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-aggregate",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":\"SUM\",\"kanbanAggregateOperationField",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":\"SUM\",\"kanbanAggregateOperationField"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-aggregate",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-aggregate-clear",
+      "what": "answer",
+      "why": "/data/updateView/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM",
+      "ours": "{\"data\":{\"updateView\":{\"id\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"name\":\"eck-wp064b-lv003-3\",\"objectMetadataId\":\"4d111682-027c-40e3-8e7b-9ab299553915\",\"type\":\"KANBAN\",\"key\":null,\"icon\":\"IconLayoutKanban\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldM"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.opt-aggregate-clear",
+      "what": "reads",
+      "why": "03.FindAllViews.c2fbc5 /data/getViews[24]/viewGroups[0]/id: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\""
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.to-table",
+      "what": "frames",
+      "why": "[1][0]/recordId: reference \"24a0cfd9-b723-4b63-bef2-901d1217f539\", ours \"a248fb4c-54b5-46c0-8faf-031f3cb06c70\"",
+      "ref": "[[{\"type\":\"UPDATED\",\"metadataName\":\"view\",\"recordId\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"updatedCollectionHash\":\"e4398d73-f668-48a5-9876-d0f8ab4507c5\",\"properties\":{\"updatedFields\":[\"type\",\"icon\",\"mainGroupByFieldMetadataId\"],\"before\":{\"isSystemSideEffect\":false,\"key\":null,\"deletedAt\":null,\"createdByUserWorkspaceId\":\"20202020-1e7c-43d9-a5db-685b5069d816\",\"name\":\"eck-wp064b-lv003-3\",\"type\":\"KAN",
+      "ours": "[[{\"type\":\"UPDATED\",\"metadataName\":\"view\",\"recordId\":\"b9ce1764-592d-4ece-85c1-10df2a21834c\",\"updatedCollectionHash\":\"8481c78c-7f16-4209-b1f3-8c2205ba7a46\",\"properties\":{\"updatedFields\":[\"type\",\"icon\",\"mainGroupByFieldMetadataId\"],\"before\":{\"isSystemSideEffect\":false,\"key\":null,\"deletedAt\":null,\"createdByUserWorkspaceId\":\"20202020-463f-435b-828c-107e007a2711\",\"name\":\"eck-wp064b-lv003-3\",\"type\":\"KAN"
+    },
+    {
+      "chain": "board",
+      "case": "G.kan.groupby-null",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[68]/id: reference \"b9ce1764-592d-4ece-85c1-10df2a21834c\", ours \"1f693003-8849-46d6-8734-7046ccaa9122\""
+    },
+    {
+      "chain": "company",
+      "case": "G.cmp.createView",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[33]/id: reference \"a1235d5a-449c-4a22-8f1c-c43f6d7be72d\", ours \"af2928a5-f48d-44cf-afe3-ccc837b4cbc8\""
+    },
+    {
+      "chain": "company",
+      "case": "G.cmp.createManyViewFields",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[33]/id: reference \"a1235d5a-449c-4a22-8f1c-c43f6d7be72d\", ours \"af2928a5-f48d-44cf-afe3-ccc837b4cbc8\""
+    },
+    {
+      "chain": "company",
+      "case": "G.cmp.field-hide",
+      "what": "reads",
+      "why": "01.FindMinimalMetadata /data/minimalMetadata/views[33]/id: reference \"a1235d5a-449c-4a22-8f1c-c43f6d7be72d\", ours \"af2928a5-f48d-44cf-afe3-ccc837b4cbc8\" | 03.FindAllViews.c2fbc5 /data/getViews[22]/viewFields[2]/id: reference \"721f9efd-ea62-4270-93a6-76d0258ec4ac\", ours \"974ec814-1c03-40d6-901d-341425bbeb17\""
+    }
+  ],
+  "steps": [
+    {
+      "id": "G.tbl.createView",
+      "chain": "table",
+      "op": "CreateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.tbl.createManyViewFields",
+      "chain": "table",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 14 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.field.hide",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 612c",
+          "refPositions": "0 1 2 3 4 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "full": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.show",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 612c",
+          "refPositions": "0 1 2 3 4 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.move-drag",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 0b76 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 612c c08a",
+          "refPositions": "0 1 2 3 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.move-swap.1",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 0b76 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 c08a 612c",
+          "refPositions": "0 1 3 3 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.move-swap.2",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 c08a 612c 0b76",
+          "refPositions": "0 1 3 2 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.resize",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 c08a 612c 0b76",
+          "refPositions": "0 1 3 2 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.aggregate-set",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 c08a 612c 0b76",
+          "refPositions": "0 1 3 2 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.aggregate-clear",
+      "chain": "table",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFields",
+          "ref": "c0f3 4ed6 612c 0b76 c08a f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0",
+          "ours": "c0f3 4ed6 f9e6 7be3 1483 67ee 5397 9df4 6edb f832 5ab0 c08a 612c 0b76",
+          "refPositions": "0 1 3 2 0.5 5 6 7 8 9 10 11 12 13"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.field.create-hidden-then-shown",
+      "chain": "table",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.field.create-lookup",
+      "chain": "table",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.rename",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "full": "equal"
+    },
+    {
+      "id": "G.view.icon",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.compact-on",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.compact-off",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.open-in",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.any-field-filter",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.any-field-filter-clear",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.position",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.multi",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.view.compact-reset",
+      "chain": "table",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.sort.create",
+      "chain": "table",
+      "op": "CreateViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "full": "equal"
+    },
+    {
+      "id": "G.sort.update-direction",
+      "chain": "table",
+      "op": "UpdateViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.sort.create-two.1",
+      "chain": "table",
+      "op": "CreateViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.sort.create-two.2",
+      "chain": "table",
+      "op": "CreateViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.sort.destroy-two.1",
+      "chain": "table",
+      "op": "DestroyViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.sort.destroy-two.2",
+      "chain": "table",
+      "op": "DestroyViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.filter.create",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.filter.update",
+      "chain": "table",
+      "op": "UpdateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewFilter]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.filter.destroy",
+      "chain": "table",
+      "op": "DestroyViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.filter.create-relation",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "different",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.filter.create-date",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.group.create-root",
+      "chain": "table",
+      "op": "CreateViewFilterGroup",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view,viewFilter,viewFilterGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.group.create-child",
+      "chain": "table",
+      "op": "CreateViewFilterGroup",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.group.filter-a",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.group.filter-b",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.group.filter-c-in-child",
+      "chain": "table",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.group.update-root",
+      "chain": "table",
+      "op": "UpdateViewFilterGroup",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewFilterGroup]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFilterGroups",
+          "ref": "1e09 6185",
+          "ours": "6185 1e09",
+          "refPositions": " "
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.group.destroy-filter-b",
+      "chain": "table",
+      "op": "DestroyViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "lists": [
+        {
+          "view": "0ace5839",
+          "list": "viewFilterGroups",
+          "ref": "1e09 6185",
+          "ours": "6185 1e09",
+          "refPositions": " "
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.group.destroy-child-group",
+      "chain": "table",
+      "op": "DestroyViewFilterGroup",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view,viewFilter,viewFilterGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.dup.createView",
+      "chain": "table (duplicate)",
+      "op": "CreateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.dup.createManyViewFields",
+      "chain": "table (duplicate)",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 15 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "lists": [],
+      "full": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.dup.createViewFilterGroup",
+      "chain": "table (duplicate)",
+      "op": "CreateViewFilterGroup",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view,viewFilter,viewFilterGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.dup.createViewFilter",
+      "chain": "table (duplicate)",
+      "op": "CreateViewFilter",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewFilter,viewFilterGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.dup.createViewSort",
+      "chain": "table (duplicate)",
+      "op": "CreateViewSort",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view,viewSort]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.dup.destroy",
+      "chain": "table (duplicate)",
+      "op": "DestroyView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "full": "equal"
+    },
+    {
+      "id": "G.kan.createView",
+      "chain": "board",
+      "op": "CreateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (2 frames, 6 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.createManyViewFields",
+      "chain": "board",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 6 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "lists": [],
+      "full": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.groupby-owner",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (3 frames, 7 events)",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "lists": [],
+      "full": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.groupby-poc",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (3 frames, 3 events)",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.groupby-stage",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (3 frames, 7 events)",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.group-hide",
+      "chain": "board",
+      "op": "UpdateManyViewGroups",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewGroup]",
+      "lists": [],
+      "full": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.group-show",
+      "chain": "board",
+      "op": "UpdateManyViewGroups",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.group-reorder",
+      "chain": "board",
+      "op": "UpdateManyViewGroups",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 3 events)",
+      "hashes": "equal [viewGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.group-add",
+      "chain": "board",
+      "op": "CreateManyViewGroups",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view,viewGroup]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 01.FindMinimalMetadata, 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-hide-empty",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "full": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-load-limit",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-tabs",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-column-width",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-aggregate",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.opt-aggregate-clear",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "different",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,view]",
+      "lists": [
+        {
+          "view": "b9ce1764",
+          "list": "viewGroups",
+          "ref": "24a0 c43b 778d c673 2a9c 4e60",
+          "ours": "c673 2a9c 778d 24a0 c43b 4e60",
+          "refPositions": "3 4 0 1 2 99"
+        }
+      ],
+      "reads": "different: 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.kan.to-table",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "different",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.kan.to-board",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (2 frames, 6 events)",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "full": "equal"
+    },
+    {
+      "id": "G.kan.groupby-null",
+      "chain": "board",
+      "op": "UpdateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (2 frames, 6 events)",
+      "hashes": "equal [fieldMetadata,view,viewGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.kan.destroy",
+      "chain": "board",
+      "op": "DestroyView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "full": "equal"
+    },
+    {
+      "id": "G.cmp.createView",
+      "chain": "company",
+      "op": "CreateView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.cmp.createManyViewFields",
+      "chain": "company",
+      "op": "CreateManyViewFields",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 17 events)",
+      "hashes": "equal [fieldMetadata,view,viewField,viewFieldGroup]",
+      "lists": [],
+      "reads": "different: 01.FindMinimalMetadata"
+    },
+    {
+      "id": "G.cmp.field-hide",
+      "chain": "company",
+      "op": "UpdateViewField",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [viewField]",
+      "lists": [
+        {
+          "view": "a1235d5a",
+          "list": "viewFields",
+          "ref": "1cd8 acea 721f 974e bd39 3c27 756c 7391 5074 65b6 89da d0a4 0629 172c a683 6003 3359",
+          "ours": "1cd8 acea 974e bd39 3c27 756c 7391 5074 65b6 89da d0a4 0629 172c a683 6003 3359 721f",
+          "refPositions": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 15"
+        }
+      ],
+      "reads": "different: 01.FindMinimalMetadata, 03.FindAllViews.c2fbc5"
+    },
+    {
+      "id": "G.cmp.destroy",
+      "chain": "company",
+      "op": "DestroyView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "reads": "equal"
+    },
+    {
+      "id": "G.tbl.destroy",
+      "chain": "table",
+      "op": "DestroyView",
+      "ref": "ok",
+      "ours": "ok",
+      "answers": "equal",
+      "frames": "equal (1 frames, 1 events)",
+      "hashes": "equal [fieldMetadata,navigationMenuItem,objectMetadata,view,viewField,viewFieldGroup,viewFilter,viewFilterGroup,viewGroup,viewSort]",
+      "full": "equal"
+    }
+  ],
+  "startUpReads": {
+    "ref": {
+      "keyReads": [
+        {
+          "slot": "01.FindMinimalMetadata",
+          "same": false,
+          "differences": 10,
+          "collapsed": [
+            "/data/minimalMetadata/collectionHashes[i]/hash x10"
+          ],
+          "first": [
+            "/data/minimalMetadata/collectionHashes[0]/hash: \"74ed151e-b546-4985-a264-04be6404c99a\" -> \"be64f652-69d5-497e-9ba1-cfb38f942928\"",
+            "/data/minimalMetadata/collectionHashes[2]/hash: \"8ba635a4-f9cc-4bd6-91d6-d708dece931c\" -> \"f60d8fab-8e64-4f2a-8aef-5b8def1c2a63\"",
+            "/data/minimalMetadata/collectionHashes[3]/hash: \"d039e232-d05a-4fc3-8c84-6860f3cf710d\" -> \"ab1637b5-9d12-44c2-ba24-49da5ef86af0\"",
+            "/data/minimalMetadata/collectionHashes[4]/hash: \"f3953034-542b-4001-92b7-291ed92b9f28\" -> \"f0b1431d-3f8d-40fa-bc78-94d0c7ea7f1e\"",
+            "/data/minimalMetadata/collectionHashes[5]/hash: \"aaa572ac-c3ad-4bd7-8482-eff83dbcb096\" -> \"ac7c240d-05fe-4527-8b48-d3fd47c55e3f\"",
+            "/data/minimalMetadata/collectionHashes[6]/hash: \"cfb40901-acdb-4845-b043-c50a197781de\" -> \"38386a74-2c3d-408a-8eb9-3895f9cc9511\""
+          ]
+        }
+      ],
+      "adminReads": [
+        {
+          "slot": "01.FindMinimalMetadata",
+          "same": false,
+          "differences": 10,
+          "collapsed": [
+            "/data/minimalMetadata/collectionHashes[i]/hash x10"
+          ],
+          "first": [
+            "/data/minimalMetadata/collectionHashes[0]/hash: \"74ed151e-b546-4985-a264-04be6404c99a\" -> \"be64f652-69d5-497e-9ba1-cfb38f942928\"",
+            "/data/minimalMetadata/collectionHashes[2]/hash: \"8ba635a4-f9cc-4bd6-91d6-d708dece931c\" -> \"f60d8fab-8e64-4f2a-8aef-5b8def1c2a63\"",
+            "/data/minimalMetadata/collectionHashes[3]/hash: \"d039e232-d05a-4fc3-8c84-6860f3cf710d\" -> \"ab1637b5-9d12-44c2-ba24-49da5ef86af0\"",
+            "/data/minimalMetadata/collectionHashes[4]/hash: \"f3953034-542b-4001-92b7-291ed92b9f28\" -> \"f0b1431d-3f8d-40fa-bc78-94d0c7ea7f1e\"",
+            "/data/minimalMetadata/collectionHashes[5]/hash: \"aaa572ac-c3ad-4bd7-8482-eff83dbcb096\" -> \"ac7c240d-05fe-4527-8b48-d3fd47c55e3f\"",
+            "/data/minimalMetadata/collectionHashes[6]/hash: \"cfb40901-acdb-4845-b043-c50a197781de\" -> \"38386a74-2c3d-408a-8eb9-3895f9cc9511\""
+          ]
+        }
+      ]
+    },
+    "ours": {
+      "keyReads": [
+        {
+          "slot": "01.FindMinimalMetadata",
+          "same": false,
+          "differences": 10,
+          "collapsed": [
+            "/data/minimalMetadata/collectionHashes[i]/hash x10"
+          ],
+          "first": [
+            "/data/minimalMetadata/collectionHashes[0]/hash: \"70203750-77a9-4106-8a13-82cf829db7cd\" -> \"0d9c87c2-fc4f-42fe-ac05-19af65bb35e0\"",
+            "/data/minimalMetadata/collectionHashes[2]/hash: \"c33a7452-e45f-48fd-a893-4bbf60290dee\" -> \"2f14021e-5d92-4530-b785-7196aae559a2\"",
+            "/data/minimalMetadata/collectionHashes[3]/hash: \"e15ce2b5-e87d-4fa5-9ec0-2f56e7b2f32f\" -> \"890b67af-bb61-40df-b219-8420941d11a6\"",
+            "/data/minimalMetadata/collectionHashes[4]/hash: \"7eb47495-f639-48b8-bb06-f01834332d26\" -> \"3a39e52b-b988-4d60-aca6-1a6f7f370618\"",
+            "/data/minimalMetadata/collectionHashes[5]/hash: \"2d4a7e20-9ea5-4abb-9e6c-632dc1c74b8d\" -> \"7e922c14-e1f4-4e1b-8803-ca5fbd0e387a\"",
+            "/data/minimalMetadata/collectionHashes[6]/hash: \"6647cde2-5821-42a8-8afc-4cf3e2363014\" -> \"d9239883-3582-4471-9721-d2f166a38b71\""
+          ]
+        }
+      ],
+      "adminReads": [
+        {
+          "slot": "01.FindMinimalMetadata",
+          "same": false,
+          "differences": 10,
+          "collapsed": [
+            "/data/minimalMetadata/collectionHashes[i]/hash x10"
+          ],
+          "first": [
+            "/data/minimalMetadata/collectionHashes[0]/hash: \"70203750-77a9-4106-8a13-82cf829db7cd\" -> \"0d9c87c2-fc4f-42fe-ac05-19af65bb35e0\"",
+            "/data/minimalMetadata/collectionHashes[2]/hash: \"c33a7452-e45f-48fd-a893-4bbf60290dee\" -> \"2f14021e-5d92-4530-b785-7196aae559a2\"",
+            "/data/minimalMetadata/collectionHashes[3]/hash: \"e15ce2b5-e87d-4fa5-9ec0-2f56e7b2f32f\" -> \"890b67af-bb61-40df-b219-8420941d11a6\"",
+            "/data/minimalMetadata/collectionHashes[4]/hash: \"7eb47495-f639-48b8-bb06-f01834332d26\" -> \"3a39e52b-b988-4d60-aca6-1a6f7f370618\"",
+            "/data/minimalMetadata/collectionHashes[5]/hash: \"2d4a7e20-9ea5-4abb-9e6c-632dc1c74b8d\" -> \"7e922c14-e1f4-4e1b-8803-ca5fbd0e387a\"",
+            "/data/minimalMetadata/collectionHashes[6]/hash: \"6647cde2-5821-42a8-8afc-4cf3e2363014\" -> \"d9239883-3582-4471-9721-d2f166a38b71\""
+          ]
+        }
+      ]
+    }
+  },
+  "leftover": {
+    "ref": 0,
+    "ours": 0
+  },
+  "referenceRequests": 623,
+  "referenceRetries": 0,
+  "failedSignIns": {
+    "reference": 0,
+    "ours": 0
+  },
+  "bindings": 297
+}

@@ -389,6 +389,50 @@ impl Native {
             .map(|computed| Some((computed, kind)))
     }
 
+    /// Whether native writes are on (`ECK_CRM_NATIVE_WRITES=on`): a view write is served only then, and only with native
+    /// identity (it needs to know who asks).
+    pub fn writes_enabled(&self) -> bool {
+        self.writes.is_some() && self.identity.is_some()
+    }
+
+    /// Who asks, as a view write needs to know it (WP-064): the caller's permission flags and the objects it may read, from
+    /// its role as `crm-perm` computes them **per request** from the stored state; the user workspace of a session (here the
+    /// membership's id, which is the workspace member's id) or none for a key. A caller whose permissions cannot be
+    /// computed gets the reason, and the write is refused by name with it.
+    pub async fn view_caller(
+        &self,
+        auth: &Authenticated,
+    ) -> Result<crate::state::ViewCaller, String> {
+        let (computed, _) = self
+            .computed_of(&CallerSource::Authenticated(auth))
+            .await?
+            .ok_or("nobody is known to be asking")?;
+        let (user_workspace_id, workspace_id, kind) = match auth {
+            Authenticated::ApiKey { key } => (
+                None,
+                key.workspace_id.as_str().to_owned(),
+                crm_views::CallerKind::Key,
+            ),
+            Authenticated::Session { session, .. } => (
+                Some(session.membership_id.as_str().to_owned()),
+                session.workspace_id.as_str().to_owned(),
+                crm_views::CallerKind::User,
+            ),
+        };
+        Ok(crate::state::ViewCaller {
+            kind,
+            user_workspace_id,
+            workspace_id,
+            flags: computed.permission_flags.iter().cloned().collect(),
+            readable_objects: computed
+                .objects
+                .iter()
+                .filter(|o| o.can_read)
+                .map(|o| o.object_id.clone())
+                .collect(),
+        })
+    }
+
     /// Native identity, when it is on.
     pub fn identity(&self) -> Option<&Arc<Identity>> {
         self.identity.as_ref()

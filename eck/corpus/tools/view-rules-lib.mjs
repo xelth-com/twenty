@@ -18,6 +18,7 @@ export const PARTS = {
   hashes: ['Hashes'],
   events: ['Events'],
   who: ['Who'],
+  settle: ['Settle'], // WP-064 stage 2b-3: what only the live reference settles
 };
 
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -30,6 +31,7 @@ export const recordings = () => {
   const out = [];
   for (const part of Object.keys(PARTS)) {
     const dir = path.join(REC, part);
+    if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir).sort()) {
       if (!file.endsWith('.json')) continue;
       const j = readJson(path.join(dir, file));
@@ -55,7 +57,7 @@ export const recordings = () => {
 // top to bottom. So a case is placed by the first line of its function that names it (its id, or its id without the prefix of the
 // helper that adds one); the cases the tool makes with `mkView` (`<base>.createView`, `<base>.createManyViewFields`) by the line of
 // `<base>`, the view first. A case that cannot be placed is returned apart, never guessed.
-const PREFIXES = ['M.life.', 'M.probe.', 'M2.', 'M.fix.', 'G.', 'E.', 'H.kind.', 'H.', 'V.', 'W.'];
+const PREFIXES = ['S.', 'M.life.', 'M.probe.', 'M2.', 'M.fix.', 'G.', 'E.', 'H.kind.', 'H.', 'V.', 'W.'];
 
 export const planOrder = (cases) => {
   const src = fs.readFileSync(TOOL, 'utf8').split('\n');
@@ -103,7 +105,7 @@ export const planOrder = (cases) => {
     placed.push({ c, key: [pos[0], pos[1], sub] });
   }
   placed.sort((x, y) => x.key[0] - y.key[0] || x.key[1] - y.key[1] || x.key[2] - y.key[2] || (x.c.case < y.c.case ? -1 : 1));
-  return { ordered: placed.map((p) => p.c), unplaced };
+  return { ordered: placed.map((p) => p.c), keys: placed.map((p) => p.key), unplaced, range };
 };
 
 // ---- the stored state, replayed from the recorded answers ---------------------------------------------------------------------------
@@ -259,6 +261,77 @@ export const corpusCases = () => {
       const view = world.views.get(viewId);
       out.push({ ...c, before, viewKey: view ? (view.key ?? null) : undefined, viewSeen: Boolean(view) });
       applyRecorded(world, c);
+    }
+  }
+  return out;
+};
+
+// ---- the sanctioned observation on an INDEX view (WP-064 stage 2b-3, `--part index`; again in 2b-3b with a second session) -----------------------
+// Two series of recordings in `index/`: `I.*` (runs ix001, ix002: the requests and answers) and `I2.*` (run ix003: the same three kinds with
+// a second signed-in session listening and the hashes read after each write: `I2.<kind>.events.json`, `I2.<kind>.hashes.json`).
+const SERIES = [
+  // [prefix, kind of request, key of the input, case name of the probe, case name of the write-back]
+  ['I', 'rename', 'name'], ['I', 'icon', 'icon'], ['I', 'compact', 'isCompact'],
+  ['I2', 'rename', 'name'], ['I2', 'icon', 'icon'], ['I2', 'compact', 'isCompact'],
+];
+/** The keys of an object by length, then bytes: the order the reference's jsonb column gives them back (a copy of `rows::jsonb_order`). */
+export const jsonbOrder = (v) => {
+  if (Array.isArray(v)) return v.map(jsonbOrder);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.length - b.length || (Buffer.from(a).compare(Buffer.from(b)))).map(([k, x]) => [k, jsonbOrder(x)]));
+  return v;
+};
+/** The frames of one write of the second session of `I2.*`: the `next` frames that carry events, each as its list of events. */
+const framesOfIndex = (list) => (list ?? []).filter((f) => f.event === 'next').map((f) => f.data?.data?.onEventSubscription?.metadataEvents ?? []).filter((e) => e.length);
+
+/**
+ * The cases of `index/`: updateView on the one INDEX view of the sanctioned observation, in the order the tool sent them (each probe and its
+ * write-back), each with the stored state it MET - not a replay of the answers: an answer shows the resolved view (the override applied),
+ * and the stored row keeps the base values and the overrides apart. A probe met the view as read just before it (`I.before.json` for the
+ * first, `I.<kind>.expected.json` / `I2.<kind>.expected.json` `viewBefore`: GraphQL view and flat row (REST), which carries `overrides`);
+ * a write-back met that view with the override entry the probe left: for `I2.*` the whole `overrides` after the probe as its recorded event
+ * shows it (`diff.overrides.after`), for `I.*` (no second session then) the entry before plus the probed key, which is what every
+ * `I2.*` probe shows the reference doing. `frames` are the frames of the second session (`I2.*` only). `[]` while not recorded.
+ */
+export const indexCases = () => {
+  const dir = path.join(REC, 'index');
+  if (!fs.existsSync(path.join(dir, 'I.before.json'))) return [];
+  const out = [];
+  const stored = (g, flat, overrides) => {
+    // the stored row: the GraphQL view with the base values of the flat row for the keys an override may cover, and the overrides apart
+    const view = { ...g, name: flat.name, icon: flat.icon, isCompact: flat.isCompact };
+    if (overrides && typeof overrides === 'object') { view.overrides = overrides; view.universalOverrides = overrides; } else { delete view.overrides; delete view.universalOverrides; }
+    return view;
+  };
+  for (const [prefix, kind, key] of SERIES) {
+    const probeFile = path.join(dir, `${prefix}.${kind === 'compact' ? 'compact' : kind}.json`);
+    if (!fs.existsSync(probeFile)) continue;
+    const probe = readJson(probeFile);
+    const backFile = path.join(dir, `${prefix}.${kind}.back.json`);
+    const back = fs.existsSync(backFile) ? readJson(backFile) : null;
+    const expectedFile = path.join(dir, `${prefix}.${kind}.expected.json`);
+    const first = readJson(path.join(dir, 'I.before.json'));
+    const start = fs.existsSync(expectedFile) ? readJson(expectedFile).viewBefore : { graphql: first.view, flat: first.flatRow };
+    const flat = start.flatRow ?? start.flat;
+    const events = prefix === 'I2' ? readJson(path.join(dir, `${prefix}.${kind}.events.json`)) : null;
+    const app = start.graphql.applicationId;
+    const overridesBefore = flat.overrides ?? null;
+    const world = (view) => { const w = new World(); w.putView(view); return w; };
+    const mk = (j, file, view, frames) => {
+      const c = { part: 'index', file: `index/${file}`, case: j.case, caller: 'admin', op: j.request.operationName, variables: j.request.variables ?? {}, status: j.response.status, body: j.response.body, title: j.title };
+      return { ...c, before: slice(world(view), c), viewKey: start.graphql.key ?? null, viewSeen: true, frames };
+    };
+    out.push(mk(probe, path.basename(probeFile), stored(start.graphql, flat, overridesBefore), events ? framesOfIndex(events.probe.frames) : undefined));
+    if (back) {
+      let after;
+      if (events) {
+        const ev = events.probe.frames.flatMap((f) => f.data?.data?.onEventSubscription?.metadataEvents ?? []).find((e) => e.metadataName === 'view');
+        after = ev?.properties?.diff?.overrides?.after;
+      } else {
+        const entry = { ...(overridesBefore?.[app] ?? {}) };
+        entry[key] = probe.request.variables.input[key];
+        after = { ...(overridesBefore ?? {}), [app]: jsonbOrder(entry) };
+      }
+      out.push(mk(back, path.basename(backFile), stored(start.graphql, flat, after ? jsonbOrder(after) : null), events ? framesOfIndex(events.back.frames) : undefined));
     }
   }
   return out;

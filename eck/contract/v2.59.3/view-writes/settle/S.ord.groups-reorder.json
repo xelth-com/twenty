@@ -1,0 +1,86 @@
+{
+  "case": "S.ord.groups-reorder",
+  "caller": "admin (Admin)",
+  "title": "UpdateManyViewGroups: three groups at once (positions 10, 11 and 5, in the input order third, second, fifth)",
+  "tags": [
+    "UpdateManyViewGroups",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "315f6005-b02e-4ad3-b858-86540531a081",
+          "update": {
+            "isVisible": true,
+            "position": 10,
+            "fieldValue": "MEETING"
+          }
+        },
+        {
+          "id": "9a71219b-0fc1-4148-a462-d1cedcae843f",
+          "update": {
+            "isVisible": true,
+            "position": 11,
+            "fieldValue": "SCREENING"
+          }
+        },
+        {
+          "id": "00e6505b-9cba-4822-9c01-22f7b1e627e8",
+          "update": {
+            "isVisible": true,
+            "position": 5,
+            "fieldValue": "CUSTOMER"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateManyViewGroups": [
+          {
+            "id": "315f6005-b02e-4ad3-b858-86540531a081",
+            "isVisible": true,
+            "fieldValue": "MEETING",
+            "position": 10,
+            "viewId": "4fb96d28-47e8-4494-891c-eb162d8d87cc",
+            "createdAt": "2026-11-22T11:47:12.694Z",
+            "updatedAt": "2026-11-22T11:47:17.109Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "9a71219b-0fc1-4148-a462-d1cedcae843f",
+            "isVisible": true,
+            "fieldValue": "SCREENING",
+            "position": 11,
+            "viewId": "4fb96d28-47e8-4494-891c-eb162d8d87cc",
+            "createdAt": "2026-11-22T11:47:12.694Z",
+            "updatedAt": "2026-11-22T11:47:17.109Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "00e6505b-9cba-4822-9c01-22f7b1e627e8",
+            "isVisible": true,
+            "fieldValue": "CUSTOMER",
+            "position": 5,
+            "viewId": "4fb96d28-47e8-4494-891c-eb162d8d87cc",
+            "createdAt": "2026-11-22T11:47:12.694Z",
+            "updatedAt": "2026-11-22T11:47:17.109Z",
+            "deletedAt": null,
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

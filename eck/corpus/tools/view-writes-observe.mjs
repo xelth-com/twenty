@@ -47,7 +47,7 @@ const SCRATCH = path.resolve(opt('scratch', path.join(os.tmpdir(), 'wp064a-snaps
 const RUN = opt('run', Date.now().toString(36).slice(-5));
 const LEDGER = path.resolve(opt('ledger', path.join(os.tmpdir(), 'wp064a-ledger.jsonl')));
 const LABEL = opt('label', '');
-const PREFIX = 'eck-wp064a-';
+const PREFIX = opt('prefix', 'eck-wp064a-'); // WP-064 stage 2b-3 runs with --prefix eck-wp064b-
 const MARK = `${PREFIX}${RUN}`;
 L.setPerMinute(Number(opt('per-minute', '45')));
 if (!PART_ARG) throw new Error('usage: view-writes-observe.mjs --key-file <file> --part <schema|gestures|mutations|effects|hashes|events|who|rest|state|cleanup|all> [--dry]');
@@ -263,7 +263,7 @@ const destroyAll = async ({ scan = false } = {}) => {
     for (const who of scanners) {
       const vs = await listViews(who);
       if (!vs) { console.error(`  cannot list views as ${who}`); continue; }
-      for (const v of vs) if (String(v.name).startsWith(PREFIX)) { ids.add(v.id); allowed.add(v.id); mineViews.add(v.id); if (!owner.has(v.id)) owner.set(v.id, who); }
+      for (const v of vs) if (String(v.name).startsWith(PREFIX) && v.id !== INDEX_VIEW) { ids.add(v.id); allowed.add(v.id); mineViews.add(v.id); if (!owner.has(v.id)) owner.set(v.id, who); }
     }
   }
   for (const id of ids) {
@@ -1282,9 +1282,202 @@ const partRest = async () => {
 // =====================================================================================================================================
 // main
 // =====================================================================================================================================
-const PARTS = { schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
-const WRITING = new Set(['gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
-const NEED = { refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
+// ---- settle (WP-064 stage 2b-3): what only the live reference settles ----------------------------------------------------------------------------
+// (a) the hash row of a plain createManyViewFields on a view that exists; (b) the order of the DELETED events of the cascades other than a
+// group-by change made on its own (a switch to a table, the group-by taken away, a filter group that holds two filters, a board that holds
+// groups made later, whose positions are not the order they were made in); (c) the physical order of the nested lists after a multi-row write.
+// A second session (the member) holds a stream; the frames each write put on it are recorded per case (`settle/<case>.frames.json`).
+const listsOf = (v) => Object.fromEntries(['viewFields', 'viewGroups', 'viewFilters', 'viewFilterGroups', 'viewSorts'].map((k) => [k, arr(v?.[k]).map((x) => x.id)]));
+const partSettle = async () => {
+  setPart('settle');
+  await discover();
+  const A = 'admin';
+  if (DRY) { console.log('  [dry] settle'); return; }
+  const stream = await openStream('member');
+  await sleep(2500);
+  const framesSince = (n) => stream.frames.slice(n).filter((f) => f.event === 'next').map((f) => f.data?.data?.onEventSubscription?.metadataEvents ?? []).filter((e) => e.length);
+  const go = async (id, title, docName, variables, { full = false, tags = [] } = {}) => {
+    const n = stream.frames.length;
+    const x = await step(A, id, title, docName, variables, { full, tags: ['settle', ...tags] });
+    await sleep(2200);
+    if (!x.err) saveJson(`settle/${id}.frames.json`, { case: id, caller: 'member (Member, a second session)', note: 'the metadataEvents of every frame the second session received after this write (empty frames left out)', frames: framesSince(n) });
+    return x;
+  };
+  const order = async (id, after, viewId) => {
+    const r = await L.gql(tok(A), ALLVIEWS.query, ALLVIEWS.variables, { route: '/metadata', operationName: 'FindAllViews' });
+    const lists = listsOf((r.body?.data?.getViews ?? []).find((v) => v.id === viewId));
+    saveJson(`settle/${id}.lists.json`, { case: id, after, note: 'the nested lists of the view as FindAllViews answers them (ids, in the order the answer has them)', lists });
+    return lists;
+  };
+  const stage = F('opportunity', 'stage');
+  const mkIn = (f, viewId) => ({ id: fresh(), fieldMetadataId: f.fieldMetadataId, position: f.position, isVisible: f.isVisible, isCanonical: f.isCanonical, size: f.size, aggregateOperation: f.aggregateOperation, viewFieldGroupId: f.viewFieldGroupId, viewId });
+  const viewInput = (id, tag, obj, type, extra = {}) => { viewNo += 1; return { input: { id, name: `${MARK}-${viewNo}-${tag}`, icon: type === 'KANBAN' ? 'IconLayoutKanban' : 'IconTable', key: null, type, objectMetadataId: X.obj[obj].id, visibility: 'WORKSPACE', ...extra } }; };
+
+  // (a) a plain createManyViewFields on a view that exists
+  const T = newViewId(A);
+  await go('S.cmvf.createView', 'createView TABLE on person, no fields', 'CreateView', viewInput(T, 'cmvf', 'person', 'TABLE'), { full: true });
+  const src = sortedFields(X.src.person);
+  await go('S.cmvf.plain', 'createManyViewFields: five fields on the view that exists (a plain one)', 'CreateManyViewFields', { inputs: src.slice(0, 5).map((f) => mkIn(f, T)) }, { full: true });
+  await order('S.ord.fields-created', 'S.cmvf.plain', T);
+  await go('S.cmvf.one', 'createManyViewFields: one more field, plain (isCanonical true), on a view that has fields', 'CreateManyViewFields', { inputs: [mkIn(src[5], T)] }, { full: true });
+
+  // (b) cascades on a board whose groups were not all made together
+  const K = newViewId(A);
+  await go('S.cas.createView', 'createView KANBAN with the group-by Stage (the server makes the groups)', 'CreateView', viewInput(K, 'cas', 'opportunity', 'KANBAN', { mainGroupByFieldMetadataId: stage }));
+  let late = 0;
+  const addLate = (id) => { late += 1; return go(id, 'two groups made by hand (createManyViewGroups): positions -1 and 2.5, after the others', 'CreateManyViewGroups', { inputs: [{ id: fresh(), fieldValue: `LATE_${late}_A`, isVisible: true, position: -1, viewId: K }, { id: fresh(), fieldValue: `LATE_${late}_B`, isVisible: true, position: 2.5, viewId: K }] }); };
+  await addLate('S.cas.group-add-1');
+  await go('S.cas.groupby-owner', 'group-by Owner: every group destroyed, new ones made', 'UpdateView', { id: K, input: { mainGroupByFieldMetadataId: F('opportunity', 'owner') } });
+  await addLate('S.cas.group-add-2');
+  await go('S.cas.groupby-null', 'the group-by taken away on a board that holds groups made later', 'UpdateView', { id: K, input: { mainGroupByFieldMetadataId: null } });
+  await go('S.cas.groupby-stage', 'group-by Stage again', 'UpdateView', { id: K, input: { mainGroupByFieldMetadataId: stage } });
+  await addLate('S.cas.group-add-3');
+  await go('S.cas.to-table', 'switch the board to a table: the groups are destroyed', 'UpdateView', { id: K, input: { type: 'TABLE', icon: 'IconTable', mainGroupByFieldMetadataId: null } });
+  const back = await go('S.cas.to-board', 'switch the table back to a board with the group-by Stage', 'UpdateView', { id: K, input: { type: 'KANBAN', icon: 'IconLayoutKanban', mainGroupByFieldMetadataId: stage } });
+  // (c) a multi-row update: three groups in one UpdateManyViewGroups, in an order that is neither their positions' nor their ids'
+  const gs = sortedFields(arr(back.data?.viewGroups));
+  if (gs.length >= 5) {
+    await order('S.ord.groups-before', 'S.cas.to-board', K);
+    await go('S.ord.groups-reorder', 'UpdateManyViewGroups: three groups at once (positions 10, 11 and 5, in the input order third, second, fifth)', 'UpdateManyViewGroups', { inputs: [[gs[2], 10], [gs[1], 11], [gs[4], 5]].map(([g, p]) => ({ id: g.id, update: { isVisible: g.isVisible, position: p, fieldValue: g.fieldValue } })) });
+    await order('S.ord.groups-after', 'S.ord.groups-reorder', K);
+  }
+  await addLate('S.cas.group-add-4');
+  await go('S.cas.destroy-board', 'destroyView of a board that holds groups made later', 'DestroyView', { id: K }, { full: true });
+
+  // (b) a filter group that holds two filters
+  const T2 = newViewId(A);
+  await go('S.cas.tbl.createView', 'createView TABLE on person, no fields', 'CreateView', viewInput(T2, 'cas-tbl', 'person', 'TABLE'));
+  const grp = await go('S.cas.fg.create', 'a filter group', 'CreateViewFilterGroup', { input: { id: fresh(), viewId: T2, logicalOperator: 'AND', positionInViewFilterGroup: 0 } });
+  if (grp.data) {
+    await go('S.cas.fg.filter-1', 'a filter inside the group', 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: T2, value: 'a', operand: 'CONTAINS', viewFilterGroupId: grp.data.id, positionInViewFilterGroup: 0, subFieldName: null } });
+    await go('S.cas.fg.filter-2', 'a second filter inside the group', 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'intro'), viewId: T2, value: 'b', operand: 'CONTAINS', viewFilterGroupId: grp.data.id, positionInViewFilterGroup: 1, subFieldName: null } });
+    await go('S.cas.fg.destroy', 'destroyViewFilterGroup of a group that holds two filters', 'DestroyViewFilterGroup', { id: grp.data.id }, { full: true });
+  }
+  await go('S.cas.tbl.destroy', 'destroyView of the table', 'DestroyView', { id: T2 });
+  await sleep(1500);
+  stream.close();
+};
+
+// ---- index (WP-064 stage 2b-3, observed again in 2b-3b): the one sanctioned observation on an INDEX view ---------------------------------------------
+// The specification's paragraph (WP-064, stage 2b): on ONE view with key INDEX, each kind of updateView the frontend sends that the corpus does
+// not already show (rename, icon, compact, the board options that apply), each immediately written back to its recorded value; never
+// destroyView, never a type or visibility change. The view is the default table of the custom object `rocket` ("All Rockets"), an object no
+// other part uses. It is the ONLY id this part may name. None of the 38 INDEX views of this workspace is a board, so no board option applies.
+//
+// Stage 2b-3 (runs ix001, ix002) observed the three kinds and left an override on the view (a rename of an INDEX view is written into
+// `overrides` / `universalOverrides`, keyed by the custom application; the base name stays). Stage 2b-3b (the supervisor's decision after the
+// first live run) observes them once more, **with a second signed-in session listening to the event stream and the collection hashes read
+// after each write**, to settle the event and the hash row of an INDEX write. The override of the first rename is now on the view, so a rename
+// and its write-back leave the view exactly as found. Before each probe the tool states the expected after-state (**the view exactly as found:
+// GraphQL view and flat row, overrides included, equal beyond `updatedAt`**) and checks it right after the write-back; anything else (another
+// key, another value, an error answer, a failed write-back) stops everything at once: the second session is signed out and no further request
+// is sent. No attempt is ever made to clear an override. The recordings are `index/I2.*`: the requests (`I2.<kind>`, `I2.<kind>.back`), the
+// frames of the second session (`I2.<kind>.events.json`), the hash tokens before, after the probe and after the write-back
+// (`I2.<kind>.hashes.json`), the state before each probe (`I2.<kind>.expected.json`) and the proof (`I2.summary.<kinds>.json`).
+const INDEX_VIEW = '3d9c59e9-1ed6-48f2-bf86-78ca3adcd425';
+const INDEX_ALLOWED_KEYS = new Set(['name', 'icon', 'isCompact']);
+const partIndex = async () => {
+  setPart('index');
+  if (DRY) { console.log('  [dry] index'); return; }
+  allowed.add(INDEX_VIEW); // the guard's only exception; deliberately NOT in mineViews: nothing may ever destroy it
+  const A = 'admin';
+  const kinds = opt('index-kinds', 'rename,icon,compact').split(',');
+  let stream = null;
+  const stop = async (why) => {
+    console.error(`\n*** INDEX VIEW ${INDEX_VIEW}: ${why}\n*** STOPPED: no further request is sent. The view may differ from what it was; its values before are in index/I2.before.json.`);
+    try { if (stream) stream.close(); } catch { /* closed */ }
+    try { await closeSessions(); } catch { /* the sessions are the tool's own */ }
+    process.exit(3);
+  };
+  const readWhole = async () => {
+    const g = await L.gql(tok(A), D.GetView.query, { id: INDEX_VIEW }, { route: '/metadata', operationName: 'GetView' });
+    const k = await L.rest(tok('key'), 'GET', `/metadata/views/${INDEX_VIEW}`);
+    return { graphql: g.body?.data?.getView ?? null, rest: k.body?.data ?? k.body ?? null, restStatus: k.status };
+  };
+  const strip = (x) => JSON.parse(JSON.stringify(x ?? null, (k, v) => (k === 'updatedAt' ? undefined : v)));
+  /** The expected after-state of a probe and its write-back: the view exactly as found, `updatedAt` excepted; null when it is. */
+  const exactlyAsFound = (found, now) => {
+    if (JSON.stringify(strip(now.graphql)) !== JSON.stringify(strip(found.graphql))) return 'the GraphQL view is not the view as found (beyond updatedAt)';
+    if (JSON.stringify(strip(now.rest)) !== JSON.stringify(strip(found.rest))) return 'the flat row is not the row as found (beyond updatedAt; overrides included)';
+    return null;
+  };
+  const changed = (x, y) => [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => x[k] !== y[k]).sort();
+  const key0 = await snapshot('key'); const adm0 = await snapshot('admin');
+  const start = await readWhole();
+  const v0 = start.graphql;
+  if (!v0 || v0.key !== 'INDEX' || v0.type !== 'TABLE' || v0.visibility !== 'WORKSPACE' || v0.deletedAt) throw new Error(`the view ${INDEX_VIEW} is not a live INDEX table of WORKSPACE visibility: nothing written`);
+  saveJson('index/I2.before.json', { case: 'I2.before', note: 'the view as read before the first write of the second observation (stage 2b-3b): GraphQL (ViewFragment, as the frontend reads it) and the flat row (REST); the override of the first rename is on it', view: start.graphql, flatRow: start.rest });
+  console.log(`  INDEX view ${INDEX_VIEW}: ${JSON.stringify(v0.name)}, ${v0.type}, ${v0.visibility}, icon ${v0.icon}, isCompact ${v0.isCompact}; overrides ${JSON.stringify(start.rest?.overrides ?? null)}`);
+  // the second signed-in session, listening
+  const s2 = await L.signIn(L.CALLERS.admin.email);
+  if (!s2.token) throw new Error(`sign-in of the second session failed: ${s2.error}`);
+  registerSecret(s2.token); registerSecret(s2.cookie);
+  sess.admin2 = s2;
+  stream = await openStream('admin2');
+  await sleep(3000);
+  console.log(`  second session's stream: status ${stream.status}`);
+  if (stream.status !== 200) throw new Error('the event stream of the second session did not open: nothing written');
+  const framesOf = (from) => JSON.parse(JSON.stringify(stream.frames.slice(from)).split(stream.streamId).join('<eventStreamId>'));
+  const all = {
+    rename: ['rename', { name: `Rockets (${MARK})` }, { name: v0.name }],
+    icon: ['icon', { icon: 'IconStar' }, { icon: v0.icon }],
+    compact: ['compact', { isCompact: !v0.isCompact }, { isCompact: v0.isCompact }],
+  };
+  const probes = kinds.map((k) => all[k]).filter(Boolean);
+  const written = [];
+  let hashes = (await minimal()).hashes;
+  for (const [kind, probe, back] of probes) {
+    for (const k of [...Object.keys(probe), ...Object.keys(back)]) if (!INDEX_ALLOWED_KEYS.has(k)) await stop(`the key ${k} is not one of the kinds this part may send`);
+    const expectation = { kind, probe, writeBack: back, expect: 'after the write-back the view is exactly as found (I2.before.json): the GraphQL view and the flat row equal beyond updatedAt, overrides / universalOverrides included' };
+    saveJson(`index/I2.${kind}.expected.json`, { case: `I2.${kind}.expected`, ...expectation, viewBefore: { graphql: start.graphql, flatRow: start.rest } });
+    console.log(`  expected after I2.${kind}: ${expectation.expect}`);
+    const from0 = stream.frames.length;
+    const w = await send(A, `I2.${kind}`, `updateView ${kind} on the INDEX view (second observation, a second session listening)`, 'UpdateView', { id: INDEX_VIEW, input: probe }, { tags: ['index', kind, 'second-observation'] });
+    written.push({ kind, probe: w.err ? `refused: ${errLine(w)}` : 'accepted' });
+    say(`I2.${kind}`, w);
+    if (w.err) await stop(`the probe ${kind} was answered with an error: ${errLine(w)}`);
+    await sleep(2500);
+    const from1 = stream.frames.length;
+    const afterProbe = (await minimal()).hashes;
+    // immediately written back
+    const b = await send(A, `I2.${kind}.back`, `updateView ${kind} on the INDEX view: written back to the value read before (second observation)`, 'UpdateView', { id: INDEX_VIEW, input: back }, { tags: ['index', kind, 'back', 'second-observation'] });
+    say(`I2.${kind}.back`, b);
+    if (b.err || !b.data) await stop(`the write-back of ${kind} was not accepted: ${errLine(b)}`);
+    for (const [k, v] of Object.entries(back)) if (b.data[k] !== v) await stop(`the write-back of ${kind} answered ${k}=${JSON.stringify(b.data[k])}, not ${JSON.stringify(v)}`);
+    const now = await readWhole();
+    const why = exactlyAsFound(start, now);
+    if (why) await stop(`after the write-back of ${kind}: ${why}`);
+    await sleep(2500);
+    const afterBack = (await minimal()).hashes;
+    saveJson(`index/I2.${kind}.events.json`, { case: `I2.${kind}.events`, note: 'the frames the second signed-in session received: from just before the probe until its hashes were read (probe), and from the write-back until its hashes were read (back); comment frames are the stream\'s keep-alive', view: INDEX_VIEW, probe: { request: { id: INDEX_VIEW, input: probe }, frames: framesOf(from0).slice(0, from1 - from0) }, back: { request: { id: INDEX_VIEW, input: back }, frames: framesOf(from1) } });
+    saveJson(`index/I2.${kind}.hashes.json`, { case: `I2.${kind}.hashes`, note: 'the collection hashes (FindMinimalMetadata) read before the probe, after it, and after the write-back; moved = the collections whose token differs from the read before', before: hashes, afterProbe, afterBack, movedByProbe: changed(hashes, afterProbe), movedByBack: changed(afterProbe, afterBack) });
+    console.log(`  I2.${kind}: hashes moved by the probe [${changed(hashes, afterProbe)}], by the write-back [${changed(afterProbe, afterBack)}]; frames with data: probe ${framesOf(from0).slice(0, from1 - from0).filter((f) => f.data).length}, back ${framesOf(from1).filter((f) => f.data).length}`);
+    written[written.length - 1].hashesMovedByProbe = changed(hashes, afterProbe);
+    written[written.length - 1].hashesMovedByBack = changed(afterProbe, afterBack);
+    hashes = afterBack;
+  }
+  stream.close();
+  const key1 = await snapshot('key'); const adm1 = await snapshot('admin');
+  const rowsKey = compareSnapshots(key0, key1); const rowsAdm = compareSnapshots(adm0, adm1);
+  const okPath = (p) => /updatedAt/.test(p) || /collectionHashes\[i\]\/hash/.test(p);
+  const odd = [...rowsKey.map((x) => ({ ...x, who: 'key' })), ...rowsAdm.map((x) => ({ ...x, who: 'admin' }))].filter((x) => !x.same).map((x) => ({ who: x.who, slot: x.slot, differences: x.differences, paths: x.collapsed }));
+  const bad = odd.filter((x) => x.paths.some((p) => !okPath(p)));
+  for (const o of odd) console.log(`  differs (${o.who}) ${o.slot}: ${o.differences} paths: ${o.paths.join('; ')}`);
+  const end = await readWhole();
+  saveJson(`index/I2.summary.${kinds.join('-')}.json`, {
+    case: `I2.summary.${kinds.join('-')}`, view: INDEX_VIEW, object: 'rocket', note: 'the proof of this run of the second observation: every probe left the view exactly as found (stated before each probe, checked after each write-back); the 19 start-up reads as the key and as admin, before and after, differ only in updatedAt and hash tokens',
+    kinds: written, boardOptions: 'none apply: this view, like every INDEX view of the workspace, is a TABLE; the frontend sends board options on boards only',
+    viewAtTheEndIsTheViewAsFound: exactlyAsFound(start, end) === null,
+    startUpReadsThatDiffer: odd, onlyUpdatedAtAndHashTokens: bad.length === 0,
+  });
+  console.log(`  proof: every probe left the view exactly as found; start-up reads differ only in updatedAt and hash tokens: ${bad.length === 0}`);
+  if (exactlyAsFound(start, end)) throw new Error('the view at the end is not the view as found');
+  if (bad.length) throw new Error('a start-up read differs beyond updatedAt and hash tokens');
+};
+
+const PARTS = { settle: partSettle, index: partIndex, schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
+const WRITING = new Set(['settle', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
+const NEED = { settle: ['member', 'key'], index: ['key'], refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
 const ALL = ['schema', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest'];
 
 const main = async () => {

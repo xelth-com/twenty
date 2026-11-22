@@ -155,7 +155,18 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             .ids
             .iter()
             .filter(|i| files.config.root(&i.field).is_some_and(|r| r.import))
-            .map(|i| counts.get(&i.entity).copied().unwrap_or(0))
+            .map(|i| {
+                // the views are rows now, not entities: counted from the rows
+                counts.get(&i.entity).copied().unwrap_or_else(|| {
+                    done.fetch
+                        .state
+                        .views
+                        .rows
+                        .keys()
+                        .filter(|(k, _)| crm_state::viewstate::type_of(*k) == i.entity)
+                        .count()
+                })
+            })
             .sum();
         let plain = files
             .config
@@ -201,7 +212,9 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             .left_out
             .iter()
             .any(|l| l == "root objectRecordCounts"));
-        let (entities, roots) = read_state_rows(&store).await.unwrap();
+        let stored = read_state_rows(&store).await.unwrap();
+        assert_eq!(stored.format, 2);
+        let (entities, roots) = (stored.entities.clone(), stored.roots.clone());
         assert!(entities
             .iter()
             .all(|(_, _, doc)| !doc.contains("\"workspaceMembers\":")
@@ -214,6 +227,13 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             "the origin, never the path"
         );
         assert_eq!(mark.entities as usize, entities.len());
+        assert_eq!((mark.format, mark.revision), (2, 0));
+        assert_eq!(mark.view_rows as usize, stored.view_rows.len());
+        assert!(!stored.view_rows.is_empty(), "the views are rows");
+        assert!(stored
+            .entities
+            .iter()
+            .all(|(t, _, _)| t != "View" && t != "ViewField"));
         assert!(mark.stale.is_none());
 
         // --verify: the same requests again, compared with the store
@@ -221,6 +241,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
         assert!(verified.is_clean(), "{:?}", verified.differences);
         assert_eq!(verified.entities_compared, entities.len());
         assert_eq!(verified.roots_compared, roots.len());
+        assert_eq!(verified.view_rows_compared, stored.view_rows.len());
 
         // a second import changes nothing
         let again = import_state(
@@ -236,7 +257,11 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
         .written
         .unwrap();
         assert_eq!((again.created, again.updated, again.removed), (0, 0, 0));
-        assert_eq!(again.unchanged, entities.len() + roots.len());
+        // the entities, the roots, the view rows and the control row
+        assert_eq!(
+            again.unchanged,
+            entities.len() + roots.len() + stored.view_rows.len() + 1
+        );
         let _ = fetch_state;
     });
 }
@@ -260,18 +285,20 @@ fn a_difference_is_found_by_verify() {
         .await
         .unwrap();
         // the store changes behind the importer's back
-        let (mut entities, roots) = read_state_rows(&store).await.unwrap();
-        let victim = entities.iter_mut().find(|(t, _, _)| t == "Skill").unwrap();
+        let mut stored = read_state_rows(&store).await.unwrap();
+        let victim = stored
+            .entities
+            .iter_mut()
+            .find(|(t, _, _)| t == "Skill")
+            .unwrap();
         victim.2 = victim.2.replacen("\"name\":", "\"nome\":", 1);
-        let mut import = crm_store::StateImport {
-            entities,
-            roots,
-            reference: files.config.reference.clone(),
-            source: "http://127.0.0.1:3411".into(),
-            at: "2026-11-20T10:30:00.000000Z".into(),
-            left_out: vec![],
-        };
-        import.entities.sort();
+        let import = crm_store::StateImport::from_stored(
+            stored,
+            files.config.reference.clone(),
+            "http://127.0.0.1:3411".into(),
+            "2026-11-20T10:30:00.000000Z".into(),
+            vec![],
+        );
         crm_store::Store::replace_state(&store, import)
             .await
             .unwrap();
@@ -280,5 +307,179 @@ fn a_difference_is_found_by_verify() {
         assert_eq!(verified.differences.len(), 1, "{:?}", verified.differences);
         assert_eq!(verified.differences[0].0, "entity");
         assert!(verified.differences[0].1.starts_with("Skill/"));
+    });
+}
+
+/// The REST lists of the views as the reference serves them: `/rest/metadata/<route>?limit=N[&starting_after=<id>]`,
+/// cursor pages ordered by id, `{pageInfo, totalCount, data}`; every row carries keys that are not keys of the flat row.
+struct WithRest {
+    inner: Recorded,
+    rows: std::collections::BTreeMap<String, Vec<Value>>,
+    /// Says `totalCount` is one more than the rows there are.
+    lie_total: bool,
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+#[async_trait]
+impl TwentyApi for WithRest {
+    async fn post(
+        &self,
+        endpoint: Endpoint,
+        query: &str,
+        variables: Value,
+    ) -> Result<Value, ApiError> {
+        self.inner.post(endpoint, query, variables).await
+    }
+
+    async fn rest_get(&self, path: &str) -> Result<Option<Value>, ApiError> {
+        self.calls.lock().unwrap().push(path.to_string());
+        let (route, query) = path
+            .strip_prefix("/rest/metadata/")
+            .and_then(|p| p.split_once('?'))
+            .expect("a list route with a query");
+        let param = |name: &str| {
+            query
+                .split('&')
+                .find_map(|kv| kv.strip_prefix(&format!("{name}=")))
+        };
+        let limit: usize = param("limit").expect("a limit").parse().unwrap();
+        let rows = self.rows.get(route).expect("a known route");
+        let start = match param("starting_after") {
+            Some(cursor) => rows.iter().position(|r| r["id"] == cursor).unwrap() + 1,
+            None => 0,
+        };
+        let end = (start + limit).min(rows.len());
+        let page = &rows[start..end];
+        Ok(Some(json!({
+            "pageInfo": {
+                "hasNextPage": end < rows.len(),
+                "hasPreviousPage": start > 0,
+                "startCursor": page.first().map(|r| r["id"].clone()),
+                "endCursor": page.last().map(|r| r["id"].clone()),
+            },
+            "totalCount": rows.len() + usize::from(self.lie_total && route == "views"),
+            "data": page,
+        })))
+    }
+}
+
+/// The rows of the state a GraphQL-only import made, as the REST lists would serve them.
+fn rest_of(state: &crm_state::norm::State) -> std::collections::BTreeMap<String, Vec<Value>> {
+    let mut by_route: std::collections::BTreeMap<String, Vec<Value>> = Default::default();
+    for kind in crm_state::viewstate::KINDS {
+        by_route.entry(format!("{}s", kind.name())).or_default();
+    }
+    for r in state.to_stored().view_rows {
+        let mut row: Value = serde_json::from_str(&r.text).unwrap();
+        // keys of the REST row that are not keys of the flat row (the id lists of the children)
+        row["viewFieldIds"] = json!([]);
+        row["navigationMenuItemIds"] = json!([]);
+        by_route.get_mut(&format!("{}s", r.kind)).unwrap().push(row);
+    }
+    for rows in by_route.values_mut() {
+        rows.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+    }
+    by_route
+}
+
+#[test]
+fn the_rest_lists_are_read_page_by_page_and_agree() {
+    run(async {
+        let files = StateFiles::load(&eck()).unwrap();
+        let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
+            .await
+            .unwrap();
+        assert!(plain.rest.is_empty(), "a mock with no REST routes");
+        let api = WithRest {
+            inner: Recorded::new(files.schema.clone()),
+            rows: rest_of(&plain.state),
+            lie_total: false,
+            calls: Default::default(),
+        };
+        let with = fetch_state(&api, &files, false).await.unwrap();
+        // every kind was listed, in pages of 60, to the end
+        let n = |route: &str| api.rows[route].len();
+        for (route, rows, pages) in &with.rest {
+            assert_eq!(*rows, n(route), "{route}");
+            assert_eq!(*pages, rows.div_ceil(60).max(1), "{route}");
+        }
+        assert_eq!(with.rest.len(), 6);
+        assert!(
+            api.calls
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|c| c.contains("starting_after=")),
+            "the list of the view fields needs more than one page"
+        );
+        // the REST rows agree with the GraphQL ones: no conflict that GraphQL alone had not, and the same rows
+        assert_eq!(with.conflicts.len(), plain.conflicts.len());
+        assert_eq!(
+            with.state.to_stored().view_rows,
+            plain.state.to_stored().view_rows
+        );
+        assert_eq!(
+            with.requests,
+            plain.requests + with.rest.iter().map(|r| r.2).sum::<usize>()
+        );
+    });
+}
+
+#[test]
+fn a_disagreement_is_a_conflict_a_row_only_rest_has_stops_the_import_and_so_does_a_wrong_total() {
+    run(async {
+        let files = StateFiles::load(&eck()).unwrap();
+        let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
+            .await
+            .unwrap();
+        let rows = rest_of(&plain.state);
+        let rig =
+            |rows: std::collections::BTreeMap<String, Vec<Value>>, lie_total: bool| WithRest {
+                inner: Recorded::new(files.schema.clone()),
+                rows,
+                lie_total,
+                calls: Default::default(),
+            };
+
+        // a key both have, with another value: a conflict, the REST value is kept
+        let mut changed = rows.clone();
+        let name = changed["views"][0]["name"].clone();
+        changed.get_mut("views").unwrap()[0]["name"] = json!("another name");
+        let id = changed["views"][0]["id"].as_str().unwrap().to_string();
+        let done = fetch_state(&rig(changed, false), &files, false)
+            .await
+            .unwrap();
+        assert_eq!(done.conflicts.len(), plain.conflicts.len() + 1);
+        let c = done
+            .conflicts
+            .iter()
+            .find(|c| c.id == id && c.field == "name")
+            .expect("the conflict is reported");
+        assert_eq!(
+            (c.first_path.as_str(), c.second_path.as_str()),
+            ("REST", "GraphQL")
+        );
+        assert_eq!(c.first, json!("another name"));
+        assert_eq!(c.second, name);
+
+        // a row only REST has
+        let mut extra = rows.clone();
+        let view_id = extra["views"][0]["id"].clone();
+        extra
+            .get_mut("viewSorts")
+            .unwrap()
+            .push(json!({"id": "ffffffff-ffff-4fff-8fff-ffffffffffff", "viewId": view_id}));
+        let why = match fetch_state(&rig(extra, false), &files, false).await {
+            Err(e) => format!("{e:#}"),
+            Ok(_) => panic!("the import of views must stop"),
+        };
+        assert!(why.contains("only the REST list has"), "{why}");
+
+        // a total that is not what was read
+        let why = match fetch_state(&rig(rows, true), &files, false).await {
+            Err(e) => format!("{e:#}"),
+            Ok(_) => panic!("the import must stop"),
+        };
+        assert!(why.contains("totalCount"), "{why}");
     });
 }

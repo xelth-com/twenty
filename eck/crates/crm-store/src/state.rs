@@ -13,22 +13,41 @@
 //! stale flag ([`Store::mark_state_stale`]): the copy is then not the reference's, and the gateway
 //! serves nothing from it until an import has replaced it.
 //!
+//! **Format 2** (WP-064). The six kinds of view rows (a view and its children as flat rows: one table row
+//! each in `crm_state_view_row`, with its place `ord` in the physical order and the row's JSON text with only
+//! the keys the import had) and the rest of what a view write needs (`crm_state_control:current`: the next
+//! place, the workspace's own application, the order of the view field groups, and the collection hash tokens
+//! in the reference's order) are kept besides the entities and roots. What is written is what
+//! `crm_state::State::to_stored` gives, and what is read back is what `State::from_stored` takes
+//! ([`StoredState`]). The mark carries the format and the state revision. A store of format 1 (no number, no
+//! view rows) is told by its mark: the layer above stops with the command that imports again.
+//!
 //! Read back with [`read_state_mark`] and [`read_state_rows`], ordinary [`Store::read`]s.
 
+use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
 use serde_json::{json, Value};
 
 use crate::{Bindings, Data, Store, StoreError};
 
-/// The version of the mark's JSON form.
-pub const STATE_MARK_VERSION: u64 = 1;
+/// The version of the mark's JSON form: 2 carries `format`, `revision` and `view_rows`; version 1 is the
+/// mark of a store whose state is of format 1, read as such and nothing more.
+pub const STATE_MARK_VERSION: u64 = 2;
 
 /// What an import hands to [`Store::replace_state`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateImport {
+    /// The state's format (`crm_state::viewstate::STATE_FORMAT`); anything else is refused.
+    pub format: u32,
     /// (type name, id, document text).
     pub entities: Vec<(String, String, String)>,
     /// (root field, canonical arguments, top text).
     pub roots: Vec<(String, String, String)>,
+    /// The view rows.
+    pub view_rows: Vec<StoredViewRow>,
+    /// (collection name, token) in the reference's order.
+    pub hashes: Vec<(String, String)>,
+    /// What a view write needs besides the rows; `revision` is the state revision.
+    pub control: StoredControl,
     /// The reference the state was read from, e.g. `Twenty v2.59.3`.
     pub reference: String,
     /// The origin (scheme, host, port) of the source's URL, never its path.
@@ -39,6 +58,80 @@ pub struct StateImport {
     pub left_out: Vec<String>,
 }
 
+impl StateImport {
+    /// An import from the stored form `State::to_stored` gives.
+    pub fn from_stored(
+        stored: StoredState,
+        reference: String,
+        source: String,
+        at: String,
+        left_out: Vec<String>,
+    ) -> StateImport {
+        StateImport {
+            format: stored.format,
+            entities: stored.entities,
+            roots: stored.roots,
+            view_rows: stored.view_rows,
+            hashes: stored.hashes,
+            control: stored.control,
+            reference,
+            source,
+            at,
+            left_out,
+        }
+    }
+}
+
+/// One view write as the store takes it ([`Store::write_state_change`]): the rows it puts and removes, the control with the new
+/// hash tokens and the new revision, and the state it is made against. The store applies it in ONE transaction, with the
+/// engine's own `crm_state_event` rows of the change, **only if** the stored mark still has `expect_generation` and
+/// `expect_revision`: the revision restarts with every import, so the two are compared together, never the revision alone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StateChange {
+    /// The generation of the mark the change was made against.
+    pub expect_generation: String,
+    /// The revision of the mark the change was made against; the mark gets `control.revision` (it must be one more).
+    pub expect_revision: u64,
+    /// The view rows that are new or changed (place and text as `State::to_stored` gives them).
+    pub put_rows: Vec<StoredViewRow>,
+    /// The view rows that are gone, (kind, id).
+    pub remove_rows: Vec<(String, String)>,
+    /// The entities that are gone, (type, id): a destroyed view's view field groups.
+    pub remove_entities: Vec<(String, String)>,
+    /// The hash tokens after the change, in the reference's order.
+    pub hashes: Vec<(String, String)>,
+    /// The control after the change; its `revision` is the new one.
+    pub control: StoredControl,
+    /// The number of view rows after the change (the mark's `view_rows`).
+    pub view_rows: u64,
+    /// The instant of the change, `2026-11-22T10:00:00.000000Z`.
+    pub at: String,
+}
+
+/// What a committed change wrote.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StateChangeWritten {
+    /// The mark's revision now.
+    pub revision: u64,
+    /// The events written (`crm_state_event`), `first_seq` to `last_seq`.
+    pub first_seq: u64,
+    pub last_seq: u64,
+}
+
+/// Why a change was not written. Nothing was changed in either case.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum StateWriteError {
+    /// The stored state is not the one the change was made against: the mark's generation or revision differs, or the
+    /// transaction met a `TransactionConflict` ("this transaction can be retried"). The caller reads the state again and
+    /// makes its change again.
+    #[error("the stored state moved: {0}")]
+    Moved(String),
+    /// Anything else: the change itself is malformed, the store holds no usable state, the database refused a statement.
+    /// Never to be retried as if it were "moved".
+    #[error("{0}")]
+    Fault(StoreError),
+}
+
 /// What a replacement changed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct StateWritten {
@@ -46,7 +139,7 @@ pub struct StateWritten {
     pub updated: usize,
     pub removed: usize,
     pub unchanged: usize,
-    /// The events written (entities and roots), `first_seq` to `last_seq`; 0 when there were none.
+    /// The events written (entities, roots, view rows, the control), `first_seq` to `last_seq`; 0 when there were none.
     pub first_seq: u64,
     pub last_seq: u64,
 }
@@ -62,6 +155,12 @@ pub struct StateStale {
 /// it is still the reference's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateMark {
+    /// The format of the stored state: 2, or 1 for a store imported before view rows (never read as state).
+    pub format: u32,
+    /// The state revision (format 2): one more for every applied write.
+    pub revision: u64,
+    /// The number of view rows (format 2).
+    pub view_rows: u64,
     /// Changes with every replacement: a reader that holds the state in memory reloads when it
     /// sees another one.
     pub generation: String,
@@ -78,6 +177,9 @@ impl StateMark {
     pub fn to_data(&self) -> Data {
         let Value::Object(map) = json!({
             "version": STATE_MARK_VERSION,
+            "format": self.format,
+            "revision": self.revision,
+            "view_rows": self.view_rows,
             "generation": self.generation,
             "reference": self.reference,
             "source": self.source,
@@ -104,12 +206,22 @@ impl StateMark {
                 .and_then(Value::as_u64)
                 .ok_or_else(|| format!("the state mark's `{name}` is not a whole number"))
         };
-        let version = data.get("version").and_then(Value::as_u64);
-        if version != Some(STATE_MARK_VERSION) {
-            return Err(format!(
-                "the state mark has version {version:?}; this code reads version {STATE_MARK_VERSION}"
-            ));
-        }
+        // Version 1 is the mark of a state of format 1: it is read so that whoever opens the store can say what to
+        // do (import again); it carries no format, no revision and no view rows.
+        let (format, revision, view_rows) = match data.get("version").and_then(Value::as_u64) {
+            Some(1) => (1u32, 0u64, 0u64),
+            Some(STATE_MARK_VERSION) => (
+                u32::try_from(count("format")?)
+                    .map_err(|_| "the state mark's `format` is too large".to_string())?,
+                count("revision")?,
+                count("view_rows")?,
+            ),
+            other => {
+                return Err(format!(
+                    "the state mark has version {other:?}; this code reads versions 1 and {STATE_MARK_VERSION}"
+                ))
+            }
+        };
         let left_out = match data.get("left_out") {
             None | Some(Value::Null) => Vec::new(),
             Some(Value::Array(items)) => items
@@ -135,6 +247,9 @@ impl StateMark {
             Some(_) => return Err("the state mark's `stale` is neither null nor an object".into()),
         };
         Ok(StateMark {
+            format,
+            revision,
+            view_rows,
             generation: text("generation")?,
             reference: text("reference")?,
             source: text("source")?,
@@ -147,13 +262,9 @@ impl StateMark {
     }
 }
 
-/// The state mark of a store, or `None` when it holds no imported state.
-pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, StoreError> {
-    let results = store
-        .read("SELECT data FROM crm_state_mark:current", Bindings::new())
-        .await?;
-    let Some(row) = results
-        .first()
+/// The mark in the first row of a statement's result, or `None` when there is no row.
+fn mark_of(result: Option<&Value>) -> Result<Option<StateMark>, StoreError> {
+    let Some(row) = result
         .and_then(Value::as_array)
         .and_then(|rows| rows.first())
     else {
@@ -169,43 +280,171 @@ pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, Sto
         .map_err(StoreError::Unavailable)
 }
 
-/// Every stored entity as (type, id, text) and every root as (field, canonical arguments, text).
-pub async fn read_state_rows(
-    store: &dyn Store,
-) -> Result<(Vec<(String, String, String)>, Vec<(String, String, String)>), StoreError> {
+/// The state mark of a store, or `None` when it holds no imported state.
+pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, StoreError> {
+    let results = store
+        .read("SELECT data FROM crm_state_mark:current", Bindings::new())
+        .await?;
+    mark_of(results.first())
+}
+
+/// The stored state as `crm_state::State::from_stored` takes it: every entity as (type, id, text), every root as
+/// (field, canonical arguments, text), every view row, the hash tokens and the control, with the format and the
+/// revision of the mark. A store of format 1 gives its entities and roots, **no** view rows and the format 1:
+/// `from_stored` refuses it by name. A store with no mark is an error (see [`read_state`]).
+pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreError> {
+    read_state(store).await.map(|(_, rows)| rows)
+}
+
+/// The mark and the rows of the stored state in **one** read (one read-only transaction, so they are of one moment): what
+/// a gateway needs to build its in-memory state and to know which generation and revision it is. A store that holds no mark
+/// is an error, never "format 2": with writes, a state without its mark cannot be told from one that is half written.
+pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), StoreError> {
     let results = store
         .read(
-            "SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
-             SELECT field, args, top FROM crm_state_root ORDER BY field, args",
+            "SELECT data FROM crm_state_mark:current; \
+             SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
+             SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
+             SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
+             SELECT text FROM crm_state_control:current",
             Bindings::new(),
         )
         .await?;
-    let rows = |index: usize,
-                names: [&str; 3]|
-     -> Result<Vec<(String, String, String)>, StoreError> {
-        let mut out = Vec::new();
-        for row in results
+    let mark = mark_of(results.first())?.ok_or_else(|| {
+        StoreError::Unavailable("the store holds no workspace state (no state mark)".into())
+    })?;
+    let rows_of = |index: usize| -> &[Value] {
+        results
             .get(index)
             .and_then(Value::as_array)
             .map(Vec::as_slice)
             .unwrap_or_default()
-        {
-            let get = |name: &str| -> Result<String, StoreError> {
-                row.get(name)
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-                    .ok_or_else(|| {
-                        StoreError::Unavailable(format!("a stored state row has no text `{name}`"))
-                    })
-            };
-            out.push((get(names[0])?, get(names[1])?, get(names[2])?));
-        }
-        Ok(out)
     };
-    Ok((
-        rows(0, ["type_name", "entity_id", "doc"])?,
-        rows(1, ["field", "args", "top"])?,
-    ))
+    let triples =
+        |index: usize, names: [&str; 3]| -> Result<Vec<(String, String, String)>, StoreError> {
+            rows_of(index)
+                .iter()
+                .map(|row| {
+                    Ok((
+                        row_text(row, names[0])?,
+                        row_text(row, names[1])?,
+                        row_text(row, names[2])?,
+                    ))
+                })
+                .collect()
+        };
+    let mut view_rows = Vec::new();
+    for row in rows_of(3) {
+        let ord = row.get("ord").and_then(Value::as_u64).ok_or_else(|| {
+            StoreError::Unavailable("a stored view row has no whole number `ord`".into())
+        })?;
+        view_rows.push(StoredViewRow {
+            kind: row_text(row, "kind")?,
+            id: row_text(row, "row_id")?,
+            ord,
+            text: row_text(row, "text")?,
+        });
+    }
+    let (hashes, mut control) = match rows_of(4).first() {
+        Some(row) => control_from_text(&row_text(row, "text")?).map_err(StoreError::Unavailable)?,
+        None => (Vec::new(), StoredControl::default()),
+    };
+    control.revision = mark.revision;
+    let rows = StoredState {
+        format: mark.format,
+        entities: triples(1, ["type_name", "entity_id", "doc"])?,
+        roots: triples(2, ["field", "args", "top"])?,
+        view_rows,
+        hashes,
+        control,
+    };
+    Ok((mark, rows))
+}
+
+fn row_text(row: &Value, name: &str) -> Result<String, StoreError> {
+    row.get(name)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| StoreError::Unavailable(format!("a stored state row has no text `{name}`")))
+}
+
+/// The text of `crm_state_control:current`: JSON with the hash tokens (in order) and the control (the revision
+/// is the mark's, not part of the text).
+pub fn control_text(hashes: &[(String, String)], control: &StoredControl) -> String {
+    json!({
+        "hashes": hashes.iter().map(|(c, t)| json!([c, t])).collect::<Vec<_>>(),
+        "next_ord": control.next_ord,
+        "custom_application_id": control.custom_application_id,
+        "field_group_order": control
+            .field_group_order
+            .iter()
+            .map(|(v, ids)| json!([v, ids]))
+            .collect::<Vec<_>>(),
+    })
+    .to_string()
+}
+
+type Hashes = Vec<(String, String)>;
+
+/// The inverse of [`control_text`]; anything that does not fit is an error that says what.
+pub fn control_from_text(text: &str) -> Result<(Hashes, StoredControl), String> {
+    let bad = |what: &str| format!("the stored state control: {what}");
+    let Value::Object(map) =
+        serde_json::from_str::<Value>(text).map_err(|e| bad(&e.to_string()))?
+    else {
+        return Err(bad("not an object"));
+    };
+    let pair = |v: &Value, what: &str| -> Result<(String, Value), String> {
+        match v.as_array().map(Vec::as_slice) {
+            Some([Value::String(a), b]) => Ok((a.clone(), b.clone())),
+            _ => Err(bad(what)),
+        }
+    };
+    let mut hashes = Vec::new();
+    for h in map
+        .get("hashes")
+        .and_then(Value::as_array)
+        .ok_or_else(|| bad("`hashes` is not a list"))?
+    {
+        let (collection, token) = pair(h, "a hash is not [collection, token]")?;
+        let Value::String(token) = token else {
+            return Err(bad("a hash token is not text"));
+        };
+        hashes.push((collection, token));
+    }
+    let mut field_group_order = Vec::new();
+    for g in map
+        .get("field_group_order")
+        .and_then(Value::as_array)
+        .ok_or_else(|| bad("`field_group_order` is not a list"))?
+    {
+        let (view, ids) = pair(g, "a field group order is not [view, [ids]]")?;
+        let ids = ids
+            .as_array()
+            .ok_or_else(|| bad("a field group order's ids are not a list"))?
+            .iter()
+            .map(|i| {
+                i.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| bad("a field group id is not text"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        field_group_order.push((view, ids));
+    }
+    let control = StoredControl {
+        revision: 0,
+        next_ord: map
+            .get("next_ord")
+            .and_then(Value::as_u64)
+            .ok_or_else(|| bad("`next_ord` is not a whole number"))?,
+        custom_application_id: match map.get("custom_application_id") {
+            Some(Value::Null) | None => None,
+            Some(Value::String(s)) => Some(s.clone()),
+            Some(_) => return Err(bad("`custom_application_id` is neither null nor text")),
+        },
+        field_group_order,
+    };
+    Ok((hashes, control))
 }
 
 #[cfg(test)]
@@ -214,12 +453,15 @@ mod tests {
 
     fn mark() -> StateMark {
         StateMark {
+            format: 2,
+            revision: 3,
+            view_rows: 756,
             generation: "g1".into(),
             reference: "Twenty v2.59.3".into(),
             source: "http://127.0.0.1:3411".into(),
             at: "2026-11-20T10:00:00.000000Z".into(),
-            entities: 4685,
-            roots: 91,
+            entities: 3851,
+            roots: 73,
             left_out: vec!["Webhook.secret".into()],
             stale: None,
         }
@@ -239,12 +481,49 @@ mod tests {
     #[test]
     fn a_form_that_is_not_a_mark_says_what_is_wrong() {
         let mut data = mark().to_data();
-        data.insert("version".into(), json!(2));
+        data.insert("version".into(), json!(3));
         assert!(StateMark::from_data(&data).unwrap_err().contains("version"));
         let mut data = mark().to_data();
         data.remove("generation");
         assert!(StateMark::from_data(&data)
             .unwrap_err()
             .contains("generation"));
+    }
+
+    #[test]
+    fn the_mark_of_a_state_of_format_1_is_read_as_format_1() {
+        let mut data = mark().to_data();
+        data.insert("version".into(), json!(1));
+        data.remove("format");
+        data.remove("revision");
+        data.remove("view_rows");
+        let m = StateMark::from_data(&data).unwrap();
+        assert_eq!((m.format, m.revision, m.view_rows), (1, 0, 0));
+        // a mark of version 2 must say its format
+        let mut data = mark().to_data();
+        data.remove("format");
+        assert!(StateMark::from_data(&data).unwrap_err().contains("format"));
+    }
+
+    #[test]
+    fn the_control_text_round_trips_and_a_bad_one_says_what() {
+        let hashes = vec![
+            ("view".to_string(), "t1".to_string()),
+            ("viewField".into(), "t2".into()),
+        ];
+        let control = StoredControl {
+            revision: 0,
+            next_ord: 17,
+            custom_application_id: Some("app".into()),
+            field_group_order: vec![("v1".into(), vec!["g1".into(), "g2".into()])],
+        };
+        let (h, c) = control_from_text(&control_text(&hashes, &control)).unwrap();
+        assert_eq!((h, c), (hashes, control));
+        assert!(control_from_text("[]")
+            .unwrap_err()
+            .contains("not an object"));
+        assert!(control_from_text("{\"hashes\": 1}")
+            .unwrap_err()
+            .contains("hashes"));
     }
 }

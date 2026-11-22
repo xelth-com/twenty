@@ -38,6 +38,7 @@ fn every_recorded_answer_round_trips_exactly() {
 
     let reader = Reader::new(&schema, &cfg, &state);
     let mut bad = Vec::new();
+    let mut set_lists = 0usize;
     for r in &runs {
         let out = reader
             .read(&r.query, None, &r.variables)
@@ -45,12 +46,16 @@ fn every_recorded_answer_round_trips_exactly() {
         let Outcome::Answered(data) = out else {
             panic!("{}: invalid", r.field)
         };
-        let got = serde_json::json!({ "data": data }).to_string();
-        let want = serde_json::json!({ "data": r.response["data"] }).to_string();
-        if got != want {
+        // the lists whose order is not contract are compared as sets of rows by id (`common::as_sets`); every other list in order
+        let mut got = serde_json::json!({ "data": data });
+        let want = serde_json::json!({ "data": r.response["data"] });
+        set_lists += common::as_sets(&mut got, &want);
+        let (got_text, want_text) = (got.to_string(), want.to_string());
+        if got_text != want_text {
             bad.push(format!("{} {}", r.field, r.variables));
         }
     }
+    println!("lists compared as sets: {set_lists}");
     assert!(bad.is_empty(), "not equal: {bad:#?}");
 
     assert_eq!(
@@ -59,11 +64,42 @@ fn every_recorded_answer_round_trips_exactly() {
         "answers (91, and the 13 parts of currentWorkspace)"
     );
     assert_eq!(fields.len(), 56, "root fields");
-    assert_eq!(entities, 4686, "entities (the workspace is one)");
-    assert_eq!(state.roots.len(), 92, "roots");
+    // WP-064 stage 2a: the six view types and MinimalView (79 + 663 + 2 + 12 + 79 = 835 entities) are rows now, not
+    // entities (4686 - 835), and the 19 roots that list them (getViews, getView x3, getViewFields x3, getViewField x3,
+    // getViewFilters, getViewFilter x2, getViewFilterGroups, getViewSorts, getViewGroups, getViewGroup x3) are derived from
+    // the rows (92 - 19). No answer changed: the loop above is the proof.
+    assert_eq!(entities, 3851, "entities (the workspace is one)");
+    assert_eq!(state.roots.len(), 73, "roots");
+    for t in [
+        "View",
+        "ViewField",
+        "ViewFilter",
+        "ViewFilterGroup",
+        "ViewSort",
+        "ViewGroup",
+        "MinimalView",
+    ] {
+        assert_eq!(counts.get(t), None, "{t} is read from rows");
+    }
+    let held = |k: crm_views::rows::Kind| state.views.of_kind(k).len();
+    use crm_views::rows::Kind;
+    assert_eq!(
+        (
+            held(Kind::View),
+            held(Kind::ViewField),
+            held(Kind::ViewFilter),
+            held(Kind::ViewFilterGroup),
+            held(Kind::ViewSort),
+            held(Kind::ViewGroup)
+        ),
+        (79, 663, 2, 0, 0, 12),
+        "rows"
+    );
+    assert_eq!(state.hashes.len(), 43, "stored collection hash tokens");
+    assert_eq!(state.revision, 0);
     assert_eq!(counts.get("WorkspaceMember"), Some(&1005));
     assert_eq!(counts.get("Field"), Some(&846));
-    assert_eq!(counts.get("ViewField"), Some(&663));
+    assert_eq!(counts.get("ViewFieldGroup"), Some(&38));
     assert_eq!(counts.get("ApplicationContentItem"), Some(&615));
     assert_eq!(counts.get("PageLayoutWidget"), Some(&257));
     assert_eq!(counts.get("IndexField"), Some(&224));

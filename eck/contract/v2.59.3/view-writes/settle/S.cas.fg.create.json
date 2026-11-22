@@ -1,0 +1,39 @@
+{
+  "case": "S.cas.fg.create",
+  "caller": "admin (Admin)",
+  "title": "a filter group",
+  "tags": [
+    "CreateViewFilterGroup",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "d84ae526-7b53-414f-a773-e510588fd0e6",
+        "viewId": "3bfef208-a462-415d-90f7-22086ee84dcf",
+        "logicalOperator": "AND",
+        "positionInViewFilterGroup": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "d84ae526-7b53-414f-a773-e510588fd0e6",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "AND",
+          "positionInViewFilterGroup": 0,
+          "viewId": "3bfef208-a462-415d-90f7-22086ee84dcf",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

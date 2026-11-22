@@ -13,10 +13,12 @@ name = "eck-crm"
 path = "src/main.rs"
 
 [dependencies]
+async-trait.workspace = true
 crm-core = { path = "../crm-core" }
 crm-exec = { path = "../crm-exec" }
 crm-store = { path = "../crm-store" }
 crm-state = { path = "../crm-state" }
+crm-views = { path = "../crm-views" }
 crm-pg = { path = "../crm-pg" }
 crm-auth = { path = "../crm-auth" }
 crm-perm = { path = "../crm-perm" }
@@ -47,3 +49,4 @@ test-hooks = []
 crm-gateway = { path = ".", features = ["test-hooks"] }
 async-trait.workspace = true
 tempfile.workspace = true
+surrealdb.workspace = true

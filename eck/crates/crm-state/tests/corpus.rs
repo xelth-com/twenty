@@ -96,6 +96,7 @@ fn the_corpus_reads_of_workspace_state() {
 
     let mut per_op: BTreeMap<String, Tally> = BTreeMap::new();
     let mut drift: BTreeMap<String, usize> = BTreeMap::new();
+    let mut set_lists = 0usize;
     let mut not_state = 0usize;
     for session in [
         "01-navigation",
@@ -131,8 +132,10 @@ fn the_corpus_reads_of_workspace_state() {
             let seq = rec["seq"].as_u64().unwrap();
             match reader.read(query, op_name, &variables) {
                 Ok(Outcome::Answered(data)) => {
-                    let got = serde_json::json!({ "data": data });
+                    // the lists whose order is not contract: sets of rows by id (`common::as_sets`), every other list in order
+                    let mut got = serde_json::json!({ "data": data });
                     let want = &rec["response"]["body"];
+                    set_lists += common::as_sets(&mut got, want);
                     let (got_text, want_text) = (got.to_string(), want.to_string());
                     if got_text == want_text {
                         t.equal += 1;
@@ -166,6 +169,18 @@ fn the_corpus_reads_of_workspace_state() {
                             )
                         };
                         t.different.push(format!("{session} #{seq}: {d}"));
+                    }
+                }
+                Ok(Outcome::AnsweredWithErrors { errors, data }) => {
+                    let got = serde_json::json!({ "errors": errors, "data": data });
+                    let (got_text, want_text) =
+                        (got.to_string(), rec["response"]["body"].to_string());
+                    if got_text == want_text {
+                        t.equal += 1;
+                    } else {
+                        t.different.push(format!(
+                            "{session} #{seq}: answered NOT_FOUND, not as recorded"
+                        ));
                     }
                 }
                 Ok(Outcome::Invalid(e)) => t
@@ -202,6 +217,7 @@ fn the_corpus_reads_of_workspace_state() {
     }
     println!("TOTAL read {read}, equal {equal}, refused {refused}, different {different}");
     println!("differing paths: {drift:?}");
+    println!("lists compared as sets : {set_lists}");
 
     assert_eq!((read, equal, refused, different), (93, 65, 18, 10));
     // The ten differences are drift between two recordings of the same reference, not defects. The
