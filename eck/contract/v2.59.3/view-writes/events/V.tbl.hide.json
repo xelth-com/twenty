@@ -1,0 +1,48 @@
+{
+  "case": "V.tbl.hide",
+  "caller": "admin (Admin)",
+  "title": "hide a column",
+  "tags": [
+    "UpdateViewField",
+    "events",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+        "update": {
+          "isVisible": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "54886917-d8dc-415f-9730-b6d7ffcf55d5",
+          "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+          "viewId": "afae9ff1-7f54-4f62-a07b-0056d3914da3",
+          "isVisible": false,
+          "isCanonical": true,
+          "position": 1,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "isActive": true,
+          "createdAt": "2026-11-22T06:07:45.388Z",
+          "updatedAt": "2026-11-22T06:07:51.833Z",
+          "deletedAt": null,
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}
