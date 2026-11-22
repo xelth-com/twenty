@@ -227,7 +227,7 @@ fn effects(
 }
 
 #[test]
-fn applying_effects_moves_the_revision_by_one_and_the_row_to_the_end() {
+fn applying_effects_moves_the_revision_by_one_and_the_row_keeps_its_place() {
     let (schema, cfg, state) = base();
     let reads = StartReads::new();
     let field = state
@@ -253,11 +253,13 @@ fn applying_effects_moves_the_revision_by_one_and_the_row_to_the_end() {
         .unwrap();
     assert_eq!(next.revision, state.revision + 1);
     let moved = next.views.get(Kind::ViewField, &f.id).unwrap();
-    assert!(
-        moved.ord > before_ord && moved.ord == state.views.next_ord,
-        "a written row moves to the end"
+    // one stored order (the supervisor's decision after the first live run): the order the rows were made in, no update moves a row
+    // (before it, a written row moved to the end; the rest of this test is as it was)
+    assert_eq!(moved.ord, before_ord, "an updated row keeps its place");
+    assert_eq!(
+        next.views.next_ord, state.views.next_ord,
+        "no place was taken"
     );
-    assert_eq!(next.views.next_ord, state.views.next_ord + 1);
     assert_eq!(moved.row, Row::ViewField(changed));
     let moved_tokens: Vec<&str> = next
         .hashes
@@ -684,9 +686,9 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
 }
 
 /// WP-064 stage 2b-3, from the live reference: an updated group keeps its place in the list of its view (`S.ord.groups-*`: three groups
-/// updated in one write left `viewGroups` of `FindAllViews` as it was), where every other kind of row moves to the end.
+/// updated in one write left `viewGroups` of `FindAllViews` as it was). Since 2b-3b every kind does (`one_stored_order_...`).
 #[test]
-fn an_updated_group_keeps_its_place_and_an_updated_field_does_not() {
+fn an_updated_group_keeps_its_place() {
     let (_, _, state) = base();
     let group = state
         .views
@@ -722,6 +724,76 @@ fn an_updated_group_keeps_its_place_and_an_updated_field_does_not() {
             .collect()
     };
     assert_eq!(order(&next), order(&state));
+}
+
+/// WP-064 stage 2b-3b, the supervisor's decision after the first live run: **one stored order, the order the rows were made in**, for
+/// all six kinds. An update (a put of a row that is there) never moves a row and takes no place; a row made takes the next place and
+/// is last; a row destroyed and made again is a new row and goes last; the nested lists and the whole-table roots follow that order.
+#[test]
+fn one_stored_order_the_order_the_rows_were_made_in_for_every_kind() {
+    let (_, _, state) = base();
+    let mut covered = 0;
+    for kind in [
+        Kind::View,
+        Kind::ViewField,
+        Kind::ViewFilter,
+        Kind::ViewFilterGroup,
+        Kind::ViewSort,
+        Kind::ViewGroup,
+    ] {
+        let rows = state.views.of_kind(kind);
+        let Some(first) = rows.into_iter().next() else {
+            continue;
+        };
+        covered += 1;
+        // an update of the FIRST row of the kind (the one a "moves to the end" rule would move furthest)
+        let next = state
+            .apply_effects(&effects(vec![first.row.clone()], vec![], vec![]))
+            .unwrap();
+        let held = next.views.get(kind, first.row.id()).unwrap();
+        assert_eq!(held.ord, first.ord, "{kind:?}: the place is kept");
+        assert_eq!(
+            next.views.next_ord, state.views.next_ord,
+            "{kind:?}: no place was taken"
+        );
+        let order = |s: &State| -> Vec<String> {
+            s.views
+                .of_kind(kind)
+                .iter()
+                .map(|h| h.row.id().to_string())
+                .collect()
+        };
+        assert_eq!(
+            order(&next),
+            order(&state),
+            "{kind:?}: the list is as it was"
+        );
+
+        // destroyed and made again: a new row, last of its kind
+        let again = next.apply_effects(&effects(
+            vec![],
+            vec![(kind, first.row.id().to_string())],
+            vec![],
+        ));
+        if let Ok(gone) = again {
+            let back = gone
+                .apply_effects(&effects(vec![first.row.clone()], vec![], vec![]))
+                .unwrap();
+            let held = back.views.get(kind, first.row.id()).unwrap();
+            assert_eq!(
+                held.ord, state.views.next_ord,
+                "{kind:?}: a new row takes the next place"
+            );
+            assert_eq!(
+                order(&back).last().map(String::as_str),
+                Some(first.row.id())
+            );
+        }
+    }
+    assert!(
+        covered >= 4,
+        "the recorded state holds rows of at least four kinds ({covered})"
+    );
 }
 
 /// A rename of an INDEX view is an override (`index/I.rename`): the base name stays in the flat row and the GraphQL view answers the

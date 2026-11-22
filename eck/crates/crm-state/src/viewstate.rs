@@ -9,7 +9,7 @@
 //!
 //! What is read in which order (from the recordings, see `docs/notes/view-editing.md`, "Stage 2a"):
 //! * the nested lists of a `View`, the whole-table roots (`getViewFilters`, ...) and `MinimalMetadata.views` are the
-//!   **physical** order: `ord` (a row that is written moves to the end: the finding of stage 1);
+//!   order the rows were **made** in: `ord` (given when a row is created; no update moves it - one stored order for all six kinds);
 //! * `getViews` is sorted by (position, id); `getViewFields(viewId)` by (position, id).
 
 use std::borrow::Cow;
@@ -122,7 +122,7 @@ pub fn flat_keys(kind: Kind) -> Vec<String> {
 /// One held row.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Held {
-    /// The place in the physical order (a counter of the state; a written row gets the next one).
+    /// The place in the order the rows were made in (a counter of the state; a created row gets the next one, an update keeps it).
     pub ord: u64,
     pub row: Row,
     /// Keys of the flat row that no source of the import had: `row` has `None` there, and the answer must not say `null`.
@@ -431,8 +431,8 @@ impl State {
 
     // ---- applying a write ------------------------------------------------------------------------------------------------
 
-    /// The state after the effects of a write of the rule: its removes, its puts (a row that is put moves to the end of the
-    /// physical order; a key that was absent and is `None` still is), the new tokens of the collections whose hash moves, and
+    /// The state after the effects of a write of the rule: its removes, its puts (a row that is put keeps its place, a new row takes
+    /// the next one; a key that was absent and is `None` still is), the new tokens of the collections whose hash moves, and
     /// the revision one higher. Effects that change nothing (no put, no remove, no hash move) give the state as it is, its
     /// revision untouched. An effect that does not fit the state (a row to remove that is not there, a collection that has no
     /// token, a child whose view is not there after all) is an error and the caller keeps the state it has.
@@ -488,11 +488,11 @@ impl State {
                 None => BTreeSet::new(),
             };
             debug_assert!(absent.iter().all(|k| flat_keys.contains(k)));
-            // an updated group keeps its place: the reference lists the groups of a view in the order they were made (`S.ord.groups-*`);
-            // every other kind of row an update moves to the end of its list
-            let ord = match (row.kind(), next.views.rows.get(&key)) {
-                (Kind::ViewGroup, Some(old)) => old.ord,
-                _ => {
+            // one stored order, the order the rows were made in (WP-064, the supervisor's decision after the first live run): a row's
+            // place is given when it is created and no update moves it, for every kind
+            let ord = match next.views.rows.get(&key) {
+                Some(old) => old.ord,
+                None => {
                     let o = next.views.next_ord;
                     next.views.next_ord += 1;
                     o
