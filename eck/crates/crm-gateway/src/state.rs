@@ -25,6 +25,7 @@ use crm_state::norm::State;
 use crm_state::query::{collect_fields, parse, pick_operation, OpKind};
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
+use crm_state::viewstate::STATE_FORMAT;
 use crm_store::{read_state_mark, read_state_rows, StateMark, StateStale, Store};
 use serde_json::{json, Value};
 use tokio::sync::RwLock;
@@ -94,12 +95,19 @@ impl StateServing {
                 serving.config.reference
             );
         }
+        // No converter and no second reader: a state of another format is not opened, and the one who starts the
+        // gateway is told how to get one it can read.
+        if mark.format != STATE_FORMAT {
+            bail!("native state: {}", wrong_format(mark.format));
+        }
         let (state, _) = serving
             .current()
             .await
             .context("loading the stored state")?;
         info!(
             entities = state.entities.len(),
+            view_rows = state.views.rows.len(),
+            revision = state.revision,
             roots = state.roots.len(),
             at = %mark.at,
             stale = mark.stale.is_some(),
@@ -148,8 +156,11 @@ impl StateServing {
         if let Some(l) = loaded.as_ref().filter(|l| l.generation == mark.generation) {
             return Ok((l.state.clone(), mark.stale));
         }
-        let (entities, roots) = read_state_rows(self.store.as_ref()).await?;
-        let state = Arc::new(State::from_rows(entities, roots)?);
+        if mark.format != STATE_FORMAT {
+            bail!("{}", wrong_format(mark.format));
+        }
+        let stored = read_state_rows(self.store.as_ref()).await?;
+        let state = Arc::new(State::from_stored(stored)?);
         *loaded = Some(Loaded {
             generation: mark.generation,
             state: state.clone(),
@@ -330,6 +341,13 @@ impl StateServing {
             }
         }
     }
+}
+
+/// What to say about a stored state that is not of the format this gateway reads.
+fn wrong_format(found: u32) -> String {
+    format!(
+        "the stored workspace state is of format {found}, this gateway reads format {STATE_FORMAT}; import the state again: `crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`"
+    )
 }
 
 /// An instant as the store takes it: `2026-11-18T09:30:00.000000Z`.

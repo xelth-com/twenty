@@ -741,6 +741,13 @@ impl Store for StandaloneStore {
     }
 
     async fn replace_state(&self, import: StateImport) -> Result<StateWritten, StoreError> {
+        if import.format != crm_state::viewstate::STATE_FORMAT {
+            return Err(StoreError::Invalid(format!(
+                "the import is of state format {}, this store writes format {}",
+                import.format,
+                crm_state::viewstate::STATE_FORMAT
+            )));
+        }
         // One at a time with `apply` and the other writes: the state events have a sequence of
         // their own, read and written inside the transaction.
         let _serial = self.apply_lock.lock().await;
@@ -748,16 +755,18 @@ impl Store for StandaloneStore {
         let read = tx
             .query("SELECT type_name, entity_id, doc FROM crm_state_entity")
             .query("SELECT field, args, top FROM crm_state_root")
-            .query("SELECT VALUE seq FROM crm_state_seq:current");
+            .query("SELECT VALUE seq FROM crm_state_seq:current")
+            .query("SELECT kind, row_id, ord, text FROM crm_state_view_row")
+            .query("SELECT VALUE text FROM crm_state_control:current");
         let stored = match self.run(read).await {
             Ok(mut read) => stored_state_rows(&mut read),
             Err(e) => Err(e),
         };
-        let (old_entities, old_roots, seq_before) = match stored {
+        let old = match stored {
             Ok(s) => s,
             Err(e) => return abandon(tx, e).await,
         };
-        let plan = match plan_state(&import, &old_entities, &old_roots, seq_before) {
+        let plan = match plan_state(&import, &old) {
             Ok(plan) => plan,
             Err(e) => return abandon(tx, e).await,
         };
@@ -775,6 +784,14 @@ impl Store for StandaloneStore {
             statements.push("INSERT INTO crm_state_root $root_rows RETURN NONE");
             vars.insert("root_rows", Value::Array(plan.root_rows.into()));
         }
+        if !plan.view_rows.is_empty() {
+            statements.push("INSERT INTO crm_state_view_row $view_rows RETURN NONE");
+            vars.insert("view_rows", Value::Array(plan.view_rows.into()));
+        }
+        if let Some(text) = plan.control {
+            statements.push("UPSERT crm_state_control:current SET text = $control RETURN NONE");
+            vars.insert("control", text);
+        }
         if !plan.events.is_empty() {
             statements.push("INSERT INTO crm_state_event $events RETURN NONE");
             statements.push("UPSERT crm_state_seq:current SET seq = $seq RETURN NONE");
@@ -782,6 +799,9 @@ impl Store for StandaloneStore {
             vars.insert("seq", plan.written.last_seq as i64);
         }
         let mark = StateMark {
+            format: import.format,
+            revision: import.control.revision,
+            view_rows: import.view_rows.len() as u64,
             generation: Uuid::new_v4().to_string(),
             reference: import.reference.clone(),
             source: import.source.clone(),
@@ -832,16 +852,27 @@ struct StatePlan {
     gone: Vec<Value>,
     entity_rows: Vec<Value>,
     root_rows: Vec<Value>,
+    view_rows: Vec<Value>,
+    /// The text of the control row, when it is new or changed.
+    control: Option<Value>,
     events: Vec<Value>,
     written: StateWritten,
 }
 
 type StateTexts = HashMap<(String, String), String>;
 
+/// What the store holds of the state before a replacement.
+struct StoredNow {
+    entities: StateTexts,
+    roots: StateTexts,
+    /// (kind, id) -> (ord, text).
+    view_rows: HashMap<(String, String), (u64, String)>,
+    control: Option<String>,
+    seq: u64,
+}
+
 /// The first query of `replace_state`: the rows now stored and the last event sequence.
-fn stored_state_rows(
-    read: &mut surrealdb::IndexedResults,
-) -> Result<(StateTexts, StateTexts, u64), StoreError> {
+fn stored_state_rows(read: &mut surrealdb::IndexedResults) -> Result<StoredNow, StoreError> {
     let mut texts = |index: usize, names: [&str; 3]| -> Result<StateTexts, StoreError> {
         let mut out = HashMap::new();
         for row in into_rows(read.take::<Value>(index).map_err(db_error)?)? {
@@ -865,26 +896,62 @@ fn stored_state_rows(
         .map(|v| as_u64(&v, "crm_state_seq.seq"))
         .transpose()?
         .unwrap_or(0);
-    Ok((entities, roots, seq))
+    let mut view_rows = HashMap::new();
+    for row in into_rows(read.take::<Value>(3).map_err(db_error)?)? {
+        let Value::Object(row) = row else {
+            return Err(StoreError::Unavailable(
+                "a state view row is not an object".into(),
+            ));
+        };
+        view_rows.insert(
+            (get_string(&row, "kind")?, get_string(&row, "row_id")?),
+            (
+                as_u64(
+                    row.get("ord").ok_or_else(|| {
+                        StoreError::Unavailable("a state view row has no `ord`".into())
+                    })?,
+                    "crm_state_view_row.ord",
+                )?,
+                get_string(&row, "text")?,
+            ),
+        );
+    }
+    let control = match into_rows(read.take::<Value>(4).map_err(db_error)?)?
+        .into_iter()
+        .next()
+    {
+        Some(Value::String(text)) => Some(text),
+        Some(_) => {
+            return Err(StoreError::Unavailable(
+                "the state control text is not text".into(),
+            ))
+        }
+        None => None,
+    };
+    Ok(StoredNow {
+        entities,
+        roots,
+        view_rows,
+        control,
+        seq,
+    })
 }
 
 /// The diff between the stored state and the import: what to delete, what to insert, and one
 /// event per row that is new, changed or gone.
-fn plan_state(
-    import: &StateImport,
-    old_entities: &StateTexts,
-    old_roots: &StateTexts,
-    seq_before: u64,
-) -> Result<StatePlan, StoreError> {
+fn plan_state(import: &StateImport, now: &StoredNow) -> Result<StatePlan, StoreError> {
+    let (old_entities, old_roots) = (&now.entities, &now.roots);
     let batch = Uuid::new_v4().to_string();
     let mut plan = StatePlan {
         gone: Vec::new(),
         entity_rows: Vec::new(),
         root_rows: Vec::new(),
+        view_rows: Vec::new(),
+        control: None,
         events: Vec::new(),
         written: StateWritten::default(),
     };
-    let mut seq = seq_before;
+    let mut seq = now.seq;
     let mut event = |plan: &mut StatePlan,
                      kind: &str,
                      what: &str,
@@ -1018,6 +1085,92 @@ fn plan_state(
             Some(old),
             None,
         );
+    }
+    // The view rows (format 2): the row's place and its text are one thing; the event carries `ord` and the text.
+    let joined = |ord: u64, text: &str| format!("{ord}\n{text}");
+    let mut seen_rows: HashSet<(&str, &str)> = HashSet::new();
+    for r in &import.view_rows {
+        if !seen_rows.insert((r.kind.as_str(), r.id.as_str())) {
+            return Err(StoreError::Invalid(format!(
+                "the view row {}:{} is in the import twice",
+                r.kind, r.id
+            )));
+        }
+        let record = RecordId::new("crm_state_view_row", format!("{}/{}", r.kind, r.id));
+        let after = joined(r.ord, &r.text);
+        let key = (r.kind.clone(), r.id.clone());
+        let before = now.view_rows.get(&key).map(|(o, t)| joined(*o, t));
+        match &before {
+            Some(b) if *b == after => plan.written.unchanged += 1,
+            old => {
+                let kind = if old.is_some() {
+                    plan.gone.push(Value::RecordId(record.clone()));
+                    plan.written.updated += 1;
+                    "updated"
+                } else {
+                    plan.written.created += 1;
+                    "created"
+                };
+                let mut row = Object::new();
+                row.insert("id", Value::RecordId(record));
+                row.insert("kind", r.kind.clone());
+                row.insert("row_id", r.id.clone());
+                row.insert("ord", r.ord as i64);
+                row.insert("text", r.text.clone());
+                plan.view_rows.push(Value::Object(row));
+                event(
+                    &mut plan,
+                    kind,
+                    "view_row",
+                    format!("{}/{}", r.kind, r.id),
+                    old.as_ref(),
+                    Some(&after),
+                );
+            }
+        }
+    }
+    let mut removed: Vec<(&(String, String), String)> = now
+        .view_rows
+        .iter()
+        .filter(|(k, _)| !seen_rows.contains(&(k.0.as_str(), k.1.as_str())))
+        .map(|(k, (o, t))| (k, joined(*o, t)))
+        .collect();
+    removed.sort();
+    for ((k, id), old) in removed {
+        plan.gone.push(Value::RecordId(RecordId::new(
+            "crm_state_view_row",
+            format!("{k}/{id}"),
+        )));
+        plan.written.removed += 1;
+        event(
+            &mut plan,
+            "destroyed",
+            "view_row",
+            format!("{k}/{id}"),
+            Some(&old),
+            None,
+        );
+    }
+    // The control row: the hash tokens and the rest of what a write needs.
+    let control = crate::state::control_text(&import.hashes, &import.control);
+    match &now.control {
+        Some(old) if *old == control => plan.written.unchanged += 1,
+        old => {
+            if old.is_some() {
+                plan.written.updated += 1;
+            } else {
+                plan.written.created += 1;
+            }
+            event(
+                &mut plan,
+                if old.is_some() { "updated" } else { "created" },
+                "control",
+                "control".into(),
+                old.as_ref(),
+                Some(&control),
+            );
+            plan.control = Some(Value::String(control));
+        }
     }
     Ok(plan)
 }

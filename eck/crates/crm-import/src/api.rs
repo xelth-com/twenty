@@ -50,6 +50,13 @@ pub trait TwentyApi: Send + Sync {
         query: &str,
         variables: Value,
     ) -> Result<Value, ApiError>;
+
+    /// A `GET` of a REST route (`/rest/metadata/views?limit=60`: the path with its query string), the JSON body.
+    /// `None`: this API has no REST routes (the importer's mocks): the caller then has no REST rows, which is not
+    /// the same as a route that failed - that is an `Err`.
+    async fn rest_get(&self, _path_and_query: &str) -> Result<Option<Value>, ApiError> {
+        Ok(None)
+    }
 }
 
 /// An API key. It is only ever put into a request header; it has no
@@ -194,17 +201,58 @@ impl TwentyApi for HttpApi {
     ) -> Result<Value, ApiError> {
         let url = format!("{}{}", self.base, endpoint.path());
         let body = json!({ "query": query, "variables": variables });
+        let (status, text) = self
+            .exchange(|| {
+                let mut request = self.client.post(&url).bearer_auth(&self.key.0).json(&body);
+                if let Some(locale) = &self.locale {
+                    if endpoint == Endpoint::Metadata {
+                        request = request.header("x-locale", locale);
+                    }
+                }
+                request
+            })
+            .await?;
+        match serde_json::from_str::<Value>(&text) {
+            // GraphQL errors come as an answer with `errors`, whatever
+            // the HTTP status (Twenty uses 200 and 400).
+            Ok(value) if value.get("errors").is_some() || status < 400 => Ok(value),
+            Ok(_) | Err(_) if status >= 400 => Err(ApiError::Status {
+                status,
+                excerpt: excerpt(&text),
+            }),
+            _ => Err(ApiError::NotJson(excerpt(&text))),
+        }
+    }
+
+    async fn rest_get(&self, path_and_query: &str) -> Result<Option<Value>, ApiError> {
+        let url = format!("{}{}", self.base, path_and_query);
+        let (status, text) = self
+            .exchange(|| self.client.get(&url).bearer_auth(&self.key.0))
+            .await?;
+        if status >= 400 {
+            return Err(ApiError::Status {
+                status,
+                excerpt: excerpt(&text),
+            });
+        }
+        serde_json::from_str::<Value>(&text)
+            .map(Some)
+            .map_err(|_| ApiError::NotJson(excerpt(&text)))
+    }
+}
+
+impl HttpApi {
+    /// One request with the key's pacing and the retries a flaky tunnel needs (a dropped connection, a 502 to 504,
+    /// "rate limit exceeded"): the status and the text of the answer that is not one of those.
+    async fn exchange(
+        &self,
+        make: impl Fn() -> reqwest::RequestBuilder,
+    ) -> Result<(u16, String), ApiError> {
         let mut connection_tries = 0u32;
         let mut rate_tries = 0u32;
         loop {
             self.throttle().await;
-            let mut request = self.client.post(&url).bearer_auth(&self.key.0).json(&body);
-            if let Some(locale) = &self.locale {
-                if endpoint == Endpoint::Metadata {
-                    request = request.header("x-locale", locale);
-                }
-            }
-            let sent = request.send().await;
+            let sent = make().send().await;
             let (status, text) = match sent {
                 Ok(response) => {
                     let status = response.status().as_u16();
@@ -251,16 +299,7 @@ impl TwentyApi for HttpApi {
                     excerpt: excerpt(&text),
                 });
             }
-            return match serde_json::from_str::<Value>(&text) {
-                // GraphQL errors come as an answer with `errors`, whatever
-                // the HTTP status (Twenty uses 200 and 400).
-                Ok(value) if value.get("errors").is_some() || status < 400 => Ok(value),
-                Ok(_) | Err(_) if status >= 400 => Err(ApiError::Status {
-                    status,
-                    excerpt: excerpt(&text),
-                }),
-                _ => Err(ApiError::NotJson(excerpt(&text))),
-            };
+            return Ok((status, text));
         }
     }
 }

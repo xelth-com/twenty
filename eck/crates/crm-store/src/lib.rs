@@ -51,7 +51,8 @@ pub use mark::{
 };
 pub use standalone::{Options, StandaloneStore};
 pub use state::{
-    read_state_mark, read_state_rows, StateImport, StateMark, StateStale, StateWritten,
+    control_from_text, control_text, read_state_mark, read_state_rows, StateImport, StateMark,
+    StateStale, StateWritten,
 };
 
 /// Named parameters of a read statement.

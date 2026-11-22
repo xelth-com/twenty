@@ -1,0 +1,291 @@
+//! The stored workspace state of format 2 (WP-064 stage 2b-1): the view rows, the control row (hash tokens, next place,
+//! field group order) and the mark's format and revision are written in one transaction, read back as
+//! `crm_state::norm::State::from_stored` takes them, and replaced row by row with an event for each change. A store of
+//! format 1 (a mark of version 1, no view rows) is read as format 1, and `from_stored` refuses it by name.
+
+use std::time::Duration;
+
+use crm_state::norm::State;
+use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
+use crm_store::{
+    read_state_mark, read_state_rows, Options, StandaloneStore, StateImport, Store, StoreError,
+};
+use serde_json::json;
+use surrealdb::engine::local::SurrealKv;
+use surrealdb::Surreal;
+
+/// The embedded engine needs deep stacks.
+fn run<F>(body: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        if let Err(e) = tokio::spawn(body).await {
+            std::panic::resume_unwind(e.into_panic());
+        }
+    });
+}
+
+async fn settle() {
+    tokio::time::sleep(Duration::from_millis(300)).await;
+}
+
+fn view_row(kind: &str, id: &str, ord: u64, text: &str) -> StoredViewRow {
+    StoredViewRow {
+        kind: kind.into(),
+        id: id.into(),
+        ord,
+        text: text.into(),
+    }
+}
+
+fn import() -> StateImport {
+    StateImport {
+        format: STATE_FORMAT,
+        entities: vec![(
+            "Object".into(),
+            "o1".into(),
+            r#"{"id":"o1","b":1,"a":2}"#.into(),
+        )],
+        roots: vec![("objects".into(), "{}".into(), r#"{"edges":[]}"#.into())],
+        view_rows: vec![
+            view_row("view", "v1", 0, r#"{"id":"v1","name":"All","position":0}"#),
+            view_row("viewField", "f1", 1, r#"{"id":"f1","viewId":"v1"}"#),
+        ],
+        hashes: vec![
+            ("view".into(), "tok-view".into()),
+            ("viewField".into(), "tok-field".into()),
+            ("object".into(), "tok-object".into()),
+        ],
+        control: StoredControl {
+            revision: 4,
+            next_ord: 2,
+            custom_application_id: Some("app-1".into()),
+            field_group_order: vec![("v1".into(), vec!["g1".into(), "g2".into()])],
+        },
+        reference: "Twenty v2.59.3".into(),
+        source: "http://127.0.0.1:3411".into(),
+        at: "2026-11-22T10:00:00.000000Z".into(),
+        left_out: vec![],
+    }
+}
+
+fn sorted(mut s: crm_state::viewstate::StoredState) -> crm_state::viewstate::StoredState {
+    s.entities.sort();
+    s.roots.sort();
+    s.view_rows
+        .sort_by(|a, b| (&a.kind, &a.id).cmp(&(&b.kind, &b.id)));
+    s
+}
+
+async fn the_rows_the_mark_and_the_control_are_written_and_read_back_equal() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    let written = store.replace_state(import()).await.unwrap();
+    // 1 entity, 1 root, 2 view rows, the control row
+    assert_eq!(
+        (
+            written.created,
+            written.updated,
+            written.removed,
+            written.unchanged
+        ),
+        (5, 0, 0, 0)
+    );
+    assert_eq!(
+        written.last_seq - written.first_seq + 1,
+        5,
+        "one event per row"
+    );
+
+    let mark = read_state_mark(&store).await.unwrap().unwrap();
+    assert_eq!((mark.format, mark.revision, mark.view_rows), (2, 4, 2));
+    assert_eq!((mark.entities, mark.roots), (1, 1));
+
+    let back = sorted(read_state_rows(&store).await.unwrap());
+    let i = import();
+    assert_eq!(back.format, 2);
+    assert_eq!(back.entities, i.entities);
+    assert_eq!(back.roots, i.roots);
+    assert_eq!(back.view_rows, i.view_rows, "text and place as written");
+    assert_eq!(back.hashes, i.hashes, "the tokens in the reference's order");
+    assert_eq!(back.control, i.control, "the revision comes from the mark");
+}
+
+async fn a_replacement_writes_and_announces_only_what_changed() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    let first = store.replace_state(import()).await.unwrap();
+
+    let same = store.replace_state(import()).await.unwrap();
+    assert_eq!(
+        (same.created, same.updated, same.removed, same.unchanged),
+        (0, 0, 0, 5)
+    );
+    assert_eq!(same.first_seq, 0, "nothing written, no event");
+
+    // a row moves to the end (its place), another is gone, a new one comes, a token and the revision change
+    let mut next = import();
+    next.view_rows = vec![
+        view_row("view", "v1", 2, r#"{"id":"v1","name":"All","position":0}"#),
+        view_row("viewSort", "s1", 3, r#"{"id":"s1","viewId":"v1"}"#),
+    ];
+    next.hashes[0].1 = "tok-view-2".into();
+    next.control.revision = 5;
+    next.control.next_ord = 4;
+    let changed = store.replace_state(next.clone()).await.unwrap();
+    // updated: the view row (place) and the control; created: the sort; removed: the field
+    assert_eq!(
+        (
+            changed.created,
+            changed.updated,
+            changed.removed,
+            changed.unchanged
+        ),
+        (1, 2, 1, 2),
+        "{changed:?}"
+    );
+    assert_eq!(
+        changed.first_seq,
+        first.last_seq + 1,
+        "the sequence goes on"
+    );
+    assert_eq!(changed.last_seq - changed.first_seq + 1, 4);
+
+    let back = sorted(read_state_rows(&store).await.unwrap());
+    assert_eq!(back.view_rows, next.view_rows);
+    assert_eq!(back.hashes, next.hashes);
+    assert_eq!(back.control, next.control);
+    assert_eq!(read_state_mark(&store).await.unwrap().unwrap().revision, 5);
+
+    // the events say what kind of row it was
+    let rows = store
+        .read(
+            "SELECT what, kind, name FROM crm_state_event WHERE seq > $after ORDER BY seq",
+            serde_json::from_value(json!({"after": first.last_seq})).unwrap(),
+        )
+        .await
+        .unwrap();
+    let rows = rows[0].as_array().unwrap();
+    let mut seen: Vec<(String, String, String)> = rows
+        .iter()
+        .map(|r| {
+            (
+                r["what"].as_str().unwrap().to_string(),
+                r["kind"].as_str().unwrap().to_string(),
+                r["name"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect();
+    seen.sort();
+    let want = [
+        ("control", "updated", "control"),
+        ("view_row", "created", "viewSort/s1"),
+        ("view_row", "destroyed", "viewField/f1"),
+        ("view_row", "updated", "view/v1"),
+    ];
+    assert_eq!(
+        seen,
+        want.iter()
+            .map(|(a, b, c)| (a.to_string(), b.to_string(), c.to_string()))
+            .collect::<Vec<_>>()
+    );
+}
+
+async fn an_import_of_another_format_is_refused_and_writes_nothing() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    let mut old = import();
+    old.format = 1;
+    match store.replace_state(old).await.unwrap_err() {
+        StoreError::Invalid(why) => assert!(why.contains("format 1"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(read_state_mark(&store).await.unwrap(), None);
+}
+
+async fn a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store");
+    drop(
+        StandaloneStore::open(&path, Options::default())
+            .await
+            .unwrap(),
+    );
+    settle().await;
+    {
+        // what the code of WP-062 wrote: a mark of version 1, entities and roots, no view rows, no control
+        let db = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
+        db.use_ns("eck").use_db("crm").await.unwrap();
+        db.query(
+            "UPSERT crm_state_mark:current SET data = { version: 1, generation: 'g', reference: 'Twenty v2.59.3', \
+             source: 'http://127.0.0.1:3411', at: '2026-11-20T10:00:00.000000Z', entities: 1, roots: 0, left_out: [], stale: null }; \
+             UPSERT crm_state_entity:`Object/o1` SET type_name = 'Object', entity_id = 'o1', doc = '{\"id\":\"o1\"}'",
+        )
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    }
+    settle().await;
+    let store = StandaloneStore::open_existing(&path, Options::default())
+        .await
+        .unwrap();
+    let mark = read_state_mark(&store).await.unwrap().unwrap();
+    assert_eq!((mark.format, mark.revision, mark.view_rows), (1, 0, 0));
+    let rows = read_state_rows(&store).await.unwrap();
+    assert_eq!(
+        (rows.format, rows.view_rows.len(), rows.entities.len()),
+        (1, 0, 1)
+    );
+    let refused = State::from_stored(rows).unwrap_err().to_string();
+    assert!(refused.contains("format 1"), "{refused}");
+    assert!(refused.contains("import the state again"), "{refused}");
+    assert!(refused.contains("crm-import --state-only"), "{refused}");
+
+    // an import of format 2 replaces it: the old entity is changed, the rest is new
+    let written = store.replace_state(import()).await.unwrap();
+    assert_eq!(
+        (written.created, written.updated, written.removed),
+        (4, 1, 0),
+        "{written:?}"
+    );
+    let mark = read_state_mark(&store).await.unwrap().unwrap();
+    assert_eq!((mark.format, mark.revision), (2, 4));
+    State::from_stored(read_state_rows(&store).await.unwrap())
+        .map(|_| ())
+        .unwrap_or_else(|e| {
+            // the rows of this test are not a whole state (a view field of a view with no entity of its object ...): it is
+            // `from_stored`'s check that speaks, not the store's; only the format must be accepted
+            assert!(!e.to_string().contains("format"), "{e}");
+        });
+}
+
+macro_rules! tests {
+    ($($name:ident),* $(,)?) => {
+        mod t {
+            $(
+                #[test]
+                fn $name() {
+                    super::run(super::$name());
+                }
+            )*
+        }
+    };
+}
+
+tests!(
+    the_rows_the_mark_and_the_control_are_written_and_read_back_equal,
+    a_replacement_writes_and_announces_only_what_changed,
+    an_import_of_another_format_is_refused_and_writes_nothing,
+    a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state,
+);

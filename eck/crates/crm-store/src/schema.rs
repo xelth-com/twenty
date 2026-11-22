@@ -2,7 +2,8 @@
 //! opened, and the table of an object, applied when the object is first used.
 //!
 //! Every statement is `IF NOT EXISTS`, so applying them to an existing store
-//! changes nothing. Top-level fields are typed; `data`, `before`, `after` and
+//! changes nothing (one exception: the allowed `what` of a state event grew with state format 2, and its
+//! definition is `OVERWRITE`, which is the same text every time). Top-level fields are typed; `data`, `before`, `after` and
 //! `actor` accept any nested content (`FLEXIBLE`, or `any`).
 //!
 //! Schema 1 was one shared `crm_record` table (rows with `object` and `rid`);
@@ -50,6 +51,13 @@ DEFINE TABLE IF NOT EXISTS crm_state_root SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS field ON crm_state_root TYPE string;
 DEFINE FIELD IF NOT EXISTS args ON crm_state_root TYPE string;
 DEFINE FIELD IF NOT EXISTS top ON crm_state_root TYPE string;
+DEFINE TABLE IF NOT EXISTS crm_state_view_row SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS kind ON crm_state_view_row TYPE string;
+DEFINE FIELD IF NOT EXISTS row_id ON crm_state_view_row TYPE string;
+DEFINE FIELD IF NOT EXISTS ord ON crm_state_view_row TYPE int;
+DEFINE FIELD IF NOT EXISTS text ON crm_state_view_row TYPE string;
+DEFINE TABLE IF NOT EXISTS crm_state_control SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS text ON crm_state_control TYPE string;
 DEFINE TABLE IF NOT EXISTS crm_state_mark SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS data ON crm_state_mark TYPE object FLEXIBLE;
 DEFINE TABLE IF NOT EXISTS crm_state_seq SCHEMAFULL;
@@ -59,7 +67,7 @@ DEFINE FIELD IF NOT EXISTS seq ON crm_state_event TYPE int;
 DEFINE FIELD IF NOT EXISTS batch ON crm_state_event TYPE string;
 DEFINE FIELD IF NOT EXISTS kind ON crm_state_event TYPE string
     ASSERT $value IN ['created', 'updated', 'destroyed'];
-DEFINE FIELD IF NOT EXISTS what ON crm_state_event TYPE string ASSERT $value IN ['entity', 'root'];
+DEFINE FIELD OVERWRITE what ON crm_state_event TYPE string ASSERT $value IN ['entity', 'root', 'view_row', 'control'];
 DEFINE FIELD IF NOT EXISTS name ON crm_state_event TYPE string;
 DEFINE FIELD IF NOT EXISTS before ON crm_state_event TYPE null | string;
 DEFINE FIELD IF NOT EXISTS after ON crm_state_event TYPE null | string;
