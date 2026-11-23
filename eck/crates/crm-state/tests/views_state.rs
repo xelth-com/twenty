@@ -990,8 +990,7 @@ fn view_rows_of_another_workspace_stop_the_import() {
     };
     import_runs(&|_| {}, Some(&rows(None))).expect("the views of one workspace import");
     let e = import_runs(&|_| {}, Some(&rows(Some(1))))
-        .err()
-        .expect("a view of another workspace stops the import")
+        .expect_err("a view of another workspace stops the import")
         .to_string();
     assert!(e.contains("workspace"), "{e}");
 }

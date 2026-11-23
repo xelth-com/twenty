@@ -116,7 +116,18 @@ if (IDENTITY) {
   if (opt('native-state', '') === 'on') nativeEnv.ECK_CRM_NATIVE_STATE = 'on';
 }
 if (opt('text-order', '')) nativeEnv.ECK_CRM_TEXT_ORDER = opt('text-order', ''); // `code-point`: measure how text order differs from the reference's
-const gateway = await startGateway({ recordDir: '', listen: `127.0.0.1:${PORT}`, logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
+let gateway;
+try {
+  gateway = await startGateway({ recordDir: '', listen: `127.0.0.1:${PORT}`, logFile: path.join(REC_DIR, 'replay-gateway.log'), noRecord: true, env: nativeEnv });
+} catch (e) {
+  // the reference session opened above is signed out before the run stops (WP-064 stage 3: it was left open)
+  const body = JSON.stringify({ query: 'mutation { signOut }' });
+  await new Promise((resolve) => {
+    const req = http.request(`${A}/metadata`, { method: 'POST', headers: { 'content-type': 'application/json', host: REPLAY_HOST, origin: REPLAY_ORIGIN, 'x-twenty-session-cookie': '1', cookie: fs.readFileSync(cookieFile, 'utf8').trim(), 'content-length': Buffer.byteLength(body) } }, (res) => { res.resume(); res.on('end', resolve); });
+    req.on('error', resolve); req.end(body);
+  });
+  throw e;
+}
 let code = 1;
 let bCookieFile = '';
 try {

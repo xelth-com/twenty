@@ -611,7 +611,7 @@ fn only_the_observed_document_is_served() {
             ),
             (
                 "an unknown argument",
-                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!, $extra: String!) {{ updateView(id: $id, input: $input, extra: $extra) {{ id name }} }}"),
+                "mutation UpdateView($id: String!, $input: UpdateViewInput!, $extra: String!) { updateView(id: $id, input: $input, extra: $extra) { id name } }".to_string(),
             ),
             (
                 "a directive on the operation",
@@ -639,7 +639,7 @@ fn only_the_observed_document_is_served() {
             ),
             (
                 "an argument bound to a variable of another name",
-                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ updateView(id: $id, input: $id) {{ id name }} }}"),
+                "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $id) { id name } }".to_string(),
             ),
         ];
         for (what, query) in &cases {
