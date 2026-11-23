@@ -985,3 +985,6 @@ The reviewer who held called every round-3 finding resolved and left three small
 **The failing tests** (`stream.rs`): `a_stream_cut_before_its_first_chunks_sends_nothing` (cut before the first poll; cut between the opening comment and the first empty `next`) and `a_stream_past_its_deadline_before_its_first_chunks_sends_nothing` (the same with the deadline): on the merged code both sent the opening comment after the cut, and after the passed deadline.
 
 **The fix** (`stream.rs` `respond`): every chunk - the opening comment and the first empty `next` included - is produced only while the stream is not cut and its deadline has not passed (the check now stands before the step, for all three).
+### C. The self-check before the libraries' guards
+
+**The tool check before**: `ECK_PERM_LOCAL=1 node view-live-twin.mjs --self-check` (and the same with `ECK_REFERENCE=http://127.0.0.1:3411`) died with perm-lib's guard ("ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off") before any fixture ran - its static import ran the guard first. **The fix**: `perm-lib.mjs` is loaded by a dynamic import after the self-check; the libraries the self-check uses import nothing guarded. After: four `ok` in both environments and in a plain one; a real run with `ECK_PERM_LOCAL=1` still stops on the guard before anything is sent or made.
