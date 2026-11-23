@@ -501,8 +501,8 @@ fn an_unparsable_document_that_names_a_view_mutation_is_refused_by_name() {
         run(async move {
             let rig = rig(configured).await;
             for (what, query) in [
-                ("a directive on a variable definition", format!("mutation UpdateView($id: String! @skip(if: true), $input: UpdateViewInput!) {{ updateView(id: $id, input: $input) {{ id }} }}")),
-                ("a syntax error", format!("mutation D($id: String!) {{ destroyView(id: $id) {{ ")),
+                ("a directive on a variable definition", "mutation UpdateView($id: String! @skip(if: true), $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id } }".to_string()),
+                ("a syntax error", "mutation D($id: String!) { destroyView(id: $id) { ".to_string()),
                 ("one of the sixteen", "mutation { deleteView(id: \"x\" { id } }".to_string()),
             ] {
                 let (from_upstream, body) = post(&rig, json!({"query": query, "variables": {"id": VIEW, "input": {"name": "x"}}})).await;
