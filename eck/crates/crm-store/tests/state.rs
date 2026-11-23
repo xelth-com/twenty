@@ -662,6 +662,22 @@ async fn a_commit_whose_outcome_was_not_told_is_reconciled_from_the_mark() {
     ));
     assert_eq!(what_the_store_holds(&store).await, before);
 
+    // committed, and the commit reported a typed conflict: the mark decides, and it says the change landed - once
+    store.inject_commit_fault(CommitFault::ConflictAfterCommit);
+    let written = store
+        .write_state_change(change(&generation))
+        .await
+        .expect("the change landed although the commit said conflict: the mark holds its id");
+    assert_eq!(written.revision, 5);
+    let (mark, back, events) = what_the_store_holds(&store).await;
+    assert_eq!(mark.change.as_deref(), Some("change-1"));
+    assert_eq!((mark.revision, back.view_rows.len()), (5, 2));
+    assert_eq!(events, before.2 + 5, "the five events, once");
+    // back to the state before, for the cases below: a new import of the same rows
+    store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let before = what_the_store_holds(&store).await;
+
     // committed, and the commit reported an error: it landed, and the write says so with what it wrote
     store.inject_commit_fault(CommitFault::AfterCommit);
     let written = store

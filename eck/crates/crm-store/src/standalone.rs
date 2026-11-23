@@ -78,6 +78,8 @@ pub enum CommitFault {
     AfterCommitRereadFails,
     /// The transaction is cancelled, and the commit reports a conflict (typed).
     Conflict,
+    /// The transaction commits, and the commit reports a conflict (typed): what the commit says is not what happened.
+    ConflictAfterCommit,
 }
 
 impl std::fmt::Debug for StandaloneStore {
@@ -317,6 +319,12 @@ impl StandaloneStore {
     ) -> Result<(), surrealdb::Error> {
         let lost =
             || surrealdb::Error::thrown("injected: the commit's acknowledgement was lost".into());
+        let conflict = || {
+            surrealdb::Error::query(
+                "This transaction can be retried".into(),
+                QueryError::TransactionConflict,
+            )
+        };
         match fault {
             None => tx.commit().await.map(|_| ()),
             Some(CommitFault::AfterCommit | CommitFault::AfterCommitRereadFails) => {
@@ -329,17 +337,19 @@ impl StandaloneStore {
             }
             Some(CommitFault::Conflict) => {
                 tx.cancel().await?;
-                Err(surrealdb::Error::query(
-                    "This transaction can be retried".into(),
-                    QueryError::TransactionConflict,
-                ))
+                Err(conflict())
+            }
+            Some(CommitFault::ConflictAfterCommit) => {
+                tx.commit().await?;
+                Err(conflict())
             }
         }
     }
 
-    /// After a commit that reported an error that is not a confirmed conflict (`why`): the mark is read again. It holds the
-    /// change's id - the change landed, and `written` is what it wrote; it is as the change expected it - nothing landed, the
-    /// fault stands; it moved otherwise - `Moved`; it cannot be read - the outcome is `Unknown`.
+    /// After ANY error of the commit (`why`, a conflict included: a retry is safe only after a confirmed abort, and "the commit
+    /// said conflict" is only what the commit said): the mark is read again. It holds the change's id - the change landed, and
+    /// `written` is what it wrote; it is as the change expected it - nothing landed: `Moved` if the commit said conflict, the
+    /// fault otherwise; it moved otherwise - `Moved`; it cannot be read - the outcome is `Unknown`.
     async fn reconcile(
         &self,
         change: &StateChange,
@@ -1228,12 +1238,11 @@ impl Store for StandaloneStore {
         match self.state_change_in(&tx, &change).await {
             Ok(written) => match self.commit_state(tx, injected).await {
                 Ok(()) => Ok(written),
-                Err(e) => match classify_state_errors(vec![(0, e)], true) {
-                    // a confirmed conflict: the transaction was aborted, nothing landed
-                    moved @ StateWriteError::Moved(_) => Err(moved),
-                    // anything else may have landed: the mark says
-                    other => self.reconcile(&change, written, &other, injected).await,
-                },
+                // whatever the commit's error - a conflict included: it is only what the commit said - the mark decides
+                Err(e) => {
+                    let said = classify_state_errors(vec![(0, e)], true);
+                    self.reconcile(&change, written, &said, injected).await
+                }
             },
             Err(e) => {
                 if let Err(c) = tx.cancel().await {

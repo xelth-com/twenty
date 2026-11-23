@@ -885,3 +885,11 @@ Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_
 * Part C: the reconciliation's `Moved` branch (a mark moved to another change between a failed commit and its re-read) is not exercised (one process holds the store's write lock).
 * Part I: the importer is not told the workspace it imports, so it can only require that the rows agree.
 * As recorded by the specification and not built: an import overlapping a write (a shared-store mode), and a process that dies between the commit and the publication.
+
+### After acceptance: part C one step further, and doc 14
+
+**After ANY error of the commit the mark decides.** A typed conflict reported by the commit returned `Moved` without reading the mark, and a retry is safe only after a confirmed abort. **The failing tests:** a new injected fault, `CommitFault::ConflictAfterCommit` (the transaction commits and the commit reports a typed `TransactionConflict`): the store's test got `Moved("a transaction conflict: ...")` while the change was in the store; the gateway's new test (`view_writes.rs` `a_create_view_whose_commit_landed_and_said_conflict_is_answered_once`) showed what that does to a `createView`: the gateway applied the rule a second time and answered its own committed view with a refusal by name ("createView: an id that exists"), so the client was told no for a write that had landed. **The fix** (`standalone.rs`): every commit error goes to the re-read of the mark - the change's id in the mark: landed (`Ok`); the mark as the change expected it: nothing landed - `Moved` if the commit said conflict, the fault otherwise; moved otherwise: `Moved`; not readable: `Unknown`. Both tests now pass: `Ok` with revision 5 and its five events once; through the gateway one store write, one view, one set of frames, no second attempt. The other fault cases (`WithoutCommit`, `Conflict` cancelled - still `Moved`, `AfterCommit`, `AfterCommitRereadFails`) are unchanged.
+
+**Doc 14**: its open item 2 (a view of an object the caller may not read) is settled by part F and is now rule 17 of `docs/upstream/14-view-writes-observed.md`, with the recordings of `reader/`; the item keeps its number in section 8 as a pointer.
+
+No oracle was run again for this: the change is inside the commit's error path, which no oracle reaches (no commit fails in their runs).

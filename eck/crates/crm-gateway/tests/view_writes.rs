@@ -1152,3 +1152,50 @@ fn the_caller_is_computed_again_for_every_attempt() {
         );
     });
 }
+
+/// WP-064 stage 3, part C (after acceptance): the commit of a `createView` lands and reports a typed conflict. The store reads
+/// the mark, finds the change's id and says it landed: the gateway answers it once, with one store write, one view and one
+/// frame - never a second attempt that would make the view again.
+#[test]
+fn a_create_view_whose_commit_landed_and_said_conflict_is_answered_once() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        rig.store
+            .inner
+            .inject_commit_fault(crm_store::CommitFault::ConflictAfterCommit);
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0003";
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&create_view(made, "Said conflict"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["data"]["createView"]["id"], made);
+        assert_eq!(counted(&rig).0, 1, "one store write, no second attempt");
+        let views = stored_views(&rig).await;
+        assert_eq!(views.len(), 2, "the view of the state and ours, once");
+        assert_eq!(views.get(made).map(String::as_str), Some("Said conflict"));
+        assert_eq!(
+            read_state_mark(rig.store.as_ref())
+                .await
+                .unwrap()
+                .unwrap()
+                .revision,
+            1
+        );
+        let events = next_events(&mut a).await;
+        assert!(
+            events
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["type"] == "CREATED" && e["recordId"] == made),
+            "{events}"
+        );
+        assert!(silent(&mut a).await, "one set of frames");
+    });
+}
