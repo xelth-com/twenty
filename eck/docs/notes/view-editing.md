@@ -970,3 +970,13 @@ Round 3: two reviewers accepted, one held with small findings (F14-1..3, F15-1/2
 No browser run and no live twin: nothing they exercise changed in a way the tests do not pin (the selection check passes every recorded and stock document - the twin shows the 564 unchanged; the keepalive change only ends a stream that has already ended; the scan of unreadable documents never sees a document that parses).
 
 **An incident on the way.** The first twin run went to the WRONG gateway: `127.0.0.1:3480` (the port both briefs named) was held by the WP-070 worker's `wp070-gw.exe`; this stage's gateway could not bind (os error 10048) and exited, the wait loop saw the port answer, and `view-twin.mjs` ran against that gateway for about three minutes (11:15 to 11:18) before it was stopped. It signed in as the seeded callers and sent the twin's view writes there; the supervisor was told at once and that worker deals with its store copy. The run that counts used this stage's gateway on `127.0.0.1:3482` (public origin the same address), after checking that the process listening there was this stage's binary (`wp064e-scratch\wp064r-gw.exe`, by pid). A tool is started only after that check.
+
+## Stage 6: the findings of acceptance round 4 (WP-064, 2026-11-23)
+
+The reviewer who held called every round-3 finding resolved and left three small things (F18-1, F18-2, the rest of F14-3). Branch `eck-wp/064-6`; our gateway on `127.0.0.1:3482` (3480 is the other worker's), its listener checked by process id before a tool ran. Builds after `cargo clean -p` for every workspace crate, each under `HOLD`.
+
+### A. The scan of an unparseable document recovers at every line end
+
+**The failing test** (`routing.rs` `a_backslash_before_a_line_end_does_not_hide_the_next_line`: an unterminated string ending in a backslash before LF, CR or CRLF, a view mutation's name on the next line; as a single request and as a batch member; with and without an upstream): on the merged code, with an upstream, the LF document was **forwarded** (the backslash carried the string over the line end and the name on the next line was missed).
+
+**The fix** (`state.rs` `named_view_mutations`): in an ordinary string a backslash before LF or CR no longer skips it - the line end ends the string whatever stands before it; block strings and comments keep their rules.
