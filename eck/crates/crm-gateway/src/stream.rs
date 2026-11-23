@@ -261,8 +261,12 @@ impl Streams {
                 closing.push(id.clone());
             }
         }
+        // a stream that overflowed has lost frames: it is cut at once, and what it had queued is not sent (WP-064 stage 4,
+        // part B) - its client reads the state again, and an invalidation of the workspace reaches it like every other stream
         for id in closing {
-            inner.streams.remove(&id);
+            if let Some(e) = inner.streams.remove(&id) {
+                e.cut.store(true, Ordering::SeqCst);
+            }
             out.closed += 1;
         }
         out
@@ -483,6 +487,13 @@ fn respond(
                         // that ended (signed out, revoked, expired) gets nothing more, queued or not
                         Some(f) => {
                             if s.guard.cut.load(Ordering::SeqCst) || !(s.alive)().await {
+                                return None;
+                            }
+                            // the end may have come while the session was being asked (WP-064 stage 4, part B): the cut and the
+                            // deadline are looked at again before the frame is handed over
+                            if s.guard.cut.load(Ordering::SeqCst)
+                                || s.until.is_some_and(|at| Instant::now() >= at)
+                            {
                                 return None;
                             }
                             f
@@ -770,16 +781,13 @@ mod tests {
             1,
             "the closed stream left the registry"
         );
-        // what the slow stream had queued is sent, then it ends: the client reconnects and resyncs by the hashes
-        assert!(chunk(&mut slow, wait)
-            .await
-            .unwrap()
-            .starts_with("event: next"));
-        assert!(chunk(&mut slow, wait)
-            .await
-            .unwrap()
-            .starts_with("event: next"));
-        assert_eq!(chunk(&mut slow, Duration::from_millis(200)).await, None);
+        // the slow stream is cut at once (WP-064 stage 4, part B, a decision: it was drained before): what it had queued is
+        // not sent - its client has lost frames and reads again anyway - and its body ends
+        use futures_util::StreamExt;
+        assert!(
+            matches!(tokio::time::timeout(wait, slow.next()).await, Ok(None)),
+            "the overflowed stream ends with nothing more"
+        );
         let sent = streams.publish("w", std::slice::from_ref(&frame));
         assert_eq!((sent.delivered, sent.closed), (1, 0));
     }
@@ -946,6 +954,84 @@ mod tests {
         assert_eq!(
             chunk(&mut new, wait).await.unwrap(),
             frame_text("s-1", false, &frame)
+        );
+    }
+
+    /// A liveness check that stops until it is released, and says when it has been asked.
+    fn paused_alive() -> (Alive, Arc<tokio::sync::Notify>, Arc<tokio::sync::Notify>) {
+        let asked = Arc::new(tokio::sync::Notify::new());
+        let release = Arc::new(tokio::sync::Notify::new());
+        let (a, r) = (asked.clone(), release.clone());
+        let alive: Alive = Arc::new(move || {
+            let (a, r) = (a.clone(), r.clone());
+            Box::pin(async move {
+                a.notify_one();
+                r.notified().await;
+                true
+            })
+        });
+        (alive, asked, release)
+    }
+
+    /// WP-064 stage 4, part B: a frame taken from the queue while its session is being asked is not sent when the stream is
+    /// cut in the meantime - even though the liveness check, released afterwards, says "alive".
+    #[tokio::test]
+    async fn a_cut_during_the_liveness_check_ends_the_stream_without_the_frame() {
+        use futures_util::StreamExt;
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let (alive, asked, release) = paused_alive();
+        let response = response_with(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            alive,
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        streams.publish("w", std::slice::from_ref(&frame));
+        let next = tokio::spawn(async move { body.next().await.map(|r| r.is_ok()) });
+        tokio::time::timeout(wait, asked.notified()).await.unwrap();
+        assert_eq!(streams.close_session("alice"), 1);
+        release.notify_one();
+        assert_eq!(
+            tokio::time::timeout(wait, next).await.unwrap().unwrap(),
+            None,
+            "the body ends, and the frame is not sent"
+        );
+    }
+
+    /// WP-064 stage 4, part B: the same with the session's deadline passing while it is being asked.
+    #[tokio::test]
+    async fn a_deadline_passed_during_the_liveness_check_ends_the_stream_without_the_frame() {
+        use futures_util::StreamExt;
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let (alive, asked, release) = paused_alive();
+        let response = response_until(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            alive,
+            Duration::from_millis(600),
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        streams.publish("w", std::slice::from_ref(&frame));
+        let next = tokio::spawn(async move { body.next().await.map(|r| r.is_ok()) });
+        tokio::time::timeout(wait, asked.notified()).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(900)).await;
+        release.notify_one();
+        assert_eq!(
+            tokio::time::timeout(wait, next).await.unwrap().unwrap(),
+            None,
+            "the body ends, and the frame is not sent"
         );
     }
 }
