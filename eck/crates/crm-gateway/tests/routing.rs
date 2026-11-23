@@ -491,3 +491,39 @@ fn a_forwarded_class_mutation_with_no_upstream_is_refused_before_any_write() {
         });
     }
 }
+
+/// WP-064 stage 4, part A: a document that does not parse (a directive on a variable definition; a syntax error) and names a
+/// view mutation is refused by name, never forwarded and never a reason for the mark - with and without an upstream. A document
+/// that does not parse and names no view mutation goes as before.
+#[test]
+fn an_unparsable_document_that_names_a_view_mutation_is_refused_by_name() {
+    for configured in [true, false] {
+        run(async move {
+            let rig = rig(configured).await;
+            for (what, query) in [
+                ("a directive on a variable definition", format!("mutation UpdateView($id: String! @skip(if: true), $input: UpdateViewInput!) {{ updateView(id: $id, input: $input) {{ id }} }}")),
+                ("a syntax error", format!("mutation D($id: String!) {{ destroyView(id: $id) {{ ")),
+                ("one of the sixteen", "mutation { deleteView(id: \"x\" { id } }".to_string()),
+            ] {
+                let (from_upstream, body) = post(&rig, json!({"query": query, "variables": {"id": VIEW, "input": {"name": "x"}}})).await;
+                assert!(!from_upstream, "{what} (upstream {configured}): not forwarded");
+                assert!(refused_by_name(&body), "{what}: {body}");
+                assert!(
+                    body["errors"][0]["message"].as_str().unwrap().contains("does not parse"),
+                    "{what}: {body}"
+                );
+            }
+            assert_eq!(forwards(&rig), 0);
+            assert_eq!(stale_marks(&rig), 0);
+            // a document that does not parse and names no view mutation: forwarded as before with an upstream (no mark)
+            let (from_upstream, _) = post(
+                &rig,
+                json!({"query": "mutation { trackAnalytics(type: PAGEVIEW "}),
+            )
+            .await;
+            assert_eq!(from_upstream, configured);
+            assert_eq!(stale_marks(&rig), 0);
+            still_served(&rig).await;
+        });
+    }
+}

@@ -1199,3 +1199,79 @@ fn a_create_view_whose_commit_landed_and_said_conflict_is_answered_once() {
         assert!(silent(&mut a).await, "one set of frames");
     });
 }
+
+/// WP-064 stage 4, part A: the response selection is validated against the schema before the rule. A document the reference
+/// rejects at validation - no selection set on a composite result, a sub-selection on a scalar, a field the type does not have,
+/// a fragment that can never apply, at any level - is refused by name: no store call, no frame, nothing renamed.
+#[test]
+fn a_selection_the_schema_does_not_allow_is_refused_before_the_rule() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let head = "mutation UpdateView($id: String!, $input: UpdateViewInput!)";
+        let call = "updateView(id: $id, input: $input)";
+        let cases: Vec<(&str, String)> = vec![
+            (
+                "no selection set on the View result",
+                format!("{head} {{ {call} }}"),
+            ),
+            (
+                "a sub-selection on a scalar",
+                format!("{head} {{ {call} {{ id name {{ x }} }} }}"),
+            ),
+            (
+                "a field View does not have",
+                format!("{head} {{ {call} {{ id nmae }} }}"),
+            ),
+            (
+                "a composite child with no selection set",
+                format!("{head} {{ {call} {{ id viewFields }} }}"),
+            ),
+            (
+                "a sub-selection on a scalar of a child",
+                format!("{head} {{ {call} {{ id viewFields {{ id {{ y }} }} }} }}"),
+            ),
+            (
+                "__typename with a sub-selection",
+                format!("{head} {{ {call} {{ __typename {{ x }} }} }}"),
+            ),
+            (
+                "a named fragment of another type",
+                format!("{head} {{ {call} {{ ...F }} }} fragment F on ViewField {{ id }}"),
+            ),
+            (
+                "an inline fragment of another type",
+                format!("{head} {{ {call} {{ ... on ViewField {{ id }} }} }}"),
+            ),
+            (
+                "a fragment that does not exist",
+                format!("{head} {{ {call} {{ ...Nowhere }} }}"),
+            ),
+            (
+                "a fragment with a scalar sub-selection",
+                format!("{head} {{ {call} {{ ...F }} }} fragment F on View {{ id name {{ x }} }}"),
+            ),
+        ];
+        for (what, query) in &cases {
+            let body = json!({
+                "operationName": "UpdateView",
+                "query": query,
+                "variables": {"id": V1, "input": {"name": "Not valid"}}
+            })
+            .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert_eq!(
+                    b["errors"][0]["extensions"]["code"], "eck_unsupported",
+                    "{what}: {b}"
+                ),
+                other => panic!("{what}: served or answered: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+    });
+}

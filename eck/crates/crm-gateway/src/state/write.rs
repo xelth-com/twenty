@@ -180,6 +180,13 @@ impl StateServing {
         let Some(field_def) = self.schema.field(mutation_type, &name) else {
             return by_name(format!("{name} is not a mutation of the schema"));
         };
+        // the response selection is validated against the schema before any rule is applied (WP-064 stage 4, part A): a
+        // document the reference rejects at validation is never written
+        if let Err(why) =
+            self.validate_selection(&op.fragments, &field_def.ty, &root_selections, &name)
+        {
+            return by_name(format!("{name}: the selection is not valid: {why}"));
+        }
 
         for attempt in 1..=MAX_ATTEMPTS {
             let one_at_a_time = self.writing.clone().lock_owned().await;
@@ -372,6 +379,123 @@ impl StateServing {
             closed = sent.closed,
             "the frames of a view write published"
         );
+    }
+
+    /// The selection of a field of type `ty` (`sels`, its selection sets) as GraphQL validation sees it: a composite type has a
+    /// selection, a scalar or an enum has none; every selected field exists on its type, `__typename` included and with no
+    /// selection of its own; a fragment exists and can apply to the type; at every level, through fragments. No argument,
+    /// alias or directive below the root (none was observed). `at` names the place for the refusal.
+    fn validate_selection<'d>(
+        &self,
+        fragments: &HashMap<&'d str, &'d crm_state::query::FragDef>,
+        ty: &TypeRef,
+        sels: &[&'d Sel],
+        at: &str,
+    ) -> Result<(), String> {
+        let name = match ty {
+            TypeRef::NonNull(t) | TypeRef::List(t) => {
+                return self.validate_selection(fragments, t, sels, at)
+            }
+            TypeRef::Named(n) => n,
+        };
+        let kind = self
+            .schema
+            .kind(name)
+            .ok_or_else(|| format!("{at}: the type {name} is not in the schema"))?;
+        let has_selection = sels.iter().any(|s| !s.items.is_empty());
+        if !kind.is_composite() {
+            return if has_selection {
+                Err(format!(
+                    "{at} is of the type {name}, which has no fields, and is given a selection"
+                ))
+            } else {
+                Ok(())
+            };
+        }
+        if !has_selection {
+            return Err(format!("{at} is of the type {name} and has no selection"));
+        }
+        if kind != Kind::Object {
+            return Err(format!(
+                "{at}: the type {name} is abstract: a selection below it was not observed"
+            ));
+        }
+        // every selection set below an object, its fragments entered (each named fragment once per path)
+        let mut todo: Vec<(&'d Sel, Vec<&'d str>)> =
+            sels.iter().map(|s| (*s, Vec::new())).collect();
+        while let Some((set, path)) = todo.pop() {
+            for item in &set.items {
+                match item {
+                    gql::Selection::Field(f) => {
+                        if f.alias.is_some() || !f.directives.is_empty() || !f.arguments.is_empty()
+                        {
+                            return Err(format!(
+                                "{at}.{}: an alias, a directive or an argument was never observed below a view mutation",
+                                f.name
+                            ));
+                        }
+                        let below: Vec<&'d Sel> = if f.selection_set.items.is_empty() {
+                            Vec::new()
+                        } else {
+                            vec![&f.selection_set]
+                        };
+                        let place = format!("{at}.{}", f.name);
+                        if f.name == "__typename" {
+                            if !below.is_empty() {
+                                return Err(format!("{place} is given a selection"));
+                            }
+                            continue;
+                        }
+                        let def = self
+                            .schema
+                            .field(name, &f.name)
+                            .ok_or_else(|| format!("{name} has no field {}", f.name))?;
+                        self.validate_selection(fragments, &def.ty, &below, &place)?;
+                    }
+                    gql::Selection::FragmentSpread(sp) => {
+                        if !sp.directives.is_empty() {
+                            return Err(format!(
+                                "a directive on the fragment spread {}",
+                                sp.fragment_name
+                            ));
+                        }
+                        let frag = fragments.get(sp.fragment_name.as_str()).ok_or_else(|| {
+                            format!("the fragment {} is not defined", sp.fragment_name)
+                        })?;
+                        let gql::TypeCondition::On(on) = &frag.type_condition;
+                        if !self.schema.applies(on, name) {
+                            return Err(format!(
+                                "the fragment {} on {on} is spread inside {name}, where it can never apply",
+                                frag.name
+                            ));
+                        }
+                        if !frag.directives.is_empty() {
+                            return Err(format!("a directive on the fragment {}", frag.name));
+                        }
+                        if path.contains(&frag.name.as_str()) {
+                            return Err(format!("the fragment {} contains itself", frag.name));
+                        }
+                        let mut deeper = path.clone();
+                        deeper.push(frag.name.as_str());
+                        todo.push((&frag.selection_set, deeper));
+                    }
+                    gql::Selection::InlineFragment(inf) => {
+                        if !inf.directives.is_empty() {
+                            return Err("a directive on an inline fragment".into());
+                        }
+                        if let Some(gql::TypeCondition::On(on)) = &inf.type_condition {
+                            if !self.schema.applies(on, name) {
+                                return Err(format!(
+                                    "an inline fragment on {on} inside {name}, where it can never apply"
+                                ));
+                            }
+                        }
+                        todo.push((&inf.selection_set, path.clone()));
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     /// The answer of a mutation through the selection of the request, in the order of the selection. A field the selection

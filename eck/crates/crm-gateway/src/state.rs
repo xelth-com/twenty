@@ -359,12 +359,22 @@ impl StateServing {
         };
         let operation_name = request.get("operationName").and_then(Value::as_str);
         let variables = request.get("variables").cloned().unwrap_or(Value::Null);
-        // A document the reference rejects before running anything changes nothing.
+        // A document the reference rejects before running anything changes nothing - but one that NAMES a view mutation is
+        // never forwarded (WP-064 stage 4, part A): what this parser cannot read, the reference might
         let Ok(doc) = parse(query) else {
-            return StateVerdict::Forward;
+            return match named_view_mutations(query) {
+                Some(names) => unreadable_view_write(&names, "does not parse"),
+                None => StateVerdict::Forward,
+            };
         };
         let Ok(op) = pick_operation(&doc, operation_name) else {
-            return StateVerdict::Forward;
+            return match named_view_mutations(query) {
+                Some(names) => unreadable_view_write(
+                    &names,
+                    "does not parse into one operation that can be chosen",
+                ),
+                None => StateVerdict::Forward,
+            };
         };
         match op.kind {
             OpKind::Subscription => StateVerdict::Forward,
@@ -542,7 +552,11 @@ fn resolved_roots<'d>(
 /// fragments. `None` when it holds none (or is no document that could run one).
 fn view_mutations_of(item: &Value) -> Option<Vec<String>> {
     use graphql_parser::query::{Definition, OperationDefinition};
-    let doc = parse(item.get("query")?.as_str()?).ok()?;
+    let text = item.get("query")?.as_str()?;
+    let Ok(doc) = parse(text) else {
+        // a document this parser cannot read is a view mutation when it names one (WP-064 stage 4, part A)
+        return named_view_mutations(text);
+    };
     let fragments: HashMap<&str, &crm_state::query::FragDef> = doc
         .definitions
         .iter()
@@ -562,6 +576,37 @@ fn view_mutations_of(item: &Value) -> Option<Vec<String>> {
         .filter(|n| write::is_view_mutation(n))
         .collect();
     (!found.is_empty()).then_some(found)
+}
+
+/// The view mutations (the seventeen and the sixteen) a document's text names, as GraphQL names (`[A-Za-z_][A-Za-z0-9_]*`
+/// outside strings and comments are not told apart: a name anywhere counts - fail closed). `None` when it names none.
+fn named_view_mutations(text: &str) -> Option<Vec<String>> {
+    let mut found: Vec<String> = Vec::new();
+    let mut name = String::new();
+    for c in text.chars().chain(std::iter::once(' ')) {
+        if c.is_ascii_alphanumeric() || c == '_' {
+            name.push(c);
+            continue;
+        }
+        if !name.is_empty() {
+            let starts_with_digit = name.chars().next().is_some_and(|f| f.is_ascii_digit());
+            if !starts_with_digit && write::is_view_mutation(&name) && !found.contains(&name) {
+                found.push(name.clone());
+            }
+            name.clear();
+        }
+    }
+    (!found.is_empty()).then_some(found)
+}
+
+/// The refusal of a document that names a view mutation and cannot be read: never forwarded, never a reason for the mark.
+fn unreadable_view_write(names: &[String], what: &str) -> StateVerdict {
+    let why = format!(
+        "a document that names a view mutation ({}) {what}: it is not served, and not forwarded",
+        names.join(", ")
+    );
+    info!(%why, "refused: an unreadable view write");
+    StateVerdict::Refused(refusal(&why))
 }
 
 /// What to say about a stored state that is not of the format this gateway reads.
