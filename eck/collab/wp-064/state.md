@@ -52,3 +52,31 @@ judgement of the new ones:
 | the state replay is 88 of 93 | **explained, not accepted as final**: 93 is expected again on the base WP-070 stage 1 imports | the five differ in `collectionHashes[i].hash` only |
 
 Next: stage 4 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 4"), then acceptance round 3 - with new threads (`--mode new`).
+
+## Acceptance round 3 (2026-11-23, after stage 4 `13c6b51043`; brief `handoffs/13`, new threads)
+
+k3.1-pro was out (its plan's usage limit, back at 13:01) and is asked then with the same brief; the package is not called accepted
+before its reply.
+
+| Reviewer | Verdict | New findings |
+|---|---|---|
+| gpt-6.2-sol (handoff 14) | HOLD | F14-1 blocker; F14-2, F14-3 minor; and the state replay not yet 93 on a fresh base |
+| qwen4-max (handoff 15) | ACCEPT | F15-1 minor, F15-2 note |
+| grok-4.7 (handoff 16) | ACCEPT | F16-1 minor, F16-2 note |
+
+All three call every round-2 finding resolved. The supervisor's judgement of the new ones:
+
+| Finding | Decision | How it was verified |
+|---|---|---|
+| F14-1: the selection check enters a named fragment once per path - exponential work on a fragment graph with shared descendants, before the caller's permissions are computed | **adopted** -> stage 5 part A, together with a bound on the nesting depth | read: `crm-gateway/src/state/write.rs`, `validate_selection` pushes every spread not on the current path and remembers nothing |
+| F15-1, F16-1: one empty keepalive can leave after the end (the timer branch has no second look) | **adopted** -> stage 5 part B | read: `stream.rs`, the timer branch |
+| F14-2: a view mutation's name in a string or a comment of an unparseable document makes it refused | **adopted** -> stage 5 part C (a refusal by name is never a wrong answer, but the rule should read names only) | read |
+| F14-3: `--self-check` checks the target and makes the output directory first | **adopted** -> stage 5 part D | read |
+| F15-2, F16-2: the comment on `Streams::publish` describes the old drain | **adopted** -> stage 5 part D | read |
+| the state replay is 88 of 93 on the old base | **open** until the fresh base of WP-070 stage 1 exists and shows 93 | - |
+
+Recorded for the hardening before any non-loopback use: a maximum body size and nesting depth before a document is parsed (the
+parser itself recurses).
+
+Next: stage 5 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 5"), then the reviewers who held (gpt-6.2-sol, and k3.1-pro with brief 13
+plus the stage 5 delta) read it again.
