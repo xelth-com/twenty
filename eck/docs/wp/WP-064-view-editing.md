@@ -467,6 +467,37 @@ stage 4: those tests; the twin against our gateway and the browser run with
 their numbers unchanged (every stock mutation still served); one live twin
 run that passes the stricter proof; then acceptance round 3.
 
+## Stage 5 - the findings of acceptance round 3 (2026-11-23)
+
+Stage 4 was merged (`13c6b51043`). Round 3: two reviewers accept, one holds
+(the fourth answers when its plan reopens). Every round-2 finding is called
+resolved. What is left, binding on stage 5 - all small:
+
+A. **The selection check does bounded work.** Today a named fragment is
+   checked once per PATH, so a document whose fragments share descendants
+   costs exponential work, before the caller's permissions are even looked
+   at. Each (fragment, type) pair is checked once and its result reused; a
+   cycle is still refused. The nesting depth of a selection is bounded too:
+   beyond a stated depth the document is refused by name (the recorded
+   documents are a few levels deep).
+B. **The keepalive follows the same rule as a frame**: after the liveness
+   check on the timer branch the cut flag and the deadline are looked at
+   again, so that not even an empty keepalive leaves after the end.
+C. **A view mutation's name inside a string or a comment is not a view
+   mutation.** The rule for a document that does not parse reads names only
+   outside string literals, block strings and comments.
+D. The live twin's `--self-check` runs its fixtures before any target check
+   or output directory is touched. The comment on `Streams::publish` says
+   what the code does (an overflowed stream is cut at once).
+
+Recorded for the hardening before any non-loopback use (not this package): a
+maximum body size and nesting depth before a document is parsed at all (the
+parser itself recurses).
+
+Every fix starts from a test that fails on the code as merged. Acceptance of
+stage 5: those tests, the `crm-gateway` tests, and the twin against our
+gateway with its numbers unchanged; then the reviewers who held read it again.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
