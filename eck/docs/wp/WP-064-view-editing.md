@@ -426,6 +426,47 @@ Every fix starts from a test that fails on the code as merged. Acceptance of
 stage 3: those tests, every oracle of stage 2b-4 with its number unchanged,
 and acceptance round 2 by the same four reviewers.
 
+## Stage 4 - the findings of acceptance round 2 (2026-11-23)
+
+Stage 3 was merged (`2982118be8`) and read again by the same four reviewers
+(`eck/collab/wp-064/`, handoffs 06 to 12). One accepted; two held with new
+findings, which the supervisor verified. Binding on stage 4:
+
+A. **The response selection is validated before the rule** (blocker;
+   reproduced: `updateView(...)` with no selection set, and with a
+   sub-selection on a scalar, were each served AND written, where the
+   reference rejects the document). Before any rule is applied: a composite
+   result has a selection set, a scalar or an enum has none, every selected
+   field exists on its type - at every level and through fragments. Anything
+   else is refused by name; nothing is written and no frame is sent.
+   Also: **a document that does not parse and names a view mutation is refused
+   by name, never forwarded** (today a document our parser cannot read is
+   forwarded without a mark when an upstream is configured; a directive on a
+   variable definition is such a document - by a run it is refused with no
+   upstream, and a test now pins both modes).
+B. **No frame after the end, also in flight.** After the liveness check
+   returns, the cut flag and the deadline are looked at again before the frame
+   is handed to the response; the liveness check takes the time after its
+   lookup, not before. **A stream that overflowed is cut at once**: what was
+   queued is not drained (its client has lost frames and must read again
+   anyway), so that an invalidation of the workspace reaches every stream.
+   The old overflow test changes with this decision.
+C. **The live twin's final proof compares whole documents.** After masking
+   only the hash values that may move, the reads before and after are equal
+   as whole documents - order and duplicates included; the path difference is
+   for the report only.
+
+Decided, not built: the importer cannot know which workspace it imports (the
+key's workspace IS the import), so "rows of one workspace only" is all it can
+check; a task that panics after the commit loses the live announcement like a
+process that dies there (reads stay correct). The state replay returns to 93
+with the fresh base that WP-070 stage 1 imports.
+
+Every fix starts from a test that fails on the code as merged. Acceptance of
+stage 4: those tests; the twin against our gateway and the browser run with
+their numbers unchanged (every stock mutation still served); one live twin
+run that passes the stricter proof; then acceptance round 3.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
