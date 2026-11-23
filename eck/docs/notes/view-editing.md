@@ -956,3 +956,17 @@ Round 3: two reviewers accepted, one held with small findings (F14-1..3, F15-1/2
 ### D. The self-check's order, and the comment on `Streams::publish`
 
 **The tool check before**: with `ECK_REFERENCE` pointing elsewhere, `view-live-twin.mjs --self-check` stopped with "the reference is http://127.0.0.1:3411" before running its fixtures; with `--out <new dir>` it created the directory. **The fix**: the gate is now two function declarations (`maskHashes`, `finalGate`, the slot of `FindMinimalMetadata` passed in), and the self-check runs right after the arguments are read, before any target check or `mkdirSync`; the tool's `compareSnapshots` is `finalGate` with its slot. Now: four `ok` with the wrong reference, and no directory made. The comment on `Streams::publish` says what the code does since stage 4: an overflowed stream is cut at once and nothing it queued is sent.
+
+### The final runs of stage 5 (after "go": `cargo clean -p` for all fourteen workspace crates inside `HOLD`, then each build under its own `HOLD`; the binary copied out inside the lock)
+
+| run | expected | now |
+|---|---|---|
+| "fails before" (merged sources, only the new tests) | each new test fails | A: the doubling chain did not end within 60 s, the forty-level nesting was served and written; B: both keepalive tests got the comment; C: the name in a string was refused as an unreadable view write; D: the self-check threw on the reference check and made `--out` |
+| tests of `crm-gateway`, one target at a time | all pass | lib 65 (2 new), `identity` 14, `view_writes` 16 (2 new), `routing` 7 (1 new), `commands` 1, `frontend` 5, `native` 18, `proxy` 14, `record` 11, `state` 6, `writes` 5 |
+| `cargo fmt --all -- --check`; `clippy -p crm-gateway --all-targets -D warnings` | clean | clean |
+| `view-live-twin.mjs --self-check` | four verdicts right, before any target check | 4 `ok` (also with a wrong `ECK_REFERENCE`; no directory made) |
+| twin against our gateway | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0** (on `127.0.0.1:3482`, see below); by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins |
+
+No browser run and no live twin: nothing they exercise changed in a way the tests do not pin (the selection check passes every recorded and stock document - the twin shows the 564 unchanged; the keepalive change only ends a stream that has already ended; the scan of unreadable documents never sees a document that parses).
+
+**An incident on the way.** The first twin run went to the WRONG gateway: `127.0.0.1:3480` (the port both briefs named) was held by the WP-070 worker's `wp070-gw.exe`; this stage's gateway could not bind (os error 10048) and exited, the wait loop saw the port answer, and `view-twin.mjs` ran against that gateway for about three minutes (11:15 to 11:18) before it was stopped. It signed in as the seeded callers and sent the twin's view writes there; the supervisor was told at once and that worker deals with its store copy. The run that counts used this stage's gateway on `127.0.0.1:3482` (public origin the same address), after checking that the process listening there was this stage's binary (`wp064e-scratch\wp064r-gw.exe`, by pid). A tool is started only after that check.
