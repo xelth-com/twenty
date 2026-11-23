@@ -683,7 +683,7 @@ impl Native {
         for operation in &request.operations {
             if !matches!(
                 operation.method,
-                ResolverMethod::FindMany | ResolverMethod::FindOne
+                ResolverMethod::FindMany | ResolverMethod::FindOne | ResolverMethod::GroupBy
             ) {
                 return self.unserved_verdict(format!(
                     "the {:?} operation `{}`",

@@ -17,10 +17,12 @@
 #![forbid(unsafe_code)]
 
 mod access;
+mod group_by;
 mod phone;
 mod write;
 
 pub use access::{Gate, Gated};
+pub use group_by::GROUP_BY_BYTES_MAX;
 
 pub use phone::ProductionPhones;
 pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
@@ -219,6 +221,9 @@ enum Root {
     /// The reference rejects the request with an error of its own that is
     /// known exactly (a malformed UUID in a filter): `null` and that error.
     Rejected(Rejection),
+    /// The reference refuses the request with this error entry, known exactly (a group-by's refusals, derived from the
+    /// recordings into `compat/group-by-rules.json`): `null` and that entry.
+    Answer(Value),
 }
 
 /// The error the reference answers a find-one with when the record is not
@@ -247,6 +252,7 @@ pub struct Executor<'a> {
 enum Prepared<'w> {
     Many(Box<FindManyPlan<'w>>),
     One(Box<FindOnePlan<'w>>),
+    Group(Box<group_by::GroupPlan<'w>>),
 }
 
 impl Prepared<'_> {
@@ -254,12 +260,17 @@ impl Prepared<'_> {
         match self {
             Prepared::Many(p) => p.access.as_ref(),
             Prepared::One(p) => p.access.as_ref(),
+            Prepared::Group(p) => p.access.as_ref(),
         }
     }
-    fn rejection(&self) -> Option<&Rejection> {
+    /// True when the reference answers the request with an error of its own before permission is looked at (validation).
+    fn rejected(&self) -> bool {
         match self {
-            Prepared::Many(p) => p.rejection.as_ref(),
-            Prepared::One(p) => p.rejection.as_ref(),
+            Prepared::Many(p) => p.rejection.is_some(),
+            Prepared::One(p) => p.rejection.is_some(),
+            Prepared::Group(p) => {
+                p.rejection.is_some() || matches!(p.planned, crm_core::group_by::Planned::Answer(_))
+            }
         }
     }
 }
@@ -347,9 +358,9 @@ impl Executor<'_> {
         let mut gated = Vec::new();
         let mut accesses = Vec::new();
         for (_, p) in &prepared {
-            match (p.rejection(), p.access()) {
-                (Some(_), _) | (None, None) => gated.push(Gated::Open),
-                (None, Some(access)) => {
+            match (p.rejected(), p.access()) {
+                (true, _) | (false, None) => gated.push(Gated::Open),
+                (false, Some(access)) => {
                     gated.push(self.decide(access)?);
                     accesses.push(access.clone());
                 }
@@ -380,6 +391,10 @@ impl Executor<'_> {
                 }
                 Root::Rejected(rejection) => {
                     errors.push(rejection.to_json());
+                    Value::Null
+                }
+                Root::Answer(entry) => {
+                    errors.push(entry);
                     Value::Null
                 }
             };
@@ -420,6 +435,9 @@ impl Executor<'_> {
         match operation.method {
             ResolverMethod::FindMany => self.prepare_find_many(object, field, &arguments),
             ResolverMethod::FindOne => self.prepare_find_one(object, field, &arguments),
+            ResolverMethod::GroupBy => Ok(Prepared::Group(Box::new(
+                self.prepare_group_by(object, field, &arguments)?,
+            ))),
             other => unsupported(format!(
                 "the {other:?} operation on `{}`",
                 object.name_singular
@@ -441,6 +459,7 @@ impl Executor<'_> {
                 }
                 self.run_find_one(*plan).await
             }
+            Prepared::Group(plan) => self.run_group_by(*plan).await,
         }
     }
 
@@ -448,6 +467,9 @@ impl Executor<'_> {
     fn match_nothing(&self, prepared: Prepared<'_>) -> Result<Root, ExecError> {
         match prepared {
             Prepared::One(_) => Ok(Root::NotFound),
+            Prepared::Group(_) => unsupported(
+                "group-by (permission): a filter that matches nothing in a group-by: never recorded",
+            ),
             Prepared::Many(plan) => {
                 if !plan.plan.aggregates().is_empty() {
                     return unsupported(

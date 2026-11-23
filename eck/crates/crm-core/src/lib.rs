@@ -11,6 +11,7 @@ pub mod classify;
 pub mod cursor;
 pub mod document;
 pub mod filter;
+pub mod group_by;
 pub mod leaf;
 pub mod metadata;
 pub mod order;
