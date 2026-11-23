@@ -41,11 +41,12 @@ export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstr
   proc.on('exit', () => { exited = true; });
   proc.on('error', (err) => { exited = true; throw new Error(`cannot start ${gatewayBinary()}: ${err.message} (set ECK_CRM_BIN or CARGO_TARGET_DIR)`); });
   const url = `http://${listen}`;
-  for (let i = 0; i < 50; i++) {
+  // a debug build opening a large store can take longer than ten seconds on a busy machine (WP-064 stage 3): up to 90 s
+  for (let i = 0; i < 450; i++) {
     if (exited) throw new Error('the gateway exited at start-up (is port 3410 free?)');
     try { if ((await fetch(`${url}/eck/healthz`)).ok) break; } catch { /* not up yet */ }
     await sleep(200);
-    if (i === 49) throw new Error('the gateway did not come up');
+    if (i === 449) { proc.kill(); throw new Error('the gateway did not come up'); }
   }
   return {
     url,

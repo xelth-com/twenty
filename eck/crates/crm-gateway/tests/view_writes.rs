@@ -94,6 +94,19 @@ fn state() -> State {
         ("view".into(), "token-view-0".into()),
         ("viewField".into(), "token-view-field-0".into()),
     ];
+    // the other collections a `createView` moves (WP-064 stage 3, part D)
+    for c in [
+        "fieldMetadata",
+        "navigationMenuItem",
+        "objectMetadata",
+        "viewFieldGroup",
+        "viewFilter",
+        "viewFilterGroup",
+        "viewGroup",
+        "viewSort",
+    ] {
+        st.hashes.push((c.into(), format!("token-{c}-0")));
+    }
     st
 }
 
@@ -108,6 +121,8 @@ struct Counting {
     fault: Mutex<bool>,
     /// Every write reaching the store finds the state moved (another writer got in: made up here).
     always_moved: Mutex<bool>,
+    /// Every write reaching the store commits, and its outcome is reported unknown (WP-064 stage 3, part C).
+    unknown: Mutex<bool>,
 }
 
 #[async_trait]
@@ -147,6 +162,12 @@ impl Store for Counting {
         }
         if *self.always_moved.lock().unwrap() {
             return Err(StateWriteError::Moved("another writer".into()));
+        }
+        if *self.unknown.lock().unwrap() {
+            self.inner.write_state_change(change).await?;
+            return Err(StateWriteError::Unknown(
+                "the commit reported an error and the mark cannot be read".into(),
+            ));
         }
         let competitor = {
             let mut before = self.before.lock().unwrap();
@@ -218,6 +239,7 @@ async fn rig() -> Rig {
         before: Mutex::new(Vec::new()),
         fault: Mutex::new(false),
         always_moved: Mutex::new(false),
+        unknown: Mutex::new(false),
     });
     let serving = Arc::new(
         StateServing::open(store.clone(), Unserved::Refuse)
@@ -517,6 +539,144 @@ fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
     });
 }
 
+/// WP-064 stage 3, part A: a view mutation inside a fragment at the root (named, inline, or beside another field) goes to the
+/// native route even for a caller who may write views, and is refused there by name: no store call, no frame, nothing forwarded.
+#[test]
+fn a_view_mutation_in_a_root_fragment_is_refused_by_name_with_no_store_call() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let field = "updateView(id: $id, input: $input) { id name }";
+        for query in [
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ...F }} fragment F on Mutation {{ {field} }}"),
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ... on Mutation {{ {field} }} }}"),
+            format!("mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ ... {{ {field} }} }}"),
+        ] {
+            let body = json!({"query": query, "variables": {"id": V1, "input": {"name": "Through a fragment"}}})
+                .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert!(
+                    b["errors"][0]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains("fragment"),
+                    "{query}: {b}"
+                ),
+                other => panic!("{query}: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+    });
+}
+
+/// WP-064 stage 3, part B: only the document the recordings show is served. A document that leaves an argument unbound, declares
+/// a variable of another type, declares one more, passes an unknown argument, carries a directive or a default, holds a second
+/// operation or a fragment it does not use is refused by name - for a caller who may write views, with no store call and no
+/// frame. The rule receives the bound arguments, never the variable map.
+#[test]
+fn only_the_observed_document_is_served() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        let head = "mutation UpdateView($id: String!, $input: UpdateViewInput!)";
+        let call = "updateView(id: $id, input: $input) { id name }";
+        let cases: Vec<(&str, String)> = vec![
+            (
+                "an argument left unbound (the variable is supplied)",
+                format!("{head} {{ updateView(id: $id) {{ id name }} }}"),
+            ),
+            (
+                "a variable of another type",
+                format!("mutation UpdateView($id: ID!, $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "a nullable variable where the recordings declare a required one",
+                format!("mutation UpdateView($id: String, $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "one variable more",
+                format!("mutation UpdateView($id: String!, $input: UpdateViewInput!, $x: String) {{ {call} }}"),
+            ),
+            (
+                "the variables in another order",
+                format!("mutation UpdateView($input: UpdateViewInput!, $id: String!) {{ {call} }}"),
+            ),
+            (
+                "an unknown argument",
+                "mutation UpdateView($id: String!, $input: UpdateViewInput!, $extra: String!) { updateView(id: $id, input: $input, extra: $extra) { id name } }".to_string(),
+            ),
+            (
+                "a directive on the operation",
+                format!("{head} @deprecated {{ {call} }}"),
+            ),
+            (
+                "a directive on the root field",
+                format!("{head} {{ updateView(id: $id, input: $input) @include(if: true) {{ id name }} }}"),
+            ),
+            (
+                "a default on a variable",
+                format!("mutation UpdateView($id: String! = \"{V1}\", $input: UpdateViewInput!) {{ {call} }}"),
+            ),
+            (
+                "an alias on the root field",
+                format!("{head} {{ renamed: {call} }}"),
+            ),
+            (
+                "a second operation in the document",
+                format!("{head} {{ {call} }} query Other {{ getViews {{ id }} }}"),
+            ),
+            (
+                "a fragment the operation does not use",
+                format!("{head} {{ {call} }} fragment Unused on View {{ id }}"),
+            ),
+            (
+                "an argument bound to a variable of another name",
+                "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $id) { id name } }".to_string(),
+            ),
+        ];
+        for (what, query) in &cases {
+            let body = json!({
+                "operationName": "UpdateView",
+                "query": query,
+                "variables": {"id": V1, "input": {"name": "Not observed"}, "x": "x", "extra": "x"}
+            })
+            .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert_eq!(
+                    b["errors"][0]["extensions"]["code"], "eck_unsupported",
+                    "{what}: {b}"
+                ),
+                other => panic!("{what}: served or answered: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert!(silent(&mut a).await, "nothing was announced");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        // the observed document, with a fragment it uses, is still served
+        let body = json!({
+            "operationName": "UpdateView",
+            "query": format!("{head} {{ updateView(id: $id, input: $input) {{ ...V }} }} fragment V on View {{ id name }}"),
+            "variables": {"id": V1, "input": {"name": "Observed"}, "unused": 1}
+        })
+        .to_string();
+        let (status, body) = reply(rig.serving.handle(body.as_bytes(), None, Some(&who)).await);
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            json!({"data": {"updateView": {"id": V1, "name": "Observed"}}})
+        );
+        assert_eq!(counted(&rig), (1, 0));
+    });
+}
+
 #[test]
 fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
     run(async {
@@ -555,6 +715,7 @@ fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
             .unwrap()
             .generation;
         rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
             expect_generation: generation,
             expect_revision: 0,
             put_rows: vec![row],
@@ -636,6 +797,45 @@ fn a_store_fault_is_refused_by_name_leaves_the_state_as_it_was_and_sends_no_fram
     });
 }
 
+/// WP-064 stage 3, part C: a write whose outcome the store reports unknown is refused by name, the state in memory is dropped
+/// (the next read loads what the store holds - here the write did land) and every stream of the workspace is closed.
+#[test]
+fn a_write_whose_outcome_is_unknown_drops_the_state_and_closes_the_streams() {
+    run(async {
+        let rig = rig().await;
+        *rig.store.unknown.lock().unwrap() = true;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        match rig.serving.handle(&rename("Maybe"), None, Some(&who)).await {
+            StateVerdict::Refused(b) => assert!(
+                b["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("unknown"),
+                "{b}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            rig.streams.open_count(),
+            0,
+            "the workspace's streams are closed"
+        );
+        use futures_util::StreamExt;
+        assert!(
+            matches!(
+                tokio::time::timeout(Duration::from_secs(5), a.next()).await,
+                Ok(None)
+            ),
+            "the stream ended, with no frame of the write"
+        );
+        // the state in memory was dropped: the next read is what the store holds
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Maybe"}]));
+    });
+}
+
 #[test]
 fn a_stale_state_and_a_foreign_import_are_met() {
     run(async {
@@ -692,5 +892,310 @@ fn a_stale_state_and_a_foreign_import_are_met() {
             }
             other => panic!("{other:?}"),
         }
+    });
+}
+
+fn create_view(id: &str, name: &str) -> Vec<u8> {
+    json!({
+        "operationName": "CreateView",
+        "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name objectMetadataId __typename } }",
+        "variables": {"input": {"id": id, "name": name, "icon": "IconList", "objectMetadataId": OBJ}}
+    })
+    .to_string()
+    .into_bytes()
+}
+
+/// The `metadataEvents` of the next frame of a stream (the frame's text checked by the caller).
+async fn next_events(
+    body: &mut (impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin),
+) -> Value {
+    let frame = chunk(body).await.expect("a frame");
+    let data = frame.strip_prefix("event: next\ndata: ").unwrap().trim();
+    let v: Value = serde_json::from_str(data).unwrap();
+    v["data"]["onEventSubscription"]["metadataEvents"].clone()
+}
+
+/// The view rows the store holds, by id: the name of each.
+async fn stored_views(rig: &Rig) -> std::collections::BTreeMap<String, String> {
+    let (_, rows) = read_state(rig.store.as_ref()).await.unwrap();
+    rows.view_rows
+        .iter()
+        .filter(|r| r.kind == "view")
+        .map(|r| {
+            let v: Value = serde_json::from_str(&r.text).unwrap();
+            (r.id.clone(), v["name"].as_str().unwrap().to_string())
+        })
+        .collect()
+}
+
+/// WP-064 stage 3, part D: two view writes through the gateway at once, one of them a `createView`. Both land, one after the
+/// other; each answer's ids are the stored rows' ids; the frames come in commit order (the order of the store's events).
+#[test]
+fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0001";
+        let (one, two) = {
+            let (s1, s2) = (rig.serving.clone(), rig.serving.clone());
+            let w1 = tokio::spawn(async move {
+                let who = caller(&["VIEWS"]);
+                s1.handle(&rename("Raced"), None, Some(&who)).await
+            });
+            let w2 = tokio::spawn(async move {
+                let who = caller(&["VIEWS"]);
+                s2.handle(&create_view(made, "Made in a race"), None, Some(&who))
+                    .await
+            });
+            (w1.await.unwrap(), w2.await.unwrap())
+        };
+        let (s1, b1) = reply(one);
+        let (s2, b2) = reply(two);
+        assert_eq!((s1, s2), (200, 200), "{b1} {b2}");
+        assert_eq!(b1["data"]["updateView"]["id"], V1);
+        assert_eq!(b2["data"]["createView"]["id"], made);
+        let views = stored_views(&rig).await;
+        assert_eq!(views.get(V1).map(String::as_str), Some("Raced"));
+        assert_eq!(views.get(made).map(String::as_str), Some("Made in a race"));
+        assert_eq!(views.len(), 2, "nothing doubled");
+        assert_eq!(
+            read_state_mark(rig.store.as_ref())
+                .await
+                .unwrap()
+                .unwrap()
+                .revision,
+            2,
+            "two revisions, one per write"
+        );
+        // the commit order, from the store's events of the two view rows
+        let events = rig
+            .store
+            .read(
+                "SELECT name, seq FROM crm_state_event WHERE what = 'view_row' AND kind != 'destroyed' ORDER BY seq",
+                Bindings::new(),
+            )
+            .await
+            .unwrap();
+        let order: Vec<String> = events[0]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["name"].as_str().unwrap().to_string())
+            .filter(|n| n.starts_with("view/"))
+            .collect();
+        let first = next_events(&mut a).await;
+        let second = next_events(&mut a).await;
+        let announced: Vec<String> = [&first, &second]
+            .iter()
+            .map(|e| {
+                let row = e
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|x| x["metadataName"] == "view")
+                    .expect("a view event");
+                format!("view/{}", row["recordId"].as_str().unwrap())
+            })
+            .collect();
+        let committed: Vec<String> = order
+            .iter()
+            .filter(|n| *n == &format!("view/{V1}") || *n == &format!("view/{made}"))
+            .cloned()
+            .collect();
+        // the import made V1 first; the two writes are the last two view events, one each
+        let committed = committed[committed.len().saturating_sub(2)..].to_vec();
+        assert_eq!(announced, committed, "the frames in commit order");
+    });
+}
+
+/// WP-064 stage 3, part D: a `createView` whose state moved under it is made again on the new state: it lands once, with the
+/// id it was asked with, and is announced once.
+#[test]
+fn a_create_view_whose_state_moved_is_made_again_once() {
+    run(async {
+        let rig = rig().await;
+        let stored = state().to_stored();
+        let mut row = stored.view_rows[0].clone();
+        row.text = row.text.replace("All things", "Another writer");
+        row.ord = stored.control.next_ord;
+        let mut control = stored.control.clone();
+        control.revision = 1;
+        control.next_ord += 1;
+        let generation = read_state_mark(rig.store.as_ref())
+            .await
+            .unwrap()
+            .unwrap()
+            .generation;
+        rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
+            expect_generation: generation,
+            expect_revision: 0,
+            put_rows: vec![row],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: {
+                let mut h = state().hashes;
+                h[0].1 = "token-view-other".into();
+                h
+            },
+            control,
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        });
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0002";
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&create_view(made, "After a move"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["data"]["createView"]["id"], made);
+        assert_eq!(counted(&rig).0, 2, "moved once, made again once");
+        let views = stored_views(&rig).await;
+        assert_eq!(views.len(), 2, "the other writer's view and ours, once");
+        assert_eq!(views.get(V1).map(String::as_str), Some("Another writer"));
+        assert_eq!(views.get(made).map(String::as_str), Some("After a move"));
+        let events = next_events(&mut a).await;
+        assert!(
+            events
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["type"] == "CREATED" && e["recordId"] == made),
+            "{events}"
+        );
+        assert!(silent(&mut a).await, "announced once");
+    });
+}
+
+/// Who asks, told anew at every call: the answers are taken off a list, the last one stays; the calls are counted.
+struct Changing {
+    answers: Mutex<Vec<Result<ViewCaller, String>>>,
+    calls: AtomicUsize,
+}
+
+#[async_trait]
+impl Callers for Changing {
+    async fn view_caller(&self) -> Result<ViewCaller, String> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let mut answers = self.answers.lock().unwrap();
+        if answers.len() > 1 {
+            answers.remove(0)
+        } else {
+            answers[0].clone()
+        }
+    }
+}
+
+/// WP-064 stage 3, part E: the caller is computed for the attempt, inside the lock, again on every retry. A write whose state
+/// moved, and whose caller lost the VIEWS flag in between, is refused on the second attempt in the rule's words, and nothing
+/// of it lands.
+#[test]
+fn the_caller_is_computed_again_for_every_attempt() {
+    run(async {
+        let rig = rig().await;
+        let stored = state().to_stored();
+        let mut row = stored.view_rows[0].clone();
+        row.text = row.text.replace("All things", "Another writer");
+        row.ord = stored.control.next_ord;
+        let mut control = stored.control.clone();
+        control.revision = 1;
+        control.next_ord += 1;
+        let generation = read_state_mark(rig.store.as_ref())
+            .await
+            .unwrap()
+            .unwrap()
+            .generation;
+        rig.store.before.lock().unwrap().push(StateChange {
+            id: "another-writer".into(),
+            expect_generation: generation,
+            expect_revision: 0,
+            put_rows: vec![row],
+            remove_rows: vec![],
+            remove_entities: vec![],
+            hashes: vec![
+                ("view".into(), "token-view-other".into()),
+                ("viewField".into(), "token-view-field-0".into()),
+            ],
+            control,
+            view_rows: 1,
+            at: "2026-11-22T11:00:00.000000Z".into(),
+        });
+        let with_flag = caller(&["VIEWS"]).0;
+        let without = caller(&[]).0;
+        let who = Changing {
+            answers: Mutex::new(vec![with_flag, without]),
+            calls: AtomicUsize::new(0),
+        };
+        let (status, body) = reply(rig.serving.handle(&rename("Ours"), None, Some(&who)).await);
+        assert_eq!(who.calls.load(Ordering::SeqCst), 2, "once for each attempt");
+        assert_eq!(status, 200);
+        assert_eq!(
+            body["errors"][0]["extensions"]["code"], "FORBIDDEN",
+            "{body}"
+        );
+        assert_eq!(
+            counted(&rig).0,
+            1,
+            "the second attempt did not reach the store"
+        );
+        assert_eq!(
+            names(&rig).await,
+            json!([{"id": V1, "name": "Another writer"}]),
+            "nothing of the refused write landed"
+        );
+    });
+}
+
+/// WP-064 stage 3, part C (after acceptance): the commit of a `createView` lands and reports a typed conflict. The store reads
+/// the mark, finds the change's id and says it landed: the gateway answers it once, with one store write, one view and one
+/// frame - never a second attempt that would make the view again.
+#[test]
+fn a_create_view_whose_commit_landed_and_said_conflict_is_answered_once() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        rig.store
+            .inner
+            .inject_commit_fault(crm_store::CommitFault::ConflictAfterCommit);
+        let made = "5f0c3c1e-6d8e-4a43-9b51-1f0e8b0e0003";
+        let who = caller(&["VIEWS"]);
+        let (status, body) = reply(
+            rig.serving
+                .handle(&create_view(made, "Said conflict"), None, Some(&who))
+                .await,
+        );
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["data"]["createView"]["id"], made);
+        assert_eq!(counted(&rig).0, 1, "one store write, no second attempt");
+        let views = stored_views(&rig).await;
+        assert_eq!(views.len(), 2, "the view of the state and ours, once");
+        assert_eq!(views.get(made).map(String::as_str), Some("Said conflict"));
+        assert_eq!(
+            read_state_mark(rig.store.as_ref())
+                .await
+                .unwrap()
+                .unwrap()
+                .revision,
+            1
+        );
+        let events = next_events(&mut a).await;
+        assert!(
+            events
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["type"] == "CREATED" && e["recordId"] == made),
+            "{events}"
+        );
+        assert!(silent(&mut a).await, "one set of frames");
     });
 }

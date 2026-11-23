@@ -50,7 +50,18 @@
       "returns": "View!",
       "verb": "create",
       "plural": false,
-      "kind": "view"
+      "kind": "view",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "CreateViewInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "updateView": {
       "args": [
@@ -66,7 +77,23 @@
       "returns": "View!",
       "verb": "update",
       "plural": false,
-      "kind": "view"
+      "kind": "view",
+      "document": {
+        "variables": [
+          {
+            "name": "id",
+            "type": "String!"
+          },
+          {
+            "name": "input",
+            "type": "UpdateViewInput!"
+          }
+        ],
+        "arguments": [
+          "id",
+          "input"
+        ]
+      }
     },
     "destroyView": {
       "args": [
@@ -78,7 +105,18 @@
       "returns": "Boolean!",
       "verb": "destroy",
       "plural": false,
-      "kind": "view"
+      "kind": "view",
+      "document": {
+        "variables": [
+          {
+            "name": "id",
+            "type": "String!"
+          }
+        ],
+        "arguments": [
+          "id"
+        ]
+      }
     },
     "updateViewField": {
       "args": [
@@ -90,7 +128,18 @@
       "returns": "ViewField!",
       "verb": "update",
       "plural": false,
-      "kind": "viewField"
+      "kind": "viewField",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "UpdateViewFieldInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "createManyViewFields": {
       "args": [
@@ -102,7 +151,18 @@
       "returns": "[ViewField!]!",
       "verb": "create",
       "plural": true,
-      "kind": "viewField"
+      "kind": "viewField",
+      "document": {
+        "variables": [
+          {
+            "name": "inputs",
+            "type": "[CreateViewFieldInput!]!"
+          }
+        ],
+        "arguments": [
+          "inputs"
+        ]
+      }
     },
     "destroyViewField": {
       "args": [
@@ -114,7 +174,18 @@
       "returns": "ViewField!",
       "verb": "destroy",
       "plural": false,
-      "kind": "viewField"
+      "kind": "viewField",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "DestroyViewFieldInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "createViewFilterGroup": {
       "args": [
@@ -126,7 +197,18 @@
       "returns": "ViewFilterGroup!",
       "verb": "create",
       "plural": false,
-      "kind": "viewFilterGroup"
+      "kind": "viewFilterGroup",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "CreateViewFilterGroupInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "updateViewFilterGroup": {
       "args": [
@@ -142,7 +224,23 @@
       "returns": "ViewFilterGroup!",
       "verb": "update",
       "plural": false,
-      "kind": "viewFilterGroup"
+      "kind": "viewFilterGroup",
+      "document": {
+        "variables": [
+          {
+            "name": "id",
+            "type": "String!"
+          },
+          {
+            "name": "input",
+            "type": "UpdateViewFilterGroupInput!"
+          }
+        ],
+        "arguments": [
+          "id",
+          "input"
+        ]
+      }
     },
     "destroyViewFilterGroup": {
       "args": [
@@ -154,7 +252,18 @@
       "returns": "Boolean!",
       "verb": "destroy",
       "plural": false,
-      "kind": "viewFilterGroup"
+      "kind": "viewFilterGroup",
+      "document": {
+        "variables": [
+          {
+            "name": "id",
+            "type": "String!"
+          }
+        ],
+        "arguments": [
+          "id"
+        ]
+      }
     },
     "createViewFilter": {
       "args": [
@@ -166,7 +275,18 @@
       "returns": "ViewFilter!",
       "verb": "create",
       "plural": false,
-      "kind": "viewFilter"
+      "kind": "viewFilter",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "CreateViewFilterInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "updateViewFilter": {
       "args": [
@@ -178,7 +298,18 @@
       "returns": "ViewFilter!",
       "verb": "update",
       "plural": false,
-      "kind": "viewFilter"
+      "kind": "viewFilter",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "UpdateViewFilterInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "destroyViewFilter": {
       "args": [
@@ -190,7 +321,18 @@
       "returns": "ViewFilter!",
       "verb": "destroy",
       "plural": false,
-      "kind": "viewFilter"
+      "kind": "viewFilter",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "DestroyViewFilterInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "createManyViewGroups": {
       "args": [
@@ -202,7 +344,18 @@
       "returns": "[ViewGroup!]!",
       "verb": "create",
       "plural": true,
-      "kind": "viewGroup"
+      "kind": "viewGroup",
+      "document": {
+        "variables": [
+          {
+            "name": "inputs",
+            "type": "[CreateViewGroupInput!]!"
+          }
+        ],
+        "arguments": [
+          "inputs"
+        ]
+      }
     },
     "updateManyViewGroups": {
       "args": [
@@ -214,7 +367,18 @@
       "returns": "[ViewGroup!]!",
       "verb": "update",
       "plural": true,
-      "kind": "viewGroup"
+      "kind": "viewGroup",
+      "document": {
+        "variables": [
+          {
+            "name": "inputs",
+            "type": "[UpdateViewGroupInput!]!"
+          }
+        ],
+        "arguments": [
+          "inputs"
+        ]
+      }
     },
     "createViewSort": {
       "args": [
@@ -226,7 +390,18 @@
       "returns": "ViewSort!",
       "verb": "create",
       "plural": false,
-      "kind": "viewSort"
+      "kind": "viewSort",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "CreateViewSortInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "updateViewSort": {
       "args": [
@@ -238,7 +413,18 @@
       "returns": "ViewSort!",
       "verb": "update",
       "plural": false,
-      "kind": "viewSort"
+      "kind": "viewSort",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "UpdateViewSortInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     },
     "destroyViewSort": {
       "args": [
@@ -250,7 +436,18 @@
       "returns": "Boolean!",
       "verb": "destroy",
       "plural": false,
-      "kind": "viewSort"
+      "kind": "viewSort",
+      "document": {
+        "variables": [
+          {
+            "name": "input",
+            "type": "DestroyViewSortInput!"
+          }
+        ],
+        "arguments": [
+          "input"
+        ]
+      }
     }
   },
   "types": {

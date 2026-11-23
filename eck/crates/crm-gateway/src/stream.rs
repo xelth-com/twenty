@@ -16,6 +16,7 @@
 //! session ends (checked at every tick) and when the client goes away (its guard is dropped with the response body).
 
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -87,6 +88,9 @@ impl std::fmt::Display for Refused {
 }
 
 struct Entry {
+    /// This registration's own identity: a stream id can be registered again once an earlier registration of it was taken
+    /// out (a full channel), and the guard of the earlier one must not remove the newer (WP-064 stage 3, part H).
+    serial: u64,
     session: String,
     /// The workspace of the session: the frames of a write go to every stream of it.
     workspace: String,
@@ -94,6 +98,9 @@ struct Entry {
     /// Whether the subscription selected `__typename` (the reference's frames follow the selection).
     typename: bool,
     tx: mpsc::Sender<String>,
+    /// Set when the stream is closed by the server (its session ended, the workspace's state became unknown): what it has
+    /// queued is NOT sent (WP-064 stage 3, part G).
+    cut: Arc<AtomicBool>,
 }
 
 /// What `publish` did.
@@ -108,6 +115,8 @@ pub struct Published {
 #[derive(Default)]
 struct Inner {
     streams: HashMap<String, Entry>,
+    /// The serial of the last registration.
+    serial: u64,
 }
 
 /// The open streams.
@@ -170,22 +179,57 @@ impl Streams {
             return Err(Refused::SessionCap(self.caps.per_session));
         }
         let (tx, rx) = mpsc::channel(self.caps.queued.max(1));
+        let cut = Arc::new(AtomicBool::new(false));
+        inner.serial += 1;
+        let serial = inner.serial;
         inner.streams.insert(
             stream_id.to_owned(),
             Entry {
+                serial,
                 session: session.to_owned(),
                 workspace: workspace.to_owned(),
                 queries: HashSet::new(),
                 typename,
                 tx,
+                cut: cut.clone(),
             },
         );
         Ok(Guard {
             streams: self.clone(),
             id: stream_id.to_owned(),
+            serial,
             typename,
             rx: Some(rx),
+            cut,
         })
+    }
+
+    /// Closes every stream of `session` at once - signed out, revoked, expired: they are taken out of the registry and what
+    /// they have queued is not sent. Returns how many were closed.
+    pub fn close_session(&self, session: &str) -> usize {
+        self.close_where(|e| e.session == session)
+    }
+
+    /// Closes every stream of `workspace`, what they have queued not sent: the clients read the state again (a write whose
+    /// outcome is unknown, WP-064 stage 3, part C; an event a stream may not be fed, part F).
+    pub fn close_workspace(&self, workspace: &str) -> usize {
+        self.close_where(|e| e.workspace == workspace)
+    }
+
+    fn close_where(&self, which: impl Fn(&Entry) -> bool) -> usize {
+        let mut inner = self.lock();
+        let ids: Vec<String> = inner
+            .streams
+            .iter()
+            .filter(|(_, e)| which(e))
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in &ids {
+            if let Some(e) = inner.streams.remove(id) {
+                e.cut.store(true, Ordering::SeqCst);
+            }
+        }
+        ids.len()
     }
 
     /// The frames of a committed write (each the `metadataEvents` list of one frame, in order) to every open stream of
@@ -276,8 +320,11 @@ impl Streams {
 pub struct Guard {
     streams: Arc<Streams>,
     id: String,
+    /// The registration this guard holds; another registration of the same id is not its to remove.
+    serial: u64,
     typename: bool,
     rx: Option<mpsc::Receiver<String>>,
+    cut: Arc<AtomicBool>,
 }
 
 impl Guard {
@@ -288,7 +335,14 @@ impl Guard {
 
 impl Drop for Guard {
     fn drop(&mut self) {
-        self.streams.lock().streams.remove(&self.id);
+        let mut inner = self.streams.lock();
+        if inner
+            .streams
+            .get(&self.id)
+            .is_some_and(|e| e.serial == self.serial)
+        {
+            inner.streams.remove(&self.id);
+        }
     }
 }
 
@@ -339,9 +393,28 @@ pub fn response(guard: Guard, interval: Duration, alive: Alive) -> Response {
     response_with(guard, interval, NEXT_EVERY, alive)
 }
 
+/// [`response_with`], ending when the session expires (`expires_in` from now).
+pub fn response_until(
+    guard: Guard,
+    interval: Duration,
+    next_every: Duration,
+    alive: Alive,
+    expires_in: Duration,
+) -> Response {
+    respond(
+        guard,
+        interval,
+        next_every,
+        alive,
+        Some(Instant::now() + expires_in),
+    )
+}
+
 struct Live {
     guard: Guard,
     rx: mpsc::Receiver<String>,
+    /// When the session expires, if known: the stream ends then.
+    until: Option<Instant>,
     step: Step,
     interval: Duration,
     next_every: Duration,
@@ -352,10 +425,20 @@ struct Live {
 
 /// [`response`] with the empty `next` every `next_every` (tests use short ones).
 pub fn response_with(
+    guard: Guard,
+    interval: Duration,
+    next_every: Duration,
+    alive: Alive,
+) -> Response {
+    respond(guard, interval, next_every, alive, None)
+}
+
+fn respond(
     mut guard: Guard,
     interval: Duration,
     next_every: Duration,
     alive: Alive,
+    until: Option<Instant>,
 ) -> Response {
     // a guard whose channel was taken before has nothing to receive: the keep-alives only
     let rx = guard.rx.take().unwrap_or_else(|| mpsc::channel(1).1);
@@ -363,6 +446,7 @@ pub fn response_with(
     let state = Live {
         guard,
         rx,
+        until,
         step: Step::Comment,
         interval,
         next_every,
@@ -381,11 +465,28 @@ pub fn response_with(
                 frame_text(s.guard.id(), s.guard.typename, &json!([]))
             }
             Step::Live => {
+                if s.guard.cut.load(Ordering::SeqCst) {
+                    return None;
+                }
                 let due = s.next_comment.min(s.next_empty);
+                let until = s.until;
                 tokio::select! {
                     biased;
+                    () = async {
+                        match until {
+                            Some(at) => tokio::time::sleep_until(at).await,
+                            None => std::future::pending().await,
+                        }
+                    } => return None,
                     frame = s.rx.recv() => match frame {
-                        Some(f) => f,
+                        // a frame of a write goes out only while the stream is not cut and its session lives: a session
+                        // that ended (signed out, revoked, expired) gets nothing more, queued or not
+                        Some(f) => {
+                            if s.guard.cut.load(Ordering::SeqCst) || !(s.alive)().await {
+                                return None;
+                            }
+                            f
+                        }
                         // the registry let go of this stream: it was full, the client resyncs
                         None => return None,
                     },
@@ -714,6 +815,137 @@ mod tests {
         assert!(
             seen[2..].iter().filter(|c| **c == ":\n\n").count() >= 2,
             "{seen:?}"
+        );
+    }
+
+    /// WP-064 stage 3, part G: a session that ended gets nothing more. A frame queued for a stream whose session has ended
+    /// (signed out, revoked, expired: `alive` says no) is not sent; the stream ends instead.
+    #[tokio::test]
+    async fn a_queued_frame_is_not_sent_after_the_session_ended() {
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let live = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let flag = live.clone();
+        let alive: Alive = Arc::new(move || {
+            let flag = flag.clone();
+            Box::pin(async move { flag.load(std::sync::atomic::Ordering::SeqCst) })
+        });
+        let response = response_with(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            alive,
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        // the session ends; a write's frame is queued before anything noticed
+        live.store(false, std::sync::atomic::Ordering::SeqCst);
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        assert_eq!(
+            streams.publish("w", std::slice::from_ref(&frame)).delivered,
+            1
+        );
+        use futures_util::StreamExt;
+        let next = tokio::time::timeout(wait, body.next()).await;
+        assert!(
+            matches!(next, Ok(None)),
+            "the stream ends and the frame is not sent: {next:?}"
+        );
+    }
+    /// WP-064 stage 3, part G: closing a session's streams (sign-out) takes them out at once, and what they had queued is not
+    /// sent; the streams of other sessions go on.
+    #[tokio::test]
+    async fn closing_a_session_ends_its_streams_and_drops_what_they_queued() {
+        let streams = Streams::new(caps());
+        let mut mine = opened(&streams, "s-1", "w");
+        let guard = streams.open_in("s-2", "bob", "w", false).unwrap();
+        let mut theirs = Box::pin(
+            response_with(
+                guard,
+                Duration::from_secs(3600),
+                Duration::from_secs(3600),
+                always_alive(),
+            )
+            .into_body()
+            .into_data_stream(),
+        );
+        let wait = Duration::from_secs(5);
+        chunk(&mut mine, wait).await.unwrap();
+        chunk(&mut mine, wait).await.unwrap();
+        chunk(&mut theirs, wait).await.unwrap();
+        chunk(&mut theirs, wait).await.unwrap();
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        streams.publish("w", std::slice::from_ref(&frame));
+        assert_eq!(streams.close_session("alice"), 1);
+        use futures_util::StreamExt;
+        assert!(matches!(
+            tokio::time::timeout(wait, mine.next()).await,
+            Ok(None)
+        ));
+        assert_eq!(
+            chunk(&mut theirs, wait).await.unwrap(),
+            frame_text("s-2", false, &frame),
+            "another session's stream still gets its frame"
+        );
+    }
+
+    /// WP-064 stage 3, part G: a stream ends when its session expires, with nothing published.
+    #[tokio::test]
+    async fn a_stream_ends_when_its_session_expires() {
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let response = response_until(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            always_alive(),
+            Duration::from_millis(200),
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        use futures_util::StreamExt;
+        assert!(matches!(
+            tokio::time::timeout(wait, body.next()).await,
+            Ok(None)
+        ));
+    }
+
+    /// WP-064 stage 3, part H: the guard of a stream that was taken out (its channel was full) does not remove a newer
+    /// registration of the same id when it is dropped; the newer one still receives the next frame.
+    #[tokio::test]
+    async fn the_guard_of_an_evicted_stream_does_not_remove_a_newer_registration_of_its_id() {
+        let streams = Streams::new(Caps {
+            queued: 1,
+            ..caps()
+        });
+        let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
+        let old = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let sent = streams.publish("w", &[frame.clone(), frame.clone()]);
+        assert_eq!(
+            (sent.delivered, sent.closed),
+            (0, 1),
+            "the full stream is taken out"
+        );
+        // the client reconnects with the same id while the old response body still exists
+        let mut new = opened(&streams, "s-1", "w");
+        let wait = Duration::from_secs(5);
+        chunk(&mut new, wait).await.unwrap();
+        chunk(&mut new, wait).await.unwrap();
+        drop(old);
+        assert_eq!(
+            streams.open_count(),
+            1,
+            "the newer registration is still there"
+        );
+        let sent = streams.publish("w", std::slice::from_ref(&frame));
+        assert_eq!((sent.delivered, sent.closed), (1, 0));
+        assert_eq!(
+            chunk(&mut new, wait).await.unwrap(),
+            frame_text("s-1", false, &frame)
         );
     }
 }

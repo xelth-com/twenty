@@ -8,8 +8,8 @@ use std::time::Duration;
 use crm_state::norm::State;
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
-    read_state, read_state_mark, read_state_rows, Options, StandaloneStore, StateChange,
-    StateImport, StateWriteError, Store, StoreError,
+    read_state, read_state_mark, read_state_rows, CommitFault, Options, StandaloneStore,
+    StateChange, StateImport, StateWriteError, Store, StoreError,
 };
 use serde_json::json;
 use surrealdb::engine::local::SurrealKv;
@@ -288,6 +288,7 @@ macro_rules! tests {
 /// gone, a sort is new, a token moves, the entity is gone.
 fn change(generation: &str) -> StateChange {
     StateChange {
+        id: "change-1".into(),
         expect_generation: generation.into(),
         expect_revision: 4,
         put_rows: vec![
@@ -529,6 +530,8 @@ tests!(
     a_state_change_lands_in_one_transaction_with_its_events,
     a_stale_revision_and_a_stale_generation_are_refused_and_change_nothing,
     a_malformed_change_and_a_missing_or_stale_state_are_faults_not_moves,
+    a_commit_whose_outcome_was_not_told_is_reconciled_from_the_mark,
+    many_writers_on_one_mark_one_winner_per_revision,
 );
 
 /// Not a test: what a real imported store holds, for the notes of WP-064 stage 2b-1. Run with
@@ -622,4 +625,184 @@ fn inspect_a_real_store() {
             pointed.iter().filter(|v| views.contains(*v)).count()
         );
     });
+}
+
+/// WP-064 stage 3, part C: a commit whose outcome the store was not told is reconciled from the mark. The change's id is in the
+/// mark after it lands. A commit that landed and reported an error is a write (`Ok`, with what it wrote); one that reported an
+/// error and did not land is a fault, nothing changed; a typed conflict is `Moved`; a mark that cannot be read again is
+/// `Unknown`.
+async fn a_commit_whose_outcome_was_not_told_is_reconciled_from_the_mark() {
+    let store = StandaloneStore::in_memory(Options::default())
+        .await
+        .unwrap();
+    store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    assert_eq!(
+        read_state_mark(&store).await.unwrap().unwrap().change,
+        None,
+        "an import records no change"
+    );
+    let before = what_the_store_holds(&store).await;
+
+    // the error came, and nothing was committed: a fault, the store as it was
+    store.inject_commit_fault(CommitFault::WithoutCommit);
+    match store.write_state_change(change(&generation)).await {
+        Err(StateWriteError::Fault(e)) => {
+            assert!(e.to_string().contains("nothing landed"), "{e}")
+        }
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(what_the_store_holds(&store).await, before);
+
+    // a conflict, typed: moved, nothing landed
+    store.inject_commit_fault(CommitFault::Conflict);
+    assert!(matches!(
+        store.write_state_change(change(&generation)).await,
+        Err(StateWriteError::Moved(_))
+    ));
+    assert_eq!(what_the_store_holds(&store).await, before);
+
+    // committed, and the commit reported a typed conflict: the mark decides, and it says the change landed - once
+    store.inject_commit_fault(CommitFault::ConflictAfterCommit);
+    let written = store
+        .write_state_change(change(&generation))
+        .await
+        .expect("the change landed although the commit said conflict: the mark holds its id");
+    assert_eq!(written.revision, 5);
+    let (mark, back, events) = what_the_store_holds(&store).await;
+    assert_eq!(mark.change.as_deref(), Some("change-1"));
+    assert_eq!((mark.revision, back.view_rows.len()), (5, 2));
+    assert_eq!(events, before.2 + 5, "the five events, once");
+    // back to the state before, for the cases below: a new import of the same rows
+    store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let before = what_the_store_holds(&store).await;
+
+    // committed, and the commit reported an error: it landed, and the write says so with what it wrote
+    store.inject_commit_fault(CommitFault::AfterCommit);
+    let written = store
+        .write_state_change(change(&generation))
+        .await
+        .expect("the change landed: the mark holds its id");
+    assert_eq!(written.revision, 5);
+    let (mark, back, events) = what_the_store_holds(&store).await;
+    assert_eq!(mark.change.as_deref(), Some("change-1"));
+    assert_eq!((mark.revision, back.view_rows.len()), (5, 2));
+    assert_eq!(events, before.2 + 5, "the five events, once");
+
+    // committed, the error came, and the mark cannot be read again: unknown
+    let mut next = change(&generation);
+    next.id = "change-2".into();
+    next.expect_revision = 5;
+    next.control.revision = 6;
+    next.remove_rows = vec![];
+    next.remove_entities = vec![];
+    store.inject_commit_fault(CommitFault::AfterCommitRereadFails);
+    match store.write_state_change(next).await {
+        Err(StateWriteError::Unknown(why)) => assert!(why.contains("cannot be read"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+    // (it did land; whoever reads the state now sees it)
+    assert_eq!(
+        read_state_mark(&store)
+            .await
+            .unwrap()
+            .unwrap()
+            .change
+            .as_deref(),
+        Some("change-2")
+    );
+
+    // the mark moved otherwise between the change and the read: another change landed, ours did not
+    let mut third = change(&generation);
+    third.id = "change-3".into();
+    third.expect_revision = 5; // stale: the store is at 6
+    third.control.revision = 6;
+    third.remove_rows = vec![];
+    third.remove_entities = vec![];
+    assert!(matches!(
+        store.write_state_change(third).await,
+        Err(StateWriteError::Moved(_))
+    ));
+}
+
+/// WP-064 stage 3, part D: many writers race on one mark. In every round eight changes are made against the same revision
+/// and sent at once: exactly one lands, the others are `Moved` with nothing of theirs written; the revisions and the event
+/// sequences are contiguous, and no event is doubled.
+async fn many_writers_on_one_mark_one_winner_per_revision() {
+    let store = std::sync::Arc::new(
+        StandaloneStore::in_memory(Options::default())
+            .await
+            .unwrap(),
+    );
+    let first = store.replace_state(import()).await.unwrap();
+    let generation = generation_of(&store).await;
+    let mut last_seq = first.last_seq;
+    for round in 0..5u64 {
+        let revision = 4 + round;
+        let mut tasks = Vec::new();
+        for writer in 0..8u64 {
+            let store = store.clone();
+            let mut c = change(&generation);
+            c.id = format!("r{round}-w{writer}");
+            c.expect_revision = revision;
+            c.control.revision = revision + 1;
+            c.put_rows = vec![view_row(
+                "view",
+                "v1",
+                10 + round * 10 + writer,
+                &format!(r#"{{"id":"v1","name":"r{round} w{writer}","position":0}}"#),
+            )];
+            c.remove_rows = vec![];
+            c.remove_entities = vec![];
+            tasks.push(tokio::spawn(
+                async move { store.write_state_change(c).await },
+            ));
+        }
+        let mut won = Vec::new();
+        for (writer, t) in tasks.into_iter().enumerate() {
+            match t.await.unwrap() {
+                Ok(w) => won.push((writer, w)),
+                Err(StateWriteError::Moved(_)) => {}
+                Err(other) => panic!("round {round}: {other:?}"),
+            }
+        }
+        assert_eq!(won.len(), 1, "round {round}: one winner");
+        let (writer, w) = won[0];
+        assert_eq!(w.revision, revision + 1);
+        assert_eq!(
+            w.first_seq,
+            last_seq + 1,
+            "round {round}: the sequence is contiguous"
+        );
+        assert_eq!(w.last_seq, w.first_seq + 1, "the row and the control");
+        last_seq = w.last_seq;
+        let (mark, back, _) = what_the_store_holds(&store).await;
+        assert_eq!(mark.revision, revision + 1);
+        assert_eq!(mark.change, Some(format!("r{round}-w{writer}")));
+        let v1 = back.view_rows.iter().find(|r| r.kind == "view").unwrap();
+        assert!(
+            v1.text.contains(&format!("r{round} w{writer}")),
+            "the winner's row is stored"
+        );
+    }
+    let rows = store
+        .read(
+            "SELECT seq FROM crm_state_event ORDER BY seq",
+            serde_json::Map::new(),
+        )
+        .await
+        .unwrap();
+    let seqs: Vec<u64> = rows[0]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["seq"].as_u64().unwrap())
+        .collect();
+    assert_eq!(
+        seqs.len() as u64,
+        last_seq,
+        "one event per sequence number, none doubled"
+    );
+    assert!(seqs.windows(2).all(|w| w[1] == w[0] + 1));
 }

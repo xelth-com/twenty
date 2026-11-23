@@ -965,3 +965,66 @@ fn an_order_contradiction_imports_with_its_count_and_another_disagreement_still_
         assert!(e.contains("only GraphQL has"), "{e}");
     }
 }
+
+/// WP-064 stage 3, part I: one workspace. The views of the recorded runs given again as REST rows, each with a workspace: all of one
+/// workspace import; one row of another workspace stops the import of views, by name.
+#[test]
+fn view_rows_of_another_workspace_stop_the_import() {
+    let (st, _) = import_runs(&|_| {}, None).unwrap();
+    let ws = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+    let rows = |other: Option<usize>| -> Vec<Value> {
+        st.views
+            .of_kind(Kind::View)
+            .into_iter()
+            .enumerate()
+            .map(|(i, h)| {
+                let mut v = h.row.to_value();
+                v["workspaceId"] = json!(if Some(i) == other {
+                    "another-workspace"
+                } else {
+                    ws
+                });
+                v
+            })
+            .collect()
+    };
+    import_runs(&|_| {}, Some(&rows(None))).expect("the views of one workspace import");
+    let e = import_runs(&|_| {}, Some(&rows(Some(1))))
+        .expect_err("a view of another workspace stops the import")
+        .to_string();
+    assert!(e.contains("workspace"), "{e}");
+}
+
+/// WP-064 stage 3, part K: the import fails closed on a damaged answer - a REST row without an id, a REST row listed twice, a
+/// collection named twice among the hash tokens - each stops it, by name.
+#[test]
+fn a_damaged_answer_stops_the_import_by_name() {
+    let row = rest_body("R.views.patch");
+    let mut no_id = row.clone();
+    no_id.as_object_mut().unwrap().remove("id");
+    let e = build(&[(Kind::View, vec![no_id])]).unwrap_err().to_string();
+    assert!(e.contains("has no id"), "{e}");
+    let e = build(&[(Kind::View, vec![row.clone(), row])])
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("twice"), "{e}");
+
+    // the recorded runs, with one collection of minimalMetadata's hash tokens named twice
+    let schema = common::schema();
+    let cfg = common::config();
+    let mut n = Normaliser::new(&schema);
+    for r in common::runs(&cfg) {
+        let mut body = r.ingest_response.clone();
+        if r.field == "minimalMetadata" {
+            let hashes = body["data"]["minimalMetadata"]["collectionHashes"]
+                .as_array_mut()
+                .unwrap();
+            let first = hashes[0].clone();
+            hashes.push(first);
+        }
+        n.ingest_response(&r.ingest_query, None, &r.variables, &body)
+            .unwrap();
+    }
+    let e = n.finish().unwrap_err().to_string();
+    assert!(e.contains("twice"), "{e}");
+}

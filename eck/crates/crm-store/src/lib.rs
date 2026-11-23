@@ -49,7 +49,7 @@ pub use mark::{
     count_records, read_import_mark, ImportMark, MarkedObject, IMPORT_FORMAT,
     MIN_NATIVE_IMPORT_FORMAT,
 };
-pub use standalone::{Options, StandaloneStore};
+pub use standalone::{CommitFault, Options, StandaloneStore};
 pub use state::{
     control_from_text, control_text, read_state, read_state_mark, read_state_rows, StateChange,
     StateChangeWritten, StateImport, StateMark, StateStale, StateWriteError, StateWritten,

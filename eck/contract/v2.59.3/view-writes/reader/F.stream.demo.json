@@ -1,0 +1,247 @@
+{
+  "case": "F.stream.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the event stream of demo during the run",
+  "request": {
+    "operationName": "OnEventSubscription",
+    "query": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties {\n          updatedFields\n          before\n          after\n          diff\n        }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties {\n        updatedFields\n        before\n        after\n        diff\n      }\n    }\n    queueJobEvents {\n      jobId\n      state\n      attemptsMade\n      failedReason\n      progress\n      enqueuedAt\n      startedAt\n      finishedAt\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "eventStreamId": "<eventStreamId>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "text/event-stream",
+    "body": {
+      "frameCount": 4,
+      "frames": [
+        {
+          "t": 195,
+          "data": {
+            "data": {
+              "onEventSubscription": {
+                "eventStreamId": "<eventStreamId>",
+                "objectRecordEventsWithQueryIds": [],
+                "metadataEvents": [],
+                "queueJobEvents": [],
+                "__typename": "EventSubscription"
+              }
+            }
+          }
+        },
+        {
+          "t": 5297,
+          "data": {
+            "data": {
+              "onEventSubscription": {
+                "eventStreamId": "<eventStreamId>",
+                "objectRecordEventsWithQueryIds": [],
+                "metadataEvents": [
+                  {
+                    "type": "CREATED",
+                    "metadataName": "view",
+                    "recordId": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                    "updatedCollectionHash": "7c9afd41-1b9f-446d-945d-bd7d3926a1dd",
+                    "properties": {
+                      "updatedFields": null,
+                      "before": null,
+                      "after": {
+                        "isSystemSideEffect": false,
+                        "key": null,
+                        "deletedAt": null,
+                        "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                        "name": "eck-wp064c-f1-rocket",
+                        "type": "TABLE",
+                        "icon": "IconList",
+                        "position": 0,
+                        "isCompact": false,
+                        "openRecordIn": "SIDE_PANEL",
+                        "kanbanAggregateOperation": null,
+                        "kanbanAggregateOperationFieldMetadataId": null,
+                        "anyFieldFilterValue": null,
+                        "calendarLayout": null,
+                        "calendarFieldMetadataId": null,
+                        "calendarEndFieldMetadataId": null,
+                        "visibility": "WORKSPACE",
+                        "mainGroupByFieldMetadataId": null,
+                        "shouldHideEmptyGroups": false,
+                        "shouldDisplayGroupsAsTabs": false,
+                        "kanbanColumnWidth": null,
+                        "groupLoadLimit": 8,
+                        "isActive": true,
+                        "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+                        "createdAt": "2026-11-22T23:12:04.376Z",
+                        "updatedAt": "2026-11-22T23:12:04.376Z",
+                        "id": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                        "universalIdentifier": "0dbddc76-d2b5-40f2-845a-9070c4cc09b5"
+                      },
+                      "diff": null
+                    }
+                  }
+                ],
+                "queueJobEvents": [],
+                "__typename": "EventSubscription"
+              }
+            }
+          }
+        },
+        {
+          "t": 11708,
+          "data": {
+            "data": {
+              "onEventSubscription": {
+                "eventStreamId": "<eventStreamId>",
+                "objectRecordEventsWithQueryIds": [],
+                "metadataEvents": [
+                  {
+                    "type": "UPDATED",
+                    "metadataName": "view",
+                    "recordId": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                    "updatedCollectionHash": "330575b1-f067-4136-8b64-8ec53bfad854",
+                    "properties": {
+                      "updatedFields": [
+                        "name"
+                      ],
+                      "before": {
+                        "isSystemSideEffect": false,
+                        "key": null,
+                        "deletedAt": null,
+                        "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                        "name": "eck-wp064c-f1-rocket",
+                        "type": "TABLE",
+                        "icon": "IconList",
+                        "position": 0,
+                        "isCompact": false,
+                        "openRecordIn": "SIDE_PANEL",
+                        "kanbanAggregateOperation": null,
+                        "kanbanAggregateOperationFieldMetadataId": null,
+                        "anyFieldFilterValue": null,
+                        "calendarLayout": null,
+                        "calendarFieldMetadataId": null,
+                        "calendarEndFieldMetadataId": null,
+                        "visibility": "WORKSPACE",
+                        "mainGroupByFieldMetadataId": null,
+                        "shouldHideEmptyGroups": false,
+                        "shouldDisplayGroupsAsTabs": false,
+                        "kanbanColumnWidth": null,
+                        "groupLoadLimit": 8,
+                        "isActive": true,
+                        "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+                        "createdAt": "2026-11-22T23:12:04.376Z",
+                        "updatedAt": "2026-11-22T23:12:04.376Z",
+                        "id": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                        "universalIdentifier": "0dbddc76-d2b5-40f2-845a-9070c4cc09b5"
+                      },
+                      "after": {
+                        "isSystemSideEffect": false,
+                        "key": null,
+                        "deletedAt": null,
+                        "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                        "name": "eck-wp064c-f1-rocket-renamed",
+                        "type": "TABLE",
+                        "icon": "IconList",
+                        "position": 0,
+                        "isCompact": false,
+                        "openRecordIn": "SIDE_PANEL",
+                        "kanbanAggregateOperation": null,
+                        "kanbanAggregateOperationFieldMetadataId": null,
+                        "anyFieldFilterValue": null,
+                        "calendarLayout": null,
+                        "calendarFieldMetadataId": null,
+                        "calendarEndFieldMetadataId": null,
+                        "visibility": "WORKSPACE",
+                        "mainGroupByFieldMetadataId": null,
+                        "shouldHideEmptyGroups": false,
+                        "shouldDisplayGroupsAsTabs": false,
+                        "kanbanColumnWidth": null,
+                        "groupLoadLimit": 8,
+                        "isActive": true,
+                        "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+                        "createdAt": "2026-11-22T23:12:04.376Z",
+                        "updatedAt": "2026-11-22T23:12:04.376Z",
+                        "id": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                        "universalIdentifier": "0dbddc76-d2b5-40f2-845a-9070c4cc09b5"
+                      },
+                      "diff": {
+                        "name": {
+                          "before": "eck-wp064c-f1-rocket",
+                          "after": "eck-wp064c-f1-rocket-renamed"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "queueJobEvents": [],
+                "__typename": "EventSubscription"
+              }
+            }
+          }
+        },
+        {
+          "t": 16908,
+          "data": {
+            "data": {
+              "onEventSubscription": {
+                "eventStreamId": "<eventStreamId>",
+                "objectRecordEventsWithQueryIds": [],
+                "metadataEvents": [
+                  {
+                    "type": "DELETED",
+                    "metadataName": "view",
+                    "recordId": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                    "updatedCollectionHash": "722b9c63-79a9-4894-bfcb-47407d395cd1",
+                    "properties": {
+                      "updatedFields": null,
+                      "before": {
+                        "isSystemSideEffect": false,
+                        "key": null,
+                        "deletedAt": null,
+                        "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                        "name": "eck-wp064c-f1-rocket-renamed",
+                        "type": "TABLE",
+                        "icon": "IconList",
+                        "position": 0,
+                        "isCompact": false,
+                        "openRecordIn": "SIDE_PANEL",
+                        "kanbanAggregateOperation": null,
+                        "kanbanAggregateOperationFieldMetadataId": null,
+                        "anyFieldFilterValue": null,
+                        "calendarLayout": null,
+                        "calendarFieldMetadataId": null,
+                        "calendarEndFieldMetadataId": null,
+                        "visibility": "WORKSPACE",
+                        "mainGroupByFieldMetadataId": null,
+                        "shouldHideEmptyGroups": false,
+                        "shouldDisplayGroupsAsTabs": false,
+                        "kanbanColumnWidth": null,
+                        "groupLoadLimit": 8,
+                        "isActive": true,
+                        "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+                        "createdAt": "2026-11-22T23:12:04.376Z",
+                        "updatedAt": "2026-11-22T23:12:11.414Z",
+                        "id": "301d646b-9460-41a9-9e0a-a1b6a1741eb1",
+                        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                        "universalIdentifier": "0dbddc76-d2b5-40f2-845a-9070c4cc09b5"
+                      },
+                      "after": null,
+                      "diff": null
+                    }
+                  }
+                ],
+                "queueJobEvents": [],
+                "__typename": "EventSubscription"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

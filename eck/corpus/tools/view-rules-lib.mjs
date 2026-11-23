@@ -52,6 +52,134 @@ export const recordings = () => {
   return out;
 };
 
+/**
+ * The GraphQL document of every recorded request that `replay`, `corpusCases` and `indexCases` read (WP-064 stage 3, part B): each
+ * `{ file, case, query }`, in no particular order. The documents only; the cases stay as they were.
+ */
+export const documents = () => {
+  const out = [];
+  const add = (file, kase, query) => { if (typeof query === 'string') out.push({ file, case: kase, query }); };
+  for (const part of Object.keys(PARTS)) {
+    const dir = path.join(REC, part);
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).sort()) {
+      if (!file.endsWith('.json')) continue;
+      const j = readJson(path.join(dir, file));
+      if (!j.request || !j.response || !j.case) continue;
+      add(`${part}/${file}`, j.case, j.request.query);
+    }
+  }
+  const index = path.join(REC, 'index');
+  if (fs.existsSync(index)) {
+    for (const file of fs.readdirSync(index).sort()) {
+      if (!file.endsWith('.json')) continue;
+      const j = readJson(path.join(index, file));
+      if (j.request && j.case) add(`index/${file}`, j.case, j.request.query);
+    }
+  }
+  const corpus = path.join(ECK, 'corpus', 'v2.59.3');
+  for (const f of fs.readdirSync(corpus).filter((x) => x.endsWith('.jsonl')).sort()) {
+    for (const l of fs.readFileSync(path.join(corpus, f), 'utf8').split('\n').filter(Boolean)) {
+      const r = JSON.parse(l);
+      const b = r.request?.body;
+      if (b && typeof b.operationName === 'string' && /^(Create|Update|Destroy|Delete)(Many)?View/.test(b.operationName)) add(`corpus/v2.59.3/${f}`, `corpus.${f.replace('.jsonl', '')}.${r.seq}`, b.query);
+    }
+  }
+  return out;
+};
+
+/**
+ * The head of a GraphQL document as far as part B needs it: its operations (kind, name, the variable definitions with their types
+ * as written, whether a default or a directive is on them, the operation's directives) and, per operation, its root selections (a
+ * field with its alias, arguments - each bound to a variable or not - and directives; a fragment spread; an inline fragment). Fragment
+ * definitions are counted. A lexer and a recursive descent of the GraphQL grammar (spec section 2); what it does not read it refuses
+ * with an error, never a guess.
+ */
+export const documentHead = (src) => {
+  const toks = [];
+  let i = 0;
+  const punct = '!$&():=@[]{|}';
+  while (i < src.length) {
+    const c = src[i];
+    if (c === '#') { while (i < src.length && src[i] !== '\n' && src[i] !== '\r') i++; continue; }
+    if (' \t\n\r,﻿'.includes(c)) { i++; continue; }
+    if (src.startsWith('...', i)) { toks.push({ t: 'p', v: '...' }); i += 3; continue; }
+    if (punct.includes(c)) { toks.push({ t: 'p', v: c }); i++; continue; }
+    if (/[A-Za-z_]/.test(c)) { let j = i + 1; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++; toks.push({ t: 'n', v: src.slice(i, j) }); i = j; continue; }
+    if (/[-0-9]/.test(c)) { let j = i + 1; while (j < src.length && /[0-9.eE+-]/.test(src[j])) j++; toks.push({ t: 'v', v: src.slice(i, j) }); i = j; continue; }
+    if (src.startsWith('"""', i)) { const j = src.indexOf('"""', i + 3); if (j < 0) throw new Error('an unterminated block string'); toks.push({ t: 'v', v: src.slice(i, j + 3) }); i = j + 3; continue; }
+    if (c === '"') { let j = i + 1; while (j < src.length && src[j] !== '"') { if (src[j] === '\\') j++; j++; } if (j >= src.length) throw new Error('an unterminated string'); toks.push({ t: 'v', v: src.slice(i, j + 1) }); i = j + 1; continue; }
+    throw new Error(`an unexpected character ${JSON.stringify(c)}`);
+  }
+  let k = 0;
+  const peek = () => toks[k];
+  const is = (v) => toks[k] && toks[k].v === v && toks[k].t !== 'v';
+  const take = (v) => { if (!is(v)) throw new Error(`expected ${v} at token ${k}`); k++; };
+  const name = () => { const x = toks[k]; if (!x || x.t !== 'n') throw new Error(`expected a name at token ${k}`); k++; return x.v; };
+  const type = () => {
+    let s;
+    if (is('[')) { take('['); s = `[${type()}]`; take(']'); } else s = name();
+    if (is('!')) { take('!'); s += '!'; }
+    return s;
+  };
+  const value = () => {
+    if (is('$')) { take('$'); return { variable: name() }; }
+    if (is('[')) { take('['); while (!is(']')) value(); take(']'); return { literal: true }; }
+    if (is('{')) { take('{'); while (!is('}')) { name(); take(':'); value(); } take('}'); return { literal: true }; }
+    const x = toks[k]; if (!x || x.t === 'p') throw new Error(`expected a value at token ${k}`); k++; return { literal: true };
+  };
+  const args = () => { const out = []; if (!is('(')) return out; take('('); while (!is(')')) { const n = name(); take(':'); out.push({ name: n, value: value() }); } take(')'); return out; };
+  const directives = () => { let n = 0; while (is('@')) { take('@'); name(); args(); n++; } return n; };
+  const selectionSet = () => {
+    const items = [];
+    take('{');
+    while (!is('}')) {
+      if (is('...')) {
+        take('...');
+        if (peek()?.t === 'n' && peek().v !== 'on') { name(); directives(); items.push({ spread: true }); continue; }
+        if (is('on')) { take('on'); name(); }
+        directives(); selectionSet(); items.push({ inline: true });
+        continue;
+      }
+      let alias = null;
+      let n = name();
+      if (is(':')) { take(':'); alias = n; n = name(); }
+      const a = args();
+      const d = directives();
+      if (is('{')) selectionSet();
+      items.push({ field: n, alias, arguments: a, directives: d });
+    }
+    take('}');
+    return items;
+  };
+  const operations = [];
+  let fragments = 0;
+  while (k < toks.length) {
+    if (is('{')) { operations.push({ kind: 'query', name: null, variables: [], directives: 0, roots: selectionSet() }); continue; }
+    const word = name();
+    if (word === 'fragment') { name(); take('on'); name(); directives(); selectionSet(); fragments++; continue; }
+    if (!['query', 'mutation', 'subscription'].includes(word)) throw new Error(`an unexpected definition ${word}`);
+    const op = { kind: word, name: peek()?.t === 'n' ? name() : null, variables: [], directives: 0, roots: [] };
+    if (is('(')) {
+      take('(');
+      while (!is(')')) {
+        take('$');
+        const v = { name: name() };
+        take(':');
+        v.type = type();
+        if (is('=')) { take('='); value(); v.default = true; }
+        if (directives()) v.directives = true;
+        op.variables.push(v);
+      }
+      take(')');
+    }
+    op.directives = directives();
+    op.roots = selectionSet();
+    operations.push(op);
+  }
+  return { operations, fragments };
+};
+
 // ---- the order the tool ran the cases in ----------------------------------------------------------------------------------------
 // The recordings carry no clock. The tool's source does: every case id is a string literal at a call site, and a part's function runs
 // top to bottom. So a case is placed by the first line of its function that names it (its id, or its id without the prefix of the

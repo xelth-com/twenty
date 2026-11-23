@@ -295,12 +295,16 @@ const slotsOf = async (side, who, reads = READS.list) => {
   return slots;
 };
 const hashesOf = (body) => Object.fromEntries((body?.data?.minimalMetadata?.collectionHashes ?? []).map((h) => [h.collectionName, h.hash]));
+// the only difference a run may leave in the 19 start-up reads (doc 14 rule 11): the hash tokens of FindMinimalMetadata
+const HASH_TOKEN_PATH = /^\/data\/minimalMetadata\/collectionHashes\[\d+\]\/hash: /;
 const compareSnapshots = (a, b) => {
   const rows = [];
   for (const slot of Object.keys(b)) {
     if (a[slot]?.sha === b[slot].sha) { rows.push({ slot, same: true }); continue; }
     const d = diffPaths(a[slot]?.body, b[slot].body, 600);
-    rows.push({ slot, same: false, differences: d.n, collapsed: collapsePaths(d.paths).slice(0, 24), first: d.paths.slice(0, 6) });
+    // expected: every differing path (all of them seen, none cut off by the cap) is a hash token of FindMinimalMetadata
+    const expected = slot === MINMETA.slot && d.n === d.paths.length && d.paths.every((x) => HASH_TOKEN_PATH.test(x));
+    rows.push({ slot, same: false, expected, differences: d.n, collapsed: collapsePaths(d.paths).slice(0, 24), first: d.paths.slice(0, 6) });
   }
   return rows;
 };
@@ -462,13 +466,15 @@ const runEnd = async (leftover) => {
 
 // ---- clean-up ------------------------------------------------------------------------------------------------------------------------------------------------
 const listViews = async (side, who) => { const r = await side.gql(tok(side, who), D.GetViewList.query, {}, { route: '/metadata', operationName: 'GetViewList' }); return r.body?.data?.getViews ?? null; };
+// what keeps the run's final proof from being whole (WP-064 stage 3, part J): each is a line of the report and a non-zero exit
+const proofProblems = [];
 const destroyAll = async (side) => {
   const attempts = [];
   const ids = new Set(mineViews);
   for (const who of ['admin', 'key']) {
-    if (!side.sess[who]) continue;
+    if (!side.sess[who]) { proofProblems.push(`${side.name}: clean-up: no session of ${who} to list the views with`); continue; }
     const vs = await listViews(side, who);
-    if (!vs) continue;
+    if (!vs) { proofProblems.push(`${side.name}: clean-up: the views could not be listed as ${who}`); continue; }
     for (const v of vs) if (String(v.name).startsWith(PREFIX)) { ids.add(v.id); mineViews.add(v.id); allowed.add(v.id); }
   }
   const idsOurSide = [...ids];
@@ -483,8 +489,8 @@ const destroyAll = async (side) => {
   }
   let left = 0; const leftIds = [];
   for (const who of ['admin', 'key']) {
-    const vs = await listViews(side, who);
-    if (!vs) continue;
+    const vs = side.sess[who] ? await listViews(side, who) : null;
+    if (!vs) { proofProblems.push(`${side.name}: after the clean-up the views could not be listed as ${who}`); continue; }
     for (const v of vs) if (String(v.name).startsWith(PREFIX)) { left += 1; leftIds.push({ id: v.id, who, deletedAt: v.deletedAt }); }
   }
   for (const id of idsOurSide) {
@@ -704,7 +710,17 @@ const main = async () => {
   } catch (e) { died = e; console.error(`DIED: ${e.stack ?? e}`); } finally {
     for (const s of Object.values(streams)) s.close();
     await cleanupAll();
-    try { if (proof.ref.before) await runEnd(leftover); } catch (e) { console.error(`final state read failed: ${e.message}`); }
+    try {
+      if (proof.ref.before && proof.ours.before) await runEnd(leftover);
+      else proofProblems.push('the start-up reads before the first write were not taken: there is no final comparison');
+    } catch (e) { console.error(`final state read failed: ${e.message}`); proofProblems.push(`the final state read failed: ${e.message}`); }
+    for (const side of SIDE_LIST) {
+      const after = proof[side.name]?.after;
+      if (!after) continue;
+      for (const [who, rows] of [['key', after.keyReads], ['admin', after.adminReads]]) {
+        for (const r of rows.filter((x) => !x.same && !x.expected)) proofProblems.push(`${side.name}: the ${who} read ${r.slot} differs after the run beyond the hash tokens: ${r.collapsed.slice(0, 4).join('; ')}`);
+      }
+    }
     await closeSessions();
   }
   const sum = Object.values(chains).reduce((t, c) => { t.steps += c.steps; for (const k of ['answers', 'hashes', 'reads', 'frames', 'full']) for (const [kk, v] of Object.entries(c[k])) t[k][kk] = (t[k][kk] ?? 0) + v; return t; }, mk());
@@ -713,7 +729,7 @@ const main = async () => {
     total: sum, setCompared: { note: 'compared as sets of rows by id (each row as text); every other list in order', paths: setCompared }, chains, baseline: proof.baseline,
     notCompared, notComparedReasons: [...notCoveredWhy], differences, steps: ALL_STEPS,
     startUpReads: { ref: proof.ref.after && { keyReads: proof.ref.after.keyReads.filter((x) => !x.same), adminReads: proof.ref.after.adminReads.filter((x) => !x.same) }, ours: proof.ours.after && { keyReads: proof.ours.after.keyReads.filter((x) => !x.same), adminReads: proof.ours.after.adminReads.filter((x) => !x.same) } },
-    leftover, referenceRequests: L.stats.requests, referenceRetries: L.stats.retries, failedSignIns: { reference: L.stats.failedSignIns, ours: oursFailedSignIns },
+    leftover, proofProblems, referenceRequests: L.stats.requests, referenceRetries: L.stats.retries, failedSignIns: { reference: L.stats.failedSignIns, ours: oursFailedSignIns },
     bindings: bound.size,
   };
   for (const s of secretList) if (JSON.stringify(report).includes(s)) throw new Error('a secret is in the report');
@@ -724,7 +740,8 @@ const main = async () => {
   console.log(JSON.stringify({ total: sum, baseline: proof.baseline, chains: Object.fromEntries(Object.entries(chains).map(([k, c]) => [k, c])) }, null, 1));
   console.log(`not compared: ${notCompared.length}; differences: ${differences.length}; left on the reference ${leftover.ref}, ours ${leftover.ours}; reference requests ${L.stats.requests}, failed sign-ins ${L.stats.failedSignIns}`);
   for (const d of differences.slice(0, 12)) console.log(`  DIFFERENT ${d.case} (${d.what}): ${d.why}`);
-  process.exit(died || differences.length || leftover.ref || leftover.ours || proof.baseline?.different ? 1 : 0);
+  for (const p of proofProblems) console.log(`  PROOF MISSING: ${p}`);
+  process.exit(died || differences.length || leftover.ref || leftover.ours || proof.baseline?.different || proofProblems.length ? 1 : 0);
 };
 process.on('SIGINT', async () => { console.error('interrupted: cleaning up'); try { for (const s of Object.values(streams)) s.close(); await cleanupAll(); } catch { /* best effort */ } await closeSessions(); process.exit(130); });
 main();

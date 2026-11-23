@@ -263,13 +263,19 @@ async fn metadata_authenticated(
     let Some(serving) = serving else {
         return forward(State(state), req).await;
     };
+    // with no reference configured nothing is marked stale: what would be forwarded is refused by name before any write
+    let upstream = if state.extras.no_upstream {
+        crate::state::Upstream::None
+    } else {
+        crate::state::Upstream::Configured
+    };
     let is_json = req
         .headers()
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .is_some_and(|v| v.to_ascii_lowercase().contains("json"));
     if !is_json {
-        return match serving.note_unreadable("not JSON").await {
+        return match serving.note_unreadable("not JSON", upstream).await {
             StateVerdict::Refused(body) => json_response(&body, false),
             _ => forward(State(state), req).await,
         };
@@ -316,12 +322,13 @@ async fn metadata_authenticated(
         _ => None,
     };
     let mut response = match serving
-        .handle(
+        .route(
             &bytes,
             locale.as_deref(),
             native_caller
                 .as_ref()
                 .map(|c| c as &dyn crate::state::Callers),
+            upstream,
         )
         .await
     {

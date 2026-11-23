@@ -88,6 +88,9 @@ impl StateImport {
 /// `expect_revision`: the revision restarts with every import, so the two are compared together, never the revision alone.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StateChange {
+    /// The change's own id (WP-064 stage 3, part C): written into the mark in the same transaction, so that after a commit
+    /// whose outcome the store was not told it can read the mark again and see whether this change landed.
+    pub id: String,
     /// The generation of the mark the change was made against.
     pub expect_generation: String,
     /// The revision of the mark the change was made against; the mark gets `control.revision` (it must be one more).
@@ -130,6 +133,10 @@ pub enum StateWriteError {
     /// Never to be retried as if it were "moved".
     #[error("{0}")]
     Fault(StoreError),
+    /// The commit reported an error that is not a conflict and the mark could not be read again: whether the change landed
+    /// is **not known**. The caller drops what it holds of the state and makes everyone read it again (WP-064 stage 3, C).
+    #[error("the outcome of the state change is unknown: {0}")]
+    Unknown(String),
 }
 
 /// What a replacement changed.
@@ -171,6 +178,9 @@ pub struct StateMark {
     pub roots: u64,
     pub left_out: Vec<String>,
     pub stale: Option<StateStale>,
+    /// The id of the last state change written (WP-064 stage 3, part C); `None`: no change recorded - an import, or a store
+    /// written before the id was kept.
+    pub change: Option<String>,
 }
 
 impl StateMark {
@@ -188,6 +198,7 @@ impl StateMark {
             "roots": self.roots,
             "left_out": self.left_out,
             "stale": self.stale.as_ref().map(|s| json!({"at": s.at, "reason": s.reason})),
+            "change": self.change,
         }) else {
             unreachable!("a JSON object literal")
         };
@@ -246,7 +257,13 @@ impl StateMark {
             }),
             Some(_) => return Err("the state mark's `stale` is neither null nor an object".into()),
         };
+        let change = match data.get("change") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) => Some(s.clone()),
+            Some(_) => return Err("the state mark's `change` is neither null nor text".into()),
+        };
         Ok(StateMark {
+            change,
             format,
             revision,
             view_rows,
@@ -347,6 +364,12 @@ pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), S
     }
     let (hashes, mut control) = match rows_of(4).first() {
         Some(row) => control_from_text(&row_text(row, "text")?).map_err(StoreError::Unavailable)?,
+        // a state of format 2 always has its control (written with every import and every write): one without it is damaged
+        None if mark.format == crm_state::viewstate::STATE_FORMAT => {
+            return Err(StoreError::Unavailable(
+                "the stored state of format 2 has no control record (crm_state_control:current): it is damaged; import it again".into(),
+            ))
+        }
         None => (Vec::new(), StoredControl::default()),
     };
     control.revision = mark.revision;
@@ -358,6 +381,20 @@ pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), S
         hashes,
         control,
     };
+    // the mark counts what the import and every write left: rows that differ from it are a damaged state (WP-064 stage 3, K)
+    if mark.format == crm_state::viewstate::STATE_FORMAT {
+        for (what, held, counted) in [
+            ("view rows", rows.view_rows.len() as u64, mark.view_rows),
+            ("entities", rows.entities.len() as u64, mark.entities),
+            ("roots", rows.roots.len() as u64, mark.roots),
+        ] {
+            if held != counted {
+                return Err(StoreError::Unavailable(format!(
+                    "the stored state holds {held} {what} and its mark counts {counted}: it is damaged; import it again"
+                )));
+            }
+        }
+    }
     Ok((mark, rows))
 }
 
@@ -410,6 +447,11 @@ pub fn control_from_text(text: &str) -> Result<(Hashes, StoredControl), String> 
         let Value::String(token) = token else {
             return Err(bad("a hash token is not text"));
         };
+        if hashes.iter().any(|(c, _)| *c == collection) {
+            return Err(bad(&format!(
+                "the collection {collection} has a hash token twice"
+            )));
+        }
         hashes.push((collection, token));
     }
     let mut field_group_order = Vec::new();
@@ -464,7 +506,24 @@ mod tests {
             roots: 73,
             left_out: vec!["Webhook.secret".into()],
             stale: None,
+            change: None,
         }
+    }
+
+    #[test]
+    fn a_mark_without_a_change_id_is_no_change_recorded() {
+        // the mark of a store written before stage 3 has no `change`: it opens, with none recorded
+        let mut data = mark().to_data();
+        data.remove("change");
+        assert_eq!(StateMark::from_data(&data).unwrap().change, None);
+        let mut m = mark();
+        m.change = Some("c-1".into());
+        assert_eq!(StateMark::from_data(&m.to_data()).unwrap(), m);
+        data.insert("change".into(), json!(7));
+        assert!(
+            StateMark::from_data(&data).is_err(),
+            "a change id that is not text"
+        );
     }
 
     #[test]
@@ -525,5 +584,112 @@ mod tests {
         assert!(control_from_text("{\"hashes\": 1}")
             .unwrap_err()
             .contains("hashes"));
+    }
+
+    /// A store that answers every read with the same results (the five statements of `read_state`) and refuses every write.
+    struct Canned(Vec<Value>);
+
+    #[async_trait::async_trait]
+    impl Store for Canned {
+        async fn read(&self, _q: &str, _b: Bindings) -> Result<Vec<Value>, StoreError> {
+            Ok(self.0.clone())
+        }
+        async fn apply(&self, _b: crate::WriteBatch) -> Result<crate::Applied, StoreError> {
+            Err(StoreError::Unavailable("canned".into()))
+        }
+        async fn events_after(
+            &self,
+            _after: u64,
+            _limit: usize,
+        ) -> Result<Vec<crate::Event>, StoreError> {
+            Err(StoreError::Unavailable("canned".into()))
+        }
+        async fn ensure_object(&self, _w: uuid::Uuid, _o: uuid::Uuid) -> Result<(), StoreError> {
+            Err(StoreError::Unavailable("canned".into()))
+        }
+        async fn ensure_index(
+            &self,
+            _o: uuid::Uuid,
+            _i: &crate::IndexSpec,
+        ) -> Result<crate::IndexState, StoreError> {
+            Err(StoreError::Unavailable("canned".into()))
+        }
+        async fn indexes(
+            &self,
+            _o: uuid::Uuid,
+        ) -> Result<Vec<(crate::IndexSpec, crate::IndexState)>, StoreError> {
+            Err(StoreError::Unavailable("canned".into()))
+        }
+        fn origin(&self) -> &str {
+            "canned"
+        }
+    }
+
+    /// What `read_state` reads for a state of one entity, one root, two view rows and a control: `damage` changes it first.
+    fn stored_results(damage: impl Fn(&mut Vec<Value>)) -> Vec<Value> {
+        let mut m = mark();
+        m.view_rows = 2;
+        m.entities = 1;
+        m.roots = 1;
+        let control = control_text(
+            &[
+                ("view".into(), "t1".into()),
+                ("viewField".into(), "t2".into()),
+            ],
+            &StoredControl {
+                revision: 3,
+                next_ord: 2,
+                custom_application_id: None,
+                field_group_order: vec![],
+            },
+        );
+        let mut results = vec![
+            json!([{ "data": Value::Object(m.to_data()) }]),
+            json!([{ "type_name": "Object", "entity_id": "o1", "doc": "{}" }]),
+            json!([{ "field": "objects", "args": "{}", "top": "{}" }]),
+            json!([
+                { "kind": "view", "row_id": "v1", "ord": 0, "text": "{\"id\":\"v1\"}" },
+                { "kind": "viewField", "row_id": "f1", "ord": 1, "text": "{\"id\":\"f1\"}" }
+            ]),
+            json!([{ "text": control }]),
+        ];
+        damage(&mut results);
+        results
+    }
+
+    fn read_of(results: Vec<Value>) -> Result<(StateMark, StoredState), StoreError> {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        rt.block_on(read_state(&Canned(results)))
+    }
+
+    /// WP-064 stage 3, part K: a damaged state of format 2 stops the start, by name - a missing control record, row counts
+    /// that differ from the mark, a collection named twice among the hash tokens.
+    #[test]
+    fn a_damaged_state_stops_the_start_by_name() {
+        read_of(stored_results(|_| {})).expect("the whole state reads");
+        let refused = |damage: &dyn Fn(&mut Vec<Value>)| -> String {
+            match read_of(stored_results(damage)) {
+                Err(e) => e.to_string(),
+                Ok(_) => panic!("a damaged state was read"),
+            }
+        };
+        let e = refused(&|r| r[4] = json!([]));
+        assert!(e.contains("control"), "{e}");
+        let e = refused(&|r| r[3] = json!([r[3][0].clone()]));
+        assert!(e.contains("view rows"), "{e}");
+        let e = refused(&|r| r[1] = json!([]));
+        assert!(e.contains("entities"), "{e}");
+        let e = refused(&|r| r[2] = json!([]));
+        assert!(e.contains("roots"), "{e}");
+        let e = refused(&|r| {
+            let twice = control_text(
+                &[("view".into(), "t1".into()), ("view".into(), "t2".into())],
+                &StoredControl::default(),
+            );
+            r[4] = json!([{ "text": twice }]);
+        });
+        assert!(e.contains("twice"), "{e}");
     }
 }
