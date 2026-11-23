@@ -918,3 +918,18 @@ Stage 3 was merged and read again; two reviewers held with new findings, verifie
 **The tool check before** (a scratch script: the merged `compareSnapshots` verbatim, fed the reviewer's fixtures): a `FindMinimalMetadata` whose `objectMetadataItems` were reordered and a hash changed, and one with a view row duplicated and a hash changed, were both judged `expected=true` - the path difference pairs lists by id, so a reordered or a duplicated row leaves no path, and the hash path alone passed the gate.
 
 **The fix** (`corpus/tools/view-live-twin.mjs`): the gate masks only the hash **values** of `FindMinimalMetadata.collectionHashes` and then requires the two reads to be equal as whole documents (`JSON.stringify` of both: key order, list order and duplicates count); the path difference stays in the report. `node eck/corpus/tools/view-live-twin.mjs --self-check` runs the gate offline on four fixtures (the control: only the hash values moved - expected; the two of the review and a renamed collection - not expected) and exits 1 on a wrong verdict; it now prints four `ok`.
+
+### The final runs of stage 4 (after the clean; each on a fresh copy `wp064q-*` of `wp064-store2`, deleted after; the gateway binary copied out of the target directory inside the lock)
+
+| run | expected | now |
+|---|---|---|
+| tests of `crm-gateway`, one target at a time | all pass | lib 63 (2 new, 1 changed), `identity` 14, `view_writes` 14 (1 new), `routing` 6 (1 new), `commands` 1, `frontend` 5, `native` 18, `proxy` 14, `record` 11, `state` 6, `writes` 5 |
+| `cargo fmt --all -- --check`; `clippy -p crm-gateway --all-targets -D warnings` | clean | clean (two `format!` without arguments in the new routing test corrected first) |
+| `view-live-twin.mjs --self-check` (part C) | the four verdicts right | 4 `ok` |
+| twin against our gateway | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins - so every recorded document passes the new selection check (no recorded document selects what the embedded schema does not know) |
+| browser (`view-browser.mjs`) | 12 gestures, every check true, every stock mutation served | **12 gestures, every check true, no reload**; the 13 view mutations of the stock frontend (`UpdateViewField`, `CreateView`, `CreateManyViewFields`, `UpdateView`, `CreateViewFilter`, `CreateViewSort`, `DestroyView`) all answered; nothing left |
+| live twin against the reference (the stricter proof) | 71 of 71, proof whole | **exit 0, `proofProblems` empty**; run `fin7` at 25 requests a minute: answers, hashes, reads after each write and frames (156 events) **71 of 71**, the 19 reads at the 18 full steps 18 of 18, baseline 0 of 38; the 19 start-up reads before and after: only `FindMinimalMetadata` differs, and it is **equal as a whole document once its hash values are masked** (key and Admin, both sides); 623 requests, 0 failed sign-ins, every session signed out, **0 views left**, nothing soft-deleted |
+
+`crm-gateway` is the only crate changed (and the live twin tool). The state replay was not run (it returns to 93 with the fresh base WP-070 imports).
+
+The reports of the twin, the browser run and the live twin are in `C:/Users/Dmytro/twenty-crm-wt/keep-wp064d` (outside the repository).
