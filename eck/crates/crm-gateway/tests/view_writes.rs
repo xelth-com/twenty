@@ -1275,3 +1275,66 @@ fn a_selection_the_schema_does_not_allow_is_refused_before_the_rule() {
         assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
     });
 }
+
+/// WP-064 stage 5, part A: the selection check does bounded work. Ten fragments, each spreading the next one ten times, are
+/// 10^9 visits when every spread is followed anew; each (fragment, type) checked once, the document is answered at once. The
+/// check runs on a thread of its own so that a check that does not end fails the test instead of hanging it.
+#[test]
+fn a_selection_whose_fragments_share_descendants_is_checked_at_once() {
+    let mut fragments = String::new();
+    for i in 0..10 {
+        let body = if i == 9 {
+            "id name".to_string()
+        } else {
+            (0..10)
+                .map(|_| format!("...F{} ", i + 1))
+                .collect::<String>()
+        };
+        fragments.push_str(&format!(" fragment F{i} on View {{ {body} }}"));
+    }
+    let query = format!(
+        "mutation UpdateView($id: String!, $input: UpdateViewInput!) {{ updateView(id: $id, input: $input) {{ ...F0 }} }}{fragments}"
+    );
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        run(async move {
+            let rig = rig().await;
+            let who = caller(&["VIEWS"]);
+            let body = json!({"operationName": "UpdateView", "query": query, "variables": {"id": V1, "input": {"name": "Shared"}}})
+                .to_string();
+            let (status, answer) =
+                reply(rig.serving.handle(body.as_bytes(), None, Some(&who)).await);
+            let _ = tx.send((status, answer));
+        });
+    });
+    let (status, answer) = rx
+        .recv_timeout(Duration::from_secs(60))
+        .expect("the check of a selection with shared fragments ends at once");
+    assert_eq!(status, 200, "{answer}");
+    assert_eq!(answer["data"]["updateView"]["name"], "Shared");
+}
+
+/// WP-064 stage 5, part A: the nesting depth of a selection is bounded - beyond it the document is refused by name, with no
+/// store call; a fragment cycle is still refused.
+#[test]
+fn a_selection_nested_too_deep_or_in_a_cycle_is_refused_by_name() {
+    run(async {
+        let rig = rig().await;
+        let who = caller(&["VIEWS"]);
+        let deep = format!("{}id name{}", "... { ".repeat(40), " }".repeat(40));
+        let head = "mutation UpdateView($id: String!, $input: UpdateViewInput!)";
+        for (what, query) in [
+            ("forty nested inline fragments", format!("{head} {{ updateView(id: $id, input: $input) {{ {deep} }} }}")),
+            ("a fragment cycle", format!("{head} {{ updateView(id: $id, input: $input) {{ ...A }} }} fragment A on View {{ id ...B }} fragment B on View {{ name ...A }}")),
+        ] {
+            let body = json!({"operationName": "UpdateView", "query": query, "variables": {"id": V1, "input": {"name": "Too deep"}}})
+                .to_string();
+            match rig.serving.handle(body.as_bytes(), None, Some(&who)).await {
+                StateVerdict::Refused(b) => assert_eq!(b["errors"][0]["extensions"]["code"], "eck_unsupported", "{what}: {b}"),
+                other => panic!("{what}: served or answered: {other:?}"),
+            }
+        }
+        assert_eq!(counted(&rig), (0, 0), "not one store call");
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+    });
+}

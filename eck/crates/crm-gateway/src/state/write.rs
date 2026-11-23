@@ -34,6 +34,17 @@ use uuid::Uuid;
 use super::{StateServing, StateVerdict};
 use crate::native::refusal;
 
+/// The deepest selection below a view mutation that is served (WP-064 stage 5, part A): objects, fragments and inline fragments
+/// each count one level. The recorded documents are a few levels deep; a deeper one is refused by name.
+pub const MAX_SELECTION_DEPTH: usize = 24;
+
+/// What the selection check has done: the (fragment, type, depth) triples checked, and those being checked (a cycle).
+#[derive(Default)]
+struct Seen<'d> {
+    checked: std::collections::HashSet<(&'d str, String, usize)>,
+    entering: Vec<(&'d str, String, usize)>,
+}
+
 /// How often a write whose state moved is made again before it is refused by name.
 pub const MAX_ATTEMPTS: usize = 4;
 
@@ -385,6 +396,11 @@ impl StateServing {
     /// selection, a scalar or an enum has none; every selected field exists on its type, `__typename` included and with no
     /// selection of its own; a fragment exists and can apply to the type; at every level, through fragments. No argument,
     /// alias or directive below the root (none was observed). `at` names the place for the refusal.
+    ///
+    /// Bounded work (WP-064 stage 5, part A): a named fragment is checked once per type and depth and the result reused, so a
+    /// document whose fragments share descendants costs no more than its fragments times the depth; a fragment met again while
+    /// it is being checked is a cycle and refused; a selection nested deeper than [`MAX_SELECTION_DEPTH`] levels (objects,
+    /// fragments and inline fragments each count one) is refused by name.
     fn validate_selection<'d>(
         &self,
         fragments: &HashMap<&'d str, &'d crm_state::query::FragDef>,
@@ -392,9 +408,23 @@ impl StateServing {
         sels: &[&'d Sel],
         at: &str,
     ) -> Result<(), String> {
+        let mut seen = Seen::default();
+        self.check_field_type(fragments, ty, sels, at, 0, &mut seen)
+    }
+
+    /// One field's type and its selection sets (see [`Self::validate_selection`]); `depth` is the depth of the field.
+    fn check_field_type<'d>(
+        &self,
+        fragments: &HashMap<&'d str, &'d crm_state::query::FragDef>,
+        ty: &TypeRef,
+        sels: &[&'d Sel],
+        at: &str,
+        depth: usize,
+        seen: &mut Seen<'d>,
+    ) -> Result<(), String> {
         let name = match ty {
             TypeRef::NonNull(t) | TypeRef::List(t) => {
-                return self.validate_selection(fragments, t, sels, at)
+                return self.check_field_type(fragments, t, sels, at, depth, seen)
             }
             TypeRef::Named(n) => n,
         };
@@ -420,78 +450,102 @@ impl StateServing {
                 "{at}: the type {name} is abstract: a selection below it was not observed"
             ));
         }
-        // every selection set below an object, its fragments entered (each named fragment once per path)
-        let mut todo: Vec<(&'d Sel, Vec<&'d str>)> =
-            sels.iter().map(|s| (*s, Vec::new())).collect();
-        while let Some((set, path)) = todo.pop() {
-            for item in &set.items {
-                match item {
-                    gql::Selection::Field(f) => {
-                        if f.alias.is_some() || !f.directives.is_empty() || !f.arguments.is_empty()
-                        {
-                            return Err(format!(
-                                "{at}.{}: an alias, a directive or an argument was never observed below a view mutation",
-                                f.name
-                            ));
-                        }
-                        let below: Vec<&'d Sel> = if f.selection_set.items.is_empty() {
-                            Vec::new()
-                        } else {
-                            vec![&f.selection_set]
-                        };
-                        let place = format!("{at}.{}", f.name);
-                        if f.name == "__typename" {
-                            if !below.is_empty() {
-                                return Err(format!("{place} is given a selection"));
-                            }
-                            continue;
-                        }
-                        let def = self
-                            .schema
-                            .field(name, &f.name)
-                            .ok_or_else(|| format!("{name} has no field {}", f.name))?;
-                        self.validate_selection(fragments, &def.ty, &below, &place)?;
+        for set in sels {
+            self.check_items(fragments, name, set, at, depth + 1, seen)?;
+        }
+        Ok(())
+    }
+
+    /// The items of one selection set of an object of type `name`, at `depth`.
+    fn check_items<'d>(
+        &self,
+        fragments: &HashMap<&'d str, &'d crm_state::query::FragDef>,
+        name: &str,
+        set: &'d Sel,
+        at: &str,
+        depth: usize,
+        seen: &mut Seen<'d>,
+    ) -> Result<(), String> {
+        if depth > MAX_SELECTION_DEPTH {
+            return Err(format!(
+                "{at}: the selection is nested more than {MAX_SELECTION_DEPTH} levels deep, and a deeper one is not served"
+            ));
+        }
+        for item in &set.items {
+            match item {
+                gql::Selection::Field(f) => {
+                    if f.alias.is_some() || !f.directives.is_empty() || !f.arguments.is_empty() {
+                        return Err(format!(
+                            "{at}.{}: an alias, a directive or an argument was never observed below a view mutation",
+                            f.name
+                        ));
                     }
-                    gql::Selection::FragmentSpread(sp) => {
-                        if !sp.directives.is_empty() {
-                            return Err(format!(
-                                "a directive on the fragment spread {}",
-                                sp.fragment_name
-                            ));
+                    let below: Vec<&'d Sel> = if f.selection_set.items.is_empty() {
+                        Vec::new()
+                    } else {
+                        vec![&f.selection_set]
+                    };
+                    let place = format!("{at}.{}", f.name);
+                    if f.name == "__typename" {
+                        if !below.is_empty() {
+                            return Err(format!("{place} is given a selection"));
                         }
-                        let frag = fragments.get(sp.fragment_name.as_str()).ok_or_else(|| {
-                            format!("the fragment {} is not defined", sp.fragment_name)
-                        })?;
-                        let gql::TypeCondition::On(on) = &frag.type_condition;
+                        continue;
+                    }
+                    let def = self
+                        .schema
+                        .field(name, &f.name)
+                        .ok_or_else(|| format!("{name} has no field {}", f.name))?;
+                    self.check_field_type(fragments, &def.ty, &below, &place, depth, seen)?;
+                }
+                gql::Selection::FragmentSpread(sp) => {
+                    if !sp.directives.is_empty() {
+                        return Err(format!(
+                            "a directive on the fragment spread {}",
+                            sp.fragment_name
+                        ));
+                    }
+                    let frag = fragments.get(sp.fragment_name.as_str()).ok_or_else(|| {
+                        format!("the fragment {} is not defined", sp.fragment_name)
+                    })?;
+                    let gql::TypeCondition::On(on) = &frag.type_condition;
+                    if !self.schema.applies(on, name) {
+                        return Err(format!(
+                            "the fragment {} on {on} is spread inside {name}, where it can never apply",
+                            frag.name
+                        ));
+                    }
+                    if !frag.directives.is_empty() {
+                        return Err(format!("a directive on the fragment {}", frag.name));
+                    }
+                    let key = (frag.name.as_str(), name.to_string(), depth);
+                    if seen.checked.contains(&key) {
+                        continue;
+                    }
+                    if seen
+                        .entering
+                        .iter()
+                        .any(|(f, t, _)| *f == key.0 && *t == key.1)
+                    {
+                        return Err(format!("the fragment {} contains itself", frag.name));
+                    }
+                    seen.entering.push(key.clone());
+                    self.check_items(fragments, name, &frag.selection_set, at, depth + 1, seen)?;
+                    seen.entering.pop();
+                    seen.checked.insert(key);
+                }
+                gql::Selection::InlineFragment(inf) => {
+                    if !inf.directives.is_empty() {
+                        return Err("a directive on an inline fragment".into());
+                    }
+                    if let Some(gql::TypeCondition::On(on)) = &inf.type_condition {
                         if !self.schema.applies(on, name) {
                             return Err(format!(
-                                "the fragment {} on {on} is spread inside {name}, where it can never apply",
-                                frag.name
+                                "an inline fragment on {on} inside {name}, where it can never apply"
                             ));
                         }
-                        if !frag.directives.is_empty() {
-                            return Err(format!("a directive on the fragment {}", frag.name));
-                        }
-                        if path.contains(&frag.name.as_str()) {
-                            return Err(format!("the fragment {} contains itself", frag.name));
-                        }
-                        let mut deeper = path.clone();
-                        deeper.push(frag.name.as_str());
-                        todo.push((&frag.selection_set, deeper));
                     }
-                    gql::Selection::InlineFragment(inf) => {
-                        if !inf.directives.is_empty() {
-                            return Err("a directive on an inline fragment".into());
-                        }
-                        if let Some(gql::TypeCondition::On(on)) = &inf.type_condition {
-                            if !self.schema.applies(on, name) {
-                                return Err(format!(
-                                    "an inline fragment on {on} inside {name}, where it can never apply"
-                                ));
-                            }
-                        }
-                        todo.push((&inf.selection_set, path.clone()));
-                    }
+                    self.check_items(fragments, name, &inf.selection_set, at, depth + 1, seen)?;
                 }
             }
         }

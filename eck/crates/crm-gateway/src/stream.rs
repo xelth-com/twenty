@@ -233,9 +233,10 @@ impl Streams {
     }
 
     /// The frames of a committed write (each the `metadataEvents` list of one frame, in order) to every open stream of
-    /// `workspace`, the writer's own included. A stream whose channel is full - a client that does not read - is closed:
-    /// it is taken out of the registry and its response ends once what it has queued is sent, and the client, which
-    /// reconnects, resyncs by the collection hashes. Nothing waits: a slow stream never holds a write back.
+    /// `workspace`, the writer's own included. A stream whose channel is full - a client that does not read - is cut at once
+    /// (WP-064 stage 4, part B): it is taken out of the registry, its cut flag is set, its response ends at its next turn and
+    /// nothing it had queued is sent; the client, which reconnects, reads the state again by the collection hashes. Nothing
+    /// waits: a slow stream never holds a write back.
     pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
         let mut inner = self.lock();
         let mut out = Published::default();
@@ -503,6 +504,13 @@ fn respond(
                     },
                     () = tokio::time::sleep_until(due) => {
                         if !(s.alive)().await {
+                            return None;
+                        }
+                        // the same second look as for a frame (WP-064 stage 5, part B): not even an empty keepalive leaves
+                        // after the end that came while the session was being asked
+                        if s.guard.cut.load(Ordering::SeqCst)
+                            || s.until.is_some_and(|at| Instant::now() >= at)
+                        {
                             return None;
                         }
                         // when both are due the comment goes now and the empty next at the very next turn
@@ -1032,6 +1040,64 @@ mod tests {
             tokio::time::timeout(wait, next).await.unwrap().unwrap(),
             None,
             "the body ends, and the frame is not sent"
+        );
+    }
+
+    /// WP-064 stage 5, part B: the keepalive follows the same rule as a frame - a cut while the session is asked at the tick
+    /// ends the stream; not even an empty comment leaves.
+    #[tokio::test]
+    async fn a_cut_during_the_keepalive_check_ends_the_stream_without_the_comment() {
+        use futures_util::StreamExt;
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let (alive, asked, release) = paused_alive();
+        let response = response_with(
+            guard,
+            Duration::from_millis(50),
+            Duration::from_secs(3600),
+            alive,
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        let next = tokio::spawn(async move { body.next().await.map(|r| r.is_ok()) });
+        tokio::time::timeout(wait, asked.notified()).await.unwrap();
+        assert_eq!(streams.close_session("alice"), 1);
+        release.notify_one();
+        assert_eq!(
+            tokio::time::timeout(wait, next).await.unwrap().unwrap(),
+            None,
+            "the body ends, and no keepalive is sent"
+        );
+    }
+
+    /// WP-064 stage 5, part B: the same with the session's deadline passing while it is asked at the tick.
+    #[tokio::test]
+    async fn a_deadline_passed_during_the_keepalive_check_ends_the_stream_without_the_comment() {
+        use futures_util::StreamExt;
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let (alive, asked, release) = paused_alive();
+        let response = response_until(
+            guard,
+            Duration::from_millis(100),
+            Duration::from_secs(3600),
+            alive,
+            Duration::from_millis(600),
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        let wait = Duration::from_secs(5);
+        chunk(&mut body, wait).await.unwrap();
+        chunk(&mut body, wait).await.unwrap();
+        let next = tokio::spawn(async move { body.next().await.map(|r| r.is_ok()) });
+        tokio::time::timeout(wait, asked.notified()).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(900)).await;
+        release.notify_one();
+        assert_eq!(
+            tokio::time::timeout(wait, next).await.unwrap().unwrap(),
+            None,
+            "the body ends, and no keepalive is sent"
         );
     }
 }
