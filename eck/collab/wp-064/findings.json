@@ -3,7 +3,7 @@
     "findings":  [
                      {
                          "id":  "F02-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -61,15 +61,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:29:57+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part A, merged 2982118be8",
+                                             "evidence":  "supervisor run 2026-11-23 on a gateway built from stage 3, no upstream: root fragment (named, inline), createOneField, a batch with and without a view mutation - each refused by name, getViews still served, 0 stale marks in the log",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part A: forward_marked refuses before any write with no upstream; resolved_roots finds view mutations through fragments; batch refused whole. routing.rs:352-467 assert 0 forwards/0 marks both modes.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragment and batch routing plus no-upstream refusal now prevent the stale mark and upstream escape.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Resolved roots and JSON batches are classified before the stale-and-forward path.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragments and batches that hold a view mutation are refused by name and never forwarded; with no upstream nothing is marked stale (state.rs 293-306, 340-392).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-2",
-                         "status":  "proposed",
+                         "status":  "superseded",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -109,7 +149,8 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F09-1",
+                                               "F10-2"
                                            ],
                          "source":  {
                                         "consult":  1,
@@ -127,15 +168,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:01+01:00",
+                                             "status":  "superseded",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part B closed the unbound argument and the variable types (supervisor run: refused by name); the response selection is still not validated - superseded by F10-2",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Primary trigger fixed (observed_document binds arguments, refuses unbound/extra/wrong-type). Residual: directives on variable definitions unchecked - superseded by finding #1 (narrowed claim).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Missing bindings, incompatible declarations and the other original shapes are gated; the separately listed variable-directive residual remains F09-1.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Bindings and declarations are fixed. Finding #2 narrows the residual to response selection validation.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "observed_document serves only the recorded variable and argument shape and passes bound arguments (write.rs 456-583). A directive on a variable definition does not parse in graphql-parser 0.4.1, so it is not committed.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -194,15 +275,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:02+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part C and its follow-up c6d94bbb19: the change id in the mark, the mark read again after any commit error; fault-injection tests run by the worker; diff read by the supervisor; confirmed in handoffs 09, 10, 12. The crash window between commit and publication is recorded, not built",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part C: change id in the mark, reconcile after any commit error, typed conflict for statements and message-only for the commit; state.rs:634 test.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Every commit error, including a reported conflict, is reconciled against the transactional change ID.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Every commit error reconciles against the durable mark in the supported embedded deployment.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Any commit error is reconciled from the mark. The retry phrase counts as a conflict only on the commit, and a landed change id returns Ok rather than a retry (standalone.rs 353-393, 1607-1622).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -256,15 +377,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:09+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part E: the caller is computed inside the lock on every attempt",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part E: caller computed inside the lock on every attempt (write.rs:185-191); the_caller_is_computed_again_for_every_attempt (view_writes.rs:1100).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Caller computation occurs after acquiring the owned write lock on every attempt.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Caller permissions are recomputed under the writer lock on each attempt.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "view_caller runs inside the writing lock on every attempt (write.rs 185-190); native.rs 402 re-reads the role. Test the_caller_is_computed_again_for_every_attempt.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-5",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -327,15 +488,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:17+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "not reachable today: a second process cannot open the embedded store while a gateway holds it (supervisor run: eck-crm key list on the running demonstration store fails with os error 33). A requirement of a shared-store mode, recorded",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Not built, by decision (group M): embedded-store exclusivity (os error 33 run) makes an import overlap unreachable today; recorded requirement of shared-store mode. Not a hold reason (Q4).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Shared-store import/write overlap is deferred and unreachable in the current embedded single-process mode.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Deferred shared-store scenario. Embedded store exclusivity is reported to exclude the trigger today.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Not built, by decision (state.md group M). Unreachable while one process holds the embedded store. Follow-up for a shared store, not a hold.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -389,15 +590,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:09+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part F: observed on the reference - a subscriber who may not read the object receives the events, identical to Admin (doc 14 rule 17, recordings under view-writes/reader); the engine already did so",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part F: observed on the reference (reader/F.summary.json) that a restricted subscriber receives the same view events as Admin; engine already matches; doc 14 rule 17.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Reference rule 17 establishes identical delivery and view reads for the restricted subscriber.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Restricted-reader and Admin recordings match structurally apart from capture timestamps for the observed WORKSPACE view.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Rule 17 records that a subscriber who cannot read the object still receives the WORKSPACE view events. publish sends every frame of the workspace (stream.rs 239-246). Raw reader/ files were not opened.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-7",
-                         "status":  "proposed",
+                         "status":  "superseded",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -429,7 +670,8 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F11-1",
+                                               "F10-1"
                                            ],
                          "source":  {
                                         "consult":  1,
@@ -447,15 +689,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:11+01:00",
+                                             "status":  "superseded",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part G cut streams at sign-out and checks the session per frame; a cut or an expiry during the in-flight liveness check still lets the frame out - superseded by F10-1 / F11-1",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part G: per-frame cut+alive check (stream.rs:485), close_session at sign-out, response_until expiry, session_is_live false on store error (identity.rs:458).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The original queued-frame case is fixed, but finding #1 identifies the remaining close/expiry-during-liveness race.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Checks cover an already-ended session. Finding #1 covers a frame already inside the asynchronous check.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "close_session on sign-out, and a queued frame is dropped unless cut is clear and alive returns (stream.rs 468-487, identity.rs 448-461).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -504,15 +786,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:12+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part H: a registration has a serial, a guard removes only its own",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part H: registration serial; guard drop removes only its own (stream.rs:336-346); test the_guard_of_an_evicted_stream…",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Registration serials prevent an old guard from removing a replacement.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A guard only removes an entry with its own registration serial.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Guard::drop removes the id only when the entry serial is its own (stream.rs 336-345).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -566,15 +888,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:12+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part I: the write guard refuses a view of another workspace; the importer stops on rows of two workspaces. It cannot know which workspace it imports (the key decides): decided, recorded in the specification, stage 4",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part I: guard_write refuses other-workspace (apply.rs:165-173); importer stops on mixed workspaces (viewimport.rs:325); clauses.rs:1373.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The write guard rejects a differing workspace and import rejects mixed workspace IDs.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The write guard rejects an explicitly foreign target. Import enforces row agreement without an expected workspace ID.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "guard_write refuses a view whose workspaceId is not the caller\u0027s (apply.rs 164-172). The importer stops when view rows name two workspaces (viewimport.rs 314-328).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-10",
-                         "status":  "proposed",
+                         "status":  "superseded",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -609,7 +971,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F10-3"
                                            ],
                          "source":  {
                                         "consult":  1,
@@ -627,15 +989,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:13+01:00",
+                                             "status":  "superseded",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part J made the live twin fail without its proof; the proof itself passes a reorder and a duplicate - superseded by F10-3",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part J: proofProblems written, printed and part of the exit (view-live-twin.mjs:470-744); final read failure, missing baseline, unlistable cleanup, unexpected diff each non-zero.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Missing/failed final proof and unexpected differences populate proofProblems and force nonzero exit.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Missing reads and visible unexpected diffs fail. Finding #3 identifies non-hash drift the new comparator can mask.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "proofProblems covers a missing baseline, a failed final read, a failed listing, and a non-hash diff, and it is part of the exit (view-live-twin.mjs 470-493, 713-744).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-11",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -694,15 +1096,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:14+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part K: a missing control record, counts that differ from the mark, a duplicate hash collection stop the start or the import; a REST row without an id or listed twice was already refused in ingest_rest",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part K: control_from_text refuses a duplicate collection (state.rs:452); viewimport refuses duplicate collectionHashes (viewimport.rs:72).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Duplicate hash collection names are rejected during import and reload.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Both import and stored control decoding reject duplicate collection names.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A duplicate collection name fails import (viewimport.rs 70-73) and control_from_text (state.rs 450-453).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F02-12",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -756,15 +1198,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:15+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part K: a missing control record, counts that differ from the mark, a duplicate hash collection stop the start or the import; a REST row without an id or listed twice was already refused in ingest_rest",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part K: read_state refuses a format-2 state with no control (state.rs:368) and counts differing from the mark (state.rs:385-396); a_damaged_state_stops_the_start_by_name.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Format-2 reads require control and exact view/entity/root counts.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Format 2 requires control and verifies decoded counts against the mark.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Format 2 with no control record, or row counts that differ from the mark, fails the read (state.rs 365-396).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -814,15 +1296,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:29:58+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part A, merged 2982118be8",
+                                             "evidence":  "supervisor run 2026-11-23 on a gateway built from stage 3, no upstream: root fragment (named, inline), createOneField, a batch with and without a view mutation - each refused by name, getViews still served, 0 stale marks in the log",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F02-1 (part A): root-fragment view mutation goes native and is refused, never forwarded, no stale mark.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Named and inline root fragments enter the native refusal path without forwarding or stale marking.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Named and inline mutation root fragments reach native refusal before forwarding.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same route as F05-1: fragment roots are native and refused by name, not forwarded.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -881,15 +1403,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:03+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part C and its follow-up c6d94bbb19: the change id in the mark, the mark read again after any commit error; fault-injection tests run by the worker; diff read by the supervisor; confirmed in handoffs 09, 10, 12. The crash window between commit and publication is recorded, not built",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F04-2 (part C): reconcile from the mark; Unknown drops state and closes streams.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Commit-error reconciliation is fixed; process death between commit and publication remains an explicit follow-up.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Returned commit errors reconcile. Interruption between durability and publication still loses delivery and is documented.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A timeout or lost ack is reconciled from the mark. A crash between commit and publish remains invariant 6 (reads reload, the live frame is not replayed) and is not a hold.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-3",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -939,15 +1501,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:17+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "not reachable today: a second process cannot open the embedded store while a gateway holds it (supervisor run: eck-crm key list on the running demonstration store fails with os error 33). A requirement of a shared-store mode, recorded",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Same as F02-5: deferred by decision M; unreachable in the single-process embedded mode; shared-store requirement recorded.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Shared-store replacement during the commit-to-publish window remains deferred and currently unreachable.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Deferred until a shared store can overlap import with a running gateway.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Not built. Same as F02-5: no same-process import runs between commit and publish while the gateway holds the store. Follow-up, not a hold.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1002,15 +1604,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:10+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part F: observed on the reference - a subscriber who may not read the object receives the events, identical to Admin (doc 14 rule 17, recordings under view-writes/reader); the engine already did so",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F02-6 (part F): restricted-subscriber visibility observed and matched.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The restricted-object behavior is now observed and matches the implementation.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The kept reference recordings establish workspace-visible delivery to the object-restricted subscriber for the tested view.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Settled by rule 17 and the existing workspace-wide publish. No object-read filter was added, because the reference sends the events.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1069,15 +1711,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:06+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part D: kept tests - many writers on one mark, two view writes at once, a Moved retry of a createView (run by the worker)",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part D: many-writers race and two-view-writes tests; part C reconcile tests cover unknown commit outcomes.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Concurrent store/gateway tests and commit-fault injection now cover the supported single-process architecture.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Kept tests cover concurrent tasks and injected commit outcomes. Two gateway processes and real SDK acknowledgement loss remain unexercised.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "many_writers_on_one_mark and two_view_writes_at_once are real concurrent tests; CommitFault covers a lost ack. Two OS processes remain the shared-store follow-up.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F03-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1127,15 +1809,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:15+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part K: a missing control record, counts that differ from the mark, a duplicate hash collection stop the start or the import; a REST row without an id or listed twice was already refused in ingest_rest",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part K: REST rows without id / listed twice refused in ingest_rest (norm.rs:202,211), which crm-import/src/state.rs:258 calls; read_state count check closes the lower path.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "REST ingestion rejects missing/non-string and duplicate IDs before state replacement.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The production importer already calls ingest_rest, which rejects missing or non-string IDs and duplicate IDs before replacing state.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "ingest_rest already refuses a non-string id and a duplicate id (norm.rs 200-213). Stage 3 did not need a second check.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F04-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1209,15 +1931,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:29:59+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part A, merged 2982118be8",
+                                             "evidence":  "supervisor run 2026-11-23 on a gateway built from stage 3, no upstream: root fragment (named, inline), createOneField, a batch with and without a view mutation - each refused by name, getViews still served, 0 stale marks in the log",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part A: fragment/batch detection + forward_marked; routing.rs and view_writes.rs:545 tests; no stale poison, no forward.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragments and view-containing batches no longer forward or mark stale; no-upstream requests refuse before writes.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Recognized fragment and batch view writes are refused without setting a stale mark.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F05-1 and F05-3: fragment and batch view mutations do not mark stale and are not forwarded.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F04-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1286,15 +2048,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:04+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part C and its follow-up c6d94bbb19: the change id in the mark, the mark read again after any commit error; fault-injection tests run by the worker; diff read by the supervisor; confirmed in handoffs 09, 10, 12. The crash window between commit and publication is recorded, not built",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part C: change id + reconcile + Unknown handling; state.rs:634 and view_writes.rs:803,1160.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Lost commit acknowledgements reconcile correctly; the separate process-death publication gap remains documented.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The returned-error path reconciles and preserves the single commit. Process or task interruption after durability remains a publication gap.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "AfterCommit and ConflictAfterCommit return Ok when the mark holds the change id, so the gateway swaps, publishes, and does not create again. Process death remains invariant 6.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F04-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1354,15 +2156,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:07+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part D: kept tests - many writers on one mark, two view writes at once, a Moved retry of a createView (run by the worker)",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part D: many_writers_on_one_mark_one_winner_per_revision (state.rs:732) and two_view_writes_at_once (view_writes.rs:934).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Eight actual concurrent tasks per round prove one winner, contiguous revisions and undoubled events.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The kept test spawns eight concurrent callers of one embedded store per revision and checks for one winner.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "crm-store/tests/state.rs many_writers_on_one_mark_one_winner_per_revision races eight writers per round.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F04-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1416,15 +2258,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:16+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part L: a test over the effects of every recorded case - no write removes a row and puts it again",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part L: no_rule_removes_a_row_and_puts_it_again_in_one_write (clauses.rs:1400) proves no recorded case emits it; latent path unreachable.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The recorded-rule effects test finds no same-ID remove/put case, including singular-via-plural execution.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The adopted reachability check covers every recorded case and singular-to-plural equivalents. The underlying behavior for a future overlapping effect remains unchanged.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "clauses.rs no_rule_removes_a_row_and_puts_it_again_in_one_write shows no recorded case emits it. The engine still skips a same-id removal if one appeared later (write.rs 672-678); the test is the guard.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F04-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -1470,15 +2352,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:08+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part D: kept tests - many writers on one mark, two view writes at once, a Moved retry of a createView (run by the worker)",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part D: a_create_view_whose_state_moved_is_made_again_once (view_writes.rs:1016) asserts the asked id lands once and is announced once.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The createView Moved-retry and concurrent-create tests verify returned/stored IDs and single publication.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The kept createView retry test checks the second attempt and the answer\u0027s stored IDs.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "a_create_view_whose_state_moved_is_made_again_once and a_create_view_whose_commit_landed_and_said_conflict_is_answered_once cover a retried and a landed createView.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F05-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1537,15 +2459,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:29:59+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part A, merged 2982118be8",
+                                             "evidence":  "supervisor run 2026-11-23 on a gateway built from stage 3, no upstream: root fragment (named, inline), createOneField, a batch with and without a view mutation - each refused by name, getViews still served, 0 stale marks in the log",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F02-1/F04-1 (part A).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragment-wrapped view mutations are natively refused without stale marking or forwarding.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragment recognition precedes native document refusal, and no-upstream marking is gated separately.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fragment roots enter view_write and are refused by name with no forward and no stale mark (state.rs 371-392, write.rs 134-138).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F05-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1600,15 +2562,55 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:05+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part C and its follow-up c6d94bbb19: the change id in the mark, the mark read again after any commit error; fault-injection tests run by the worker; diff read by the supervisor; confirmed in handoffs 09, 10, 12. The crash window between commit and publication is recorded, not built",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same as F04-2 (part C): reconcile decides from the mark, including a typed conflict reported after a durable commit.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Ambiguous non-conflict commit outcomes are decided by rereading the mark and change ID.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A returned post-durability error with the matching change ID reaches the normal success, swap and publish path.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Commit errors re-read the mark. A landed change is Ok; nothing landed is Fault or Moved; unreadable is Unknown (standalone.rs 1239-1244, 353-393).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
                                              ]
                      },
                      {
                          "id":  "F05-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1662,6 +2664,581 @@
                                              "evidence":  "",
                                              "base_commit":  "38d8228d4c5cbf84ab2b6402539d8a1447282354",
                                              "tree_sha256":  "ca1f9ccc7d430fc32ab5d455f584eea3ed337c6f7879b55ccc037e2011bd02a5"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:00+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 part A, merged 2982118be8",
+                                             "evidence":  "supervisor run 2026-11-23 on a gateway built from stage 3, no upstream: root fragment (named, inline), createOneField, a batch with and without a view mutation - each refused by name, getViews still served, 0 stale marks in the log",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  7,
+                                                     "when":  "2026-11-23T03:21:28+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Part A: a JSON array is read element by element; one holding a view mutation is refused whole with no mark; with no upstream a batch holding none is refused before any write (state.rs:340-353).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Batches containing view mutations refuse whole; no-upstream batches refuse before any stale write.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The no-upstream branch returns before a stale-mark write for unreadable and batch bodies.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A non-object body and a batch with no view mutation are refused by name when no upstream is configured, before stale (state.rs 293-306, 340-353).",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F09-1",
+                         "status":  "rejected",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  516
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  521
+                                           }
+                                       ],
+                         "claim":  "observed_document checks a variable definition\u0027s name, rendered type and default but not its directives, so a view mutation document carrying a directive on a variable definition (e.g. $id: String! @skip(if: true)) passes the recorded-shape check and is served and committed, although the reference rejects such a document at validation. This violates invariant 2 (only the recorded document shape is served; any other shape refused by name). It is the residual of F02-2: the missing-binding commit is fixed, this directive location was not covered.",
+                         "trigger":  "POST /metadata of a recorded-shape view mutation with a directive on one of its variable definitions, from a caller with VIEWS.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:516-531",
+                                              "observation":  "declared is (name, render_type) pairs; the only extra check is default_value.is_some(); directives on variable definitions are never inspected"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:497-501,555-567",
+                                              "observation":  "directives are checked on the operation and the root field, and arguments must bind to their own variable, but nothing checks VariableDefinition.directives; the rule then receives the bound arguments and writes"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/query.rs:185-249",
+                                              "observation":  "collect_fields refuses directives on fields, spreads, inline fragments and fragment definitions at projection, so those locations are covered; a variable-definition directive is upstream of the selection and never reaches collect_fields"
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "GraphQL validation (graphql-js)",
+                                              "observation":  "a directive not valid on a variable definition (e.g. @skip) or an unknown directive is a validation error the reference returns before execution; the engine instead serves the write"
+                                          }
+                                      ],
+                         "verification":  "RC1: send the document with @skip on $id to the demo gateway and observe it is served and the row renamed (defect); after the fix it must be refused by name with zero store writes.",
+                         "remedy":  "In observed_document, refuse any variable definition with a non-empty directives list (and any directive the recordings never show), by name, before the rule runs; add a case to only_the_observed_document_is_served.",
+                         "supersedes":  [
+                                            "F02-2"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  7,
+                                        "reply":  "handoffs/09-claudecode-acceptance-r2-alibaba-claude.md",
+                                        "thread":  "2cd249d8-0dce-4261-9bc9-f8c19d879c76",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:21:28+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:18+01:00",
+                                             "status":  "rejected",
+                                             "by":  "coordinator",
+                                             "note":  "does not happen: supervisor run 2026-11-23 - the document with a directive on a variable definition is refused (our parser cannot read it; no upstream: the missing-upstream refusal), the view keeps its name; grok (handoff 12) reads the same from graphql-parser 0.4.1. Stage 4 pins both modes by a test and refuses an unparseable document that names a view mutation",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Variable-definition directives remain unchecked at state/write.rs:516-524; operation/root directives alone are rejected.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "The AST shape checker has no explicit variable-definition directive check. Whether the pinned parser accepts the exact syntax and which dispatch path follows were not exercised.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Does not reproduce. graphql-parser 0.4.1 rejects a directive on a variable definition, so route returns Forward and the write is not served. With no upstream the proxy refuses and does not mark stale.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F09-2",
+                         "status":  "wontfix",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  72
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  310
+                                           }
+                                       ],
+                         "claim":  "CommitFault and the pub inject_commit_fault setter are compiled into the production store binary (not behind a cargo feature). As it stands this is acceptable: the field defaults to None, the seam is one-shot and #[doc(hidden)], and only integration tests call it - no env, config or HTTP path can set it. It is a hygiene risk, not a reachable defect.",
+                         "trigger":  "A future code path that exposes inject_commit_fault to configuration or a request would let a caller force a commit outcome; none exists today.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:63-83,308-347",
+                                              "observation":  "commit_fault: StdMutex\u003cOption\u003cCommitFault\u003e\u003e defaults to None; commit_state matches the fault only when Some; inject_commit_fault is pub #[doc(hidden)]"
+                                          },
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "grep inject_commit_fault|CommitFault over eck/crates",
+                                              "observation":  "the only callers are crm-store/tests/state.rs and crm-gateway/tests/view_writes.rs; lib.rs re-exports the type; no src caller outside the store itself"
+                                          }
+                                      ],
+                         "verification":  "Confirm no src path outside tests calls inject_commit_fault (grep) and that the gateway exposes no route or env reaching it; optionally move the seam behind a cargo feature used by the test targets.",
+                         "remedy":  "Keep it unreachable from any request/config; for hygiene gate CommitFault and inject_commit_fault behind a cargo feature enabled only for test builds, since integration tests cannot use #[cfg(test)].",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  7,
+                                        "reply":  "handoffs/09-claudecode-acceptance-r2-alibaba-claude.md",
+                                        "thread":  "2cd249d8-0dce-4261-9bc9-f8c19d879c76",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:21:28+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         },
+                                         {
+                                             "when":  "2026-11-23T04:30:19+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "acceptable as it stands by all four reviewers: one-shot, None by default, set only by tests, no env, config or route reaches it; a cargo feature is optional hygiene",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-23T03:47:41+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Confirmed acceptable: the hook defaults to None, is one-shot/doc-hidden, and only integration tests call it.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-11-23T03:57:32+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The production seam is still compiled in. A source search found setter calls only in integration tests, so it is acceptable as shipped.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 },
+                                                 {
+                                                     "consult":  10,
+                                                     "when":  "2026-11-23T04:11:07+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The seam is still in the production store binary. No src path outside tests calls it, and no route or env sets it. Hygiene only; Q3 says do not block acceptance on compiling it out.",
+                                                     "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                                     "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F10-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  473
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  485
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  512
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  449
+                                           }
+                                       ],
+                         "claim":  "A queued metadata frame can enter the SSE response after its session expires or its registration is cut during an in-flight liveness check.",
+                         "trigger":  "The receiver branch selects a frame while live, the asynchronous liveness check is pending when the cut or expiry occurs, and the check resumes with its earlier live result.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:467–512",
+                                              "observation":  "The receiver branch tests the cut flag before awaiting liveness. After selection it no longer races the deadline, and a true result yields the frame without rechecking the cut or deadline."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:448–456",
+                                              "observation":  "The liveness method samples time before awaiting the session lookup and compares expiry against that earlier sample."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "SSE receiver and liveness sequencing",
+                                              "observation":  "An expiry during the lookup can leave its result true, and a cut can take effect after the only cut read."
+                                          }
+                                      ],
+                         "verification":  "Use a barrier-controlled liveness future. Pause it after a frame is dequeued, then test a cut and an elapsed deadline separately. Release the future with a true result and require EOF without the frame.",
+                         "remedy":  "Keep cancellation and expiry active during liveness I/O, sample time after the identity lookup and recheck the cut and deadline at the response-body handoff.",
+                         "supersedes":  [
+                                            "F02-7"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  8,
+                                        "reply":  "handoffs/10-codex-acceptance-r2-openai.md",
+                                        "thread":  "01a20643-f829-7143-ac6d-a4bf52317069",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:57:32+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F10-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  175
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  252
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  404
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  415
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/schema/metadata.graphql",
+                                               "line":  3540
+                                           }
+                                       ],
+                         "claim":  "The observed-document gate and response projector can commit a mutation whose GraphQL selection fails validation.",
+                         "trigger":  "An otherwise recorded view update with valid bindings and inputs omits the selection set on its composite result, or adds a child selection to a scalar result field.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:170–181,399–441,456–583",
+                                              "observation":  "The gate validates the root and its bindings. It permits an empty result selection. The projector returns an empty object for an object with no collected fields and returns scalars without checking their selections."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/schema/metadata.graphql:3540,6257–6264",
+                                              "observation":  "The checked-in schema declares updateView as returning View! and declares scalar fields on View."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:251–289",
+                                              "observation":  "Projection succeeds for these invalid selection shapes, so an otherwise valid update can reach the commit task."
+                                          }
+                                      ],
+                         "verification":  "Add one composite-without-selection fixture and one scalar-with-subselection fixture to the existing document gate test. Require validation or named refusal and no store change or frame.",
+                         "remedy":  "Validate the response selection against the schema before applying the rule. Require selections for composites and reject them for scalars, including through nested fragments.",
+                         "supersedes":  [
+                                            "F02-2"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  8,
+                                        "reply":  "handoffs/10-codex-acceptance-r2-openai.md",
+                                        "thread":  "01a20643-f829-7143-ac6d-a4bf52317069",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:57:32+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F10-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  306
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/view-live-twin.mjs",
+                                               "line":  721
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/view-writes-lib.mjs",
+                                               "line":  154
+                                           }
+                                       ],
+                         "claim":  "The live twin can classify unexpected FindMinimalMetadata drift as an allowed hash-token change and exit zero.",
+                         "trigger":  "Final objectMetadataItems are reordered, or contain a duplicate identical row while a collection hash also changes.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "ran-command",
+                                              "reference":  "Read-only Node fixture using the checked-in sha, diffPaths and compareSnapshots functions",
+                                              "observation":  "Reordering objectMetadataItems returned same=false, expected=true, differences=0. Duplicating an object row and changing a hash returned same=false, expected=true, with only the hash path reported."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/view-live-twin.mjs:717–744",
+                                              "observation":  "The gate adds only differences without the expected flag to proofProblems. The exit expression has no independent check for these ignored changes."
+                                          }
+                                      ],
+                         "verification":  "Feed both fixture pairs through the final proof gate with all other checks green. Each must generate a proof problem and a nonzero exit.",
+                         "remedy":  "Compare complete snapshots after masking only allowed hash values, with explicit path-specific ordering rules and duplicate-ID rejection. Use the path diff for diagnostics.",
+                         "supersedes":  [
+                                            "F02-10"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  8,
+                                        "reply":  "handoffs/10-codex-acceptance-r2-openai.md",
+                                        "thread":  "01a20643-f829-7143-ac6d-a4bf52317069",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:57:32+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F10-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  219
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  265
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  296
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  332
+                                           }
+                                       ],
+                         "claim":  "An unknown-outcome write reports that every workspace stream was closed, but a previously overflow-evicted stream can still deliver queued frames.",
+                         "trigger":  "A live subscriber\u0027s queue overflows and its registration is removed while its response retains queued frames. A later write returns Unknown before that response drains.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:219–232,235–267,773–776",
+                                              "observation":  "Overflow removes the registration without setting its cut flag, and the kept overflow test expects queued frames to drain. Workspace close cuts only entries still in the registry."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:291–297,329–333",
+                                              "observation":  "The Unknown path relies on close_workspace for invalidation and tells the client every event stream of that workspace was closed."
+                                          }
+                                      ],
+                         "verification":  "Overflow a stream without polling its remaining body, trigger a workspace Unknown outcome, then poll the evicted response. Require EOF before any queued metadata.",
+                         "remedy":  "Set the cut flag on overflow removal or make workspace invalidation reach draining bodies until their guards drop.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  8,
+                                        "reply":  "handoffs/10-codex-acceptance-r2-openai.md",
+                                        "thread":  "01a20643-f829-7143-ac6d-a4bf52317069",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:57:32+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F11-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  485
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  494
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  449
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity/ops.rs",
+                                               "line":  521
+                                           }
+                                       ],
+                         "claim":  "A stream can still emit a frame after its session is closed or expires when that transition occurs while the per-frame asynchronous liveness check is pending: `cut` is checked only before the await, the expiry deadline is no longer selected, and neither is rechecked before the frame is returned.",
+                         "trigger":  "A frame is ready and the stream enters `alive`; sign-out revokes the session and calls `close_session`, or the expiry instant passes, before the pending liveness future returns true from an already-started check.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:473-507",
+                                              "observation":  "The receive branch evaluates `cut` before awaiting `alive` and then returns `f` without another cut/deadline check; the timer branch has the same post-await gap."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:448-457",
+                                              "observation":  "`session_is_live` captures `now` before awaiting the identity-store read, so expiry during that await is evaluated using stale time."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity/ops.rs:515-521 and stream.rs:824-915",
+                                              "observation":  "Sign-out revokes and then closes streams, while tests cover closure/expiry before polling rather than during a pending liveness check."
+                                          }
+                                      ],
+                         "verification":  "Add a stream unit test whose `alive` future is manually paused; poll a ready frame until liveness is pending, call `close_session` (and separately pass the expiry deadline), release `alive=true`, and assert that no frame is emitted and the body ends.",
+                         "remedy":  "After every liveness await, recheck `cut` and the expiry deadline before producing any frame; compute expiry from fresh time after the identity-store read or otherwise make the liveness result current at emission.",
+                         "supersedes":  [
+                                            "F02-7"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/11-kimi-acceptance-r2-kimi.md",
+                                        "thread":  "session_334abe24-9e9d-49fe-bf95-4fedf696e0fc",
+                                        "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                        "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-23T03:47:41+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0f96001625bbc5c9b61ff219b37ff70ba0f61097",
+                                             "tree_sha256":  "bf90b2e2e1a9b52ed4400b95f41f70eafb9ecf883bc3e638d17a52ea3f2d1e96"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1761,6 +3338,98 @@
                                       "source":  "consult_coordinator"
                                   },
                         "telemetry_sent":  1795385517
+                    },
+                    {
+                        "n":  7,
+                        "consult_id":  "86ebaf8f-d198-4ba4-9c6a-b2e7a1226091",
+                        "lineage":  "alibaba-claude :: qwen4-max [claude]",
+                        "provider":  "alibaba-claude",
+                        "model":  "qwen4-max",
+                        "engine":  "claude",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-23T03:11:24+01:00",
+                        "useful":  "yes",
+                        "note":  "round 2: each round-1 finding judged; F10-2 confirmed by a supervisor run, F10-1 / F11-1 by reading; F09-1 rejected by a run",
+                        "when":  "2026-11-23T04:30:19+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795404619
+                    },
+                    {
+                        "n":  8,
+                        "consult_id":  "82e99fbb-de03-4ab9-b4a6-bf936ece5d93",
+                        "lineage":  "openai :: gpt-6.2-sol",
+                        "provider":  "openai",
+                        "model":  "gpt-6.2-sol",
+                        "engine":  "codex",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-23T03:37:23+01:00",
+                        "useful":  "yes",
+                        "note":  "round 2: each round-1 finding judged; F10-2 confirmed by a supervisor run, F10-1 / F11-1 by reading; F09-1 rejected by a run",
+                        "when":  "2026-11-23T04:30:19+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795404620
+                    },
+                    {
+                        "n":  9,
+                        "consult_id":  "9b0606d5-510f-4385-8ff6-83740998048d",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-23T03:37:21+01:00",
+                        "useful":  "yes",
+                        "note":  "round 2: each round-1 finding judged; F10-2 confirmed by a supervisor run, F10-1 / F11-1 by reading; F09-1 rejected by a run",
+                        "when":  "2026-11-23T04:30:20+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795404620
+                    },
+                    {
+                        "n":  10,
+                        "consult_id":  "9830efad-9c6c-405e-91fc-5eed35bfe447",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "acceptance",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-23T03:56:40+01:00",
+                        "useful":  "yes",
+                        "note":  "round 2: each round-1 finding judged; F10-2 confirmed by a supervisor run, F10-1 / F11-1 by reading; F09-1 rejected by a run",
+                        "when":  "2026-11-23T04:30:20+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795404620
                     }
                 ]
 }

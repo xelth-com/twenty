@@ -24,3 +24,31 @@ Known and kept: a process that dies between the commit and the publication loses
 stored events to streams belongs to the live-updates phase.
 
 Next: stage 3 of WP-064 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 3"), then acceptance round 2 with the same four reviewers.
+
+## Acceptance round 2 (2026-11-23, after stage 3 `2982118be8`; brief `handoffs/06`)
+
+Launched with `--mode fork` first: only qwen4-max could fork (the gpt-6.2-sol thread was too large to replay, the kimi engine has no
+fork, grok was not started). The three were launched again with new threads; the brief names their round-1 replies.
+
+| Reviewer | Verdict | New findings |
+|---|---|---|
+| qwen4-max (handoff 09) | ACCEPT, with follow-ups | F09-1 minor, F09-2 note |
+| gpt-6.2-sol (handoff 10) | HOLD | F10-1, F10-2 blockers; F10-3, F10-4 major |
+| k3.1-pro (handoff 11) | HOLD | F11-1 blocker (the same as F10-1); F09-1 called open |
+| grok-4.7 (handoff 12) | ACCEPT | none |
+
+All four call every round-1 finding of their own resolved, or resolved for the supported single-process mode. The supervisor's
+judgement of the new ones:
+
+| Finding | Decision | How it was verified |
+|---|---|---|
+| F10-2: an invalid response selection is served and written | **adopted, blocker** -> stage 4 part A | a run on a gateway built from stage 3: `updateView(...)` with no selection set answered `{"updateView":{}}` and renamed the view; a sub-selection on the scalar `name` was served and renamed it too |
+| F10-1, F11-1: a frame can leave after a cut or an expiry that happens during the in-flight liveness check | **adopted** -> stage 4 part B | read: `crm-gateway/src/stream.rs` checks the cut flag before the await only; `identity.rs` takes the time before the lookup |
+| F10-4: an overflowed stream still drains its queue after an invalidation of the workspace | **adopted** -> stage 4 part B: an overflowed stream is cut at once | read |
+| F10-3: the live twin's final proof passes a reorder and a duplicate as "expected" | **adopted** -> stage 4 part C | the reviewer ran both fixtures against the comparator |
+| F09-1: a directive on a variable definition is served and written | **rejected as stated** | a run: the document is refused (our parser cannot read it), the view keeps its name; grok reads the same from the parser's grammar. Stage 4 pins it by a test in both modes and refuses an unparseable document that names a view mutation |
+| F09-2: `CommitFault` is compiled into the store | **kept as it is** | all four call it acceptable: one-shot, `None` by default, set only by tests |
+| F02-9 "partly": the importer accepts a consistently foreign snapshot | **decided**: the key's workspace IS the import; the importer can only require one workspace | - |
+| the state replay is 88 of 93 | **explained, not accepted as final**: 93 is expected again on the base WP-070 stage 1 imports | the five differ in `collectionHashes[i].hash` only |
+
+Next: stage 4 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 4"), then acceptance round 3 - with new threads (`--mode new`).
