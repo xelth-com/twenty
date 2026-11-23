@@ -933,3 +933,13 @@ Stage 3 was merged and read again; two reviewers held with new findings, verifie
 `crm-gateway` is the only crate changed (and the live twin tool). The state replay was not run (it returns to 93 with the fresh base WP-070 imports).
 
 The reports of the twin, the browser run and the live twin are in `C:/Users/Dmytro/twenty-crm-wt/keep-wp064d` (outside the repository).
+
+## Stage 5: the findings of acceptance round 3 (WP-064, 2026-11-23)
+
+Round 3: two reviewers accepted, one held with small findings (F14-1..3, F15-1/2, F16-1/2). Stage 5 fixes parts A to D of the specification's "Stage 5" section. Branch `eck-wp/064-5`. Everything that needs no compiler (the tests, the fixes, part D's tool change) was prepared first; the builds ran only after the supervisor's "go", alone among his workers in the shared target directory, under `HOLD`, starting with `cargo clean -p` for every workspace crate.
+
+### A. The selection check does bounded work
+
+**The failing tests** (`view_writes.rs`): `a_selection_whose_fragments_share_descendants_is_checked_at_once` (ten fragments, each spreading the next ten times: 10^9 visits when every spread is followed again; the check runs on a thread of its own with a 60 s limit) - on the merged code it did not end within 60 s ("Timeout": the check follows every spread anew); `a_selection_nested_too_deep_or_in_a_cycle_is_refused_by_name` (forty nested inline fragments; and a fragment cycle A -> B -> A) - on the merged code the forty nested inline fragments were served and written ("Too deep").
+
+**The fix** (`state/write.rs`): `validate_selection` is now three functions over a `Seen` record. A named fragment is checked once per (fragment, type, depth) and the result reused - the work is at most the fragments times the types times the depth; a fragment met again while it is being checked at that type is a cycle, refused as before. Every level - an object below a field, a named fragment, an inline fragment - counts one; deeper than `MAX_SELECTION_DEPTH` (24) the document is refused by name ("nested more than 24 levels deep"). The recorded documents are four or five levels deep. The depth is part of the key so that a fragment checked shallow is not taken as checked where it would reach deeper than the bound.
