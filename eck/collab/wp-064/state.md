@@ -80,3 +80,13 @@ parser itself recurses).
 
 Next: stage 5 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 5"), then the reviewers who held (gpt-6.2-sol, and k3.1-pro with brief 13
 plus the stage 5 delta) read it again.
+
+## Acceptance round 4 (2026-11-23, after stage 5 `08038b9b9c`; brief `handoffs/17`)
+
+gpt-6.2-sol (handoff 18): **HOLD**. Every round-3 finding resolved (F14-3 partly). New: F18-1 (called a blocker: the scan of an
+unparseable document skips a bare line end after a backslash in an unterminated string, so a view mutation's name on the next line
+can be missed and the document forwarded - a routing invariant, no execution on the reference shown), F18-2 minor (the first two
+chunks of a stream are sent without the cut and deadline check; older than stage 5). The supervisor adopted all three into stage 6
+(`eck/docs/wp/WP-064-view-editing.md`, "Stage 6"): read in `crm-gateway/src/state.rs` (the backslash branch advances two bytes) and
+`stream.rs` (`Step::Comment`, `Step::Next`). The evidence gate stays: the state replay 93 / 0 / 0 / 0 on the fresh base, with the
+merged build, before any further run writes to the reference. k3.1-pro is asked after 13:01 with brief 17.

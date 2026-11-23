@@ -1,0 +1,237 @@
+{
+  "schema_version": "1",
+  "verdict": "HOLD",
+  "verdict_reason": "Stage 5 can forward a malformed document that names a view mutation, and the required fresh-base state replay has yet to show 93/93.",
+  "reply_markdown": "## Q1. Round‑3 findings\n\n- **F14-1 resolved.** `state/write.rs:521–535` caches completed checks by fragment, concrete type and depth. The active path detects cycles, and `:469` limits depth to 24. The shared-descendant and depth/cycle fixtures are in `tests/view_writes.rs:1283` and `:1320`.\n- **F14-2 resolved for the reported false refusals.** `state.rs:585–636` skips comments and string contents in the fallback shared by single requests and unreadable batch members. `tests/routing.rs:535` covers ordinary routing and named refusal in both upstream configurations. Recovery at a broken string has a separate regression in finding #1.\n- **F14-3 partly resolved.** The fixtures run before the script’s own URL checks and directory creation. I observed four `ok` lines and exit 0 with a rejected `--ours` URL and an existing file as `--out`. Setting `ECK_PERM_LOCAL=1` with the reference on port 3411 still exits 1 before any fixture because the static import at `view-live-twin.mjs:44` runs the guard at `perm-lib.mjs:24`.\n- **F15-1 and F16-1 resolved.** `stream.rs:505–525` checks cut and expiry after the liveness await, before either timer payload. The tests at `:1049` and `:1077` require EOF after a cut or elapsed deadline while the check is pending.\n- **F15-2 and F16-2 resolved.** `stream.rs:235–239` now says overflow cuts the registration immediately and drops queued frames, matching the publish path and its overflow test.\n\n## Q2. Stage‑5 regressions\n\n**Finding #1 blocks acceptance.** The scanner’s backslash branch can skip a bare LF or CR in an unterminated ordinary string. The next line is then scanned as string contents, so a view mutation name there can be missed and the unreadable request sent along the upstream path. An ordinary unterminated string without that escape recovers at the line break. A line break does not terminate a block string, and a comment stops at either line-ending byte. The finding establishes a routing violation. Upstream execution of such a request was not demonstrated.\n\nThe fragment cache distinguishes type and depth, and it records success only after checking the body. I found no cycle accepted through reuse. The reported recorded twin retained **564 / 358 / 126 / 80 / 0**, with recorded depths of four to five. The timer recheck uses the deadline’s monotonic clock and advances the timer after a live tick. I found no new premature closure or busy loop. The two initial SSE chunks still bypass cut and expiry checks, a pre-existing exception to invariant 5 described in finding #2.\n\n## Q3. State replay\n\nThe five old-base differences are documented as opaque hash-token drift across the five `FindMinimalMetadata` sessions. That points to a fresh import. Overall acceptance item 4 and the decision in `state.md:76` keep the replay as an evidence gate. Run it against the fresh WP‑070 base before another mutating reference run. Require **93 equal, zero refused, zero forwarded, zero different**.\n\nI read all seven path diffs, the named round‑3 replies and relevant document and implementation ranges under `eck/`. I did not read the raw run reports, full schema or corpus, or every older implementation and test. I ran the two offline self-check variants. Rust, browser, twin and replay results cited here are from the repository records.\n\n## Requested checks\n\n- **RC1** — `eck/`, workspace-write, one routing fixture. Extend the existing upstream-stub test to cover malformed ordinary-string recovery at LF, CR and CRLF with a view field name on the following line, for single requests and batches. Observe named refusal, zero forwards and zero stale marks. See finding #1.\n- **RC2** — repository root, read-only, one offline invocation. Set `ECK_PERM_LOCAL=1` and `ECK_REFERENCE=http://127.0.0.1:3411`, then run `node eck/corpus/tools/view-live-twin.mjs --self-check --out eck/Cargo.toml`. Require four `ok` lines and exit 0. See F14-3.\n- **RC3** — repository root, read-only against the running fresh-base gateway and reference, one 93-case replay. Run `node eck/corpus/tools/native-state-replay.mjs --key-file <reference-key-file> --b-key-file <gateway-key-file> --gateway <fresh-base-host:port>`. Require `TOTAL requests 93, equal 93, refused 0, forwarded 0, different 0`.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {
+          "path": "eck/crates/crm-gateway/src/state.rs",
+          "line": 619
+        },
+        {
+          "path": "eck/crates/crm-gateway/src/state.rs",
+          "line": 365
+        },
+        {
+          "path": "eck/crates/crm-gateway/src/state.rs",
+          "line": 558
+        },
+        {
+          "path": "eck/crates/crm-gateway/src/proxy.rs",
+          "line": 335
+        }
+      ],
+      "claim": "Stage 5’s fallback scanner can miss a view mutation name after an unterminated ordinary string and send the unreadable request through ordinary upstream routing, violating invariant 1.",
+      "trigger": "A broken ordinary string ends with a backslash immediately before a bare LF or CR, and the next line contains a view mutation name before the scanner reaches another quote or line break.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-gateway/src/state.rs:613–626",
+          "observation": "The ordinary-string branch stops when it sees CR or LF, but the backslash branch advances by two bytes without checking the byte it skips."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-gateway/src/state.rs:340–351,364–368,553–559; eck/crates/crm-gateway/src/proxy.rs:335–337",
+          "observation": "A scanner miss on an unreadable single request returns Forward directly. An unreadable batch member shares the scanner, and an otherwise unrecognized batch takes the stale-and-forward path with an upstream."
+        },
+        {
+          "kind": "inferred",
+          "reference": "eck/crates/crm-gateway/src/state.rs:618–625",
+          "observation": "Skipping a one-byte line ending keeps the scanner inside the string on the next line. With CRLF it still encounters the LF, so recovery depends on line-ending encoding."
+        }
+      ],
+      "verification": "Extend the existing routing regression test to verify consistent malformed-string recovery across LF, CR and CRLF in single requests and batches. Require local named refusal and zero forwards or stale marks for recovered view names.",
+      "remedy": "Treat CR and LF as recovery boundaries even after a backslash in an ordinary string. Keep block-string and comment handling separate.",
+      "supersedes": []
+    },
+    {
+      "severity": "minor",
+      "locations": [
+        {
+          "path": "eck/crates/crm-gateway/src/stream.rs",
+          "line": 464
+        },
+        {
+          "path": "eck/crates/crm-gateway/src/stream.rs",
+          "line": 468
+        }
+      ],
+      "claim": "The initial SSE comment and empty next frame can be emitted after a registration is cut or its deadline expires. This predates stage 5 and is an exception to the stated stream invariant.",
+      "trigger": "The response is created and its registration is cut or its deadline passes before the first or second body poll.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-gateway/src/stream.rs:451–485",
+          "observation": "The body begins at Step::Comment, then emits Step::Next. Only Step::Live checks cut or selects on the deadline."
+        },
+        {
+          "kind": "read-code",
+          "reference": "git diff 08038b9b9c^1..08038b9b9c -- eck/crates/crm-gateway/src/stream.rs",
+          "observation": "The runtime change adds a check to the live timer arm. The two initial response steps are unchanged."
+        }
+      ],
+      "verification": "Open a test response, cut its registration before the first poll and between the first two chunks in separate cases, and require EOF. Repeat with deadline expiry.",
+      "remedy": "Check cut and the monotonic deadline before emitting either initial chunk.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "F02-3",
+      "status": "still-open",
+      "note": "Mark reconciliation distinguishes landed, unchanged and unknown outcomes. The commit classifier still accepts free text at standalone.rs:1619, and an unchanged mark can preserve that Moved result without a typed rollback acknowledgement. This corrects the round‑3 disposition."
+    },
+    {
+      "id": "F02-4",
+      "status": "fixed",
+      "note": "write.rs:202–210 acquires the writer lock and recomputes the caller before reading state on each attempt. The retained Moved fixture revokes VIEWS between attempts."
+    },
+    {
+      "id": "F02-6",
+      "status": "fixed",
+      "note": "The recorded reference test establishes workspace-wide delivery for the restricted-object WORKSPACE view lifecycle. Admin and the restricted subscriber received three identical whole frames."
+    },
+    {
+      "id": "F02-8",
+      "status": "fixed",
+      "note": "The drop guard checks the registration serial before removal, so it cannot unregister a replacement that reused its ID."
+    },
+    {
+      "id": "F02-9",
+      "status": "still-open",
+      "note": "The rule refuses an explicit foreign view and import rejects mixed workspaces. A uniformly foreign import still lacks an independent expected-workspace check under the accepted import-key contract."
+    },
+    {
+      "id": "F02-11",
+      "status": "fixed",
+      "note": "Carried forward from round 3. Import and stored-control decoding reject duplicate collection names. Stage 5 leaves both paths unchanged."
+    },
+    {
+      "id": "F02-12",
+      "status": "fixed",
+      "note": "crm-store/src/state.rs:365–396 rejects missing format‑2 control and mismatches in view-row, entity or root counts."
+    },
+    {
+      "id": "F03-2",
+      "status": "still-open",
+      "note": "Returned commit errors reconcile by change ID. Process or task death before publication can still lose the live announcement under the documented deployment limit."
+    },
+    {
+      "id": "F03-4",
+      "status": "still-open",
+      "note": "Reference parity is established for create, rename and destroy frames. That observation does not cover child-filter values sent to the object-restricted subscriber."
+    },
+    {
+      "id": "F03-5",
+      "status": "fixed",
+      "note": "The supported embedded mode now has concurrent store and gateway tests and commit-outcome injection. Two processes writing one store remain outside the supported deployment."
+    },
+    {
+      "id": "F03-6",
+      "status": "fixed",
+      "note": "Carried forward from round 3. The importer propagates ingest_rest errors for missing or non-string IDs and accumulated duplicate IDs before replacement."
+    },
+    {
+      "id": "F04-2",
+      "status": "still-open",
+      "note": "A readable mark reconciles a returned error. Death after durability still leaves a publication gap, and Unknown after a failed mark read provides no general client-retry deduplication."
+    },
+    {
+      "id": "F04-3",
+      "status": "fixed",
+      "note": "The retained store test races eight callers per revision across five revisions and requires one winner, Moved losers and contiguous unduplicated events."
+    },
+    {
+      "id": "F04-4",
+      "status": "fixed",
+      "note": "The supported rules do not emit overlapping remove and put effects, and the retained recorded-rule fixture checks that property. Synthetic overlapping effects would still change ord and absent keys."
+    },
+    {
+      "id": "F04-5",
+      "status": "still-open",
+      "note": "The retained retry test proves one create lands with response, storage and event IDs agreeing. It passes an explicit ID and never compares discarded and winning generated IDs."
+    },
+    {
+      "id": "F05-2",
+      "status": "fixed",
+      "note": "A returned commit error with a matching mark is answered and announced once. An unreadable mark returns explicit Unknown and cuts streams."
+    },
+    {
+      "id": "F10-1",
+      "status": "fixed",
+      "note": "The queued metadata branch rechecks cut and expiry after asynchronous liveness. The retained barrier tests cover both transitions."
+    },
+    {
+      "id": "F10-3",
+      "status": "fixed",
+      "note": "The live proof still compares the complete masked documents, preserving row order and multiplicity. The moved offline comparator passed all four fixtures."
+    },
+    {
+      "id": "F10-4",
+      "status": "fixed",
+      "note": "Overflow cuts the evicted registration immediately. Its queued frames end at EOF while a healthy subscriber continues."
+    },
+    {
+      "id": "F11-1",
+      "status": "fixed",
+      "note": "Both live response branches now recheck cut and expiry after liveness returns, including the timer residual identified in round 3."
+    },
+    {
+      "id": "F14-1",
+      "status": "fixed",
+      "note": "Completed fragment checks are reused by fragment, concrete type and depth. Active fragment/type pairs detect cycles, and selection depth is capped at 24."
+    },
+    {
+      "id": "F14-2",
+      "status": "fixed",
+      "note": "The shared fallback skips string literals, block strings and comments for the reported false-refusal trigger. Finding #1 covers a new false negative in malformed-string recovery."
+    },
+    {
+      "id": "F14-3",
+      "status": "still-open",
+      "note": "Partial. The main module’s guards and mkdir are bypassed, but its eager perm-lib.mjs import still validates the live environment. The control/reference combination exited 1 before any fixture."
+    },
+    {
+      "id": "F15-1",
+      "status": "fixed",
+      "note": "The timer branch rechecks cut and elapsed deadline before emitting either keepalive payload, with regression tests for both conditions."
+    },
+    {
+      "id": "F15-2",
+      "status": "fixed",
+      "note": "The publish doc comment now describes immediate cut and dropping the queued frames."
+    },
+    {
+      "id": "F16-1",
+      "status": "fixed",
+      "note": "The timer branch returns EOF after an in-flight liveness check if the registration was cut or its deadline elapsed."
+    },
+    {
+      "id": "F16-2",
+      "status": "fixed",
+      "note": "The publish doc comment matches the immediate overflow cut and the retained no-drain assertion."
+    }
+  ],
+  "unproven": [
+    "Fresh-base replay at 93/93. The latest cited replay is 88/93 on the old base.",
+    "Runtime behavior of the malformed-string recovery case and of the initial SSE chunks after cut or expiry. Both findings are from code inspection.",
+    "The exact 24-to-25 boundary when the same fragment is reached at two depths. The recorded fixture covers a wide shared graph, deep inline nesting and a simple cycle.",
+    "Browser and live-reference twin outcomes on the merged stage‑5 binary. The handoff carries those results from stage 4.",
+    "Reference frame parity for child-filter values on a WORKSPACE view of an object the subscriber cannot read.",
+    "A Moved retry that compares the discarded and winning server-generated IDs.",
+    "Post-commit process or task death before publication, cross-process event delivery, and import/write overlap on a shared store."
+  ],
+  "first_run_checklist": [
+    "Record the commit, executable, bound port, listening PID and disposable store in the run log. Match the listener to the launched binary before sending any test writes.",
+    "Observe named local refusals with zero upstream requests and zero stale marks for malformed single and batch documents whose view names follow broken strings. Observe ordinary routing for names confined to strings or comments.",
+    "Observe a successful shared-fragment mutation with the expected stored row, then named refusals for cycles and over-depth selections with zero store calls, unchanged state and no frames.",
+    "Observe EOF with zero further bytes after cut or expiry during paused metadata and timer liveness checks. Check the initial response chunks as well. An overflowed body must emit no queued frames while a healthy subscriber continues receiving them.",
+    "Require four comparator `ok` lines with incompatible live target settings and an unusable output path. The hash-only control must print expected=true, and the reorder, duplicate and rename cases must each print expected=false.",
+    "Before any mutating reference oracle, require the fresh-base replay to print `TOTAL requests 93, equal 93, refused 0, forwarded 0, different 0`.",
+    "Require the recorded twin totals 564 / 358 / 126 / 80 / 0 with zero failed sign-ins. On the live run, observe 71/71 answer, state and frame comparisons, an empty proofProblems array and zero leftovers. In the browser, observe all 12 gestures, all 13 stock mutations served and second-session updates without reload.",
+    "Observe one winner per contended revision and contiguous event sequences. For an injected lost acknowledgement, observe the matching mark change ID, one success response and one announcement. For an unreadable mark, observe explicit Unknown and workspace stream closure."
+  ]
+}
