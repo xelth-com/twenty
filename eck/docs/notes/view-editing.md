@@ -980,3 +980,8 @@ The reviewer who held called every round-3 finding resolved and left three small
 **The failing test** (`routing.rs` `a_backslash_before_a_line_end_does_not_hide_the_next_line`: an unterminated string ending in a backslash before LF, CR or CRLF, a view mutation's name on the next line; as a single request and as a batch member; with and without an upstream): on the merged code, with an upstream, the LF document was **forwarded** (the backslash carried the string over the line end and the name on the next line was missed).
 
 **The fix** (`state.rs` `named_view_mutations`): in an ordinary string a backslash before LF or CR no longer skips it - the line end ends the string whatever stands before it; block strings and comments keep their rules.
+### B. The first two chunks of a stream follow the rule too
+
+**The failing tests** (`stream.rs`): `a_stream_cut_before_its_first_chunks_sends_nothing` (cut before the first poll; cut between the opening comment and the first empty `next`) and `a_stream_past_its_deadline_before_its_first_chunks_sends_nothing` (the same with the deadline): on the merged code both sent the opening comment after the cut, and after the passed deadline.
+
+**The fix** (`stream.rs` `respond`): every chunk - the opening comment and the first empty `next` included - is produced only while the stream is not cut and its deadline has not passed (the check now stands before the step, for all three).

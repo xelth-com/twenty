@@ -460,6 +460,11 @@ fn respond(
         alive,
     };
     let body = stream::unfold(state, |mut s| async move {
+        // every chunk - the opening comment and the first empty `next` included (WP-064 stage 6, part B) - only while the
+        // stream is not cut and its deadline has not passed
+        if s.guard.cut.load(Ordering::SeqCst) || s.until.is_some_and(|at| Instant::now() >= at) {
+            return None;
+        }
         let frame = match s.step {
             Step::Comment => {
                 s.step = Step::Next;
@@ -1098,6 +1103,67 @@ mod tests {
             tokio::time::timeout(wait, next).await.unwrap().unwrap(),
             None,
             "the body ends, and no keepalive is sent"
+        );
+    }
+
+    /// WP-064 stage 6, part B: the first two chunks follow the rule too - a stream cut before its first poll, or between the
+    /// opening comment and the first empty `next`, sends nothing more.
+    #[tokio::test]
+    async fn a_stream_cut_before_its_first_chunks_sends_nothing() {
+        use futures_util::StreamExt;
+        let wait = Duration::from_secs(5);
+        // cut before the first poll
+        let streams = Streams::new(caps());
+        let mut body = opened(&streams, "s-1", "w");
+        assert_eq!(streams.close_session("alice"), 1);
+        assert!(
+            matches!(tokio::time::timeout(wait, body.next()).await, Ok(None)),
+            "no opening comment after the cut"
+        );
+        // cut between the comment and the first empty next
+        let streams = Streams::new(caps());
+        let mut body = opened(&streams, "s-2", "w");
+        assert_eq!(chunk(&mut body, wait).await.as_deref(), Some(":\n\n"));
+        assert_eq!(streams.close_session("alice"), 1);
+        assert!(
+            matches!(tokio::time::timeout(wait, body.next()).await, Ok(None)),
+            "no first next after the cut"
+        );
+    }
+
+    /// WP-064 stage 6, part B: the same with the session's deadline passed before the first chunk, and between the two.
+    #[tokio::test]
+    async fn a_stream_past_its_deadline_before_its_first_chunks_sends_nothing() {
+        use futures_util::StreamExt;
+        let wait = Duration::from_secs(5);
+        let streams = Streams::new(caps());
+        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let response = response_until(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            always_alive(),
+            Duration::ZERO,
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        assert!(
+            matches!(tokio::time::timeout(wait, body.next()).await, Ok(None)),
+            "no opening comment after the deadline"
+        );
+        let guard = streams.open_in("s-2", "alice", "w", false).unwrap();
+        let response = response_until(
+            guard,
+            Duration::from_secs(3600),
+            Duration::from_secs(3600),
+            always_alive(),
+            Duration::from_millis(300),
+        );
+        let mut body = Box::pin(response.into_body().into_data_stream());
+        assert_eq!(chunk(&mut body, wait).await.as_deref(), Some(":\n\n"));
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert!(
+            matches!(tokio::time::timeout(wait, body.next()).await, Ok(None)),
+            "no first next after the deadline"
         );
     }
 }
