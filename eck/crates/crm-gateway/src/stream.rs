@@ -233,9 +233,10 @@ impl Streams {
     }
 
     /// The frames of a committed write (each the `metadataEvents` list of one frame, in order) to every open stream of
-    /// `workspace`, the writer's own included. A stream whose channel is full - a client that does not read - is closed:
-    /// it is taken out of the registry and its response ends once what it has queued is sent, and the client, which
-    /// reconnects, resyncs by the collection hashes. Nothing waits: a slow stream never holds a write back.
+    /// `workspace`, the writer's own included. A stream whose channel is full - a client that does not read - is cut at once
+    /// (WP-064 stage 4, part B): it is taken out of the registry, its cut flag is set, its response ends at its next turn and
+    /// nothing it had queued is sent; the client, which reconnects, reads the state again by the collection hashes. Nothing
+    /// waits: a slow stream never holds a write back.
     pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
         let mut inner = self.lock();
         let mut out = Published::default();
