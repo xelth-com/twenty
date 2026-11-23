@@ -578,22 +578,71 @@ fn view_mutations_of(item: &Value) -> Option<Vec<String>> {
     (!found.is_empty()).then_some(found)
 }
 
-/// The view mutations (the seventeen and the sixteen) a document's text names, as GraphQL names (`[A-Za-z_][A-Za-z0-9_]*`
-/// outside strings and comments are not told apart: a name anywhere counts - fail closed). `None` when it names none.
+/// The view mutations (the seventeen and the sixteen) a document's text names: every GraphQL name
+/// (`[A-Za-z_][A-Za-z0-9_]*`) of the text **outside string literals, block strings and comments** (WP-064 stage 5, part C: a
+/// name inside a string or a comment is no field of the document). Fail closed otherwise: a name anywhere else counts. `None`
+/// when it names none. Read as bytes: every delimiter is ASCII, so a multi-byte character is never taken for one.
 fn named_view_mutations(text: &str) -> Option<Vec<String>> {
+    let b = text.as_bytes();
+    let triple: &[u8] = b"\"\"\"";
     let mut found: Vec<String> = Vec::new();
-    let mut name = String::new();
-    for c in text.chars().chain(std::iter::once(' ')) {
-        if c.is_ascii_alphanumeric() || c == '_' {
-            name.push(c);
-            continue;
-        }
-        if !name.is_empty() {
-            let starts_with_digit = name.chars().next().is_some_and(|f| f.is_ascii_digit());
-            if !starts_with_digit && write::is_view_mutation(&name) && !found.contains(&name) {
-                found.push(name.clone());
+    let mut i = 0;
+    while let Some(&c) = b.get(i) {
+        match c {
+            // a comment, to the end of its line
+            b'#' => {
+                while !matches!(b.get(i), None | Some(b'\n') | Some(b'\r')) {
+                    i += 1;
+                }
             }
-            name.clear();
+            // a block string, to the next unescaped `"""`
+            b'"' if b.get(i..i + 3) == Some(triple) => {
+                i += 3;
+                loop {
+                    match b.get(i) {
+                        None => break,
+                        Some(b'\\') if b.get(i + 1..i + 4) == Some(triple) => i += 4,
+                        Some(b'"') if b.get(i..i + 3) == Some(triple) => {
+                            i += 3;
+                            break;
+                        }
+                        Some(_) => i += 1,
+                    }
+                }
+            }
+            // a string, to the next unescaped `"` (a string does not span lines)
+            b'"' => {
+                i += 1;
+                loop {
+                    match b.get(i) {
+                        None | Some(b'\n') | Some(b'\r') => break,
+                        Some(b'\\') => i += 2,
+                        Some(b'"') => {
+                            i += 1;
+                            break;
+                        }
+                        Some(_) => i += 1,
+                    }
+                }
+            }
+            c if c.is_ascii_alphabetic() || c == b'_' => {
+                let start = i;
+                while matches!(b.get(i), Some(d) if d.is_ascii_alphanumeric() || *d == b'_') {
+                    i += 1;
+                }
+                let name = text.get(start..i).unwrap_or_default();
+                if write::is_view_mutation(name) && !found.iter().any(|f| f == name) {
+                    found.push(name.to_string());
+                }
+            }
+            // a number (its letters, as in `1e5`, are no name)
+            c if c.is_ascii_digit() => {
+                while matches!(b.get(i), Some(d) if d.is_ascii_alphanumeric() || *d == b'.' || *d == b'_')
+                {
+                    i += 1;
+                }
+            }
+            _ => i += 1,
         }
     }
     (!found.is_empty()).then_some(found)

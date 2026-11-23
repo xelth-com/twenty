@@ -527,3 +527,61 @@ fn an_unparsable_document_that_names_a_view_mutation_is_refused_by_name() {
         });
     }
 }
+
+/// WP-064 stage 5, part C: in a document that does not parse, a view mutation's name inside a string, a block string or a
+/// comment is not a view mutation: the document goes the ordinary way (forwarded with an upstream, the missing-upstream refusal
+/// without). The same name outside strings and comments is still refused by name.
+#[test]
+fn a_view_mutation_named_only_in_a_string_or_a_comment_goes_the_ordinary_way() {
+    for configured in [true, false] {
+        run(async move {
+            let rig = rig(configured).await;
+            for (what, query) in [
+                (
+                    "a string",
+                    r#"mutation { trackAnalytics(type: PAGEVIEW, name: "updateView" "#,
+                ),
+                (
+                    "a block string",
+                    r#"mutation { trackAnalytics(type: PAGEVIEW, name: """a "quoted" destroyView""" "#,
+                ),
+                (
+                    "a comment",
+                    "# createView, then updateView\nmutation { trackAnalytics(type: PAGEVIEW ",
+                ),
+                (
+                    "an escaped quote inside a string",
+                    r#"mutation { trackAnalytics(name: "say \"deleteView\"" "#,
+                ),
+            ] {
+                let (from_upstream, body) = post(&rig, json!({ "query": query })).await;
+                assert_eq!(
+                    from_upstream, configured,
+                    "{what} (upstream {configured}): {body}"
+                );
+                if !configured {
+                    let m = body["errors"][0]["message"].as_str().unwrap_or("");
+                    assert!(
+                        m.contains("no reference server") && !m.contains("does not parse"),
+                        "{what}: {body}"
+                    );
+                }
+            }
+            // a real occurrence after a string and a comment is still a view mutation
+            let (from_upstream, body) = post(
+                &rig,
+                json!({"query": "# a comment\nmutation { trackAnalytics(name: \"x\") updateView(id: \"v\" "}),
+            )
+            .await;
+            assert!(!from_upstream);
+            assert!(
+                body["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("does not parse"),
+                "{body}"
+            );
+            assert_eq!(stale_marks(&rig), 0);
+        });
+    }
+}

@@ -948,3 +948,8 @@ Round 3: two reviewers accepted, one held with small findings (F14-1..3, F15-1/2
 **The failing tests** (`stream.rs`): `a_cut_during_the_keepalive_check_ends_the_stream_without_the_comment` and `a_deadline_passed_during_the_keepalive_check_ends_the_stream_without_the_comment` - the paused liveness check on the timer arm; a cut (or an elapsed deadline) while it waits, then "alive": on the merged code both sent the keepalive (`Some(true)` where the body should end).
 
 **The fix** (`stream.rs`): after the liveness check of the timer branch, the cut flag and the deadline are looked at again before the comment or the empty `next` is handed over, exactly as in the frame branch.
+### C. A view mutation's name inside a string or a comment is not a view mutation
+
+**The failing test** (`routing.rs` `a_view_mutation_named_only_in_a_string_or_a_comment_goes_the_ordinary_way`, with and without an upstream; four unparsable documents whose only view-mutation name is in a string, a block string, a comment, or a string with escaped quotes; and a document with a real occurrence after a string and a comment): on the merged code the first document (the name in a string) was refused as an unreadable view write instead of going the ordinary way (with an upstream it was not forwarded).
+
+**The fix** (`state.rs` `named_view_mutations`): the scan reads the text as bytes (every delimiter is ASCII) and skips comments (`#` to the end of the line), block strings (to the next unescaped `"""`), strings (to the next unescaped `"` or the end of the line) and numbers; only names outside them count. Fail closed as before for everything else.
