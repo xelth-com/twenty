@@ -446,12 +446,14 @@ impl Identity {
     /// every frame of a write). A store that cannot be read says **no** (WP-064 stage 3, part G): a session that may have
     /// ended gets nothing more; the client reconnects, and the gate asks again.
     pub async fn session_is_live(&self, session: &StoredSession) -> bool {
-        let now = self.now();
-        match self
+        let found = self
             .store
             .sessions_of_user(&session.user_id, &session.workspace_id)
-            .await
-        {
+            .await;
+        // the time is taken after the lookup, not before it (WP-064 stage 4, part B): a session that expired while the store
+        // was being read is not alive
+        let now = self.now();
+        match found {
             Ok(all) => all
                 .iter()
                 .any(|s| s.id == session.id && s.revoked_at.is_none() && now < s.expires_at),

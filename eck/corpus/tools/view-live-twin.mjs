@@ -48,7 +48,9 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const KEY_FILE = opt('key-file', '');
 const OURS_KEY_FILE = opt('ours-key-file', '');
-if (!KEY_FILE || !OURS_KEY_FILE) throw new Error('usage: view-live-twin.mjs --key-file <reference api key> --ours-key-file <our key> [--ours <url>] [--out <dir>] [--run <id>] [--per-minute n]');
+// `--self-check`: the final gate (`compareSnapshots`) on fixtures, offline, then exit - nothing is sent anywhere (WP-064 stage 4, part C)
+const SELF_CHECK = args.includes('--self-check');
+if (!SELF_CHECK && (!KEY_FILE || !OURS_KEY_FILE)) throw new Error('usage: view-live-twin.mjs --key-file <reference api key> --ours-key-file <our key> [--ours <url>] [--out <dir>] [--run <id>] [--per-minute n]');
 const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
 const OURS_HOST = OURS.host;
 const OURS_ORIGIN = `http://${OURS_HOST}`;
@@ -295,19 +297,48 @@ const slotsOf = async (side, who, reads = READS.list) => {
   return slots;
 };
 const hashesOf = (body) => Object.fromEntries((body?.data?.minimalMetadata?.collectionHashes ?? []).map((h) => [h.collectionName, h.hash]));
-// the only difference a run may leave in the 19 start-up reads (doc 14 rule 11): the hash tokens of FindMinimalMetadata
-const HASH_TOKEN_PATH = /^\/data\/minimalMetadata\/collectionHashes\[\d+\]\/hash: /;
+// the only difference a run may leave in the 19 start-up reads (doc 14 rule 11): the hash tokens of FindMinimalMetadata. The gate
+// (WP-064 stage 4, part C): the hash VALUES of FindMinimalMetadata are masked - nothing else - and the two reads must then be equal
+// as whole documents, order and duplicates included. The path difference (which pairs lists by id) is for the report only: it
+// cannot see a reordered or a duplicated row.
+const maskHashes = (slot, body) => {
+  if (slot !== MINMETA.slot || !Array.isArray(body?.data?.minimalMetadata?.collectionHashes)) return body;
+  const out = structuredClone(body);
+  for (const h of out.data.minimalMetadata.collectionHashes) if (h && typeof h === 'object' && 'hash' in h) h.hash = '<hash>';
+  return out;
+};
 const compareSnapshots = (a, b) => {
   const rows = [];
   for (const slot of Object.keys(b)) {
     if (a[slot]?.sha === b[slot].sha) { rows.push({ slot, same: true }); continue; }
     const d = diffPaths(a[slot]?.body, b[slot].body, 600);
-    // expected: every differing path (all of them seen, none cut off by the cap) is a hash token of FindMinimalMetadata
-    const expected = slot === MINMETA.slot && d.n === d.paths.length && d.paths.every((x) => HASH_TOKEN_PATH.test(x));
+    const expected = a[slot] !== undefined && JSON.stringify(maskHashes(slot, a[slot].body)) === JSON.stringify(maskHashes(slot, b[slot].body));
     rows.push({ slot, same: false, expected, differences: d.n, collapsed: collapsePaths(d.paths).slice(0, 24), first: d.paths.slice(0, 6) });
   }
   return rows;
 };
+if (SELF_CHECK) {
+  // the two fixtures of the review (F10-3) and a control: a reordered objectMetadataItems with a hash change, a duplicated view row
+  // with a hash change - neither is "expected"; only the hash change alone is
+  const doc = (objects, views, hashes) => ({ sha: JSON.stringify([objects, views, hashes]), body: { data: { minimalMetadata: { objectMetadataItems: objects, views, collectionHashes: hashes.map(([c, h]) => ({ collectionName: c, hash: h })) } } } });
+  const o = [{ id: 'o1', nameSingular: 'person' }, { id: 'o2', nameSingular: 'company' }];
+  const v = [{ id: 'v1', type: 'TABLE' }, { id: 'v2', type: 'KANBAN' }];
+  const before = doc(o, v, [['view', 'h1'], ['viewField', 'h2']]);
+  const cases = [
+    ['only the hash tokens moved', doc(o, v, [['view', 'h9'], ['viewField', 'h2']]), true],
+    ['objectMetadataItems reordered, a hash changed', doc([o[1], o[0]], v, [['view', 'h9'], ['viewField', 'h2']]), false],
+    ['a view row duplicated, a hash changed', doc(o, [...v, v[1]], [['view', 'h9'], ['viewField', 'h2']]), false],
+    ['a collection renamed, its hash changed', doc(o, v, [['viewX', 'h9'], ['viewField', 'h2']]), false],
+  ];
+  let wrong = 0;
+  for (const [what, after, want] of cases) {
+    const [r] = compareSnapshots({ [MINMETA.slot]: before }, { [MINMETA.slot]: after });
+    const ok = r.expected === want;
+    if (!ok) wrong += 1;
+    console.log(`${ok ? 'ok   ' : 'WRONG'} ${what}: expected=${r.expected}`);
+  }
+  process.exit(wrong ? 1 : 0);
+}
 const lastHashes = { ref: {}, ours: {} };
 const last = { ref: null, ours: null };
 

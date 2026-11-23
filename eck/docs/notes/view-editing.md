@@ -893,3 +893,43 @@ Tests: the failing one, `closing_a_session_ends_its_streams_and_drops_what_they_
 **Doc 14**: its open item 2 (a view of an object the caller may not read) is settled by part F and is now rule 17 of `docs/upstream/14-view-writes-observed.md`, with the recordings of `reader/`; the item keeps its number in section 8 as a pointer.
 
 No oracle was run again for this: the change is inside the commit's error path, which no oracle reaches (no commit fails in their runs).
+
+## Stage 4: the findings of acceptance round 2 (WP-064, 2026-11-23)
+
+Stage 3 was merged and read again; two reviewers held with new findings, verified by the supervisor (F10-1..4, F11-1, F09-1). Stage 4 fixes parts A, B, C of the specification's "Stage 4" section, each from a test or tool check run and seen to fail on the merged code. Branch `eck-wp/064-4`. The build rule changed during the stage: `HOLD` is now a lock every session takes (atomically, one cargo command, released on every path); the wrapper of this stage does exactly that.
+
+### A. The response selection is validated before the rule; an unreadable view write is refused
+
+**The failing tests.** `view_writes.rs` `a_selection_the_schema_does_not_allow_is_refused_before_the_rule` (ten documents with a caller who may write views): on the merged code the first, `updateView(id: $id, input: $input)` with **no selection set**, was answered `{"updateView":{}}` and written - the reproduction of F10-2. `routing.rs` `an_unparsable_document_that_names_a_view_mutation_is_refused_by_name` (a directive on a variable definition, a syntax error in a `destroyView` document, a `deleteView` that does not parse; each with and without an upstream): on the merged code the first document (a directive on a variable definition, which our parser cannot read) was **forwarded** with an upstream configured (and with none it was refused only by the missing-upstream refusal, not as a view write).
+
+**The fix.** `state/write.rs` `validate_selection`, run after the document's shape (part B of stage 3) and **before any rule**: a composite result has a selection, a scalar or an enum has none; every selected field exists on its type (`__typename` with no selection of its own); a fragment exists and can apply to the type; at every level and through fragments (each named fragment entered once per path; a fragment that contains itself is refused); no alias, argument or directive below the root (none was observed). Anything else is refused by name: no store call, no frame. `state.rs`: a document that does not parse, or whose operation cannot be chosen, and whose text names one of the seventeen or the sixteen (`named_view_mutations`: every GraphQL name of the text, fail closed) is refused by name - never forwarded, never a reason for the mark - in both modes; one that names none goes as before. An element of a batch that does not parse and names a view mutation counts as a view mutation (the whole batch is refused).
+
+**To keep it true:** the projection of the answer (`project`) still checks the same things on the answer; the validation is what keeps a write from happening at all - a new kind of selection must be added to it, never only to the projection.
+### B. No frame after the end, also in flight; an overflowed stream is cut at once
+
+**The failing tests** (`stream.rs`): `a_cut_during_the_liveness_check_ends_the_stream_without_the_frame` and `a_deadline_passed_during_the_liveness_check_ends_the_stream_without_the_frame` - a liveness check that stops until it is released; a frame is dequeued, then the stream is cut (or its deadline passes), then the check is released with "alive"; and `a_stream_whose_channel_is_full_is_closed_and_the_others_go_on`, changed: on the merged code all three failed - the first two sent the frame (`Some(true)` where the body should end), the overflow test met the two drained frames.
+
+**The fix.** After the liveness check returns, the cut flag and the deadline are looked at again before the frame is handed to the response. `Identity::session_is_live` takes the time after the store's lookup, not before. A stream that overflows is cut at once when its registration is removed: what it had queued is not sent. **This is a decision that changed, not a test made to pass:** stage 2b-2 drained the queue of an overflowed stream before ending it; now its client, which has lost frames and must read the state again anyway, gets nothing more, so that an invalidation of the workspace (`close_workspace`) reaches every stream.
+
+**Redone after the shared target was found (05:12 onwards).** Two working copies had built into one target directory; cargo treats a workspace crate of either copy as the same artefact, so a binary could link the other copy's crates. The supervisor stopped the other worker's builds; inside the lock every workspace crate was cleaned (`cargo clean -p <crate>` for all fourteen) and **every result of this stage was redone**: the "fails before" runs of A and B on the merged sources with only the new tests in (the fixes taken out for the run, put back after) - the same failures as above; then the tests after the fixes (below). Nothing found before the clean is relied on.
+
+### C. The live twin's final proof compares whole documents
+
+**The tool check before** (a scratch script: the merged `compareSnapshots` verbatim, fed the reviewer's fixtures): a `FindMinimalMetadata` whose `objectMetadataItems` were reordered and a hash changed, and one with a view row duplicated and a hash changed, were both judged `expected=true` - the path difference pairs lists by id, so a reordered or a duplicated row leaves no path, and the hash path alone passed the gate.
+
+**The fix** (`corpus/tools/view-live-twin.mjs`): the gate masks only the hash **values** of `FindMinimalMetadata.collectionHashes` and then requires the two reads to be equal as whole documents (`JSON.stringify` of both: key order, list order and duplicates count); the path difference stays in the report. `node eck/corpus/tools/view-live-twin.mjs --self-check` runs the gate offline on four fixtures (the control: only the hash values moved - expected; the two of the review and a renamed collection - not expected) and exits 1 on a wrong verdict; it now prints four `ok`.
+
+### The final runs of stage 4 (after the clean; each on a fresh copy `wp064q-*` of `wp064-store2`, deleted after; the gateway binary copied out of the target directory inside the lock)
+
+| run | expected | now |
+|---|---|---|
+| tests of `crm-gateway`, one target at a time | all pass | lib 63 (2 new, 1 changed), `identity` 14, `view_writes` 14 (1 new), `routing` 6 (1 new), `commands` 1, `frontend` 5, `native` 18, `proxy` 14, `record` 11, `state` 6, `writes` 5 |
+| `cargo fmt --all -- --check`; `clippy -p crm-gateway --all-targets -D warnings` | clean | clean (two `format!` without arguments in the new routing test corrected first) |
+| `view-live-twin.mjs --self-check` (part C) | the four verdicts right | 4 `ok` |
+| twin against our gateway | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins - so every recorded document passes the new selection check (no recorded document selects what the embedded schema does not know) |
+| browser (`view-browser.mjs`) | 12 gestures, every check true, every stock mutation served | **12 gestures, every check true, no reload**; the 13 view mutations of the stock frontend (`UpdateViewField`, `CreateView`, `CreateManyViewFields`, `UpdateView`, `CreateViewFilter`, `CreateViewSort`, `DestroyView`) all answered; nothing left |
+| live twin against the reference (the stricter proof) | 71 of 71, proof whole | **exit 0, `proofProblems` empty**; run `fin7` at 25 requests a minute: answers, hashes, reads after each write and frames (156 events) **71 of 71**, the 19 reads at the 18 full steps 18 of 18, baseline 0 of 38; the 19 start-up reads before and after: only `FindMinimalMetadata` differs, and it is **equal as a whole document once its hash values are masked** (key and Admin, both sides); 623 requests, 0 failed sign-ins, every session signed out, **0 views left**, nothing soft-deleted |
+
+`crm-gateway` is the only crate changed (and the live twin tool). The state replay was not run (it returns to 93 with the fresh base WP-070 imports).
+
+The reports of the twin, the browser run and the live twin are in `C:/Users/Dmytro/twenty-crm-wt/keep-wp064d` (outside the repository).
