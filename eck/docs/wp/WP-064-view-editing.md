@@ -498,6 +498,32 @@ Every fix starts from a test that fails on the code as merged. Acceptance of
 stage 5: those tests, the `crm-gateway` tests, and the twin against our
 gateway with its numbers unchanged; then the reviewers who held read it again.
 
+## Stage 6 - the findings of acceptance round 4 (2026-11-23)
+
+Stage 5 was merged (`08038b9b9c`); the reviewer who held read it and calls
+every round-3 finding resolved, with three small things left. Binding on
+stage 6:
+
+A. **The scan of an unparseable document recovers at every line end.** In an
+   unterminated ordinary string a backslash before a bare LF or CR skipped
+   the line end, so a view mutation's name on the next line could be missed
+   and the document forwarded. A line end ends an ordinary string whatever
+   stands before it (LF, CR and CRLF alike); block strings and comments keep
+   their own rules. Tests for single requests and for batch members, with and
+   without an upstream: a named refusal, no forward, no mark.
+B. **The first two chunks of a stream follow the rule too**: the opening
+   comment and the first empty `next` are not sent when the registration is
+   cut or the deadline has passed before they are polled.
+C. The live twin's `--self-check` runs before the tool's libraries apply
+   their own target guards (they are loaded only after it).
+
+**The evidence gate that stays open:** the state replay must show 93 equal, 0
+refused, 0 forwarded, 0 different on the fresh base of WP-070 stage 1, with
+the merged build, before any further run writes to the reference.
+
+Acceptance of stage 6: tests that fail before each fix, the `crm-gateway`
+tests, the twin against our gateway unchanged; then the reviewers who held.
+
 ## Acceptance
 
 1. The offline table of Part A: 0 different.
