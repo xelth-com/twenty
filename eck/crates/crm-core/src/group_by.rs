@@ -34,8 +34,8 @@ use crate::leaf::LeafKind;
 use crate::metadata::{FieldType, ObjectMetadata, RelationType, WorkspaceMetadata};
 use crate::order::{self, OrderOptions, Term, TextOrder};
 use crate::select::{
-    plan_connection, shape_connection, ConnItem, ConnectionPlan, NodePlan, PageData, PageRow,
-    Related,
+    plan_connection, shape_connection, ConnItem, ConnectionPlan, EdgeItem, NodeItem, NodePlan,
+    PageData, PageInfoItem, PageRow, Related,
 };
 use crate::Unsupported;
 
@@ -737,6 +737,51 @@ pub fn plan(
                 "records-order",
                 format!("ordering the records by `{}`", term.leaf.display),
             ));
+        }
+    }
+    // The reference's cursor of a group's record holds an order key only when the node selects it (`records.probe.fSelect.null`:
+    // ordered by `position`, `position` not selected, the cursor `{"id": ...}`; every recording that selects it shows it). One
+    // recording: a cursor whose order key the node does not select is refused by name rather than made by that one observation.
+    let shows_cursor = items.iter().any(|item| match item {
+        GroupItem::Connection(plan) => plan.items.iter().any(|conn| match conn {
+            ConnItem::Edges { items, .. } => {
+                items.iter().any(|e| matches!(e, EdgeItem::Cursor { .. }))
+            }
+            ConnItem::PageInfo { items, .. } => items.iter().any(|p| {
+                matches!(
+                    p,
+                    PageInfoItem::StartCursor { .. } | PageInfoItem::EndCursor { .. }
+                )
+            }),
+            _ => false,
+        }),
+        _ => false,
+    });
+    if shows_cursor && wants_records {
+        let selected: Vec<&str> = items
+            .iter()
+            .filter_map(|item| match item {
+                GroupItem::Connection(plan) => plan.node_plan(),
+                _ => None,
+            })
+            .flat_map(|node| {
+                node.items.iter().filter_map(|n| match n {
+                    NodeItem::Value { stored_key, .. } => Some(stored_key.as_str()),
+                    _ => None,
+                })
+            })
+            .collect();
+        for term in records_order.iter().take(client_keys) {
+            let key = term.leaf.path.first().map(String::as_str).unwrap_or("");
+            if !selected.contains(&key) {
+                return Err(unserved(
+                    "records-order",
+                    format!(
+                        "a cursor of records ordered by `{}`, which the node does not select (the reference then leaves it out of the cursor: one recording)",
+                        term.leaf.display
+                    ),
+                ));
+            }
         }
     }
     Ok(Planned::Plan(Box::new(GroupByPlan {

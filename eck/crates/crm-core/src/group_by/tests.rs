@@ -456,3 +456,22 @@ fn records_are_ranked_and_windowed_by_rule_21() {
         .0
         .starts_with("group-by (cut)"));
 }
+
+#[test]
+fn a_cursor_of_an_order_key_the_node_does_not_select_is_refused() {
+    // records.probe.fSelect.null: the reference leaves the unselected key out of the cursor (one recording)
+    let message = refused(
+        "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{position: AscNullsFirst}]) { edges { node { id } } pageInfo { endCursor } } }",
+        json!({}),
+    );
+    assert!(message.starts_with("group-by (records-order)"), "{message}");
+    // the key selected, or no cursor asked: planned
+    the_plan(
+        "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{position: AscNullsFirst}]) { edges { node { id position } } pageInfo { endCursor } } }",
+        json!({}),
+    );
+    the_plan(
+        "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{position: AscNullsFirst}]) { edges { node { id } } pageInfo { hasNextPage } } }",
+        json!({}),
+    );
+}

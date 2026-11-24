@@ -111,7 +111,7 @@ the reference.
   `pageInfo` without `edges` has null cursors; the group's `__typename` is `<Object>Connection` (recorded);
 * a name the reference does not know is `null` (rule 2: `sumNope`, `sumAmount`).
 
-**Answered word for word** (`compat/group-by-rules.json`, ten refusals, sixteen recordings; each answered only when it is the one
+**Answered word for word** (`compat/group-by-rules.json`, ten refusals derived from seventeen recordings, fifteen of which stage 1's gate answers (the other two ask a TEXT dimension, refused by name); each answered only when it is the one
 thing wrong with the request - the selection planned, nothing refused by name, no second refusal, the filter not rejected):
 `groupBy` absent or null; several keys in one grouping object (each a field); a key that names no field and no join column; a SELECT
 field given false, null, a text or a number; a SELECT field given an object; `limit` a text; an argument the field does not declare;
@@ -129,7 +129,7 @@ They are validation: answered before permission, with no store call (the list's 
 | `relation` | a relation given whole or by a field of the related record (`company: {name: true}`, `owner: true`); a join column given anything but `true`; a self-relation's join column; a join column whose target is not served or is viewer-scoped; a join column value whose target is missing or soft-deleted |
 | `group-order` | an `orderBy` of the groups (anything but absent, null or `[]`) |
 | `aggregate` | any aggregate but `totalCount` and the served `sum`s (counts, percentages, unique values, min, max, avg, `sum` of something else) |
-| `records-order` | an `orderByForRecords` on anything but `position` (text, composite and relation keys, `id`), or of another shape |
+| `records-order` | an `orderByForRecords` on anything but `position` (text, composite and relation keys, `id`), or of another shape; a cursor (`edges.cursor`, `startCursor`, `endCursor`) of records whose order key the node does not select (part 4) |
 | `view` | a non-null `viewId` that may be a UUID (decision 10) |
 | `offset` | an `offsetForRecords` below -1 or of another kind |
 | `limit` | a `limit` that is neither a number nor a text |
@@ -152,3 +152,93 @@ and everything the node plan reads). Grouping, the cut, the sums, the ranking an
 own order of the groups (ascending by the raw value, the null group first) is not contract (with no cut the comparator takes the
 groups as a set). The relations of every record of every page are then loaded by the list's loader, level by level, once for all the
 groups.
+
+### Part 4: the proofs, and every number
+
+**The concurrent-write tests** (`crates/crm-exec/tests/group_by.rs`, a store wrapper `Barrier` that counts the reads of each table and,
+once armed, applies a write right after the first read of the object's table has been answered - before the relation reads):
+
+* `a_write_inside_a_request_does_not_split_the_cards_from_their_columns`: a card moves from NEW to MEETING and the cards' company is
+  renamed between the one read and the relation read. The answer is one moment of the opportunities: every card's own `stage` is its
+  column's value, NEW still counts 12 and holds the card, MEETING 3; the company - read by the list's loader afterwards - is the
+  renamed one, exactly as a list's would be (decision 2's inherited property). The object's table was read **once**. The next request
+  sees the move whole (NEW 11, MEETING 4 with the card last by position).
+* `writes_between_requests_leave_each_answer_coherent`: a card moved and a card added between two requests: the sums, the counts and
+  the cards of each answer are of one moment; one read of the object's table each time.
+* `the_object_table_is_read_once_per_request`: the board's records document reads the object's table once and the company in a read of
+  its own; the figures document makes one read in all.
+* With them: the board's documents (cards, counts, the list's cursor, the next window, the exact sums), the join column (live targets
+  only; a soft-deleted target refused by name), the undecided cut, the data file's refusal before any store call, stage 2's kinds
+  refused before any store call, the list's filter rejection: 6 tests. The crm-core module has 9 more (the data file against the
+  recordings, the board's documents, the reasons, grouping, sums, ranking and the window, the cursor refusal).
+
+**The store-call net** (`store_calls.rs`; its corpus filter now also takes the operations whose name holds `GroupBy`; a fresh copy of
+the base): **4,663 cases, 2,658 equal, 0 wrong** (before: 4,645 / 2,658 / 0). The 18 new cases are the corpus's group-by operations
+(`OpportunitiesGroupByRecords` 10, `OpportunitiesGroupByAggregates` 5, `TasksGroupByRecords` 3), all answered with every table inside
+their access: answered 2,108 (+18); the rest unchanged (validation 526, refused 429, not a record request 200, unsupported by the
+engine 1,348, by the rule 52). The 65 group-by permission recordings of WP-067a stay "unsupported by the engine": they group by
+composite sub-fields, text and relations' fields (stage 2's kinds), so the equal count did not move.
+
+**The live twin** (`corpus/tools/groupby-twin.mjs`; the reference and our gateway side by side, reads only; our gateway on a fresh copy
+of the base; the digests of the objects the cases read - ids, `updatedAt`, `deletedAt` of every record, soft-deleted included - taken
+from the reference before and after: **equal, no case void**; the frozen recordings against the live reference: **0 drifted**; 861
+requests to the reference at 45 a minute, 0 failed sign-ins, every session signed out):
+
+| | equal | refused by name | different |
+|---|---|---|---|
+| the 24 frontend replays (16 C, 8 B) | **24** | 0 | **0** |
+| the other 739: class A (118) | 19 | 99 | 0 |
+| class B (197) | 20 | 177 | 0 |
+| class C (364) | 59 | 305 | 0 |
+| class D (60) | 10 | 50 | 0 |
+
+The 631 refusals by name, by reason (the list stage 2 starts from): `group-by (dimension)` 245, `(date)` 129, `(aggregate)` 87,
+`(relation)` 43, `(cut)` 30, `(group-order)` 27, `(dimensions)` 21, `(view)` 18, `(records-order)` 5, `(selection)` 4; REST
+(`/rest/<plural>/groupBy`, decision 12: not served, no reference configured) 10; an object not imported (`agentTurn`) 5; the list's
+filter refusals 5 (a relation in a filter, `in: []`, an unknown field, a value that is no option, a number for a SELECT); the duplicate
+root field 1; the parse error 1.
+
+* **The one difference found, fixed by refusing**: `records.probe.fSelect.null` (class D) - ordered by `position`, the node does not
+  select `position`, and the reference's `endCursor` is `{"id": ...}` without the position, where ours (the list's cursor) holds it.
+  Every other recording that shows a cursor selects the order key. So the reference's cursor of a group's record carries an order key
+  only when the node selects it - **decision 4's "the cursor is the list's" does not hold in that case** (whether the list does the
+  same is not recorded: every list recording with a cursor selects the key). Stage 1 refuses that shape by name
+  (`group-by (records-order)`) instead of making it from one recording; the run above is after the fix.
+* **A first full run was void** and is not counted: the sessions' access tokens expire after about half an hour, and from case 405 on
+  the reference AND our gateway both answered `Token has expired.`, which the comparator rightly called equal. The tool now signs a
+  session in again every 15 minutes and never compares a pair in which either side answered a credential failure.
+
+**Every number against the expected one:**
+
+| oracle | expected | now |
+|---|---|---|
+| state replay (a fresh copy of the base) | 93 / 0 / 0 / 0 | **93 / 0 / 0 / 0**, after the state was imported a second time: at the first try 88 / 5 - the five `FindMinimalMetadata`, only the `fieldMetadata` hash token, which the reference had moved after the first import; the re-import (`--state-only`, ended 2026-11-23 11:22) updated that one row |
+| record replay (`native-replay.mjs --identity --native-state on`, the demo user) | 390 equal, 92 unsupported, 2 different | **392 equal, 92 unsupported, 0 different**: the two `workflowRun` reads are equal on a fresh import (the reference had moved them against the old base); the 92 are the known ones |
+| the group-by operations of the corpus | on their own line | **not part of the record replay**: its operation set is `FindMany* / FindOne* / Aggregate* / CombinedFindMany*`, which `*GroupByRecords` and `*GroupByAggregates` do not match - so none of the 92 was a group-by (the brief's premise does not hold). They are exactly the 12 distinct documents of the twin's frontend part: as the demo user **12 of 12 equal**, as Admin 12 of 12 |
+| first boot without Node (`first-boot.mjs`) | People, 80 rows | **80 rows** (a first run counted 60: the tool stops at the first count above 5 while the table still renders; the next run 80) |
+| twin of the view writes (`view-twin.mjs`, a fresh copy) | 564 / 358 / 126 / 80 / 0 | **564 / 358 / 126 / 80 / 0** |
+| store-call net | 4,645 / 2,658 / 0 wrong | **4,663 / 2,658 / 0 wrong** (+18: the group-by cases) |
+| tests, one target at a time | all pass | crm-core lib 179, `document_fixtures` 3; crm-exec lib 2, `exec` 46 (1 ignored), `group_by` 6 (new), `phone_golden` 2, `write` 30, `store_calls` 1 (with its store); crm-gateway lib 61, `commands` 1, `frontend` 5, `identity` 14, `native` 18, `proxy` 14, `record` 11, `routing` 5, `state` 6, `view_writes` 13, `writes` 5: 0 failed; `node --test groupby-compare.test.mjs` 18 |
+| `cargo fmt --all -- --check`; `clippy --all-targets -D warnings` (crm-core, crm-exec, crm-gateway) | clean | clean |
+
+**How the runs were made, and what was void.** The target directory is shared. On 2026-11-23 a second working copy built into it at the
+same time, and because a path package's artifact hash does not hold its path, each copy's builds counted as up to date with the other's
+sources: a gateway built at 06:59 and 08:30 held none of this branch's crm-exec, and the state replay and the first twin made on it were
+void. From then on every crate of the workspace was cleaned (`cargo clean -p` for every member) before this branch's first build after a
+pause, every binary and test executable was copied out of the target directory while the lock was held, and every oracle above ran on
+those copies. The results that could only have compiled from this branch (the crm-core and crm-exec group-by tests) stood; the base store
+stands (none of the crates the importer links differs between the two branches). Between 11:15 and 11:18 another worker's view twin
+reached a gateway of this branch on a store copy: the copy was discarded; the records of the objects the twin reads on it were checked
+equal to a fresh copy's (digests) before.
+
+### Left open after stage 1
+
+* **Stage 2's list**: the reasons above, by count; dates, two dimensions, the order of groups, every aggregate, the validation answers
+  beyond the ten of the data file, a relation's sub-field, `viewId`.
+* **The cursor of an unselected order key** (above): one recording; decision 4 needs a sentence for it, and the list's behaviour in the
+  same case is not recorded.
+* **A join column whose target is missing or soft-deleted**: refused by name; what the reference's join groups it under is not recorded.
+* **The order of validation and permission**: a refusal of the arguments is answered before permission (the list's convention, doc 13
+  rule 5); no group-by recording shows a forbidden caller with an invalid argument.
+* **`sum` of a value that is not a whole number** (a NUMBER with a fraction): refused by name - Postgres adds `float8` in its own order,
+  so an exact decimal sum is not surely the reference's answer there; it needs a recording.
