@@ -73,11 +73,25 @@ pub enum EdgeItem {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PageInfoItem {
-    Typename { key: String },
-    HasNextPage { key: String },
-    HasPreviousPage { key: String },
-    StartCursor { key: String },
-    EndCursor { key: String },
+    Typename {
+        key: String,
+    },
+    HasNextPage {
+        key: String,
+    },
+    HasPreviousPage {
+        key: String,
+    },
+    StartCursor {
+        key: String,
+    },
+    EndCursor {
+        key: String,
+    },
+    /// A name `pageInfo` does not have: `null` (a group-by only, `validate.sel.pageInfo.unknown`).
+    Null {
+        key: String,
+    },
 }
 
 /// One record, as selected.
@@ -125,6 +139,10 @@ pub enum NodeItem {
     },
     /// A one-to-many relation: a connection of the target's records.
     ToMany(Box<ToManyPlan>),
+    /// A name the record does not have: `null` (a group-by only, `validate.sel.node.unknown`).
+    Null {
+        key: String,
+    },
 }
 
 /// A one-to-many relation selected as a connection inside a record.
@@ -153,6 +171,9 @@ pub struct Place {
     /// True below a to-many relation: the reference refuses another to-many
     /// relation anywhere below one.
     pub below_to_many: bool,
+    /// True in a group-by: a selected name the object does not have is `null`, as the reference answers (rule 2, decision 6); in a
+    /// list it is a refusal by name.
+    pub lenient: bool,
 }
 
 impl Place {
@@ -161,6 +182,15 @@ impl Place {
         Place {
             path: String::new(),
             below_to_many: false,
+            lenient: false,
+        }
+    }
+
+    /// The place of the nodes of a group-by.
+    pub fn lenient_root() -> Place {
+        Place {
+            lenient: true,
+            ..Place::root()
         }
     }
 
@@ -172,6 +202,7 @@ impl Place {
                 format!("{}.{key}", self.path)
             },
             below_to_many: self.below_to_many || to_many,
+            lenient: self.lenient,
         }
     }
 }
@@ -361,6 +392,16 @@ pub fn plan_connection(
     plan_connection_at(workspace, object, selection, &Place::root(), false)
 }
 
+/// The plan of one field of a group of a group-by: as [`plan_connection`], but a field its nodes or its `pageInfo` do not have is
+/// `null`, as the reference answers (`edges { <unknown> }` is a recorded failure and stays refused).
+pub fn plan_group_connection(
+    workspace: &WorkspaceMetadata,
+    object: &ObjectMetadata,
+    selection: &Sel,
+) -> Result<ConnectionPlan, Unsupported> {
+    plan_connection_at(workspace, object, selection, &Place::lenient_root(), false)
+}
+
 /// The plan of a connection; `nested` for the connection of a to-many
 /// relation inside a record, which has no aggregate fields (the reference
 /// reads those per parent, over every related record: not served). Its nodes
@@ -455,6 +496,7 @@ fn plan_connection_at(
                         "hasPreviousPage" => PageInfoItem::HasPreviousPage { key: entry_key },
                         "startCursor" => PageInfoItem::StartCursor { key: entry_key },
                         "endCursor" => PageInfoItem::EndCursor { key: entry_key },
+                        _ if place.lenient => PageInfoItem::Null { key: entry_key },
                         other => {
                             return Err(Unsupported::new(format!(
                                 "the field `{other}` of `pageInfo` in {context}"
@@ -587,6 +629,11 @@ pub fn plan_node(
         }
         // Not a stored key: a relation, or nothing.
         let Some(field_meta) = object.field_by_name(name) else {
+            // a group-by answers `null` for a name the record does not have (a leaf: one with a selection is not recorded)
+            if place.lenient && !has_selection(field) {
+                items.push(NodeItem::Null { key });
+                continue;
+            }
             return Err(Unsupported::new(format!(
                 "`{name}` is not a field of {context}"
             )));
@@ -1034,6 +1081,9 @@ fn shape_connection_at(
                                     .map_or(Value::Null, |row| Value::String(row.cursor.clone())),
                             );
                         }
+                        PageInfoItem::Null { key } => {
+                            info.insert(key.clone(), Value::Null);
+                        }
                     }
                 }
                 out.insert(key.clone(), Value::Object(info));
@@ -1114,6 +1164,9 @@ fn shape_node_at(
         match item {
             NodeItem::Typename { key, value } => {
                 out.insert(key.clone(), Value::String(value.clone()));
+            }
+            NodeItem::Null { key } => {
+                out.insert(key.clone(), Value::Null);
             }
             NodeItem::Value { key, stored_key } => {
                 let value = if nulled.contains(&stored_key.as_str()) {

@@ -6,6 +6,10 @@
 //
 // --write  writes the file; --check  exits 1 if the committed file differs from what the recordings give; without either it prints the file.
 //
+// Stage 2c adds the rest of section 4 of the observation: the sentences of the grouping (a composite's parts, the fields that cannot be
+// grouped, a relation's sub-field), rule 19's `orderBy` sentences (extensions `{code}` only), and the document-level duplicate root
+// (`data` is `{}`: no root field is named in it).
+//
 // Each rule names its recordings. For every recording the script finds, in the recorded request, the value the sentence names (a field, an
 // argument, a value), replaces it in the recorded message by its placeholder, and requires every recording of the rule to give the same
 // template and the same `extensions` (in the recorded key order) and the recorded envelope: HTTP 200, `data` `{<root>: null}` before
@@ -25,6 +29,15 @@ const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 const theEntry = (args) => { const l = asList(args.groupBy); if (l.length !== 1) fail('not one grouping entry'); return l[0]; };
 const theKey = (args) => { const ks = Object.keys(theEntry(args)); if (ks.length !== 1) fail('not one key'); return ks[0]; };
 const recordsOrderKey = (args) => { const l = asList(args.orderByForRecords); if (l.length !== 1) fail('not one order entry'); const ks = Object.keys(l[0]); if (ks.length !== 1) fail('not one order key'); return ks[0]; };
+const orderEntry = (args) => { const l = asList(args.orderBy); if (l.length !== 1) fail('not one order entry'); const ks = Object.keys(l[0]); if (ks.length !== 1) fail('not one order key'); return [ks[0], l[0][ks[0]]]; };
+const orderKey = (args) => orderEntry(args)[0];
+const innerKeys = (v) => { if (v === null || typeof v !== 'object') fail('not an object'); return Object.keys(v); };
+const firstInner = (args) => { const [, v] = orderEntry(args); const ks = innerKeys(v); if (ks.length !== 1) fail('not one inner key'); return ks[0]; };
+const entryValue = (args) => theEntry(args)[theKey(args)];
+const partKey = (args) => { const ks = innerKeys(entryValue(args)); if (ks.length !== 1) fail('not one part'); return ks[0]; };
+// the sub-key of a relation given an object (`{owner: {}}` has none: the reference names it `undefined`)
+const nestedKey = (args) => { const ks = innerKeys(entryValue(args)); if (ks.length > 1) fail('several sub-keys'); return ks.length ? ks[0] : 'undefined'; };
+const quotedAfter = (re) => (_args, message) => { const m = re.exec(message); if (!m) fail(`the message does not match ${re}: ${message}`); return m[1]; };
 const ALLOWED_ARGUMENTS = ['groupBy', 'filter', 'orderBy', 'orderByForRecords', 'viewId', 'limit', 'offsetForRecords'];
 
 /**
@@ -43,8 +56,8 @@ const RULES = {
     placeholders: {},
   },
   unidentified_field: {
-    when: 'the one key of the one grouping object names no field and no join column of the object',
-    recordings: ['validate/validate.unknown.field', 'validate/validate.unknown.field.var', 'relations/rel.var.opp.unknownkey'],
+    when: 'the one key of the one grouping object names no field and no join column of the object, or a morph relation',
+    recordings: ['validate/validate.unknown.field', 'validate/validate.unknown.field.var', 'relations/rel.var.opp.unknownkey', 'validate/validate.rel.morph', 'relations/rel.probe.fMorph'],
     placeholders: { field: theKey },
   },
   invalid_definition: {
@@ -103,6 +116,104 @@ const RULES = {
     ],
     placeholders: { value: (args) => { const zone = theEntry(args)[theKey(args)]?.timeZone; if (typeof zone !== 'string') fail('timeZone is not a text'); return zone; } },
   },
+
+  // ---- stage 2c: the sentences of the grouping (section 4) ----
+  field_not_supported: {
+    when: '`id`, `position`, `deletedAt`, `searchVector`, a RAW_JSON or a FILES field given as a dimension (whatever the definition)',
+    recordings: [
+      'validate/validate.id', 'validate/validate.position', 'validate/validate.deletedAt', 'validate/validate.searchVector',
+      'validate/validate.fRawJson', 'validate/validate.fFiles',
+    ],
+    placeholders: { field: theKey },
+  },
+  composite_subfield_unsupported: {
+    when: 'a composite field given an object with one key that is no part of it, set to true',
+    recordings: ['validate/validate.composite.unknown.sub'],
+    placeholders: { part: partKey, field: theKey },
+  },
+  composite_subfield_must_be_true: {
+    when: 'a composite field given an object with one part of it, set to false',
+    recordings: ['validate/validate.composite.sub.false'],
+    placeholders: { part: partKey, field: theKey },
+  },
+  multiple_subfields: {
+    when: 'a composite field given an object with two or more of its parts, each set to true',
+    recordings: ['two/two.probe.fullname.samekey'],
+    placeholders: {},
+  },
+  nested_field_not_found: {
+    when: 'a many-to-one relation given an object with no key (named `undefined`) or with one key that is no field of the target object, set to true',
+    recordings: ['relations/rel.opp.nested.unknown', 'relations/rel.opp.owner.empty'],
+    placeholders: { field: nestedKey, object: quotedAfter(/target object "([^"]+)"$/) },
+  },
+  relation_of_relation: {
+    when: 'a many-to-one relation given an object with one key that is a many-to-one relation of the target object, given an object',
+    recordings: ['validate/validate.rel.ofrel', 'relations/rel.opp.company.accountOwner', 'relations/rel.opp.poc.company.name'],
+    placeholders: { field: nestedKey, object: quotedAfter(/relation field of "([^"]+)"$/) },
+  },
+
+  // ---- stage 2c: the two sentences of the list's filter that no list recording has and that name no database ----
+  filter_in_empty: {
+    when: 'a filter field given `in: []`, the one thing wrong with the filter (the engine\'s compiler refuses it by name)',
+    recordings: ['filter/filter.stage.in.empty'],
+    placeholders: { field: (args) => { const ks = Object.keys(args.filter ?? {}); if (ks.length !== 1) fail('not one filter key'); return ks[0]; } },
+  },
+  filter_unknown_field: {
+    when: 'a filter key that is no field of the object and no and / or / not, the one thing wrong with the filter',
+    recordings: ['filter/filter.unknown.field'],
+    placeholders: {
+      field: (args) => { const ks = Object.keys(args.filter ?? {}); if (ks.length !== 1) fail('not one filter key'); return ks[0]; },
+      object: quotedAfter(/^Object (\S+) doesn't/),
+    },
+    inExtensions: true,
+  },
+
+  // ---- stage 2c: rule 19, the refusals of `orderBy` (BAD_USER_INPUT, no sub-code; before the permission check) ----
+  order_unknown_value: {
+    when: 'a grouped scalar field given a text that is no direction word',
+    recordings: ['validate/validate.order.badDir'],
+    placeholders: { value: (args) => { const [, v] = orderEntry(args); if (typeof v !== 'string') fail('not a text'); return v; } },
+  },
+  order_unknown_field: {
+    when: 'an `orderBy` key that is no field of the object (a join column is none)',
+    recordings: ['validate/validate.order.unknown', 'order/order.opp.ownerId.order'],
+    placeholders: { field: orderKey },
+  },
+  order_not_grouped: {
+    when: 'a scalar field of the object that is not grouped, given a direction word',
+    recordings: ['validate/validate.order.notgrouped'],
+    placeholders: { field: orderKey },
+  },
+  order_not_grouped_part: {
+    when: 'a part of a composite field that is not grouped, given a direction word; a grouped date given an object with no granularity',
+    recordings: [
+      'validate/validate.order.other.dim', 'order/order.opp.closeDate.MONTH.nogran',
+      'who/who.company.linkedin.notgrouped.admin', 'who/who.company.linkedin.notgrouped.demo', 'who/who.company.linkedin.notgrouped.guest',
+      'who/who.company.linkedin.notgrouped.key', 'who/who.company.linkedin.notgrouped.member',
+      'who/who.company.linkedin.order.admin', 'who/who.company.linkedin.order.demo', 'who/who.company.linkedin.order.guest',
+      'who/who.company.linkedin.order.key', 'who/who.company.linkedin.order.member',
+    ],
+    placeholders: { field: firstInner },
+  },
+  order_date_granularity: {
+    when: 'a grouped date ordered by `{orderBy, granularity}` with a granularity that is not the grouping\'s',
+    recordings: ['validate/validate.order.date.nogran'],
+    placeholders: { granularity: (args) => { const [, v] = orderEntry(args); const g = v?.granularity; if (typeof g !== 'string') fail('no granularity'); return g; } },
+  },
+  order_unknown_aggregate: {
+    when: '`aggregate: {<name>: Dir}` with a name that is no aggregate of the object',
+    recordings: ['validate/validate.order.notgrouped.agg'],
+    placeholders: { field: (args) => { const [, v] = orderEntry(args); const ks = innerKeys(v); if (ks.length !== 1) fail('not one aggregate'); return ks[0]; } },
+  },
+};
+
+/** The document-level refusal: no root field is named in `data`, which is `{}`; the sentence names the root field (not its alias). */
+const DOCUMENT_RULES = {
+  duplicate_root: {
+    when: 'two root fields of a document that are the same group-by field (aliases do not matter): the document is refused before any root runs',
+    recordings: ['validate/validate.dup.root'],
+    placeholders: { root: (roots) => roots[0].name },
+  },
 };
 
 const derive = () => {
@@ -124,17 +235,46 @@ const derive = () => {
       const e = body.errors[0];
       if (JSON.stringify(Object.keys(e)) !== JSON.stringify(['message', 'extensions'])) fail(`${id}: ${rel}: the error has other keys than message and extensions`);
       let t = String(e.message);
+      let ext = JSON.stringify(e.extensions);
       for (const [name, valueOf] of Object.entries(rule.placeholders)) {
-        const v = String(valueOf(root.args));
+        const v = String(valueOf(root.args, String(e.message)));
+        const n = t.split(v).length - 1;
+        if (n !== 1) fail(`${id}: ${rel}: the value ${JSON.stringify(v)} of {${name}} occurs ${n} times in the message`);
+        t = t.replace(v, `{${name}}`);
+        if (rule.inExtensions) ext = ext.split(JSON.stringify(v).slice(1, -1)).join(`{${name}}`);
+      }
+      if (template !== null && template !== t) fail(`${id}: ${rel} gives another template: ${t} against ${template}`);
+      if (extensions !== null && JSON.stringify(extensions) !== ext) fail(`${id}: ${rel} gives other extensions`);
+      template = t; extensions = JSON.parse(ext);
+    }
+    out[id] = { when: rule.when, recordings: rule.recordings, placeholders: Object.keys(rule.placeholders), message: template, extensions };
+  }
+  for (const [id, rule] of Object.entries(DOCUMENT_RULES)) {
+    let template = null; let extensions = null;
+    for (const rel of rule.recordings) {
+      const file = path.join(REC, `${rel}.json`);
+      if (!fs.existsSync(file)) fail(`${id}: recording ${rel} is missing`);
+      const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const body = rec.response?.body;
+      if (rec.response?.status !== 200) fail(`${id}: ${rel} is not HTTP 200`);
+      if (JSON.stringify(Object.keys(body ?? {})) !== JSON.stringify(['data', 'errors'])) fail(`${id}: ${rel}: the body is not {data, errors}`);
+      if (JSON.stringify(body.data) !== '{}') fail(`${id}: ${rel}: data is not {}`);
+      const roots = rootsOf(rec.request.query, rec.request.variables ?? {});
+      if (roots.length < 2 || new Set(roots.map((r) => r.name)).size !== 1) fail(`${id}: ${rel}: not one root field repeated`);
+      if (!Array.isArray(body.errors) || body.errors.length !== 1) fail(`${id}: ${rel}: not one error`);
+      const e = body.errors[0];
+      if (JSON.stringify(Object.keys(e)) !== JSON.stringify(['message', 'extensions'])) fail(`${id}: ${rel}: the error has other keys than message and extensions`);
+      let t = String(e.message);
+      for (const [name, valueOf] of Object.entries(rule.placeholders)) {
+        const v = String(valueOf(roots, t));
         const n = t.split(v).length - 1;
         if (n !== 1) fail(`${id}: ${rel}: the value ${JSON.stringify(v)} of {${name}} occurs ${n} times in the message`);
         t = t.replace(v, `{${name}}`);
       }
-      if (template !== null && template !== t) fail(`${id}: ${rel} gives another template: ${t} against ${template}`);
-      if (extensions !== null && JSON.stringify(extensions) !== JSON.stringify(e.extensions)) fail(`${id}: ${rel} gives other extensions`);
+      if (template !== null && template !== t) fail(`${id}: ${rel} gives another template`);
       template = t; extensions = e.extensions;
     }
-    out[id] = { when: rule.when, recordings: rule.recordings, placeholders: Object.keys(rule.placeholders), message: template, extensions };
+    out[id] = { when: rule.when, recordings: rule.recordings, placeholders: Object.keys(rule.placeholders), scope: 'document', message: template, extensions };
   }
   return {
     source: 'derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/v2.59.3/group-by/ (WP-070a); do not edit by hand',

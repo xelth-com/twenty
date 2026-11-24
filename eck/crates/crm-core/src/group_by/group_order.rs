@@ -8,18 +8,23 @@
 //! word says, descending is the exact reverse of ascending. Ties are left to the reference's hash order: they are not contract.
 //!
 //! Served only where a recording shows the order or where nothing about it can differ: a dimension of another kind (a Boolean, a UUID,
-//! a list, a join column - the reference refuses that one by a sentence), a word that is no direction, an unknown key, and an aggregate
-//! that is not selected (its field's permission is not looked at for an order key, and what the reference does there is not recorded)
-//! are refused by name. `totalCount` needs no field and can always be ordered by.
+//! a list) and a word that is no direction (where no recording gives its sentence) are refused by name. `totalCount` needs no field
+//! and can always be ordered by.
+//!
+//! Stage 2c answers rule 19, word for word (the sentences are in `compat/group-by-rules.json`): a key that is no field of the object
+//! (a join column is none), a field that is not grouped (a scalar, or the part of a composite), a grouped scalar given a text that is no
+//! direction, a grouped date given a granularity that is not the grouping's or none, an aggregate the object has not - and accepts a plain
+//! direction on a date grouped by a calendar granularity (`validate.order.date.plain`).
 
 use std::cmp::Ordering;
 
 use serde_json::Value;
 
+use super::date::Granularity;
 use super::dimension::{Dimension, DimensionKind};
 use super::metrics::{metric_of, Metric};
-use super::{unserved, GroupItem};
-use crate::metadata::ObjectMetadata;
+use super::{unserved, Findings, GroupItem};
+use crate::metadata::{composite_sub_fields, FieldMetadata, FieldType, ObjectMetadata};
 use crate::order::Direction;
 use crate::Unsupported;
 
@@ -49,38 +54,89 @@ fn direction_of(value: &Value, what: &str) -> Result<Direction, Unsupported> {
         .ok_or_else(|| refuse(format!("`{what}` given {value}: not a direction word")))
 }
 
+/// Whether a name begins as the reference's aggregate fields do.
+fn looks_like_aggregate(name: &str) -> bool {
+    [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "count",
+        "percentage",
+        "totalCount",
+    ]
+    .iter()
+    .any(|prefix| name.starts_with(prefix))
+}
+
+fn is_direction(value: &Value) -> bool {
+    value.as_str().and_then(Direction::parse).is_some()
+}
+
 /// The word of an order key `given` for the grouped `dimension`: a direction for a scalar, `{part: Dir}` for the grouped part of a
-/// composite, `{orderBy: Dir, granularity: G}` with the grouping's own granularity for a date (rule 17).
+/// composite, `{orderBy: Dir, granularity: G}` with the grouping's own granularity - or a plain direction - for a date (rule 17).
+/// `None`: the reference answers a sentence of its own, pushed into `found`.
 fn dimension_word(
     dimension: &Dimension,
     key: &str,
     given: &Value,
-) -> Result<Direction, Unsupported> {
+    found: &mut Findings,
+) -> Result<Option<Direction>, Unsupported> {
+    if let DimensionKind::Date(date) = &dimension.kind {
+        return match given {
+            // `validate.order.date.plain`: a plain direction orders the buckets; the ISO dates of a calendar granularity sort as
+            // the calendar, the names of the "of the" granularities and the instant are not recorded
+            Value::String(_) if is_direction(given) && !date.sorts_by_place() && dimension.kind.orderable() => {
+                direction_of(given, key).map(Some)
+            }
+            Value::String(_) => Err(refuse(format!(
+                "`{key}` given {given}: a plain direction is served on a date grouped by a calendar granularity only"
+            ))),
+            Value::Object(inner) => {
+                let granularity = inner.get("granularity").and_then(Value::as_str);
+                let word = inner.get("orderBy");
+                match (inner.len(), word, granularity) {
+                    // `order.opp.closeDate.MONTH.nogran`: no granularity, so `orderBy` is taken for a part of the date
+                    (1, Some(word), None) if is_direction(word) => {
+                        found.answer("order_not_grouped_part", vec![("field", "orderBy".to_owned())]);
+                        Ok(None)
+                    }
+                    (2, Some(word), Some(granularity)) if dimension.kind.orderable() => {
+                        if granularity == date.granularity.name() {
+                            direction_of(word, key).map(Some)
+                        } else if Granularity::parse(granularity).is_some() && is_direction(word) {
+                            found.answer(
+                                "order_date_granularity",
+                                vec![("granularity", granularity.to_owned())],
+                            );
+                            Ok(None)
+                        } else {
+                            Err(refuse(format!(
+                                "an order by `{key}` with the granularity {granularity}, which is no granularity or has no direction word (never recorded)"
+                            )))
+                        }
+                    }
+                    _ => Err(refuse(format!(
+                        "`{key}` given {given}: only `{{orderBy, granularity}}` with the grouping's granularity is served"
+                    ))),
+                }
+            }
+            other => Err(refuse(format!("`{key}` given {other}"))),
+        };
+    }
+    // a grouped scalar given a text that is no direction: the reference's sentence
+    if dimension.path.len() == 1 {
+        if let Value::String(word) = given {
+            if Direction::parse(word).is_none() && scalar_kind_of(&dimension.kind) {
+                found.answer("order_unknown_value", vec![("value", word.clone())]);
+                return Ok(None);
+            }
+        }
+    }
     if !dimension.kind.orderable() {
         return Err(refuse(format!(
             "an order by `{key}`: no recording shows the order of this kind of dimension"
         )));
-    }
-    if let DimensionKind::Date(date) = &dimension.kind {
-        let Value::Object(inner) = given else {
-            return Err(refuse(format!(
-                "`{key}` given {given}: a date is ordered by `{{orderBy, granularity}}`; a plain direction on a date is not recorded"
-            )));
-        };
-        let granularity = inner.get("granularity").and_then(Value::as_str);
-        let word = inner.get("orderBy");
-        let (true, Some(word), Some(granularity)) = (inner.len() == 2, word, granularity) else {
-            return Err(refuse(format!(
-                "`{key}` given {given}: only `{{orderBy, granularity}}` with the grouping's granularity is served (the reference's sentences for the other forms are stage 2c)"
-            )));
-        };
-        if granularity != date.granularity.name() {
-            return Err(refuse(format!(
-                "an order by `{key}` with the granularity {granularity}, not the grouping's {} (the reference answers a sentence of its own)",
-                date.granularity.name()
-            )));
-        }
-        return direction_of(word, key);
     }
     let word = match dimension.path.get(1) {
         None => given,
@@ -93,7 +149,52 @@ fn dimension_word(
             other => return Err(refuse(format!("`{key}` given {other}"))),
         },
     };
-    direction_of(word, key)
+    direction_of(word, key).map(Some)
+}
+
+/// A dimension of a field grouped as a whole that an order recording shows (a SELECT, a text, a number).
+fn scalar_kind_of(kind: &DimensionKind) -> bool {
+    matches!(
+        kind,
+        DimensionKind::Select | DimensionKind::Text | DimensionKind::Number
+    )
+}
+
+/// An `orderBy` key that is a field of the object but is not grouped: the reference's sentence for a scalar and for the part of a
+/// composite (`validate.order.notgrouped`, `validate.order.other.dim`, `who.company.linkedin.*`); anything else is refused by name.
+fn not_grouped(
+    field: &FieldMetadata,
+    key: &str,
+    given: &Value,
+    found: &mut Findings,
+) -> Result<(), Unsupported> {
+    match given {
+        Value::String(_)
+            if is_direction(given)
+                && matches!(
+                    field.field_type,
+                    FieldType::Text | FieldType::Number | FieldType::Select | FieldType::Rating
+                ) =>
+        {
+            found.answer("order_not_grouped", vec![("field", key.to_owned())]);
+            Ok(())
+        }
+        Value::Object(inner) if field.field_type.is_composite() && inner.len() == 1 => {
+            let sub = composite_sub_fields(&field.field_type);
+            match inner.iter().next() {
+                Some((part, word)) if is_direction(word) && sub.iter().any(|s| s.name == part) => {
+                    found.answer("order_not_grouped_part", vec![("field", part.clone())]);
+                    Ok(())
+                }
+                _ => Err(refuse(format!(
+                    "an order by `{key}` given {given}, which is not grouped (never recorded)"
+                ))),
+            }
+        }
+        _ => Err(refuse(format!(
+            "an order by `{key}` given {given}, which is not a grouped field (the reference refuses it by a sentence of its own; none is recorded for this form)"
+        ))),
+    }
 }
 
 /// The keys of an `orderBy` argument over the grouped `dimensions`; `items` is the selection of the group (an aggregate is ordered by
@@ -103,6 +204,7 @@ pub fn plan(
     dimensions: &[Dimension],
     value: Option<&Value>,
     items: &[GroupItem],
+    found: &mut Findings,
 ) -> Result<Vec<GroupOrderKey>, Unsupported> {
     let entries: Vec<&Value> = match value {
         None | Some(Value::Null) => return Ok(Vec::new()),
@@ -145,9 +247,18 @@ pub fn plan(
                                     key: Some(name.clone()),
                                     metric,
                                 },
+                                None if !looks_like_aggregate(name) => {
+                                    found.answer(
+                                        "order_unknown_aggregate",
+                                        vec![("field", name.clone())],
+                                    );
+                                    continue;
+                                }
+                                // a name with an aggregate's prefix: the reference's schema has such names for other fields, and what it
+                                // answers to one it lacks is not recorded
                                 None => {
                                     return Err(refuse(format!(
-                                        "an order by `{name}`, which is no aggregate of `{}` (the reference answers a sentence of its own)",
+                                        "an order by `{name}`, which is no aggregate of `{}` but looks like one (never recorded)",
                                         object.name_plural
                                     )))
                                 }
@@ -158,25 +269,40 @@ pub fn plan(
                 }
                 continue;
             }
+            // a key that is no field of the object (a join column is none): `Cannot orderBy unknown field`
+            let Some(field) = object.field_by_name(key) else {
+                found.answer("order_unknown_field", vec![("field", key.clone())]);
+                continue;
+            };
             let candidates: Vec<(usize, &Dimension)> = dimensions
                 .iter()
                 .enumerate()
                 .filter(|(_, dimension)| dimension.key == *key)
                 .collect();
             if candidates.is_empty() {
-                return Err(refuse(format!(
-                    "an order by `{key}`, which is not a grouped field (the reference refuses it by a sentence of its own)"
-                )));
+                not_grouped(field, key, given, found)?;
+                continue;
             }
+            let many = candidates.len() > 1;
             let mut served = Vec::new();
+            let mut answered = false;
             let mut why = None;
             for (at, dimension) in candidates {
-                match dimension_word(dimension, key, given) {
-                    Ok(direction) => served.push((at, direction)),
+                match dimension_word(dimension, key, given, found) {
+                    Ok(Some(direction)) => served.push((at, direction)),
+                    Ok(None) => answered = true,
                     Err(refusal) => {
                         why.get_or_insert(refusal);
                     }
                 }
+            }
+            if answered {
+                if many {
+                    return Err(refuse(format!(
+                        "an order by `{key}`, which could be more than one of the grouped dimensions: which the reference orders by is not recorded"
+                    )));
+                }
+                continue;
             }
             match (served.as_slice(), why) {
                 ([(at, direction)], _) => keys.push(GroupOrderKey {

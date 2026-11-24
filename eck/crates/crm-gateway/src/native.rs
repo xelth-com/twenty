@@ -16,7 +16,9 @@ use crm_core::classify::{
     classify, parse, Classification, ClassifyOptions, OperationKind, RefuseReason,
     DEFAULT_MAX_ROOT_FIELDS,
 };
-use crm_core::metadata::{workspace_from_api_json, ResolverMethod, WorkspaceMetadata};
+use crm_core::metadata::{
+    workspace_from_api_json, OperationLookup, ResolverMethod, WorkspaceMetadata,
+};
 use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor, Options, ProductionPhones, WriteSetup};
 use crm_store::{
@@ -658,6 +660,13 @@ impl Native {
         let request = match classify(&document, operation_name, &self.workspace, &options) {
             Classification::Forward => return Verdict::Forward,
             Classification::Refuse(reason) => {
+                // the same group-by root twice: the reference's own sentence (`validate.dup.root`), `data` empty
+                if let RefuseReason::DuplicateRootField(name) = &reason {
+                    if let Some(body) = self.duplicate_group_by_root(name) {
+                        info!(root = %name, "answered natively: a group-by root twice");
+                        return Verdict::Answer(body);
+                    }
+                }
                 // with native writes on, a mutation is never forwarded: a write that reached the reference instead
                 // of this store would silently split the data
                 if self.writes.is_some() && mutates(&document, operation_name) {
@@ -752,6 +761,19 @@ impl Native {
 }
 
 impl Native {
+    /// The answer to a document that holds the same group-by root field twice: the reference refuses it before any root runs, with
+    /// `data` empty (decision 5; the sentence is in the data file). Recorded for a group-by root only: for any other root the
+    /// document stays refused by name.
+    fn duplicate_group_by_root(&self, name: &str) -> Option<Value> {
+        let OperationLookup::Found(_, ResolverMethod::GroupBy) =
+            self.workspace.lookup_operation(name)
+        else {
+            return None;
+        };
+        let entry = crm_core::group_by::refusal_entry("duplicate_root", &[("root", name)]).ok()?;
+        Some(json!({"data": {}, "errors": [entry]}))
+    }
+
     /// A mutation of imported objects: performed here, or refused; with native writes on it is never forwarded.
     #[allow(clippy::too_many_arguments)]
     async fn handle_mutation(

@@ -434,7 +434,10 @@ impl Executor<'_> {
         if let Some(why) = self.options.viewer_scope_refusal(object) {
             return unsupported(why);
         }
-        if !self.options.served.contains(&object.id) {
+        // a group-by of an object whose records are not served here is looked at under a gate: an object denied to every caller is
+        // answered the reference's permission refusal (nothing is read); anything else is refused by name as before
+        let served = self.options.served.contains(&object.id);
+        if !served && !(operation.method == ResolverMethod::GroupBy && self.gate.is_some()) {
             return unsupported(format!(
                 "records of `{}` are not served natively",
                 object.name_singular
@@ -450,7 +453,7 @@ impl Executor<'_> {
             ResolverMethod::FindMany => self.prepare_find_many(object, field, &arguments),
             ResolverMethod::FindOne => self.prepare_find_one(object, field, &arguments),
             ResolverMethod::GroupBy => Ok(Prepared::Group(Box::new(
-                self.prepare_group_by(object, field, &arguments)?,
+                self.prepare_group_by(object, field, &arguments, served)?,
             ))),
             other => unsupported(format!(
                 "the {other:?} operation on `{}`",
@@ -1141,7 +1144,7 @@ impl Executor<'_> {
                         self.guard_node(node)?;
                     }
                 }
-                NodeItem::Typename { .. } => {}
+                NodeItem::Typename { .. } | NodeItem::Null { .. } => {}
             }
         }
         Ok(())

@@ -31,11 +31,13 @@
       }
     },
     "unidentified_field": {
-      "when": "the one key of the one grouping object names no field and no join column of the object",
+      "when": "the one key of the one grouping object names no field and no join column of the object, or a morph relation",
       "recordings": [
         "validate/validate.unknown.field",
         "validate/validate.unknown.field.var",
-        "relations/rel.var.opp.unknownkey"
+        "relations/rel.var.opp.unknownkey",
+        "validate/validate.rel.morph",
+        "relations/rel.probe.fMorph"
       ],
       "placeholders": [
         "field"
@@ -190,6 +192,241 @@
       "extensions": {
         "subCode": "INVALID_TIMEZONE",
         "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "field_not_supported": {
+      "when": "`id`, `position`, `deletedAt`, `searchVector`, a RAW_JSON or a FILES field given as a dimension (whatever the definition)",
+      "recordings": [
+        "validate/validate.id",
+        "validate/validate.position",
+        "validate/validate.deletedAt",
+        "validate/validate.searchVector",
+        "validate/validate.fRawJson",
+        "validate/validate.fFiles"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Field \"{field}\" is not supported in groupBy",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "composite_subfield_unsupported": {
+      "when": "a composite field given an object with one key that is no part of it, set to true",
+      "recordings": [
+        "validate/validate.composite.unknown.sub"
+      ],
+      "placeholders": [
+        "part",
+        "field"
+      ],
+      "message": "Composite subfield \"{part}\" is not supported in groupBy for \"{field}\"",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "composite_subfield_must_be_true": {
+      "when": "a composite field given an object with one part of it, set to false",
+      "recordings": [
+        "validate/validate.composite.sub.false"
+      ],
+      "placeholders": [
+        "part",
+        "field"
+      ],
+      "message": "Composite subfield \"{part}\" must be set to true in groupBy for \"{field}\"",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "multiple_subfields": {
+      "when": "a composite field given an object with two or more of its parts, each set to true",
+      "recordings": [
+        "two/two.probe.fullname.samekey"
+      ],
+      "placeholders": [],
+      "message": "You cannot provide multiple subfields in one GroupByInput, split them into multiple GroupByInput",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "nested_field_not_found": {
+      "when": "a many-to-one relation given an object with no key (named `undefined`) or with one key that is no field of the target object, set to true",
+      "recordings": [
+        "relations/rel.opp.nested.unknown",
+        "relations/rel.opp.owner.empty"
+      ],
+      "placeholders": [
+        "field",
+        "object"
+      ],
+      "message": "Nested field \"{field}\" not found in target object \"{object}\"",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "relation_of_relation": {
+      "when": "a many-to-one relation given an object with one key that is a many-to-one relation of the target object, given an object",
+      "recordings": [
+        "validate/validate.rel.ofrel",
+        "relations/rel.opp.company.accountOwner",
+        "relations/rel.opp.poc.company.name"
+      ],
+      "placeholders": [
+        "field",
+        "object"
+      ],
+      "message": "Cannot group by a relation field of the relation field: \"{field}\" is a relation field of \"{object}\"",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "filter_in_empty": {
+      "when": "a filter field given `in: []`, the one thing wrong with the filter (the engine's compiler refuses it by name)",
+      "recordings": [
+        "filter/filter.stage.in.empty"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Invalid filter value for field {field}. Expected non-empty array",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "Invalid filter value",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "filter_unknown_field": {
+      "when": "a filter key that is no field of the object and no and / or / not, the one thing wrong with the filter",
+      "recordings": [
+        "filter/filter.unknown.field"
+      ],
+      "placeholders": [
+        "field",
+        "object"
+      ],
+      "message": "Object {object} doesn't have any \"{field}\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+      "extensions": {
+        "subCode": "INVALID_ARGS_FILTER",
+        "userFriendlyMessage": "Invalid filter : {object} object doesn't have any \"{field}\" field.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_unknown_value": {
+      "when": "a grouped scalar field given a text that is no direction word",
+      "recordings": [
+        "validate/validate.order.badDir"
+      ],
+      "placeholders": [
+        "value"
+      ],
+      "message": "Unknown orderBy value: {value}",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_unknown_field": {
+      "when": "an `orderBy` key that is no field of the object (a join column is none)",
+      "recordings": [
+        "validate/validate.order.unknown",
+        "order/order.opp.ownerId.order"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Cannot orderBy unknown field: {field}.",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_not_grouped": {
+      "when": "a scalar field of the object that is not grouped, given a direction word",
+      "recordings": [
+        "validate/validate.order.notgrouped"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Cannot order by a field that is not an aggregate nor in groupBy criteria: {field}.",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_not_grouped_part": {
+      "when": "a part of a composite field that is not grouped, given a direction word; a grouped date given an object with no granularity",
+      "recordings": [
+        "validate/validate.order.other.dim",
+        "order/order.opp.closeDate.MONTH.nogran",
+        "who/who.company.linkedin.notgrouped.admin",
+        "who/who.company.linkedin.notgrouped.demo",
+        "who/who.company.linkedin.notgrouped.guest",
+        "who/who.company.linkedin.notgrouped.key",
+        "who/who.company.linkedin.notgrouped.member",
+        "who/who.company.linkedin.order.admin",
+        "who/who.company.linkedin.order.demo",
+        "who/who.company.linkedin.order.guest",
+        "who/who.company.linkedin.order.key",
+        "who/who.company.linkedin.order.member"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: {field}",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_date_granularity": {
+      "when": "a grouped date ordered by `{orderBy, granularity}` with a granularity that is not the grouping's",
+      "recordings": [
+        "validate/validate.order.date.nogran"
+      ],
+      "placeholders": [
+        "granularity"
+      ],
+      "message": "Cannot order by a date granularity that is not in groupBy criteria: {granularity}",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "order_unknown_aggregate": {
+      "when": "`aggregate: {<name>: Dir}` with a name that is no aggregate of the object",
+      "recordings": [
+        "validate/validate.order.notgrouped.agg"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Unknown aggregate field: {field}",
+      "extensions": {
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "duplicate_root": {
+      "when": "two root fields of a document that are the same group-by field (aliases do not matter): the document is refused before any root runs",
+      "recordings": [
+        "validate/validate.dup.root"
+      ],
+      "placeholders": [
+        "root"
+      ],
+      "scope": "document",
+      "message": "Duplicate root resolver: \"{root}\"",
+      "extensions": {
         "code": "BAD_USER_INPUT"
       }
     }

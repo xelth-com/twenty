@@ -238,7 +238,7 @@ impl Executor<'_> {
                     );
                     related.push(self.object_use(target_object, inner, Vec::new())?);
                 }
-                NodeItem::Typename { .. } => {}
+                NodeItem::Typename { .. } | NodeItem::Null { .. } => {}
             }
         }
         Ok(used)

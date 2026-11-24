@@ -29,6 +29,10 @@ use uuid::Uuid;
 const WORKSPACE: u128 = 0x2020_2020_1c25_4d02_bf25_6aec_cf7e_a419;
 const OPP: u128 = 0x3000;
 const COMPANY: u128 = 0x4000;
+const MEMBER: u128 = 0x5000;
+const PERSON: u128 = 0x6000;
+const PROBE: u128 = 0x7000;
+const TURN: u128 = 0x8000;
 
 fn field(name: &str, field_type: FieldType) -> FieldMetadata {
     FieldMetadata {
@@ -62,13 +66,27 @@ fn workspace() -> WorkspaceMetadata {
         {"id": "2", "value": "MEETING", "label": "Meeting", "position": 1},
         {"id": "3", "value": "CUSTOMER", "label": "Customer", "position": 2}
     ]));
-    let mut company = field("company", FieldType::Relation);
-    company.relation = Some(RelationInfo {
-        relation_type: Some(RelationType::ManyToOne),
-        target_object_id: Some(Uuid::from_u128(COMPANY)),
-        target_field_id: None,
-        morph_id: None,
-    });
+    let to_one = |name: &str, target: u128| {
+        let mut relation = field(name, FieldType::Relation);
+        relation.relation = Some(RelationInfo {
+            relation_type: Some(RelationType::ManyToOne),
+            target_object_id: Some(Uuid::from_u128(target)),
+            target_field_id: None,
+            morph_id: None,
+        });
+        relation
+    };
+    let system = || {
+        vec![
+            field("id", FieldType::Uuid),
+            field("position", FieldType::Position),
+            field("deletedAt", FieldType::DateTime),
+        ]
+    };
+    let with = |mut base: Vec<FieldMetadata>, more: Vec<FieldMetadata>| {
+        base.extend(more);
+        base
+    };
     WorkspaceMetadata::new(
         Uuid::from_u128(WORKSPACE),
         vec![
@@ -85,20 +103,69 @@ fn workspace() -> WorkspaceMetadata {
                     field("closeDate", FieldType::DateTime),
                     field("birthday", FieldType::Date),
                     field("deletedAt", FieldType::DateTime),
-                    company,
+                    field("searchVector", FieldType::TsVector),
+                    field("createdBy", FieldType::Actor),
+                    to_one("company", COMPANY),
+                    to_one("owner", MEMBER),
+                    to_one("pointOfContact", PERSON),
                 ],
             ),
             object(
                 COMPANY,
                 "company",
                 "companies",
-                vec![
-                    field("id", FieldType::Uuid),
-                    field("name", FieldType::Text),
-                    field("position", FieldType::Position),
-                    field("deletedAt", FieldType::DateTime),
-                ],
+                with(
+                    system(),
+                    vec![
+                        field("name", FieldType::Text),
+                        field("linkedinLink", FieldType::Links),
+                        field("createdBy", FieldType::Actor),
+                        to_one("accountOwner", MEMBER),
+                    ],
+                ),
             ),
+            object(
+                MEMBER,
+                "workspaceMember",
+                "workspaceMembers",
+                with(system(), vec![field("name", FieldType::FullName)]),
+            ),
+            object(
+                PERSON,
+                "person",
+                "people",
+                with(
+                    system(),
+                    vec![
+                        field("jobTitle", FieldType::Text),
+                        to_one("company", COMPANY),
+                    ],
+                ),
+            ),
+            object(
+                PROBE,
+                "eckProbe",
+                "eckProbes",
+                with(
+                    system(),
+                    vec![
+                        field("name", FieldType::Text),
+                        field("fFullName", FieldType::FullName),
+                        field("fRawJson", FieldType::RawJson),
+                        field("fFiles", FieldType::Files),
+                        field("fMorphRelation", FieldType::MorphRelation),
+                    ],
+                ),
+            ),
+            ObjectMetadata {
+                is_system: true,
+                ..object(
+                    TURN,
+                    "agentTurn",
+                    "agentTurns",
+                    with(system(), vec![field("createdAt", FieldType::DateTime)]),
+                )
+            },
         ],
     )
 }
@@ -683,10 +750,9 @@ fn what_is_not_decided_is_refused_and_what_the_reference_refuses_is_answered() {
         );
         assert_eq!(f.object_reads(), 0);
         assert!(f.store.reads.lock().unwrap().is_empty());
-        // what is still refused by name (a position, an order by another field, an aggregate of several columns): before any store call
+        // what is still refused by name (an order by a field of no recorded kind, an aggregate of several columns): before any store call
         for (q, code) in [
-            ("{ opportunitiesGroupBy(groupBy: [{position: true}]) { totalCount } }", "group-by (dimension)"),
-            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{position: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
             ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesAmount } }", "group-by (aggregate)"),
         ] {
             match execute(&f, q, json!({})).await {
@@ -1414,7 +1480,7 @@ fn what_the_reference_refuses_in_a_date_input_is_answered_word_for_word() {
 }
 
 /// What no recording shows is refused by name, before any store call: NONE of an instant (the microsecond), an offset as a zone,
-/// an empty or null zone, a week start that is no weekday, a plain false, an input with a key of another kind, `deletedAt`.
+/// an empty or null zone, a week start that is no weekday, a plain false, an input with a key of another kind.
 #[test]
 fn the_date_inputs_no_recording_shows_are_refused_by_name() {
     run(async {
@@ -1459,10 +1525,6 @@ fn the_date_inputs_no_recording_shows_are_refused_by_name() {
             (
                 json!({"birthday": {"granularity": "DAY", "timeZone": "Mars/Phobos"}}),
                 "group-by (date)",
-            ),
-            (
-                json!({"deletedAt": {"granularity": "DAY", "timeZone": "UTC"}}),
-                "group-by (dimension)",
             ),
         ] {
             f.reset_counts();
@@ -1593,11 +1655,12 @@ fn the_date_groups_are_ordered_by_the_calendar_and_by_the_place_of_their_names()
         // the cut: two groups of the calendar, told apart at the cut
         let gs = groups(&f, DATES, ordered("MONTH", "DescNullsLast", 2)).await;
         assert_eq!(values(&gs), [json!("2027-01-01"), json!("2026-12-01")]);
-        // the forms no recording shows: no granularity, another granularity, a plain direction
+        // the forms no recording shows: a key besides `orderBy` and `granularity`, a word that is no direction
+        // (no granularity and another granularity are rule 19's sentences, a plain direction is served: stage 2c)
         for order_by in [
-            json!([{"closeDate": {"orderBy": "AscNullsFirst"}}]),
-            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "YEAR"}}]),
-            json!([{"closeDate": "AscNullsFirst"}]),
+            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "MONTH", "x": 1}}]),
+            json!([{"closeDate": {"orderBy": "Sideways", "granularity": "MONTH"}}]),
+            json!([{"closeDate": "Sideways"}]),
         ] {
             let mut request = ordered("MONTH", "AscNullsFirst", 10);
             request["orderBy"] = order_by.clone();
@@ -1966,7 +2029,8 @@ fn the_groups_are_ordered_by_an_aggregate_the_selection_does_not_hold() {
         let select = text.split(" FROM ").next().unwrap_or_default().to_owned();
         assert!(select.contains("data.`amount` AS `amount`"), "{text}");
         assert!(!select.contains("name"), "{text}");
-        // a name that is no aggregate of the object is refused by name
+        // a name that is no aggregate of the object but looks like one (the reference's schema has `sum` of other fields) is refused by
+        // name; one that looks like none is the reference's sentence (`validate.order.notgrouped.agg`)
         match execute(&f, KINDS, by("sumNope", "AscNullsFirst", 10)).await {
             Err(ExecError::Unsupported(m)) => {
                 assert!(m.starts_with("group-by (group-order)"), "{m}")
@@ -2019,6 +2083,402 @@ fn the_zone_names_of_the_two_lists_are_told_apart() {
                 other => panic!("{zone}: {other:?}"),
             }
             assert!(f.store.reads.lock().unwrap().is_empty(), "{zone}");
+        }
+    });
+}
+
+// ---- stage 2c ---------------------------------------------------------------------------------------------------------------------
+
+fn recording(rel: &str) -> Value {
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contract/v2.59.3/group-by");
+    serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{rel}.json"))).unwrap())
+        .unwrap()
+}
+
+/// The reference's refusals, replayed from their recordings: the root `null`, the one error word for word, no store call.
+async fn answered_as_recorded(f: &Fixture, rels: &[&str]) {
+    for rel in rels {
+        let rec = recording(rel);
+        let query = rec["request"]["query"].as_str().unwrap();
+        f.reset_counts();
+        let executed = execute(f, query, rec["request"]["variables"].clone())
+            .await
+            .unwrap_or_else(|e| panic!("{rel}: {e:?}"));
+        assert_eq!(
+            serde_json::to_string(&executed.data).unwrap(),
+            serde_json::to_string(&rec["response"]["body"]["data"]).unwrap(),
+            "{rel}"
+        );
+        assert_eq!(
+            serde_json::to_string(&executed.errors).unwrap(),
+            serde_json::to_string(&json!([rec["response"]["body"]["errors"][0].clone()])).unwrap(),
+            "{rel}"
+        );
+        assert!(f.store.reads.lock().unwrap().is_empty(), "{rel}");
+    }
+}
+
+/// Section 4 of the observation, the sentences of the grouping: a composite's parts, the fields that cannot be grouped, a morph
+/// relation, a relation's sub-field that is no field or is itself a relation, and the text given a date input.
+#[test]
+fn the_sentences_of_the_grouping_are_answered_word_for_word() {
+    run(async {
+        let f = fixture().await;
+        answered_as_recorded(
+            &f,
+            &[
+                "validate/validate.composite.sub.false",
+                "validate/validate.composite.unknown.sub",
+                "two/two.probe.fullname.samekey",
+                "validate/validate.date.on.nondate",
+                "validate/validate.id",
+                "validate/validate.position",
+                "validate/validate.deletedAt",
+                "validate/validate.searchVector",
+                "validate/validate.fRawJson",
+                "validate/validate.fFiles",
+                "validate/validate.rel.morph",
+                "relations/rel.probe.fMorph",
+                "validate/validate.rel.ofrel",
+                "relations/rel.opp.company.accountOwner",
+                "relations/rel.opp.poc.company.name",
+                "relations/rel.opp.nested.unknown",
+                "relations/rel.opp.owner.empty",
+            ],
+        )
+        .await;
+        // what no recording settles stays refused by name: the sentences that leak the server (a composite or a relation as a
+        // Boolean), a relation's real sub-field (a join), two keys of which one is no part, a part given a text
+        for (q, code) in [
+            ("{ opportunitiesGroupBy(groupBy: [{amount: true}]) { totalCount } }", "group-by (dimension)"),
+            ("{ opportunitiesGroupBy(groupBy: [{company: true}]) { totalCount } }", "group-by (relation)"),
+            ("{ opportunitiesGroupBy(groupBy: [{company: {name: true}}]) { totalCount } }", "group-by (relation)"),
+            ("{ opportunitiesGroupBy(groupBy: [{company: {nope: true, name: true}}]) { totalCount } }", "group-by (relation)"),
+            ("{ opportunitiesGroupBy(groupBy: [{amount: {nope: true, currencyCode: true}}]) { totalCount } }", "group-by (dimension)"),
+            ("{ opportunitiesGroupBy(groupBy: [{amount: {currencyCode: \"x\"}}]) { totalCount } }", "group-by (dimension)"),
+        ] {
+            f.reset_counts();
+            match execute(&f, q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => assert!(m.starts_with(code), "{q}: {m}"),
+                other => panic!("{q}: {other:?}"),
+            }
+            assert!(f.store.reads.lock().unwrap().is_empty());
+        }
+    });
+}
+
+/// Rule 19: the refusals of `orderBy`, word for word, before the permission check - a caller who may read nothing is answered the same.
+#[test]
+fn the_order_refusals_are_answered_word_for_word_before_permission() {
+    run(async {
+        let f = fixture().await;
+        let rels = [
+            "validate/validate.order.badDir",
+            "validate/validate.order.date.nogran",
+            "validate/validate.order.notgrouped.agg",
+            "validate/validate.order.notgrouped",
+            "validate/validate.order.other.dim",
+            "validate/validate.order.unknown",
+            "order/order.opp.closeDate.MONTH.nogran",
+            "order/order.opp.ownerId.order",
+            "who/who.company.linkedin.notgrouped.admin",
+            "who/who.company.linkedin.order.admin",
+        ];
+        answered_as_recorded(&f, &rels).await;
+        // the same for a caller who may read nothing: the order check comes before permission
+        let audit = Mutex::new(Vec::new());
+        for rel in [
+            "who/who.company.linkedin.notgrouped.demo",
+            "who/who.company.linkedin.order.demo",
+        ] {
+            let rec = recording(rel);
+            f.reset_counts();
+            let executed = execute_as(
+                &f,
+                rec["request"]["query"].as_str().unwrap(),
+                json!({}),
+                &computed(&f, &[]),
+                &audit,
+            )
+            .await
+            .unwrap_or_else(|e| panic!("{rel}: {e:?}"));
+            assert_eq!(
+                serde_json::to_string(&executed.errors).unwrap(),
+                serde_json::to_string(&json!([rec["response"]["body"]["errors"][0].clone()]))
+                    .unwrap(),
+                "{rel}"
+            );
+            assert!(f.store.reads.lock().unwrap().is_empty(), "{rel}");
+        }
+        // two things wrong, or a form no recording shows: refused by name
+        for (q, code) in [
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: AscNullsFirst}, {nope: AscNullsFirst}]) { totalCount } }", "group-by (validation-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: Sideways}]) { totalCount } }", "group-by (group-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{aggregate: {totalCount: Sideways}}]) { totalCount } }", "group-by (group-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{createdBy: {nope: AscNullsFirst}}]) { totalCount } }", "group-by (group-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{closeDate: {granularity: MONTH, timeZone: \"UTC\"}}], orderBy: [{closeDate: {orderBy: AscNullsFirst, granularity: year}}]) { totalCount } }", "group-by (group-order)"),
+        ] {
+            f.reset_counts();
+            match execute(&f, q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => assert!(m.starts_with(code), "{q}: {m}"),
+                other => panic!("{q}: {other:?}"),
+            }
+            assert!(f.store.reads.lock().unwrap().is_empty());
+        }
+    });
+}
+
+/// `validate.order.date.plain`: a plain direction on a date is accepted and orders the buckets as the calendar.
+#[test]
+fn a_plain_direction_on_a_date_orders_the_buckets() {
+    run(async {
+        let f = fixture().await;
+        add_dated(
+            &f,
+            &[
+                "2026-12-31T23:59:59.999999Z".to_owned(),
+                "2026-11-24T17:05:34.240000Z".to_owned(),
+                "2027-01-03T10:00:00.000000Z".to_owned(),
+            ],
+        )
+        .await;
+        let ordered = |granularity: &str, word: &str| {
+            json!({"groupBy": {"closeDate": {"granularity": granularity, "timeZone": "UTC"}},
+                   "orderBy": [{"closeDate": word}], "filter": dated_and_one_undated(), "limit": 10})
+        };
+        let values = |gs: &[Value]| -> Vec<Value> {
+            gs.iter()
+                .map(|g| g["groupByDimensionValues"][0].clone())
+                .collect()
+        };
+        let gs = groups(&f, DATES, ordered("MONTH", "AscNullsFirst")).await;
+        assert_eq!(
+            values(&gs),
+            [
+                json!(null),
+                json!("2026-11-01"),
+                json!("2026-12-01"),
+                json!("2027-01-01")
+            ]
+        );
+        let gs = groups(&f, DATES, ordered("YEAR", "DescNullsLast")).await;
+        assert_eq!(
+            values(&gs),
+            [json!("2027-01-01"), json!("2026-01-01"), json!(null)]
+        );
+        // the names of the "of the" granularities: no recording orders them by a plain direction
+        match execute(&f, DATES, ordered("DAY_OF_THE_WEEK", "AscNullsFirst")).await {
+            Err(ExecError::Unsupported(m)) => {
+                assert!(m.starts_with("group-by (group-order)"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+    });
+}
+
+/// `validate.empty.*`, `validate.composite.noSub`: no grouping is one group of every row with no dimension value.
+#[test]
+fn an_empty_grouping_is_one_group_of_every_row() {
+    run(async {
+        let f = fixture().await;
+        for rel in [
+            "validate/validate.empty.list",
+            "validate/validate.empty.obj",
+            "validate/validate.empty.objnotlist",
+            "validate/validate.composite.noSub",
+        ] {
+            let rec = recording(rel);
+            f.reset_counts();
+            let executed = execute(&f, rec["request"]["query"].as_str().unwrap(), json!({}))
+                .await
+                .unwrap_or_else(|e| panic!("{rel}: {e:?}"));
+            assert!(executed.errors.is_empty(), "{rel}: {:?}", executed.errors);
+            // the recorded answer holds the 150 rows of its day; the fixture holds 17 live opportunities
+            let mut expected = rec["response"]["body"]["data"].clone();
+            expected["opportunitiesGroupBy"][0]["totalCount"] = json!(17);
+            assert_eq!(
+                serde_json::to_string(&executed.data).unwrap(),
+                serde_json::to_string(&expected).unwrap(),
+                "{rel}"
+            );
+            assert_eq!(f.object_reads(), 1, "{rel}");
+        }
+        // with a filter, the rows it matches
+        let executed = execute(
+            &f,
+            "{ opportunitiesGroupBy(groupBy: [], filter: {stage: {eq: NEW}}) { totalCount groupByDimensionValues } }",
+            json!({}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            executed.data,
+            json!({"opportunitiesGroupBy": [{"totalCount": 12, "groupByDimensionValues": []}]})
+        );
+        // what no recording shows is refused by name: records, aggregates, an order, no row at all, an empty entry beside others
+        for q in [
+            "{ opportunitiesGroupBy(groupBy: [], orderByForRecords: [{position: AscNullsFirst}]) { totalCount edges { node { id } } } }",
+            "{ opportunitiesGroupBy(groupBy: []) { totalCount sumAmountAmountMicros } }",
+            "{ opportunitiesGroupBy(groupBy: [], orderBy: [{aggregate: {totalCount: AscNullsFirst}}]) { totalCount } }",
+            "{ opportunitiesGroupBy(groupBy: [], filter: {name: {eq: \"nobody\"}}) { totalCount groupByDimensionValues } }",
+            "{ opportunitiesGroupBy(groupBy: [{}, {}]) { totalCount } }",
+            "{ opportunitiesGroupBy(groupBy: [{stage: true}, {}]) { totalCount } }",
+            "{ opportunitiesGroupBy(groupBy: []) { totalCount pageInfo { hasNextPage } } }",
+        ] {
+            match execute(&f, q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by ("), "{q}: {m}"),
+                other => panic!("{q}: {other:?}"),
+            }
+        }
+    });
+}
+
+/// Rule 2 / decision 6: a field a node or `pageInfo` does not have is `null`; `edges { <unknown> }` is a recorded failure and stays
+/// refused, and the list keeps refusing the unknown field of a node.
+#[test]
+fn an_unknown_field_of_a_node_or_of_pageinfo_is_null() {
+    run(async {
+        let f = fixture().await;
+        let one_group = "groupBy: {stage: true}, filter: {stage: {eq: MEETING}}, orderByForRecords: [{position: AscNullsFirst}], limit: 5";
+        let q = format!("{{ opportunitiesGroupBy({one_group}) {{ totalCount edges {{ node {{ id nope company {{ nope }} }} }} pageInfo {{ nope hasNextPage }} }} }}");
+        let gs = groups(&f, &q, json!({})).await;
+        assert_eq!(gs.len(), 1);
+        let edges = gs[0]["edges"].as_array().unwrap();
+        assert_eq!(edges.len(), 3);
+        for edge in edges {
+            let node = edge["node"].as_object().unwrap();
+            assert_eq!(node.keys().collect::<Vec<_>>(), ["id", "nope", "company"]);
+            assert_eq!(node["nope"], Value::Null);
+        }
+        // deal 21 has a company: the unknown field of the related record is null as well
+        assert_eq!(edges[0]["node"]["company"], json!({"nope": null}));
+        assert_eq!(edges[1]["node"]["company"], Value::Null);
+        assert_eq!(
+            gs[0]["pageInfo"],
+            json!({"nope": null, "hasNextPage": false})
+        );
+        // what is still refused by name: an unknown field of an edge (the reference fails), one with a selection, in the list
+        for q in [
+            format!("{{ opportunitiesGroupBy({one_group}) {{ edges {{ nope }} }} }}"),
+            format!("{{ opportunitiesGroupBy({one_group}) {{ edges {{ node {{ nope {{ id }} }} }} }} }}"),
+            "{ opportunities { edges { node { nope } } } }".to_owned(),
+        ] {
+            match execute(&f, &q, json!({})).await {
+                Err(ExecError::Unsupported(_)) => {}
+                other => panic!("{q}: {other:?}"),
+            }
+        }
+    });
+}
+
+/// `who.agentTurn.groupby.*`: an object denied to every caller is answered the permission refusal of the reference, before any store
+/// call, though its records are not served here; a request that is not valid, or no gate, stays refused by name.
+#[test]
+fn a_denied_object_is_answered_the_permission_refusal() {
+    run(async {
+        let f = fixture().await;
+        let intrinsics = Intrinsics::builtin().unwrap();
+        let mut universal: HashMap<Uuid, String> = f
+            .workspace
+            .objects()
+            .iter()
+            .map(|o| (o.id, format!("{}Universal", o.name_singular)))
+            .collect();
+        universal.insert(
+            Uuid::from_u128(TURN),
+            "63697477-8606-415e-86cb-be078d7fcf7e".to_owned(),
+        );
+        let mut options = f.options.clone();
+        options.served.remove(&Uuid::from_u128(TURN));
+        let rec = recording("who/who.agentTurn.groupby.admin");
+        let query = rec["request"]["query"].as_str().unwrap().to_owned();
+        let run_as = |query: String, with_gate: bool| {
+            let (f, options, universal, intrinsics) = (&f, &options, &universal, &intrinsics);
+            async move {
+                let computed = computed(f, &[OPP]);
+                let audit = Mutex::new(Vec::new());
+                let gate = Gate {
+                    computed: &computed,
+                    enforcement: intrinsics.enforcement(),
+                    universal,
+                    caller: CallerKind::Session,
+                    audit: Some(&audit),
+                };
+                let document = parse(&query).expect("parses");
+                let classify_options = ClassifyOptions {
+                    max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
+                    record_derived_static_fields: &["search"],
+                };
+                let Classification::Records(request) =
+                    classify(&document, None, &f.workspace, &classify_options)
+                else {
+                    panic!("not a record request: {query}");
+                };
+                let executor = Executor {
+                    store: &f.store,
+                    workspace: &f.workspace,
+                    options,
+                    gate: with_gate.then_some(&gate),
+                };
+                executor.execute(&request, &document, &Map::new()).await
+            }
+        };
+        f.reset_counts();
+        let executed = run_as(query.clone(), true).await.expect("answered");
+        assert_eq!(executed.data, rec["response"]["body"]["data"]);
+        assert_eq!(
+            serde_json::to_string(&executed.errors).unwrap(),
+            serde_json::to_string(&json!([rec["response"]["body"]["errors"][0].clone()])).unwrap()
+        );
+        assert!(f.store.reads.lock().unwrap().is_empty());
+        // no gate: the object is not served, refused by name
+        match run_as(query, false).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.contains("not served natively"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        // a request with its own validation error beside the denial: which the reference reports first was never recorded
+        let bad = "{ agentTurnsGroupBy(groupBy: [{nope: true}]) { totalCount } }".to_owned();
+        match run_as(bad, true).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.contains("not served natively"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    });
+}
+
+/// `filter.stage.in.empty`, `filter.unknown.field`: the two sentences of the list's filter that the recordings give and that name no
+/// database; the two that show the database's own error (`filter.wrong.enum`, `filter.wrong.type`) are never copied.
+#[test]
+fn the_filter_sentences_that_name_no_database_are_answered_and_the_others_are_not() {
+    run(async {
+        let f = fixture().await;
+        answered_as_recorded(
+            &f,
+            &[
+                "filter/filter.stage.in.empty",
+                "filter/filter.unknown.field",
+            ],
+        )
+        .await;
+        for rel in ["filter/filter.wrong.enum", "filter/filter.wrong.type"] {
+            let rec = recording(rel);
+            f.reset_counts();
+            match execute(&f, rec["request"]["query"].as_str().unwrap(), json!({})).await {
+                Err(ExecError::Unsupported(_)) => {}
+                other => panic!("{rel}: {other:?}"),
+            }
+            assert!(f.store.reads.lock().unwrap().is_empty(), "{rel}");
+        }
+        // two things wrong with the filter: which the reference reports is not recorded
+        for filter in [
+            "{nope: {eq: \"x\"}, stage: {in: []}}",
+            "{stage: {in: []}, name: {startsWith: \"x\"}}",
+        ] {
+            let q = format!("{{ opportunitiesGroupBy(groupBy: [{{stage: true}}], filter: {filter}, limit: 30) {{ totalCount }} }}");
+            match execute(&f, &q, json!({})).await {
+                Err(ExecError::Unsupported(_)) => {}
+                other => panic!("{filter}: {other:?}"),
+            }
         }
     });
 }
