@@ -216,6 +216,7 @@ const main = async () => {
       const live = { case: rec.case, request: rec.request, response: { status: theirs.status, body: decodeCursors(theirs.body) } };
       let how;
       try { how = classify(live); } catch (e) { how = { class: row.class, groupsOrdered: true, recordsOrdered: true, why: `not classified: ${e.message}` }; }
+      how = { ...how, rest: rec.request?.method === 'GET' };
       result.liveClass = how.class;
       const cmp = compare(live.response, { status: ours.status, body: ours.body }, how);
       result.outcome = cmp.outcome;

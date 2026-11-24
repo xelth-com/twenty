@@ -290,3 +290,26 @@ test('item 5: the cursors of a page are the cursors of its first and last edges,
   off.pageInfo.endCursor = 'not-a-cursor-of-the-page';
   assert.equal(compare(rec.response, ok('opportunitiesGroupBy', [off]), how).outcome, 'different');
 });
+
+test('a REST refusal is HTTP 404 in the gateway body, a GraphQL refusal is HTTP 200: nothing else is a refusal', () => {
+  const rest = { status: 400, body: { statusCode: 400, error: 'BadRequestException', messages: ['x'] } };
+  const withStatus = (status, over = {}) => ({ ...refusal(over), status });
+  // the exact REST envelope: refused
+  const r = compare(rest, withStatus(404), { class: 'A', rest: true });
+  assert.equal(r.outcome, 'refused');
+  assert.match(r.reason, /group-by/);
+  // a REST refusal with 200, with a second error, with another message shape or with more keys: different
+  const wrong = [
+    ['REST with 200', withStatus(200)],
+    ['REST with a second error', withStatus(404, { errors: [...refusal().body.errors, { message: 'another', extensions: { code: 'X' } }] })],
+    ['REST with an extra key in the error', withStatus(404, { errors: [{ message: 'not served natively: x', extensions: { code: 'eck_unsupported' }, path: ['a'] }] })],
+    ['REST with an extra key in extensions', withStatus(404, { errors: [{ message: 'not served natively: x', extensions: { code: 'eck_unsupported', more: 1 } }] })],
+    ['REST with another message', withStatus(404, { errors: [{ message: 'nope', extensions: { code: 'eck_unsupported' } }] })],
+    ['REST with data', withStatus(404, { data: {} })],
+    ['REST with a 500', withStatus(500)],
+  ];
+  for (const [what, ours] of wrong) assert.equal(compare(rest, ours, { class: 'A', rest: true }).outcome, 'different', what);
+  // a GraphQL refusal with 404: different; with 200: refused
+  assert.equal(compare(ok('x', board()), withStatus(404), C).outcome, 'different');
+  assert.equal(compare(ok('x', board()), withStatus(200), C).outcome, 'refused');
+});

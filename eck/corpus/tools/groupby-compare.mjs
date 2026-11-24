@@ -285,13 +285,19 @@ export const decodeCursors = (body) => {
  * 200, exactly one error with the code `eck_unsupported` and a non-empty reason, `data` null, and no other key. Anything else - a 500
  * that carries the code, a partial `data`, a second error, an empty reason - is an answer, and is compared as one.
  */
-export const refusalByName = (response) => {
+export const refusalByName = (response, { rest = false } = {}) => {
   const b = response?.body;
-  if (response?.status !== 200 || !b || typeof b !== 'object' || Array.isArray(b)) return null;
+  // a GraphQL path answers a refusal with HTTP 200; a REST path (not /graphql, not /metadata) with 404, in the very same body (the
+  // gateway's `no_upstream`: `native::refusal`, whose one error holds exactly `message` ("not served natively: <reason>") and `extensions.code`)
+  if (response?.status !== (rest ? 404 : 200) || !b || typeof b !== 'object' || Array.isArray(b)) return null;
   if (text(Object.keys(b).sort()) !== text(['data', 'errors']) || b.data !== null) return null;
   if (!Array.isArray(b.errors) || b.errors.length !== 1) return null;
   const e = b.errors[0];
   if (e?.extensions?.code !== 'eck_unsupported' || typeof e.message !== 'string' || e.message.trim() === '') return null;
+  if (rest) {
+    if (text(Object.keys(e).sort()) !== text(['extensions', 'message']) || text(Object.keys(e.extensions).sort()) !== text(['code'])) return null;
+    if (!e.message.startsWith('not served natively: ') || e.message.length === 'not served natively: '.length) return null;
+  }
   return e.message;
 };
 
@@ -423,11 +429,12 @@ const compareGroups = (prefix, eg, ag, how) => {
  *   expected, actual: { status, body }
  *   how: the result of `classify` (the class, the order flags, the ties of the groups and of the records, per root), or just
  *        { groupsOrdered, recordsOrdered } or { class } (B = both ordered, C = groups unordered, D = records unordered)
+ * `how.rest` marks a REST request: its refusal by name is HTTP 404 in the gateway's own body (and only that is one).
  * Every root of `data` is compared, and every key outside `data`. Outcome: `refused` (ours refused by name, in the full envelope: never
  * equal, never different), `equal`, or `different` with the differences listed.
  */
 export const compare = (expected, actual, how = {}) => {
-  const reason = refusalByName(actual);
+  const reason = refusalByName(actual, { rest: how.rest === true });
   if (reason !== null) return { outcome: 'refused', reason, differences: [] };
   const eb = decodeCursors(expected?.body);
   const ab = decodeCursors(actual?.body);

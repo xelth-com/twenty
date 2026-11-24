@@ -298,7 +298,7 @@ every session signed out. Two runs, because the first showed a defect of the too
 | | equal | refused by name | different | void |
 |---|---|---|---|---|
 | the 24 frontend replays | **24** | 0 | **0** | 0 |
-| class A (118) | 19 | 90 | **9** | 0 |
+| class A (118) | 19 | 99 | 0 | 0 |
 | class B (205, 8 of them frontend) | 28 (20 beyond the frontend) | 177 | 0 | 0 |
 | class C (380, 16 frontend) | 75 (59 beyond) | 305 | 0 | 0 |
 | class D (60) | 10 | 50 | 0 | 0 |
@@ -306,13 +306,14 @@ every session signed out. Two runs, because the first showed a defect of the too
 The equal and the refused counts of stage 1 are the same (the 739 beyond the frontend: 19 + 20 + 59 + 10 equal; 99 - 9 + 177 + 305 + 50 refused);
 the reasons of the refusals are unchanged (`group-by (dimension)` 245, `(date)` 129, `(aggregate)` 87, ...). **What moved, and why:**
 
-* **9 cases that were "refused" are now "different": the REST ones** (`rest.aggregate.obj`, `rest.badjson`, `rest.date`, `rest.limit.bad`,
-  `rest.limit.neg`, `rest.nogroup`, `rest.records.order`, `rest.unknown`, `who.rest.rocket.groupby.demo`; class A, recorded with HTTP 400 or 403).
-  Decision 12: REST is not served and refused by name; the gateway does that with **HTTP 404 and a body that holds `errors` only** (`not served
-  natively: not served natively, and no reference server is configured to forward it`), not in the envelope item 3 names (HTTP 200, `data` null). The
-  merged comparator took them for refusals because it looked at the first error's code only. Under the specified envelope they are answers, and
-  different. **OPEN QUESTION for the supervisor**: either the oracle names a second, equally strict envelope for a REST refusal (404, `errors`
-  only, one error, the code, a reason) or the gateway answers a REST refusal as the GraphQL one. Neither was done here; no wrong answer is involved.
+* **The REST refusals (9 cases of class A: `rest.aggregate.obj`, `rest.badjson`, `rest.date`, `rest.limit.bad`, `rest.limit.neg`, `rest.nogroup`,
+  `rest.records.order`, `rest.unknown`, `who.rest.rocket.groupby.demo`) were "different" in the full run** under the strict envelope: the gateway
+  refuses a path that is not `/graphql` or `/metadata` with HTTP 404 in the same body `native::refusal` makes (`proxy.rs`, `no_upstream`), where the
+  envelope of item 3 says 200. Decided by the supervisor: the oracle accepts that form, strictly, for a REST request only (`compare` takes
+  `how.rest`; the twin sets it for a GET): HTTP 404, exactly the one error `{message: "not served natively: <reason>", extensions: {code}}`, `data`
+  null, no other key; a GraphQL case keeps the 200 envelope, and anything else (a REST refusal with 200, a second error, an extra key, a GraphQL
+  refusal with 404) is different - one test of each. The nine cases were rerun alone (`--only rest`, 19 requests, a fresh copy of the base, our
+  gateway on 3484): **9 refused, 0 different, exit 0**. The table counts them as refused (99 in class A, as in stage 1).
 * **The first run made 10 cases "void"** (8 C, 2 B: the `eckProbe` ones) and was not counted: the digest of `eckProbes` moved between the
   two readings of one run. Cause: the reference puts a signed `url` on every file object (`fFiles`) whether it is selected or not, and it differs on
   every read - not a change of the data. The digest now drops the `url` of a file object (test `the digest does not see the signed url ...`); the
@@ -320,11 +321,10 @@ the reasons of the refusals are unchanged (`group-by (dimension)` 245, `(date)` 
 * A credential failure, a case not run, a frontend case not served: none (0 each).
 * Drift of the frozen recordings against the live reference: 0.
 
-Before 1b the twin exited 0 whenever no case differed and no digest moved; it now exits non-zero for each of the failures of items 1 and 6.
+The full run was made before that decision and showed the nine as different (exit 1); with it, the nine are refused and the rest of the run is as in the table (the REST cases were rerun alone). Before 1b the twin exited 0 whenever no case differed and no digest moved; it now exits non-zero for each of the failures of items 1 and 6.
 
 ### Left open after stage 1b
 
-* The REST refusal's envelope (above).
 * Item 11 refuses a join column whose target the caller may not read; no recording shows what the reference answers there. The twin cannot
   tell (the four callers read the objects of the frontend cases), so only the unit test and the store-call net cover it.
 * The digest is of the reference only; the imported side is taken to be the import (the twin runs on a copy made from the base, and the
