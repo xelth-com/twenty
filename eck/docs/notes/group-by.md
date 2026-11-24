@@ -676,3 +676,103 @@ serving a `viewId` that names no view of the workspace in the store (and, with t
   node does not select (one recording); `countUniqueValues` of a date-time (the microseconds), of a composite (the concatenation), of a list.
 * The GraphQL-layer sentences with `locations` (`validate.syntax`, `validate.plural.unknown`) are not group-by rules and are not served.
 * The duplicate root for a list root, and the two filter sentences for a list: the same sentences are likely there (the same code), but no list recording holds them.
+
+## Stage 3 - the findings of the acceptance round (A to F)
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 3". **Status of this section: items B, C, D and the browser run of F are done and committed; item A is done in the tools and
+waits for its live run; item E and the live and full-verification parts of A and F are OPEN, because the tunnel to the reference (127.0.0.1:3411) was down for the whole of this
+stage (the list is at the end).** Each code change started from a test that failed on the code as merged.
+
+### B - a regression cannot pass green (`groupby-twin.mjs`, `groupby-verdict.mjs`)
+
+* The report names the reference it compared with: its origin and what it answers about itself (`GET /client-config`: status and a sha256 of the body; no credential). A stand-in
+  that answers from the frozen recordings shows in the report.
+* `--baseline <file>` (default `contract/v2.59.3/group-by/twin-baseline.json`): the cases that were equal in the last accepted run. A case of it that is run now and is not equal
+  (refused by name, different, void, not run, a credential failure) is a regression: a line `regression: ...` and a non-zero exit; on a run over every case a baseline case that is
+  not in the run at all fails too. `--write-baseline` writes the file only after a clean run of `--cases all` without `--only`; the supervisor commits it. **The file does not exist
+  yet: it needs one clean live run.**
+* Tests (`groupby-twin.test.mjs`, 4 new): the report holds the reference; a baseline case now refused fails (and a refusal elsewhere does not); a still-equal case passes; the
+  baseline is written by a clean full run only. They fail on the merged tool (no `reference`, no `regressions`, no baseline file).
+
+### A - an order key the answer does not show is not a tie (`groupby-compare.mjs`, `groupby-twin.mjs`)
+
+* The failing check (the reviewers' RC1) on the merged tools: `order.opp.agg.sum.asc` classified C, and its five groups in the reversed order compared **equal**.
+* Now a pair of neighbours is tied only when every key of the order is KNOWN for both and the values are the same. A key the answer does not show makes the pair "not tied": the
+  groups (and the records, for a key a node does not show) are compared in exact order. The classifier reports `unlearned` (the pairs left undecided).
+* The twin learns the keys: `learnRequest(rec)` makes the same document with `eckDims: groupByDimensionValues`, each missing aggregate as `eckKey<n>`, and in the node `eckId: id` and
+  each missing record key as `eckRec<n>` (a path as a nested selection), inserted into the source text by position and never reprinted (the parser does not tell an enum from a string).
+  It is one more read-only request to the reference as the same caller. `learnedFrom` pairs the groups by their dimension values and the edges by id (by position where those are not
+  shown); a second answer that is an error, partial or unpairable gives `null` and the order is compared exactly. The result carries `orderKeys: learned | not learnable`. The drift of the
+  frozen recording is measured with the live answer's ties where the recording does not show a key.
+* Tests: `groupby-compare.test.mjs` 5 new (the recorded case reversed is "different"; the learning request; ties known from learned values - a tied run is a set, every other position is
+  kept; a failed or partial learning leaves exact order; node keys by id), `groupby-twin.test.mjs` 3 new (the twin asks once more and the reversed groups are "different"; ties on the
+  learned key may stand either way; an error as second answer means exact order). The three twin tests fail on the merged twin (checked on a copy of it).
+* `twin-cases.json` was regenerated (`groupby-observe.mjs --part twin`, offline): the pinned classes of the recordings are now B 209 (was 205), C 401 (380), D 35 (60), A 118, E 27 - the
+  recordings that order by a key they do not show are no longer "records as a set" or "groups as a set". That is the move of the recorded classes behind stage 2c's counts "A 91/27,
+  B 164/41, C 254/126, D 10/50"; the live twin's counts by class are measured on the LIVE answer with the learned keys and are NOT measured yet.
+
+### C - dates near a boundary are refused, not guessed
+
+* `crm_core::group_by::date::bucket`: for a DATE_TIME with a zone and DAY, WEEK, MONTH, QUARTER or YEAR, the bucket of the instant must be the bucket two hours and a second
+  before it and two hours after it (`MARGIN_SECONDS` = 7200: a boundary exactly two hours away is not "more than two hours"); otherwise `group-by (date)`, "lies within two hours of a
+  <granularity> boundary". The probes use the port's own data; a probe outside 1970-2100 counts as near. One instant near a boundary refuses the whole request ("every instant of the
+  request"). Reason of the margin: the reference's tz database is the 2022a release and the port's is 2025b, and every rule change between them moves an offset by at most one hour.
+* **Fixed-offset zones are exempt (accepted by the supervisor).** A zone with no transition in 1970-2100 in the port's data (`UTC`, `Etc/*`, a zone of one offset such as
+  `Asia/Kolkata`) cannot have had a rule change that moves an offset, so no tz release can move its boundary: the margin is not asked of it (`ZoneOffsets::is_fixed`,
+  `ZoneInfo::is_fixed`).
+* **The "of the" names of a DATE_TIME are refused** (`group-by (date)`: "the reference names the date of its database's time zone, which no recording pins"); a DATE keeps them
+  (a DATE has no zone). They are served for a DATE_TIME only once a read-only probe of records whose instants lie within an hour of UTC midnight (both sides: 23:xx and 00:xx UTC)
+  shows the reference's database zone. **The probe is OPEN (no tunnel).**
+* **The zone list is re-derived by a test.** The derivation moved to `groupby-zones-lib.mjs` (the probe uses it; `probe-groupby-zones.mjs --unstable-only` recomputes the file), and
+  `groupby-zones.test.mjs` re-derives the `unstable` list from `crm-port/data/tail_tz.json` and compares it with the committed file; a second test builds made-up zones to show that a
+  one-off change in any year from 2022 to 2035 is seen (the old three sample years 2026, 2028, 2030 called such a zone stable). The derivation now compares 2021 with EVERY year 2022-2035
+  (the reviewers' F16-6): the one zone this added is `Pacific/Easter` (31 unstable names of 563; the 30 of stage 2b all stay).
+* Tests: `crm-exec` `group_by` - `the_date_buckets_are_the_ones_intl_computes` rewritten (`date_buckets.json` now carries, from `gen-date-buckets.mjs` with `Intl`, per case `near` per
+  instant and `fixed` per zone: of 77 zone cases 28 are fixed, 49 refuse as a whole request, 124 of the instants are near a boundary and 1,185 are served and equal to `Intl`),
+  `an_instant_near_a_bucket_boundary_is_refused_by_name` (exactly 2 h, and 2 h and a second, on both sides; a daylight-saving night; month, quarter and year; one near instant refusing
+  the others; UTC and `Etc/GMT+12` served), and `the_names_..._of_a_date_time_are_refused_until_the_database_zone_is_pinned`; two older tests and two of `crm-core` that used the names of
+  an instant were moved to a DATE. Before the fix: `group_by` 33 passed, 3 failed (the three new). After: `group_by` 36 pass, `crm-core` lib 195 pass.
+* Not measured (no tunnel): the live twin will now refuse more of the date cases that stage 2b served (125 of 129): those near a boundary, and every "of the" name of an instant.
+
+### D - `offsetForRecords` below 1
+
+A positive fraction whose whole part is 0 (0.5, 0.999) and a negative fraction are refused by name (`group-by (offset)`); 1.5 stays served as 1 (recorded). Test: three lines of
+`everything_else_is_refused_by_name_with_its_reason`; before the fix `crm-core` lib: 194 passed, 1 failed.
+
+### E - the cursor of a record whose order key the node does not select - OPEN
+
+Nothing done: it needs a read-only probe of the reference (an order by `name`, `createdAt` or an amount, with the cursor selected and the key not selected). The engine keeps refusing
+that shape by name (`group-by (records-order)`), as before.
+
+### F - the evidence
+
+* **The browser run** (`corpus/tools/groupby-browser.mjs`; report `docs/notes/group-by-browser/groupby-browser.json`; screenshots outside the repository, in
+  `C:\Users\Dmytro\twenty-crm-wt\wp070-shots-stage3`): a debug gateway of this branch (built after C and D, `cargo fmt` applied) on 127.0.0.1:3488 over a fresh copy of the base,
+  `ECK_CRM_STARTUP=on`, no upstream; two signed-in sessions of the demo user, each in its own browser profile; the store read by a third, independent HTTP sign-in with the LIST queries.
+  Every step reads the screen and checks it against the store.
+
+| step | result |
+|---|---|
+| 1 Opportunities "By Stage": five columns, the figure on top of each (16.4m, 13.1m, 37.8m, 31.1m, 7.7m = the sums), "By Stage - 150", the first ten cards of each column in the order of `position` | passes |
+| 2 a column scrolled to its next window: more cards, in `position` order; the request has `offsetForRecords` above 0 | passes |
+| 3 the board sorted by Name: the request orders by `name`, no group-by request refused, the first ten cards of each column are the first by name (and go up by `Intl`) | passes |
+| 4 a card dragged to another column | the board shows it there; **known gap, outside group-by**: the stock `UpdateOneOpportunity` is refused by name on the WRITE path - `not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does not hold this field's true values` - so the figures and the store keep the old stage; a minimal `updateOpportunity(stage)` IS served (a refusal, not a wrong answer; a write-path follow-up is cut) |
+| 5 the second session after it asks again (the page loaded again) | shows the card in its OLD column, because the write was refused: the same known gap |
+| 6 Tasks "By Status": three columns, the first ten cards of each in `position` order; the column figure set to "Count all" shows 1,050 / 525 / 225 = the counts | passes |
+| 7 All Tasks grouped by Status: the three groups; "Count all" beside each shows 1,050 / 525 / 225 | passes |
+
+  A known gap of the LIST path (not group-by): "Load more" in a grouped table asks the list for the next rows with a cursor (`after`) and the gateway refuses it by name ("cursor
+  pagination is not served"); the rows stay 24. Both gaps are in `knownGaps` of the report; with them the tool's exit code is 0. The console held the two list refusals and the
+  write refusal; the other refusals of the page's start-up (agent chat, connected accounts, a front component) are the known ones of `first-boot-without-node.md`. One earlier run lost
+  a page load in step 7 (the page did not render in 120 s; the next run was whole); the tool now has time limits on its closing calls.
+* **The full verification on the merged tree** (state replay, record replay, view twins, store-call net, first boot, the 763-case live twin): **NOT DONE** - see below.
+
+### What was run, and what is open
+
+* Run on the committed sources: `cargo fmt --all -- --check`; `crm-core` lib 195 and `document_fixtures` 3; `crm-exec` lib and `exec`; `crm-exec group_by` 36 (before the last test moves
+  and again as the last run before the disk stop); `node --test` of `groupby-compare`, `groupby-twin`, `groupby-zones`.
+* Open - needs the reference: E; the live run of A (the learned keys; the baseline file); the probe that pins the database zone for the "of the" names; the live twin over the 763 cases
+  with its counts against stage 2c's; the state replay 93/0/0/0, the record replay 392/92/0, the view twin 564/358/126/80/0 and the first boot 80 rows (these need the tunnel for the
+  reference side).
+* Open - needs the shared target (cleared for disk, on the supervisor's "hold"): every `crm-gateway` test target, `crm-exec` `store_calls` (4,663 cases, 0 wrong), `clippy -D warnings` for
+  the three crates, the fork guard, the final secret search.
