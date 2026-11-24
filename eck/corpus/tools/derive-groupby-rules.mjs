@@ -53,8 +53,12 @@ const RULES = {
     placeholders: { field: theKey },
   },
   nested_subfields: {
-    when: 'a SELECT field given an object (that has no `unnest` key)',
-    recordings: ['validate/validate.sub.of.scalar', 'validate/validate.date.on.nondate'],
+    when: 'a SELECT field given an object (that has no `unnest` key); a date field given an object whose `granularity` is absent or is a text that is no granularity (HOUR, day; `{}`, only a time zone)',
+    recordings: [
+      'validate/validate.sub.of.scalar', 'validate/validate.date.on.nondate',
+      'validate/validate.gran.bad', 'validate/validate.gran.lower', 'validate/validate.gran.var.bad',
+      'dates/dates.args.empty', 'dates/dates.args.tzonly',
+    ],
     placeholders: { field: theKey },
   },
   limit_not_number: {
@@ -81,6 +85,23 @@ const RULES = {
     when: '`viewId` a text that holds a character no form of a UUID has (and no quote, backslash or control character)',
     recordings: ['validate/validate.view.notuuid'],
     placeholders: { value: (args) => { if (typeof args.viewId !== 'string') fail('viewId is not a text'); return args.viewId; } },
+  },
+  missing_timezone: {
+    when: 'a DATE_TIME field cut by DAY, WEEK, MONTH, QUARTER or YEAR with a `timeZone` that is absent or a number',
+    recordings: [
+      'dates/dates.closeDate.DAY.notz', 'dates/dates.closeDate.WEEK.notz', 'dates/dates.closeDate.MONTH.notz',
+      'dates/dates.closeDate.QUARTER.notz', 'dates/dates.closeDate.YEAR.notz', 'dates/dates.tz.09.closeDate.MONTH',
+      'validate/validate.tz.number',
+    ],
+    placeholders: {},
+  },
+  invalid_timezone: {
+    when: 'a DATE_TIME field cut by DAY, WEEK, MONTH, QUARTER or YEAR with a `timeZone` text that is not an exact name of the zone table (a wrong case, `UTC+1`, `Z`, an unknown name)',
+    recordings: [
+      'dates/dates.tz.07.closeDate.MONTH', 'dates/dates.tz.08.closeDate.MONTH', 'dates/dates.tz.10.closeDate.MONTH',
+      'dates/dates.tz.12.closeDate.MONTH',
+    ],
+    placeholders: { value: (args) => { const zone = theEntry(args)[theKey(args)]?.timeZone; if (typeof zone !== 'string') fail('timeZone is not a text'); return zone; } },
   },
 };
 
