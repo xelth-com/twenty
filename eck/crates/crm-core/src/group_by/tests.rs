@@ -169,12 +169,12 @@ fn recording(rel: &str) -> Value {
 fn the_refusals_of_the_data_file_are_the_recorded_ones() {
     let file: Value = serde_json::from_str(EMBEDDED).unwrap();
     let refusals = file["refusals"].as_object().unwrap();
-    assert_eq!(refusals.len(), 25);
+    assert_eq!(refusals.len(), 27);
     let mut answered = 0;
     let mut by_name = Vec::new();
     // the sentences of stage 2c need fields this small workspace does not have (an eckProbe, a company's link, a morph relation): their
     // recordings are replayed against a richer one in crm-exec's `group_by` tests
-    const REPLAYED_IN_EXEC: [&str; 13] = [
+    const REPLAYED_IN_EXEC: [&str; 15] = [
         "field_not_supported",
         "composite_subfield_unsupported",
         "composite_subfield_must_be_true",
@@ -187,6 +187,8 @@ fn the_refusals_of_the_data_file_are_the_recorded_ones() {
         "order_not_grouped_part",
         "order_date_granularity",
         "order_unknown_aggregate",
+        "filter_in_empty",
+        "filter_unknown_field",
         "duplicate_root",
     ];
     for (id, rule) in refusals {

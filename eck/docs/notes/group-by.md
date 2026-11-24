@@ -570,3 +570,109 @@ refusals 5, the duplicate root and the parse error 1 each. **Which refusals beca
 * `avg` of a currency or a rating whose quotient does not terminate (needs a recording of the reference's scale); no grouping at all (`[]`: one group of every row, `validate.empty.*`); a plain direction
   or a missing / other granularity in a date's `orderBy`, the "multiple subfields" sentence, a TEXT given a date input (`validate.date.on.nondate`): the reference's sentences are stage 2c's.
 * A record order through a relation's field (`company: {name: ...}`): the related record's value is not in the one read.
+
+## Stage 2c - the remaining validation sentences, the recorded lenient selections, no grouping, a denied object, the duplicate root
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 2b done ..., and stage 2c". Each rule below was served from a test that failed on the merged code (`69efcad09c`): the six new
+executed tests of `crates/crm-exec/tests/group_by.rs` (the sentences of the grouping, the order refusals, a plain direction on a date, an empty grouping, the unknown field of a node, a denied
+object) failed on the merged sources with only the new tests and the widened fixture (**28 passed, 6 failed**, each for the refusal by name it was meant to remove); the seventh (the two filter
+sentences) failed on the merged behaviour of the filter path (the new data-file entries kept, the call to the new function switched off), and the gateway's
+`a_group_by_root_twice_is_answered_as_the_reference_answers` failed on the merged gateway (no answer, refused by name). The old tests that asserted a refusal by name for something now answered
+were changed to the new answer (the list is in the commit).
+
+**Where it lives.** The sentences are `compat/group-by-rules.json` (27 refusals now, derived by `derive-groupby-rules.mjs`: the new rules, with their recordings, are `field_not_supported`,
+`composite_subfield_unsupported`, `composite_subfield_must_be_true`, `multiple_subfields`, `nested_field_not_found`, `relation_of_relation`, `order_unknown_value`, `order_unknown_field`,
+`order_not_grouped`, `order_not_grouped_part`, `order_date_granularity`, `order_unknown_aggregate`, `filter_in_empty`, `filter_unknown_field`, and the document-level `duplicate_root` whose `data` is
+`{}`; the order sentences carry `extensions {code}` only; a placeholder may stand in an extension's text, as `filter_unknown_field` needs). The plan is `crm-core/src/group_by.rs` (`one_dimension`,
+`composite_parts`, `relation_given`, `filter_rejection`) and `group_by/group_order.rs` (`dimension_word`, `not_grouped`); the lenient planner is `select::plan_group_connection`
+(`Place::lenient`, `NodeItem::Null`, `PageInfoItem::Null`); the executor lets a group-by of an object it does not serve be looked at under a gate (`GroupPlan::served`); the duplicate root is
+`Native::duplicate_group_by_root` in the gateway.
+
+### What is served now, and what stays refused by name
+
+| rule | served from | stays refused by name |
+|---|---|---|
+| `Field "<f>" is not supported in groupBy` | `id`, `position`, `deletedAt`, `searchVector`, RAW_JSON, FILES, whatever the definition (`validate.id`, `.position`, `.deletedAt`, `.searchVector`, `.fRawJson`, `.fFiles`) | - |
+| a morph relation as a key | `Unidentified field in groupBy: <f>` (`validate.rel.morph`, `rel.probe.fMorph`) | - |
+| a TEXT given an object | the SELECT's `does not support nested subfields` (`validate.date.on.nondate`, a date input on `name`) | other scalars given an object |
+| a composite given an object | no key: no grouping (`validate.composite.noSub`); one key that is no part, true: `Composite subfield "<p>" is not supported ... for "<f>"`; one part false: `... must be set to true ...`; several parts, each true: `You cannot provide multiple subfields ...` | `{amount: true}` (the server fault `Data validation error.`, never copied); a key that is no part given false or a text; two keys that are not all parts set to true |
+| a many-to-one relation given an object | no key: `Nested field "undefined" not found in target object "<target>"`; one key that is no field and no join column of the target, true: `Nested field "<k>" not found ...`; one key that is a many-to-one relation of the target, given an object: `Cannot group by a relation field of the relation field ...` | a real sub-field or join column of the target (a join, decision 5); `{company: true}` (the same server fault); several keys |
+| rule 19 (before permission) | `orderBy` key that is no field (a join column is none): `Cannot orderBy unknown field: <k>.`; a text, number or SELECT field not grouped, given a direction: `... not an aggregate nor in groupBy criteria: <k>.`; the part of a composite not grouped: `... not in groupBy or that is not an aggregate field: <part>`; a grouped date given `{orderBy}` alone: the same with `orderBy`; a grouped date given another granularity: `Cannot order by a date granularity ...: <g>`; a grouped SELECT, text or number given a word that is no direction: `Unknown orderBy value: <w>`; `aggregate: {<name>: Dir}` with a name that looks like no aggregate: `Unknown aggregate field: <n>` | a Boolean, UUID or list not grouped; a word that is no direction on an aggregate or a part; a granularity that is no word; `sumNope` (it looks like an aggregate: the reference's schema has such names); two failing keys at once (`validation-order`) |
+| a plain direction on a date | the buckets ordered as the calendar, for DAY, WEEK, MONTH, QUARTER, YEAR (`validate.order.date.plain`) | the "of the" names, NONE |
+| no grouping | `[]`, `[{}]`, `{}`, `[{composite: {}}]`: one group of every row, `groupByDimensionValues: []`, with `totalCount` and `groupByDimensionValues` only (`validate.empty.*`, `validate.composite.noSub`), also under a filter | records, aggregates, `orderBy`, `pageInfo`, no row at all (whether the one group has a count of 0 was never recorded), an empty entry beside others |
+| a field a node or `pageInfo` does not have | `null`, a leaf only, also inside a related record (`validate.sel.node.unknown`, `.node.rel.unknown`, `.pageInfo.unknown`); group-by only, the list keeps refusing | `edges { <unknown> }` (the server fault `Cannot read properties of undefined`, never copied); an unknown field with a selection |
+| an object denied to every caller | `who.agentTurn.groupby.*`: the permission refusal of the reference, from the permission table, before any store call, for a valid request | no gate; a request with its own validation answer beside the denial (never recorded) |
+| the same group-by root twice | `Duplicate root resolver: "<root>"`, `data` `{}`, any aliases (`validate.dup.root`); the document-level check, before any root runs | the same for a list root (not recorded for the group-by package) |
+| two sentences of the list's filter | `in: []` (`Invalid filter value for field <f>. Expected non-empty array`) and a key that is no field (`Object <o> doesn't have any "<k>" field ...`), when that is the one thing wrong with the filter | the two that show the database (`filter.wrong.enum`, `filter.wrong.type`: the workspace schema name is never copied); two things wrong; a relation in a filter |
+| `viewId` | unchanged: absent, null, and the recorded non-UUID refusal (answered `invalid input syntax for type uuid`, the one `INTERNAL_SERVER_ERROR` of the data file, kept from stage 1) | **every non-null UUID**, as the brief says (18 cases, below) |
+
+### The runs, and every number
+
+**Tests** (every `cargo` under `HOLD`, one target at a time, after `cargo clean -p` of every member of the workspace): crm-core lib **195** (2b: 195; the data-file test replays the recordings of the old rules and leaves the new ones to crm-exec),
+`document_fixtures` 3; crm-exec lib 4, `exec` 46 (1 ignored), `group_by` **35** (2b: 28; +7), `phone_golden` 2, `write` 30, `store_calls` 1 (with its store); crm-gateway lib 67, `commands` 1, `frontend` 5, `identity` 14, `native` **19** (+1), `proxy` 14,
+`record` 11, `routing` 8, `state` 6, `view_writes` 16, `writes` 5: 0 failed. `node --test` of the three tool test files 46 pass; `derive-groupby-rules.mjs --check`: as the recordings give (27 refusals). `cargo fmt --all -- --check` and
+`clippy -p crm-core -p crm-exec -p crm-gateway --all-targets -D warnings`: clean. The fork guard: OK. The secret search (the reference's key, `eyJ...`, `sk-...`, bearer tokens, private keys, `key_...`, over every changed path): nothing.
+
+**The store-call net** (a fresh copy of the base, `wp070t-net`): **4,663 cases, 2,665 equal to the recording, 0 wrong**; answered 2,113, validation 526, refused 431, not a record request 200, unsupported by the engine 1,341, by the rule 52 - the same
+as after 2b (the recordings of WP-067a that ask a group-by were answered or refused as before; the new sentences are about requests the corpus does not hold). The denied object (`agentTurn`) is answered before any store call: its test holds no read.
+
+**The live twin** (`--cases all`, 45 requests a minute; the reference at 127.0.0.1:3411; our gateway - the debug build of this branch's final sources, copied out of the shared target directory while `HOLD` was held - on 127.0.0.1:3487 over a fresh
+copy of the base, `wp070t-twin`, `ECK_CRM_STARTUP=on`, a key of ours with the Admin role for the `key` caller; the listener was checked by process id): **891 requests to the reference, 0 retries, 0 failed sign-ins, every session signed out; 0 different,
+0 void, 0 drifted, 0 credential failures, 0 not run; the digests of the 12 objects the cases read, before and after: none moved; the 24 frontend cases served and equal.** The first run, no repeat needed.
+
+| class | equal | refused by name | different | (2b: equal / refused) |
+|---|---|---|---|---|
+| the 24 frontend replays | **24** | 0 | **0** | 24 / 0 |
+| A (118) | 91 | 27 | 0 | 48 / 70 |
+| B (205) | 164 | 41 | 0 | 159 / 46 |
+| C (380) | 254 | 126 | 0 | 254 / 126 |
+| D (60) | 10 | 50 | 0 | 10 / 50 |
+
+**519 of 763 equal** (2b: 471), 244 refused by name. The refusals by reason, against 2b's: `(cut)` 106 (103), `(relation)` 37 (44), `(aggregate)` 47 (47), `(dimension)` 8 (19), `(value)` 7 (7), `(view)` 18 (18), `(date)` 4 (4),
+`(records-order)` 2 (2), `(selection)` 1 (4), `(group-order)` 0 (19), `(dimensions)` 0 (3); REST and the unknown root 10 (10), the list's filter refusals 3 (5), the parse error 1 (1), an object not imported 0 (5), the duplicate root 0 (1).
+**Which refusals became answers, and why** (48 more equal: 19 + 17 + 4 + 5 + 1 + 2):
+
+* **The order sentences, 19 (`(group-order)` 19 to 0)**: `validate.order.badDir`, `.date.nogran`, `.notgrouped`, `.notgrouped.agg`, `.other.dim`, `.unknown`, `order.opp.closeDate.MONTH.nogran`, `order.opp.ownerId.order`, and the ten
+  `who.company.linkedin.notgrouped.*` / `.order.*` of five callers each (the order check comes before permission: the demo user is answered as Admin); and `validate.order.date.plain` (class B, a plain direction on a date, which the stage 2b
+  code called "not recorded": it is recorded, section 3.5 of the observation says so). The observation's two sentences for "not grouped" are one rule in the recordings: the sentence names the sub-key for a composite or a date and the field for a scalar.
+* **The sentences of the grouping, 17 (`(dimension)` 19 to 8, less the empty grouping below; `(relation)` 44 to 37)**: the six fields the reference cannot group (`id`, `position`, `deletedAt`, `searchVector`, `fRawJson`, `fFiles`), the three composite sentences, the TEXT
+  given a date input, the morph relation (two recordings), and four relation sentences (no key, a key that is no field, a relation of a relation twice).
+* **No grouping, 4** (`validate.empty.list`, `.obj`, `.objnotlist`, `validate.composite.noSub`; `(dimensions)` 3 to 0): the one group of every row.
+* **A denied object, 5** (`who.agentTurn.groupby.*`, five callers; "an object not imported" 5 to 0): the permission refusal word for word, no table touched.
+* **The duplicate root, 1** (`validate.dup.root`) and **two filter sentences, 2** (`filter.stage.in.empty`, `filter.unknown.field`).
+* **The unknown field of a node or `pageInfo`, 0 more equal** (`(selection)` 4 to 1): `validate.sel.node.unknown`, `.node.rel.unknown` and `.pageInfo.unknown` are now planned and served - but their recorded requests ask `limit:1` of a grouping with more
+  than one group and no `orderBy`, which is decision 3's undecided cut, so they are refused as `(cut)` (103 to 106). The rule itself is proved by the executed test. `validate.sel.edges.unknown` stays `(selection)`.
+
+**What is left on the 244** (every reason, with its cases): `(cut)` 106 - the undecided cut, by design; `(aggregate)` 47 - 15 `countUniqueValues` of a date-time (the import holds milliseconds), 14 of a composite (the reference counts distinct
+concatenations of several columns), 9 of a list or JSON field, 3 whose stored value is not a whole number below 2^53, 5 of a morph relation's fields (the reference's `Data validation error.`), and `order.opp.agg.avg.desc` (the average of the amounts is a
+quotient that does not terminate; **no recording shows the reference's scale, so it stays refused**); `(relation)` 37 - a relation's real sub-field (a join: decision 5; `rel.*`, `who.opp.company.*`, `who.opp.owner.*`, `who.person.company.*`,
+`order.opp.owner.first.asc`, `validate.rel.object`) and `{company: true}`; `(view)` 18 - below; `(dimension)` 8 - `addressLat` / `addressLng` (6), RICH_TEXT's `markdown`, `{amount: true}` (the server fault); `(value)` 7 - a null list that the store cannot tell
+from an empty one, a bigint beyond 2^53; `(date)` 4 - NONE of an instant; `(records-order)` 2 - the cursor whose order key the node does not select (one recording) and an order through a relation; `(selection)` 1 - `edges { <unknown> }` (the server
+fault); REST and the unknown root 10; the list's filter 3 (a relation in a filter; the two that show the database's schema name: **never copied**); the parse error 1 (a GraphQL-layer sentence with `locations`).
+
+**The `INTERNAL_SERVER_ERROR` sentences are not copied**: `Data validation error.` (a composite or a relation given a Boolean: `validate.composite.bool`, `validate.rel.bool`; and a morph relation's aggregates), `Cannot read properties of undefined (reading 'id')`
+(`edges { <unknown> }`). The one `INTERNAL_SERVER_ERROR` the data file already held, `invalid input syntax for type uuid: "<text>"` for a `viewId` that is no UUID, was served from stage 1 and is kept (the brief names it "the recorded refusal"; it names no table
+or schema, only the text the caller sent). The two filter sentences that name the workspace schema are never copied either.
+
+**`viewId`: not widened, on the brief's word** (decision 10: a non-null UUID stays refused by name; 18 cases: `records.view.*` 3, `who.view.tasks.*` 15). The recordings show no effect for a UUID no view has (`records.view.random`), for the board's view
+that has no filter (`records.view.opp.board`) and, for five callers, for the one view whose filter ("the current workspace member") the server does not resolve; they show nothing for a view with an ordinary filter. **OPEN QUESTION for the supervisor**:
+serving a `viewId` that names no view of the workspace in the store (and, with the board's recording, a view with no filter) needs the executor to read the views of the workspace's state; the 18 cases are the candidates.
+
+### What in the specification or the observation is wrong or missing (a recording wins)
+
+1. **"A plain direction on a date is not recorded"** (stage 2b's refusal text): `validate.order.date.plain` records it (class B). Served for the calendar granularities.
+2. **Section 3.8 "Errors, as the list gives them"**: no list recording holds the two filter sentences; they are recorded for the group-by only. They are answered in the group-by (data file, one thing wrong with the filter); the list keeps refusing by name.
+3. **`{owner: {id: true}}` (`validate.rel.object`, class B)** is answered by the reference as the grouping by the owner's id, which is the join column's value: **OPEN QUESTION** - it could be served as `{ownerId: true}`, but no other sub-field of a relation can and
+   the recording does not tell what the reference does with a soft-deleted target there; left refused (`(relation)`).
+4. **The three lenient recordings ask `limit:1`**: a request the undecided cut refuses first; the rule is proved by the test, not by the twin (above).
+5. **The duplicate root** is, in the reference's source (doc 05), the check of any root field name, a list included (`import-observed.md` saw it for `eckProbes`); only the group-by root is served here.
+
+**What is left on the reference:** nothing (the twin used the API key and the callers' sessions, every session signed out; no row, no setting written). **On the disk:** `wp070t-1`, `wp070t-net`, `wp070t-twin` (store copies) and the scratch directory
+`wp070f-scratch` (logs, the gateway binaries, the key files of our gateway): deleted at the end. **What runs:** nothing (my gateway on 3487 was stopped by its process id).
+
+### Left open after stage 2c
+
+* `viewId` with a non-null UUID (above); a relation's sub-field (needs a join; `{rel: {id: true}}` could be the join column); `avg` of a quotient that does not terminate (needs a recording of the reference's scale); the cursor of records ordered by a key the
+  node does not select (one recording); `countUniqueValues` of a date-time (the microseconds), of a composite (the concatenation), of a list.
+* The GraphQL-layer sentences with `locations` (`validate.syntax`, `validate.plural.unknown`) are not group-by rules and are not served.
+* The duplicate root for a list root, and the two filter sentences for a list: the same sentences are likely there (the same code), but no list recording holds them.
