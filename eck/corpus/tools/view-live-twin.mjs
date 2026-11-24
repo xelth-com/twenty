@@ -41,7 +41,6 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
-import * as L from './perm-lib.mjs';
 import { uuid, sha, corpusRequests, corpusFragments, stateReads, buildDocs, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -95,6 +94,8 @@ if (SELF_CHECK) {
   }
   process.exit(wrong ? 1 : 0);
 }
+// the libraries with target guards of their own are loaded only after the self-check (WP-064 stage 6, part C)
+const L = await import('./perm-lib.mjs');
 const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
 const OURS_HOST = OURS.host;
 const OURS_ORIGIN = `http://${OURS_HOST}`;

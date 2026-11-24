@@ -970,3 +970,33 @@ Round 3: two reviewers accepted, one held with small findings (F14-1..3, F15-1/2
 No browser run and no live twin: nothing they exercise changed in a way the tests do not pin (the selection check passes every recorded and stock document - the twin shows the 564 unchanged; the keepalive change only ends a stream that has already ended; the scan of unreadable documents never sees a document that parses).
 
 **An incident on the way.** The first twin run went to the WRONG gateway: `127.0.0.1:3480` (the port both briefs named) was held by the WP-070 worker's `wp070-gw.exe`; this stage's gateway could not bind (os error 10048) and exited, the wait loop saw the port answer, and `view-twin.mjs` ran against that gateway for about three minutes (11:15 to 11:18) before it was stopped. It signed in as the seeded callers and sent the twin's view writes there; the supervisor was told at once and that worker deals with its store copy. The run that counts used this stage's gateway on `127.0.0.1:3482` (public origin the same address), after checking that the process listening there was this stage's binary (`wp064e-scratch\wp064r-gw.exe`, by pid). A tool is started only after that check.
+
+## Stage 6: the findings of acceptance round 4 (WP-064, 2026-11-23)
+
+The reviewer who held called every round-3 finding resolved and left three small things (F18-1, F18-2, the rest of F14-3). Branch `eck-wp/064-6`; our gateway on `127.0.0.1:3482` (3480 is the other worker's), its listener checked by process id before a tool ran. Builds after `cargo clean -p` for every workspace crate, each under `HOLD`.
+
+### A. The scan of an unparseable document recovers at every line end
+
+**The failing test** (`routing.rs` `a_backslash_before_a_line_end_does_not_hide_the_next_line`: an unterminated string ending in a backslash before LF, CR or CRLF, a view mutation's name on the next line; as a single request and as a batch member; with and without an upstream): on the merged code, with an upstream, the LF document was **forwarded** (the backslash carried the string over the line end and the name on the next line was missed).
+
+**The fix** (`state.rs` `named_view_mutations`): in an ordinary string a backslash before LF or CR no longer skips it - the line end ends the string whatever stands before it; block strings and comments keep their rules.
+### B. The first two chunks of a stream follow the rule too
+
+**The failing tests** (`stream.rs`): `a_stream_cut_before_its_first_chunks_sends_nothing` (cut before the first poll; cut between the opening comment and the first empty `next`) and `a_stream_past_its_deadline_before_its_first_chunks_sends_nothing` (the same with the deadline): on the merged code both sent the opening comment after the cut, and after the passed deadline.
+
+**The fix** (`stream.rs` `respond`): every chunk - the opening comment and the first empty `next` included - is produced only while the stream is not cut and its deadline has not passed (the check now stands before the step, for all three).
+### C. The self-check before the libraries' guards
+
+**The tool check before**: `ECK_PERM_LOCAL=1 node view-live-twin.mjs --self-check` (and the same with `ECK_REFERENCE=http://127.0.0.1:3411`) died with perm-lib's guard ("ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off") before any fixture ran - its static import ran the guard first. **The fix**: `perm-lib.mjs` is loaded by a dynamic import after the self-check; the libraries the self-check uses import nothing guarded. After: four `ok` in both environments and in a plain one; a real run with `ECK_PERM_LOCAL=1` still stops on the guard before anything is sent or made.
+
+### The final runs of stage 6 (after `cargo clean -p` for every workspace crate; each build under `HOLD`; our gateway on `127.0.0.1:3482`, its listener checked by process id before the twin ran)
+
+| run | expected | now |
+|---|---|---|
+| "fails before" (merged sources, only the new tests) | each new test fails | A: the LF document forwarded with an upstream; B: the opening comment sent after the cut and after the deadline; C: the self-check died on perm-lib's guard in both of the reviewer's environments |
+| tests of `crm-gateway`, one target at a time | all pass | lib 67 (2 new), `routing` 8 (1 new), `identity` 14, `view_writes` 16, `commands` 1, `frontend` 5, `native` 18, `proxy` 14, `record` 11, `state` 6, `writes` 5 |
+| `cargo fmt --all -- --check`; `clippy -p crm-gateway --all-targets -D warnings` | clean | clean |
+| `--self-check` with `ECK_PERM_LOCAL=1`, and with it plus `ECK_REFERENCE=http://127.0.0.1:3411` | four verdicts right | 4 `ok`, exit 0, in both |
+| twin against our gateway (port 3482) | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins |
+
+No browser run, no live twin, nothing on the reference. The session was cut off by the account's usage limit after the twin had finished; the results above are read from its logs, nothing was run again.

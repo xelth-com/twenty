@@ -616,6 +616,9 @@ fn named_view_mutations(text: &str) -> Option<Vec<String>> {
                 loop {
                     match b.get(i) {
                         None | Some(b'\n') | Some(b'\r') => break,
+                        // an escape never hides a line end: LF, CR and CRLF end an ordinary string whatever stands before
+                        // them (WP-064 stage 6, part A)
+                        Some(b'\\') if matches!(b.get(i + 1), Some(b'\n') | Some(b'\r')) => break,
                         Some(b'\\') => i += 2,
                         Some(b'"') => {
                             i += 1;

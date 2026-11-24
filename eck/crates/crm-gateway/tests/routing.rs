@@ -585,3 +585,42 @@ fn a_view_mutation_named_only_in_a_string_or_a_comment_goes_the_ordinary_way() {
         });
     }
 }
+
+/// WP-064 stage 6, part A: in a document that does not parse, a line end ends an ordinary string whatever stands before it - a
+/// backslash before LF, CR or CRLF does not carry the string onto the next line, where a view mutation's name then counts: the
+/// document is refused by name, never forwarded, never a reason for the mark - as a single request and as a batch member, with
+/// and without an upstream.
+#[test]
+fn a_backslash_before_a_line_end_does_not_hide_the_next_line() {
+    for configured in [true, false] {
+        run(async move {
+            let rig = rig(configured).await;
+            for (what, end) in [("LF", "\n"), ("CR", "\r"), ("CRLF", "\r\n")] {
+                let query = format!(
+                    "mutation {{ trackAnalytics(type: PAGEVIEW, name: \"abc\\{end}updateView(id: \"v\" "
+                );
+                let (from_upstream, body) = post(&rig, json!({ "query": query })).await;
+                assert!(!from_upstream, "{what} (upstream {configured}): {body}");
+                assert!(refused_by_name(&body), "{what}: {body}");
+                assert!(
+                    body["errors"][0]["message"]
+                        .as_str()
+                        .unwrap()
+                        .contains("does not parse"),
+                    "{what}: {body}"
+                );
+                // the same document as a member of a batch
+                let (from_upstream, body) =
+                    post(&rig, json!([create_one_field(), { "query": query }])).await;
+                assert!(
+                    !from_upstream,
+                    "{what} in a batch (upstream {configured}): {body}"
+                );
+                assert!(refused_by_name(&body), "{what} in a batch: {body}");
+            }
+            assert_eq!(forwards(&rig), 0, "nothing reached the proxy");
+            assert_eq!(stale_marks(&rig), 0, "no stale mark");
+            still_served(&rig).await;
+        });
+    }
+}
