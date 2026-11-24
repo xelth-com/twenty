@@ -159,3 +159,134 @@ test('twin-cases.json is what the classifier makes of the recordings', () => {
   assert.equal(fe.length, 24);
   assert.ok(fe.every((r) => r.class === 'B' || r.class === 'C'), JSON.stringify(fe.map((r) => [r.case, r.class])));
 });
+
+// ---- stage 1b: the comparator proves what it claims (items 2 to 5 of the specification; 1 and 6 are in groupby-twin.test.mjs) ----------
+
+const two = (second) => ({ status: 200, body: { data: { opportunitiesGroupBy: board(), tasksGroupBy: second } } });
+const taskGroups = () => [group('TODO', [node('t1', 1, 'TODO')]), group('DONE', [node('t2', 2, 'DONE'), node('t3', 3, 'DONE')])];
+
+test('item 2: every root is compared, not only the first', () => {
+  const second = taskGroups();
+  assert.equal(compare(two(taskGroups()), two(second), B).outcome, 'equal');
+  second[1].totalCount = 99;
+  const r = compare(two(taskGroups()), two(second), C);
+  assert.equal(r.outcome, 'different');
+  assert.ok(r.differences.some((d) => d.includes('tasksGroupBy') && d.includes('totalCount')), r.differences.join('\n'));
+  // a root that is not a list is compared too, and so is a key outside `data`
+  const withOther = (v) => ({ status: 200, body: { data: { opportunitiesGroupBy: board(), other: v } } });
+  assert.equal(compare(withOther({ a: 1 }), withOther({ a: 2 }), C).outcome, 'different');
+  const ext = (v) => ({ status: 200, body: { data: { opportunitiesGroupBy: board() }, extensions: { v } } });
+  assert.equal(compare(ext(1), ext(2), C).outcome, 'different');
+  // the key sets of `data` must be equal
+  const renamed = { status: 200, body: { data: { opportunitiesGroupBy: board(), tasksGroupBy2: taskGroups() } } };
+  assert.equal(compare(two(taskGroups()), renamed, C).outcome, 'different');
+  assert.equal(compare(two(taskGroups()), { status: 200, body: { data: { opportunitiesGroupBy: board() } } }, C).outcome, 'different');
+});
+
+test('item 2: the classifier reads every root (the weakest class wins)', () => {
+  const doc = '{ a: opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{stage:AscNullsFirst}]) { groupByDimensionValues totalCount } b: tasksGroupBy(groupBy:[{status:true}]) { groupByDimensionValues totalCount } }';
+  const response = { status: 200, body: { data: { a: [{ groupByDimensionValues: ['A'], totalCount: 1 }, { groupByDimensionValues: ['B'], totalCount: 2 }], b: [{ groupByDimensionValues: ['X'], totalCount: 1 }, { groupByDimensionValues: ['Y'], totalCount: 1 }] } } };
+  const how = classify({ case: 'made-up', request: { query: doc }, response });
+  assert.equal(how.class, 'C');
+  assert.equal(how.roots.a.groupsOrdered, true);
+  assert.equal(how.roots.b.groupsOrdered, false);
+  // the second root's groups are a set, the first's are in order
+  const swapped = structuredClone(response);
+  swapped.body.data.b.reverse();
+  assert.equal(compare(response, swapped, how).outcome, 'equal');
+  const swappedFirst = structuredClone(response);
+  swappedFirst.body.data.a.reverse();
+  assert.equal(compare(response, swappedFirst, how).outcome, 'different');
+});
+
+const refusal = (over = {}) => ({ status: 200, body: { errors: [{ message: 'not served natively: group-by (dimension)', extensions: { code: 'eck_unsupported' } }], data: null, ...over } });
+
+test('item 3: a refusal is a refusal only in its full envelope', () => {
+  assert.equal(compare(ok('x', board()), refusal(), C).outcome, 'refused');
+  const wrong = [
+    ['HTTP 500', { ...refusal(), status: 500 }],
+    ['partial data', refusal({ data: { x: board() } })],
+    ['data absent', { status: 200, body: { errors: refusal().body.errors } }],
+    ['a second error', refusal({ errors: [...refusal().body.errors, { message: 'another', extensions: { code: 'X' } }] })],
+    ['an empty reason', refusal({ errors: [{ message: '  ', extensions: { code: 'eck_unsupported' } }] })],
+    ['no message', refusal({ errors: [{ extensions: { code: 'eck_unsupported' } }] })],
+    ['an extra top-level key', refusal({ extensions: { a: 1 } })],
+  ];
+  for (const [what, ours] of wrong) {
+    const r = compare(ok('x', board()), ours, C);
+    assert.equal(r.outcome, 'different', `${what}: ${r.outcome}`);
+  }
+});
+
+const ORDERED_DOC = '{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{aggregate:{totalCount:AscNullsFirst}}]) { groupByDimensionValues totalCount edges { cursor node { id position } } pageInfo { startCursor endCursor } } }';
+const recFor = (doc, groups) => ({ case: 'made-up', request: { query: doc }, response: ok('opportunitiesGroupBy', groups) });
+const ORDER_RECORDS_DOC = '{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{stage:AscNullsFirst}], orderByForRecords:[{position:AscNullsFirst}]) { groupByDimensionValues totalCount edges { cursor node { id position } } pageInfo { startCursor endCursor } } }';
+
+test('item 4: groups: only the members of a tied run are a set', () => {
+  const expected = [
+    group('A', [node('a', 1, 'A'), node('a2', 2, 'A'), node('a3', 3, 'A')], { totalCount: 3 }),
+    group('B', [node('b', 1, 'B'), node('b2', 2, 'B'), node('b3', 3, 'B')], { totalCount: 3 }),
+    group('C', [node('c', 1, 'C'), node('c2', 2, 'C'), node('c3', 3, 'C'), node('c4', 4, 'C')], { totalCount: 4 }),
+  ];
+  const rec = recFor(ORDERED_DOC, expected);
+  const how = classify(rec);
+  assert.deepEqual(how.groupTies, [true, false]);
+  // two tied peers swapped: equal
+  assert.equal(compare(rec.response, ok('opportunitiesGroupBy', [expected[1], expected[0], expected[2]]), how).outcome, 'equal');
+  // a group moved across a strict boundary: different
+  const r = compare(rec.response, ok('opportunitiesGroupBy', [expected[0], expected[2], expected[1]]), how);
+  assert.equal(r.outcome, 'different', r.differences.join('\n'));
+});
+
+test('item 4: records: a tied run is a set, every other position is kept, and one tied group does not unorder the others', () => {
+  const groups = () => [
+    group('A', [node('a1', 1, 'A'), node('a2', 1, 'A'), node('a3', 2, 'A')]),
+    group('B', [node('b1', 1, 'B'), node('b2', 2, 'B'), node('b3', 3, 'B')]),
+  ];
+  const rec = recFor(ORDER_RECORDS_DOC, groups());
+  const how = classify(rec);
+  assert.equal(how.class, 'D');
+  assert.deepEqual(how.recordTies, [[true, false], [false, false]]);
+  const swapTied = groups();
+  [swapTied[0].edges[0], swapTied[0].edges[1]] = [swapTied[0].edges[1], swapTied[0].edges[0]];
+  swapTied[0].pageInfo.startCursor = swapTied[0].edges[0].cursor;
+  assert.equal(compare(rec.response, ok('opportunitiesGroupBy', swapTied), how).outcome, 'equal');
+  // a record moved across the strict boundary of the run
+  const across = groups();
+  [across[0].edges[1], across[0].edges[2]] = [across[0].edges[2], across[0].edges[1]];
+  across[0].pageInfo.endCursor = across[0].edges[2].cursor;
+  const r1 = compare(rec.response, ok('opportunitiesGroupBy', across), how);
+  assert.equal(r1.outcome, 'different', r1.differences.join('\n'));
+  // the fully ordered group reversed
+  const reversed = groups();
+  reversed[1].edges.reverse();
+  reversed[1].pageInfo.startCursor = reversed[1].edges[0].cursor;
+  reversed[1].pageInfo.endCursor = reversed[1].edges[2].cursor;
+  const r2 = compare(rec.response, ok('opportunitiesGroupBy', reversed), how);
+  assert.equal(r2.outcome, 'different', r2.differences.join('\n'));
+});
+
+test('item 5: the cursors of a page are the cursors of its first and last edges, also when the records are a set', () => {
+  const page = () => group('A', [node('a', 1, 'A'), node('b', 1, 'A'), node('c', 1, 'A')]);
+  const rec = recFor('{ opportunitiesGroupBy(groupBy:[{stage:true}]) { groupByDimensionValues edges { cursor node { id position } } pageInfo { startCursor endCursor } } }', [page()]);
+  const how = classify(rec);
+  assert.equal(how.class, 'D');
+  // a permutation whose cursors follow its own order: equal
+  const permuted = page();
+  permuted.edges = [permuted.edges[2], permuted.edges[0], permuted.edges[1]];
+  permuted.pageInfo.startCursor = permuted.edges[0].cursor;
+  permuted.pageInfo.endCursor = permuted.edges[2].cursor;
+  assert.equal(compare(rec.response, ok('opportunitiesGroupBy', [permuted]), how).outcome, 'equal');
+  // the same permutation whose cursors are a middle edge's: different
+  for (const [start, end] of [[1, 1], [0, 1], [1, 2]]) {
+    const bad = structuredClone(permuted);
+    bad.pageInfo.startCursor = bad.edges[start].cursor;
+    bad.pageInfo.endCursor = bad.edges[end].cursor;
+    const r = compare(rec.response, ok('opportunitiesGroupBy', [bad]), how);
+    assert.equal(r.outcome, 'different', `${start},${end}: ${r.differences.join('\n')}`);
+  }
+  // a cursor that is not on the page
+  const off = structuredClone(permuted);
+  off.pageInfo.endCursor = 'not-a-cursor-of-the-page';
+  assert.equal(compare(rec.response, ok('opportunitiesGroupBy', [off]), how).outcome, 'different');
+});

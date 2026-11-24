@@ -201,22 +201,37 @@ const nodeKeyValue = (node, key) => {
   return v;
 };
 
-/** Whether `items` (in answer order) are told apart, every neighbour from the next, by at least one of `keys` as `valueOf` reads it. */
-const total = (items, keys, valueOf) => {
-  if (items.length <= 1) return true;
-  if (!keys.length) return false;
+/** For every two neighbours of `items` (in answer order): true when none of `keys` (as `valueOf` reads it) tells them apart - they are TIED. */
+const tiesOf = (items, keys, valueOf) => {
+  const out = [];
   for (let i = 0; i + 1 < items.length; i += 1) {
-    const apart = keys.some((k) => { const a = valueOf(items[i], k); const b = valueOf(items[i + 1], k); return KNOWN(a) && KNOWN(b) && !same(a, b); });
-    if (!apart) return false;
+    out.push(!keys.some((k) => { const a = valueOf(items[i], k); const b = valueOf(items[i + 1], k); return KNOWN(a) && KNOWN(b) && !same(a, b); }));
   }
-  return true;
+  return out;
 };
 
 /** The selection of `name` under a selection list (by field name, any alias). */
 const sel = (selections, name) => (selections ?? []).find((s) => s.name === name) ?? null;
 
-/** The answer's root value (the first key of `data`), or undefined. */
-const rootValue = (body) => (body && body.data && typeof body.data === 'object' ? Object.values(body.data)[0] : undefined);
+/** The key a root answers under in `data`. */
+const responseKey = (root) => root.alias ?? root.name;
+
+/** What the order of one root's answer decides: the neighbours of the groups and of the records of each group that are tied. */
+const rootOrder = (root, groups) => {
+  const groupings = asList(root.args.groupBy).map(groupingPath);
+  const groupOrder = asList(root.args.orderBy).flatMap(orderKeys);
+  const groupTies = tiesOf(groups, groupOrder, (g, k) => groupKeyValue(g, k, groupings));
+  const groupsOrdered = groupTies.every((t) => !t);
+  const edgesSel = sel(root.selections, 'edges');
+  const recordOrder = asList(root.args.orderByForRecords).flatMap(orderKeys);
+  const recordTies = groups.map((g) => (edgesSel ? tiesOf(Array.isArray(g?.edges) ? g.edges.map((e) => e?.node ?? {}) : [], recordOrder, nodeKeyValue) : []));
+  const recordsOrdered = recordTies.every((ts) => ts.every((t) => !t));
+  const why = [
+    groups.length <= 1 ? 'at most one group' : groupOrder.length ? (groupsOrdered ? 'orderBy total over the groups' : 'orderBy leaves neighbouring groups tied') : 'no orderBy',
+    !edgesSel ? 'no edges' : recordOrder.length ? (recordsOrdered ? 'orderByForRecords total in every group' : 'orderByForRecords leaves neighbouring records tied') : (recordsOrdered ? 'no orderByForRecords, at most one record per group' : 'no orderByForRecords'),
+  ].join('; ');
+  return { groupsOrdered, recordsOrdered, groupTies, recordTies, why };
+};
 
 /**
  * How a recording is compared. Classes (the weakest that applies):
@@ -225,35 +240,29 @@ const rootValue = (body) => (body && body.data && typeof body.data === 'object' 
  *   C groups set   several groups in no decided order; records in a decided order: a set of groups
  *   D records set  records in no decided order: the records of a group as a set
  *   E other        REST, and the list-against-group comparisons (`relate.*`): compared as the document says
+ * Besides the class (the weakest of every root), the result carries what the order decides, so that a comparison keeps every position the
+ * order does decide: `groupTies` (for each two neighbouring groups: tied) and `recordTies` (per group: the same for its records), and
+ * the same per root under `roots` (by the key the root answers under).
  */
 export const classify = (rec) => {
   const b = rec.response?.body;
   const status = rec.response?.status;
   if (status !== 200 || b?.errors) return { class: 'A', groupsOrdered: true, recordsOrdered: true, why: 'an error answer' };
   if (!rec.request?.query) return { class: 'E', groupsOrdered: false, recordsOrdered: false, why: 'REST' };
-  if (/^relate\./.test(rec.case ?? '')) return { class: 'E', groupsOrdered: false, recordsOrdered: false, why: 'a list-against-group comparison' };
-  const groups = rootValue(b);
-  if (!Array.isArray(groups)) return { class: 'A', groupsOrdered: true, recordsOrdered: true, why: 'no list of groups' };
+  if (/^relate./.test(rec.case ?? '')) return { class: 'E', groupsOrdered: false, recordsOrdered: false, why: 'a list-against-group comparison' };
   const roots = rootsOf(rec.request.query, rec.request.variables ?? {});
-  const root = roots[0];
-  const groupings = asList(root.args.groupBy).map(groupingPath);
-  const groupOrder = asList(root.args.orderBy).flatMap(orderKeys);
-  const groupsOrdered = total(groups, groupOrder, (g, k) => groupKeyValue(g, k, groupings));
-  const edgesSel = sel(root.selections, 'edges');
-  const recordOrder = asList(root.args.orderByForRecords).flatMap(orderKeys);
-  let recordsOrdered = true;
-  if (edgesSel) {
-    for (const g of groups) {
-      const nodes = Array.isArray(g?.edges) ? g.edges.map((e) => e?.node ?? {}) : [];
-      if (!total(nodes, recordOrder, nodeKeyValue)) { recordsOrdered = false; break; }
-    }
+  const roots_ = {};
+  for (const root of roots) {
+    const groups = b?.data && typeof b.data === 'object' ? b.data[responseKey(root)] : undefined;
+    if (Array.isArray(groups)) roots_[responseKey(root)] = rootOrder(root, groups);
   }
-  const why = [
-    groups.length <= 1 ? 'at most one group' : groupOrder.length ? (groupsOrdered ? 'orderBy total over the groups' : 'orderBy leaves neighbouring groups tied') : 'no orderBy',
-    !edgesSel ? 'no edges' : recordOrder.length ? (recordsOrdered ? 'orderByForRecords total in every group' : 'orderByForRecords leaves neighbouring records tied') : (recordsOrdered ? 'no orderByForRecords, at most one record per group' : 'no orderByForRecords'),
-  ].join('; ');
+  const infos = Object.values(roots_);
+  if (!infos.length) return { class: 'A', groupsOrdered: true, recordsOrdered: true, why: 'no list of groups' };
+  const first = infos[0];
+  const groupsOrdered = infos.every((i) => i.groupsOrdered);
+  const recordsOrdered = infos.every((i) => i.recordsOrdered);
   const cls = !recordsOrdered ? 'D' : groupsOrdered ? 'B' : 'C';
-  return { class: cls, groupsOrdered, recordsOrdered, why };
+  return { class: cls, groupsOrdered, recordsOrdered, why: first.why, groupTies: first.groupTies, recordTies: first.recordTies, roots: roots_ };
 };
 
 // ---- the comparator --------------------------------------------------------------------------------------------------------------
@@ -271,35 +280,76 @@ export const decodeCursors = (body) => {
   return walk(body, null);
 };
 
-/** Our engine's refusal by name: the reason, or null. */
-export const refusalByName = (body) => {
-  const e = body?.errors?.[0];
-  return e?.extensions?.code === 'eck_unsupported' ? String(e.message ?? '') : null;
+/**
+ * Our engine's refusal by name: the reason, or null. A refusal is a refusal only in its full envelope (the gateway's `refusal`): HTTP
+ * 200, exactly one error with the code `eck_unsupported` and a non-empty reason, `data` null, and no other key. Anything else - a 500
+ * that carries the code, a partial `data`, a second error, an empty reason - is an answer, and is compared as one.
+ */
+export const refusalByName = (response) => {
+  const b = response?.body;
+  if (response?.status !== 200 || !b || typeof b !== 'object' || Array.isArray(b)) return null;
+  if (text(Object.keys(b).sort()) !== text(['data', 'errors']) || b.data !== null) return null;
+  if (!Array.isArray(b.errors) || b.errors.length !== 1) return null;
+  const e = b.errors[0];
+  if (e?.extensions?.code !== 'eck_unsupported' || typeof e.message !== 'string' || e.message.trim() === '') return null;
+  return e.message;
 };
 
-const text = (v) => JSON.stringify(v);
+function text(v) { return JSON.stringify(v); }
 const short = (v) => { const s = text(v); return s === undefined ? 'absent' : s.length > 120 ? `${s.slice(0, 117)}...` : s; };
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-const PAGE_CURSOR = '<the cursor of an edge of this page>';
+/** The id inside a decoded cursor (`cursor:{"position":..,"id":".."}`), or undefined. */
+const cursorId = (c) => {
+  if (typeof c !== 'string' || !c.startsWith('cursor:')) return undefined;
+  try { return JSON.parse(c.slice(7))?.id; } catch { return undefined; }
+};
+/** Whether `cursor` is the cursor of `edge`: the edge's own, or - where the edge shows no cursor - the one that holds the node's id. */
+const isCursorOf = (cursor, edge) => {
+  if (cursor === undefined || cursor === null || !edge || typeof edge !== 'object') return false;
+  if (edge.cursor !== undefined) return cursor === edge.cursor;
+  const id = cursorId(cursor);
+  return id !== undefined && id === edge.node?.id;
+};
+
+const FIRST_CURSOR = '<the cursor of the first edge of this page>';
+const LAST_CURSOR = '<the cursor of the last edge of this page>';
 /**
- * One group as it is compared. With the records as a set, the edges are sorted by their text, and a start or end cursor that is the
- * cursor of an edge of the same page is replaced by a marker (which edge is first is not decided); a cursor that is not on the page stays.
+ * The pageInfo of a group whose records are compared with some permuted: a start (end) cursor that is the cursor of the FIRST (LAST) edge of
+ * the answer's own page is replaced by a marker - which edge is first is not decided where records are tied - and any other cursor stays as
+ * it is, so that a cursor of a middle edge, or of another page, is a difference.
  */
-const groupForm = (g, recordsOrdered) => {
-  if (recordsOrdered || !g || typeof g !== 'object') return g;
+const pageInfoForm = (g) => {
+  if (!isObject(g.pageInfo) || !Array.isArray(g.edges)) return g.pageInfo;
+  const pi = { ...g.pageInfo };
+  if (Object.prototype.hasOwnProperty.call(pi, 'startCursor') && isCursorOf(pi.startCursor, g.edges[0])) pi.startCursor = FIRST_CURSOR;
+  if (Object.prototype.hasOwnProperty.call(pi, 'endCursor') && isCursorOf(pi.endCursor, g.edges.at(-1))) pi.endCursor = LAST_CURSOR;
+  return pi;
+};
+
+/** The runs of an answer's positions that are tied: [[start, end)]; a run of one position is a position the order decides. `ties`: per neighbouring pair. */
+const runsOf = (ties, n) => {
+  const runs = [];
+  let start = 0;
+  for (let i = 0; i < n; i += 1) if (i === n - 1 || ties[i] !== true) { runs.push([start, i + 1]); start = i + 1; }
+  return runs;
+};
+
+/** The records of one group as they are compared: only the members of a tied run are put in a canonical order (every other position is kept). */
+const groupForm = (g, ties) => {
+  if (!isObject(g) || !Array.isArray(g.edges) || !ties.some(Boolean)) return g;
   const out = { ...g };
-  if (Array.isArray(g.edges)) out.edges = [...g.edges].sort((a, b) => (text(a) < text(b) ? -1 : text(a) > text(b) ? 1 : 0));
-  if (g.pageInfo && typeof g.pageInfo === 'object' && Array.isArray(g.edges)) {
-    const cursors = new Set(g.edges.map((e) => e?.cursor).filter((c) => c !== undefined));
-    const pi = { ...g.pageInfo };
-    for (const k of ['startCursor', 'endCursor']) if (Object.prototype.hasOwnProperty.call(pi, k) && cursors.has(pi[k])) pi[k] = PAGE_CURSOR;
-    out.pageInfo = pi;
+  const edges = [...g.edges];
+  for (const [s, e] of runsOf(ties, edges.length)) {
+    if (e - s > 1) edges.splice(s, e - s, ...edges.slice(s, e).sort((x, y) => (text(x) < text(y) ? -1 : text(x) > text(y) ? 1 : 0)));
   }
+  out.edges = edges;
+  if (g.pageInfo !== undefined) out.pageInfo = pageInfoForm(g);
   return out;
 };
 
 /** What differs between two groups that are compared, field by field (a group's keys in order; an order of keys that differs is a difference). */
-const groupDifferences = (label, a, b, recordsOrdered) => {
+const groupDifferences = (label, a, b, ties) => {
   const out = [];
   if (text(a) === text(b)) return out;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [`${label}: ${short(a)} against ${short(b)}`];
@@ -308,7 +358,9 @@ const groupDifferences = (label, a, b, recordsOrdered) => {
     if (k === 'edges' && Array.isArray(a.edges) && Array.isArray(b.edges)) {
       if (a.edges.length !== b.edges.length) out.push(`${label}: ${a.edges.length} records against ${b.edges.length}`);
       const n = Math.min(a.edges.length, b.edges.length);
-      for (let i = 0; i < n; i += 1) if (text(a.edges[i]) !== text(b.edges[i])) out.push(`${label}: record ${recordsOrdered ? i + 1 : `(in the set) ${i + 1}`} differs: ${short(a.edges[i]?.node?.id ?? a.edges[i])} against ${short(b.edges[i]?.node?.id ?? b.edges[i])}`);
+      for (let i = 0; i < n; i += 1) {
+        if (text(a.edges[i]) !== text(b.edges[i])) out.push(`${label}: record ${ties[i - 1] === true || ties[i] === true ? '(in the set) ' : ''}${i + 1} differs: ${short(a.edges[i]?.node?.id ?? a.edges[i])} against ${short(b.edges[i]?.node?.id ?? b.edges[i])}`);
+      }
       continue;
     }
     if (text(a[k]) !== text(b[k])) out.push(`${label}: ${k} ${short(a[k])} against ${short(b[k])}`);
@@ -317,49 +369,87 @@ const groupDifferences = (label, a, b, recordsOrdered) => {
   return out;
 };
 
+/** The order an answer is compared in: from `classify` (with its ties), or from a class letter or two flags (no ties: all or nothing). */
+const orderOf = (how) => {
+  const flags = how.class
+    ? { groupsOrdered: how.class === 'B' || (how.class === 'D' && how.groupsOrdered === true), recordsOrdered: how.class !== 'D' }
+    : { groupsOrdered: how.groupsOrdered !== false, recordsOrdered: how.recordsOrdered !== false };
+  return { ...flags, groupTies: how.groupTies, recordTies: how.recordTies };
+};
+
+/**
+ * Two lists of groups (one root's answer), expected against actual. Every position the order decides is compared in place; the members of a
+ * run of tied positions - groups, and the records of a group - are compared as a set.
+ */
+const compareGroups = (prefix, eg, ag, how) => {
+  const o = orderOf(how);
+  const out = [];
+  const labelOf = (g) => (isObject(g) && 'groupByDimensionValues' in g ? `group ${short(g.groupByDimensionValues)}` : 'group');
+  const keyOf = (g) => (isObject(g) && 'groupByDimensionValues' in g ? text(g.groupByDimensionValues) : text(g));
+  const gties = Array.isArray(o.groupTies) && o.groupTies.length === Math.max(eg.length - 1, 0) ? o.groupTies : eg.slice(1).map(() => !o.groupsOrdered);
+  const rties = (g, i) => {
+    const n = Array.isArray(g?.edges) ? g.edges.length : 0;
+    return Array.isArray(o.recordTies?.[i]) && o.recordTies[i].length === Math.max(n - 1, 0) ? o.recordTies[i] : Array.from({ length: Math.max(n - 1, 0) }, () => !o.recordsOrdered);
+  };
+  if (eg.length !== ag.length) out.push(`${prefix}${eg.length} groups against ${ag.length}`);
+  const pair = (label, g, mate, i) => { const t = rties(g, i); out.push(...groupDifferences(`${prefix}${label}`, groupForm(g, t), groupForm(mate, t), t)); };
+  const runs = runsOf(gties, eg.length);
+  runs.forEach(([s, e], ri) => {
+    const aSlice = ag.slice(s, ri === runs.length - 1 ? ag.length : e);
+    if (e - s === 1) {
+      if (aSlice.length) pair(`${labelOf(eg[s])} (#${s + 1})`, eg[s], aSlice[0], s);
+      else out.push(`${prefix}${labelOf(eg[s])} (#${s + 1}): missing`);
+      return;
+    }
+    // a set of groups: paired by their dimension values (a group's identity); what is left on either side is missing or extra
+    const pool = new Map();
+    for (const g of aSlice) { const k = keyOf(g); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(g); }
+    for (let i = s; i < e; i += 1) {
+      const g = eg[i];
+      const cands = pool.get(keyOf(g));
+      if (!cands?.length) { out.push(`${prefix}${labelOf(g)}: missing`); continue; }
+      const t = rties(g, i);
+      const exact = cands.findIndex((c) => text(groupForm(c, t)) === text(groupForm(g, t)));
+      const [mate] = cands.splice(exact >= 0 ? exact : 0, 1);
+      pair(labelOf(g), g, mate, i);
+    }
+    for (const rest of pool.values()) for (const g of rest) out.push(`${prefix}${labelOf(g)}: extra`);
+  });
+  return out;
+};
+
 /**
  * Compares the expected answer (the reference's, or a recording's) with the actual one (ours).
  *   expected, actual: { status, body }
- *   how: { groupsOrdered, recordsOrdered } (from `classify`, or `{ class }`: B = both ordered, C = groups unordered, D = records unordered)
- * Outcome: `refused` (ours refused by name: never equal, never different), `equal`, or `different` with the differences listed.
+ *   how: the result of `classify` (the class, the order flags, the ties of the groups and of the records, per root), or just
+ *        { groupsOrdered, recordsOrdered } or { class } (B = both ordered, C = groups unordered, D = records unordered)
+ * Every root of `data` is compared, and every key outside `data`. Outcome: `refused` (ours refused by name, in the full envelope: never
+ * equal, never different), `equal`, or `different` with the differences listed.
  */
 export const compare = (expected, actual, how = {}) => {
-  const order = how.class
-    ? { groupsOrdered: how.class === 'B' || (how.class === 'D' && how.groupsOrdered === true), recordsOrdered: how.class !== 'D' }
-    : { groupsOrdered: how.groupsOrdered !== false, recordsOrdered: how.recordsOrdered !== false };
-  const reason = refusalByName(actual?.body);
+  const reason = refusalByName(actual);
   if (reason !== null) return { outcome: 'refused', reason, differences: [] };
   const eb = decodeCursors(expected?.body);
   const ab = decodeCursors(actual?.body);
   const differences = [];
   if (expected?.status !== actual?.status) differences.push(`status ${expected?.status} against ${actual?.status}`);
-  const eg = rootValue(eb);
-  const ag = rootValue(ab);
-  const listAnswer = !eb?.errors && !ab?.errors && Array.isArray(eg) && Array.isArray(ag) && text(Object.keys(eb.data)) === text(Object.keys(ab.data)) && text(Object.keys(eb)) === text(Object.keys(ab));
-  if (!listAnswer) {
+  const structured = isObject(eb) && isObject(ab) && !eb.errors && !ab.errors && isObject(eb.data) && isObject(ab.data);
+  if (!structured) {
     if (text(eb) !== text(ab)) differences.push(`body ${short(eb)} against ${short(ab)}`);
     return { outcome: differences.length ? 'different' : 'equal', differences };
   }
-  const ef = eg.map((g) => groupForm(g, order.recordsOrdered));
-  const af = ag.map((g) => groupForm(g, order.recordsOrdered));
-  const labelOf = (g) => (g && typeof g === 'object' && 'groupByDimensionValues' in g ? `group ${short(g.groupByDimensionValues)}` : 'group');
-  if (order.groupsOrdered) {
-    if (ef.length !== af.length) differences.push(`${ef.length} groups against ${af.length}`);
-    for (let i = 0; i < Math.min(ef.length, af.length); i += 1) differences.push(...groupDifferences(`${labelOf(ef[i])} (#${i + 1})`, ef[i], af[i], order.recordsOrdered));
-  } else {
-    // A set of groups: paired by their dimension values (a group's identity); what is left on either side is missing or extra.
-    const keyOf = (g) => (g && typeof g === 'object' && 'groupByDimensionValues' in g ? text(g.groupByDimensionValues) : text(g));
-    const pool = new Map();
-    for (const g of af) { const k = keyOf(g); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(g); }
-    for (const g of ef) {
-      const k = keyOf(g);
-      const cands = pool.get(k);
-      if (!cands?.length) { differences.push(`${labelOf(g)}: missing`); continue; }
-      const exact = cands.findIndex((c) => text(c) === text(g));
-      const [mate] = cands.splice(exact >= 0 ? exact : 0, 1);
-      differences.push(...groupDifferences(labelOf(g), g, mate, order.recordsOrdered));
-    }
-    for (const rest of pool.values()) for (const g of rest) differences.push(`${labelOf(g)}: extra`);
+  for (const k of new Set([...Object.keys(eb), ...Object.keys(ab)])) {
+    if (k !== 'data' && text(eb[k]) !== text(ab[k])) differences.push(`${k} ${short(eb[k])} against ${short(ab[k])}`);
+  }
+  const ek = Object.keys(eb.data); const ak = Object.keys(ab.data);
+  if (text(ek) !== text(ak)) differences.push(`data keys ${text(ek)} against ${text(ak)}`);
+  const several = ek.length > 1 || ak.length > 1;
+  for (const k of ek) {
+    if (!Object.prototype.hasOwnProperty.call(ab.data, k)) continue;
+    const prefix = several ? `${k}: ` : '';
+    const e = eb.data[k]; const a = ab.data[k];
+    if (Array.isArray(e) && Array.isArray(a)) differences.push(...compareGroups(prefix, e, a, how.roots?.[k] ?? how));
+    else if (text(e) !== text(a)) differences.push(`${prefix}root ${short(e)} against ${short(a)}`);
   }
   return { outcome: differences.length ? 'different' : 'equal', differences };
 };

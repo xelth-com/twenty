@@ -2,6 +2,7 @@
 //
 //   node eck/corpus/tools/groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <our key file>]
 //        [--ours http://127.0.0.1:3480] [--cases frontend|all] [--per-minute 40] [--report <file>] [--only <case substring>]
+//        [--reference http://127.0.0.1:3411] [--schema <graphql introspection>] [--min-gap-ms 1000] [--digest-pages 400]
 //
 // For every case of `contract/v2.59.3/group-by/twin-cases.json` of classes A to D (`--cases frontend`: the 24 replays of the
 // frontend's documents), the recorded request is sent, as the recorded caller, to the reference and then to our gateway; the
@@ -9,22 +10,25 @@
 // equal, refused by name (our `eck_unsupported`, with its reason), or different (the only failure). The frozen recording is
 // compared with the live reference answer by the same comparator to report drift (never adjusted).
 //
-// A digest of the objects the cases read (the ids, `updatedAt` and `deletedAt` of every record, soft-deleted ones included, read
-// with the reference's API key) is taken from the reference before and after the run; a case of an object whose digest moved -
-// or, when it selects records, of any of the relation objects digested - is VOID: counted apart, never as equal.
+// A digest of the objects each case reads (derived from the case: its root object and the objects of the relations it selects; every row,
+// soft-deleted ones included, with every column, read with the reference's API key) is taken from the reference before and after the run
+// (groupby-verdict.mjs). A case of an object whose digest moved is VOID (never equal); a case that is different stays different and is
+// listed as moved too; a digest that cannot be read whole makes the whole run VOID. The exit code is non-zero for a difference, a void or
+// moved digest, a credential failure (an answer about the credential is never compared, on either side), and for a frontend case that is
+// not served and equal.
 //
 // The reference is asked only queries and GETs: `assertQuery` refuses any other document; the only mutations of the process are the
 // sign-in and sign-out of a caller, and every session opened is signed out in a `finally`, also when the run fails half way. At most
 // `--per-minute` requests a minute reach the reference, counted over every process that shares the hit file of the other tools
 // (perm-lib.mjs); a timeout or a 5xx of the reference is waited out and repeated, never recorded. At most ten failed sign-ins. The
 // API keys are read from their files inside the program and never printed.
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
-import { classify, compare, rootsOf, decodeCursors } from './groupby-compare.mjs';
+import { classify, compare, decodeCursors } from './groupby-compare.mjs';
+import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge } from './groupby-verdict.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -36,6 +40,8 @@ const CASES = opt('cases', 'frontend');
 const ONLY = opt('only', '');
 const PER_MINUTE = Math.min(55, Math.max(1, Number(opt('per-minute', '40'))));
 const REPORT = opt('report', '');
+const MIN_GAP_MS = Math.max(0, Number(opt('min-gap-ms', '1000')));
+const DIGEST_PAGES = Math.max(1, Number(opt('digest-pages', '400')));
 if (!KEY_FILE) throw new Error('usage: groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <file>] [--cases frontend|all] [--report <file>]');
 if (REFERENCE.port === OURS.port && REFERENCE.hostname === OURS.hostname) throw new Error('the reference and ours are the same server');
 
@@ -65,7 +71,7 @@ const pace = async () => {
     const now = Date.now();
     let hits = [];
     try { hits = fs.readFileSync(HIT_FILE, 'utf8').split('\n').filter(Boolean).map(Number).filter((t) => now - t < 60000); } catch { /* none yet */ }
-    const gap = lastHit + 1000 - now;
+    const gap = lastHit + MIN_GAP_MS - now;
     if (hits.length < PER_MINUTE && gap <= 0) {
       try { fs.writeFileSync(HIT_FILE, [...hits, now].join('\n') + '\n'); } catch { /* counted next time */ }
       lastHit = now;
@@ -157,9 +163,6 @@ const renewIfOld = async (caller) => {
     sessions[side][caller] = { ...(await signIn(side, CALLERS[caller])), at: Date.now() };
   }
 };
-/** An answer about the credential, not about the request: such a pair is never compared. */
-const authFailure = (r) => /Token has expired|UNAUTHENTICATED/.test(JSON.stringify(r?.body?.errors ?? []));
-
 /** One recorded request, as `caller`, at `side`. Only a query document or a GET leaves for the reference. */
 const ask = async (side, caller, request) => {
   const token = tokenOf(side, caller);
@@ -174,31 +177,9 @@ const ask = async (side, caller, request) => {
 };
 
 // ---- digests -----------------------------------------------------------------------------------------------------------------------
-const pluralOf = (rec) => {
-  if (rec.request.method === 'GET') return /^\/rest\/(\w+)\/groupBy/.exec(rec.request.route)?.[1] ?? null;
-  try { return rootsOf(rec.request.query, rec.request.variables ?? {})[0]?.name.replace(/GroupBy$/, '') ?? null; } catch { return null; }
-};
-/** The relation objects of the records the board's documents and the record cases select. */
-const RELATION_OBJECTS = ['companies', 'people', 'workspaceMembers'];
-const digestOf = async (plural) => {
-  const rows = [];
-  let after = null;
-  let selection = 'id updatedAt deletedAt';
-  let filter = '{or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}';
-  for (let page = 0; page < 200; page++) {
-    const q = `query D($after: String) { ${plural}(first: 200, after: $after, filter: ${filter}) { edges { node { ${selection} } } pageInfo { hasNextPage endCursor } } }`;
-    const r = await call('reference', { route: '/graphql', token: keys.reference, body: { query: assertQuery(q), variables: { after } } });
-    if (r.body?.errors && selection !== 'id' && page === 0) { selection = 'id'; filter = '{}'; page -= 1; continue; }
-    if (r.body?.errors) return { plural, error: `${r.body.errors[0]?.extensions?.code}: ${String(r.body.errors[0]?.message).slice(0, 120)}` };
-    const conn = r.body?.data?.[plural];
-    for (const e of conn?.edges ?? []) rows.push(e.node);
-    if (!conn?.pageInfo?.hasNextPage) break;
-    after = conn.pageInfo.endCursor;
-  }
-  rows.sort((a, b) => (a.id < b.id ? -1 : 1));
-  return { plural, rows: rows.length, sha256: crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex') };
-};
-const digests = async (plurals) => { const out = {}; for (const p of plurals) out[p] = await digestOf(p); return out; };
+const INTRO = loadIntrospection(opt('schema', path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json')));
+const readPage = (query, variables) => call('reference', { route: '/graphql', token: keys.reference, body: { query: assertQuery(query), variables } });
+const digests = async (plurals) => { const out = {}; for (const plural of plurals) out[plural] = await digestOf({ plural, intro: INTRO, readPage, maxPages: DIGEST_PAGES }); return out; };
 
 // ---- the run -----------------------------------------------------------------------------------------------------------------------
 const reasonOf = (message) => {
@@ -209,23 +190,28 @@ const reasonOf = (message) => {
 
 const main = async () => {
   const table = JSON.parse(fs.readFileSync(path.join(REC, 'twin-cases.json'), 'utf8'));
-  const rows = table.rows.filter((r) => ['A', 'B', 'C', 'D'].includes(r.class) && (CASES === 'all' || r.part === 'frontend') && (!ONLY || r.case.includes(ONLY)));
+  const inRun = (r) => ['A', 'B', 'C', 'D'].includes(r.class) && (CASES === 'all' || r.part === 'frontend');
+  const rows = table.rows.filter((r) => inRun(r) && (!ONLY || r.case.includes(ONLY)));
+  // the frontend cases the run must hold: all of them, unless a case filter was asked for
+  const expectedFrontend = ONLY ? rows.filter((r) => r.part === 'frontend').length : table.rows.filter((r) => inRun(r) && r.part === 'frontend').length;
   const recs = rows.map((r) => ({ row: r, rec: JSON.parse(fs.readFileSync(path.join(REC, r.part, `${r.case}.json`), 'utf8')) }));
   const callerOf = (rec) => String(rec.caller).split(' ')[0];
   const needed = new Set(recs.map(({ rec }) => callerOf(rec)).filter((c) => c !== 'key'));
-  const objects = [...new Set([...recs.map(({ rec }) => pluralOf(rec)).filter(Boolean), ...RELATION_OBJECTS])].sort();
+  const objectsOf = new Map(recs.map(({ row, rec }) => [row, objectsOfCase(INTRO, rec)]));
+  const objects = [...new Set([...objectsOf.values()].flat())].sort();
   const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, objects, digests: {}, results: [] };
   try {
     for (const c of needed) await renewIfOld(c);
     report.digests.before = await digests(objects);
     for (const { row, rec } of recs) {
       const caller = callerOf(rec);
-      const result = { case: row.case, part: row.part, recordedClass: row.class, caller };
+      const result = { case: row.case, part: row.part, recordedClass: row.class, caller, objects: objectsOf.get(row) };
       await renewIfOld(caller);
       const theirs = await ask('reference', caller, rec.request);
       const ours = await ask('ours', caller, rec.request);
-      if (theirs && ours && (authFailure(theirs) || authFailure(ours))) { result.outcome = 'not run'; result.reason = 'a credential failed (expired or refused): not compared'; report.results.push(result); console.log(`${row.case} NOT RUN (credential)`); continue; }
-      if (!theirs || !ours) { result.outcome = 'not run'; result.reason = `no ${caller} credential at ${!theirs ? 'the reference' : 'ours'}`; report.results.push(result); continue; }
+      report.results.push(result);
+      if (!theirs || !ours) { result.outcome = 'not run'; result.reason = `no ${caller} credential at ${!theirs ? 'the reference' : 'ours'}`; console.log(`${row.case} NOT RUN (${result.reason})`); continue; }
+      if (credentialFailure(theirs, rec.response) || credentialFailure(ours, rec.response)) { result.outcome = 'credential'; result.reason = `a credential failed at ${credentialFailure(theirs, rec.response) ? 'the reference' : 'ours'}: not compared`; console.log(`${row.case} CREDENTIAL FAILURE (not compared)`); continue; }
       const live = { case: rec.case, request: rec.request, response: { status: theirs.status, body: decodeCursors(theirs.body) } };
       let how;
       try { how = classify(live); } catch (e) { how = { class: row.class, groupsOrdered: true, recordsOrdered: true, why: `not classified: ${e.message}` }; }
@@ -236,38 +222,23 @@ const main = async () => {
       if (cmp.differences.length) result.differences = cmp.differences.slice(0, 12);
       const drift = compare(rec.response, live.response, classify(rec));
       if (drift.outcome !== 'equal') result.drift = drift.differences.slice(0, 6);
-      report.results.push(result);
       console.log(`${row.case} [${row.class}${how.class !== row.class ? `->${how.class}` : ''}] ${result.outcome}${result.reason ? ` (${result.reason})` : ''}${result.drift ? ' DRIFT' : ''}${cmp.differences.length ? ` :: ${cmp.differences.slice(0, 2).join(' | ')}` : ''}`);
     }
     report.digests.after = await digests(objects);
   } finally {
     await signOutAll();
   }
-  const moved = objects.filter((p) => JSON.stringify(report.digests.before?.[p]) !== JSON.stringify(report.digests.after?.[p]));
-  report.moved = moved;
-  const relationsMoved = moved.some((p) => RELATION_OBJECTS.includes(p));
-  const tally = {}; const reasons = {}; const different = []; const drifted = [];
-  for (const r of report.results) {
-    const rec = recs.find((x) => x.row.case === r.case && x.row.part === r.part)?.rec;
-    const plural = rec ? pluralOf(rec) : null;
-    const selectsRecords = rec?.request?.query && /\bedges\b/.test(rec.request.query);
-    if (r.outcome !== 'not run' && (moved.includes(plural) || (selectsRecords && relationsMoved))) { r.void = true; r.outcome = 'void'; }
-    const cls = r.recordedClass;
-    tally[cls] ??= { equal: 0, refused: 0, different: 0, void: 0, 'not run': 0 };
-    tally[cls][r.outcome] = (tally[cls][r.outcome] ?? 0) + 1;
-    if (r.outcome === 'refused') reasons[r.reason] = (reasons[r.reason] ?? 0) + 1;
-    if (r.outcome === 'different') different.push(r.case);
-    if (r.drift) drifted.push(r.case);
-  }
-  report.tally = tally; report.refusedByReason = reasons; report.different = different; report.drifted = drifted; report.stats = stats; report.finished = new Date().toISOString();
-  const fe = report.results.filter((r) => r.part === 'frontend');
-  report.frontend = { cases: fe.length, equal: fe.filter((r) => r.outcome === 'equal').length, refused: fe.filter((r) => r.outcome === 'refused').length, different: fe.filter((r) => r.outcome === 'different').length, void: fe.filter((r) => r.outcome === 'void').length };
+  const v = judge(report, { expectedFrontend });
+  Object.assign(report, { tally: v.tally, refusedByReason: v.refusedByReason, different: v.different, drifted: v.drifted, moved: v.moved, void: v.voidWhy.length > 0, voidWhy: v.voidWhy, movedCases: v.voidCases, credential: v.credential, notRun: v.notRun, frontend: v.frontend, failures: v.failures, stats, finished: new Date().toISOString() });
   if (REPORT) { fs.mkdirSync(path.dirname(path.resolve(REPORT)), { recursive: true }); fs.writeFileSync(path.resolve(REPORT), `${JSON.stringify(report, null, 2)}\n`); }
-  console.log(`\nby class: ${JSON.stringify(tally)}`);
-  console.log(`refused by reason: ${JSON.stringify(reasons)}`);
-  console.log(`different: ${different.length}${different.length ? ` (${different.join(', ')})` : ''}; drifted: ${drifted.length}; digests moved: ${moved.length ? moved.join(', ') : 'none'}`);
-  console.log(`frontend: ${JSON.stringify(report.frontend)}`);
+  console.log(`\nby class: ${JSON.stringify(v.tally)}`);
+  console.log(`refused by reason: ${JSON.stringify(v.refusedByReason)}`);
+  console.log(`different: ${v.different.length}${v.different.length ? ` (${v.different.join(', ')})` : ''}; drifted: ${v.drifted.length}; credential failures: ${v.credential.length}; not run: ${v.notRun.length}`);
+  console.log(`digests moved: ${v.moved.length ? v.moved.join(', ') : 'none'}; run void: ${v.voidWhy.length ? `YES (${v.voidWhy.join('; ')})` : 'no'}; cases of moved data: ${v.voidCases.length}`);
+  console.log(`frontend: ${JSON.stringify(v.frontend)}`);
   console.log(`requests: reference ${stats.reference}, ours ${stats.ours}, retries ${stats.retries}, failed sign-ins ${stats.failedSignIns}`);
-  process.exitCode = different.length || moved.length ? 1 : 0;
+  for (const f of v.failures) console.log(`FAILED: ${f}`);
+  console.log(v.failures.length ? 'RESULT: FAILED' : 'RESULT: ok');
+  process.exitCode = v.exitCode;
 };
 await main();
