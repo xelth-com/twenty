@@ -436,3 +436,137 @@ files 42; `cargo fmt --all -- --check` (by `rustfmt --check` of the changed file
 * `avg` of a currency or of a rating is served only where the quotient is a terminating decimal; the reference's decimal division of any other
   quotient needs a recording of its scale. `countUniqueValues` of a DATE_TIME needs the microseconds, which the import (through the API) does not have.
 * A document with a group-by root and a root answered by a validation error is refused by name; what the reference answers for the pair is not recorded.
+
+## Stage 2b - dates and time zones, several dimensions, the records ranked by other keys, an order by an unselected aggregate
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 2a done ..., and stage 2b". Each rule below was served from a test that failed on the merged code:
+the 11 new executed tests of `crates/crm-exec/tests/group_by.rs`, run on the merged sources of `crm-core`, `crm-exec` and the data file (my changes stashed) after `cargo clean -p`
+of every member: **16 passed, 10 failed** (`a_date_field_is_cut_without_a_zone`, `an_instant_outside_the_zone_data_is_refused_by_name`,
+`several_dimensions_make_one_slot_each_and_a_group_per_combination`, `the_date_buckets_are_the_ones_intl_computes`,
+`the_date_inputs_no_recording_shows_are_refused_by_name`, `the_date_groups_are_ordered_by_the_calendar_and_by_the_place_of_their_names`,
+`the_groups_of_several_dimensions_are_ordered_and_cut_by_the_keys_given`, `the_names_of_the_week_the_month_and_the_quarter_use_no_zone`,
+`the_records_of_a_group_are_ranked_by_text_number_and_instant_keys`, `what_the_reference_refuses_in_a_date_input_is_answered_word_for_word`);
+`the_records_orders_the_list_does_not_serve_are_refused_by_name` is a negative control and passes on both. Two executed tests were added later (`the groups are ordered by an aggregate the selection does not hold`,
+`the zone names of the two lists are told apart`) with the core tests of the same rules. The `crm-core` tests
+of the merged code were not run before: they use the new `Group::values` / `GroupByPlan::dimensions`, which the merged code does not have (the executed tests
+use no new name).
+
+**Where it lives.** `crm-core/src/group_by/date.rs` is new: the date input, the zone table the planner asks (`ZoneRules`; `plan` has none, `plan_with` takes
+one), the bucket arithmetic. `GroupByPlan::dimensions` is a list, `Group::values` a list (one slot per grouping entry); `group_order.rs` finds the
+dimension an order key names, and the date order `{orderBy, granularity}`; `window` ranks records in Rust (`RankKey`: text by `crm-collate`, numbers,
+booleans, instants and UUIDs by their fixed-width text). `crm-exec/src/zones.rs` is the zone table of the executor, from the port's `tail_zoned` and
+`compat/group-by-zones.json`.
+
+### Dates (decision 8, rules 9 to 14)
+
+* DAY, WEEK, MONTH, QUARTER, YEAR of a DATE_TIME: the local date of the instant in `timeZone`. The three names (`Tuesday`, `November`, `Q4`) are of the UTC date
+  and need no zone; a DATE is cut from its own text with no zone; `weekStartDay` `SUNDAY` / `SATURDAY` move the week, `MONDAY` and every other weekday word
+  (recorded: `WEDNESDAY`) are the default, anything else is refused by name. Buckets proved against JavaScript `Intl` (`corpus/tools/gen-date-buckets.mjs` ->
+  `crates/crm-exec/tests/date_buckets.json`: 17 instants in 11 zones, 80 cases, made independently of the engine).
+* **The reference's sentences, word for word, from the data file** (`derive-groupby-rules.mjs`, 12 refusals now): `missing_timezone` (absent or a number; 7
+  recordings), `invalid_timezone` (4), and the invalid granularity (`HOUR`, `day`, `{}`, only a zone: 5 more recordings under `nested_subfields`).
+* **The zone's spelling is the reference's own list, probed** (`corpus/tools/probe-groupby-zones.mjs`, read only, 589 requests): accepted 563, refused 26. The
+  port's table (`tail_zoned`, ICU tz 2025b, 510 names) and the reference's list differ: the reference **refuses `Europe/Kyiv`, `America/Ciudad_Juarez`,
+  `America/Coyhaique`** (the data has them; its tz database is the 2022a release: `Pacific/Kanton` of 2021b is accepted) and **accepts 56 names the data lacks**
+  (`GMT0`, `W-SU`, `US/Alaska`, ...). A name is served only where both lists know it, spelled exactly; answered `INVALID_TIMEZONE` only where the reference was seen to refuse
+  it (`+01:00`, `utc`, `europe/berlin`, `UTC+1`, `Z`, `Etc/GMT+13`, `Europe/Kyiv`, ...); every other spelling is refused by name. **A finding the specification did not
+  have: the two databases differ in time, too.** 30 zones whose rules of 2021 are not the rules the data gives for 2026 to 2030 (a daylight saving time abolished or
+  reinstated, a permanent shift, a moved rule: Mexico, Egypt, Greenland, Chile, Paraguay, Kazakhstan, Iran, Jordan, Syria, Palestine, Israel, Morocco, Samoa, ...) are
+  refused by name (`unstable` in the file); for the others the 2022a rules and the 2025b rules are the same. An instant outside 1970 to 2100 in a named zone is
+  refused by name; `UTC` and `Etc/*` have no window.
+* **NONE of a DATE_TIME is refused by name** (the specification said nothing; `dates.fDateTime.NONE` shows two groups with the same text `...12:00:00.123Z`: the reference groups by
+  the microsecond and shows milliseconds; the import holds milliseconds). A DATE grouped by NONE or `true` is served (its text).
+* The order of date groups: `{orderBy, granularity}` with the grouping's own granularity (rule 17): the names by their place (Monday first, January first, Q1 first), a bucket by
+  its text (the calendar). A date order with no granularity, with another granularity, or as a plain direction is refused by name (the reference's sentences are stage 2c).
+* `deletedAt` is refused by name (a sentence of its own in the reference). Not served: a zone given where it is not used and that is no exact name (`timeZone: "Mars/Phobos"` with
+  `DAY_OF_THE_WEEK`: the reference's answer is only recorded where the zone is used), a null or empty zone, an input with a key other than the three.
+
+### Several dimensions (rule 8)
+
+One dimension per grouping entry in the order given; the groups are the combinations that occur; each slot is made as a single dimension is (a refusal in any slot refuses
+the grouping); the same field twice, three entries, a select and a date, a join column and a select are served (every join column's targets are checked, one read each). `orderBy` keys name their
+dimension (`{stage: Dir}`, `{amount: {currencyCode: Dir}}`, a date's `{orderBy, granularity}`); a key that could be two dimensions (the same field twice) is refused by name. No grouping entry
+(`[]`) and an empty entry stay `(dimensions)`. The cut is decision 3's: served where the order tells the groups at the cut apart.
+
+### The records of a group by other keys (decision 4)
+
+`orderByForRecords` on any key the list orders by: a text (the reference's collation; an empty text is the lowest text, a null where the word says, as `order::sort_by_text`),
+a number (also `amountMicros`), a boolean, an instant, a UUID or a join column, a text part of a composite; the `id` tie-break is the list's. Refused by name (`records-order`): a related record's field
+(its value is not in the one read), a SELECT / RATING (the list orders an enum by its declaration), a DATE, a MULTI_SELECT, a list. The window is served only where the client's keys tell the records at both edges
+apart (`cut` otherwise: `records.order.name.ties`, `records.order.desc` where the amounts tie); with the window holding the whole group a tie costs nothing. A cursor of a record whose order key the
+node does not select stays refused (one recording).
+
+### The groups ordered by an aggregate the selection does not hold (`order.opp.agg.*`)
+
+The aggregate is made for the order alone (`stored_keys` projects what it reads, the permission names its field); a name that is no aggregate of the object stays `(group-order)`. Not recorded and
+so an OPEN QUESTION: what the reference answers to a caller who may not read the aggregated field.
+
+### The runs, and every number
+
+**Tests** (every `cargo` under `HOLD`, one target at a time, after `cargo clean -p` of the 14 members of the workspace): crm-core lib **195** (2a: 187), `document_fixtures` 3;
+crm-exec lib 4 (the new `zones.rs`: 2), `exec` 46 (1 ignored), `group_by` **28** (2a: 15), `phone_golden` 2, `write` 30, `store_calls` 1; crm-gateway lib 67, `commands` 1, `frontend` 5, `identity` 14,
+`native` 18, `proxy` 14, `record` 11, `routing` 8, `state` 6, `view_writes` 16, `writes` 5: 0 failed. `node --test` of the three tool test files (`groupby-compare`, `groupby-twin`, and the new
+`groupby-zones.test.mjs`, which also re-derives the rules file and the Intl buckets and checks them against the committed ones) 46 pass. `cargo fmt --all -- --check` and `clippy -p crm-core -p crm-exec
+-p crm-gateway --all-targets -D warnings`: clean. The fork guard: OK. The secret search (the reference's key, `eyJ...`, `sk-...`, bearer tokens, private keys, over every changed path): nothing.
+
+**The store-call net** (a fresh copy of the base, `wp070s-net`): **4,663 cases, 2,665 equal to the recording, 0 wrong**; answered 2,113, validation 526, refused 431, not a record request 200, unsupported
+by the engine 1,341, by the rule 52 - the same as after 2a: none of the 65 group-by permission recordings or of the 18 board documents is a date, a second dimension or a record order by another key.
+
+**The live twin** (`--cases all`, 45 requests a minute; the reference at 127.0.0.1:3411; our gateway - the debug build of this branch's final sources, copied out of the shared target directory while `HOLD`
+was held - on 127.0.0.1:3486 over a fresh copy of the base, `wp070s-twin`, `ECK_CRM_STARTUP=on`, a key of ours with the Admin role for the `key` caller; the listener was checked by process id): **891
+requests to the reference, 0 retries, 0 failed sign-ins, every session signed out; 0 different, 0 void, 0 drifted, 0 credential failures, 0 not run; the digests of the objects the cases read, before and
+after: none moved; the 24 frontend cases served and equal.** The first run, no repeat needed.
+
+| class | equal | refused by name | different | (2a: equal / refused) |
+|---|---|---|---|---|
+| the 24 frontend replays | **24** | 0 | **0** | 24 / 0 |
+| A (118) | 48 | 70 | 0 | 26 / 92 |
+| B (205) | 159 | 46 | 0 | 143 / 62 |
+| C (380) | 254 | 126 | 0 | 163 / 217 |
+| D (60) | 10 | 50 | 0 | 10 / 50 |
+
+**471 of 763 equal** (2a: 342), 292 refused by name. The refusals by reason, against 2a's: `group-by (date)` **4** (129), `(dimensions)` **3** (21), `(records-order)` **2** (10), `(cut)` 103 (87),
+`(relation)` 44 (43), `(aggregate)` 47 (46), `(dimension)` 19 (18), `(group-order)` 19 (18), `(value)` 7 (5), `(view)` 18 (18), `(selection)` 4 (4); and, as before, REST 10, an object not imported 5, the list's filter
+refusals 5, the duplicate root and the parse error 1 each. **Which refusals became answers, and why:**
+
+* **Dates: 125 of the 129.** Every DAY / WEEK / MONTH / QUARTER / YEAR / "of the" bucket of `closeDate`, `dueAt`, `createdAt`, `fDate`, `fDateTime` in the recorded zones (`UTC`, `Europe/Berlin`,
+  `America/Los_Angeles`, `Asia/Kolkata`, `Pacific/Kiritimati`, `Etc/GMT+12`, `Asia/Calcutta`, `CET`), the week starts, the DATE field with no zone: equal to the live reference (the 32 cases the observer computed
+  independently among them). The reference's own sentences are answered word for word - the missing zone, the invalid zone (4 spellings, each asked of two objects), the invalid granularity (`HOUR`, `day`, `{}`, only a zone) - so
+  class A has 22 more equal answers (26 -> 48). What is left of `(date)`: the four NONE of an instant (`dates.closeDate.NONE.notz`, `.utc`, `dates.fDateTime.NONE`,
+  `dates.boolean-on-date`: the microsecond, above); the other 125 were served, or went on to a later reason (`cut` grew from 87 to 103: 16 dated groupings have more groups than `limit` and no `orderBy`, which
+  is decision 3 at work; `dates.args.weekstart-on-day` among them).
+* **Two dimensions: 18 of the 21 left `(dimensions)`** (`two.*`: a select with a currency, an actor and a select, a text and a number, a full name's first and last name, three dimensions, a select and a
+  date, ...): equal, except `two.person.source.cc` (60 groups, no `orderBy`: `cut`), `two.probe.fullname.samekey` (two parts of a composite in one entry: the reference's second "multiple fields"
+  sentence, `dimension`), `two.probe.multi.array` and `validate.multi.unnest` (a MULTI_SELECT and an ARRAY, null in most rows: `value`). The three that stay in `(dimensions)` are `validate.empty.*` (no grouping:
+  one group of every row).
+* **Records ordered by other keys: 8 of the 10 left `(records-order)`**: `records.order.two` (a text part of a composite, then `position`) is **equal**; `records.order.desc` (the amounts tie),
+  `records.order.name.ties` (the names tie) and `who.company.linkedin.ofr.*` for four callers (the links tie, most are null) are served but meet decision 3's cut - the window's edge records are not told apart
+  by the client's keys: refused by name (`cut`); `who.company.linkedin.ofr.demo` is class A, equal as before. The two left in `(records-order)` are `records.probe.fSelect.null` (a cursor whose order key the node
+  does not select: one recording) and `validate.ofr.relation` (a key through a relation).
+* **An order by an aggregate the selection does not hold: 1 of 2** - `order.opp.agg.sum.asc` is equal; `order.opp.agg.avg.desc` stays `(aggregate)`: the average of the amounts of a group is a quotient that does
+  not terminate (2a's rule).
+
+**What in the specification or the observation is wrong or missing** (a recording wins):
+
+1. *Time-zone spelling and time-zone data* (rule 9: "an exact IANA name ... `Asia/Calcutta` and `CET` accepted"). The reference's list is **not** the port's: it refuses `Europe/Kyiv`,
+   `America/Ciudad_Juarez`, `America/Coyhaique` (its tz database is the 2022a release), accepts 56 names the port's table has not (`GMT0`, `W-SU`, `US/Alaska`, `Canada/Eastern`, ...), and refuses `+01:00`
+   (decision 8's "`tail_zoned` alone accepts `europe/berlin`" is the visible part of it). Hence the probe and `compat/group-by-zones.json`. **And its older database moves the buckets** of 30 zones
+   (Mexico, Egypt, Greenland, Chile, Paraguay, Kazakhstan, Iran, Jordan, Syria, Palestine, Israel, Morocco, Samoa, ...) after 2022: the engine refuses those by name (`unstable`). Rules the 2021 data
+   share with 2026 to 2030 (Berlin, New York, Sydney, Kolkata, ...) are taken as the same; a rule of another zone that changed in a way my test of the data cannot see would give a wrong bucket for an
+   instant within hours of a local midnight - **OPEN QUESTION for the supervisor** (the live twin could not tell: the data has no summer instants in the zones that changed).
+2. *NONE of an instant* (rule 10: "NONE the instant `...T..:..:...mmmZ`") is not a function of the stored value: `dates.fDateTime.NONE` shows two groups with the same text (they differ by the microsecond).
+   Refused by name.
+3. *`weekStartDay`* (rule 13: "any other value is the default"): recorded only for `WEDNESDAY`. The other weekday words are served as the default; any other value is refused by name.
+4. *"A time zone is checked only where it is used"* (section 3.3): not recorded for a bad zone beside `DAY_OF_THE_WEEK`, `NONE` or a DATE. Refused by name there.
+5. *An order by an aggregate the selection does not hold* (rule 18, "orders by an aggregate"): recorded for an admin only. What the reference answers to a caller who may not read the aggregated field is not
+   recorded: we name the field (the permission refusal of an unreadable aggregate, rule 31) - **OPEN QUESTION**.
+
+**What is left on the reference:** nothing (the probe and the twin used the API key and the callers' sessions, every session signed out; no row, no setting written). **On the disk:** `wp070s-twin`, `wp070s-net`
+(store copies) and the scratch directory `wp070e-scratch` (logs, the gateway binary, the key file of our gateway: deleted at the end). **What runs:** nothing (my gateway on 3486 was stopped by its process id).
+
+### Left open after stage 2b
+
+* The zone data's age against the reference's (above): a zone whose rules the reference's 2022a database does not share, in a way the test of the data cannot see.
+* `avg` of a currency or a rating whose quotient does not terminate (needs a recording of the reference's scale); no grouping at all (`[]`: one group of every row, `validate.empty.*`); a plain direction
+  or a missing / other granularity in a date's `orderBy`, the "multiple subfields" sentence, a TEXT given a date input (`validate.date.on.nondate`): the reference's sentences are stage 2c's.
+* A record order through a relation's field (`company: {name: ...}`): the related record's value is not in the one read.
