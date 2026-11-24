@@ -52,6 +52,8 @@ pub(crate) struct GroupPlan<'w> {
     pub(crate) filtered: filter::Compiled,
     pub(crate) rejection: Option<Rejection>,
     pub(crate) access: Option<Access>,
+    /// False for an object whose records this engine does not serve: only a permission refusal can answer it.
+    pub(crate) served: bool,
 }
 
 /// One group after the one read: its dimension values, its count, its aggregates and the records of its page.
@@ -100,7 +102,7 @@ fn projection(plan: &GroupByPlan) -> Result<String, ExecError> {
                     | NodeItem::Composite { stored_key, .. }
                     | NodeItem::Files { stored_key, .. } => keys.push(stored_key.clone()),
                     NodeItem::Relation { join_key, .. } => keys.push(join_key.clone()),
-                    NodeItem::Typename { .. } | NodeItem::ToMany(_) => {}
+                    NodeItem::Typename { .. } | NodeItem::Null { .. } | NodeItem::ToMany(_) => {}
                 }
             }
         }
@@ -170,6 +172,7 @@ impl Executor<'_> {
         object: &'w ObjectMetadata,
         field: &Field<'static, String>,
         arguments: &Arguments,
+        served: bool,
     ) -> Result<GroupPlan<'w>, ExecError> {
         let default_limit = crm_port::query_constants::DEFAULT_NUMBER_OF_GROUPS_LIMIT as u64;
         let planned = group_by::plan_with(
@@ -180,12 +183,40 @@ impl Executor<'_> {
             &arguments.0,
             default_limit,
         )?;
+        if !served && !matches!(planned, Planned::Plan(_)) {
+            // the reference's validation answer beside a denial: which comes first was never recorded
+            return unsupported(Unsupported::new(format!(
+                "records of `{}` are not served natively",
+                object.name_singular
+            )));
+        }
         let filter_value = arguments.get("filter");
         if let Some(value) = filter_value {
             self.guard_arguments(object, value)?;
         }
         let mut binds = Binds::new();
-        let (filtered, rejection) = compile_filter(object, filter_value, &mut binds)?;
+        let (filtered, rejection) = match compile_filter(object, filter_value, &mut binds) {
+            Ok(compiled) => compiled,
+            // a filter the compiler refuses by name may be one the reference answers with its own sentence (stage 2c)
+            Err(ExecError::Unsupported(why)) => {
+                match group_by::filter_rejection(
+                    object,
+                    filter_value,
+                    &Unsupported::new(why.clone()),
+                )? {
+                    Some(rejection) => (
+                        filter::Compiled {
+                            condition: "false".into(),
+                            names_deleted_at: true,
+                            fields: Vec::new(),
+                        },
+                        Some(rejection),
+                    ),
+                    None => return Err(ExecError::Unsupported(why)),
+                }
+            }
+            Err(other) => return Err(other),
+        };
         if matches!(planned, Planned::Answer(_)) {
             if rejection.is_some() {
                 return unsupported(group_by::unserved(
@@ -200,6 +231,7 @@ impl Executor<'_> {
                 filtered,
                 rejection,
                 access: None,
+                served,
             });
         }
         let Planned::Plan(plan) = &planned else {
@@ -252,6 +284,7 @@ impl Executor<'_> {
             filtered,
             rejection,
             access,
+            served,
         })
     }
 
@@ -263,7 +296,14 @@ impl Executor<'_> {
             filtered,
             rejection,
             access: _,
+            served,
         } = prepared;
+        if !served {
+            return unsupported(Unsupported::new(format!(
+                "records of `{}` are not served natively",
+                object.name_singular
+            )));
+        }
         let plan = match planned {
             Planned::Answer(entry) => return Ok(Root::Answer(entry)),
             Planned::Plan(plan) => plan,

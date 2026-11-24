@@ -169,10 +169,32 @@ fn recording(rel: &str) -> Value {
 fn the_refusals_of_the_data_file_are_the_recorded_ones() {
     let file: Value = serde_json::from_str(EMBEDDED).unwrap();
     let refusals = file["refusals"].as_object().unwrap();
-    assert_eq!(refusals.len(), 12);
+    assert_eq!(refusals.len(), 27);
     let mut answered = 0;
     let mut by_name = Vec::new();
+    // the sentences of stage 2c need fields this small workspace does not have (an eckProbe, a company's link, a morph relation): their
+    // recordings are replayed against a richer one in crm-exec's `group_by` tests
+    const REPLAYED_IN_EXEC: [&str; 15] = [
+        "field_not_supported",
+        "composite_subfield_unsupported",
+        "composite_subfield_must_be_true",
+        "multiple_subfields",
+        "nested_field_not_found",
+        "relation_of_relation",
+        "order_unknown_value",
+        "order_unknown_field",
+        "order_not_grouped",
+        "order_not_grouped_part",
+        "order_date_granularity",
+        "order_unknown_aggregate",
+        "filter_in_empty",
+        "filter_unknown_field",
+        "duplicate_root",
+    ];
     for (id, rule) in refusals {
+        if REPLAYED_IN_EXEC.contains(&id.as_str()) {
+            continue;
+        }
         for rel in rule["recordings"].as_array().unwrap() {
             let rel = rel.as_str().unwrap();
             let rec = recording(rel);
@@ -204,12 +226,11 @@ fn the_refusals_of_the_data_file_are_the_recorded_ones() {
             }
         }
     }
-    // the date input on a TEXT field (stage 2's dimension), the string limit asked of a TEXT dimension of companies, and the four
-    // zone spellings the reference refuses: with no zone table in `plan` they are unsettled (`crm-exec`'s tests answer them)
+    // the string limit asked of a TEXT dimension of companies, and the four zone spellings the reference refuses: with no zone table in
+    // `plan` they are unsettled (`crm-exec`'s tests answer them)
     assert_eq!(
         by_name,
         [
-            "validate/validate.date.on.nondate",
             "limits/limits.string",
             "dates/dates.tz.07.closeDate.MONTH",
             "dates/dates.tz.08.closeDate.MONTH",
@@ -217,7 +238,7 @@ fn the_refusals_of_the_data_file_are_the_recorded_ones() {
             "dates/dates.tz.12.closeDate.MONTH"
         ]
     );
-    assert_eq!(answered, 27);
+    assert_eq!(answered, 30);
 }
 
 #[test]
@@ -312,14 +333,14 @@ fn the_boards_documents_are_planned() {
 #[test]
 fn everything_else_is_refused_by_name_with_its_reason() {
     let cases = [
-        ("{ opportunitiesGroupBy(groupBy: []) { totalCount } }", "group-by (dimensions)"),
-        ("{ opportunitiesGroupBy(groupBy: [{position: true}]) { totalCount } }", "group-by (dimension)"),
+        ("{ opportunitiesGroupBy(groupBy: []) { edges { node { id } } } }", "group-by (dimensions)"),
+        ("{ opportunitiesGroupBy(groupBy: [{}, {}]) { totalCount } }", "group-by (dimensions)"),
         ("{ opportunitiesGroupBy(groupBy: [{closeDate: {granularity: DAY, timeZone: \"UTC\"}}]) { totalCount } }", "group-by (date)"),
         ("{ opportunitiesGroupBy(groupBy: [{closeDate: true}]) { totalCount } }", "group-by (date)"),
         ("{ opportunitiesGroupBy(groupBy: [{owner: {name: {firstName: true}}}]) { totalCount } }", "group-by (relation)"),
         ("{ opportunitiesGroupBy(groupBy: [{amount: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: {unnest: true}}]) { totalCount } }", "group-by (dimension)"),
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{flag: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesAmount } }", "group-by (aggregate)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countTrueFlag } }", "group-by (aggregate)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesCloseDate } }", "group-by (aggregate)"),
@@ -676,14 +697,10 @@ fn every_dimension_kind_the_stored_form_can_give_exactly_is_planned_and_valued()
 fn what_the_stored_form_cannot_give_exactly_is_refused_by_name() {
     // a plan that is refused: a field the recordings do not settle, or whose raw form the store cannot make
     for group_by in [
-        json!({"id": true}),
-        json!({"position": true}),
         json!({"address": {"addressLat": true}}),
         json!({"address": {"addressLng": true}}),
         json!({"createdBy": {"context": true}}),
         json!({"phones": {"additionalPhones": true}}),
-        json!({"amount": {"amountMicros": true, "currencyCode": true}}),
-        json!({"amount": {"nope": true}}),
         json!({"amount": true}),
     ] {
         let message = refused(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
@@ -797,8 +814,6 @@ fn a_cut_is_served_only_where_the_order_decides_it() {
 fn the_orders_that_are_not_recorded_are_refused_by_name() {
     for order_by in [
         json!([{"flag": "AscNullsFirst"}]),
-        json!([{"name": "Sideways"}]),
-        json!([{"nope": "AscNullsFirst"}]),
         json!([{"aggregate": {"sumNope": "AscNullsFirst"}}]),
     ] {
         let message = refused(
@@ -1201,11 +1216,6 @@ fn the_date_inputs_no_recording_shows_are_refused_by_name_at_planning() {
             "{group_by}: {message}"
         );
     }
-    let message = refused(
-        FIGURES,
-        json!({"groupBy": {"deletedAt": {"granularity": "DAY_OF_THE_WEEK"}}, "limit": 5}),
-    );
-    assert!(message.starts_with("group-by (dimension)"), "{message}");
 }
 
 #[test]
@@ -1270,13 +1280,14 @@ fn the_date_groups_are_ordered_by_the_place_of_a_name_and_by_the_calendar() {
         [json!("Q1"), json!("Q4"), json!(null)]
     );
     for (query, code) in [
-        // no granularity, another granularity, a plain direction: the reference's own sentences are stage 2c's
+        // no granularity and another granularity are the reference's sentences (stage 2c, replayed in crm-exec); a key besides the
+        // two, a word that is no direction, and a plain direction on the names of the "of the" granularities are refused by name
         (
-            json!([{"closeDate": {"orderBy": "AscNullsFirst"}}]),
+            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "DAY_OF_THE_WEEK", "x": 1}}]),
             "group-by (group-order)",
         ),
         (
-            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "YEAR"}}]),
+            json!([{"closeDate": {"orderBy": "Sideways", "granularity": "DAY_OF_THE_WEEK"}}]),
             "group-by (group-order)",
         ),
         (
@@ -1350,7 +1361,7 @@ fn several_dimensions_are_planned_one_slot_each_and_grouped_by_combination() {
     // one dimension that is refused refuses the grouping
     let message = refused(
         FIGURES,
-        json!({"groupBy": [{"stage": true}, {"position": true}], "limit": 5}),
+        json!({"groupBy": [{"stage": true}, {"amount": true}], "limit": 5}),
     );
     assert!(message.starts_with("group-by (dimension)"), "{message}");
     // an order key names its dimension; one that could be two is refused
@@ -1585,12 +1596,12 @@ fn an_aggregate_the_selection_does_not_hold_is_ordered_by_where_the_object_has_i
         json!(["CUSTOMER", "NEW", null])
     );
     // a name that is no aggregate of the object is the reference's own sentence (stage 2c): refused by name
-    for name in ["sumNope", "nope"] {
-        let message = refused(&doc.replace("sumAmountAmountMicros", name), json!({}));
-        assert!(
-            message.starts_with("group-by (group-order)"),
-            "{name}: {message}"
-        );
+    let message = refused(&doc.replace("sumAmountAmountMicros", "sumNope"), json!({}));
+    assert!(message.starts_with("group-by (group-order)"), "{message}");
+    // a name that looks like no aggregate is `validate.order.notgrouped.agg`'s sentence
+    match plan_of(&doc.replace("sumAmountAmountMicros", "nope"), json!({})) {
+        Ok(Planned::Answer(entry)) => assert_eq!(entry["message"], "Unknown aggregate field: nope"),
+        other => panic!("{other:?}"),
     }
     // an aggregate the object has and this engine does not serve is refused as an aggregate
     let message = refused(

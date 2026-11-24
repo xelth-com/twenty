@@ -801,3 +801,30 @@ fn an_object_named_but_unknown_is_a_start_up_error() {
         assert!(format!("{err:#}").contains("rocket"), "{err:#}");
     });
 }
+
+/// `validate.dup.root`: the same group-by root twice in one document (aliases do not matter) is answered the reference's sentence
+/// before any root runs, `data` empty; the same for a list root is not recorded for the group-by and stays refused by name.
+#[test]
+fn a_group_by_root_twice_is_answered_as_the_reference_answers() {
+    run(async {
+        let rig = rig(&["person"], Unserved::Refuse).await;
+        let (status, headers, body) = post(
+            &rig,
+            query("{ a: peopleGroupBy(groupBy: [{name: {firstName: true}}], limit: 1) { totalCount } b: peopleGroupBy(groupBy: [{name: {lastName: true}}], limit: 1) { totalCount } }"),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(headers.get(SERVED_HEADER).unwrap(), "native");
+        assert_eq!(
+            body,
+            json!({"data": {}, "errors": [{"message": "Duplicate root resolver: \"peopleGroupBy\"", "extensions": {"code": "BAD_USER_INPUT"}}]})
+        );
+        let (_, _, body) = post(
+            &rig,
+            query("{ a: people { totalCount } b: people { totalCount } }"),
+        )
+        .await;
+        assert_eq!(body["errors"][0]["extensions"]["code"], UNSUPPORTED_CODE);
+        assert!(rig.upstream.bodies.lock().unwrap().is_empty());
+    });
+}

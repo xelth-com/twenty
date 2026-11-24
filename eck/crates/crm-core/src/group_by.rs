@@ -36,11 +36,13 @@ use uuid::Uuid;
 
 use crate::document::{key_entries, Data, KeyKind};
 use crate::leaf::LeafKind;
-use crate::metadata::{FieldType, ObjectMetadata, RelationType, WorkspaceMetadata};
+use crate::metadata::{
+    composite_sub_fields, FieldMetadata, FieldType, ObjectMetadata, RelationType, WorkspaceMetadata,
+};
 use crate::order::{self, OrderOptions, Term, TextOrder};
 use crate::select::{
-    plan_connection, shape_connection, ConnItem, ConnectionPlan, EdgeItem, NodeItem, NodePlan,
-    PageData, PageInfoItem, PageRow, Related,
+    plan_group_connection, shape_connection, ConnItem, ConnectionPlan, EdgeItem, NodeItem,
+    NodePlan, PageData, PageInfoItem, PageRow, Related,
 };
 use crate::Unsupported;
 
@@ -132,8 +134,110 @@ pub fn refusal_entry(id: &str, params: &[(&str, &str)]) -> Result<Value, Unsuppo
     }
     let mut entry = Map::new();
     entry.insert("message".into(), Value::String(message));
-    entry.insert("extensions".into(), extensions);
+    entry.insert("extensions".into(), filled(extensions, params));
     Ok(Value::Object(entry))
+}
+
+/// `value` with the placeholders of `params` filled in every text of it (the data file puts them in an extension where the reference's
+/// text names the field).
+fn filled(value: Value, params: &[(&str, &str)]) -> Value {
+    match value {
+        Value::String(mut text) => {
+            for (name, replacement) in params {
+                text = text.replace(&format!("{{{name}}}"), replacement);
+            }
+            Value::String(text)
+        }
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(key, inner)| (key, filled(inner, params)))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+/// What is wrong in a filter that the compiler refuses by name: the key that is no field, the `in: []` (stage 2c).
+enum FilterIssue {
+    UnknownField(String),
+    EmptyIn(String),
+}
+
+fn filter_issues(object: &ObjectMetadata, filter: &Value, issues: &mut Vec<FilterIssue>) {
+    let Value::Object(map) = filter else {
+        return;
+    };
+    for (key, value) in map {
+        match key.as_str() {
+            "and" | "or" | "not" => match value {
+                Value::Array(items) => items
+                    .iter()
+                    .for_each(|item| filter_issues(object, item, issues)),
+                other => filter_issues(object, other, issues),
+            },
+            _ if field_named(object, key).is_some() || join_column(object, key).is_some() => {
+                if let Value::Object(operators) = value {
+                    if operators
+                        .get("in")
+                        .and_then(Value::as_array)
+                        .is_some_and(Vec::is_empty)
+                    {
+                        issues.push(FilterIssue::EmptyIn(key.clone()));
+                    }
+                }
+            }
+            _ => issues.push(FilterIssue::UnknownField(key.clone())),
+        }
+    }
+}
+
+/// The reference's own answer to a filter the compiler refused by name (`why`), where the recordings give it: a key that is no field
+/// (`filter.unknown.field`) or an `in: []` (`filter.stage.in.empty`), when that is the one thing wrong with the filter. The two
+/// sentences that show the database's own error (a value that is no option, a number for a SELECT) are never copied.
+pub fn filter_rejection(
+    object: &ObjectMetadata,
+    filter: Option<&Value>,
+    why: &Unsupported,
+) -> Result<Option<crate::Rejection>, Unsupported> {
+    let Some(filter) = filter else {
+        return Ok(None);
+    };
+    let mut issues = Vec::new();
+    filter_issues(object, filter, &mut issues);
+    let entry = match issues.as_slice() {
+        [FilterIssue::EmptyIn(field)]
+            if why.0.contains("an empty list (the reference refuses it)") =>
+        {
+            refusal_entry("filter_in_empty", &[("field", field.as_str())])?
+        }
+        [FilterIssue::UnknownField(field)] if why.0.contains("is not a field of") => refusal_entry(
+            "filter_unknown_field",
+            &[
+                ("field", field.as_str()),
+                ("object", object.name_singular.as_str()),
+            ],
+        )?,
+        _ => return Ok(None),
+    };
+    let text = |value: Option<&Value>| value.and_then(Value::as_str).map(str::to_owned);
+    let extensions = entry.get("extensions");
+    let (Some(message), Some(sub_code), Some(friendly), Some(code)) = (
+        text(entry.get("message")),
+        text(extensions.and_then(|e| e.get("subCode"))),
+        text(extensions.and_then(|e| e.get("userFriendlyMessage"))),
+        text(extensions.and_then(|e| e.get("code"))),
+    ) else {
+        return Err(unserved(
+            "data",
+            "a filter refusal of the data file lacks a part",
+        ));
+    };
+    Ok(Some(crate::Rejection {
+        message,
+        sub_code,
+        user_friendly_message: friendly,
+        code,
+    }))
 }
 
 // ---- the plan ----------------------------------------------------------------------------------------------------------------------
@@ -300,7 +404,7 @@ fn plan_items(
             span: selection.span,
             items: vec![item.clone()],
         };
-        let plan = plan_connection(workspace, object, &single)
+        let plan = plan_group_connection(workspace, object, &single)
             .map_err(|refusal| unserved("selection", refusal.0))?;
         if plan
             .items
@@ -359,9 +463,19 @@ fn join_column(object: &ObjectMetadata, key: &str) -> Option<(String, Option<Uui
         })
 }
 
+/// What one grouping entry comes to.
+enum Entry {
+    Dimension(Dimension),
+    /// An entry that adds no dimension: `{}` and a composite given `{}`. Recorded only alone (`validate.empty.*`,
+    /// `validate.composite.noSub`): the one group of every row.
+    Nothing,
+}
+
 /// `groupBy`: one dimension per grouping entry (a list, or the one object the frontend sends), each as a single grouping is
-/// planned; or what the reference answers, or a refusal by name. A refusal or an answer in any entry is the plan's.
+/// planned; or what the reference answers, or a refusal by name. A refusal or an answer in any entry is the plan's. No entry at all
+/// (`[]`, `[{}]`, `{}`, `[{amount: {}}]`) is no dimension: the one group of every row.
 fn dimensions(
+    workspace: &WorkspaceMetadata,
     object: &ObjectMetadata,
     value: Option<&Value>,
     zones: &dyn ZoneRules,
@@ -382,31 +496,34 @@ fn dimensions(
             return None;
         }
     };
-    if entries.is_empty() {
-        found.refuse(
-            "dimensions",
-            "no grouping entry (one group of every row; no recording is served yet)",
-        );
-        return None;
-    }
     let mut planned = Vec::with_capacity(entries.len());
+    let mut empty = 0usize;
     let mut complete = true;
-    for entry in entries {
-        match one_dimension(object, entry, zones, found) {
-            Some(dimension) => planned.push(dimension),
+    for entry in &entries {
+        match one_dimension(workspace, object, entry, zones, found) {
+            Some(Entry::Dimension(dimension)) => planned.push(dimension),
+            Some(Entry::Nothing) => empty += 1,
             None => complete = false,
         }
+    }
+    if complete && empty > 0 && entries.len() > 1 {
+        found.refuse(
+            "dimensions",
+            "an entry that adds no dimension beside other entries (recorded alone only)",
+        );
+        return None;
     }
     complete.then_some(planned)
 }
 
 /// One grouping entry: a single-key object naming a field, a part of a composite field or a join column.
 fn one_dimension(
+    workspace: &WorkspaceMetadata,
     object: &ObjectMetadata,
     entry: &Value,
     zones: &dyn ZoneRules,
     found: &mut Findings,
-) -> Option<Dimension> {
+) -> Option<Entry> {
     let Value::Object(map) = entry else {
         found.refuse("dimension", "a grouping entry that is not an object");
         return None;
@@ -427,12 +544,17 @@ fn one_dimension(
         return None;
     }
     let Some((key, definition)) = map.iter().next() else {
-        found.refuse("dimensions", "an empty grouping object (it adds no group)");
-        return None;
+        return Some(Entry::Nothing);
     };
     if let Some(field) = field_named(object, key) {
         if !field.is_active {
             found.refuse("dimension", format!("the inactive field `{key}`"));
+            return None;
+        }
+        // `id`, `position`, `deletedAt`, `searchVector`, RAW_JSON and FILES: whatever the definition (`validate.deletedAt` is given a
+        // date input), one sentence
+        if not_groupable(key, &field.field_type) {
+            found.answer("field_not_supported", vec![("field", key.clone())]);
             return None;
         }
         match field.field_type {
@@ -448,17 +570,33 @@ fn one_dimension(
                     format!("`{key}` given {definition} (never recorded)"),
                 ),
             },
-            FieldType::Relation | FieldType::MorphRelation => found.refuse(
-                "relation",
-                format!("the relation `{key}` given whole or by a field of the related record (the join column is served)"),
-            ),
-            FieldType::Date | FieldType::DateTime => {
-                return date::plan(key, &field.field_type, definition, zones, found);
+            // a text given an object (`validate.date.on.nondate`: a date input): the SELECT's sentence
+            FieldType::Text if matches!(definition, Value::Object(_)) => {
+                found.answer("nested_subfields", vec![("field", key.clone())]);
             }
-            _ => match dimension::of_field(object, key, definition) {
-                Ok(dimension) => return Some(dimension),
-                Err(why) => found.refuse("dimension", why),
-            },
+            FieldType::MorphRelation => {
+                found.answer("unidentified_field", vec![("field", key.clone())]);
+            }
+            FieldType::Relation => relation_given(workspace, field, key, definition, found),
+            FieldType::Date | FieldType::DateTime => {
+                return date::plan(key, &field.field_type, definition, zones, found)
+                    .map(Entry::Dimension);
+            }
+            _ => {
+                if let Value::Object(parts) = definition {
+                    if field.field_type.is_composite() {
+                        match composite_parts(key, field, parts, found) {
+                            Parts::Nothing => return Some(Entry::Nothing),
+                            Parts::Answered => return None,
+                            Parts::One => {}
+                        }
+                    }
+                }
+                match dimension::of_field(object, key, definition) {
+                    Ok(dimension) => return Some(Entry::Dimension(dimension)),
+                    Err(why) => found.refuse("dimension", why),
+                }
+            }
         }
         return None;
     }
@@ -501,14 +639,147 @@ fn one_dimension(
             );
             return None;
         }
-        return Some(Dimension {
+        return Some(Entry::Dimension(Dimension {
             key: key.clone(),
             path: vec![key.clone()],
             kind: DimensionKind::ForeignKey { target },
-        });
+        }));
     }
     found.answer("unidentified_field", vec![("field", key.clone())]);
     None
+}
+
+/// The fields the reference refuses as a dimension by one sentence: `id`, `deletedAt`, and the types it cannot group (rule 4).
+fn not_groupable(key: &str, field_type: &FieldType) -> bool {
+    key == "id"
+        || key == "deletedAt"
+        || matches!(
+            field_type,
+            FieldType::Position | FieldType::TsVector | FieldType::RawJson | FieldType::Files
+        )
+}
+
+/// What a composite field given an object comes to (stage 2c): no part, the reference's own sentence, or one part for the plan.
+enum Parts {
+    Nothing,
+    Answered,
+    One,
+}
+
+fn composite_parts(
+    key: &str,
+    field: &FieldMetadata,
+    parts: &Map<String, Value>,
+    found: &mut Findings,
+) -> Parts {
+    let subs = composite_sub_fields(&field.field_type);
+    let known = |name: &str| subs.iter().any(|sub| sub.name == name);
+    let mut entries = parts.iter();
+    match (entries.next(), entries.next()) {
+        // `{amount: {}}` is no grouping at all (`validate.composite.noSub`)
+        (None, _) => Parts::Nothing,
+        (Some((part, value)), None) => {
+            if !known(part) && value == &Value::Bool(true) {
+                found.answer(
+                    "composite_subfield_unsupported",
+                    vec![("part", part.clone()), ("field", key.to_owned())],
+                );
+                Parts::Answered
+            } else if known(part) && value == &Value::Bool(false) {
+                found.answer(
+                    "composite_subfield_must_be_true",
+                    vec![("part", part.clone()), ("field", key.to_owned())],
+                );
+                Parts::Answered
+            } else {
+                Parts::One
+            }
+        }
+        _ => {
+            if parts
+                .iter()
+                .all(|(part, value)| known(part) && value == &Value::Bool(true))
+            {
+                found.answer("multiple_subfields", Vec::new());
+            } else {
+                found.refuse(
+                    "dimension",
+                    format!("`{key}` given several keys that are not all of its parts set to true (never recorded)"),
+                );
+            }
+            Parts::Answered
+        }
+    }
+}
+
+/// A many-to-one relation given an object (stage 2c): the reference's sentences for a key that is no field of the target and for a
+/// relation of the relation; a real sub-field needs a join and is refused by name, as is a relation given a Boolean (the reference
+/// fails that one with a server fault, never copied).
+fn relation_given(
+    workspace: &WorkspaceMetadata,
+    field: &FieldMetadata,
+    key: &str,
+    definition: &Value,
+    found: &mut Findings,
+) {
+    let target = field
+        .relation
+        .as_ref()
+        .filter(|relation| relation.relation_type == Some(RelationType::ManyToOne))
+        .and_then(|relation| relation.target_object_id)
+        .and_then(|id| workspace.object_by_id(id));
+    let (Value::Object(parts), Some(target)) = (definition, target) else {
+        found.refuse(
+            "relation",
+            format!("the relation `{key}` given {definition}: no recording shows the answer (the join column is served; a relation given true is a server fault in the reference)"),
+        );
+        return;
+    };
+    let named = target.name_singular.clone();
+    let mut entries = parts.iter();
+    match (entries.next(), entries.next()) {
+        (None, _) => found.answer(
+            "nested_field_not_found",
+            vec![("field", "undefined".to_owned()), ("object", named)],
+        ),
+        (Some((sub, value)), None) => {
+            match (target.field_by_name(sub), join_column(target, sub).is_some()) {
+                (Some(inner), _) => {
+                    let to_one_relation = inner.field_type == FieldType::Relation
+                        && inner.relation.as_ref().is_some_and(|relation| {
+                            relation.relation_type == Some(RelationType::ManyToOne)
+                        });
+                    if to_one_relation && matches!(value, Value::Object(_)) {
+                        found.answer(
+                            "relation_of_relation",
+                            vec![("field", sub.clone()), ("object", named)],
+                        );
+                    } else {
+                        found.refuse(
+                            "relation",
+                            format!("the field `{sub}` of the related `{named}` as a dimension of `{key}`: it needs a join"),
+                        );
+                    }
+                }
+                (None, true) => found.refuse(
+                    "relation",
+                    format!("the join column `{sub}` of the related `{named}` as a dimension of `{key}`: it needs a join"),
+                ),
+                (None, false) if value == &Value::Bool(true) => found.answer(
+                    "nested_field_not_found",
+                    vec![("field", sub.clone()), ("object", named)],
+                ),
+                (None, false) => found.refuse(
+                    "relation",
+                    format!("`{key}` given `{{{sub}: {value}}}`, which is no field of `{named}` (never recorded)"),
+                ),
+            }
+        }
+        _ => found.refuse(
+            "relation",
+            format!("the relation `{key}` given several keys (never recorded)"),
+        ),
+    }
 }
 
 /// `limit` (rule 20): absent, null, 0, negative or not whole -> the default; a positive whole number as it is, with no maximum.
@@ -700,14 +971,21 @@ pub fn plan_with(
             found.answer("argument_not_allowed", vec![("argument", name.clone())]);
         }
     }
-    let dimensions = dimensions(object, get("groupBy"), zones, &mut found);
+    let dimensions = dimensions(workspace, object, get("groupBy"), zones, &mut found);
     let limit = limit_of(get("limit"), default_limit, &mut found);
     let offset = offset_of(get("offsetForRecords"), &mut found);
     view_of(get("viewId"), &mut found);
     let group_order = match (&dimensions, get("orderBy")) {
         (_, None | Some(Value::Null)) => Vec::new(),
         (_, Some(Value::Array(list))) if list.is_empty() => Vec::new(),
-        (Some(d), given) => match group_order::plan(object, d, given, &items) {
+        (Some(d), Some(_)) if d.is_empty() => {
+            found.refuse(
+                "group-order",
+                "an `orderBy` over no grouping (never recorded)",
+            );
+            Vec::new()
+        }
+        (Some(d), given) => match group_order::plan(object, d, given, &items, &mut found) {
             Ok(keys) => keys,
             Err(refusal) => {
                 found.refused.push(refusal);
@@ -726,6 +1004,23 @@ pub fn plan_with(
         GroupItem::Connection(plan) => plan.node_plan().is_some(),
         _ => false,
     });
+    // no grouping is one group of every row; recorded with `totalCount` and `groupByDimensionValues` only
+    if dimensions.as_ref().is_some_and(Vec::is_empty) {
+        let plain = items.iter().all(|item| match item {
+            GroupItem::Dimensions { .. } => true,
+            GroupItem::Connection(plan) => plan
+                .items
+                .iter()
+                .all(|conn| matches!(conn, ConnItem::TotalCount { .. })),
+            GroupItem::Metric { .. } => false,
+        });
+        if !plain {
+            found.refuse(
+                "dimensions",
+                "no grouping with anything but `totalCount` and `groupByDimensionValues` selected (never recorded)",
+            );
+        }
+    }
     if wants_records {
         records_order_check(object, get("orderByForRecords"), &mut found);
     }
@@ -899,6 +1194,12 @@ pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Uns
                 buckets.push((key, values, vec![row]));
             }
         }
+    }
+    if plan.dimensions.is_empty() && buckets.is_empty() {
+        return Err(unserved(
+            "dimensions",
+            "no grouping and no row matches: whether the reference answers the one group with a count of 0 or none was never recorded",
+        ));
     }
     if plan.group_order.is_empty() && buckets.len() as u64 > plan.limit {
         return Err(unserved(
