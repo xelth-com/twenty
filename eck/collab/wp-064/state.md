@@ -100,3 +100,25 @@ the build), a key issued in the copy with the Admin role, `native-state-replay.m
 gateway and the key were removed afterwards; the log is kept outside the repository.
 
 All work stopped at about 12:30 that day (the account's usage limit) and resumed on 2026-11-24 at 09:00.
+
+## Acceptance round 5 (2026-11-24, after stage 6 `03911f10f3`; brief `handoffs/19`)
+
+| Reviewer | Verdict | New findings |
+|---|---|---|
+| gpt-6.2-sol (handoff 20) | **ACCEPT** | F20-1, F20-2 minor |
+| k3.1-pro (handoff 21) | **ACCEPT** (with follow-ups) | none |
+
+With qwen4-max and grok-4.7 (ACCEPT in round 3, their minor findings closed in stage 5) **all four reviewers have accepted WP-064.**
+The evidence gate is called met by both; k3.1-pro notes that the state replay ran on the merged stage 5 tree, not stage 6 (stage 6
+does not touch state reads) - the verification run on the merged tree of 2026-11-24 repeats it.
+
+Follow-ups, none blocking, carried in the work plan:
+- F20-1: the no-upstream batch assertion of `a_backslash_before_a_line_end_does_not_hide_the_next_line` should require the
+  refusal to name the view mutation.
+- F20-2: a subscription authenticated before a sign-out and registered after its sweep can still send the two empty opening
+  chunks; revalidate the session after registering.
+- From earlier rounds, recorded and not built: a process or task that dies between the commit and the publication loses the live
+  announcement; cross-process delivery and an import overlapping a write in a shared store; the generated-id comparison in the
+  retry fixture; `CommitFault` behind a cargo feature; a maximum body size and nesting depth before a document is parsed.
+
+Five rounds, three fix stages after the first hold (stages 3 to 6), 47 findings in the ledger.

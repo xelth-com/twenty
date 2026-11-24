@@ -1,0 +1,167 @@
+{
+  "schema_version": "1",
+  "verdict": "ACCEPT",
+  "verdict_reason": "Stage 6 resolves all three round-4 findings without introducing a defect, and the fresh-base replay closes the substantive evidence gate; only non-blocking evidence and documented scope follow-ups remain.",
+  "reply_markdown": "## Q1 — prior findings\n\n- **F18-1 resolved.** `state.rs:613-629` stops ordinary-string scanning at LF/CR even after a backslash. `routing.rs:594-625` covers LF, CR, CRLF, single requests and batches, with and without upstream.\n- **F18-2 resolved.** `stream.rs:462-476` checks cut and deadline before every chunk, including Comment and Next. Tests at `stream.rs:1112-1167` cover both transitions before either opening chunk. A live stream still starts normally.\n- **F14-3 resolved.** The self-check exits at `view-live-twin.mjs:74-96`; `perm-lib.mjs` is dynamically imported only at `:98`. Its static imports do not import that guard.\n- Round-2 and stages 4/5: F09-1, F10-2, F14-1/2, F15-1/2 and F16-1/2 are resolved. Selection validation is bounded by fragment/type/depth and rechecks cycles; stream metadata and keepalive paths recheck after liveness.\n- Still open only in narrowed form: **F03-2/F04-2** post-commit process/task death before publication; **F03-4** restricted-subscriber frames containing child-filter values; **F04-5** comparison of discarded and winning server-generated IDs. F02-3 is fixed: every commit error now reconciles from the durable mark, so the free-text classifier alone cannot authorize a retry.\n\n## Q2 — stage-6 defects\n\n**None found.** Ordinary strings recover at every line ending; comments retain CR/LF termination; unterminated block strings consume their remaining contents; Unicode escapes do not become lexical delimiters. The opening stream guard does not suppress a live response. I also found no new false refusal or forwarding path in the batch caller.\n\n## Q3 — evidence gate\n\n**Substantively met:** the recorded fresh-base run is **93 equal, 0 refused, 0 forwarded, 0 different**, before further reference mutation. Caveat: it used merged stage 5 (`08038b9b9c`), not the stage-6 merge, and its raw log is external. Stage 6 does not alter replay reads, so this is a provenance follow-up, not a hold.\n\n**Verdict: ACCEPT WITH FOLLOW-UPS. Blockers: none. New findings: none.**\n\nI read the named handoffs, specifications, implementation and regression tests. I did not read external raw logs or the full corpus, and ran no commands under the read-only brief.\n\n## Requested checks\n\n- **RC1 (F04-5):** cwd `eck/`, workspace-write; extend the Moved retry fixture to capture discarded and winning server-generated IDs, then run the focused view-write test. Require response/storage/event agreement and unequal attempt IDs. Budget 15 minutes.\n- **RC2 (F03-2/F04-2):** cwd `eck/`, workspace-write; inject task termination after durable commit but before swap/publish. Observe persisted revision/events, missing live frame, and correct reload. Budget 30 minutes.\n- **RC3 (F03-4):** reference-and-gateway procedure, read-only except disposable views; send a filter-bearing WORKSPACE-view update while an object-restricted subscriber listens. Require exact frame/visibility parity. Budget 20 minutes.\n- **RC4 (gate provenance):** cwd repository root, read-only against a running stage-6 gateway and reference; rerun `native-state-replay.mjs` with both key files. Require 93/0/0/0. Budget 15 minutes.",
+  "findings": [],
+  "prior_findings": [
+    {
+      "id": "F02-3",
+      "status": "fixed",
+      "note": "Every commit error rereads the mark; change ID, generation and revision decide the outcome (standalone.rs:349-393,1239-1245)."
+    },
+    {
+      "id": "F02-4",
+      "status": "fixed",
+      "note": "Caller permissions are recomputed under the writer lock on every attempt (state/write.rs:202-210)."
+    },
+    {
+      "id": "F02-6",
+      "status": "fixed",
+      "note": "Rule 17 records identical whole frames for Admin and the restricted subscriber."
+    },
+    {
+      "id": "F02-8",
+      "status": "fixed",
+      "note": "Guard drop removes only a matching registration serial; the replacement test remains."
+    },
+    {
+      "id": "F02-9",
+      "status": "fixed",
+      "note": "Writes reject other-workspace views; import enforces one workspace, with the import key authoritative by decision."
+    },
+    {
+      "id": "F02-11",
+      "status": "fixed",
+      "note": "Import and stored-control decoding reject duplicate collection names."
+    },
+    {
+      "id": "F02-12",
+      "status": "fixed",
+      "note": "Format-2 reads require control and exact view/entity/root counts."
+    },
+    {
+      "id": "F03-2",
+      "status": "still-open",
+      "note": "Returned commit errors reconcile; process/task death after durability still loses live publication by documented scope."
+    },
+    {
+      "id": "F03-4",
+      "status": "still-open",
+      "note": "Lifecycle parity is observed, but restricted-subscriber child-filter payload parity is not."
+    },
+    {
+      "id": "F03-5",
+      "status": "fixed",
+      "note": "Real in-process races and injected commit outcomes cover the supported embedded architecture."
+    },
+    {
+      "id": "F03-6",
+      "status": "fixed",
+      "note": "REST ingestion rejects missing/non-string and duplicate IDs before replacement."
+    },
+    {
+      "id": "F04-2",
+      "status": "still-open",
+      "note": "Lost returned acknowledgements reconcile; the crash-to-publication gap remains."
+    },
+    {
+      "id": "F04-3",
+      "status": "fixed",
+      "note": "Eight concurrent store writers per revision require one winner and contiguous undoubled events."
+    },
+    {
+      "id": "F04-4",
+      "status": "fixed",
+      "note": "The recorded-rule fixture proves no supported mutation emits same-ID remove plus put; synthetic effects remain latent."
+    },
+    {
+      "id": "F04-5",
+      "status": "still-open",
+      "note": "The retry test uses an explicit ID and never compares discarded and winning generated IDs."
+    },
+    {
+      "id": "F05-2",
+      "status": "fixed",
+      "note": "A landed non-conflict commit error is reconciled to success and publication by change ID."
+    },
+    {
+      "id": "F10-1",
+      "status": "fixed",
+      "note": "Metadata rechecks cut/deadline after liveness; identity samples time after lookup."
+    },
+    {
+      "id": "F10-3",
+      "status": "fixed",
+      "note": "Whole-document comparison after hash-only masking preserves order and multiplicity."
+    },
+    {
+      "id": "F10-4",
+      "status": "fixed",
+      "note": "Overflow cuts immediately and drops queued frames."
+    },
+    {
+      "id": "F11-1",
+      "status": "fixed",
+      "note": "Both data and timer branches recheck after asynchronous liveness."
+    },
+    {
+      "id": "F14-2",
+      "status": "fixed",
+      "note": "The fallback ignores strings, block strings and comments for the reported false-refusal cases."
+    },
+    {
+      "id": "F14-3",
+      "status": "fixed",
+      "note": "Self-check runs and exits before the dynamically imported live guard or output setup."
+    },
+    {
+      "id": "F15-1",
+      "status": "fixed",
+      "note": "Keepalive rechecks cut and deadline, with barrier tests."
+    },
+    {
+      "id": "F15-2",
+      "status": "fixed",
+      "note": "Publish documentation now matches immediate overflow cut."
+    },
+    {
+      "id": "F16-1",
+      "status": "fixed",
+      "note": "Same keepalive post-liveness guard as F15-1."
+    },
+    {
+      "id": "F16-2",
+      "status": "fixed",
+      "note": "Same corrected overflow documentation as F15-2."
+    },
+    {
+      "id": "F18-1",
+      "status": "fixed",
+      "note": "Backslash no longer hides LF/CR recovery; all three line endings have routing regressions."
+    },
+    {
+      "id": "F18-2",
+      "status": "fixed",
+      "note": "Cut/deadline checking precedes both initial chunks and every later chunk."
+    }
+  ],
+  "unproven": [
+    "Process or task death after durable commit but before swap/publication.",
+    "Exact restricted-subscriber parity for frames containing child-filter values.",
+    "Discarded versus winning server-generated IDs on a Moved retry.",
+    "The 93/93 replay on the stage-6 binary itself; the recorded run used stage 5.",
+    "Stage-6 browser and live-reference twin runs; their latest recorded results are from stage 4.",
+    "Two OS processes sharing one store, import/write overlap and cross-process delivery, which are outside the supported mode.",
+    "An injected identity-store failure during an actual stream liveness check."
+  ],
+  "first_run_checklist": [
+    "Record the stage-6 commit, executable, listening PID, port and disposable store; startup must show readable format-2 state, expected revision/counts and no stale mark.",
+    "For malformed LF/CR/CRLF strings in single and batch requests, observe named refusal, zero forwards, zero stale marks and continued native reads; closed strings/comments must take ordinary routing.",
+    "A live stream must emit its opening comment and empty next. After cut or expiry before either opening chunk, or during metadata/keepalive liveness, observe EOF with no further bytes; overflow must emit no queued metadata.",
+    "The offline self-check must print four ok lines under incompatible live-target settings and leave an unusable output path untouched; a real guarded run must still stop before network or filesystem effects.",
+    "Before mutating oracles, observe state replay totals 93 equal, 0 refused, 0 forwarded, 0 different on the identified final binary.",
+    "Require recorded twin totals 564/358/126/80/0 with zero failed sign-ins; on the next live run require 71/71 comparisons, empty proofProblems and zero leftovers, and in browser all 12 gestures and second-session updates.",
+    "For contention, observe one winner per revision and contiguous event sequences. For landed lost acknowledgements observe one success and one announcement; for unreadable marks observe explicit Unknown and workspace stream EOF."
+  ]
+}
