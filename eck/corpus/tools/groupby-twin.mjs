@@ -197,7 +197,8 @@ const main = async () => {
   const recs = rows.map((r) => ({ row: r, rec: JSON.parse(fs.readFileSync(path.join(REC, r.part, `${r.case}.json`), 'utf8')) }));
   const callerOf = (rec) => String(rec.caller).split(' ')[0];
   const needed = new Set(recs.map(({ rec }) => callerOf(rec)).filter((c) => c !== 'key'));
-  const objectsOf = new Map(recs.map(({ row, rec }) => [row, objectsOfCase(INTRO, rec)]));
+  // a class A case is an error answer (validation, permission): it reads no rows, so there is nothing of it to digest
+  const objectsOf = new Map(recs.map(({ row, rec }) => [row, row.class === 'A' ? [] : objectsOfCase(INTRO, rec)]));
   const objects = [...new Set([...objectsOf.values()].flat())].sort();
   const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, objects, digests: {}, results: [] };
   try {
