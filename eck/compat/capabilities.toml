@@ -29,7 +29,8 @@
 # name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
 # (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
 # mark, so set ECK_CRM_NATIVE_OBJECTS to the verified objects to serve only them), or the object was not imported
-# (the key could not read it: it is never served). Group-by is `off` for every object.
+# (the key could not read it: it is never served). Group-by (WP-070 stage 1) is `on` for `opportunity` and `task`, whose corpus
+# documents are its whole corpus; for every other object it is served by the same rules and `off` here (no corpus request covers it).
 #
 # Writes (WP-037): `<object>.<kind>` sections (`create_one` ... `destroy_many`) for the objects the twin-write oracle ran on - `state = "on"` when
 # every mutation of that kind sent to that object was answered equal to the reference's (or refused by name), the answers and the
@@ -948,7 +949,8 @@ state = "off"
 state = "off"
 
 [opportunity.group_by]
-state = "off"
+state = "on"
+corpus = "WP-070 stage 1 (eck/docs/notes/group-by.md): the live twin of group-by, reference and gateway side by side on a fresh import: the corpus's group-by documents (the board's records and figures, the relation grouping), 24 replays as Admin and the demo user, all served and equal; served: one SELECT or join-column dimension, totalCount and sum, records by position; everything else refused by name (group-by (<reason>))"
 
 [opportunity.writes]
 state = "off"
@@ -993,7 +995,8 @@ state = "off"
 state = "off"
 
 [task.group_by]
-state = "off"
+state = "on"
+corpus = "WP-070 stage 1 (eck/docs/notes/group-by.md): the live twin of group-by, reference and gateway side by side on a fresh import: the corpus's group-by documents (the board's records and figures, the relation grouping), 24 replays as Admin and the demo user, all served and equal; served: one SELECT or join-column dimension, totalCount and sum, records by position; everything else refused by name (group-by (<reason>))"
 
 [taskTarget.group_by]
 state = "off"
