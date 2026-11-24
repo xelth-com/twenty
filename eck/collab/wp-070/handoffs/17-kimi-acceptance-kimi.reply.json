@@ -1,0 +1,440 @@
+{
+  "schema_version": "1",
+  "verdict": "HOLD",
+  "verdict_reason": "The mandatory browser and post-2c merged verification have not run, and the zone and ordering-oracle gaps prevent the reported twin tally from proving every served answer.",
+  "reply_markdown": "## Q1 — Served answers\n\nI found no newly proven deterministic wrong answer in the targeted static review. The earlier two-snapshot defect is repaired by one projected object-table read (`eck/crates/crm-exec/src/group_by.rs:346`), with grouping, aggregates, ranking and windows in Rust. Cuts, offsets, cursors, dimensions and validation are conservatively refused where unsettled.\n\nTwo qualifications: finding #2 shows that a wrong group order could pass the twin for the already served `order.opp.agg.sum.asc` input; finding #3 leaves date buckets unproven for accepted zones with transitions outside the generator's samples. Neither proves that current output is wrong.\n\n## Q2 — Validation and permissions\n\nStatic inspection supports invariants 3 and 4. Group-by reference errors are instantiated from `compat/group-by-rules.json` through `refusal_entry` (`eck/crates/crm-core/src/group_by.rs:76`, `:101`), including duplicate roots. All roots are prepared before execution, validation answers bypass permission evaluation, and access is decided before the first store call (`eck/crates/crm-exec/src/lib.rs:328`, `:349`, `:371`). Foreign-key target permission is also checked before reading (`eck/crates/crm-exec/src/group_by.rs:314`). Capacity refusals intentionally remain post-read and are not validation/permission refusals.\n\nI found no new hand-written served group-by sentence, reversed order check, or validation/permission read.\n\n## Q3 — Zones\n\nThe exact-spelling gate and explicit `unstable` refusal are sensible, but the 2022a-equivalence proof is not exhaustive. `unstable()` compares 2021 with only 2026, 2028 and 2030, at January/July offsets plus transition signatures (`eck/corpus/tools/probe-groupby-zones.mjs:53`, `:75`). Yet accepted zones serve instants throughout 1970–2100 (`eck/crates/crm-exec/src/zones.rs:52`). A one-off or historical revision outside those samples can therefore be admitted. For example, `Asia/Beirut` is accepted and not listed unstable; this is a candidate for checking its 2023 transitions, not an asserted mismatch.\n\n## Q4 — Can the twin hide a difference?\n\nYes. The classifier reads an aggregate order key only from the selected response (`eck/corpus/tools/groupby-compare.mjs:196`). For `orderBy aggregate.sumAmountAmountMicros` with only `totalCount` and dimensions selected, every key is unknown, so all groups are considered tied. The committed `order.opp.agg.sum.asc` is consequently class C (`eck/contract/v2.59.3/group-by/twin-cases.json:4221`), and reversing its groups compares equal. Thus the oracle does not prove the decided order it claims to exercise. The same mechanism can hide record order when an order key is absent from selected nodes.\n\n## Q5 — Missing before done\n\n- **Blocker:** stage 3's browser run and the second full merged-tree verification are explicitly not run (`eck/collab/wp-070/handoffs/15-fable-acceptance.md:58`). Boards must demonstrate cards, figures, scrolling, text sorting, drag, explicit second-session requery and grouped-table counts.\n- Fix findings #2 and #3, then rerun the complete twin.\n- F02-4/F07-9/F08-3 remain narrowly open: projection is fixed, but `Store::read` returns the complete result before the byte loop (`eck/crates/crm-exec/src/group_by.rs:357`, `:372`), so the 64 MiB check still does not bound store/result materialization.\n\nCoverage was targeted, not all 63 changed files or every recording: named documents, group-by core/executor, zones, access, comparator/twin and relevant tests were read. No commands or tests were run under the consultation restrictions.\n\n## Requested checks\n\n- **RC1** — Working directory `eck`; read-only; run `node --input-type=module -e 'import fs from \"node:fs\"; import {classify,compare} from \"./corpus/tools/groupby-compare.mjs\"; const r=JSON.parse(fs.readFileSync(\"contract/v2.59.3/group-by/order/order.opp.agg.sum.asc.json\",\"utf8\")); const a=structuredClone(r.response); a.body.data.opportunitiesGroupBy.reverse(); console.log(classify(r).class,compare(r.response,a,classify(r)));'`. `C` plus `equal` confirms finding #2. Budget 5 minutes.\n- **RC2** — Working directory `eck`; workspace-write; exhaustively diff every 2022a transition against the committed 2025b data for every accepted zone over 1970–2100, including `Asia/Beirut` in 2023. Every mismatch must be refused or corrected. Budget 1 hour; settles finding #3.\n- **RC3** — Working directory `eck`; workspace-write locally and read-only on the reference; run all merged workspace tests, fmt, clippy, fork guard, store-call net and the unfiltered 763-case live twin on a fresh import. Require zero failures/different/void/drift/not-run/credential outcomes and 24/24 frontend equal. Budget 90 minutes; finding #1.\n- **RC4** — Working directory `eck`; workspace-write in a disposable browser workspace; execute every stage-3 gesture, including text sort and explicit second-session requery. Require visible cards and figures to match after each gesture. Budget 45 minutes; finding #1.\n- **RC5** — Working directory `eck`; workspace-write; run an instrumented-store case with wide projected values above 64 MiB and record peak allocation before refusal. This settles F07-9/F08-3. Budget 30 minutes.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {
+          "path": "eck/collab/wp-070/handoffs/15-fable-acceptance.md",
+          "line": 58
+        },
+        {
+          "path": "eck/docs/wp/WP-070-group-by.md",
+          "line": 259
+        }
+      ],
+      "claim": "The package does not meet its own acceptance criteria because the browser stage and a second complete verification of the merged tree after stage 2c have not run.",
+      "trigger": "WP-070 is accepted on the current evidence alone.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/collab/wp-070/handoffs/15-fable-acceptance.md:58-59",
+          "observation": "The handoff explicitly says the browser has not run since stage 1 and no second full merged-tree verification followed stage 2c."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/docs/wp/WP-070-group-by.md:259-267",
+          "observation": "Whole-package acceptance requires the browser run and complete checks."
+        }
+      ],
+      "verification": "Run RC3 and RC4 and require every mandatory result and visible browser gesture to pass.",
+      "remedy": "Complete the full merged verification and stage-3 browser run before acceptance; investigate any discrepancy rather than accepting the reported earlier-stage results.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {
+          "path": "eck/corpus/tools/groupby-compare.mjs",
+          "line": 196
+        },
+        {
+          "path": "eck/corpus/tools/groupby-compare.mjs",
+          "line": 211
+        },
+        {
+          "path": "eck/contract/v2.59.3/group-by/order/order.opp.agg.sum.asc.json",
+          "line": 23
+        },
+        {
+          "path": "eck/contract/v2.59.3/group-by/twin-cases.json",
+          "line": 4222
+        }
+      ],
+      "claim": "The twin treats a decided aggregate order as unordered whenever that aggregate is not selected, so reversed groups in the served order.opp.agg.sum.asc case compare equal.",
+      "trigger": "The engine returns the correct five groups and values for order.opp.agg.sum.asc but reverses their order.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-compare.mjs:196-240",
+          "observation": "groupKeyValue returns undefined for an unselected aggregate; tiesOf therefore marks every neighbouring pair tied."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/contract/v2.59.3/group-by/order/order.opp.agg.sum.asc.json:23-61 and twin-cases.json:4221-4225",
+          "observation": "The request orders by sumAmountAmountMicros but does not select it, and the committed classification is C with groupsOrdered false."
+        }
+      ],
+      "verification": "Run RC1; require the reversed negative control to be different rather than equal.",
+      "remedy": "Record decided-order semantics independently of selected response fields, using independently obtained aggregate values or an exact-order fixture; apply the same fix to unselected record-order keys.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {
+          "path": "eck/corpus/tools/probe-groupby-zones.mjs",
+          "line": 53
+        },
+        {
+          "path": "eck/corpus/tools/probe-groupby-zones.mjs",
+          "line": 75
+        },
+        {
+          "path": "eck/crates/crm-exec/src/zones.rs",
+          "line": 67
+        },
+        {
+          "path": "eck/compat/group-by-zones.json",
+          "line": 236
+        }
+      ],
+      "claim": "The zone stability test does not establish that accepted zones use the reference's 2022a rules throughout the served 1970–2100 interval.",
+      "trigger": "An accepted zone has a one-off or historical transition revision outside 2021, 2026, 2028 and 2030, and a row is grouped near that local midnight.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/probe-groupby-zones.mjs:53-87",
+          "observation": "Stability samples only four years and January/July offsets; no exhaustive transition comparison is made."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-exec/src/zones.rs:52-80 and compat/group-by-zones.json:236,597-628",
+          "observation": "Every accepted, non-unstable zone uses 2025b offsets; Asia/Beirut is accepted and absent from unstable."
+        }
+      ],
+      "verification": "Run RC2 and compare all transition instants and offsets, not sampled annual signatures.",
+      "remedy": "Use pinned 2022a-compatible offset data or exhaustively mark every differing zone unstable; add negative controls for one-off and historical changes.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "F02-1",
+      "status": "fixed",
+      "note": "One projected object-table read now feeds grouping, aggregates and records."
+    },
+    {
+      "id": "F02-2",
+      "status": "fixed",
+      "note": "Undecided group and record cuts are refused."
+    },
+    {
+      "id": "F02-3",
+      "status": "fixed",
+      "note": "Capacity reads are explicitly distinguished from zero-read validation and permission refusals."
+    },
+    {
+      "id": "F02-4",
+      "status": "still-open",
+      "note": "Per-group scans are gone, but complete store-result materialization still precedes the byte check."
+    },
+    {
+      "id": "F02-5",
+      "status": "fixed",
+      "note": "The recorded rank window, including -1 and fractional offsets, is implemented in Rust."
+    },
+    {
+      "id": "F02-6",
+      "status": "fixed",
+      "note": "PageInfo without edges receives null cursors."
+    },
+    {
+      "id": "F02-7",
+      "status": "fixed",
+      "note": "Recorded validation is gated and emitted from the derived data file."
+    },
+    {
+      "id": "F02-8",
+      "status": "fixed",
+      "note": "Group-by uses Aggregate access; record-order fields are considered only with edges."
+    },
+    {
+      "id": "F02-9",
+      "status": "fixed",
+      "note": "Fresh live comparison now uses full dependency digests rather than totals."
+    },
+    {
+      "id": "F02-10",
+      "status": "fixed",
+      "note": "Text record ordering uses the reference collation; variables are resolved by the classifier."
+    },
+    {
+      "id": "F02-11",
+      "status": "fixed",
+      "note": "Calendar support and browser acceptance are explicitly out of scope."
+    },
+    {
+      "id": "F02-12",
+      "status": "fixed",
+      "note": "Stage 3 requires an explicit second-session requery."
+    },
+    {
+      "id": "F02-13",
+      "status": "fixed",
+      "note": "All 763 A–D cases are counted and frontend refusals fail the verdict."
+    },
+    {
+      "id": "F03-1",
+      "status": "fixed",
+      "note": "Projection and node values share one object-table snapshot."
+    },
+    {
+      "id": "F03-2",
+      "status": "fixed",
+      "note": "Empty-versus-null-dependent list operations are refused."
+    },
+    {
+      "id": "F03-3",
+      "status": "fixed",
+      "note": "Unsafe numeric accumulation is refused; admitted sums use exact integer totals."
+    },
+    {
+      "id": "F03-4",
+      "status": "fixed",
+      "note": "The per-group id-IN query design was removed."
+    },
+    {
+      "id": "F03-5",
+      "status": "fixed",
+      "note": "Classes and comparators now include counts, aggregates and records."
+    },
+    {
+      "id": "F03-6",
+      "status": "fixed",
+      "note": "Explicit unnest is gated by recorded capability."
+    },
+    {
+      "id": "F03-7",
+      "status": "fixed",
+      "note": "Recorded exact zone spellings are checked before bucketing."
+    },
+    {
+      "id": "F03-8",
+      "status": "fixed",
+      "note": "Totals-only freshness was replaced by live dependency digests."
+    },
+    {
+      "id": "F03-9",
+      "status": "fixed",
+      "note": "Calendar is explicitly not claimed."
+    },
+    {
+      "id": "F04-1",
+      "status": "fixed",
+      "note": "Frontend answers use class-aware comparison and must be served."
+    },
+    {
+      "id": "F04-2",
+      "status": "fixed",
+      "note": "Aggregate payloads are compared and unsafe accumulation is refused."
+    },
+    {
+      "id": "F04-3",
+      "status": "fixed",
+      "note": "The second object-table read was removed."
+    },
+    {
+      "id": "F04-4",
+      "status": "fixed",
+      "note": "Offset coercion and clipping are implemented explicitly."
+    },
+    {
+      "id": "F04-5",
+      "status": "fixed",
+      "note": "The remaining recorded validation sentences and order-before-permission behavior are implemented."
+    },
+    {
+      "id": "F04-6",
+      "status": "fixed",
+      "note": "Unrecoverable bigint dimensions and aggregates are refused."
+    },
+    {
+      "id": "F04-7",
+      "status": "fixed",
+      "note": "Text sorting is served, the group cap is gone and calendar is out of scope."
+    },
+    {
+      "id": "F04-8",
+      "status": "fixed",
+      "note": "Second-session acceptance now means explicit requery, not automatic refetch."
+    },
+    {
+      "id": "F04-9",
+      "status": "fixed",
+      "note": "Out-of-range zone arithmetic becomes a named refusal."
+    },
+    {
+      "id": "F04-10",
+      "status": "fixed",
+      "note": "Relation sub-field grouping is refused; only supported foreign keys are served."
+    },
+    {
+      "id": "F04-11",
+      "status": "fixed",
+      "note": "Only bare-word multi-select literals are served."
+    },
+    {
+      "id": "F05-1",
+      "status": "fixed",
+      "note": "Undecided cuts no longer substitute an engine-selected subset."
+    },
+    {
+      "id": "F05-2",
+      "status": "fixed",
+      "note": "The projection/records snapshot split is removed."
+    },
+    {
+      "id": "F05-3",
+      "status": "fixed",
+      "note": "Stored-form mismatches now have per-kind conversions or named refusals."
+    },
+    {
+      "id": "F05-4",
+      "status": "fixed",
+      "note": "Composite/relation booleans are gated and group-by access is Aggregate."
+    },
+    {
+      "id": "F07-1",
+      "status": "fixed",
+      "note": "Only tied runs, not entire lists, are canonicalized."
+    },
+    {
+      "id": "F07-2",
+      "status": "fixed",
+      "note": "Digest failures and incomplete reads void the run; full values are hashed."
+    },
+    {
+      "id": "F07-3",
+      "status": "fixed",
+      "note": "Frontend refusals, missing cases and credential failures produce nonzero verdicts."
+    },
+    {
+      "id": "F07-4",
+      "status": "fixed",
+      "note": "Every root is compared and mixed validation/executable group-by documents are refused before reads."
+    },
+    {
+      "id": "F07-5",
+      "status": "fixed",
+      "note": "Join-column relation contradictions trigger one retry and then refusal."
+    },
+    {
+      "id": "F07-6",
+      "status": "fixed",
+      "note": "Strict integer and magnitude gates prevent admitted order-dependent sums."
+    },
+    {
+      "id": "F07-7",
+      "status": "fixed",
+      "note": "A refusal requires the complete HTTP and GraphQL envelope."
+    },
+    {
+      "id": "F07-8",
+      "status": "fixed",
+      "note": "PageInfo endpoints are checked against the page's own first and last edges."
+    },
+    {
+      "id": "F07-9",
+      "status": "still-open",
+      "note": "The byte check still occurs only after Store::read has materialized the complete result."
+    },
+    {
+      "id": "F07-10",
+      "status": "fixed",
+      "note": "Foreign-key target readability is checked explicitly before any store call."
+    },
+    {
+      "id": "F07-11",
+      "status": "fixed",
+      "note": "Only active, non-morph many-to-one join columns are admitted."
+    },
+    {
+      "id": "F08-1",
+      "status": "fixed",
+      "note": "All data roots are compared."
+    },
+    {
+      "id": "F08-2",
+      "status": "fixed",
+      "note": "Mandatory frontend refusals and missing runs fail."
+    },
+    {
+      "id": "F08-3",
+      "status": "still-open",
+      "note": "Whole-document projection is fixed; pre-check store/result allocation remains unbounded by the byte budget."
+    },
+    {
+      "id": "F08-4",
+      "status": "fixed",
+      "note": "Digests now cover complete object values and argument-reached relations."
+    },
+    {
+      "id": "F09-1",
+      "status": "fixed",
+      "note": "A wholesale frontend refusal cannot produce a successful twin verdict."
+    },
+    {
+      "id": "F09-2",
+      "status": "fixed",
+      "note": "The consistency guard covers the grouped relation and its nulled scalar key."
+    },
+    {
+      "id": "F09-3",
+      "status": "fixed",
+      "note": "Later array-valued roots are compared."
+    },
+    {
+      "id": "F09-4",
+      "status": "fixed",
+      "note": "Movement no longer removes a case from different."
+    },
+    {
+      "id": "F09-5",
+      "status": "fixed",
+      "note": "The invariant is explicitly scoped to grouped root rows; list-style self-relations are allowed."
+    },
+    {
+      "id": "F09-6",
+      "status": "fixed",
+      "note": "Unsafe stored integer sums are rejected before serving."
+    },
+    {
+      "id": "F09-7",
+      "status": "fixed",
+      "note": "Recorded unknown node and PageInfo leaves are planned as null."
+    },
+    {
+      "id": "F12-1",
+      "status": "fixed",
+      "note": "Live non-A answers receive dependency checks regardless of recorded class."
+    },
+    {
+      "id": "F12-2",
+      "status": "fixed",
+      "note": "Any selected not-run case now fails the verdict."
+    },
+    {
+      "id": "F14-1",
+      "status": "fixed",
+      "note": "Filter/order relations are included and dependency parse failures void affected cases."
+    }
+  ],
+  "unproven": [
+    "The actual stage-3 browser gestures on the merged stage-2c build.",
+    "The complete merged-tree test, fmt, clippy, fork-guard and oracle suite after stage 2c.",
+    "Reference-2022a equivalence for every accepted zone transition from 1970 through 2100.",
+    "Peak store and executor memory for projected results exceeding 64 MiB.",
+    "Whether an actual engine regression in unselected aggregate or record order would be detected after the comparator is repaired."
+  ],
+  "first_run_checklist": [
+    "The merged verification reports every required test, fmt, clippy and fork-guard command passing with no skipped group-by targets.",
+    "The unfiltered live twin selects all 763 A–D cases and reports 0 different, 0 void, 0 drifted, 0 credential failures and 0 not run; all 24 frontend cases are served and equal.",
+    "Every dependency digest reports ok with complete row counts, and before/after hashes and counts are identical; the report contains no moved objects.",
+    "The store-call net reports 4,663 cases and 0 wrong, with validation and permission denials showing zero table reads; concurrent-write tests show one root read per attempt, one retry at most, then named refusal.",
+    "The browser visibly shows Opportunities and Tasks cards and figures, the next column window, text-sorted cards, a dragged card in its new column, the same move after explicit second-session requery, and grouped-table counts."
+  ]
+}
