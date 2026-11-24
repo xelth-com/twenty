@@ -147,6 +147,53 @@ recordings, or the form in which we store a value, do not settle the answer.
    dragged to another column and the board shows it there; a second session shows it after it asks again; a grouped
    table shows its counts. Then acceptance by the reviewer council.
 
+## Stage 1b - the findings of the core-contract check (2026-11-24)
+
+Three reviewers read stage 1 (`eck/collab/wp-070/`, handoffs 06 to 09); all three: build on it after fixes. The one
+read of the object's table is a sound base; the oracle is not yet able to prove what it claims. Binding on stage 1b,
+tools first (they need no compiler), then the engine:
+
+**The oracle (`corpus/tools/groupby-compare.mjs`, `groupby-twin.mjs`):**
+1. **The twin fails when a must-serve case is not served.** A frontend case that is refused, not run, or met a
+   credential failure is a non-zero exit and a line in the report. A credential failure (an auth error in any form:
+   GraphQL code, 401, 403) is never compared on either side and is counted apart.
+2. **Every root is compared**, not only the first; the key sets of `data` must be equal.
+3. **A refusal is a refusal only in its full envelope**: HTTP 200, one error, `eck_unsupported`, a non-empty reason,
+   `data` null. Anything else is compared as an answer (and so is different).
+4. **Ties keep what they do not tie**: an answer with a tied run is still compared in order outside the run (groups
+   and records alike); only the members of the run are compared as a set.
+5. **A page's cursors are its first and last edges' cursors**, also when the records are compared as a set.
+6. **Movement is measured on what is read, and never hides a difference.** The digest covers, for every object a case
+   reads (derived from the case: the root object and the objects of the relations it selects), the ids and the values
+   the case reads (grouped, aggregated, filtered and selected fields), soft-deleted rows included. A digest read that
+   fails or is incomplete makes the run VOID (non-zero exit), never "stable". A case that differs AND whose data moved
+   is reported in both lists; it is not taken out of "different".
+7. The comparator's own tests cover each of 1 to 6 with a made-up answer that must be reported as different (or the
+   run as failed).
+
+**The engine:**
+8. **No answer contradicts itself.** When the dimension is a join column and the node selects that relation or that
+   key, the node's key and relation must agree with its group's dimension value; a contradiction (a target that
+   changed between the one read and the relation reads) makes the executor ask once more from the start, and on a
+   second contradiction refuse by name. Test with a store wrapper that soft-deletes the target between the reads.
+9. **The read is a projection.** The one read selects only the record id and the fields the grouping, the aggregates,
+   the order and the node plan read; the byte budget is checked as rows are taken, so that a request over budget is
+   refused before everything is held in memory.
+10. **`sum` is served only where its value cannot depend on the order of addition or on a value rounded at the
+    import**: every value an integer with absolute value below 2^53 (strictly), and the sum of the absolute values
+    below 2^53. Otherwise refused by name (`group-by (aggregate)`); stage 2 may widen this only with a recording.
+11. **A join column is a dimension only when it is the key of an active many-to-one relation that is not a
+    morph relation**, and only when the caller may read the relation's target object (grouping reveals which targets
+    exist). Everything else is refused by name unless a recording shows the answer.
+
+**Decided, not changed:** the relations of the nodes - also of the same object - are loaded by the list's loader in
+their own reads, exactly as for a list (invariant 1 is about the rows that are grouped and counted). An unknown field
+in a node or in `pageInfo` stays refused by name in stage 1b (decision 6 allows the recorded `null`; stage 2 serves it).
+
+Acceptance of stage 1b: each fix from a test (or a tool check) that fails before it; the live twin's 24 frontend
+cases served and equal under the stricter oracle, 0 different, the other cases counted by outcome; the store-call net
+0 wrong; the tests of the changed crates; then the same reviewers.
+
 ## Acceptance (of the whole package)
 
 - The live twin: 763 cases counted by class and outcome, 0 different; the must-serve lists served.
