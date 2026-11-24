@@ -237,6 +237,25 @@ ordered by keys other than `position` (decision 4, the list's rules), ordering b
 reference's scale). Same acceptance as 2a. **Stage 2c**: `viewId`, an unknown field in a node or `pageInfo`, the
 remaining validation sentences, who may; then the acceptance of the package by the council.
 
+## Stage 2b done (2026-11-24, merged `a800951ae2`), and stage 2c
+
+Live twin over the 763 cases: 0 different, 0 void, 0 drifted; equal 471 (2a: 342), the 24 frontend cases equal;
+refused by name 292 (date 4, dimensions 3, records-order 2, cut 103 - the undecided cut grows as more is served).
+Corrections and decisions from the recordings:
+- **The reference's zone list is not the port's table**: 589 names probed (reads only), derived into
+  `compat/group-by-zones.json`; a zone is served only if both know it spelled exactly. The reference's tz database is
+  the 2022a release; the 30 zones whose rules changed since are refused by name (a wrong bucket near a local midnight
+  is a wrong answer).
+- NONE of a DATE_TIME is grouped by the microsecond on the reference (the import holds milliseconds): refused.
+- `weekStartDay`: only the recorded values are served.
+- An `orderBy` on an aggregate that is not selected is recorded for an admin only; the field is named in the
+  permission check.
+
+**Stage 2c** (the next worker): `viewId` (decision 10), an unknown field in a node or `pageInfo` (decision 6, rule 2),
+the remaining validation sentences of section 4 of the observation, the `who` cases still refused, and an `avg` whose
+quotient does not terminate only if a recording shows the reference's scale. Same acceptance. Then the acceptance of the
+whole package by the council (without the OpenAI reviewers while their week is short).
+
 ## Acceptance (of the whole package)
 
 - The live twin: 763 cases counted by class and outcome, 0 different; the must-serve lists served.
