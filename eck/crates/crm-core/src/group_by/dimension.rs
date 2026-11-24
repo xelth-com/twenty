@@ -17,6 +17,7 @@
 use serde_json::Value;
 use uuid::Uuid;
 
+use super::date::{self, DateDimension, Granularity};
 use super::{at, unserved};
 use crate::document::Data;
 use crate::metadata::{FieldType, ObjectMetadata};
@@ -57,6 +58,8 @@ pub enum DimensionKind {
     MultiSelect,
     /// A currency's `amountMicros`: a decimal string of an exact integer.
     Bigint,
+    /// A DATE or DATE_TIME field cut by a granularity (stage 2b, `date.rs`): the bucket's text.
+    Date(DateDimension),
 }
 
 impl DimensionKind {
@@ -69,7 +72,7 @@ impl DimensionKind {
                 | DimensionKind::Text
                 | DimensionKind::Number
                 | DimensionKind::Bigint
-        )
+        ) || matches!(self, DimensionKind::Date(date) if date.granularity != Granularity::None)
     }
 
     fn is_list(&self) -> bool {
@@ -234,6 +237,9 @@ pub fn dimension_value(dimension: &Dimension, row: &Data) -> Result<Value, Unsup
             }
             Ok(Value::String(format!("{{{}}}", words.join(","))))
         }
+        (DimensionKind::Date(dimension), Value::String(text)) => date::bucket(dimension, text)
+            .map(Value::String)
+            .map_err(|why| unserved("date", format!("a stored value of `{name}`: {why}"))),
         (_, other) => Err(refuse(format!(
             "{other} is not of the form the dimension's type is stored in"
         ))),

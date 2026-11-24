@@ -13,10 +13,15 @@
 //! **Answered as the reference answers** (class A, word for word): the refusals of `compat/group-by-rules.json`, derived from
 //! the recordings by `corpus/tools/derive-groupby-rules.mjs`. No sentence of the reference is written in this file.
 //!
+//! Stage 2b adds the date dimensions (`date.rs`: DAY, WEEK, MONTH, QUARTER, YEAR in the zone given, the "of the" names, a DATE with no
+//! zone), several dimensions (one slot per grouping, in the order given: the groups are the combinations that occur) and the
+//! records ordered by any key the list orders by, text by the reference's collation.
+//!
 //! **Refused by name** (`eck_unsupported`), each with a reason code `group-by (<code>): ...` so that what is left can be counted:
-//! a date dimension, two dimensions or none, an order of the groups no recording shows, an aggregate the stored form cannot
-//! give exactly, any other order of the records, a non-null `viewId`, the undecided cut (decision 3), a stored value whose form cannot give the reference's
-//! (decision 7), and a request that holds two validation failures (their order was never recorded).
+//! no dimension, a date NONE of a DATE_TIME and the date inputs no recording shows, an order of the groups no recording shows, an
+//! aggregate the stored form cannot give exactly, an order of the records by a relation's field, a SELECT or a DATE, a non-null
+//! `viewId`, the undecided cut (decision 3), a stored value whose form cannot give the reference's (decision 7), and a request
+//! that holds two validation failures (their order was never recorded).
 //!
 //! This module makes the plan (no store), groups the rows of the one read, computes the aggregates, ranks and cuts the records and
 //! shapes a group. The executor (`crm-exec`) makes the one read and loads the relations.
@@ -39,10 +44,15 @@ use crate::select::{
 };
 use crate::Unsupported;
 
+mod date;
 mod dimension;
 mod group_order;
 mod metrics;
 
+pub use date::{
+    DateDimension, DateSource, Granularity, NoZones, WeekStart, Zone, ZoneLookup, ZoneOffsets,
+    ZoneRules,
+};
 pub use dimension::{dimension_value, Dimension, DimensionKind};
 pub use group_order::{GroupOrderKey, OrderSource};
 pub use metrics::{metric_of, metric_value, sum, ExtremeKind, Metric, SumOf};
@@ -143,7 +153,8 @@ pub enum GroupItem {
 /// A group-by root field, compiled: everything the one read and the shaping need. No store call made it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GroupByPlan {
-    pub dimension: Dimension,
+    /// One dimension per grouping entry, in the order given (rule 8): a group is a combination of their values.
+    pub dimensions: Vec<Dimension>,
     pub items: Vec<GroupItem>,
     /// The number of groups (rule 20).
     pub limit: u64,
@@ -206,11 +217,17 @@ impl GroupByPlan {
             .collect()
     }
 
-    /// The stored keys the one read must project for the grouping and the aggregates: the dimension's and every aggregate's.
+    /// The stored keys the one read must project for the grouping and the aggregates: every dimension's and every aggregate's.
     pub fn stored_keys(&self) -> Vec<String> {
-        let mut keys = vec![self.dimension.key.clone()];
+        let mut keys: Vec<String> = self.dimensions.iter().map(|d| d.key.clone()).collect();
         for (_, metric) in self.metrics() {
             keys.extend(metric.keys());
+        }
+        // an aggregate the order reads but the selection does not
+        for order in &self.group_order {
+            if let OrderSource::Metric { metric, .. } = &order.source {
+                keys.extend(metric.keys());
+            }
         }
         keys.sort();
         keys.dedup();
@@ -342,12 +359,14 @@ fn join_column(object: &ObjectMetadata, key: &str) -> Option<(String, Option<Uui
         })
 }
 
-/// `groupBy`: the one dimension, or what the reference answers, or a refusal by name.
-fn dimension(
+/// `groupBy`: one dimension per grouping entry (a list, or the one object the frontend sends), each as a single grouping is
+/// planned; or what the reference answers, or a refusal by name. A refusal or an answer in any entry is the plan's.
+fn dimensions(
     object: &ObjectMetadata,
     value: Option<&Value>,
+    zones: &dyn ZoneRules,
     found: &mut Findings,
-) -> Option<Dimension> {
+) -> Option<Vec<Dimension>> {
     let entries: Vec<&Value> = match value {
         None | Some(Value::Null) => {
             found.answer("missing_group_by", Vec::new());
@@ -363,16 +382,31 @@ fn dimension(
             return None;
         }
     };
-    let [entry] = entries.as_slice() else {
+    if entries.is_empty() {
         found.refuse(
             "dimensions",
-            format!(
-                "{} grouping entries (stage 1 serves one; none is one group of every row)",
-                entries.len()
-            ),
+            "no grouping entry (one group of every row; no recording is served yet)",
         );
         return None;
-    };
+    }
+    let mut planned = Vec::with_capacity(entries.len());
+    let mut complete = true;
+    for entry in entries {
+        match one_dimension(object, entry, zones, found) {
+            Some(dimension) => planned.push(dimension),
+            None => complete = false,
+        }
+    }
+    complete.then_some(planned)
+}
+
+/// One grouping entry: a single-key object naming a field, a part of a composite field or a join column.
+fn one_dimension(
+    object: &ObjectMetadata,
+    entry: &Value,
+    zones: &dyn ZoneRules,
+    found: &mut Findings,
+) -> Option<Dimension> {
     let Value::Object(map) = entry else {
         found.refuse("dimension", "a grouping entry that is not an object");
         return None;
@@ -418,10 +452,9 @@ fn dimension(
                 "relation",
                 format!("the relation `{key}` given whole or by a field of the related record (the join column is served)"),
             ),
-            FieldType::Date | FieldType::DateTime => found.refuse(
-                "date",
-                format!("the date field `{key}` (stage 2b)"),
-            ),
+            FieldType::Date | FieldType::DateTime => {
+                return date::plan(key, &field.field_type, definition, zones, found);
+            }
             _ => match dimension::of_field(object, key, definition) {
                 Ok(dimension) => return Some(dimension),
                 Err(why) => found.refuse("dimension", why),
@@ -573,8 +606,9 @@ fn view_of(value: Option<&Value>, found: &mut Findings) {
     }
 }
 
-/// `orderByForRecords` with `edges` selected (rule 22): `position` with a direction is served; what the reference refuses is
-/// answered; anything else is stage 2.
+/// `orderByForRecords` with `edges` selected (rule 22): what the reference refuses is answered (an unknown key, `position` given a
+/// word that is no direction); every other key is compiled by the list's own order (`order::compile_in`) and judged on its terms
+/// by the plan (stage 2b: the kinds the list orders by, not through a relation).
 fn records_order_check(object: &ObjectMetadata, value: Option<&Value>, found: &mut Findings) {
     let entries: Vec<&Value> = match value {
         None | Some(Value::Null) => return,
@@ -610,10 +644,7 @@ fn records_order_check(object: &ObjectMetadata, value: Option<&Value>, found: &m
             .field_by_name(key)
             .is_some_and(|field| field.field_type == FieldType::Position && key == "position");
         if !is_position {
-            found.refuse(
-                "records-order",
-                format!("ordering the records by `{key}` (stage 1 serves `position`)"),
-            );
+            // compiled by the list's order below; its refusals are refusals by name
             continue;
         }
         match direction {
@@ -642,6 +673,25 @@ pub fn plan(
     arguments: &Map<String, Value>,
     default_limit: u64,
 ) -> Result<Planned, Unsupported> {
+    plan_with(
+        &NoZones,
+        workspace,
+        object,
+        selection,
+        arguments,
+        default_limit,
+    )
+}
+
+/// As [`plan`], with the zone table the date inputs are checked against (without one, a zone spelling is unsettled and refused by name).
+pub fn plan_with(
+    zones: &dyn ZoneRules,
+    workspace: &WorkspaceMetadata,
+    object: &ObjectMetadata,
+    selection: &Sel,
+    arguments: &Map<String, Value>,
+    default_limit: u64,
+) -> Result<Planned, Unsupported> {
     let items = plan_items(workspace, object, selection)?;
     let get = |name: &str| arguments.get(name);
     let mut found = Findings::default();
@@ -650,14 +700,14 @@ pub fn plan(
             found.answer("argument_not_allowed", vec![("argument", name.clone())]);
         }
     }
-    let dimension = dimension(object, get("groupBy"), &mut found);
+    let dimensions = dimensions(object, get("groupBy"), zones, &mut found);
     let limit = limit_of(get("limit"), default_limit, &mut found);
     let offset = offset_of(get("offsetForRecords"), &mut found);
     view_of(get("viewId"), &mut found);
-    let group_order = match (&dimension, get("orderBy")) {
+    let group_order = match (&dimensions, get("orderBy")) {
         (_, None | Some(Value::Null)) => Vec::new(),
         (_, Some(Value::Array(list))) if list.is_empty() => Vec::new(),
-        (Some(d), given) => match group_order::plan(d, given, &items) {
+        (Some(d), given) => match group_order::plan(object, d, given, &items) {
             Ok(keys) => keys,
             Err(refusal) => {
                 found.refused.push(refusal);
@@ -696,7 +746,7 @@ pub fn plan(
             ));
         }
     }
-    let Some(dimension) = dimension else {
+    let Some(dimensions) = dimensions else {
         return Err(unserved("dimension", "no dimension"));
     };
     let (records_order, client_keys) = if wants_records {
@@ -711,7 +761,7 @@ pub fn plan(
             object,
             given,
             &OrderOptions {
-                text: TextOrder::Refuse,
+                text: TextOrder::Collate,
             },
         )
         .map_err(|refusal| unserved("records-order", refusal.0))?;
@@ -719,11 +769,24 @@ pub fn plan(
     } else {
         (Vec::new(), 0)
     };
+    // the kinds a record can be ranked by in Rust from its own stored value, as the list orders them (text by the collation); an
+    // ordering through a relation needs the related record's value, which the one read does not hold
     for term in &records_order {
-        if term.via.is_some() || !matches!(term.leaf.kind, LeafKind::Number | LeafKind::Uuid) {
+        let rankable = matches!(
+            term.leaf.kind,
+            LeafKind::Number
+                | LeafKind::Uuid
+                | LeafKind::Boolean
+                | LeafKind::DateTime
+                | LeafKind::Text
+        );
+        if term.via.is_some() || !rankable {
             return Err(unserved(
                 "records-order",
-                format!("ordering the records by `{}`", term.leaf.display),
+                format!(
+                    "ordering the records by `{}` (through a relation, or of a kind the list does not order by)",
+                    term.leaf.display
+                ),
             ));
         }
     }
@@ -773,7 +836,7 @@ pub fn plan(
         }
     }
     Ok(Planned::Plan(Box::new(GroupByPlan {
-        dimension,
+        dimensions,
         items,
         limit,
         offset,
@@ -789,8 +852,8 @@ pub fn plan(
 /// One group of the answer, before shaping.
 #[derive(Debug, Clone)]
 pub struct Group {
-    /// The dimension value as the reference gives it (decision 7).
-    pub value: Value,
+    /// The dimension values as the reference gives them (decision 7), one per grouping entry, in the order given.
+    pub values: Vec<Value>,
     /// The number of rows of the group.
     pub total: u64,
     /// The selected aggregates, by the key they answer under.
@@ -814,10 +877,17 @@ fn bucket_key(value: &Value) -> String {
 /// not where the groups at the cut are tied.
 pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Unsupported> {
     let mut index: HashMap<String, usize> = HashMap::new();
-    let mut buckets: Vec<(String, Value, Vec<Data>)> = Vec::new();
+    let mut buckets: Vec<(String, Vec<Value>, Vec<Data>)> = Vec::new();
     for row in rows {
-        let value = dimension_value(&plan.dimension, &row)?;
-        let key = bucket_key(&value);
+        let mut values = Vec::with_capacity(plan.dimensions.len());
+        for dimension in &plan.dimensions {
+            values.push(dimension_value(dimension, &row)?);
+        }
+        let key = values
+            .iter()
+            .map(bucket_key)
+            .collect::<Vec<_>>()
+            .join("\u{1f}");
         match index.get(&key) {
             Some(&at) => {
                 if let Some(bucket) = buckets.get_mut(at) {
@@ -826,7 +896,7 @@ pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Uns
             }
             None => {
                 index.insert(key.clone(), buckets.len());
-                buckets.push((key, value, vec![row]));
+                buckets.push((key, values, vec![row]));
             }
         }
     }
@@ -842,7 +912,7 @@ pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Uns
     }
     let mut made: Vec<(String, Vec<group_order::Sortable>, Group)> =
         Vec::with_capacity(buckets.len());
-    for (key, value, rows) in buckets {
+    for (key, values, rows) in buckets {
         let total = rows.len() as u64;
         let mut metrics = HashMap::new();
         for (name, metric) in plan.metrics() {
@@ -851,22 +921,31 @@ pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Uns
         let mut sorts = Vec::with_capacity(plan.group_order.len());
         for order in &plan.group_order {
             sorts.push(match &order.source {
-                OrderSource::Dimension => {
-                    group_order::sortable_dimension(&plan.dimension.kind, &value)?
+                OrderSource::Dimension(at) => {
+                    let (Some(dimension), Some(value)) =
+                        (plan.dimensions.get(*at), values.get(*at))
+                    else {
+                        return Err(unserved("group-order", "an order key of no dimension"));
+                    };
+                    group_order::sortable_dimension(&dimension.kind, value)?
                 }
                 OrderSource::Metric { key: None, .. } => {
                     group_order::Sortable::Number(total as f64)
                 }
                 OrderSource::Metric {
-                    key: Some(name), ..
-                } => group_order::sortable_metric(metrics.get(name).unwrap_or(&Value::Null))?,
+                    key: Some(name),
+                    metric,
+                } => match metrics.get(name) {
+                    Some(value) => group_order::sortable_metric(value)?,
+                    None => group_order::sortable_metric(&metric_value(metric, &rows)?)?,
+                },
             });
         }
         made.push((
             key,
             sorts,
             Group {
-                value,
+                values,
                 total,
                 metrics,
                 rows,
@@ -875,9 +954,13 @@ pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Uns
     }
     made.sort_by(|a, b| {
         group_order::compare_all(&plan.group_order, &a.1, &b.1).then_with(|| {
-            b.2.value
-                .is_null()
-                .cmp(&a.2.value.is_null())
+            // our own order, not contract: slot by slot the null first, then by the key
+            a.2.values
+                .iter()
+                .zip(b.2.values.iter())
+                .map(|(x, y)| y.is_null().cmp(&x.is_null()))
+                .find(|ordering| *ordering != Ordering::Equal)
+                .unwrap_or(Ordering::Equal)
                 .then_with(|| a.0.cmp(&b.0))
         })
     });
@@ -911,87 +994,121 @@ pub(super) fn at<'a>(row: &'a Data, path: &[String]) -> Option<&'a Value> {
     Some(value)
 }
 
-/// Two stored values of one ordering term, compared typed (decision 4); null and absent are equal to each other.
-fn compare_values(
-    kind: LeafKind,
-    a: Option<&Value>,
-    b: Option<&Value>,
-) -> Result<Ordering, Unsupported> {
-    let a = a.filter(|v| !v.is_null());
-    let b = b.filter(|v| !v.is_null());
+/// One stored value of an ordering term, made to be compared (decision 4): the kinds the list orders by, each as the list orders it
+/// (a text by the reference's collation, `crm-collate`, as `order::sort_by_text` does; an empty text is the lowest text and is not
+/// null; a UUID and an instant by their fixed-width text).
+#[derive(Debug, Clone, PartialEq)]
+enum RankKey {
+    Null,
+    Int(i64),
+    Float(f64),
+    Collated(Vec<u8>),
+    Bool(bool),
+    Plain(String),
+}
+
+fn rank_key(kind: LeafKind, value: Option<&Value>) -> Result<RankKey, Unsupported> {
+    let Some(value) = value.filter(|v| !v.is_null()) else {
+        return Ok(RankKey::Null);
+    };
+    match (kind, value) {
+        (LeafKind::Number, Value::Number(n)) => match n.as_i64() {
+            Some(whole) => Ok(RankKey::Int(whole)),
+            None => n
+                .as_f64()
+                .map(RankKey::Float)
+                .ok_or_else(|| unserved("value", "a number that does not compare")),
+        },
+        (LeafKind::Uuid | LeafKind::DateTime, Value::String(text)) => {
+            Ok(RankKey::Plain(text.clone()))
+        }
+        (LeafKind::Boolean, Value::Bool(b)) => Ok(RankKey::Bool(*b)),
+        (LeafKind::Text, Value::String(text)) => crm_collate::sort_key(text)
+            .map(RankKey::Collated)
+            .map_err(|why| {
+                unserved(
+                    "value",
+                    format!("a text that the collation does not cover: {why}"),
+                )
+            }),
+        _ => Err(unserved(
+            "value",
+            format!("an ordering value that is not of its kind ({value})"),
+        )),
+    }
+}
+
+/// Two non-null keys of one kind, ascending.
+fn compare_ranks(a: &RankKey, b: &RankKey) -> Ordering {
     match (a, b) {
-        (None, None) => Ok(Ordering::Equal),
-        (None, Some(_)) => Ok(Ordering::Less),
-        (Some(_), None) => Ok(Ordering::Greater),
-        (Some(a), Some(b)) => match (kind, a, b) {
-            (LeafKind::Number, Value::Number(x), Value::Number(y)) => {
-                if let (Some(x), Some(y)) = (x.as_i64(), y.as_i64()) {
-                    Ok(x.cmp(&y))
+        (RankKey::Int(x), RankKey::Int(y)) => x.cmp(y),
+        (RankKey::Int(x), RankKey::Float(y)) => {
+            (*x as f64).partial_cmp(y).unwrap_or(Ordering::Equal)
+        }
+        (RankKey::Float(x), RankKey::Int(y)) => {
+            x.partial_cmp(&(*y as f64)).unwrap_or(Ordering::Equal)
+        }
+        (RankKey::Float(x), RankKey::Float(y)) => x.partial_cmp(y).unwrap_or(Ordering::Equal),
+        (RankKey::Collated(x), RankKey::Collated(y)) => x.cmp(y),
+        (RankKey::Bool(x), RankKey::Bool(y)) => x.cmp(y),
+        (RankKey::Plain(x), RankKey::Plain(y)) => x.cmp(y),
+        _ => Ordering::Equal,
+    }
+}
+
+/// The keys of a row for every term.
+fn rank_keys(terms: &[Term], row: &Data) -> Result<Vec<RankKey>, Unsupported> {
+    terms
+        .iter()
+        .map(|term| rank_key(term.leaf.kind, at(row, &term.leaf.path)))
+        .collect()
+}
+
+/// `a` against `b` by the terms in turn: each in its direction, with the null placement its word says.
+fn compare_ranked(terms: &[Term], a: &[RankKey], b: &[RankKey]) -> Ordering {
+    for (term, (x, y)) in terms.iter().zip(a.iter().zip(b.iter())) {
+        let ordering = match (x, y) {
+            (RankKey::Null, RankKey::Null) => Ordering::Equal,
+            (RankKey::Null, _) => {
+                if term.direction.nulls_first() {
+                    Ordering::Less
                 } else {
-                    match (x.as_f64(), y.as_f64()) {
-                        (Some(x), Some(y)) => x
-                            .partial_cmp(&y)
-                            .ok_or_else(|| unserved("value", "a number that does not compare")),
-                        _ => Err(unserved("value", "a number that does not compare")),
-                    }
+                    Ordering::Greater
                 }
             }
-            (LeafKind::Uuid, Value::String(x), Value::String(y)) => Ok(x.cmp(y)),
-            _ => Err(unserved(
-                "value",
-                format!("an ordering value that is not of its kind ({a} against {b})"),
-            )),
-        },
-    }
-}
-
-/// `a` against `b` by one term: the direction, with the null placement its word says (nulls are "less" in `compare_values`).
-fn compare_by(term: &Term, a: &Data, b: &Data) -> Result<Ordering, Unsupported> {
-    let x = at(a, &term.leaf.path);
-    let y = at(b, &term.leaf.path);
-    let x_null = !matches!(x, Some(v) if !v.is_null());
-    let y_null = !matches!(y, Some(v) if !v.is_null());
-    if x_null != y_null {
-        let null_first = term.direction.nulls_first();
-        return Ok(match (x_null, null_first) {
-            (true, true) | (false, false) => Ordering::Less,
-            _ => Ordering::Greater,
-        });
-    }
-    let ordering = compare_values(term.leaf.kind, x, y)?;
-    Ok(if term.direction.ascending() {
-        ordering
-    } else {
-        ordering.reverse()
-    })
-}
-
-fn compare_rows(terms: &[Term], a: &Data, b: &Data) -> Result<Ordering, Unsupported> {
-    for term in terms {
-        let ordering = compare_by(term, a, b)?;
+            (_, RankKey::Null) => {
+                if term.direction.nulls_first() {
+                    Ordering::Greater
+                } else {
+                    Ordering::Less
+                }
+            }
+            (x, y) => {
+                let ascending = compare_ranks(x, y);
+                if term.direction.ascending() {
+                    ascending
+                } else {
+                    ascending.reverse()
+                }
+            }
+        };
         if ordering != Ordering::Equal {
-            return Ok(ordering);
+            return ordering;
         }
     }
-    Ok(Ordering::Equal)
+    Ordering::Equal
 }
 
 /// The records of a group's page (decision 4, rule 21): the rows ranked by the plan's ordering, ranks `offset + 1 .. offset + 10`.
 /// When the group has records outside the window, the client's keys must tell the rows apart at each edge of the window; if they
 /// do not (or the client gave none), which records the reference shows is not a function of the rows: refused (decision 3).
-pub fn window(plan: &GroupByPlan, mut rows: Vec<Data>) -> Result<Vec<Data>, Unsupported> {
-    let mut failure: Option<Unsupported> = None;
-    rows.sort_by(|a, b| match compare_rows(&plan.records_order, a, b) {
-        Ok(ordering) => ordering,
-        Err(e) => {
-            failure.get_or_insert(e);
-            Ordering::Equal
-        }
-    });
-    if let Some(e) = failure {
-        return Err(e);
+pub fn window(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Data>, Unsupported> {
+    let mut keyed: Vec<(Vec<RankKey>, Data)> = Vec::with_capacity(rows.len());
+    for row in rows {
+        keyed.push((rank_keys(&plan.records_order, &row)?, row));
     }
-    let n = rows.len() as i64;
+    keyed.sort_by(|(a, _), (b, _)| compare_ranked(&plan.records_order, a, b));
+    let n = keyed.len() as i64;
     let start = plan.offset.max(0).min(n);
     let end = plan.offset.saturating_add(RECORDS_PER_GROUP).clamp(0, n);
     if start >= end {
@@ -1005,11 +1122,12 @@ pub fn window(plan: &GroupByPlan, mut rows: Vec<Data>) -> Result<Vec<Data>, Unsu
         if edge <= 0 || edge >= n {
             continue;
         }
-        let (Some(before), Some(after)) = (rows.get((edge - 1) as usize), rows.get(edge as usize))
+        let (Some(before), Some(after)) =
+            (keyed.get((edge - 1) as usize), keyed.get(edge as usize))
         else {
             continue;
         };
-        if compare_rows(client, before, after)? == Ordering::Equal {
+        if compare_ranked(client, &before.0, &after.0) == Ordering::Equal {
             return Err(unserved(
                 "cut",
                 format!(
@@ -1018,10 +1136,11 @@ pub fn window(plan: &GroupByPlan, mut rows: Vec<Data>) -> Result<Vec<Data>, Unsu
             ));
         }
     }
-    Ok(rows
+    Ok(keyed
         .into_iter()
         .skip(start as usize)
         .take((end - start) as usize)
+        .map(|(_, row)| row)
         .collect())
 }
 
@@ -1030,7 +1149,7 @@ pub fn window(plan: &GroupByPlan, mut rows: Vec<Data>) -> Result<Vec<Data>, Unsu
 pub fn shape_group(
     workspace: &WorkspaceMetadata,
     plan: &GroupByPlan,
-    value: &Value,
+    values: &[Value],
     total: u64,
     metrics: &HashMap<String, Value>,
     page: Vec<PageRow>,
@@ -1051,7 +1170,7 @@ pub fn shape_group(
     for item in &plan.items {
         match item {
             GroupItem::Dimensions { key } => {
-                out.insert(key.clone(), Value::Array(vec![value.clone()]));
+                out.insert(key.clone(), Value::Array(values.to_vec()));
             }
             GroupItem::Metric { key, .. } => {
                 let v = metrics

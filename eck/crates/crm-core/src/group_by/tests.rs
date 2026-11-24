@@ -85,6 +85,7 @@ fn workspace() -> WorkspaceMetadata {
             field("phones", FieldType::Phones),
             field("address", FieldType::Address),
             field("closeDate", FieldType::DateTime),
+            field("startDate", FieldType::Date),
             field("createdAt", FieldType::DateTime),
             field("deletedAt", FieldType::DateTime),
             to_one("owner", MEMBER),
@@ -168,7 +169,7 @@ fn recording(rel: &str) -> Value {
 fn the_refusals_of_the_data_file_are_the_recorded_ones() {
     let file: Value = serde_json::from_str(EMBEDDED).unwrap();
     let refusals = file["refusals"].as_object().unwrap();
-    assert_eq!(refusals.len(), 10);
+    assert_eq!(refusals.len(), 12);
     let mut answered = 0;
     let mut by_name = Vec::new();
     for (id, rule) in refusals {
@@ -203,12 +204,20 @@ fn the_refusals_of_the_data_file_are_the_recorded_ones() {
             }
         }
     }
-    // the date input on a TEXT field (stage 2's dimension) and the string limit asked of a TEXT dimension of companies
+    // the date input on a TEXT field (stage 2's dimension), the string limit asked of a TEXT dimension of companies, and the four
+    // zone spellings the reference refuses: with no zone table in `plan` they are unsettled (`crm-exec`'s tests answer them)
     assert_eq!(
         by_name,
-        ["validate/validate.date.on.nondate", "limits/limits.string"]
+        [
+            "validate/validate.date.on.nondate",
+            "limits/limits.string",
+            "dates/dates.tz.07.closeDate.MONTH",
+            "dates/dates.tz.08.closeDate.MONTH",
+            "dates/dates.tz.10.closeDate.MONTH",
+            "dates/dates.tz.12.closeDate.MONTH"
+        ]
     );
-    assert_eq!(answered, 15);
+    assert_eq!(answered, 27);
 }
 
 #[test]
@@ -234,8 +243,8 @@ fn the_boards_documents_are_planned() {
         BOARD,
         json!({"filter": {"stage": {"in": ["NEW", "MEETING"]}}, "groupBy": {"stage": true}, "orderByForRecords": [{"position": "AscNullsFirst"}], "limit": 5, "offsetForRecords": 10}),
     );
-    assert_eq!(plan.dimension.key, "stage");
-    assert_eq!(plan.dimension.kind, DimensionKind::Select);
+    assert_eq!(plan.dimensions[0].key, "stage");
+    assert_eq!(plan.dimensions[0].kind, DimensionKind::Select);
     assert_eq!((plan.limit, plan.offset, plan.client_keys), (5, 10, 1));
     let order: Vec<_> = plan
         .records_order
@@ -263,7 +272,7 @@ fn the_boards_documents_are_planned() {
         json!({"filter": {"or": [{"ownerId": {"is": "NULL"}}]}, "groupBy": {"ownerId": true}, "orderByForRecords": [{"position": "AscNullsFirst"}], "limit": 1}),
     );
     assert_eq!(
-        owner.dimension.kind,
+        owner.dimensions[0].kind,
         DimensionKind::ForeignKey {
             target: Uuid::from_u128(MEMBER)
         }
@@ -303,10 +312,10 @@ fn the_boards_documents_are_planned() {
 #[test]
 fn everything_else_is_refused_by_name_with_its_reason() {
     let cases = [
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}, {name: true}]) { totalCount } }", "group-by (dimensions)"),
         ("{ opportunitiesGroupBy(groupBy: []) { totalCount } }", "group-by (dimensions)"),
         ("{ opportunitiesGroupBy(groupBy: [{position: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{closeDate: {granularity: DAY, timeZone: \"UTC\"}}]) { totalCount } }", "group-by (date)"),
+        ("{ opportunitiesGroupBy(groupBy: [{closeDate: true}]) { totalCount } }", "group-by (date)"),
         ("{ opportunitiesGroupBy(groupBy: [{owner: {name: {firstName: true}}}]) { totalCount } }", "group-by (relation)"),
         ("{ opportunitiesGroupBy(groupBy: [{amount: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: {unnest: true}}]) { totalCount } }", "group-by (dimension)"),
@@ -317,7 +326,7 @@ fn everything_else_is_refused_by_name_with_its_reason() {
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], viewId: \"20202020-0000-4000-8000-000000000001\") { totalCount } }", "group-by (view)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: -2) { totalCount } }", "group-by (offset)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { edges { node { id } } } }", ""),
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{name: AscNullsFirst}]) { edges { node { id } } } }", "group-by (records-order)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{stage: AscNullsFirst}]) { edges { node { id } } } }", "group-by (records-order)"),
         ("{ opportunitiesGroupBy(groupBy: [{nope: true}], first: 2) { totalCount } }", "group-by (validation-order)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true, nope: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { totalCount t: totalCount } }", "group-by (selection)"),
@@ -356,7 +365,7 @@ fn groups_are_made_in_our_order_and_an_undecided_cut_is_refused() {
         row("d", Some("NEW"), json!(4), json!(10)),
     ];
     let groups = group_rows(&plan, rows.clone()).unwrap();
-    let values: Vec<_> = groups.iter().map(|g| g.value.clone()).collect();
+    let values: Vec<_> = groups.iter().map(first).collect();
     assert_eq!(values, [json!(null), json!("CUSTOMER"), json!("NEW")]);
     assert_eq!(groups[2].rows.len(), 2);
     plan.limit = 2;
@@ -561,7 +570,7 @@ fn only_the_join_column_of_an_active_ordinary_relation_is_a_dimension() {
         json!({"groupBy": {"ownerId": true}, "orderByForRecords": [{"position": "AscNullsFirst"}]}),
     );
     assert_eq!(
-        owner.dimension.kind,
+        owner.dimensions[0].kind,
         DimensionKind::ForeignKey {
             target: Uuid::from_u128(MEMBER)
         }
@@ -657,7 +666,7 @@ fn kinds() -> Vec<(Value, Value, Value)> {
 fn every_dimension_kind_the_stored_form_can_give_exactly_is_planned_and_valued() {
     for (group_by, row, expected) in kinds() {
         let plan = the_plan(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
-        let value = dimension_value(&plan.dimension, &data(row.clone()))
+        let value = dimension_value(&plan.dimensions[0], &data(row.clone()))
             .unwrap_or_else(|e| panic!("{group_by}: {}", e.0));
         assert_eq!(value, expected, "{group_by} of {row}");
     }
@@ -696,7 +705,7 @@ fn what_the_stored_form_cannot_give_exactly_is_refused_by_name() {
         (json!({"facts": true}), json!({"facts": []})),
     ] {
         let plan = the_plan(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
-        let e = dimension_value(&plan.dimension, &data(row.clone())).unwrap_err();
+        let e = dimension_value(&plan.dimensions[0], &data(row.clone())).unwrap_err();
         assert!(
             e.0.starts_with("group-by (value)"),
             "{group_by} of {row}: {}",
@@ -723,7 +732,7 @@ fn rows_of_names(names: &[Option<&str>]) -> Vec<Data> {
 }
 
 fn values(groups: &[Group]) -> Vec<Value> {
-    groups.iter().map(|g| g.value.clone()).collect()
+    groups.iter().map(first).collect()
 }
 
 #[test]
@@ -791,7 +800,6 @@ fn the_orders_that_are_not_recorded_are_refused_by_name() {
         json!([{"name": "Sideways"}]),
         json!([{"nope": "AscNullsFirst"}]),
         json!([{"aggregate": {"sumNope": "AscNullsFirst"}}]),
-        json!([{"aggregate": {"sumProbability": "AscNullsFirst"}}]),
     ] {
         let message = refused(
             FIGURES,
@@ -973,4 +981,621 @@ fn averages_extremes_counts_and_percentages_are_made_from_the_rows_of_a_group() 
         .unwrap(),
         json!(1)
     );
+}
+
+// ---- stage 2b: dates, several dimensions, the records ranked by other keys ----------------------------------------------------------
+
+/// The cards without cursors (the reference leaves an order key the node does not select out of a cursor: one recording).
+const CARDS_DOC: &str = "query C($groupBy: [OpportunityGroupByInput!]!, $orderByForRecords: [OpportunityOrderByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy orderByForRecords: $orderByForRecords limit: $limit) { groupByDimensionValues edges { node { id name } } } }";
+
+/// The one dimension value of a group of one dimension.
+fn first(group: &Group) -> Value {
+    group.values.first().cloned().unwrap_or(Value::Null)
+}
+
+fn bucket_of(group_by: Value, stored: Value, field: &str) -> Result<Value, String> {
+    let plan = match plan_of(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5})) {
+        Ok(Planned::Plan(plan)) => *plan,
+        Ok(Planned::Answer(entry)) => return Err(format!("answered {entry}")),
+        Err(Unsupported(message, _)) => return Err(message),
+    };
+    let row = data(json!({"id": "a", field: stored}));
+    group_rows(&plan, vec![row])
+        .map(|groups| groups.first().map(first).unwrap_or(Value::Null))
+        .map_err(|e| e.0)
+}
+
+/// Rules 10 to 13 where no zone is used: a DATE is cut from its own text, the three "of the" granularities from the UTC date of an
+/// instant. (The buckets that use a zone are proved against `Intl` in `crm-exec`'s `date_buckets.json`.)
+#[test]
+fn the_buckets_that_use_no_zone_are_cut_from_the_stored_value() {
+    let date = |definition: Value, stored: &str| {
+        bucket_of(json!({"startDate": definition}), json!(stored), "startDate").unwrap()
+    };
+    // 2024-05-01 was a Wednesday, 2024-05-05 a Sunday, 2024-12-31 a Tuesday
+    assert_eq!(date(json!(true), "2024-05-01"), json!("2024-05-01"));
+    assert_eq!(
+        date(json!({"granularity": "NONE"}), "2024-05-01"),
+        json!("2024-05-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "DAY"}), "2024-05-01"),
+        json!("2024-05-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "WEEK"}), "2024-05-01"),
+        json!("2024-04-29")
+    );
+    assert_eq!(
+        date(json!({"granularity": "WEEK"}), "2024-05-05"),
+        json!("2024-04-29")
+    );
+    assert_eq!(
+        date(
+            json!({"granularity": "WEEK", "weekStartDay": "SUNDAY"}),
+            "2024-05-05"
+        ),
+        json!("2024-05-05")
+    );
+    assert_eq!(
+        date(
+            json!({"granularity": "WEEK", "weekStartDay": "SATURDAY"}),
+            "2024-05-05"
+        ),
+        json!("2024-05-04")
+    );
+    // an unknown week-start weekday is the default (recorded: WEDNESDAY)
+    assert_eq!(
+        date(
+            json!({"granularity": "WEEK", "weekStartDay": "WEDNESDAY"}),
+            "2024-05-05"
+        ),
+        json!("2024-04-29")
+    );
+    assert_eq!(
+        date(json!({"granularity": "MONTH"}), "2024-12-31"),
+        json!("2024-12-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "QUARTER"}), "2024-12-31"),
+        json!("2024-10-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "QUARTER"}), "2024-05-01"),
+        json!("2024-04-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "YEAR"}), "2024-12-31"),
+        json!("2024-01-01")
+    );
+    assert_eq!(
+        date(json!({"granularity": "DAY_OF_THE_WEEK"}), "2024-12-31"),
+        json!("Tuesday")
+    );
+    assert_eq!(
+        date(json!({"granularity": "MONTH_OF_THE_YEAR"}), "2024-12-31"),
+        json!("December")
+    );
+    assert_eq!(
+        date(json!({"granularity": "QUARTER_OF_THE_YEAR"}), "2024-12-31"),
+        json!("Q4")
+    );
+    assert_eq!(
+        date(json!({"granularity": "DAY"}), "2024-02-29"),
+        json!("2024-02-29")
+    );
+    // a null date is the null group
+    assert_eq!(
+        bucket_of(
+            json!({"startDate": {"granularity": "DAY"}}),
+            json!(null),
+            "startDate"
+        )
+        .unwrap(),
+        json!(null)
+    );
+    // the three names of an instant are of its UTC date: 23:30 UTC on a Monday is Monday whatever a zone would say
+    let instant = |granularity: &str, stored: &str| {
+        bucket_of(
+            json!({"closeDate": {"granularity": granularity}}),
+            json!(stored),
+            "closeDate",
+        )
+        .unwrap()
+    };
+    assert_eq!(
+        instant("DAY_OF_THE_WEEK", "2026-11-30T23:30:00.000000Z"),
+        json!("Monday")
+    );
+    assert_eq!(
+        instant("DAY_OF_THE_WEEK", "2026-11-24T17:05:34.240000Z"),
+        json!("Tuesday")
+    );
+    assert_eq!(
+        instant("MONTH_OF_THE_YEAR", "2026-11-30T23:30:00.000000Z"),
+        json!("November")
+    );
+    assert_eq!(
+        instant("QUARTER_OF_THE_YEAR", "2027-01-01T00:00:00.000000Z"),
+        json!("Q1")
+    );
+    // a stored value that is no date is refused by name
+    for (group_by, stored, field) in [
+        (
+            json!({"startDate": {"granularity": "DAY"}}),
+            json!("2024-13-01"),
+            "startDate",
+        ),
+        (
+            json!({"startDate": {"granularity": "DAY"}}),
+            json!("2024-02-30"),
+            "startDate",
+        ),
+        (
+            json!({"startDate": {"granularity": "DAY"}}),
+            json!(5),
+            "startDate",
+        ),
+        (
+            json!({"closeDate": {"granularity": "DAY_OF_THE_WEEK"}}),
+            json!("2026-11-30"),
+            "closeDate",
+        ),
+    ] {
+        let why = bucket_of(group_by.clone(), stored.clone(), field).unwrap_err();
+        assert!(
+            why.starts_with("group-by ("),
+            "{group_by} of {stored}: {why}"
+        );
+    }
+}
+
+#[test]
+fn the_reference_sentences_of_a_date_input_are_answered_from_the_data_file() {
+    // the timeZone of a DATE_TIME cut that needs one is absent or a number; a granularity that is none
+    for rel in [
+        "dates/dates.closeDate.DAY.notz",
+        "dates/dates.closeDate.YEAR.notz",
+        "dates/dates.tz.09.closeDate.MONTH",
+        "validate/validate.tz.number",
+        "validate/validate.gran.bad",
+        "validate/validate.gran.lower",
+        "validate/validate.gran.var.bad",
+        "dates/dates.args.empty",
+        "dates/dates.args.tzonly",
+    ] {
+        let rec = recording(rel);
+        match plan_of(
+            rec["request"]["query"].as_str().unwrap(),
+            rec["request"]["variables"].clone(),
+        ) {
+            Ok(Planned::Answer(entry)) => assert_eq!(
+                serde_json::to_string(&entry).unwrap(),
+                serde_json::to_string(&rec["response"]["body"]["errors"][0]).unwrap(),
+                "{rel}"
+            ),
+            other => panic!("{rel}: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn the_date_inputs_no_recording_shows_are_refused_by_name_at_planning() {
+    for group_by in [
+        // a zone with no zone table to look it up in: unsettled
+        json!({"closeDate": {"granularity": "DAY", "timeZone": "UTC"}}),
+        json!({"closeDate": {"granularity": "DAY_OF_THE_WEEK", "timeZone": "UTC"}}),
+        // an instant by NONE: the reference groups by the microsecond
+        json!({"closeDate": true}),
+        json!({"closeDate": {"granularity": "NONE"}}),
+        json!({"closeDate": false}),
+        json!({"closeDate": {"granularity": "DAY_OF_THE_WEEK", "timeZone": null}}),
+        json!({"closeDate": {"granularity": "DAY_OF_THE_WEEK", "weekStartDay": "monday"}}),
+        json!({"closeDate": {"granularity": "DAY_OF_THE_WEEK", "extra": true}}),
+        json!({"startDate": {"granularity": 5}}),
+        json!({"startDate": {"granularity": "DAY", "timeZone": ""}}),
+    ] {
+        let message = refused(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        assert!(
+            message.starts_with("group-by (date)"),
+            "{group_by}: {message}"
+        );
+    }
+    let message = refused(
+        FIGURES,
+        json!({"groupBy": {"deletedAt": {"granularity": "DAY_OF_THE_WEEK"}}, "limit": 5}),
+    );
+    assert!(message.starts_with("group-by (dimension)"), "{message}");
+}
+
+#[test]
+fn the_date_groups_are_ordered_by_the_place_of_a_name_and_by_the_calendar() {
+    let rows = |stored: &[&str]| -> Vec<Data> {
+        stored
+            .iter()
+            .enumerate()
+            .map(|(i, s)| data(json!({"id": i.to_string(), "closeDate": s})))
+            .collect()
+    };
+    let mut all = rows(&[
+        "2026-11-24T17:05:34.240000Z", // Tuesday, November, Q4
+        "2026-12-31T23:59:59.999999Z", // Thursday, December, Q4
+        "2027-01-03T10:00:00.000000Z", // Sunday, January, Q1
+        "2026-11-30T09:00:00.000000Z", // Monday, November, Q4
+    ]);
+    all.push(data(json!({"id": "n", "closeDate": null})));
+    let ordered = |granularity: &str, word: &str| {
+        let plan = the_plan(
+            FIGURES,
+            json!({"groupBy": {"closeDate": {"granularity": granularity}},
+                   "orderBy": [{"closeDate": {"orderBy": word, "granularity": granularity}}], "limit": 10}),
+        );
+        group_rows(&plan, all.clone())
+            .unwrap()
+            .iter()
+            .map(first)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        ordered("DAY_OF_THE_WEEK", "AscNullsLast"),
+        [
+            json!("Monday"),
+            json!("Tuesday"),
+            json!("Thursday"),
+            json!("Sunday"),
+            json!(null)
+        ]
+    );
+    assert_eq!(
+        ordered("DAY_OF_THE_WEEK", "DescNullsFirst"),
+        [
+            json!(null),
+            json!("Sunday"),
+            json!("Thursday"),
+            json!("Tuesday"),
+            json!("Monday")
+        ]
+    );
+    assert_eq!(
+        ordered("MONTH_OF_THE_YEAR", "AscNullsFirst"),
+        [
+            json!(null),
+            json!("January"),
+            json!("November"),
+            json!("December")
+        ]
+    );
+    assert_eq!(
+        ordered("QUARTER_OF_THE_YEAR", "AscNullsLast"),
+        [json!("Q1"), json!("Q4"), json!(null)]
+    );
+    for (query, code) in [
+        // no granularity, another granularity, a plain direction: the reference's own sentences are stage 2c's
+        (
+            json!([{"closeDate": {"orderBy": "AscNullsFirst"}}]),
+            "group-by (group-order)",
+        ),
+        (
+            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "YEAR"}}]),
+            "group-by (group-order)",
+        ),
+        (
+            json!([{"closeDate": "AscNullsFirst"}]),
+            "group-by (group-order)",
+        ),
+    ] {
+        let message = refused(
+            FIGURES,
+            json!({"groupBy": {"closeDate": {"granularity": "DAY_OF_THE_WEEK"}}, "orderBy": query.clone(), "limit": 5}),
+        );
+        assert!(message.starts_with(code), "{query}: {message}");
+    }
+}
+
+#[test]
+fn several_dimensions_are_planned_one_slot_each_and_grouped_by_combination() {
+    let plan = the_plan(
+        FIGURES,
+        json!({"groupBy": [{"stage": true}, {"flag": true}, {"amount": {"currencyCode": true}}], "limit": 10}),
+    );
+    assert_eq!(plan.dimensions.len(), 3);
+    assert_eq!(plan.stored_keys(), ["amount", "flag", "stage"]);
+    let row = |id: &str, stage: Option<&str>, flag: Option<bool>, code: Option<&str>| {
+        data(
+            json!({"id": id, "stage": stage, "flag": flag, "amount": {"amountMicros": 1, "currencyCode": code}}),
+        )
+    };
+    let groups = group_rows(
+        &plan,
+        vec![
+            row("a", Some("NEW"), Some(true), Some("USD")),
+            row("b", Some("NEW"), Some(true), Some("USD")),
+            row("c", Some("NEW"), None, Some("USD")),
+            row("d", None, None, None),
+            row("e", Some("NEW"), Some(false), Some("EUR")),
+        ],
+    )
+    .unwrap();
+    let mut got: Vec<(Vec<Value>, u64)> =
+        groups.iter().map(|g| (g.values.clone(), g.total)).collect();
+    got.sort_by_key(|(v, _)| format!("{v:?}"));
+    assert_eq!(got.len(), 4);
+    assert!(got.contains(&(vec![json!("NEW"), json!(true), json!("USD")], 2)));
+    assert!(got.contains(&(vec![json!("NEW"), json!(null), json!("USD")], 1)));
+    assert!(got.contains(&(vec![json!(null), json!(null), json!(null)], 1)));
+    assert!(got.contains(&(vec![json!("NEW"), json!(false), json!("EUR")], 1)));
+    // the shape: every value, in the order of the grouping
+    let shaped = shape_group(
+        &workspace(),
+        &plan,
+        &groups[0].values,
+        groups[0].total,
+        &groups[0].metrics,
+        Vec::new(),
+        &Related::new(),
+    )
+    .unwrap();
+    assert_eq!(
+        shaped["groupByDimensionValues"].as_array().unwrap().len(),
+        3
+    );
+    // no grouping, an empty entry among others: refused by name; two fields in one entry: the reference's sentence
+    for group_by in [json!([]), json!([{"stage": true}, {}])] {
+        let message = refused(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        assert!(
+            message.starts_with("group-by (dimensions)"),
+            "{group_by}: {message}"
+        );
+    }
+    // one dimension that is refused refuses the grouping
+    let message = refused(
+        FIGURES,
+        json!({"groupBy": [{"stage": true}, {"position": true}], "limit": 5}),
+    );
+    assert!(message.starts_with("group-by (dimension)"), "{message}");
+    // an order key names its dimension; one that could be two is refused
+    let ordered = the_plan(
+        FIGURES,
+        json!({"groupBy": [{"stage": true}, {"flag": true}], "orderBy": [{"stage": "AscNullsFirst"}], "limit": 5}),
+    );
+    assert_eq!(ordered.group_order.len(), 1);
+    let message = refused(
+        FIGURES,
+        json!({"groupBy": [{"stage": true}, {"stage": true}], "orderBy": [{"stage": "AscNullsFirst"}], "limit": 5}),
+    );
+    assert!(message.starts_with("group-by (group-order)"), "{message}");
+}
+
+fn card(id: &str, name: Value, micros: Value, flag: Value, close: Value) -> Data {
+    data(
+        json!({"id": id, "name": name, "position": 1, "flag": flag, "closeDate": close,
+                "amount": {"amountMicros": micros, "currencyCode": "USD"}}),
+    )
+}
+
+#[test]
+fn the_records_are_ranked_by_text_number_boolean_and_instant_keys() {
+    let plan_for = |order: Value| {
+        the_plan(
+            CARDS_DOC,
+            json!({"groupBy": {"stage": true}, "orderByForRecords": order, "limit": 5}),
+        )
+    };
+    // a text: the collation's order, the empty text lowest, the null where the word says
+    let rows: Vec<Data> = [
+        Some("cherry"),
+        Some("Banana"),
+        Some("apple"),
+        Some(""),
+        None,
+        Some("Banana"),
+    ]
+    .iter()
+    .enumerate()
+    .map(|(i, n)| {
+        card(
+            &format!("r{i}"),
+            json!(n),
+            json!(1),
+            json!(null),
+            json!(null),
+        )
+    })
+    .collect();
+    let names = |plan: &GroupByPlan, rows: &[Data]| -> Vec<Value> {
+        window(plan, rows.to_vec())
+            .unwrap()
+            .iter()
+            .map(|r| r["name"].clone())
+            .collect()
+    };
+    for (word, expected) in [
+        (
+            "AscNullsFirst",
+            json!([null, "", "apple", "Banana", "Banana", "cherry"]),
+        ),
+        (
+            "AscNullsLast",
+            json!(["", "apple", "Banana", "Banana", "cherry", null]),
+        ),
+        (
+            "DescNullsFirst",
+            json!([null, "cherry", "Banana", "Banana", "apple", ""]),
+        ),
+        (
+            "DescNullsLast",
+            json!(["cherry", "Banana", "Banana", "apple", "", null]),
+        ),
+    ] {
+        let plan = plan_for(json!([{"name": word}]));
+        assert_eq!(Value::Array(names(&plan, &rows)), expected, "{word}");
+    }
+    // a number of a composite part, a boolean, an instant
+    let rows = vec![
+        card(
+            "a",
+            json!("x"),
+            json!(30),
+            json!(true),
+            json!("2026-11-30T09:00:00.000000Z"),
+        ),
+        card(
+            "b",
+            json!("x"),
+            json!(10),
+            json!(false),
+            json!("2026-11-24T17:05:34.240000Z"),
+        ),
+        card("c", json!("x"), json!(null), json!(null), json!(null)),
+        card(
+            "d",
+            json!("x"),
+            json!(20),
+            json!(true),
+            json!("2027-01-03T10:00:00.000000Z"),
+        ),
+    ];
+    let ids = |plan: &GroupByPlan| -> Vec<String> {
+        window(plan, rows.clone())
+            .unwrap()
+            .iter()
+            .map(|r| r["id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(
+        ids(&plan_for(
+            json!([{"amount": {"amountMicros": "AscNullsFirst"}}])
+        )),
+        ["c", "b", "d", "a"]
+    );
+    assert_eq!(
+        ids(&plan_for(
+            json!([{"amount": {"amountMicros": "DescNullsLast"}}])
+        )),
+        ["a", "d", "b", "c"]
+    );
+    assert_eq!(
+        ids(&plan_for(
+            json!([{"flag": "AscNullsFirst"}, {"id": "AscNullsFirst"}])
+        )),
+        ["c", "b", "a", "d"]
+    );
+    assert_eq!(
+        ids(&plan_for(json!([{"closeDate": "DescNullsFirst"}]))),
+        ["c", "d", "a", "b"]
+    );
+    // the window cuts only where the client's keys tell the neighbours apart: twelve equal names, ten shown
+    let twelve: Vec<Data> = (0..12)
+        .map(|i| {
+            card(
+                &format!("t{i:02}"),
+                json!("same"),
+                json!(1),
+                json!(null),
+                json!(null),
+            )
+        })
+        .collect();
+    let plan = plan_for(json!([{"name": "AscNullsFirst"}]));
+    assert!(window(&plan, twelve)
+        .unwrap_err()
+        .0
+        .starts_with("group-by (cut)"));
+}
+
+#[test]
+fn the_records_orders_the_list_does_not_serve_are_refused_at_planning() {
+    for order in [
+        json!([{"company": {"name": "AscNullsFirst"}}]),
+        json!([{"stage": "AscNullsFirst"}]),
+        json!([{"startDate": "AscNullsFirst"}]),
+        json!([{"traits": "AscNullsFirst"}]),
+        json!([{"name": "Sideways"}]),
+    ] {
+        let message = refused(
+            CARDS_DOC,
+            json!({"groupBy": {"stage": true}, "orderByForRecords": order.clone()}),
+        );
+        assert!(
+            message.starts_with("group-by (records-order)"),
+            "{order}: {message}"
+        );
+    }
+    // the kinds the list orders by are planned: a text part of a composite, a number, a join column
+    for order in [
+        json!([{"createdBy": {"name": "AscNullsFirst"}}, {"position": "DescNullsLast"}]),
+        json!([{"probability": "AscNullsLast"}]),
+        json!([{"ownerId": "AscNullsFirst"}]),
+        json!([{"flag": "AscNullsFirst"}]),
+        json!([{"closeDate": "AscNullsFirst"}]),
+    ] {
+        // the board selects `position` and `stage`, not these keys: with a cursor selected the key must be selected too (one recording),
+        // so the cursor-free document is planned
+        let planned = plan_of(
+            "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: ORDER) { edges { node { id } } } }"
+                .replace("ORDER", &gql_literal(&order))
+                .as_str(),
+            json!({}),
+        );
+        assert!(
+            matches!(planned, Ok(Planned::Plan(_))),
+            "{order}: {planned:?}"
+        );
+    }
+}
+
+/// A JSON value as a GraphQL literal: object keys unquoted, directions bare.
+fn gql_literal(value: &Value) -> String {
+    match value {
+        Value::Array(items) => format!(
+            "[{}]",
+            items.iter().map(gql_literal).collect::<Vec<_>>().join(", ")
+        ),
+        Value::Object(map) => format!(
+            "{{{}}}",
+            map.iter()
+                .map(|(k, v)| format!("{k}: {}", gql_literal(v)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::String(text) => text.clone(),
+        other => other.to_string(),
+    }
+}
+
+#[test]
+fn an_aggregate_the_selection_does_not_hold_is_ordered_by_where_the_object_has_it() {
+    // `order.opp.agg.sum.asc`: the order reads `sum` of the amount, the selection holds neither
+    let doc = "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{aggregate: {sumAmountAmountMicros: DescNullsLast}}], limit: 10) { totalCount groupByDimensionValues } }";
+    let plan = the_plan(doc, json!({}));
+    assert_eq!(plan.group_order.len(), 1);
+    assert!(plan.stored_keys().contains(&"amount".to_owned()));
+    let groups = group_rows(
+        &plan,
+        vec![
+            row("a", Some("NEW"), json!(1), json!(5)),
+            row("b", Some("CUSTOMER"), json!(2), json!(30)),
+            row("c", Some("NEW"), json!(3), json!(10)),
+            row("d", None, json!(4), json!(null)),
+        ],
+    )
+    .unwrap();
+    assert_eq!(
+        Value::Array(groups.iter().map(first).collect()),
+        json!(["CUSTOMER", "NEW", null])
+    );
+    // a name that is no aggregate of the object is the reference's own sentence (stage 2c): refused by name
+    for name in ["sumNope", "nope"] {
+        let message = refused(&doc.replace("sumAmountAmountMicros", name), json!({}));
+        assert!(
+            message.starts_with("group-by (group-order)"),
+            "{name}: {message}"
+        );
+    }
+    // an aggregate the object has and this engine does not serve is refused as an aggregate
+    let message = refused(
+        &doc.replace("sumAmountAmountMicros", "countUniqueValuesCloseDate"),
+        json!({}),
+    );
+    assert!(message.starts_with("group-by (aggregate)"), "{message}");
 }
