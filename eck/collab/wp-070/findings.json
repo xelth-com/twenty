@@ -88,6 +88,22 @@
                                                      "note":  "Object rows, counts and sums come from one read. Relation rows of another table remain a later read by decision 2. The join-key nulling is a new claim.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Root grouping, aggregates and nodes share one read; the grouped-target contradiction now retries or refuses.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -173,6 +189,22 @@
                                                      "note":  "A group count above limit is group-by (cut). The engine does not keep a raw-value prefix.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Undecided group cuts are refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -258,6 +290,22 @@
                                                      "note":  "The 50,000-row overflow is a capacity refusal after an allowed read. Validation still returns before the store.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Capacity refusal is explicitly post-read; validation and permission refusals remain pre-store.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -348,6 +396,22 @@
                                                      "note":  "Per-group SQL scans are gone and the row cap is 50,000, but the 64MiB check runs only after those rows are buffered (exec group_by.rs:182-197).",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Per-group scans are gone and projected bytes are bounded as executor rows are taken.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -424,6 +488,22 @@
                                                      "note":  "The rank window is applied in Rust. Tests cover -1, 1.5, null and 2147483648.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Recorded offsets use the Rust rank window.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -500,6 +580,22 @@
                                                      "note":  "pageInfo without edges has no node plan, so the page rows are empty and both cursors are null.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "PageInfo-only selections retain null cursors.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -593,6 +689,22 @@
                                                      "note":  "plan, not the port, is the gate. {amount:true} is refused; the board\u0027s single object is accepted.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The recorded-capability plan gate, not the port alone, decides service; exact deferred leniency is tracked separately.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -686,6 +798,22 @@
                                                      "note":  "Order keys are named only when edges are selected. A non-position order is records-order, and an order without edges is not evaluated.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Group-by is Aggregate and record order is inspected only with edges.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -768,6 +896,22 @@
                                                      "note":  "The twin digest is id, updatedAt and deletedAt, not aggregate totals. The error fallback is a new claim.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Totals-only freshness was replaced by dependency digests; the imported-side residue remains under F07-2.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -862,6 +1006,22 @@
                                                      "note":  "A text orderByForRecords is still group-by (records-order). Variable position order is classified as decided. Stage 3 still requires the text gesture.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Variable-aware classification is fixed; stock text sorting remains a stage-2/stage-3 requirement.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -947,6 +1107,22 @@
                                                      "note":  "Decision 12 takes the calendar out of this package.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Calendar acceptance is explicitly excluded.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1027,6 +1203,22 @@
                                                      "note":  "Stage 3 now says the second session shows the card after it asks again. Live refetch stays out of scope.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Second-session freshness requires an explicit requery.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1108,6 +1300,22 @@
                                                      "note":  "Acceptance counts classes A-D and says the must-serve lists must be served. The twin exit code does not enforce that yet.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "All classes are counted and frontend refusals, skips and credential failures now fail.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1193,6 +1401,22 @@
                                                      "note":  "There is no second id-list read of the object for nodes. The remaining cross-snapshot case is the join-key nulling.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "No second root hydration read remains.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1283,6 +1507,22 @@
                                                      "note":  "Stage 1 does not group or aggregate arrays. Decision 7 refuses a result that depends on empty versus null.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Operations dependent on empty-versus-null remain refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1364,6 +1604,22 @@
                                                      "note":  "Served sums use i128 and one final integer. Non-integers and sums past 2^53 are refused.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The served integer subset has order-independent exact accumulation.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1445,6 +1701,22 @@
                                                      "note":  "Stage 1 does not bind per-group id lists. One SELECT data reads the object.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Per-group id-binding reads were removed.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1535,6 +1807,22 @@
                                                      "note":  "The 24 frontend replays are 16 class C and 8 class B, compared as a set of groups with exact records, not byte for byte.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The 763-case, class-aware acceptance oracle is used.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1616,6 +1904,22 @@
                                                      "note":  "An explicit unnest on a SELECT is group-by (dimension).",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Explicit unnest is refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1701,6 +2005,22 @@
                                                      "note":  "Every date dimension is refused before tail_zoned. Stage 2 still must spell-check the zone first.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Dates remain refused in stage 1; exact zone validation precedes future bucketing.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1783,6 +2103,22 @@
                                                      "note":  "Freshness is no longer a totals comparison. See the digest fallback finding for the remaining hole.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Totals-only freshness was replaced; imported-side verification remains under F07-2.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1864,6 +2200,22 @@
                                                      "note":  "The calendar is out of scope and is not an acceptance objective of this package.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Calendar is no longer claimed.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -1958,6 +2310,22 @@
                                                      "note":  "Acceptance no longer requires the 24 frontend bodies byte for byte. Class C compares a set of whole groups.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Frontend comparison is class-aware rather than byte-for-byte.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2057,6 +2425,22 @@
                                                      "note":  "Class C groupDifferences includes totalCount and every aggregate. Served sums are i128, not naive f64.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Counts and aggregates are compared, and served sums use the exact bounded subset.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2156,6 +2540,22 @@
                                                      "note":  "Record edges are the same Data as the projection. The old second WHERE id IN read is gone.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The split root snapshot was removed.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2250,6 +2650,22 @@
                                                      "note":  "offsetForRecords is not passed to SurrealQL START. The window matches rule 21 for the recorded values.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Raw SurrealQL START coercion is no longer used.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2352,6 +2768,22 @@
                                                      "note":  "The serving gate is plan. Unknown edge fields are refused by the list planner. includeRecords is an unknown argument. Non-position order is not turned into FORBIDDEN.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The specification and plan gate now refuse unrecorded behavior rather than claiming port coverage.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2451,6 +2883,22 @@
                                                      "note":  "Currency dimensions are not served and values past 2^53 are refused, but a pre-rounded safe JSON number is still summed. Replaced by the new sum finding.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Unsafe-magnitude values and sums are refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2549,6 +2997,22 @@
                                                      "note":  "Text orderByForRecords is still refused, which stage 3 requires for a board sorted by name. The 200-group cap is gone and the calendar is out of scope.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Text record ordering remains refused and must be implemented for the stock board gesture.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2634,6 +3098,22 @@
                                                      "note":  "The spec no longer requires the live-refetch path for the second session. That session must ask again.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Acceptance requires a second-session requery, not automatic live refetch.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2715,6 +3195,22 @@
                                                      "note":  "DATE and DATE_TIME dimensions are refused, so tail_zoned\u0027s 1970-2100 RangeError is not reached.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Out-of-range zone arithmetic has a named-refusal contract; dates are not yet served.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2809,6 +3305,22 @@
                                                      "note":  "Relation sub-fields are group-by (relation). Stage 2 has to join them inside the one statement.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Relation sub-field grouping is explicitly refused and out of scope.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2890,6 +3402,22 @@
                                                      "note":  "MULTI_SELECT is not a served dimension. Decision 7 refuses a non-bare option rather than guessing the array literal.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "MULTI_SELECT remains refused; no naive literal synthesis is served.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -2988,6 +3516,22 @@
                                                      "note":  "limits.none and records.noorder.1 are refused as cut instead of being served as an engine-ordered subset.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Undecided cuts are refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -3074,6 +3618,22 @@
                                                      "note":  "The projection and the record page are not two reads of the object. Id lists are chosen in memory from the first result.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Projection and pages use one object-table result.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -3177,6 +3737,22 @@
                                                      "note":  "Served dimension values are the stored SELECT text or join id. Dates, arrays, currency dimensions and numeric-string formatting are not on this path.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Unsupported stored-form conversions remain outside the served slice.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -3275,6 +3851,22 @@
                                                      "note":  "plan refuses {amount:true} and {owner:true}. group_access sets OpKind::Aggregate even when edges are selected.",
                                                      "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                                      "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Composite/relation booleans are refused and access is Aggregate.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-read in this stage 1b pass.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                                  }
                                              ]
                      },
@@ -3337,7 +3929,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Only tied runs are unordered; strict boundaries and other groups remain ordered.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "tiesOf and runsOf keep only neighbouring tied positions unordered (groupby-compare.mjs:204, :336).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3404,7 +4011,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Reference digest failure, completeness and coverage are fixed; the imported side is still not digested.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "digestOf hashes every column, soft-deleted rows included, and a failed digest is ok:false. A remaining filter-only gap is finding #1.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3469,7 +4091,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The original required-frontend and credential claims are fixed; broader non-frontend skips are finding #2.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "credentialFailure covers 401, 403, UNAUTHENTICATED and token text, and judge fails the run on it (groupby-verdict.mjs:149, :213).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3539,7 +4176,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "All roots are compared and mixed permission denial is guarded, but mixed validation/executable roots still run together.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "compare walks every data key and compares key lists (groupby-compare.mjs:451).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3605,7 +4257,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Grouped-target contradiction causes one fresh retry, then a named consistency refusal.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A deleted join target retries once and then refuses as consistency (crm-exec/src/group_by.rs:129, :277).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3678,7 +4345,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Strict value and absolute-sum bounds remove the identified order and import rounding paths.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Served sums are whole numbers whose absolute values add to less than 2^53 (crm-core/src/group_by.rs:892).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3744,7 +4426,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "GraphQL and REST refusals require their complete respective envelopes.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A refusal requires the full envelope; REST 404 is a separate strict shape (groupby-compare.mjs:288).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3802,7 +4499,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Page endpoints must match each answer\u0027s own first and last edges.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "pageInfoForm marks a cursor only when it belongs to the answer\u0027s first or last edge (groupby-compare.mjs:328).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3868,7 +4580,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The read is projected and the executor drops remaining rows once the byte budget is exceeded.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The statement is a projection, but Store::read returns the full Vec before the byte loop (crm-exec/src/group_by.rs:311, :327).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -3938,7 +4665,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Target readability is enforced separately before any store call.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "require_target_readable is a Read of the target before the first store call, and pointed_at is empty (access.rs:344).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4004,7 +4746,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Only active ordinary many-to-one join columns are admitted.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "dimension refuses a join column unless the relation is active, ordinary and many-to-one (crm-core/src/group_by.rs:488).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4061,7 +4818,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Every data root is compared with its own order classification.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same multi-root comparison as F07-4 (groupby-compare.mjs:451).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4123,7 +4895,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Mandatory frontend refusals, skips and credential failures now fail.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Same frontend and credential exit rule as F09-1 (groupby-verdict.mjs:213).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4180,7 +4967,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Whole-document selection was replaced by the planned projection.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Whole documents are no longer selected; the 64 MiB check still follows the materialized store result (group_by.rs:88, :311).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4242,7 +5044,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Dependencies are schema-derived and complete value digests replace timestamp/id fallbacks.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The digest is no longer id, updatedAt and deletedAt of three fixed objects. Filter-only relations remain finding #1.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4300,7 +5117,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A frontend named refusal now produces a nonzero verdict.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "judge fails when any frontend case is not equal (groupby-verdict.mjs:215).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4367,7 +5199,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The retry/refusal state machine prevents the contradictory join-key answer.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The adopted retry replaces the earlier remedy of keeping the snapshot key (group_by.rs:129, :277).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4425,7 +5272,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Second and later roots are compared.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "compare no longer stops at the first data value (groupby-compare.mjs:451).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4483,7 +5345,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Movement no longer removes a difference; failed digests void the run.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Movement no longer removes a difference, and a failed digest cannot look stable. Finding #1 is the remaining object-set gap.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4546,7 +5423,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Deliberately unchanged: node self-relations use the list loader in later reads.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Left by decision at WP-070-group-by.md:189. load_level still reads a selected self-relation target (crm-exec/src/lib.rs:1186).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4613,7 +5505,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Values at or beyond 2^53 and potentially order-dependent sums are refused.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "sum refuses stored numbers at or beyond 2^53 and non-integers (crm-core/src/group_by.rs:892).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
                                              ]
                      },
                      {
@@ -4677,6 +5584,221 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-11-24T13:13:25+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Deliberately deferred to stage 2: unknown node/pageInfo fields are still refused rather than null.",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 },
+                                                 {
+                                                     "consult":  11,
+                                                     "when":  "2026-11-24T13:15:52+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "Deferred to stage 2. Unknown pageInfo and node fields still error (select.rs:458, :589).",
+                                                     "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                                     "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F12-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  201
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  218
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  187
+                                           }
+                                       ],
+                         "claim":  "A case recorded as class A receives no dependency digest even when its live reference answer has become a successful row-reading answer. If ours equals that live answer, the case remains equal despite movement, and recording drift is only reported, so the twin can certify an answer without the required before/after dependency evidence.",
+                         "trigger":  "A recorded validation or permission error becomes a successful live response, ours matches it, and an object read by that response changes during the run.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:200-201,216-225",
+                                              "observation":  "Dependency objects are fixed to an empty list from row.class A before execution; live classification happens later and does not update that list."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-verdict.mjs:187-215",
+                                              "observation":  "Movement uses only result.objects; equal becomes void only for those objects, while drift does not add a failure."
+                                          }
+                                      ],
+                         "verification":  "Run the real twin against stubs where a class A recording produces a successful live answer on both sides and the corresponding object digest moves; require a void, nonzero run rather than equal.",
+                         "remedy":  "Derive potential dependencies independently of recorded class, or skip digestion only after establishing that the live answer is itself an error that reads no rows; propagate live dependency objects into the verdict.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-kimi-core-contract-r2-kimi.md",
+                                        "thread":  "session_efe2d44f-f70a-4b40-b8e1-db72f5856262",
+                                        "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                        "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-24T13:13:25+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                             "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  202
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  209
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  214
+                                           }
+                                       ],
+                         "claim":  "The full twin can still exit zero with non-frontend cases not run. The verdict collects notRun but adds no failure for it; only frontend not-run outcomes fail, leaving stage 2\u0027s 763-case run able to report success without executing every selected case.",
+                         "trigger":  "At least one non-frontend selected case lacks a usable credential while every frontend case is served and equal and no other failure occurs.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-verdict.mjs:202-216",
+                                              "observation":  "notRun is populated, but failures include differences, digest problems, credentials and frontend conditions only."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:213-215,233-244",
+                                              "observation":  "Missing credentials set outcome not run, and process.exitCode comes directly from this verdict."
+                                          }
+                                      ],
+                         "verification":  "Call judge with a complete successful frontend result plus one non-frontend not-run result, or run the stub twin with that credential arrangement; require nonzero exit and a reported failure.",
+                         "remedy":  "Add any nonempty notRun list to failures whenever those cases were selected, while retaining the separate tally and reason.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-kimi-core-contract-r2-kimi.md",
+                                        "thread":  "session_efe2d44f-f70a-4b40-b8e1-db72f5856262",
+                                        "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                        "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-24T13:13:25+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                             "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F14-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  74
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  83
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  166
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.59.3/group-by/filter/filter.relation.filter.json",
+                                               "line":  23
+                                           }
+                                       ],
+                         "claim":  "The stage 1b digest follows selections only, so a record object used solely as a filter or order target is never hashed. Item 6 also requires the filtered and ordered values the case reads. objectsOfCase adds the root and relations the selection reaches, ignores field arguments and request.variables, and on a parse failure returns an empty list. An empty list makes movement() check nothing, so an equal answer over a moved company.name stays equal and the run can exit 0. The must-serve board queries put their filters on opportunity fields and select company and pointOfContact, so this does not hide a move of those 24 cases.",
+                         "trigger":  "A served case such as filter.relation.filter (group by stage, filter company.name like \"A%\", no company selection) runs while a company name that decides membership changes, and both sides return the new groups. The same hole exists when parseDocument throws, because the catch returns no objects.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-verdict.mjs:74-104",
+                                              "observation":  "objectsOfCase walks selections only. The GET branch returns the REST plural. parseDocument throwing returns []. Arguments and variables are never read."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-verdict.mjs:186-216",
+                                              "observation":  "judge voids an equal case only when one of its listed objects moved or failed. An empty object list cannot void the case, and drifted is not part of failures."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:166-168",
+                                              "observation":  "Item 6 says the digest covers the root and selected relations, and the grouped, aggregated, filtered and selected values, with a failed digest voiding the run."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.59.3/group-by/filter/filter.relation.filter.json:23",
+                                              "observation":  "The query filters by company.name and selects only totalCount and groupByDimensionValues. The selection walk has no company field."
+                                          }
+                                      ],
+                         "verification":  "Load that recording in Node, call objectsOfCase, and confirm the result has no companies plural. Serve the case on both stubs with equal bodies while the company digest changes, and confirm judge returns exitCode 0.",
+                         "remedy":  "Resolve variables and walk filter and order arguments. Add each record object those arguments reach. If parseDocument throws, void that case instead of digesting nothing.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  11,
+                                        "reply":  "handoffs/14-grok-core-contract-r2-grok.md",
+                                        "thread":  "01a20d6e-91ff-75b2-b573-676c34efbf58",
+                                        "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                        "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-11-24T13:15:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
+                                             "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4845,6 +5967,52 @@
                                       "source":  "consult_coordinator"
                                   },
                         "telemetry_sent":  1795511792
+                    },
+                    {
+                        "n":  9,
+                        "consult_id":  "35d024e4-d061-451a-be7e-43de6a650bf7",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-24T13:01:09+01:00",
+                        "useful":  "yes",
+                        "note":  "core-contract round 2: engine repairs sound; oracle leftovers adopted as stage 2a items 12-15",
+                        "when":  "2026-11-24T13:32:51+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795523571
+                    },
+                    {
+                        "n":  11,
+                        "consult_id":  "a37645e9-a9a3-4975-b3df-edebfe600ea2",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-11-24T13:01:09+01:00",
+                        "useful":  "yes",
+                        "note":  "core-contract round 2: engine repairs sound; oracle leftovers adopted as stage 2a items 12-15",
+                        "when":  "2026-11-24T13:32:51+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1795523572
                     }
                 ]
 }

@@ -48,3 +48,18 @@ All three: **build on it after fixes** (handoffs 07, 08, 09). qwen4-max was out 
 | An unknown field in a node or `pageInfo` is refused although decision 6 allows `null` | F09-7 | **later**: a refusal is not a wrong answer; stage 2 serves it |
 
 Next: stage 1b (`eck/docs/wp/WP-070-group-by.md`, "Stage 1b"), a Sonnet worker; then the same reviewers.
+
+## Core-contract check round 2 (2026-11-24, after stage 1b `89fc009084`; brief `handoffs/10`)
+
+gpt-6.2-sol stopped at its plan's 5-hour quota budget (partial kept, handoff 11); qwen4-max's monthly plan quota is
+exhausted (handoff 13 is the failure). k3.1-pro (handoff 12) and grok-4.7 (handoff 14): **build on it after small fixes**
+- the engine repairs of stage 1b are sound; no new engine defect.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| A recorded class A case digests nothing even when its live answer reads rows | F12-1 | adopted -> stage 2a item 12 |
+| A non-frontend case that is not run does not fail the twin | F12-2 | adopted -> item 13 |
+| The digest misses objects read only through a filter or an order; a parse failure means "nothing to check" | F14-1 | adopted -> item 14 |
+| A validation-answer root and an executable root still run together (F07-4, partly) | k3.1-pro | adopted -> item 15 |
+
+Next: stage 2a (`eck/docs/wp/WP-070-group-by.md`), a Sonnet worker; the four leftovers first.
