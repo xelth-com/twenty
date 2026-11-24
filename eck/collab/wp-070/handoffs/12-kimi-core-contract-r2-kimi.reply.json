@@ -1,0 +1,381 @@
+{
+  "schema_version": "1",
+  "verdict": "ADVISE",
+  "verdict_reason": "BUILD ON IT AFTER FIXES: the engine repairs are sound, but two oracle gaps and the remaining mixed-validation-root path should be closed before stage 2 relies on this core.",
+  "reply_markdown": "**Verdict: BUILD ON IT AFTER FIXES.**\n\n## Q1 — round-1 findings\n\nF08-1 through F08-4 are resolved. The per-id statuses below record the complete review. In summary, the other resolved findings are F02-1..9, F02-11..13, F03-1..9, F04-1..6, F04-8..11, F05-1..4, F07-1, F07-3, F07-5..11, F09-1..4 and F09-6.\n\nFour claims are not fully resolved:\n\n- **F07-2, partly:** failed, incomplete and narrow reference digests are fixed, but `eck/docs/notes/group-by.md:330` explicitly says the imported side is not digested. Local freshness remains an import assumption.\n- **F07-4, partly:** every root is now compared, and mixed permission denial is guarded at `eck/crates/crm-exec/src/lib.rs:372`. However, validation roots are deliberately marked `Open` at `:364-365`, then returned through the common execution loop at `:379-405`; a validation answer can still accompany another root's store-backed answer.\n- **F02-10 / F04-7:** stock text record sorting remains refused at `eck/crates/crm-core/src/group_by.rs:650-653`; it is required by stage 3.\n- **F09-5 / F09-7:** unchanged by explicit decision: self-relation loading remains inherited list behavior, and unknown node/pageInfo fields remain refused until stage 2.\n\n## Q2 — defects in stage 1b\n\nI found no defect in the item-8 retry: `run_group_by` has exactly two attempts (`eck/crates/crm-exec/src/group_by.rs:276-289`), each attempt performs its own single object read, only a completed coherent answer is returned, and a second contradiction becomes `group-by (consistency)`. No first-attempt answer leaks.\n\nThe projection includes the id, dimension, sums, record-order keys and every root-node stored key or join key (`:88-123`). The target permission probe runs before either attempt (`:270-278`; `eck/crates/crm-exec/src/access.rs:344-367`) and its denial test observes zero store reads.\n\nTwo oracle defects are filed below: finding #1 is introduced by deriving digest dependencies from the **recorded** class; finding #2 is the broader not-run hole retained by the new verdict. Neither was executed here; both follow directly from the control flow.\n\n## Q3 — REST decision\n\nThe decision is sound as scoped. The twin permits GET only below `/rest/` (`eck/corpus/tools/groupby-twin.mjs:167-175`), and the comparator requires HTTP 404, `data:null`, exactly one error, exact error/extension keys, `eck_unsupported`, and the native message prefix (`eck/corpus/tools/groupby-compare.mjs:288-301`). GraphQL refusals still require 200. I found no wrong-envelope acceptance in that path.\n\n## Q4 — stage 2\n\nFix findings #1 and #2, close or explicitly refuse mixed validation/executable roots (F07-4), and pin imported-side freshness before treating the full twin as acceptance evidence. Then extend the plan to typed dimension vectors and general aggregate/group-order terms. Build explicit group ordering with boundary-tie tests and text record ordering first; the latter is needed by the stock board.\n\n## Requested checks\n\n- **RC1** — Repository root; workspace-write. Add negative controls for findings #1 and #2, then run `node --test eck/corpus/tools/groupby-compare.test.mjs eck/corpus/tools/groupby-twin.test.mjs`; both invalid runs must exit nonzero. Budget: 20 minutes.\n- **RC2** — Repository root; workspace-write. Add a mixed valid-list/invalid-group-by traced test and run `cargo test -p crm-exec --test store_calls`; require a named pre-store refusal or the recorded composed envelope. Budget: one test.\n- **RC3** — Repository root; read-only record data, workspace-write report. Against disposable endpoints run `node eck/corpus/tools/groupby-twin.mjs --key-file <reference-key> --ours-key-file <our-key> --cases all --report <report>` after fixes; require 24/24 frontend equal, zero different, zero not-run, zero credential failures and stable complete digests. Budget: 45 minutes.\n- **RC4** — Repository root; workspace-write. Run `cargo test -p crm-core -p crm-exec -p crm-gateway` on the merged fixes; all targets must pass. Budget: 30 minutes.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {
+          "path": "eck/corpus/tools/groupby-twin.mjs",
+          "line": 201
+        },
+        {
+          "path": "eck/corpus/tools/groupby-twin.mjs",
+          "line": 218
+        },
+        {
+          "path": "eck/corpus/tools/groupby-verdict.mjs",
+          "line": 187
+        }
+      ],
+      "claim": "A case recorded as class A receives no dependency digest even when its live reference answer has become a successful row-reading answer. If ours equals that live answer, the case remains equal despite movement, and recording drift is only reported, so the twin can certify an answer without the required before/after dependency evidence.",
+      "trigger": "A recorded validation or permission error becomes a successful live response, ours matches it, and an object read by that response changes during the run.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-twin.mjs:200-201,216-225",
+          "observation": "Dependency objects are fixed to an empty list from row.class A before execution; live classification happens later and does not update that list."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-verdict.mjs:187-215",
+          "observation": "Movement uses only result.objects; equal becomes void only for those objects, while drift does not add a failure."
+        }
+      ],
+      "verification": "Run the real twin against stubs where a class A recording produces a successful live answer on both sides and the corresponding object digest moves; require a void, nonzero run rather than equal.",
+      "remedy": "Derive potential dependencies independently of recorded class, or skip digestion only after establishing that the live answer is itself an error that reads no rows; propagate live dependency objects into the verdict.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {
+          "path": "eck/corpus/tools/groupby-verdict.mjs",
+          "line": 202
+        },
+        {
+          "path": "eck/corpus/tools/groupby-verdict.mjs",
+          "line": 209
+        },
+        {
+          "path": "eck/corpus/tools/groupby-twin.mjs",
+          "line": 214
+        }
+      ],
+      "claim": "The full twin can still exit zero with non-frontend cases not run. The verdict collects notRun but adds no failure for it; only frontend not-run outcomes fail, leaving stage 2's 763-case run able to report success without executing every selected case.",
+      "trigger": "At least one non-frontend selected case lacks a usable credential while every frontend case is served and equal and no other failure occurs.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-verdict.mjs:202-216",
+          "observation": "notRun is populated, but failures include differences, digest problems, credentials and frontend conditions only."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-twin.mjs:213-215,233-244",
+          "observation": "Missing credentials set outcome not run, and process.exitCode comes directly from this verdict."
+        }
+      ],
+      "verification": "Call judge with a complete successful frontend result plus one non-frontend not-run result, or run the stub twin with that credential arrangement; require nonzero exit and a reported failure.",
+      "remedy": "Add any nonempty notRun list to failures whenever those cases were selected, while retaining the separate tally and reason.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "F02-1",
+      "status": "fixed",
+      "note": "Root grouping, aggregates and nodes share one read; the grouped-target contradiction now retries or refuses."
+    },
+    {
+      "id": "F02-2",
+      "status": "fixed",
+      "note": "Undecided group cuts are refused."
+    },
+    {
+      "id": "F02-3",
+      "status": "fixed",
+      "note": "Capacity refusal is explicitly post-read; validation and permission refusals remain pre-store."
+    },
+    {
+      "id": "F02-4",
+      "status": "fixed",
+      "note": "Per-group scans are gone and projected bytes are bounded as executor rows are taken."
+    },
+    {
+      "id": "F02-5",
+      "status": "fixed",
+      "note": "Recorded offsets use the Rust rank window."
+    },
+    {
+      "id": "F02-6",
+      "status": "fixed",
+      "note": "PageInfo-only selections retain null cursors."
+    },
+    {
+      "id": "F02-7",
+      "status": "fixed",
+      "note": "The recorded-capability plan gate, not the port alone, decides service; exact deferred leniency is tracked separately."
+    },
+    {
+      "id": "F02-8",
+      "status": "fixed",
+      "note": "Group-by is Aggregate and record order is inspected only with edges."
+    },
+    {
+      "id": "F02-9",
+      "status": "fixed",
+      "note": "Totals-only freshness was replaced by dependency digests; the imported-side residue remains under F07-2."
+    },
+    {
+      "id": "F02-10",
+      "status": "still-open",
+      "note": "Variable-aware classification is fixed; stock text sorting remains a stage-2/stage-3 requirement."
+    },
+    {
+      "id": "F02-11",
+      "status": "fixed",
+      "note": "Calendar acceptance is explicitly excluded."
+    },
+    {
+      "id": "F02-12",
+      "status": "fixed",
+      "note": "Second-session freshness requires an explicit requery."
+    },
+    {
+      "id": "F02-13",
+      "status": "fixed",
+      "note": "All classes are counted and frontend refusals, skips and credential failures now fail."
+    },
+    {
+      "id": "F03-1",
+      "status": "fixed",
+      "note": "No second root hydration read remains."
+    },
+    {
+      "id": "F03-2",
+      "status": "fixed",
+      "note": "Operations dependent on empty-versus-null remain refused."
+    },
+    {
+      "id": "F03-3",
+      "status": "fixed",
+      "note": "The served integer subset has order-independent exact accumulation."
+    },
+    {
+      "id": "F03-4",
+      "status": "fixed",
+      "note": "Per-group id-binding reads were removed."
+    },
+    {
+      "id": "F03-5",
+      "status": "fixed",
+      "note": "The 763-case, class-aware acceptance oracle is used."
+    },
+    {
+      "id": "F03-6",
+      "status": "fixed",
+      "note": "Explicit unnest is refused."
+    },
+    {
+      "id": "F03-7",
+      "status": "fixed",
+      "note": "Dates remain refused in stage 1; exact zone validation precedes future bucketing."
+    },
+    {
+      "id": "F03-8",
+      "status": "fixed",
+      "note": "Totals-only freshness was replaced; imported-side verification remains under F07-2."
+    },
+    {
+      "id": "F03-9",
+      "status": "fixed",
+      "note": "Calendar is no longer claimed."
+    },
+    {
+      "id": "F04-1",
+      "status": "fixed",
+      "note": "Frontend comparison is class-aware rather than byte-for-byte."
+    },
+    {
+      "id": "F04-2",
+      "status": "fixed",
+      "note": "Counts and aggregates are compared, and served sums use the exact bounded subset."
+    },
+    {
+      "id": "F04-3",
+      "status": "fixed",
+      "note": "The split root snapshot was removed."
+    },
+    {
+      "id": "F04-4",
+      "status": "fixed",
+      "note": "Raw SurrealQL START coercion is no longer used."
+    },
+    {
+      "id": "F04-5",
+      "status": "fixed",
+      "note": "The specification and plan gate now refuse unrecorded behavior rather than claiming port coverage."
+    },
+    {
+      "id": "F04-6",
+      "status": "fixed",
+      "note": "Unsafe-magnitude values and sums are refused."
+    },
+    {
+      "id": "F04-7",
+      "status": "still-open",
+      "note": "Text record ordering remains refused and must be implemented for the stock board gesture."
+    },
+    {
+      "id": "F04-8",
+      "status": "fixed",
+      "note": "Acceptance requires a second-session requery, not automatic live refetch."
+    },
+    {
+      "id": "F04-9",
+      "status": "fixed",
+      "note": "Out-of-range zone arithmetic has a named-refusal contract; dates are not yet served."
+    },
+    {
+      "id": "F04-10",
+      "status": "fixed",
+      "note": "Relation sub-field grouping is explicitly refused and out of scope."
+    },
+    {
+      "id": "F04-11",
+      "status": "fixed",
+      "note": "MULTI_SELECT remains refused; no naive literal synthesis is served."
+    },
+    {
+      "id": "F05-1",
+      "status": "fixed",
+      "note": "Undecided cuts are refused."
+    },
+    {
+      "id": "F05-2",
+      "status": "fixed",
+      "note": "Projection and pages use one object-table result."
+    },
+    {
+      "id": "F05-3",
+      "status": "fixed",
+      "note": "Unsupported stored-form conversions remain outside the served slice."
+    },
+    {
+      "id": "F05-4",
+      "status": "fixed",
+      "note": "Composite/relation booleans are refused and access is Aggregate."
+    },
+    {
+      "id": "F07-1",
+      "status": "fixed",
+      "note": "Only tied runs are unordered; strict boundaries and other groups remain ordered."
+    },
+    {
+      "id": "F07-2",
+      "status": "still-open",
+      "note": "Reference digest failure, completeness and coverage are fixed; the imported side is still not digested."
+    },
+    {
+      "id": "F07-3",
+      "status": "fixed",
+      "note": "The original required-frontend and credential claims are fixed; broader non-frontend skips are finding #2."
+    },
+    {
+      "id": "F07-4",
+      "status": "still-open",
+      "note": "All roots are compared and mixed permission denial is guarded, but mixed validation/executable roots still run together."
+    },
+    {
+      "id": "F07-5",
+      "status": "fixed",
+      "note": "Grouped-target contradiction causes one fresh retry, then a named consistency refusal."
+    },
+    {
+      "id": "F07-6",
+      "status": "fixed",
+      "note": "Strict value and absolute-sum bounds remove the identified order and import rounding paths."
+    },
+    {
+      "id": "F07-7",
+      "status": "fixed",
+      "note": "GraphQL and REST refusals require their complete respective envelopes."
+    },
+    {
+      "id": "F07-8",
+      "status": "fixed",
+      "note": "Page endpoints must match each answer's own first and last edges."
+    },
+    {
+      "id": "F07-9",
+      "status": "fixed",
+      "note": "The read is projected and the executor drops remaining rows once the byte budget is exceeded."
+    },
+    {
+      "id": "F07-10",
+      "status": "fixed",
+      "note": "Target readability is enforced separately before any store call."
+    },
+    {
+      "id": "F07-11",
+      "status": "fixed",
+      "note": "Only active ordinary many-to-one join columns are admitted."
+    },
+    {
+      "id": "F08-1",
+      "status": "fixed",
+      "note": "Every data root is compared with its own order classification."
+    },
+    {
+      "id": "F08-2",
+      "status": "fixed",
+      "note": "Mandatory frontend refusals, skips and credential failures now fail."
+    },
+    {
+      "id": "F08-3",
+      "status": "fixed",
+      "note": "Whole-document selection was replaced by the planned projection."
+    },
+    {
+      "id": "F08-4",
+      "status": "fixed",
+      "note": "Dependencies are schema-derived and complete value digests replace timestamp/id fallbacks."
+    },
+    {
+      "id": "F09-1",
+      "status": "fixed",
+      "note": "A frontend named refusal now produces a nonzero verdict."
+    },
+    {
+      "id": "F09-2",
+      "status": "fixed",
+      "note": "The retry/refusal state machine prevents the contradictory join-key answer."
+    },
+    {
+      "id": "F09-3",
+      "status": "fixed",
+      "note": "Second and later roots are compared."
+    },
+    {
+      "id": "F09-4",
+      "status": "fixed",
+      "note": "Movement no longer removes a difference; failed digests void the run."
+    },
+    {
+      "id": "F09-5",
+      "status": "still-open",
+      "note": "Deliberately unchanged: node self-relations use the list loader in later reads."
+    },
+    {
+      "id": "F09-6",
+      "status": "fixed",
+      "note": "Values at or beyond 2^53 and potentially order-dependent sums are refused."
+    },
+    {
+      "id": "F09-7",
+      "status": "still-open",
+      "note": "Deliberately deferred to stage 2: unknown node/pageInfo fields are still refused rather than null."
+    }
+  ],
+  "unproven": [
+    "No diff, tests or live twin were run in this read-only consultation; worker-reported results were not reproduced.",
+    "The full 763-case twin after the REST decision and the browser run remain unobserved.",
+    "No actual class-A-to-success live transition or non-frontend missing-credential run was observed; the findings establish the code paths.",
+    "Reference behavior for a caller forbidden to read a grouped target remains unrecorded; the implementation conservatively refuses it.",
+    "Peak store-side allocation and local imported-store drift were not measured."
+  ],
+  "first_run_checklist": []
+}
