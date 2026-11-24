@@ -256,6 +256,40 @@ the remaining validation sentences of section 4 of the observation, the `who` ca
 quotient does not terminate only if a recording shows the reference's scale. Same acceptance. Then the acceptance of the
 whole package by the council (without the OpenAI reviewers while their week is short).
 
+## Stage 3 - the findings of the acceptance round (2026-11-24)
+
+Three reviewers (glm-5.4, k3.1-pro, grok-4.7; `eck/collab/wp-070/handoffs/16-18`) found no wrong answer of the
+engine, and all three held: the package's own evidence is incomplete, the twin can still call one kind of wrong order
+equal, and the zone rule rests on a sample. Binding on stage 3:
+
+A. **An order key the answer does not show is not a tie** (two reviewers; `order.opp.agg.sum.asc`). When `orderBy`
+   names a value the selection does not hold, the twin learns it by a second read-only request to the reference that
+   selects it; with the values, ties are known; if they cannot be learned, the groups are compared in exact order.
+   A test: the right groups in reversed order must be "different".
+B. **A regression cannot pass green**: the report names the reference it compared with; a case that was equal in the
+   last accepted run (a baseline file the tool writes and the supervisor commits) and is now refused fails the run.
+C. **Dates near a boundary are refused, not guessed.** A DAY, WEEK, MONTH, QUARTER or YEAR bucket of a DATE_TIME in a
+   named zone is served only when every instant of the request lies more than two hours from a bucket boundary of that
+   zone (computed with the port's data); otherwise refused by name. (Every rule change between the reference's tz
+   release and the port's moves an offset by at most one hour.) The list of refused zones stays, and a test re-derives
+   it from the data instead of trusting the committed file. **The "of the" names of a DATE_TIME** (`DAY_OF_THE_WEEK`,
+   `MONTH_OF_THE_YEAR`, `QUARTER_OF_THE_YEAR`) are served only once the reference's database zone is pinned by a
+   read-only probe of a record whose instant lies within an hour of UTC midnight; until then refused by name for a
+   DATE_TIME (a DATE stays served).
+D. `offsetForRecords` with a fraction whose whole part is 0 is refused until a recording shows it.
+E. **The cursor of a record whose order key the node does not select**, for keys other than `position`: settled by a
+   read-only probe and served as observed, or left refused.
+F. **The evidence the package promised**: a verification of every oracle on the merged tree (as on 2026-11-24 after
+   stage 1), and the browser run of "Stages" item 3 with no Node - the Opportunities board by stage and the Tasks board
+   show their cards and column figures; a column scrolls to its next window; a board sorted by a text field shows its
+   cards; a card dragged to another column shows there, and a second session shows it after it asks again; a grouped
+   table shows its counts. Screenshots outside the repository; the tool's report in it.
+
+Recorded, not built: the byte budget is counted after the store has returned the projected rows (the store's read
+returns a whole result; a streaming read is a store change - a follow-up); a board sorted by a SELECT, a RATING, a
+DATE or a relation's field stays refused (the list path does not order them either); ties at a window's edge stay an
+undecided cut.
+
 ## Acceptance (of the whole package)
 
 - The live twin: 763 cases counted by class and outcome, 0 different; the must-serve lists served.
