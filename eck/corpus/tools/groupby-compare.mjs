@@ -23,7 +23,10 @@ const PUNCT = new Set(['{', '}', '(', ')', '[', ']', ':', '=', '!', '$', '@', '|
 export const tokenize = (src) => {
   const s = String(src);
   const out = [];
+  const push = out.push.bind(out);
   let i = 0;
+  // every token carries `p`, its start in the source (stage 3 A: a document is extended in place, never reprinted)
+  out.push = (tok) => push({ ...tok, p: i });
   while (i < s.length) {
     const c = s[i];
     if (c === ',' || c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '﻿') { i += 1; continue; }
@@ -96,9 +99,10 @@ export const parseDocument = (doc) => {
       const a = isP('(') ? args() : [];
       directives();
       const sel = isP('{') ? selectionSet() : null;
-      out.push({ alias, name, args: a, selections: sel });
+      out.push({ alias, name, args: a, selections: sel, setEnd: sel ? sel.end : null });
     }
-    next();
+    // `end`: where the closing brace stands in the source (not enumerable: a selection list is still a plain list)
+    Object.defineProperty(out, 'end', { value: next().p, enumerable: false });
     return out;
   };
   const skipType = () => { if (isP('[')) { next(); skipType(); expectP(']'); } else next(); if (isP('!')) next(); };
@@ -153,7 +157,7 @@ export const rootsOf = (doc, vars) => {
   return d.selections.map((s) => {
     const args = {};
     for (const [k, v] of s.args) { const r = resolve(v, vars, d.varDefaults); if (r !== ABSENT) args[k] = r; }
-    return { alias: s.alias, name: s.name, args, selections: s.selections };
+    return { alias: s.alias, name: s.name, args, selections: s.selections, setEnd: s.setEnd };
   });
 };
 
@@ -191,9 +195,11 @@ const groupingPath = (entry) => {
 };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** The name an order key goes by in what is learned of it. */
+const keyIdOf = (key) => key.path.join('.');
 const KNOWN = (v) => v !== undefined;
 
-/** The value of an order key in one group of the answer, or undefined when the answer does not show it. */
+/** The value of an order key in one group of the answer, or undefined when the answer does not show it (and nothing was learned). */
 const groupKeyValue = (group, key, groupings) => {
   if (key.path[0] === 'aggregate') return key.path.length === 2 && Object.prototype.hasOwnProperty.call(group, key.path[1]) ? group[key.path[1]] : undefined;
   const i = groupings.findIndex((g) => same(g, key.path));
@@ -208,13 +214,27 @@ const nodeKeyValue = (node, key) => {
   return v;
 };
 
-/** For every two neighbours of `items` (in answer order): true when none of `keys` (as `valueOf` reads it) tells them apart - they are TIED. */
+/**
+ * For every two neighbours of `items` (in answer order): true when they are TIED - every key of the order is KNOWN for both (`valueOf(item, key,
+ * index)`, which reads the answer, or what was learned of it) and the values are the same. A key the answer does not show is not a tie: two
+ * neighbours it cannot tell apart are compared in the order they stand (stage 3 A) - unless the twin learned the key's value. `unknown`
+ * counts the pairs left undecided by a key nobody knows.
+ */
 const tiesOf = (items, keys, valueOf) => {
-  const out = [];
+  const ties = [];
+  let unknown = 0;
   for (let i = 0; i + 1 < items.length; i += 1) {
-    out.push(!keys.some((k) => { const a = valueOf(items[i], k); const b = valueOf(items[i + 1], k); return KNOWN(a) && KNOWN(b) && !same(a, b); }));
+    let tied = true; let hidden = false; let told = false;
+    for (const k of keys) {
+      const a = valueOf(items[i], k, i); const b = valueOf(items[i + 1], k, i + 1);
+      if (!KNOWN(a) || !KNOWN(b)) { hidden = true; tied = false; continue; }
+      if (!same(a, b)) { tied = false; told = true; }
+    }
+    if (hidden && !told) unknown += 1;
+    ties.push(tied);
   }
-  return out;
+  Object.defineProperty(ties, 'unknown', { value: unknown, enumerable: false });
+  return ties;
 };
 
 /** The selection of `name` under a selection list (by field name, any alias). */
@@ -223,21 +243,35 @@ const sel = (selections, name) => (selections ?? []).find((s) => s.name === name
 /** The key a root answers under in `data`. */
 const responseKey = (root) => root.alias ?? root.name;
 
-/** What the order of one root's answer decides: the neighbours of the groups and of the records of each group that are tied. */
-const rootOrder = (root, groups) => {
+/** The order of one root, and which of its keys the answer does not show (the groups': `missingGroup`; the records': `missingRecord`). */
+const orderPlan = (root, groups) => {
   const groupings = asList(root.args.groupBy).map(groupingPath);
   const groupOrder = asList(root.args.orderBy).flatMap(orderKeys);
-  const groupTies = tiesOf(groups, groupOrder, (g, k) => groupKeyValue(g, k, groupings));
-  const groupsOrdered = groupTies.every((t) => !t);
   const edgesSel = sel(root.selections, 'edges');
   const recordOrder = asList(root.args.orderByForRecords).flatMap(orderKeys);
-  const recordTies = groups.map((g) => (edgesSel ? tiesOf(Array.isArray(g?.edges) ? g.edges.map((e) => e?.node ?? {}) : [], recordOrder, nodeKeyValue) : []));
+  const edgesOf = (g) => (Array.isArray(g?.edges) ? g.edges : []);
+  const missingGroup = groups.length > 1 ? groupOrder.filter((k) => groups.some((g) => groupKeyValue(g, k, groupings) === undefined)) : [];
+  const missingRecord = edgesSel ? recordOrder.filter((k) => groups.some((g) => edgesOf(g).length > 1 && edgesOf(g).some((e) => nodeKeyValue(e?.node ?? {}, k) === undefined))) : [];
+  return { groupings, groupOrder, edgesSel, recordOrder, missingGroup, missingRecord };
+};
+
+/** What the order of one root's answer decides: the neighbours of the groups and of the records of each group that are tied. `learned`: the
+ *  values of the order keys the answer does not show, as `learnedFrom` makes them (aligned with the answer's groups and edges). */
+const rootOrder = (root, groups, learned) => {
+  const { groupings, groupOrder, edgesSel, recordOrder } = orderPlan(root, groups);
+  const groupTies = tiesOf(groups, groupOrder, (g, k, i) => { const v = groupKeyValue(g, k, groupings); return v !== undefined ? v : learned?.groups?.[i]?.values?.[keyIdOf(k)]; });
+  const groupsOrdered = groupTies.every((t) => !t);
+  const recordTies = groups.map((g, gi) => (edgesSel
+    ? tiesOf(Array.isArray(g?.edges) ? g.edges.map((e) => e?.node ?? {}) : [], recordOrder, (n, k, i) => { const v = nodeKeyValue(n, k); return v !== undefined ? v : learned?.groups?.[gi]?.nodes?.[i]?.[keyIdOf(k)]; })
+    : []));
   const recordsOrdered = recordTies.every((ts) => ts.every((t) => !t));
+  const unlearned = groupTies.unknown + recordTies.reduce((n, ts) => n + (ts.unknown ?? 0), 0);
   const why = [
     groups.length <= 1 ? 'at most one group' : groupOrder.length ? (groupsOrdered ? 'orderBy total over the groups' : 'orderBy leaves neighbouring groups tied') : 'no orderBy',
     !edgesSel ? 'no edges' : recordOrder.length ? (recordsOrdered ? 'orderByForRecords total in every group' : 'orderByForRecords leaves neighbouring records tied') : (recordsOrdered ? 'no orderByForRecords, at most one record per group' : 'no orderByForRecords'),
+    ...(unlearned ? [`${unlearned} neighbouring pair(s) have an order key the answer does not show: compared in exact order`] : []),
   ].join('; ');
-  return { groupsOrdered, recordsOrdered, groupTies, recordTies, why };
+  return { groupsOrdered, recordsOrdered, groupTies, recordTies, unlearned, why };
 };
 
 /**
@@ -251,7 +285,7 @@ const rootOrder = (root, groups) => {
  * order does decide: `groupTies` (for each two neighbouring groups: tied) and `recordTies` (per group: the same for its records), and
  * the same per root under `roots` (by the key the root answers under).
  */
-export const classify = (rec) => {
+export const classify = (rec, { learned = null } = {}) => {
   const b = rec.response?.body;
   const status = rec.response?.status;
   if (status !== 200 || b?.errors) return { class: 'A', groupsOrdered: true, recordsOrdered: true, why: 'an error answer' };
@@ -261,7 +295,7 @@ export const classify = (rec) => {
   const roots_ = {};
   for (const root of roots) {
     const groups = b?.data && typeof b.data === 'object' ? b.data[responseKey(root)] : undefined;
-    if (Array.isArray(groups)) roots_[responseKey(root)] = rootOrder(root, groups);
+    if (Array.isArray(groups)) roots_[responseKey(root)] = rootOrder(root, groups, learned?.[responseKey(root)]);
   }
   const infos = Object.values(roots_);
   if (!infos.length) return { class: 'A', groupsOrdered: true, recordsOrdered: true, why: 'no list of groups' };
@@ -269,7 +303,124 @@ export const classify = (rec) => {
   const groupsOrdered = infos.every((i) => i.groupsOrdered);
   const recordsOrdered = infos.every((i) => i.recordsOrdered);
   const cls = !recordsOrdered ? 'D' : groupsOrdered ? 'B' : 'C';
-  return { class: cls, groupsOrdered, recordsOrdered, why: first.why, groupTies: first.groupTies, recordTies: first.recordTies, roots: roots_ };
+  return { class: cls, groupsOrdered, recordsOrdered, why: first.why, groupTies: first.groupTies, recordTies: first.recordTies, unlearned: infos.reduce((n, i) => n + i.unlearned, 0), roots: roots_ };
+};
+
+// ---- learning the order keys the answer does not show (stage 3 A) -------------------------------------------------------------------
+
+const isName = (x) => /^[_A-Za-z][_0-9A-Za-z]*$/.test(x);
+const nested = (path) => (path.length === 1 ? path[0] : `${path[0]} { ${nested(path.slice(1))} }`);
+
+/** The roots of a recording that have an order key the answer does not show and that a second read can show: their plans and keys. */
+const learnPlans = (rec) => {
+  const data = rec.response?.body?.data;
+  if (!rec.request?.query || !data || typeof data !== 'object') return [];
+  const out = [];
+  for (const root of rootsOf(rec.request.query, rec.request.variables ?? {})) {
+    const groups = data[responseKey(root)];
+    if (!Array.isArray(groups)) continue;
+    const plan = orderPlan(root, groups);
+    const groupKeys = plan.missingGroup.filter((k) => (k.path[0] === 'aggregate' ? k.path.length === 2 && isName(k.path[1]) : plan.groupings.some((g) => same(g, k.path))));
+    const edges = sel(root.selections, 'edges');
+    const node = sel(edges?.selections, 'node');
+    const recordKeys = node?.selections ? plan.missingRecord.filter((k) => k.path.every(isName)) : [];
+    if (groupKeys.length || recordKeys.length) out.push({ root, groups, plan, groupKeys, recordKeys, edges, node });
+  }
+  return out;
+};
+
+/**
+ * The read-only request that shows the order keys a recorded (or live) answer does not show: the same document with, in every root that
+ * needs it, `eckDims: groupByDimensionValues` (to pair the groups), each missing aggregate as `eckKey<n>`, and in the node of the edges
+ * `eckId: id` and each missing record key as `eckRec<n>` (a path as a nested selection). `null` when the answer shows every key it orders by
+ * (or the document cannot be read): nothing to learn. Only a selection is added: the arguments - and so the answer's groups - are the same.
+ */
+export const learnRequest = (rec) => {
+  let plans;
+  try { plans = learnPlans(rec); } catch { return null; }
+  if (!plans.length) return null;
+  const inserts = [];
+  for (const { root, groupKeys, recordKeys, node } of plans) {
+    if (root.setEnd == null) continue;
+    inserts.push({ at: root.setEnd, text: ` eckDims: groupByDimensionValues${groupKeys.map((k, n) => (k.path[0] === 'aggregate' ? ` eckKey${n}: ${k.path[1]}` : '')).join('')} ` });
+    if (recordKeys.length) inserts.push({ at: node.setEnd, text: ` eckId: id${recordKeys.map((k, n) => ` eckRec${n}: ${nested(k.path)}`).join('')} ` });
+  }
+  if (!inserts.length) return null;
+  let query = String(rec.request.query);
+  for (const { at, text: t } of inserts.sort((a, b) => b.at - a.at)) query = query.slice(0, at) + t + query.slice(at);
+  return { query, variables: rec.request.variables ?? {}, ...(rec.request.operationName ? { operationName: rec.request.operationName } : {}) };
+};
+
+/** `mates[i]`: the item of `second` that is the item `i` of `first`, paired by `idOf` where every first item has a distinct one, else by position; or null. */
+const pairUp = (first, second, idFirst, idSecond) => {
+  if (first.length !== second.length) return null;
+  const ids = first.map(idFirst);
+  if (ids.every((x) => x !== undefined) && new Set(ids).size === ids.length) {
+    const pool = new Map(second.map((x, i) => [idSecond(x), i]));
+    const out = ids.map((id) => pool.get(id));
+    return out.every((j) => j !== undefined) && new Set(out).size === out.length ? out.map((j) => second[j]) : null;
+  }
+  return second;
+};
+
+const valueAt = (item, path) => {
+  let v = item;
+  for (const k of path) { if (!isObject(v) || !Object.prototype.hasOwnProperty.call(v, k)) return undefined; v = v[k]; }
+  return v;
+};
+
+/**
+ * What `learnRequest`'s answer says about the keys the first answer does not show: `{ <root key>: { groups: [{ values: {keyId: value},
+ * nodes: [{keyId: value}] }] } }`, aligned with the first answer's groups and edges (paired by the groups' dimension values and the nodes'
+ * ids, by position where those are not shown). `null` when it cannot be learned - the second answer is no clean answer, a group or a record
+ * cannot be paired, a key is missing from it: the order is then compared exactly.
+ */
+export const learnedFrom = (rec, response) => {
+  if (response?.status !== 200 || !isObject(response.body) || response.body.errors || !isObject(response.body.data)) return null;
+  let plans;
+  try { plans = learnPlans(rec); } catch { return null; }
+  const out = {};
+  for (const { root, groups, plan, groupKeys, recordKeys, edges, node } of plans) {
+    const second = response.body.data[responseKey(root)];
+    if (!Array.isArray(second)) return null;
+    const mates = pairUp(groups, second, (g) => (Array.isArray(g?.groupByDimensionValues) ? text(g.groupByDimensionValues) : undefined), (g) => (Array.isArray(g?.eckDims) ? text(g.eckDims) : undefined));
+    if (!mates) return null;
+    const learnedGroups = [];
+    for (let gi = 0; gi < groups.length; gi += 1) {
+      const mate = mates[gi];
+      if (!isObject(mate)) return null;
+      const values = {};
+      for (const [n, k] of groupKeys.entries()) {
+        let v;
+        if (k.path[0] === 'aggregate') v = valueAt(mate, [`eckKey${n}`]);
+        else { const di = plan.groupings.findIndex((g) => same(g, k.path)); v = Array.isArray(mate.eckDims) ? mate.eckDims[di] : undefined; }
+        if (v === undefined) return null;
+        values[keyIdOf(k)] = v;
+      }
+      const nodes = [];
+      if (recordKeys.length) {
+        const mine = Array.isArray(groups[gi]?.edges) ? groups[gi].edges : [];
+        const theirs = mate[responseKey(edges)];
+        if (!Array.isArray(theirs)) { if (mine.length) return null; } else {
+          const pairs = pairUp(mine, theirs, (e) => (typeof e?.node?.id === 'string' ? e.node.id : undefined), (e) => e?.[responseKey(node)]?.eckId);
+          if (!pairs) return null;
+          for (const e of pairs) {
+            const n = e?.[responseKey(node)];
+            const vals = {};
+            for (const [ri, k] of recordKeys.entries()) {
+              const v = valueAt(n, [`eckRec${ri}`, ...k.path.slice(1)]);
+              if (v === undefined) return null;
+              vals[keyIdOf(k)] = v;
+            }
+            nodes.push(vals);
+          }
+        }
+      }
+      learnedGroups.push({ values, nodes });
+    }
+    out[responseKey(root)] = { groups: learnedGroups };
+  }
+  return Object.keys(out).length ? out : null;
 };
 
 // ---- the comparator --------------------------------------------------------------------------------------------------------------

@@ -284,3 +284,61 @@ test('stage 3 B: the baseline is written by a clean full run only', async () => 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ---- stage 3, item A: an order key the answer does not show is learned, or the order is compared exactly ---------------------------
+
+const AGG_DOC = '{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{aggregate:{sumAmountAmountMicros:AscNullsFirst}}]) { totalCount groupByDimensionValues } }';
+const AGG_GROUPS = [['A', 1], ['B', 2], ['C', 3], ['D', 4]].map(([d, n]) => ({ totalCount: n, groupByDimensionValues: [d] }));
+const aggAnswer = (groups) => ({ status: 200, body: { data: { opportunitiesGroupBy: groups } } });
+
+/** The twin on a made-up case that orders by an aggregate it does not select; `learn(query)` answers the second request of the reference. */
+const runAgg = async ({ ours, learn, sums = null }) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-rec-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'p'));
+    fs.writeFileSync(path.join(dir, 'twin-cases.json'), JSON.stringify({ rows: [{ part: 'p', case: 'agg.order', class: 'C' }] }));
+    fs.writeFileSync(path.join(dir, 'p', 'agg.order.json'), JSON.stringify({ case: 'agg.order', caller: 'key', request: { method: 'POST', route: '/graphql', query: AGG_DOC, variables: {} }, response: aggAnswer(AGG_GROUPS) }));
+    const seen = [];
+    const reference = { answer: (body) => {
+      seen.push(String(body.query));
+      if (String(body.query).includes('eckKey0')) return learn(body.query);
+      return aggAnswer(AGG_GROUPS);
+    } };
+    const r = await run({ caseId: 'agg.order', all: true, only: false, recordings: dir, reference, ours: { answer: () => ours } });
+    return { ...r, seen };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+const learnedSums = (sums) => () => aggAnswer(sums.map(([d, v]) => ({ eckDims: [d], eckKey0: v })));
+const reversed = () => aggAnswer([...AGG_GROUPS].reverse());
+const swappedTied = () => aggAnswer([AGG_GROUPS[0], AGG_GROUPS[2], AGG_GROUPS[1], AGG_GROUPS[3]]);
+
+test('stage 3 A: the twin asks the reference once more for the order key; the right groups in the reversed order are different', async () => {
+  const r = await runAgg({ ours: reversed(), learn: learnedSums([['A', 10], ['B', 20], ['C', 30], ['D', 40]]) });
+  assert.ok(r.seen.some((q) => q.includes('eckKey0: sumAmountAmountMicros')), 'the second request');
+  assert.notEqual(r.code, 0, r.out);
+  assert.deepEqual(r.report?.different, ['agg.order'], r.out);
+  assert.equal(r.report?.results?.[0]?.orderKeys, 'learned');
+});
+
+test('stage 3 A: the right groups in the right order are equal; two groups that tie on the learned key may stand either way', async () => {
+  const sums = learnedSums([['A', 10], ['B', 20], ['C', 20], ['D', 40]]);
+  const same = await runAgg({ ours: aggAnswer(AGG_GROUPS), learn: sums });
+  assert.equal(same.code, 0, same.out);
+  const tied = await runAgg({ ours: swappedTied(), learn: sums });
+  assert.equal(tied.code, 0, tied.out);
+  assert.equal(tied.report?.tally?.C?.equal, 1);
+  const wrong = await runAgg({ ours: reversed(), learn: sums });
+  assert.deepEqual(wrong.report?.different, ['agg.order'], wrong.out);
+});
+
+test('stage 3 A: where the key cannot be learned (the reference answers an error) the groups are compared in exact order', async () => {
+  const failing = () => ({ status: 200, body: { errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }], data: null } });
+  const swapped = await runAgg({ ours: swappedTied(), learn: failing });
+  assert.notEqual(swapped.code, 0, swapped.out);
+  assert.deepEqual(swapped.report?.different, ['agg.order'], swapped.out);
+  assert.equal(swapped.report?.results?.[0]?.orderKeys, 'not learnable');
+  const same = await runAgg({ ours: aggAnswer(AGG_GROUPS), learn: failing });
+  assert.equal(same.code, 0, same.out);
+});

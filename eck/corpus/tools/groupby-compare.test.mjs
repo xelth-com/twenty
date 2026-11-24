@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { classify, compare, rootsOf, decodeCursors } from './groupby-compare.mjs';
+import { classify, compare, rootsOf, decodeCursors, learnRequest, learnedFrom } from './groupby-compare.mjs';
 import { ECK } from './lib.mjs';
 
 const ok = (root, groups) => ({ status: 200, body: { data: { [root]: groups } } });
@@ -312,4 +312,67 @@ test('a REST refusal is HTTP 404 in the gateway body, a GraphQL refusal is HTTP 
   // a GraphQL refusal with 404: different; with 200: refused
   assert.equal(compare(ok('x', board()), withStatus(404), C).outcome, 'different');
   assert.equal(compare(ok('x', board()), withStatus(200), C).outcome, 'refused');
+});
+
+// ---- stage 3, item A: an order key the answer does not show is not a tie -----------------------------------------------------------
+
+const recorded = (part, name) => JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'group-by', part, `${name}.json`), 'utf8'));
+const AGG_DOC = '{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{aggregate:{sumAmountAmountMicros:AscNullsFirst}}], limit:100) { totalCount groupByDimensionValues } }';
+const aggRec = (counts) => ({ case: 'made-up', request: { query: AGG_DOC, variables: {} }, response: ok('opportunitiesGroupBy', counts.map(([d, n]) => ({ totalCount: n, groupByDimensionValues: [d] }))) });
+const aggLearned = (sums) => ({ status: 200, body: { data: { opportunitiesGroupBy: sums.map(([d, v]) => ({ eckDims: [d], eckKey0: v })) } } });
+
+test('stage 3 A: the right groups in the reversed order are different when the order key is not selected (the recorded case)', () => {
+  const rec = recorded('order', 'order.opp.agg.sum.asc');
+  const how = classify(rec);
+  assert.equal(how.class, 'B', how.why);
+  assert.equal(compare(rec.response, structuredClone(rec.response), how).outcome, 'equal');
+  const reversed = structuredClone(rec.response);
+  reversed.body.data.opportunitiesGroupBy.reverse();
+  const r = compare(rec.response, reversed, how);
+  assert.equal(r.outcome, 'different', r.differences.join('\n'));
+});
+
+test('stage 3 A: the request that learns the missing key selects it, and the document is otherwise the same', () => {
+  const learn = learnRequest(aggRec([['A', 1], ['B', 2]]));
+  assert.match(learn.query, /eckKey0: sumAmountAmountMicros/);
+  assert.match(learn.query, /eckDims: groupByDimensionValues/);
+  assert.ok(learn.query.startsWith('{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{aggregate:{sumAmountAmountMicros:AscNullsFirst}}], limit:100) { totalCount groupByDimensionValues'));
+  assert.equal(learnRequest(recorded('frontend', 'fe.01.OpportunitiesGroupByAggregates.admin')), null, 'a document that shows its keys learns nothing');
+});
+
+test('stage 3 A: with the values learned, ties are known: a tied run is a set, every other position is kept', () => {
+  const rec = aggRec([['A', 1], ['B', 2], ['C', 3], ['D', 4]]);
+  const learned = learnedFrom(rec, aggLearned([['A', 10], ['B', 20], ['C', 20], ['D', 40]]));
+  const how = classify(rec, { learned });
+  assert.equal(how.class, 'C', how.why);
+  const swapTied = ok('opportunitiesGroupBy', [rec.response.body.data.opportunitiesGroupBy[0], rec.response.body.data.opportunitiesGroupBy[2], rec.response.body.data.opportunitiesGroupBy[1], rec.response.body.data.opportunitiesGroupBy[3]]);
+  assert.equal(compare(rec.response, swapTied, how).outcome, 'equal');
+  const swapOthers = ok('opportunitiesGroupBy', [rec.response.body.data.opportunitiesGroupBy[3], rec.response.body.data.opportunitiesGroupBy[1], rec.response.body.data.opportunitiesGroupBy[2], rec.response.body.data.opportunitiesGroupBy[0]]);
+  assert.equal(compare(rec.response, swapOthers, how).outcome, 'different');
+  const distinct = classify(rec, { learned: learnedFrom(rec, aggLearned([['A', 10], ['B', 20], ['C', 30], ['D', 40]])) });
+  assert.equal(distinct.class, 'B', distinct.why);
+});
+
+test('stage 3 A: values that cannot be learned (a failed or partial second answer) leave the groups in exact order', () => {
+  const rec = aggRec([['A', 1], ['B', 2]]);
+  assert.equal(learnedFrom(rec, { status: 200, body: { errors: [{ message: 'no' }], data: null } }), null);
+  assert.equal(learnedFrom(rec, aggLearned([['A', 10]])), null, 'one group of two');
+  assert.equal(learnedFrom(rec, aggLearned([['A', 10], ['Z', 20]])), null, 'another group');
+  assert.equal(classify(rec, { learned: null }).class, 'B');
+});
+
+test('stage 3 A: an order key a node does not show is not a tie either; the node keys are learned by id', () => {
+  const doc = '{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{stage:AscNullsFirst}], orderByForRecords:[{amount:{amountMicros:AscNullsFirst}}]) { groupByDimensionValues edges { node { id } } } }';
+  const rec = { case: 'made-up', request: { query: doc, variables: {} }, response: ok('opportunitiesGroupBy', [{ groupByDimensionValues: ['A'], edges: [{ node: { id: 'x' } }, { node: { id: 'y' } }] }]) };
+  const how = classify(rec);
+  assert.equal(how.class, 'B', how.why);
+  const learn = learnRequest(rec);
+  assert.match(learn.query, /eckRec0: amount \{ amountMicros \}/);
+  assert.match(learn.query, /eckId: id/);
+  const second = { status: 200, body: { data: { opportunitiesGroupBy: [{ eckDims: ['A'], edges: [{ node: { eckId: 'y', eckRec0: { amountMicros: 5 } } }, { node: { eckId: 'x', eckRec0: { amountMicros: 5 } } }] }] } } };
+  const tied = classify(rec, { learned: learnedFrom(rec, second) });
+  assert.equal(tied.class, 'D', 'the groups are told apart by the stage, the two records are tied');
+  const swapped = ok('opportunitiesGroupBy', [{ groupByDimensionValues: ['A'], edges: [{ node: { id: 'y' } }, { node: { id: 'x' } }] }]);
+  assert.equal(compare(rec.response, swapped, how).outcome, 'different');
+  assert.equal(compare(rec.response, swapped, tied).outcome, 'equal');
 });

@@ -32,7 +32,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
-import { classify, compare, decodeCursors } from './groupby-compare.mjs';
+import { classify, compare, decodeCursors, learnRequest, learnedFrom } from './groupby-compare.mjs';
 import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge } from './groupby-verdict.mjs';
 
 const args = process.argv.slice(2);
@@ -251,16 +251,29 @@ const main = async () => {
       if (!theirs || !ours) { result.outcome = 'not run'; result.reason = `no ${caller} credential at ${!theirs ? 'the reference' : 'ours'}`; console.log(`${row.case} NOT RUN (${result.reason})`); continue; }
       if (credentialFailure(theirs, rec.response) || credentialFailure(ours, rec.response)) { result.outcome = 'credential'; result.reason = `a credential failed at ${credentialFailure(theirs, rec.response) ? 'the reference' : 'ours'}: not compared`; console.log(`${row.case} CREDENTIAL FAILURE (not compared)`); continue; }
       const live = { case: rec.case, request: rec.request, response: { status: theirs.status, body: decodeCursors(theirs.body) } };
+      // an order key the answer does not show is not a tie (stage 3 A): the values are learned by a second read-only request that selects
+      // them; where they cannot be learned the order is compared exactly
+      let learned = null; let learnState;
+      const learn = live.response.status === 200 ? learnRequest(live) : null;
+      if (learn) {
+        let second = null;
+        try { second = await ask('reference', caller, { method: 'POST', route: '/graphql', query: learn.query, variables: learn.variables, ...(learn.operationName ? { operationName: learn.operationName } : {}) }); } catch (e) { console.error(`the order keys of ${row.case} could not be learned: ${e.message}`); }
+        if (second && credentialFailure(second, rec.response)) { result.outcome = 'credential'; result.reason = 'a credential failed at the reference while the order keys were learned: not compared'; console.log(`${row.case} CREDENTIAL FAILURE (not compared)`); continue; }
+        learned = second ? learnedFrom(live, { status: second.status, body: decodeCursors(second.body) }) : null;
+        learnState = learned ? 'learned' : 'not learnable';
+      }
       let how;
-      try { how = classify(live); } catch (e) { how = { class: row.class, groupsOrdered: true, recordsOrdered: true, why: `not classified: ${e.message}` }; }
+      try { how = classify(live, { learned }); } catch (e) { how = { class: row.class, groupsOrdered: true, recordsOrdered: true, why: `not classified: ${e.message}` }; }
       how = { ...how, rest: rec.request?.method === 'GET' };
+      if (learnState) result.orderKeys = learnState;
       result.liveClass = how.class;
       const cmp = compare(live.response, { status: ours.status, body: ours.body }, how);
       result.outcome = cmp.outcome;
       if (cmp.outcome === 'refused') result.reason = reasonOf(cmp.reason);
       if (cmp.differences.length) result.differences = cmp.differences.slice(0, 12);
       let driftHow;
-      try { driftHow = classify(rec); } catch (e) { driftHow = null; result.drift = [`the recording is not classified: ${e.message}`]; }
+      // a recording cannot be asked again: where it does not show an order key, the live answer's ties (learned) decide
+      try { driftHow = classify(rec); if (driftHow.unlearned) driftHow = how; } catch (e) { driftHow = null; result.drift = [`the recording is not classified: ${e.message}`]; }
       const drift = driftHow ? compare(rec.response, live.response, driftHow) : null;
       if (drift && drift.outcome !== 'equal') result.drift = drift.differences.slice(0, 6);
       console.log(`${row.case} [${row.class}${how.class !== row.class ? `->${how.class}` : ''}] ${result.outcome}${result.reason ? ` (${result.reason})` : ''}${result.drift ? ' DRIFT' : ''}${cmp.differences.length ? ` :: ${cmp.differences.slice(0, 2).join(' | ')}` : ''}`);
