@@ -357,6 +357,16 @@ impl Executor<'_> {
                 self.prepare_root(record_operation, field, &variables)?,
             ));
         }
+        if prepared.len() > 1
+            && prepared
+                .iter()
+                .any(|(_, p)| matches!(p, Prepared::Group(_)))
+            && prepared.iter().any(|(_, p)| p.rejected())
+        {
+            return unsupported(
+                "several root fields in one request, a group-by among them and one of them answered by a validation error: the composed answer of such a document was never recorded (a list beside a list is: its rejected root is null, the other is answered)",
+            );
+        }
         // the gate: validation answers first (a rejected request is not looked at), then permission, before any store call
         let mut gated = Vec::new();
         let mut accesses = Vec::new();

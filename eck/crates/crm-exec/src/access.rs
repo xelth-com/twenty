@@ -293,7 +293,7 @@ impl Executor<'_> {
     }
 
     /// The access of a group-by (WP-070 decision 11): `OpKind::Aggregate` whether or not it selects edges. Named: the grouped key,
-    /// the summed fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
+    /// the aggregated fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
     /// recorded refusal names the field; the `id` tie-break is ours and counts as an ordering, as in the list). Filtered: the
     /// filter's. The target of a grouped join column is read only to check that its records exist - and what a caller may learn of them
     /// is asked, as a read of the target's object of its own ([`Executor::require_target_readable`], stage 1b item 11), not listed as
@@ -310,11 +310,8 @@ impl Executor<'_> {
             Some(node) => self.node_fields(node, &mut related)?,
             None => Used::default(),
         };
-        used.key(object, &plan.dimension.key)?;
-        for (_, sum) in plan.sums() {
-            if let Some(key) = sum.path.first() {
-                used.key(object, key)?;
-            }
+        for key in plan.stored_keys() {
+            used.key(object, &key)?;
         }
         let (client, tie_break) = plan
             .records_order

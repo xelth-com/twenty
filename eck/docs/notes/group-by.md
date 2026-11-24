@@ -331,3 +331,108 @@ The full run was made before that decision and showed the nine as different (exi
   equal counts of stage 1 show the base had not drifted from the reference on these objects).
 * A hidden order key (an order key the answer does not show) still counts as "not told apart": the run of tied neighbours is then a set, as
   before; item 4 keeps every position the visible keys decide.
+
+## Stage 2a - the leftovers of the core-contract check round 2, then the dimensions, the group order and the aggregates
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 2a" (items 12 to 18). Each item starts from a test that failed on the code as merged.
+
+### The oracle and the routing (items 12 to 15)
+
+| item | check that failed on the merged tools | the fix |
+|---|---|---|
+| 12 | `groupby-twin.test.mjs`: a class A recording (`filter.stage.in.empty`) whose live answer, on both sides, is a successful group-by while the opportunities digest moves: merged exit 0, the case equal (the class A case digested nothing) | the twin derives the objects of EVERY case, whatever its recorded class, and digests them; `judge` counts a class A case as depending on its objects only when its LIVE answer is not an error (`liveClass`), and only the objects of dependent cases decide moved / void: a class A case answered by an error live may sit next to a moving object (a second test) |
+| 13 | the same file: a non-frontend case (`who.opp.ownerId.key`) with no credential at ours: merged exit 0 | a non-empty `notRun` is a failure line (`N selected case(s) not run`) |
+| 14 | `objectsOfCase` on `filter.relation.filter` (group by stage, filter `company.name`), on a filter given in a variable, on a relation key in `orderByForRecords` given in a variable, on a grouping through `company`: no `companies`; a document that does not parse gave `[]` | the digest also covers the objects the arguments `groupBy`, `filter`, `orderBy`, `orderByForRecords` reach through a relation key (with the variables put in; `and` / `or` / `not` followed; the arguments of nested selections too); a document the reader cannot read throws, and the case is void for the run (`what it reads is unknown`) - except where the reference's own live answer is an error as well (the one recorded syntax error, `validate.syntax`: no rows are read) |
+
+| 15 | `a_root_answered_by_a_validation_error_never_runs_beside_an_executable_root` (crm-exec `group_by`): a group-by root the reference refuses beside an executable list root, in both orders, and a rejected list root beside an executable group-by root: merged `Ok` with `data` of both roots and the error (the refused one `null`, the other run) | `Executor::execute`: a document of several roots with a group-by among them and any root answered by a validation error (a recorded refusal or a rejected filter) is refused by name before the gate and before any store call. The first fix refused every such document, a list beside a list too, and broke `a_malformed_uuid_in_a_filter_is_answered_with_the_references_own_error`: that composed form (the rejected root null, the other answered, the error beside) IS recorded for lists, so it stays; only a group-by root, whose composed form no recording shows, is refused |
+
+Before: `node --test groupby-twin.test.mjs` on the merged tools with the new tests: 4 of the 5 new tests fail (items 12, 13, 14 twice; the
+negative control of 12 and the syntax-error guard pass as they should). After: `groupby-twin.test.mjs` 17, `groupby-compare.test.mjs` 24, all pass.
+`objectsOfCase` over the 763 cases of classes A to D: the objects are those of 1b (companies, eckProbes, pets, opportunities, people, tasks,
+workspaceMembers, noteTargets, taskTargets, agentTurns, rockets, workflowRuns); `agentTurns` is read only by class A cases (forbidden to the
+key: its digest fails, which voids the run only if a live answer of such a case reads rows).
+The twin has a new option `--recordings <dir>` (default the contract directory) so that the tests can give it a made-up recording.
+
+### The dimensions, the order of the groups and the other aggregates (items 16 to 18)
+
+**Where it lives.** `crm-core/src/group_by.rs` keeps the plan, the grouping and cut, the window and the shape; three modules below it hold the
+rules: `group_by/dimension.rs` (which fields are dimensions, the raw value by kind), `group_by/group_order.rs` (`orderBy` of the groups),
+`group_by/metrics.rs` (every aggregate: its plan and its value over the rows of a group). The executor (`crm-exec/src/group_by.rs`) projects
+the keys of `GroupByPlan::stored_keys` (the dimension's and every aggregate's), gets each group with its count and aggregates from
+`group_rows`, and windows the records as before. The gate names every stored key an aggregate reads (a count of an unreadable field is the
+recorded refusal, field named). No sentence of the reference was added to `compat/group-by-rules.json`: the refusals that are not in it stay
+refusals by name (the order sentences of rule 19 and the dimension sentences of rule 4 are stage 2c).
+
+| item | failing before (merged sources + only the new tests, after `cargo clean -p` of every member) | what is served now |
+|---|---|---|
+| 16 | crm-core `every_dimension_kind_the_stored_form_can_give_exactly_is_planned_and_valued`, `what_the_stored_form_cannot_give_exactly_is_refused_by_name` (merged: `group-by (dimension)` for each); crm-exec `a_text_field_and_the_part_of_a_composite_are_grouped_and_ordered` | TEXT (as stored: `''` and null apart), NUMBER (the JSON number), BOOLEAN, RATING and SELECT (text), UUID, ARRAY (the list), MULTI_SELECT (the literal `{A,B}`, bare words only), and a part of a composite: `amountMicros` (a decimal string, only an exact integer below 2^53), `currencyCode`, an actor's `source` / `name` / `workspaceMemberId`, the text parts of an address (not `addressLat` / `addressLng`: the reference's strings of a numeric of unknown scale), emails, full name, links, phones. Refused by name (`group-by (dimension)` / `(value)`): `id`, `position`, RICH_TEXT, RAW_JSON, FILES, a composite or a part given anything but one part set to true, a list that is null in any row (empty and null are not told apart by the store) or empty, an option that is no bare word, a bigint that is no exact integer |
+| 17 | crm-core `the_groups_are_ordered_as_text_by_the_reference_collation_with_the_null_group_where_the_word_says`, `a_cut_is_served_only_where_the_order_decides_it`, `the_orders_that_are_not_recorded_are_refused_by_name`; crm-exec `the_groups_are_cut_where_the_order_decides_and_refused_where_it_does_not` (merged: `group-by (group-order)` for every `orderBy`) | `orderBy` as a list or one object, its keys in the order held: the grouped dimension (SELECT and TEXT by the reference's collation `crm-collate`, a number numerically, a bigint by value) and `aggregate: {<name>: Dir}` (`totalCount`, or an aggregate that is selected); the null group first or last as the word says, descending the exact reverse. The cut is served when the order tells the groups at the boundary apart; a tie across it is `group-by (cut)`; with no `orderBy` the cut stays refused. Refused by name: another dimension kind, a word that is no direction, an unknown key, an aggregate that is not selected (its field's permission is not looked at for an order key and what the reference does there is not recorded) |
+| 18 | crm-core `the_count_and_percentage_family_unique_values_min_max_and_avg_are_planned`; crm-exec `the_count_percentage_unique_extreme_and_average_aggregates_are_made_per_group` (merged: `group-by (aggregate)`) | `countEmpty`, `countNotEmpty`, `percentageEmpty`, `percentageNotEmpty`, `countUniqueValues` (`aggregate::parse`'s fields and columns: a row is empty when its columns are null or `''`; a list or JSON field is refused, as in the list; a DATE_TIME is refused for `countUniqueValues`), `min` / `max` of a NUMBER, of a currency's `amountMicros` (an exact integer), of a DATE (as stored) and a DATE_TIME (to the millisecond), of a RATING (the number of its option), `avg` of a NUMBER (the exact total over the count, one division; the exactness rule of `sum`), of a currency's `amountMicros` and of a RATING (only where the quotient is a terminating decimal: the reference divides decimals, and then the double nearest to the exact quotient is ours too), `sum` as before. A name the reference does not know is `null`, an aggregate it knows and this does not serve is `group-by (aggregate)` |
+
+**What the offline replay found, and what in the specification is wrong.** The tunnel to the reference was down, so before the live twin the
+twin itself was run against our gateway on a fresh copy of the base (`wp070r-1`, port 3485) with a stand-in for the reference that answers
+every request from its frozen recording (`--reference` pointed at a small script in the scratch directory; it matches a recording by its
+query and variables, so the callers of one document are not told apart: six permission cases of the demo user, `who.rocket.groupby.demo` and
+the member and guest cases of the workflow runs show as "different" for that reason alone, and the REST and unknown-root cases because the
+gateway was started without `ECK_CRM_STARTUP=on` - none of them is a finding). "Equal" there means ours equals the 2026-11-22 recording on
+the store of 2026-11-23. It found three real differences, all fixed (the stand-in run again: equal or refused):
+
+* **`min` / `max` / `avg` of a RATING are not null** (specification, section 3.9 and rule 28: wrong): `aggs.field.eckProbes.FRating` answers
+  `minFRating 4` for `RATING_4` and `aggs.field.pets.SoundSwag` `3` for `RATING_3`; null only where no row has one. Served as the number of
+  the option.
+* **`countUniqueValues` of a DATE_TIME** (`aggs.field.eckProbes.FDateTime`: 4 against our 3): the reference counts distinct microseconds, the
+  import read the values through the API, which shows milliseconds. Refused by name (`group-by (aggregate)`); `min` / `max` are not affected
+  (the least of values cut to the millisecond is the cut of the least).
+* The first `avg` rule (a currency's quotient must be whole) was narrower than needed: any terminating decimal is exact on both sides.
+
+Before / after of the offline run over the 763 cases of classes A to D (equal / refused by name; the 1b twin's live numbers in brackets):
+A 17 / 79 (19 / 99), B 142 / 57 (28 / 177), C 161 / 202 (75 / 305), D 8 / 43 (10 / 50) - the run's other cases are the caller artefacts above,
+the `key` caller (not run: no credential at ours) and the REST cases. The 24 frontend cases: 24 equal. Refusals by reason now: `(date)` 127,
+`(cut)` 77, `(aggregate)` 39, `(relation)` 39, `(dimensions)` 21, `(dimension)` 18, `(group-order)` 16, `(view)` 15, `(records-order)` 9,
+`(value)` 5, `(selection)` 4 (1b: dimension 245, date 129, aggregate 87, relation 43, cut 30, group-order 27, dimensions 21, view 18,
+records-order 5, selection 4). `(cut)` grew from 30 to 77 because the dimensions that were refused as `(dimension)` are now planned and meet the
+undecided cut (more groups than `limit`, no `orderBy`): that is decision 3 at work, not a regression.
+
+### The live twin, and every number
+
+The tunnel to the reference answered again before the end (`/client-config` 200). The twin was run live: `--cases all`, 45 requests a minute,
+the reference at 127.0.0.1:3411 and our gateway (the debug build of this branch at its final sources, copied out of the shared target
+directory while `HOLD` was held) on 127.0.0.1:3485 over a fresh copy of the base (`wp070r-3`, `ECK_CRM_STARTUP=on`), a key of ours with the Admin
+role for the `key` caller, reads only: **891 requests to the reference, 0 retries, 0 failed sign-ins, every session signed out; 0 different, 0
+void, 0 credential failures, 0 not run, 0 drifted; digests of the 12 objects (now also those the filters and orders reach) read whole before
+and after: none moved; the 24 frontend cases served and equal.**
+
+| class | equal | refused by name | different | (stage 1b live: equal / refused) |
+|---|---|---|---|---|
+| the 24 frontend replays | **24** | 0 | **0** | 24 / 0 |
+| A (118) | 26 | 92 | 0 | 19 / 99 |
+| B (205) | 143 | 62 | 0 | 28 / 177 |
+| C (380) | 163 | 217 | 0 | 75 / 305 |
+| D (60) | 10 | 50 | 0 | 10 / 50 |
+
+342 of 763 equal (1b: 132); 421 refused by name. The refusals by reason, against 1b's: `group-by (dimension)` 18 (245), `(date)` 129 (129),
+`(aggregate)` 46 (87), `(relation)` 43 (43), `(cut)` 87 (30), `(group-order)` 18 (27), `(dimensions)` 21 (21), `(view)` 18 (18), `(records-order)` 10 (5),
+`(value)` 5 (new), `(selection)` 4 (4); no reference configured for REST 10; an object not imported 5; the list's filter refusals 5, the duplicate
+root and the parse error 1 each. **Which refusals became answers, and why:** 227 fewer dimension refusals (5 of them are now `(value)` refusals; the rest became answers: equal, or
+`(cut)`: a TEXT, a composite part or a NUMBER grouping with more groups than `limit` and no `orderBy` is planned now and meets the undecided cut,
+which is why `(cut)` grew by 57), 41 fewer aggregate refusals (the count and percentage family, `countUniqueValues`, `min`, `max`, `avg` of the
+served kinds), 9 fewer group-order refusals (`orderBy` on the dimension and on `totalCount` or a selected aggregate), and 7 more equal answers of class A, the
+reference's own refusals now answered word for word for dimensions that are served. What is left in `(dimension)` / `(value)` /
+`(aggregate)` / `(group-order)` / `(records-order)` is the 18 + 5 + 46 + 18 + 10 above: the dimensions the stored form cannot give (`addressLat` /
+`addressLng`, a null list, a bigint that is no integer, `id`, `position`, RICH_TEXT, RAW_JSON, FILES), the full aggregate selections that
+include a field of several columns, a list, a JSON field or a non-integer number, the order sentences of rule 19 (stage 2c), the orders by an
+aggregate that is not selected and the records ordered by other keys than `position` (a later stage).
+
+**Other runs.** The tests of the three crates, every target (crm-core lib 187, `document_fixtures` 3; crm-exec lib 2, `exec` 46 (1 ignored),
+`group_by` 15, `phone_golden` 2, `write` 30, `store_calls` 1; crm-gateway lib 67 and every target of 1b): 0 failed; `node --test` of the two tool test
+files 42; `cargo fmt --all -- --check` (by `rustfmt --check` of the changed files at the end) and `clippy -p crm-core -p crm-exec -p crm-gateway
+--all-targets -D warnings`: clean; the fork guard OK. The store-call net on a fresh copy: **4,663 cases, 2,665 equal to the recording (1b: 2,658),
+0 wrong**; answered 2,113 (+5), the rest as before except unsupported by the engine 1,341 (-7).
+
+### Left open after stage 2a
+
+* Dates and time zones, two dimensions (stage 2b); `viewId`, an unknown field in a node or `pageInfo`, the validation sentences of rules 4 and 19
+  (stage 2c). The records ordered by a key other than `position` (10 cases), and `orderBy` on an aggregate that is not selected (two recordings).
+* `avg` of a currency or of a rating is served only where the quotient is a terminating decimal; the reference's decimal division of any other
+  quotient needs a recording of its scale. `countUniqueValues` of a DATE_TIME needs the microseconds, which the import (through the API) does not have.
+* A document with a group-by root and a root answered by a validation error is refused by name; what the reference answers for the pair is not recorded.

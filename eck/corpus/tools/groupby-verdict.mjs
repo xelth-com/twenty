@@ -14,7 +14,7 @@
 // The law of the twin: an answer is called equal only when it was read, compared whole, and the data it was read from did not move.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { parseDocument } from './groupby-compare.mjs';
+import { parseDocument, resolveArgs } from './groupby-compare.mjs';
 
 // ---- the schema ------------------------------------------------------------------------------------------------------------------
 
@@ -70,7 +70,15 @@ export const columnsOf = (intro, typeName) => {
 
 // ---- the objects a case reads ---------------------------------------------------------------------------------------------------
 
-/** The plural root fields of the record objects a case reads: its root object and every record object its selection reaches. */
+/** The arguments of a record query that name fields of the record (and, through a relation, of the related record). */
+const FIELD_ARGS = ['groupBy', 'filter', 'orderBy', 'orderByForRecords'];
+
+/**
+ * The plural root fields of the record objects a case reads: its root object, every record object its selection reaches, and every record
+ * object it reaches only through the arguments that name fields - the filter, the orders and the grouping - with the variables put in (a
+ * relation key leads to the related record's object). THROWS when the document cannot be read: a case whose reads are unknown is never
+ * "nothing to check" - the twin makes the run void.
+ */
 export const objectsOfCase = (intro, rec) => {
   const out = new Set();
   const req = rec?.request ?? {};
@@ -79,23 +87,40 @@ export const objectsOfCase = (intro, rec) => {
     if (p && intro.typeOfPlural.has(p)) out.add(p);
     return [...out];
   }
-  let doc;
-  try { doc = parseDocument(req.query); } catch { return []; }
+  const doc = parseDocument(req.query);
+  const vars = req.variables ?? {};
+  const recordTypeOf = (typeName) => (intro.pluralOfType.has(typeName) ? typeName : typeName.replace(/(GroupBy)?Connection$|Edge$/, ''));
+  /** An input value whose keys are fields of the record type `typeName` (and, below `and` / `or` / `not`, of the same type). */
+  const walkInput = (typeName, value) => {
+    if (Array.isArray(value)) { for (const x of value) walkInput(typeName, x); return; }
+    if (!value || typeof value !== 'object') return;
+    const t = intro.types.get(typeName);
+    for (const [k, x] of Object.entries(value)) {
+      if (k === 'and' || k === 'or' || k === 'not') { walkInput(typeName, x); continue; }
+      const n = named(t?.fields?.find((f) => f.name === k)?.type);
+      if (n?.kind === 'OBJECT' && intro.pluralOfType.has(n.name)) { out.add(intro.pluralOfType.get(n.name)); walkInput(n.name, x); }
+    }
+  };
+  const walkArgs = (typeName, s) => {
+    const args = resolveArgs(s.args, vars, doc.varDefaults);
+    for (const a of FIELD_ARGS) if (a in args) walkInput(typeName, args[a]);
+  };
   const walk = (typeName, selections) => {
     const t = intro.types.get(typeName);
     for (const s of selections ?? []) {
       const f = t?.fields?.find((x) => x.name === s.name);
       const n = named(f?.type);
       if (!n || n.kind !== 'OBJECT') continue;
-      const recordType = n.name.replace(/(GroupBy)?Connection$|Edge$/, '');
+      const recordType = recordTypeOf(n.name);
       if (intro.pluralOfType.has(n.name)) out.add(intro.pluralOfType.get(n.name));
       else if (intro.pluralOfType.has(recordType)) out.add(intro.pluralOfType.get(recordType));
+      if (intro.pluralOfType.has(recordType)) walkArgs(recordType, s);
       if (s.selections) walk(n.name, s.selections);
     }
   };
   for (const s of doc.selections) {
     const own = s.name.replace(/GroupBy$/, '');
-    if (intro.typeOfPlural.has(own)) out.add(own);
+    if (intro.typeOfPlural.has(own)) { out.add(own); walkArgs(intro.typeOfPlural.get(own), s); }
     const f = intro.query.fields.find((x) => x.name === s.name);
     const n = named(f?.type);
     if (n && s.selections) walk(n.name, s.selections);
@@ -184,12 +209,19 @@ export const movement = (before, after, objects) => {
  * void or moved digest, a difference, or a missing frontend case makes the exit code non-zero.
  */
 export const judge = (report, { expectedFrontend } = {}) => {
-  const objects = [...new Set(report.results.flatMap((r) => r.objects ?? []))].sort();
+  // A case depends on the objects it may read. A case RECORDED as an error answer (class A) reads no rows - unless its LIVE answer is not an
+  // error (the reference changed): then it depends on them like any other. Whether a class A case reads is known from its live answer only.
+  const depends = (r) => r.recordedClass !== 'A' || (r.liveClass !== undefined && r.liveClass !== 'A');
+  const objects = [...new Set(report.results.filter(depends).flatMap((r) => r.objects ?? []))].sort();
   const { moved, voidWhy } = movement(report.digests?.before, report.digests?.after, objects);
   const voidObjects = new Set(voidWhy.map((w) => w.split(' ')[0]));
+  // a document the digest cannot read is a case whose reads are unknown: the run is void, never "nothing to check" - unless the case is
+  // an error answer on the reference too (a document that does not parse there reads nothing)
+  const unreadable = report.results.filter((r) => r.objectsError && depends(r));
+  for (const r of unreadable) voidWhy.push(`case ${r.case}: what it reads is unknown (${r.objectsError})`);
   const tally = {}; const reasons = {}; const different = []; const drifted = []; const voidCases = []; const credential = []; const notRun = [];
   for (const r of report.results) {
-    const touched = (r.objects ?? []).some((p) => moved.includes(p) || voidObjects.has(p));
+    const touched = (!!r.objectsError && depends(r)) || (depends(r) && (r.objects ?? []).some((p) => moved.includes(p) || voidObjects.has(p)));
     if (touched && (r.outcome === 'equal' || r.outcome === 'different')) {
       r.moved = true;
       voidCases.push(r.case);
@@ -210,6 +242,7 @@ export const judge = (report, { expectedFrontend } = {}) => {
   if (different.length) failures.push(`${different.length} case(s) different`);
   if (voidWhy.length) failures.push(`the run is VOID: ${voidWhy.slice(0, 4).join('; ')}`);
   if (moved.length) failures.push(`the data moved during the run: ${moved.join(', ')}`);
+  if (notRun.length) failures.push(`${notRun.length} selected case(s) not run: ${notRun.slice(0, 4).join(', ')}`);
   if (credential.length) failures.push(`${credential.length} case(s) met a credential failure (not compared)`);
   if (expectedFrontend !== undefined && fe.length !== expectedFrontend) failures.push(`${fe.length} frontend cases ran, ${expectedFrontend} expected`);
   for (const r of fe) if (r.outcome !== 'equal') failures.push(`frontend case ${r.case} is ${r.outcome}${r.reason ? ` (${r.reason})` : ''}, not served and equal`);

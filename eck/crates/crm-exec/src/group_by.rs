@@ -2,8 +2,8 @@
 //! aggregates, the ranking, the window, the shape of a group - is `crm_core::group_by`.
 //!
 //! **One read of the object's table per request** (decision 2): a single statement reads, of every row the filter matches, only
-//! the keys the answer needs - the id, the grouping value, the summed values, the keys of the ordering and everything the node plan
-//! reads (stage 1b item 9: a projection, not the whole document) - and everything else is made in Rust from that one result. The
+//! the keys the answer needs - the id, the grouping value, the values the aggregates read, the keys of the ordering and everything
+//! the node plan reads (stage 1b item 9: a projection, not the whole document) - and everything else is made in Rust from that one result. The
 //! relations of the records are loaded by the list's own loader, in reads of their own, exactly as for a list; a join column's
 //! targets are checked in one read of the target's table.
 //! Capacity: at most `text_scan_max` matching rows (the list's text-order cap) and `Options::group_by_bytes_max`
@@ -53,11 +53,11 @@ pub(crate) struct GroupPlan<'w> {
     pub(crate) access: Option<Access>,
 }
 
-/// One group after the one read: its dimension value, its count, its sums and the records of its page.
+/// One group after the one read: its dimension value, its count, its aggregates and the records of its page.
 struct Made {
     value: Value,
     total: u64,
-    sums: HashMap<String, Value>,
+    metrics: HashMap<String, Value>,
     page: Vec<Data>,
 }
 
@@ -86,10 +86,8 @@ fn bytes_of(value: &Value) -> usize {
 /// the summed values, the keys the records are ranked by, and the keys the node plan reads (a join column for a relation, the stored
 /// key of a value). A key that is not a plain name is refused rather than quoted.
 fn projection(plan: &GroupByPlan) -> Result<String, ExecError> {
-    let mut keys: Vec<String> = vec!["id".into(), plan.dimension.key.clone()];
-    for (_, sum) in plan.sums() {
-        keys.extend(sum.path.first().cloned());
-    }
+    let mut keys: Vec<String> = vec!["id".into()];
+    keys.extend(plan.stored_keys());
     if plan.wants_records() {
         for term in &plan.records_order {
             keys.extend(term.leaf.path.first().cloned());
@@ -201,11 +199,8 @@ impl Executor<'_> {
         let Planned::Plan(plan) = &planned else {
             return unsupported(group_by::unserved("dimension", "no plan"));
         };
-        self.guard_key(object, &plan.dimension.key)?;
-        for (_, sum) in plan.sums() {
-            if let Some(key) = sum.path.first() {
-                self.guard_key(object, key)?;
-            }
+        for key in plan.stored_keys() {
+            self.guard_key(object, &key)?;
         }
         for term in &plan.records_order {
             if let Some(key) = term.leaf.path.first() {
@@ -355,14 +350,9 @@ impl Executor<'_> {
             self.check_targets(plan, target, values).await?;
         }
 
-        // per group: the count, the sums, the window
+        // per group: the window of its records (the count and the aggregates were made with the groups)
         let mut made: Vec<Made> = Vec::with_capacity(groups.len());
         for group in groups {
-            let total = group.rows.len() as u64;
-            let mut sums = HashMap::new();
-            for (key, of) in plan.sums() {
-                sums.insert(key.to_owned(), group_by::sum(&group.rows, of)?);
-            }
             let page = if plan.wants_records() {
                 group_by::window(plan, group.rows)?
             } else {
@@ -370,8 +360,8 @@ impl Executor<'_> {
             };
             made.push(Made {
                 value: group.value,
-                total,
-                sums,
+                total: group.total,
+                metrics: group.metrics,
                 page,
             });
         }
@@ -392,7 +382,7 @@ impl Executor<'_> {
         for Made {
             value,
             total,
-            sums,
+            metrics,
             page,
         } in made
         {
@@ -401,8 +391,15 @@ impl Executor<'_> {
                 let cursor = cursor_of(&plan.records_order, &stored)?;
                 rows.push(PageRow { stored, cursor });
             }
-            match group_by::shape_group(self.workspace, plan, &value, total, &sums, rows, &related)
-            {
+            match group_by::shape_group(
+                self.workspace,
+                plan,
+                &value,
+                total,
+                &metrics,
+                rows,
+                &related,
+            ) {
                 Ok(shaped) => answer.push(shaped),
                 Err(Unsupported(_, Some(rejection))) => {
                     return Ok(Attempt::Answered(Root::Rejected(rejection)))

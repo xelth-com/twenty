@@ -3,6 +3,7 @@
 //   node eck/corpus/tools/groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <our key file>]
 //        [--ours http://127.0.0.1:3480] [--cases frontend|all] [--per-minute 40] [--report <file>] [--only <case substring>]
 //        [--reference http://127.0.0.1:3411] [--schema <graphql introspection>] [--min-gap-ms 1000] [--digest-pages 400]
+//        [--recordings <dir with twin-cases.json>]   (the recordings; the tests of the tool give it a made-up one)
 //
 // For every case of `contract/v2.59.3/group-by/twin-cases.json` of classes A to D (`--cases frontend`: the 24 replays of the
 // frontend's documents), the recorded request is sent, as the recorded caller, to the reference and then to our gateway; the
@@ -45,7 +46,7 @@ const DIGEST_PAGES = Math.max(1, Number(opt('digest-pages', '400')));
 if (!KEY_FILE) throw new Error('usage: groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <file>] [--cases frontend|all] [--report <file>]');
 if (REFERENCE.port === OURS.port && REFERENCE.hostname === OURS.hostname) throw new Error('the reference and ours are the same server');
 
-const REC = path.join(ECK, 'contract', 'v2.59.3', 'group-by');
+const REC = path.resolve(opt('recordings', path.join(ECK, 'contract', 'v2.59.3', 'group-by')));
 
 /** Throws unless `doc` is one anonymous selection or one `query` and names no mutation or subscription (as groupby-lib.mjs's guard,
  *  which is not imported: its signal handler would end the process before this tool's sessions are signed out). */
@@ -197,8 +198,13 @@ const main = async () => {
   const recs = rows.map((r) => ({ row: r, rec: JSON.parse(fs.readFileSync(path.join(REC, r.part, `${r.case}.json`), 'utf8')) }));
   const callerOf = (rec) => String(rec.caller).split(' ')[0];
   const needed = new Set(recs.map(({ rec }) => callerOf(rec)).filter((c) => c !== 'key'));
-  // a class A case is an error answer (validation, permission): it reads no rows, so there is nothing of it to digest
-  const objectsOf = new Map(recs.map(({ row, rec }) => [row, row.class === 'A' ? [] : objectsOfCase(INTRO, rec)]));
+  // the objects EVERY case may read are digested, whatever its recorded class: the recording may be an error answer (a validation or
+  // permission refusal reads no rows) while the LIVE answer reads rows. Whether a class A case depends on its objects is decided by its live
+  // answer (groupby-verdict.mjs `judge`). A document that cannot be read is not "nothing to check": the case is void.
+  const objectsOf = new Map(); const objectsError = new Map();
+  for (const { row, rec } of recs) {
+    try { objectsOf.set(row, objectsOfCase(INTRO, rec)); } catch (e) { objectsOf.set(row, []); objectsError.set(row, e.message); }
+  }
   const objects = [...new Set([...objectsOf.values()].flat())].sort();
   const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, objects, digests: {}, results: [] };
   try {
@@ -206,7 +212,7 @@ const main = async () => {
     report.digests.before = await digests(objects);
     for (const { row, rec } of recs) {
       const caller = callerOf(rec);
-      const result = { case: row.case, part: row.part, recordedClass: row.class, caller, objects: objectsOf.get(row) };
+      const result = { case: row.case, part: row.part, recordedClass: row.class, caller, objects: objectsOf.get(row), ...(objectsError.has(row) ? { objectsError: objectsError.get(row) } : {}) };
       await renewIfOld(caller);
       const theirs = await ask('reference', caller, rec.request);
       const ours = await ask('ours', caller, rec.request);
@@ -222,8 +228,10 @@ const main = async () => {
       result.outcome = cmp.outcome;
       if (cmp.outcome === 'refused') result.reason = reasonOf(cmp.reason);
       if (cmp.differences.length) result.differences = cmp.differences.slice(0, 12);
-      const drift = compare(rec.response, live.response, classify(rec));
-      if (drift.outcome !== 'equal') result.drift = drift.differences.slice(0, 6);
+      let driftHow;
+      try { driftHow = classify(rec); } catch (e) { driftHow = null; result.drift = [`the recording is not classified: ${e.message}`]; }
+      const drift = driftHow ? compare(rec.response, live.response, driftHow) : null;
+      if (drift && drift.outcome !== 'equal') result.drift = drift.differences.slice(0, 6);
       console.log(`${row.case} [${row.class}${how.class !== row.class ? `->${how.class}` : ''}] ${result.outcome}${result.reason ? ` (${result.reason})` : ''}${result.drift ? ' DRIFT' : ''}${cmp.differences.length ? ` :: ${cmp.differences.slice(0, 2).join(' | ')}` : ''}`);
     }
     report.digests.after = await digests(objects);

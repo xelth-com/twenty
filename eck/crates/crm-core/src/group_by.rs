@@ -3,32 +3,32 @@
 //! The specification is `eck/docs/wp/WP-070-group-by.md` (its decisions are cited by number); the observation is
 //! `eck/docs/upstream/15-group-by-observed.md` (its rules are cited by number).
 //!
-//! **Served in stage 1**, for every object (decision 1): ONE dimension that is a SELECT field or the join column `<name>Id`
-//! of a many-to-one relation, given as a list of one object or as the one object the frontend sends; the list's `filter`;
-//! `limit` (rule 20); the aggregates `totalCount` and `sum` of a NUMBER or of a currency's `amountMicros` (decision 9: exact,
-//! one conversion); with `edges`, the records of a group ranked by `orderByForRecords` on `position` (and the list's `id`
-//! tie-break) and cut to the rank window of rule 21; `pageInfo` (both booleans `false`; without `edges` its cursors are null).
+//! **Served** (stage 1, widened in stage 2a), for every object (decision 1): ONE dimension, given as a list of one object or as the
+//! one object the frontend sends - a field of any kind the stored form gives exactly (`dimension.rs`) or the join column
+//! `<name>Id` of a many-to-one relation; the list's `filter`; `limit` (rule 20); `orderBy` of the groups (`group_order.rs`);
+//! the aggregates (`metrics.rs`, decision 9: exact, one conversion); with `edges`, the records of a group ranked by
+//! `orderByForRecords` on `position` (and the list's `id` tie-break) and cut to the rank window of rule 21; `pageInfo` (both
+//! booleans `false`; without `edges` its cursors are null).
 //!
 //! **Answered as the reference answers** (class A, word for word): the refusals of `compat/group-by-rules.json`, derived from
 //! the recordings by `corpus/tools/derive-groupby-rules.mjs`. No sentence of the reference is written in this file.
 //!
 //! **Refused by name** (`eck_unsupported`), each with a reason code `group-by (<code>): ...` so that what is left can be counted:
-//! every other dimension, two dimensions or none, an `orderBy` of the groups, any other aggregate, any other order of the
-//! records, a non-null `viewId`, the undecided cut (decision 3), a stored value whose form cannot give the reference's
+//! a date dimension, two dimensions or none, an order of the groups no recording shows, an aggregate the stored form cannot
+//! give exactly, any other order of the records, a non-null `viewId`, the undecided cut (decision 3), a stored value whose form cannot give the reference's
 //! (decision 7), and a request that holds two validation failures (their order was never recorded).
 //!
 //! This module makes the plan (no store), groups the rows of the one read, computes the aggregates, ranks and cuts the records and
 //! shapes a group. The executor (`crm-exec`) makes the one read and loads the relations.
 
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use graphql_parser::query::{Selection, SelectionSet};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
-use crate::aggregate;
 use crate::document::{key_entries, Data, KeyKind};
 use crate::leaf::LeafKind;
 use crate::metadata::{FieldType, ObjectMetadata, RelationType, WorkspaceMetadata};
@@ -39,11 +39,16 @@ use crate::select::{
 };
 use crate::Unsupported;
 
+mod dimension;
+mod group_order;
+mod metrics;
+
+pub use dimension::{dimension_value, Dimension, DimensionKind};
+pub use group_order::{GroupOrderKey, OrderSource};
+pub use metrics::{metric_of, metric_value, sum, ExtremeKind, Metric, SumOf};
+
 /// The records of a group's page: ten, fixed, whatever `limit` says (rule 21).
 pub const RECORDS_PER_GROUP: i64 = 10;
-
-/// The largest integer a JSON number (an IEEE double) holds exactly: 2^53.
-const EXACT_INTEGER_MAX: i128 = 9_007_199_254_740_992;
 
 /// The arguments the field declares (rule 1).
 const ARGUMENTS: [&str; 7] = [
@@ -121,41 +126,15 @@ pub fn refusal_entry(id: &str, params: &[(&str, &str)]) -> Result<Value, Unsuppo
     Ok(Value::Object(entry))
 }
 
-// ---- the plan ---------------------------------------------------------------------------------------------------------------------
-
-/// What a group is grouped by.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Dimension {
-    /// The stored key whose value is the dimension value (`stage`, `ownerId`).
-    pub key: String,
-    pub kind: DimensionKind,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub enum DimensionKind {
-    /// A SELECT field: the option's value, a text, or null (rule 5).
-    Select,
-    /// The join column of a many-to-one relation: the target's id, or null (section 3.2). Served only where every non-null value
-    /// names a live record of `target`: what the reference's join answers for a missing or soft-deleted target is not recorded.
-    ForeignKey { target: Uuid },
-}
-
-/// `sum<Field>` of a NUMBER or `sum<Field>AmountMicros` of a CURRENCY.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SumOf {
-    /// The field, for messages and permissions.
-    pub field: String,
-    /// The path of the summed value below `data`.
-    pub path: Vec<String>,
-}
+// ---- the plan ----------------------------------------------------------------------------------------------------------------------
 
 /// One field of the selection of a group, in the order selected.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GroupItem {
     /// `groupByDimensionValues`.
     Dimensions { key: String },
-    /// A served `sum`.
-    Sum { key: String, sum: SumOf },
+    /// An aggregate: `totalCount` is not one (it is the list's own); `sum`, `avg`, `min`, `max`, the count and percentage family.
+    Metric { key: String, metric: Metric },
     /// What a group has in common with a list's connection: `__typename` (`<Object>Connection`, recorded), `totalCount`, `edges`,
     /// `pageInfo`, or a name the reference answers `null` (rule 2), planned by the list's own function, one field each.
     Connection(ConnectionPlan),
@@ -172,6 +151,8 @@ pub struct GroupByPlan {
     pub offset: i64,
     /// The list's filter, as given.
     pub filter: Option<Value>,
+    /// The order of the groups (`orderBy`), empty for none (rule 15).
+    pub group_order: Vec<GroupOrderKey>,
     /// The ordering of the records (the client's `position` keys and the `id` tie-break), when `edges` are selected.
     pub records_order: Vec<Term>,
     /// How many of `records_order` the client gave (the rest is the tie-break, which is ours: decision 3 asks the client's keys).
@@ -205,41 +186,36 @@ impl GroupByPlan {
         self.items
             .iter()
             .filter_map(|item| match item {
-                GroupItem::Sum { key, sum } => Some((key.as_str(), sum)),
+                GroupItem::Metric {
+                    key,
+                    metric: Metric::Sum(sum),
+                } => Some((key.as_str(), sum)),
                 _ => None,
             })
             .collect()
     }
-}
 
-fn capitalize(name: &str) -> String {
-    let mut chars = name.chars();
-    match chars.next() {
-        Some(first) => format!("{}{}", first.to_uppercase(), chars.as_str()),
-        None => String::new(),
+    /// The aggregates of the selection, by the key they answer under.
+    pub fn metrics(&self) -> Vec<(&str, &Metric)> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                GroupItem::Metric { key, metric } => Some((key.as_str(), metric)),
+                _ => None,
+            })
+            .collect()
     }
-}
 
-/// The served `sum` a selected name stands for, if any.
-fn sum_of(object: &ObjectMetadata, name: &str) -> Option<SumOf> {
-    let rest = name.strip_prefix("sum")?;
-    object
-        .fields
-        .iter()
-        .filter(|field| field.is_active && !field.field_type.is_relation())
-        .find_map(|field| match field.field_type {
-            FieldType::Number if capitalize(&field.name) == rest => Some(SumOf {
-                field: field.name.clone(),
-                path: vec![field.name.clone()],
-            }),
-            FieldType::Currency if format!("{}AmountMicros", capitalize(&field.name)) == rest => {
-                Some(SumOf {
-                    field: field.name.clone(),
-                    path: vec![field.name.clone(), "amountMicros".into()],
-                })
-            }
-            _ => None,
-        })
+    /// The stored keys the one read must project for the grouping and the aggregates: the dimension's and every aggregate's.
+    pub fn stored_keys(&self) -> Vec<String> {
+        let mut keys = vec![self.dimension.key.clone()];
+        for (_, metric) in self.metrics() {
+            keys.extend(metric.keys());
+        }
+        keys.sort();
+        keys.dedup();
+        keys
+    }
 }
 
 /// The selection of a group, in order.
@@ -290,24 +266,18 @@ fn plan_items(
             });
             continue;
         }
-        if let Some(sum) = sum_of(object, name) {
-            if !leaf {
-                return Err(unserved("selection", format!("a selection below `{name}`")));
+        // `totalCount` is the list's own; every other aggregate the reference knows is made here, or refused by name
+        if name != "totalCount" {
+            if let Some(metric) = metrics::metric_of(object, name)? {
+                if !leaf {
+                    return Err(unserved("selection", format!("a selection below `{name}`")));
+                }
+                items.push(GroupItem::Metric {
+                    key: field.name.clone(),
+                    metric,
+                });
+                continue;
             }
-            items.push(GroupItem::Sum {
-                key: field.name.clone(),
-                sum,
-            });
-            continue;
-        }
-        if aggregate::in_reference_schema(object, name) {
-            return Err(unserved(
-                "aggregate",
-                format!(
-                    "`{name}` of `{}` (stage 1 serves totalCount and sum)",
-                    object.name_plural
-                ),
-            ));
         }
         let single = SelectionSet {
             span: selection.span,
@@ -322,10 +292,7 @@ fn plan_items(
         {
             return Err(unserved(
                 "aggregate",
-                format!(
-                    "`{name}` of `{}` (stage 1 serves totalCount and sum)",
-                    object.name_plural
-                ),
+                format!("`{name}` of `{}`", object.name_plural),
             ));
         }
         items.push(GroupItem::Connection(plan));
@@ -435,13 +402,7 @@ fn dimension(
             return None;
         }
         match field.field_type {
-            FieldType::Select => match definition {
-                Value::Bool(true) => {
-                    return Some(Dimension {
-                        key: key.clone(),
-                        kind: DimensionKind::Select,
-                    })
-                }
+            FieldType::Select if definition != &Value::Bool(true) => match definition {
                 Value::Bool(false) | Value::Null | Value::String(_) | Value::Number(_) => {
                     found.answer("invalid_definition", vec![("field", key.clone())]);
                 }
@@ -455,16 +416,16 @@ fn dimension(
             },
             FieldType::Relation | FieldType::MorphRelation => found.refuse(
                 "relation",
-                format!("the relation `{key}` given whole or by a field of the related record (stage 1 serves its join column)"),
+                format!("the relation `{key}` given whole or by a field of the related record (the join column is served)"),
             ),
             FieldType::Date | FieldType::DateTime => found.refuse(
                 "date",
-                format!("the date field `{key}` (stage 2)"),
+                format!("the date field `{key}` (stage 2b)"),
             ),
-            ref other => found.refuse(
-                "dimension",
-                format!("the field `{key}` of type {other:?} (stage 1 serves a SELECT field and a join column)"),
-            ),
+            _ => match dimension::of_field(object, key, definition) {
+                Ok(dimension) => return Some(dimension),
+                Err(why) => found.refuse("dimension", why),
+            },
         }
         return None;
     }
@@ -509,6 +470,7 @@ fn dimension(
         }
         return Some(Dimension {
             key: key.clone(),
+            path: vec![key.clone()],
             kind: DimensionKind::ForeignKey { target },
         });
     }
@@ -692,11 +654,24 @@ pub fn plan(
     let limit = limit_of(get("limit"), default_limit, &mut found);
     let offset = offset_of(get("offsetForRecords"), &mut found);
     view_of(get("viewId"), &mut found);
-    match get("orderBy") {
-        None | Some(Value::Null) => {}
-        Some(Value::Array(items)) if items.is_empty() => {}
-        Some(_) => found.refuse("group-order", "an `orderBy` of the groups (stage 2)"),
-    }
+    let group_order = match (&dimension, get("orderBy")) {
+        (_, None | Some(Value::Null)) => Vec::new(),
+        (_, Some(Value::Array(list))) if list.is_empty() => Vec::new(),
+        (Some(d), given) => match group_order::plan(d, given, &items) {
+            Ok(keys) => keys,
+            Err(refusal) => {
+                found.refused.push(refusal);
+                Vec::new()
+            }
+        },
+        (None, Some(_)) => {
+            found.refuse(
+                "group-order",
+                "an `orderBy` over a grouping that is not served",
+            );
+            Vec::new()
+        }
+    };
     let wants_records = items.iter().any(|item| match item {
         GroupItem::Connection(plan) => plan.node_plan().is_some(),
         _ => false,
@@ -802,6 +777,7 @@ pub fn plan(
         items,
         limit,
         offset,
+        group_order,
         filter: get("filter").filter(|v| !v.is_null()).cloned(),
         records_order,
         client_keys,
@@ -815,113 +791,124 @@ pub fn plan(
 pub struct Group {
     /// The dimension value as the reference gives it (decision 7).
     pub value: Value,
+    /// The number of rows of the group.
+    pub total: u64,
+    /// The selected aggregates, by the key they answer under.
+    pub metrics: HashMap<String, Value>,
     pub rows: Vec<Data>,
 }
 
-/// The dimension value of a stored row (decision 7): a SELECT's option text or a join column's id, as stored; null when absent.
-pub fn dimension_value(dimension: &Dimension, row: &Data) -> Result<Value, Unsupported> {
-    match row.get(&dimension.key) {
-        None | Some(Value::Null) => Ok(Value::Null),
-        Some(Value::String(text)) => Ok(Value::String(text.clone())),
-        Some(other) => Err(unserved(
-            "value",
-            format!(
-                "a stored value of `{}` that is not a text ({other}): its raw form in the reference is not known",
-                dimension.key
-            ),
-        )),
+/// A dimension value as the key of its group: a number by its double (a stored 5 and 5.0 are one group).
+fn bucket_key(value: &Value) -> String {
+    match value {
+        Value::Number(n) => n
+            .as_f64()
+            .map_or_else(|| value.to_string(), |f| format!("n{f}")),
+        other => other.to_string(),
     }
 }
 
-/// The rows of the one read, grouped, in our own order (decision 3: ascending by the raw value, the null group first; not
-/// contract), and cut to `limit` - which is refused when it would cut, since no `orderBy` decides which groups are kept.
+/// The rows of the one read, grouped, the aggregates of every group made, the groups ordered by `orderBy` (rule 15; with none, by
+/// our own order - the null group first, then by the value: not contract) and cut to `limit`. The cut is served only where the order
+/// decides it (decision 3): with no `orderBy` which groups the reference keeps is not a function of the rows, and with one it is
+/// not where the groups at the cut are tied.
 pub fn group_rows(plan: &GroupByPlan, rows: Vec<Data>) -> Result<Vec<Group>, Unsupported> {
-    let mut by_value: BTreeMap<Option<String>, Vec<Data>> = BTreeMap::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    let mut buckets: Vec<(String, Value, Vec<Data>)> = Vec::new();
     for row in rows {
-        let key = match dimension_value(&plan.dimension, &row)? {
-            Value::String(text) => Some(text),
-            _ => None,
-        };
-        by_value.entry(key).or_default().push(row);
+        let value = dimension_value(&plan.dimension, &row)?;
+        let key = bucket_key(&value);
+        match index.get(&key) {
+            Some(&at) => {
+                if let Some(bucket) = buckets.get_mut(at) {
+                    bucket.2.push(row);
+                }
+            }
+            None => {
+                index.insert(key.clone(), buckets.len());
+                buckets.push((key, value, vec![row]));
+            }
+        }
     }
-    if by_value.len() as u64 > plan.limit {
+    if plan.group_order.is_empty() && buckets.len() as u64 > plan.limit {
         return Err(unserved(
             "cut",
             format!(
                 "{} groups and `limit` {}, with no `orderBy`: which groups the reference keeps is not a function of the rows (decision 3)",
-                by_value.len(),
+                buckets.len(),
                 plan.limit
             ),
         ));
     }
-    Ok(by_value
-        .into_iter()
-        .map(|(key, rows)| Group {
-            value: key.map_or(Value::Null, Value::String),
-            rows,
+    let mut made: Vec<(String, Vec<group_order::Sortable>, Group)> =
+        Vec::with_capacity(buckets.len());
+    for (key, value, rows) in buckets {
+        let total = rows.len() as u64;
+        let mut metrics = HashMap::new();
+        for (name, metric) in plan.metrics() {
+            metrics.insert(name.to_owned(), metric_value(metric, &rows)?);
+        }
+        let mut sorts = Vec::with_capacity(plan.group_order.len());
+        for order in &plan.group_order {
+            sorts.push(match &order.source {
+                OrderSource::Dimension => {
+                    group_order::sortable_dimension(&plan.dimension.kind, &value)?
+                }
+                OrderSource::Metric { key: None, .. } => {
+                    group_order::Sortable::Number(total as f64)
+                }
+                OrderSource::Metric {
+                    key: Some(name), ..
+                } => group_order::sortable_metric(metrics.get(name).unwrap_or(&Value::Null))?,
+            });
+        }
+        made.push((
+            key,
+            sorts,
+            Group {
+                value,
+                total,
+                metrics,
+                rows,
+            },
+        ));
+    }
+    made.sort_by(|a, b| {
+        group_order::compare_all(&plan.group_order, &a.1, &b.1).then_with(|| {
+            b.2.value
+                .is_null()
+                .cmp(&a.2.value.is_null())
+                .then_with(|| a.0.cmp(&b.0))
         })
-        .collect())
+    });
+    if made.len() as u64 > plan.limit {
+        let cut = plan.limit as usize;
+        if let (Some(before), Some(after)) =
+            (cut.checked_sub(1).and_then(|i| made.get(i)), made.get(cut))
+        {
+            if group_order::compare_all(&plan.group_order, &before.1, &after.1) == Ordering::Equal {
+                return Err(unserved(
+                    "cut",
+                    format!(
+                        "the groups at the cut (rank {cut} of {}) are not told apart by `orderBy`: which of them the reference keeps is not a function of the rows (decision 3)",
+                        made.len()
+                    ),
+                ));
+            }
+        }
+        made.truncate(cut);
+    }
+    Ok(made.into_iter().map(|(_, _, group)| group).collect())
 }
 
 /// The value at `path` below a row, or null.
-fn at<'a>(row: &'a Data, path: &[String]) -> Option<&'a Value> {
+pub(super) fn at<'a>(row: &'a Data, path: &[String]) -> Option<&'a Value> {
     let (first, rest) = path.split_first()?;
     let mut value = row.get(first)?;
     for segment in rest {
         value = value.get(segment)?;
     }
     Some(value)
-}
-
-/// `sum` over a group (decision 9, stage 1b item 10): served only where its value cannot depend on the order the reference adds in, nor
-/// on a value that was rounded when it was imported: every stored value a whole number with an absolute value strictly below 2^53,
-/// and the sum of the absolute values strictly below 2^53 (then every partial sum, in any order, is exact). Anything else is refused by
-/// name (`group-by (aggregate)`). The sum is made in whole numbers and converted once. An all-null group answers null (section 3.9).
-pub fn sum(rows: &[Data], of: &SumOf) -> Result<Value, Unsupported> {
-    let refuse = |why: String| unserved("aggregate", format!("`sum` of `{}`: {why}", of.field));
-    let mut total: i128 = 0;
-    let mut magnitude: i128 = 0;
-    let mut any = false;
-    for row in rows {
-        let Some(value) = at(row, &of.path).filter(|v| !v.is_null()) else {
-            continue;
-        };
-        let Value::Number(n) = value else {
-            return Err(refuse("a stored value that is not a number".into()));
-        };
-        let whole: i128 = if let Some(i) = n.as_i64() {
-            i128::from(i)
-        } else if let Some(u) = n.as_u64() {
-            i128::from(u)
-        } else {
-            match n.as_f64() {
-                Some(f) if f.fract() == 0.0 && f.abs() < EXACT_INTEGER_MAX as f64 => f as i128,
-                _ => {
-                    return Err(refuse(format!(
-                        "the stored value {n} is not a whole number below 2^53"
-                    )))
-                }
-            }
-        };
-        if whole.abs() >= EXACT_INTEGER_MAX {
-            return Err(refuse(format!(
-                "the stored value {n} is not below 2^53 (the import may have rounded it)"
-            )));
-        }
-        total += whole;
-        magnitude += whole.abs();
-        any = true;
-        if magnitude >= EXACT_INTEGER_MAX {
-            return Err(refuse(
-                "the values added are together beyond 2^53: the reference's double may round, and in an order of its own".into(),
-            ));
-        }
-    }
-    if !any {
-        return Ok(Value::Null);
-    }
-    let total = i64::try_from(total).map_err(|_| refuse("a sum outside 64 bits".into()))?;
-    Ok(Value::from(total))
 }
 
 /// Two stored values of one ordering term, compared typed (decision 4); null and absent are equal to each other.
@@ -1045,7 +1032,7 @@ pub fn shape_group(
     plan: &GroupByPlan,
     value: &Value,
     total: u64,
-    sums: &HashMap<String, Value>,
+    metrics: &HashMap<String, Value>,
     page: Vec<PageRow>,
     related: &Related,
 ) -> Result<Value, Unsupported> {
@@ -1066,8 +1053,8 @@ pub fn shape_group(
             GroupItem::Dimensions { key } => {
                 out.insert(key.clone(), Value::Array(vec![value.clone()]));
             }
-            GroupItem::Sum { key, .. } => {
-                let v = sums
+            GroupItem::Metric { key, .. } => {
+                let v = metrics
                     .get(key)
                     .cloned()
                     .ok_or_else(|| unserved("aggregate", format!("`{key}` was not computed")))?;

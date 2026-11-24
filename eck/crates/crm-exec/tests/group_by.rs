@@ -681,11 +681,11 @@ fn what_is_not_decided_is_refused_and_what_the_reference_refuses_is_answered() {
         );
         assert_eq!(f.object_reads(), 0);
         assert!(f.store.reads.lock().unwrap().is_empty());
-        // stage 2's kinds: refused by name, before any store call
+        // what is still refused by name (a position, an order by another field, an aggregate of several columns): before any store call
         for (q, code) in [
-            ("{ opportunitiesGroupBy(groupBy: [{name: true}]) { totalCount } }", "group-by (dimension)"),
-            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{stage: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
-            ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countEmptyName } }", "group-by (aggregate)"),
+            ("{ opportunitiesGroupBy(groupBy: [{position: true}]) { totalCount } }", "group-by (dimension)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
+            ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesAmount } }", "group-by (aggregate)"),
         ] {
             match execute(&f, q, json!({})).await {
                 Err(ExecError::Unsupported(m)) => assert!(m.starts_with(code), "{q}: {m}"),
@@ -980,5 +980,152 @@ fn a_join_column_is_grouped_only_by_a_caller_who_may_read_the_target() {
             "{audited:?}"
         );
         assert!(audited.iter().all(|(a, _)| a.pointed_at.is_empty()));
+    });
+}
+
+#[test]
+fn a_root_answered_by_a_validation_error_never_runs_beside_an_executable_root() {
+    run(async {
+        let f = fixture().await;
+        // two roots with a group-by among them, one answered by a validation error (the group-by's own refusal, or a rejected filter of the
+        // list beside it) and the other executable. What the reference answers for such a pair was never recorded (a list beside a list is:
+        // see the list tests): refused by name, before any store call.
+        for q in [
+            "{ bad: opportunitiesGroupBy(groupBy: [{nope: true}]) { totalCount } ok: opportunities { edges { node { id } } } }",
+            "{ ok: opportunitiesGroupBy(groupBy: [{stage: true}], filter: {stage: {in: [\"NEW\"]}}, limit: 1) { totalCount } bad: companiesGroupBy(groupBy: [{nope: true}]) { totalCount } }",
+            "{ ok: opportunitiesGroupBy(groupBy: [{stage: true}], limit: 5) { totalCount } bad: companies(filter: {id: {in: [\"NEW\"]}}) { edges { node { id } } } }",
+            "{ ok: companies { edges { node { id } } } bad: opportunitiesGroupBy(groupBy: [{nope: true}]) { totalCount } }",
+        ] {
+            f.reset_counts();
+            match execute(&f, q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => {
+                    assert!(m.contains("validation error"), "{q}: {m}");
+                }
+                other => panic!("{q}: {other:?}"),
+            }
+            assert!(f.store.reads.lock().unwrap().is_empty(), "{q}");
+        }
+    });
+}
+
+// ---- stage 2a: the dimensions, the order of the groups and the other aggregates, executed ------------------------------------------
+
+const KINDS: &str = "query K($groupBy: [OpportunityGroupByInput!]!, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy orderBy: $orderBy limit: $limit) { groupByDimensionValues totalCount } }";
+
+fn dimension_values(groups: &[Value]) -> Vec<Value> {
+    groups
+        .iter()
+        .map(|g| g["groupByDimensionValues"][0].clone())
+        .collect()
+}
+
+#[test]
+fn a_text_field_and_the_part_of_a_composite_are_grouped_and_ordered() {
+    run(async {
+        let f = fixture().await;
+        // a composite part: the currency's code (the one opportunity with no amount holds null)
+        let gs = groups(
+            &f,
+            KINDS,
+            json!({"groupBy": {"amount": {"currencyCode": true}}, "limit": 5}),
+        )
+        .await;
+        assert_eq!(gs.len(), 2);
+        assert_eq!(group(&gs, json!("USD"))["totalCount"], 16);
+        assert_eq!(group(&gs, json!(null))["totalCount"], 1);
+        // a bigint is a decimal string, ordered by its value (a text order would put "5000" before "1000" descending only by luck)
+        let gs = groups(
+            &f,
+            KINDS,
+            json!({"groupBy": {"amount": {"amountMicros": true}}, "orderBy": [{"amount": {"amountMicros": "DescNullsLast"}}], "limit": 10}),
+        )
+        .await;
+        assert_eq!(
+            dimension_values(&gs),
+            [json!("5000"), json!("2000"), json!("1000"), json!(null)]
+        );
+        assert_eq!(gs[2]["totalCount"], 12);
+        // a text: every name is its own group; the order by the reference's collation decides which 3 of 17 are kept
+        let gs = groups(
+            &f,
+            KINDS,
+            json!({"groupBy": {"name": true}, "orderBy": [{"name": "AscNullsFirst"}], "limit": 3}),
+        )
+        .await;
+        assert_eq!(
+            dimension_values(&gs),
+            [json!("deal 1"), json!("deal 10"), json!("deal 11")]
+        );
+    });
+}
+
+#[test]
+fn the_groups_are_cut_where_the_order_decides_and_refused_where_it_does_not() {
+    run(async {
+        let f = fixture().await;
+        // by stage: the null group, CUSTOMER, MEETING, NEW; the first two of them, null first
+        let gs = groups(
+            &f,
+            KINDS,
+            json!({"groupBy": {"stage": true}, "orderBy": [{"stage": "AscNullsFirst"}], "limit": 2}),
+        )
+        .await;
+        assert_eq!(dimension_values(&gs), [json!(null), json!("CUSTOMER")]);
+        // by the number of rows, the largest first: NEW 12, MEETING 3, then CUSTOMER and the null group tied at 1
+        let by_count = json!({"groupBy": {"stage": true}, "orderBy": [{"aggregate": {"totalCount": "DescNullsLast"}}]});
+        let mut two = by_count.clone();
+        two["limit"] = json!(2);
+        let gs = groups(&f, KINDS, two).await;
+        assert_eq!(dimension_values(&gs), [json!("NEW"), json!("MEETING")]);
+        let mut three = by_count;
+        three["limit"] = json!(3);
+        match execute(&f, KINDS, three).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by (cut)"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+    });
+}
+
+const ALL: &str = "query A($groupBy: [OpportunityGroupByInput!]!, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy orderBy: $orderBy limit: $limit) { groupByDimensionValues totalCount countUniqueValuesName countEmptyName countNotEmptyName percentageEmptyName percentageNotEmptyName minAmountAmountMicros maxAmountAmountMicros avgAmountAmountMicros sumAmountAmountMicros sumNope } }";
+
+#[test]
+fn the_count_percentage_unique_extreme_and_average_aggregates_are_made_per_group() {
+    run(async {
+        let f = fixture().await;
+        let gs = groups(&f, ALL, json!({"groupBy": {"stage": true}, "limit": 10})).await;
+        let new = group(&gs, json!("NEW"));
+        assert_eq!(new["totalCount"], 12);
+        assert_eq!(new["countUniqueValuesName"], 12);
+        assert_eq!(new["countEmptyName"], 0);
+        assert_eq!(new["countNotEmptyName"], 12);
+        assert_eq!(new["percentageEmptyName"], 0);
+        assert_eq!(new["percentageNotEmptyName"], 1);
+        assert_eq!(new["minAmountAmountMicros"], 1000);
+        assert_eq!(new["maxAmountAmountMicros"], 1000);
+        assert_eq!(new["avgAmountAmountMicros"], 1000);
+        assert_eq!(new["sumAmountAmountMicros"], 12000);
+        assert_eq!(new["sumNope"], Value::Null);
+        // the card with no stage has a name and no amount: every figure of the amount is null
+        let none = group(&gs, json!(null));
+        assert_eq!(none["totalCount"], 1);
+        assert_eq!(none["minAmountAmountMicros"], Value::Null);
+        assert_eq!(none["avgAmountAmountMicros"], Value::Null);
+        assert_eq!(none["sumAmountAmountMicros"], Value::Null);
+        // an order by a selected aggregate
+        let gs = groups(
+            &f,
+            ALL,
+            json!({"groupBy": {"stage": true}, "orderBy": [{"aggregate": {"sumAmountAmountMicros": "DescNullsLast"}}, {"stage": "AscNullsFirst"}], "limit": 10}),
+        )
+        .await;
+        assert_eq!(
+            dimension_values(&gs),
+            [
+                json!("NEW"),
+                json!("MEETING"),
+                json!("CUSTOMER"),
+                json!(null)
+            ]
+        );
     });
 }
