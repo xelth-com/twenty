@@ -39,6 +39,17 @@ export const loadIntrospection = (file) => {
 
 const leaf = (t) => ['SCALAR', 'ENUM'].includes(named(t)?.kind);
 
+/** A file object as the reference answers it holds a url signed afresh on every read, whether it is selected or not: it moves by itself and is not a value of the record. */
+const unsigned = (value) => {
+  if (Array.isArray(value)) return value.map(unsigned);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) if (!(k === 'url' && Object.prototype.hasOwnProperty.call(value, 'fileId'))) out[k] = unsigned(v);
+    return out;
+  }
+  return value;
+};
+
 /** Every column of a record type as a selection: the scalars and enums, and the scalar leaves of a composite field (an object without an id). */
 export const columnsOf = (intro, typeName) => {
   const t = intro.types.get(typeName);
@@ -119,7 +130,7 @@ export const digestOf = async ({ plural, intro, readPage, maxPages = 400 }) => {
     if (typeof conn.totalCount === 'number') total = conn.totalCount;
     for (const e of conn.edges) {
       if (!e?.node || typeof e.node.id !== 'string') return { plural, ok: false, error: 'a row without an id' };
-      rows.push(e.node);
+      rows.push(unsigned(e.node));
     }
     if (conn.pageInfo.hasNextPage !== true) {
       if (total !== undefined && total !== rows.length) return { plural, ok: false, error: `${rows.length} rows read of ${total}` };

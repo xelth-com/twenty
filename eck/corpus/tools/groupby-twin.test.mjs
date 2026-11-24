@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ECK } from './lib.mjs';
-import { loadIntrospection, columnsOf } from './groupby-verdict.mjs';
+import { loadIntrospection, columnsOf, digestOf } from './groupby-verdict.mjs';
 
 const TWIN = fileURLToPath(new URL('./groupby-twin.mjs', import.meta.url));
 const CASE = 'fe.01.OpportunitiesGroupByAggregates.admin';
@@ -149,4 +149,13 @@ test('item 6: a digest column is a value of the record: the signed url of a file
   assert.match(columns, /fFiles { fileId/);
   assert.doesNotMatch(columns, /fFiles {[^}]*url/);
   assert.match(columnsOf(intro, 'Opportunity'), /amount { amountMicros currencyCode }/);
+});
+
+test('item 6: the digest does not see the signed url the reference puts on a file object, selected or not', async () => {
+  const intro = loadIntrospection(path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json'));
+  const page = (token) => ({ status: 200, body: { data: { eckProbes: { totalCount: 1, edges: [{ node: { id: 'a', fFiles: [{ fileId: 'f', label: 'l', url: `http://x/file/f?token=${token}` }] } }], pageInfo: { hasNextPage: false, endCursor: null } } } } });
+  const one = await digestOf({ plural: 'eckProbes', intro, readPage: async () => page('one') });
+  const two = await digestOf({ plural: 'eckProbes', intro, readPage: async () => page('two') });
+  assert.equal(one.ok, true);
+  assert.equal(one.sha256, two.sha256);
 });
