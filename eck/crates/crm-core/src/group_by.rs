@@ -483,11 +483,24 @@ fn dimension(
             );
             return None;
         }
-        let many_to_one = object
-            .field_by_name(&relation)
-            .and_then(|field| field.relation.as_ref())
-            .is_some_and(|r| r.relation_type == Some(RelationType::ManyToOne));
-        if !many_to_one || definition != &Value::Bool(true) {
+        // only the join column of an ACTIVE, ordinary (not a morph relation's) many-to-one relation is a dimension: what the reference
+        // does with the generated key of an inactive relation or of a morph relation's tail is not recorded (stage 1b, item 11)
+        let ordinary = object.field_by_name(&relation).is_some_and(|field| {
+            field.is_active
+                && field.field_type == FieldType::Relation
+                && field
+                    .relation
+                    .as_ref()
+                    .is_some_and(|r| r.relation_type == Some(RelationType::ManyToOne))
+        });
+        if !ordinary {
+            found.refuse(
+                "relation",
+                format!("the join column `{key}` of a relation that is not an active, ordinary many-to-one relation (an inactive one, or a morph relation's: never recorded)"),
+            );
+            return None;
+        }
+        if definition != &Value::Bool(true) {
             found.refuse(
                 "relation",
                 format!("the join column `{key}` given {definition} (never recorded)"),
@@ -860,23 +873,21 @@ fn at<'a>(row: &'a Data, path: &[String]) -> Option<&'a Value> {
     Some(value)
 }
 
-/// `sum` over a group (decision 9): each stored value must be a whole number a double holds exactly, every partial sum too;
-/// the sum is made in whole numbers and converted once. An all-null group answers null (section 3.9).
+/// `sum` over a group (decision 9, stage 1b item 10): served only where its value cannot depend on the order the reference adds in, nor
+/// on a value that was rounded when it was imported: every stored value a whole number with an absolute value strictly below 2^53,
+/// and the sum of the absolute values strictly below 2^53 (then every partial sum, in any order, is exact). Anything else is refused by
+/// name (`group-by (aggregate)`). The sum is made in whole numbers and converted once. An all-null group answers null (section 3.9).
 pub fn sum(rows: &[Data], of: &SumOf) -> Result<Value, Unsupported> {
+    let refuse = |why: String| unserved("aggregate", format!("`sum` of `{}`: {why}", of.field));
     let mut total: i128 = 0;
+    let mut magnitude: i128 = 0;
     let mut any = false;
     for row in rows {
         let Some(value) = at(row, &of.path).filter(|v| !v.is_null()) else {
             continue;
         };
         let Value::Number(n) = value else {
-            return Err(unserved(
-                "value",
-                format!(
-                    "`sum` of `{}`: a stored value that is not a number",
-                    of.field
-                ),
-            ));
+            return Err(refuse("a stored value that is not a number".into()));
         };
         let whole: i128 = if let Some(i) = n.as_i64() {
             i128::from(i)
@@ -884,43 +895,32 @@ pub fn sum(rows: &[Data], of: &SumOf) -> Result<Value, Unsupported> {
             i128::from(u)
         } else {
             match n.as_f64() {
-                Some(f) if f.fract() == 0.0 && f.abs() <= EXACT_INTEGER_MAX as f64 => f as i128,
+                Some(f) if f.fract() == 0.0 && f.abs() < EXACT_INTEGER_MAX as f64 => f as i128,
                 _ => {
-                    return Err(unserved(
-                        "value",
-                        format!(
-                            "`sum` of `{}`: the stored value {n} is not a whole number a double holds exactly",
-                            of.field
-                        ),
-                    ))
+                    return Err(refuse(format!(
+                        "the stored value {n} is not a whole number below 2^53"
+                    )))
                 }
             }
         };
-        if whole.abs() > EXACT_INTEGER_MAX {
-            return Err(unserved(
-                "value",
-                format!(
-                    "`sum` of `{}`: the stored value {n} is beyond 2^53",
-                    of.field
-                ),
-            ));
+        if whole.abs() >= EXACT_INTEGER_MAX {
+            return Err(refuse(format!(
+                "the stored value {n} is not below 2^53 (the import may have rounded it)"
+            )));
         }
         total += whole;
+        magnitude += whole.abs();
         any = true;
-        if total.abs() > EXACT_INTEGER_MAX {
-            return Err(unserved(
-                "value",
-                format!(
-                    "`sum` of `{}`: a sum beyond 2^53 (the reference's double would round it)",
-                    of.field
-                ),
+        if magnitude >= EXACT_INTEGER_MAX {
+            return Err(refuse(
+                "the values added are together beyond 2^53: the reference's double may round, and in an order of its own".into(),
             ));
         }
     }
     if !any {
         return Ok(Value::Null);
     }
-    let total = i64::try_from(total).map_err(|_| unserved("value", "a sum outside 64 bits"))?;
+    let total = i64::try_from(total).map_err(|_| refuse("a sum outside 64 bits".into()))?;
     Ok(Value::from(total))
 }
 

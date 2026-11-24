@@ -5,6 +5,7 @@
 //! between that read and the relation reads, or between two requests, cannot put a card in a column its own value contradicts,
 //! nor make a count describe another moment than the cards under it.
 
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
@@ -16,7 +17,8 @@ use crm_core::document::canonicalize;
 use crm_core::metadata::model::{FieldMetadata, ObjectMetadata, RelationInfo, WorkspaceMetadata};
 use crm_core::metadata::{FieldType, RelationType};
 use crm_core::order::TextOrder;
-use crm_exec::{ExecError, Executed, Executor, Options};
+use crm_exec::{ExecError, Executed, Executor, Gate, Options};
+use crm_perm::{CallerKind, Computed, Intrinsics, ObjectPermissions};
 use crm_store::{
     table_of, Applied, Bindings, Change, Event, IndexSpec, IndexState, Options as StoreOptions,
     RecordKey, ReplaceKind, StandaloneStore, Store, StoreError, WriteBatch,
@@ -131,12 +133,14 @@ fn opp(n: u128, stage: Option<&str>, position: f64, micros: i64, company: Option
            "companyId": company.map(uuid)})
 }
 
-/// A store that records the tables every read names and, once armed, applies one write right after the first read of the
-/// opportunities' table has been answered - before the executor's next read (the relations) is made.
+/// A store that records the tables and the text of every read and, once armed, applies its writes: each one right after the next
+/// read of the table it is queued for has been answered - before the executor's next read is made. `arm` queues one write for the
+/// opportunities' table (the first read of it).
 struct Barrier {
     inner: StandaloneStore,
     reads: Mutex<Vec<Vec<String>>>,
-    write: Mutex<Option<WriteBatch>>,
+    statements: Mutex<Vec<(Vec<String>, String)>>,
+    write: Mutex<VecDeque<(u128, WriteBatch)>>,
     fired: AtomicBool,
     object_reads: AtomicUsize,
 }
@@ -154,13 +158,26 @@ impl Store for Barrier {
         if of_object {
             self.object_reads.fetch_add(1, Ordering::SeqCst);
         }
-        self.reads.lock().unwrap().push(tables);
+        self.reads.lock().unwrap().push(tables.clone());
+        self.statements
+            .lock()
+            .unwrap()
+            .push((tables.clone(), query.to_owned()));
         let answer = self.inner.read(query, bindings).await;
-        if of_object && !self.fired.swap(true, Ordering::SeqCst) {
-            let batch = self.write.lock().unwrap().take();
-            if let Some(batch) = batch {
-                self.inner.apply(batch).await.unwrap();
+        let due = {
+            let mut queue = self.write.lock().unwrap();
+            let hit = queue
+                .front()
+                .is_some_and(|(object, _)| tables.contains(&table_of(Uuid::from_u128(*object))));
+            if hit {
+                queue.pop_front().map(|(_, batch)| batch)
+            } else {
+                None
             }
+        };
+        if let Some(batch) = due {
+            self.fired.store(true, Ordering::SeqCst);
+            self.inner.apply(batch).await.unwrap();
         }
         answer
     }
@@ -196,12 +213,17 @@ struct Fixture {
 
 impl Fixture {
     fn arm(&self, batch: WriteBatch) {
-        *self.store.write.lock().unwrap() = Some(batch);
+        self.arm_queue(vec![(OPP, batch)]);
+    }
+    /// Writes, in order: each after the next read of its object's table.
+    fn arm_queue(&self, writes: Vec<(u128, WriteBatch)>) {
+        *self.store.write.lock().unwrap() = writes.into();
         self.store.fired.store(false, Ordering::SeqCst);
     }
     fn reset_counts(&self) {
         self.store.object_reads.store(0, Ordering::SeqCst);
         self.store.reads.lock().unwrap().clear();
+        self.store.statements.lock().unwrap().clear();
     }
     fn object_reads(&self) -> usize {
         self.store.object_reads.load(Ordering::SeqCst)
@@ -276,12 +298,14 @@ async fn fixture() -> Fixture {
         withheld: Default::default(),
         viewer_scoped: Default::default(),
         text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+        group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
     };
     Fixture {
         store: Barrier {
             inner,
             reads: Mutex::new(Vec::new()),
-            write: Mutex::new(None),
+            statements: Mutex::new(Vec::new()),
+            write: Mutex::new(VecDeque::new()),
             fired: AtomicBool::new(true),
             object_reads: AtomicUsize::new(0),
         },
@@ -679,5 +703,282 @@ fn what_is_not_decided_is_refused_and_what_the_reference_refuses_is_answered() {
         .unwrap();
         assert_eq!(executed.data, json!({"opportunitiesGroupBy": null}));
         assert_eq!(executed.errors.len(), 1);
+    });
+}
+
+// ---- stage 1b ---------------------------------------------------------------------------------------------------------------------
+
+/// The text of the read of `object`'s table the executor made last.
+fn read_of(f: &Fixture, object: u128) -> String {
+    let table = table_of(Uuid::from_u128(object));
+    f.store
+        .statements
+        .lock()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|(tables, _)| tables.contains(&table))
+        .map(|(_, text)| text.clone())
+        .expect("a read of the table")
+}
+
+/// Item 9: the one read is a projection - the id, the grouping value, the summed values, the ranking keys and what the node plan
+/// reads; nothing else of the document.
+#[test]
+fn the_one_read_is_a_projection() {
+    run(async {
+        let f = fixture().await;
+        f.reset_counts();
+        groups(&f, FIGURES, json!({"groupBy": {"stage": true}, "limit": 5})).await;
+        let text = read_of(&f, OPP);
+        assert!(!text.starts_with("SELECT data FROM"), "{text}");
+        let select = text.split(" FROM ").next().unwrap_or_default().to_owned();
+        for needed in ["id", "stage", "amount"] {
+            assert!(
+                select.contains(&format!("data.`{needed}` AS `{needed}`")),
+                "{needed}: {text}"
+            );
+        }
+        for unneeded in ["name", "position", "companyId", "deletedAt"] {
+            assert!(!select.contains(unneeded), "{unneeded}: {text}");
+        }
+        // the board's records: what the cards show (name, stage, position) and the relation's join column, but not the amount
+        f.reset_counts();
+        groups(&f, RECORDS, board(None)).await;
+        let text = read_of(&f, OPP);
+        let select = text.split(" FROM ").next().unwrap_or_default().to_owned();
+        for needed in ["id", "name", "stage", "position", "companyId"] {
+            assert!(
+                select.contains(&format!("data.`{needed}` AS `{needed}`")),
+                "{needed}: {text}"
+            );
+        }
+        assert!(!select.contains("amount"), "{text}");
+    });
+}
+
+// <budget>
+/// Item 9: the byte budget is the options' and is checked as the rows are taken: a request over it is refused by name.
+#[test]
+fn a_request_over_the_byte_budget_is_refused_by_name() {
+    run(async {
+        let mut f = fixture().await;
+        f.options.group_by_bytes_max = 200;
+        match execute(&f, FIGURES, json!({"groupBy": {"stage": true}, "limit": 5})).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by (capacity)"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        f.options.group_by_bytes_max = crm_exec::GROUP_BY_BYTES_MAX;
+        assert_eq!(
+            groups(&f, FIGURES, json!({"groupBy": {"stage": true}, "limit": 5}))
+                .await
+                .len(),
+            4
+        );
+    });
+}
+// </budget>
+
+const BY_COMPANY: &str = "query B($groupBy: [OpportunityGroupByInput!]!, $orderByForRecords: [OpportunityOrderByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy orderByForRecords: $orderByForRecords limit: $limit) { groupByDimensionValues totalCount edges { node { id companyId company { id name } } } } }";
+
+fn by_company() -> Value {
+    json!({"groupBy": {"companyId": true}, "orderByForRecords": [{"position": "AscNullsFirst"}], "limit": 5})
+}
+
+fn company_document(f: &Fixture, deleted: bool) -> Map<String, Value> {
+    let mut input = json!({"name": "Acme", "position": 1});
+    if deleted {
+        input["deletedAt"] = json!("2026-11-20T00:00:00Z");
+    }
+    document(&f.workspace, COMPANY, 0xc1, input)
+}
+
+fn replace_company(f: &Fixture, deleted: bool, expect: u64) -> Change {
+    Change::Replace {
+        key: key(COMPANY, 0xc1),
+        data: company_document(f, deleted),
+        expect,
+        kind: ReplaceKind::Updated,
+    }
+}
+
+/// Item 8: a target soft-deleted between the one read and the relation reads would null the node's `companyId` while the group still
+/// names it. The executor sees the contradiction and asks once more from the start: the second try is coherent (the cards that
+/// pointed at the target no longer do, and the group is gone).
+#[test]
+fn an_answer_that_would_contradict_itself_is_asked_for_once_more() {
+    run(async {
+        let f = fixture().await;
+        let unlinked = |n: u128| Change::Replace {
+            key: key(OPP, n),
+            data: document(
+                &f.workspace,
+                OPP,
+                n,
+                opp(
+                    n,
+                    Some(if n == 1 { "NEW" } else { "MEETING" }),
+                    n as f64,
+                    if n == 1 { 1_000 } else { 2_000 },
+                    None,
+                ),
+            ),
+            expect: 1,
+            kind: ReplaceKind::Updated,
+        };
+        // after the read of the companies that checks the targets: the company is deleted and its two cards are unlinked
+        f.arm_queue(vec![(
+            COMPANY,
+            batch(vec![
+                replace_company(&f, true, 1),
+                unlinked(1),
+                unlinked(21),
+            ]),
+        )]);
+        f.reset_counts();
+        let gs = groups(&f, BY_COMPANY, by_company()).await;
+        assert!(
+            f.store.fired.load(Ordering::SeqCst),
+            "the write landed inside the request"
+        );
+        assert_eq!(f.object_reads(), 2, "asked once more from the start");
+        // the answer is of one moment: no group names the company, no card shows a null key under a group that names one
+        assert_eq!(gs.len(), 1, "{gs:?}");
+        assert_eq!(gs[0]["groupByDimensionValues"], json!([null]));
+        assert_eq!(gs[0]["totalCount"], 17);
+        for e in gs[0]["edges"].as_array().unwrap() {
+            assert_eq!(e["node"]["companyId"], Value::Null);
+            assert_eq!(e["node"]["company"], Value::Null);
+        }
+    });
+}
+
+/// Item 8: a second contradiction is refused by name; an answer is never served that contradicts itself.
+#[test]
+fn a_second_contradiction_is_refused_by_name() {
+    run(async {
+        let f = fixture().await;
+        // the company is deleted after the first check of the targets, restored after the second read of the opportunities, and deleted
+        // again after the second check of the targets: every try meets the relation read with a deleted target
+        f.arm_queue(vec![
+            (COMPANY, batch(vec![replace_company(&f, true, 1)])),
+            (OPP, batch(vec![replace_company(&f, false, 2)])),
+            (COMPANY, batch(vec![replace_company(&f, true, 3)])),
+        ]);
+        f.reset_counts();
+        match execute(&f, BY_COMPANY, by_company()).await {
+            Err(ExecError::Unsupported(m)) => {
+                assert!(m.starts_with("group-by (consistency)"), "{m}")
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(f.object_reads(), 2);
+    });
+}
+
+// ---- item 11: the caller of a group-by on a join column may read the target's object ------------------------------------------
+
+fn computed(f: &Fixture, readable: &[u128]) -> Computed {
+    Computed {
+        permission_flags: Vec::new(),
+        objects: f
+            .workspace
+            .objects()
+            .iter()
+            .map(|o| {
+                let read = readable.iter().any(|r| Uuid::from_u128(*r) == o.id);
+                ObjectPermissions {
+                    object_id: o.id.to_string(),
+                    can_create: false,
+                    can_read: read,
+                    can_update: false,
+                    can_soft_delete: false,
+                    can_destroy: false,
+                    unreadable_fields: Vec::new(),
+                    uneditable_fields: Vec::new(),
+                }
+            })
+            .collect(),
+    }
+}
+
+async fn execute_as(
+    f: &Fixture,
+    query: &str,
+    variables: Value,
+    computed: &Computed,
+    audit: &Mutex<Vec<(crm_perm::Access, bool)>>,
+) -> Result<Executed, ExecError> {
+    let intrinsics = Intrinsics::builtin().unwrap();
+    let universal: HashMap<Uuid, String> = f
+        .workspace
+        .objects()
+        .iter()
+        .map(|o| (o.id, format!("{}Universal", o.name_singular)))
+        .collect();
+    let gate = Gate {
+        computed,
+        enforcement: intrinsics.enforcement(),
+        universal: &universal,
+        caller: CallerKind::Session,
+        audit: Some(audit),
+    };
+    let document = parse(query).expect("parses");
+    let options = ClassifyOptions {
+        max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
+        record_derived_static_fields: &["search"],
+    };
+    let Classification::Records(request) = classify(&document, None, &f.workspace, &options) else {
+        panic!("not a record request: {query}");
+    };
+    let executor = Executor {
+        store: &f.store,
+        workspace: &f.workspace,
+        options: &f.options,
+        gate: Some(&gate),
+    };
+    executor
+        .execute(
+            &request,
+            &document,
+            variables.as_object().unwrap_or(&Map::new()),
+        )
+        .await
+}
+
+#[test]
+fn a_join_column_is_grouped_only_by_a_caller_who_may_read_the_target() {
+    run(async {
+        let f = fixture().await;
+        let q = "{ opportunitiesGroupBy(groupBy: [{companyId: true}], limit: 10) { groupByDimensionValues totalCount } }";
+        // a role that reads the opportunities but not the companies: grouping would tell which companies exist - refused by name, and
+        // not one table is touched
+        f.reset_counts();
+        let audit = Mutex::new(Vec::new());
+        match execute_as(&f, q, json!({}), &computed(&f, &[OPP]), &audit).await {
+            Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by (relation)"), "{m}"),
+            other => panic!("{other:?}"),
+        }
+        assert!(
+            f.store.reads.lock().unwrap().is_empty(),
+            "{:?}",
+            f.store.reads.lock().unwrap()
+        );
+        // a role that reads both: served; the target's read is an access of its own, a read of the company object, and nothing is
+        // merely pointed at
+        let audit = Mutex::new(Vec::new());
+        let executed = execute_as(&f, q, json!({}), &computed(&f, &[OPP, COMPANY]), &audit)
+            .await
+            .expect("served");
+        assert!(executed.errors.is_empty(), "{:?}", executed.errors);
+        let audited = audit.lock().unwrap();
+        let company = Uuid::from_u128(COMPANY).to_string();
+        assert!(
+            audited.iter().any(|(a, open)| *open
+                && a.kind == crm_perm::OpKind::Read
+                && a.root.as_ref().is_some_and(|root| root.id == company)),
+            "{audited:?}"
+        );
+        assert!(audited.iter().all(|(a, _)| a.pointed_at.is_empty()));
     });
 }

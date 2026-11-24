@@ -47,6 +47,14 @@ fn workspace() -> WorkspaceMetadata {
         {"id": "2", "value": "MEETING", "label": "Meeting", "position": 1},
         {"id": "3", "value": "CUSTOMER", "label": "Customer", "position": 2}
     ]));
+    // stage 1b item 11: the generated join keys of an inactive relation and of a morph relation's tail are no dimensions
+    let mut former_owner = to_one("formerOwner", MEMBER);
+    former_owner.is_active = false;
+    let mut favorite = to_one("favorite", COMPANY);
+    favorite.field_type = FieldType::MorphRelation;
+    if let Some(relation) = favorite.relation.as_mut() {
+        relation.morph_id = Some("another-head".into());
+    }
     let opportunity = object(
         OPPORTUNITY,
         "opportunity",
@@ -63,6 +71,8 @@ fn workspace() -> WorkspaceMetadata {
             field("deletedAt", FieldType::DateTime),
             to_one("owner", MEMBER),
             to_one("company", COMPANY),
+            former_owner,
+            favorite,
         ],
     );
     let member = object(
@@ -367,17 +377,55 @@ fn sums_are_exact_or_refused() {
         Value::Null
     );
     assert_eq!(sum(&rows(vec![]), &of).unwrap(), Value::Null);
-    for bad in [json!(1.5), json!(9007199254740993u64), json!("5")] {
+    // stage 1b item 10: refused by name as `group-by (aggregate)`: a value that is not a whole number, not a number, not below 2^53
+    for bad in [
+        json!(1.5),
+        json!(9007199254740993u64),
+        json!(9007199254740992u64),
+        json!(-9007199254740992i64),
+        json!("5"),
+    ] {
         assert!(
             sum(&rows(vec![bad.clone()]), &of)
                 .unwrap_err()
                 .0
-                .starts_with("group-by (value)"),
+                .starts_with("group-by (aggregate)"),
             "{bad}"
         );
     }
-    // a sum beyond 2^53 would be rounded by the reference's double
-    assert!(sum(&rows(vec![json!(9007199254740992u64), json!(1)]), &of).is_err());
+    // the largest value that is served: 2^53 - 1, alone
+    assert_eq!(
+        sum(&rows(vec![json!(9007199254740991u64)]), &of).unwrap(),
+        json!(9007199254740991u64)
+    );
+    // the sum of the ABSOLUTE values must be below 2^53, whatever the order they are added in: values that cancel are refused too
+    for values in [
+        vec![json!(9007199254740991u64), json!(1)],
+        vec![json!(1), json!(-1), json!(9007199254740991u64)],
+        vec![json!(9007199254740991u64), json!(-9007199254740991i64)],
+        vec![json!(5000000000000000i64), json!(-5000000000000000i64)],
+    ] {
+        assert!(
+            sum(&rows(values.clone()), &of)
+                .unwrap_err()
+                .0
+                .starts_with("group-by (aggregate)"),
+            "{values:?}"
+        );
+    }
+    // and just below it they are served, in any order
+    assert_eq!(
+        sum(
+            &rows(vec![
+                json!(4000000000000000i64),
+                json!(-4000000000000000i64),
+                json!(1)
+            ]),
+            &of
+        )
+        .unwrap(),
+        json!(1)
+    );
     // the answer is a whole JSON number, as recorded (`7725000000000`)
     assert_eq!(
         serde_json::to_string(&sum(&rows(vec![json!(7725000000000.0)]), &of).unwrap()).unwrap(),
@@ -473,5 +521,30 @@ fn a_cursor_of_an_order_key_the_node_does_not_select_is_refused() {
     the_plan(
         "{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{position: AscNullsFirst}]) { edges { node { id } } pageInfo { hasNextPage } } }",
         json!({}),
+    );
+}
+
+/// Stage 1b item 11: only the join column of an active, ordinary many-to-one relation is a dimension.
+#[test]
+fn only_the_join_column_of_an_active_ordinary_relation_is_a_dimension() {
+    for key in ["formerOwnerId", "favoriteId"] {
+        let message = refused(
+            BOARD,
+            json!({"groupBy": {key: true}, "orderByForRecords": [{"position": "AscNullsFirst"}]}),
+        );
+        assert!(
+            message.starts_with("group-by (relation)"),
+            "{key}: {message}"
+        );
+    }
+    let owner = the_plan(
+        BOARD,
+        json!({"groupBy": {"ownerId": true}, "orderByForRecords": [{"position": "AscNullsFirst"}]}),
+    );
+    assert_eq!(
+        owner.dimension.kind,
+        DimensionKind::ForeignKey {
+            target: Uuid::from_u128(MEMBER)
+        }
     );
 }

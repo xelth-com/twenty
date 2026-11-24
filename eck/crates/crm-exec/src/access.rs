@@ -295,8 +295,9 @@ impl Executor<'_> {
     /// The access of a group-by (WP-070 decision 11): `OpKind::Aggregate` whether or not it selects edges. Named: the grouped key,
     /// the summed fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
     /// recorded refusal names the field; the `id` tie-break is ours and counts as an ordering, as in the list). Filtered: the
-    /// filter's. The target of a grouped join column is read only to check that its records exist: pointed at, not asked (as a
-    /// foreign key's target in a write; the column itself is the relation field's).
+    /// filter's. The target of a grouped join column is read only to check that its records exist - and what a caller may learn of them
+    /// is asked, as a read of the target's object of its own ([`Executor::require_target_readable`], stage 1b item 11), not listed as
+    /// pointed at: grouping reveals which targets exist.
     pub(crate) fn group_access(
         &self,
         object: &ObjectMetadata,
@@ -326,7 +327,7 @@ impl Executor<'_> {
             };
             used.key(object, key)?;
         }
-        let mut access = self.read_access_with(
+        self.read_access_with(
             object,
             OpKind::Aggregate,
             used,
@@ -334,14 +335,36 @@ impl Executor<'_> {
             filter_value,
             filter_fields,
             tie_break,
-        )?;
-        if let crm_core::group_by::DimensionKind::ForeignKey { target } = plan.dimension.kind {
-            let target = self.object_of(target)?;
-            access
-                .pointed_at
-                .push(self.object_use(target, Used::default(), Vec::new())?);
+        )
+    }
+
+    /// Item 11: the caller of a group-by on a join column must be allowed to read the target's object (the grouped answer, and the
+    /// check that every target is live, tell which targets exist). Asked as a read of that object, before the first store call; with no
+    /// gate everything is open. What the recordings do not settle - a caller who may not read it - is refused by name.
+    pub(crate) fn require_target_readable(&self, target: Uuid, key: &str) -> Result<(), ExecError> {
+        if self.gate.is_none() {
+            return Ok(());
         }
-        Ok(access)
+        let object = self.object_of(target)?;
+        let probe = Access {
+            kind: OpKind::Read,
+            many: false,
+            root: Some(self.object_use(object, Used::default(), Vec::new())?),
+            related: Vec::new(),
+            scope: Vec::new(),
+            written: Vec::new(),
+            written_relations: Vec::new(),
+            crossings: Vec::new(),
+            ordered_through: Vec::new(),
+            pointed_at: Vec::new(),
+        };
+        match self.decide(&probe)? {
+            Gated::Open => Ok(()),
+            _ => unsupported(format!(
+                "group-by (relation): the join column `{key}` groups by which `{}` records exist, and the caller may not read that object: no recording shows the answer",
+                object.name_singular
+            )),
+        }
     }
 
     /// The access of a find-one.

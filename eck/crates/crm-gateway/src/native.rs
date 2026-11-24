@@ -290,6 +290,7 @@ impl Native {
                 withheld,
                 viewer_scoped: HashSet::new(),
                 text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+                group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
             },
             unserved,
             writes: None,
