@@ -47,6 +47,16 @@ fn workspace() -> WorkspaceMetadata {
         {"id": "2", "value": "MEETING", "label": "Meeting", "position": 1},
         {"id": "3", "value": "CUSTOMER", "label": "Customer", "position": 2}
     ]));
+    let mut score = field("score", FieldType::Rating);
+    score.options = Some(json!([
+        {"id": "1", "value": "RATING_1", "label": "1", "position": 0},
+        {"id": "2", "value": "RATING_2", "label": "2", "position": 1}
+    ]));
+    let mut traits = field("traits", FieldType::MultiSelect);
+    traits.options = Some(json!([
+        {"id": "1", "value": "CURIOUS", "label": "Curious", "position": 0},
+        {"id": "2", "value": "FRIENDLY", "label": "Friendly", "position": 1}
+    ]));
     // stage 1b item 11: the generated join keys of an inactive relation and of a morph relation's tail are no dimensions
     let mut former_owner = to_one("formerOwner", MEMBER);
     former_owner.is_active = false;
@@ -66,6 +76,14 @@ fn workspace() -> WorkspaceMetadata {
             field("position", FieldType::Position),
             field("amount", FieldType::Currency),
             field("probability", FieldType::Number),
+            field("flag", FieldType::Boolean),
+            score,
+            field("token", FieldType::Uuid),
+            field("facts", FieldType::Array),
+            traits,
+            field("createdBy", FieldType::Actor),
+            field("phones", FieldType::Phones),
+            field("address", FieldType::Address),
             field("closeDate", FieldType::DateTime),
             field("createdAt", FieldType::DateTime),
             field("deletedAt", FieldType::DateTime),
@@ -287,14 +305,15 @@ fn everything_else_is_refused_by_name_with_its_reason() {
     let cases = [
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}, {name: true}]) { totalCount } }", "group-by (dimensions)"),
         ("{ opportunitiesGroupBy(groupBy: []) { totalCount } }", "group-by (dimensions)"),
-        ("{ opportunitiesGroupBy(groupBy: [{name: true}]) { totalCount } }", "group-by (dimension)"),
+        ("{ opportunitiesGroupBy(groupBy: [{position: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{closeDate: {granularity: DAY, timeZone: \"UTC\"}}]) { totalCount } }", "group-by (date)"),
         ("{ opportunitiesGroupBy(groupBy: [{owner: {name: {firstName: true}}}]) { totalCount } }", "group-by (relation)"),
-        ("{ opportunitiesGroupBy(groupBy: [{amount: {amountMicros: true}}]) { totalCount } }", "group-by (dimension)"),
+        ("{ opportunitiesGroupBy(groupBy: [{amount: true}]) { totalCount } }", "group-by (dimension)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: {unnest: true}}]) { totalCount } }", "group-by (dimension)"),
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{stage: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countEmptyName } }", "group-by (aggregate)"),
-        ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { avgProbability } }", "group-by (aggregate)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderBy: [{name: AscNullsFirst}]) { totalCount } }", "group-by (group-order)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesAmount } }", "group-by (aggregate)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countTrueFlag } }", "group-by (aggregate)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesCloseDate } }", "group-by (aggregate)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], viewId: \"20202020-0000-4000-8000-000000000001\") { totalCount } }", "group-by (view)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: -2) { totalCount } }", "group-by (offset)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { edges { node { id } } } }", ""),
@@ -546,5 +565,412 @@ fn only_the_join_column_of_an_active_ordinary_relation_is_a_dimension() {
         DimensionKind::ForeignKey {
             target: Uuid::from_u128(MEMBER)
         }
+    );
+}
+
+// ---- stage 2a, item 16: every dimension kind the stored form can give exactly ---------------------------------------------------------
+
+fn data(value: Value) -> Data {
+    value.as_object().unwrap().clone()
+}
+
+/// The groupBy argument, its row, and the raw value the reference gives (rule 5, decision 7).
+fn kinds() -> Vec<(Value, Value, Value)> {
+    vec![
+        (
+            json!({"name": true}),
+            json!({"name": "Acme"}),
+            json!("Acme"),
+        ),
+        (json!({"name": true}), json!({"name": ""}), json!("")),
+        (json!({"name": true}), json!({"name": null}), json!(null)),
+        (
+            json!({"probability": true}),
+            json!({"probability": 42.5}),
+            json!(42.5),
+        ),
+        (json!({"flag": true}), json!({"flag": false}), json!(false)),
+        (
+            json!({"score": true}),
+            json!({"score": "RATING_2"}),
+            json!("RATING_2"),
+        ),
+        (
+            json!({"token": true}),
+            json!({"token": "20202020-0687-4c41-b707-ed1bfca972a7"}),
+            json!("20202020-0687-4c41-b707-ed1bfca972a7"),
+        ),
+        (
+            json!({"facts": true}),
+            json!({"facts": ["a", "b", "c"]}),
+            json!(["a", "b", "c"]),
+        ),
+        (
+            json!({"traits": true}),
+            json!({"traits": ["CURIOUS", "FRIENDLY"]}),
+            json!("{CURIOUS,FRIENDLY}"),
+        ),
+        (
+            json!({"traits": true}),
+            json!({"traits": ["ONE", "ONE"]}),
+            json!("{ONE,ONE}"),
+        ),
+        (
+            json!({"amount": {"amountMicros": true}}),
+            json!({"amount": {"amountMicros": 75000000000i64, "currencyCode": "USD"}}),
+            json!("75000000000"),
+        ),
+        (
+            json!({"amount": {"amountMicros": true}}),
+            json!({"amount": {"amountMicros": -5.0, "currencyCode": "USD"}}),
+            json!("-5"),
+        ),
+        (
+            json!({"amount": {"currencyCode": true}}),
+            json!({"amount": {"amountMicros": 5, "currencyCode": "USD"}}),
+            json!("USD"),
+        ),
+        (
+            json!({"createdBy": {"source": true}}),
+            json!({"createdBy": {"source": "MANUAL", "name": "Tim"}}),
+            json!("MANUAL"),
+        ),
+        (
+            json!({"createdBy": {"name": true}}),
+            json!({"createdBy": {"source": "MANUAL", "name": ""}}),
+            json!(""),
+        ),
+        (
+            json!({"phones": {"primaryPhoneCallingCode": true}}),
+            json!({"phones": {"primaryPhoneCallingCode": "+43"}}),
+            json!("+43"),
+        ),
+        (
+            json!({"address": {"addressCity": true}}),
+            json!({"address": {"addressCity": null}}),
+            json!(null),
+        ),
+    ]
+}
+
+#[test]
+fn every_dimension_kind_the_stored_form_can_give_exactly_is_planned_and_valued() {
+    for (group_by, row, expected) in kinds() {
+        let plan = the_plan(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        let value = dimension_value(&plan.dimension, &data(row.clone()))
+            .unwrap_or_else(|e| panic!("{group_by}: {}", e.0));
+        assert_eq!(value, expected, "{group_by} of {row}");
+    }
+}
+
+#[test]
+fn what_the_stored_form_cannot_give_exactly_is_refused_by_name() {
+    // a plan that is refused: a field the recordings do not settle, or whose raw form the store cannot make
+    for group_by in [
+        json!({"id": true}),
+        json!({"position": true}),
+        json!({"address": {"addressLat": true}}),
+        json!({"address": {"addressLng": true}}),
+        json!({"createdBy": {"context": true}}),
+        json!({"phones": {"additionalPhones": true}}),
+        json!({"amount": {"amountMicros": true, "currencyCode": true}}),
+        json!({"amount": {"nope": true}}),
+        json!({"amount": true}),
+    ] {
+        let message = refused(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        assert!(message.starts_with("group-by ("), "{group_by}: {message}");
+    }
+    // a value: a bigint that is no exact integer, a list that is empty, an option that is no bare word
+    for (group_by, row) in [
+        (
+            json!({"amount": {"amountMicros": true}}),
+            json!({"amount": {"amountMicros": 1.5}}),
+        ),
+        (
+            json!({"amount": {"amountMicros": true}}),
+            json!({"amount": {"amountMicros": 9007199254740992i64}}),
+        ),
+        (json!({"traits": true}), json!({"traits": ["A B"]})),
+        (json!({"traits": true}), json!({"traits": ["NULL"]})),
+        (json!({"traits": true}), json!({"traits": []})),
+        (json!({"facts": true}), json!({"facts": []})),
+    ] {
+        let plan = the_plan(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        let e = dimension_value(&plan.dimension, &data(row.clone())).unwrap_err();
+        assert!(
+            e.0.starts_with("group-by (value)"),
+            "{group_by} of {row}: {}",
+            e.0
+        );
+    }
+    // a null list: the store does not tell it from an empty one, so the grouping depends on what it cannot know
+    for group_by in [json!({"traits": true}), json!({"facts": true})] {
+        let plan = the_plan(FIGURES, json!({"groupBy": group_by.clone(), "limit": 5}));
+        let rows = vec![data(json!({"id": "a", "traits": null, "facts": null}))];
+        let e = group_rows(&plan, rows).unwrap_err();
+        assert!(e.0.starts_with("group-by (value)"), "{group_by}: {}", e.0);
+    }
+}
+
+// ---- item 17: the order of the groups ----------------------------------------------------------------------------------------------
+
+fn rows_of_names(names: &[Option<&str>]) -> Vec<Data> {
+    names
+        .iter()
+        .enumerate()
+        .map(|(i, n)| data(json!({"id": i.to_string(), "name": n, "probability": i})))
+        .collect()
+}
+
+fn values(groups: &[Group]) -> Vec<Value> {
+    groups.iter().map(|g| g.value.clone()).collect()
+}
+
+#[test]
+fn the_groups_are_ordered_as_text_by_the_reference_collation_with_the_null_group_where_the_word_says(
+) {
+    let rows = rows_of_names(&[
+        Some("cherry"),
+        None,
+        Some("Banana"),
+        Some("apple"),
+        Some(""),
+        Some("Banana"),
+    ]);
+    for (word, expected) in [
+        (
+            "AscNullsFirst",
+            json!([null, "", "apple", "Banana", "cherry"]),
+        ),
+        (
+            "AscNullsLast",
+            json!(["", "apple", "Banana", "cherry", null]),
+        ),
+        (
+            "DescNullsFirst",
+            json!([null, "cherry", "Banana", "apple", ""]),
+        ),
+        (
+            "DescNullsLast",
+            json!(["cherry", "Banana", "apple", "", null]),
+        ),
+    ] {
+        let plan = the_plan(
+            FIGURES,
+            json!({"groupBy": {"name": true}, "orderBy": [{"name": word}], "limit": 10}),
+        );
+        let groups = group_rows(&plan, rows.clone()).unwrap();
+        assert_eq!(Value::Array(values(&groups)), expected, "{word}");
+    }
+}
+
+#[test]
+fn a_cut_is_served_only_where_the_order_decides_it() {
+    let rows = rows_of_names(&[Some("c"), Some("a"), Some("b"), Some("d")]);
+    let plan = the_plan(
+        FIGURES,
+        json!({"groupBy": {"name": true}, "orderBy": [{"name": "AscNullsFirst"}], "limit": 2}),
+    );
+    let groups = group_rows(&plan, rows.clone()).unwrap();
+    assert_eq!(Value::Array(values(&groups)), json!(["a", "b"]));
+    // ordered by the number of rows: a, b, c, d one row each: tied at the cut
+    let plan = the_plan(
+        FIGURES,
+        json!({"groupBy": {"name": true}, "orderBy": [{"aggregate": {"totalCount": "DescNullsLast"}}], "limit": 2}),
+    );
+    assert!(group_rows(&plan, rows)
+        .unwrap_err()
+        .0
+        .starts_with("group-by (cut)"));
+}
+
+#[test]
+fn the_orders_that_are_not_recorded_are_refused_by_name() {
+    for order_by in [
+        json!([{"flag": "AscNullsFirst"}]),
+        json!([{"name": "Sideways"}]),
+        json!([{"nope": "AscNullsFirst"}]),
+        json!([{"aggregate": {"sumNope": "AscNullsFirst"}}]),
+        json!([{"aggregate": {"sumProbability": "AscNullsFirst"}}]),
+    ] {
+        let message = refused(
+            FIGURES,
+            json!({"groupBy": {"name": true}, "orderBy": order_by.clone(), "limit": 5}),
+        );
+        assert!(
+            message.starts_with("group-by (group-order)"),
+            "{order_by}: {message}"
+        );
+    }
+}
+
+// ---- item 18: the other aggregates --------------------------------------------------------------------------------------------------
+
+const ALL: &str = "query A($groupBy: [OpportunityGroupByInput!]!, $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy limit: $limit) { groupByDimensionValues totalCount countUniqueValuesName countEmptyName countNotEmptyName percentageEmptyName percentageNotEmptyName countEmptyAmount minProbability maxProbability avgProbability sumProbability minAmountAmountMicros maxAmountAmountMicros avgAmountAmountMicros minScore avgScore minCloseDate maxCreatedAt } }";
+
+#[test]
+fn the_count_and_percentage_family_unique_values_min_max_and_avg_are_planned() {
+    let plan = the_plan(ALL, json!({"groupBy": {"stage": true}, "limit": 5}));
+    assert_eq!(plan.items.len(), 19);
+}
+
+fn metric(name: &str) -> Metric {
+    let ws = workspace();
+    let object = ws.object_by_id(Uuid::from_u128(OPPORTUNITY)).unwrap();
+    metric_of(object, name)
+        .unwrap_or_else(|e| panic!("{name}: {}", e.0))
+        .unwrap_or_else(|| panic!("{name} is not an aggregate"))
+}
+
+fn values_of(key: &str, values: Vec<Value>) -> Vec<Data> {
+    values
+        .into_iter()
+        .map(|v| data(json!({ key: v })))
+        .collect()
+}
+
+#[test]
+fn averages_extremes_counts_and_percentages_are_made_from_the_rows_of_a_group() {
+    let numbers = |v: Vec<Value>| values_of("probability", v);
+    assert_eq!(
+        metric_value(
+            &metric("avgProbability"),
+            &numbers(vec![json!(1), json!(2)])
+        )
+        .unwrap(),
+        json!(1.5)
+    );
+    assert_eq!(
+        metric_value(
+            &metric("avgProbability"),
+            &numbers(vec![json!(1), json!(2), json!(3), json!(null)])
+        )
+        .unwrap(),
+        json!(2)
+    );
+    assert_eq!(
+        metric_value(&metric("avgProbability"), &numbers(vec![json!(null)])).unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        metric_value(
+            &metric("minProbability"),
+            &numbers(vec![json!(4.5), json!(-2.25), json!(null)])
+        )
+        .unwrap(),
+        json!(-2.25)
+    );
+    assert_eq!(
+        metric_value(
+            &metric("maxProbability"),
+            &numbers(vec![json!(4.5), json!(-2.25)])
+        )
+        .unwrap(),
+        json!(4.5)
+    );
+    // `avg` is as exact as `sum`: a value with a fraction is refused, and a currency's quotient must be whole
+    for rows in [vec![json!(0.5), json!(1)], vec![json!(9007199254740992i64)]] {
+        let e = metric_value(&metric("avgProbability"), &numbers(rows)).unwrap_err();
+        assert!(e.0.starts_with("group-by (aggregate)"), "{}", e.0);
+    }
+    let amounts = |v: Vec<i64>| -> Vec<Data> {
+        v.into_iter()
+            .map(|m| data(json!({"amount": {"amountMicros": m, "currencyCode": "USD"}})))
+            .collect()
+    };
+    assert_eq!(
+        metric_value(&metric("avgAmountAmountMicros"), &amounts(vec![1000, 2000])).unwrap(),
+        json!(1500)
+    );
+    assert_eq!(
+        metric_value(&metric("avgAmountAmountMicros"), &amounts(vec![1000, 2001])).unwrap(),
+        json!(1500.5)
+    );
+    let e = metric_value(&metric("avgAmountAmountMicros"), &amounts(vec![1, 1, 2])).unwrap_err();
+    assert!(e.0.starts_with("group-by (aggregate)"), "{}", e.0);
+    assert_eq!(
+        metric_value(&metric("minAmountAmountMicros"), &amounts(vec![7, 3, 5])).unwrap(),
+        json!(3)
+    );
+    // a date-time extreme is shown to the millisecond, a RATING's is null
+    let dates = values_of(
+        "closeDate",
+        vec![
+            json!("2026-11-20T17:05:34.240123Z"),
+            json!("2026-11-18T09:00:00.000000Z"),
+            json!(null),
+        ],
+    );
+    assert_eq!(
+        metric_value(&metric("minCloseDate"), &dates).unwrap(),
+        json!("2026-11-18T09:00:00.000Z")
+    );
+    assert_eq!(
+        metric_value(&metric("maxCloseDate"), &dates).unwrap(),
+        json!("2026-11-20T17:05:34.240Z")
+    );
+    // a RATING is the number of its option (the recordings of every rating field: RATING_4 is 4), null where no row has one
+    let scores = values_of(
+        "score",
+        vec![
+            json!("RATING_2"),
+            json!("RATING_5"),
+            json!(null),
+            json!("RATING_2"),
+        ],
+    );
+    assert_eq!(
+        metric_value(&metric("minScore"), &scores).unwrap(),
+        json!(2)
+    );
+    assert_eq!(
+        metric_value(&metric("maxScore"), &scores).unwrap(),
+        json!(5)
+    );
+    assert_eq!(
+        metric_value(&metric("avgScore"), &scores).unwrap(),
+        json!(3)
+    );
+    let pair = values_of("score", vec![json!("RATING_1"), json!("RATING_2")]);
+    assert_eq!(
+        metric_value(&metric("avgScore"), &pair).unwrap(),
+        json!(1.5)
+    );
+    let none = values_of("score", vec![json!(null)]);
+    assert_eq!(
+        metric_value(&metric("minScore"), &none).unwrap(),
+        Value::Null
+    );
+    let thirds = values_of(
+        "score",
+        vec![json!("RATING_1"), json!("RATING_1"), json!("RATING_2")],
+    );
+    let e = metric_value(&metric("avgScore"), &thirds).unwrap_err();
+    assert!(e.0.starts_with("group-by (aggregate)"), "{}", e.0);
+    // the count family: a row is empty when its columns are null or an empty text
+    let names = values_of("name", vec![json!("a"), json!("a"), json!(""), json!(null)]);
+    assert_eq!(
+        metric_value(&metric("countEmptyName"), &names).unwrap(),
+        json!(2)
+    );
+    assert_eq!(
+        metric_value(&metric("countNotEmptyName"), &names).unwrap(),
+        json!(2)
+    );
+    assert_eq!(
+        metric_value(&metric("countUniqueValuesName"), &names).unwrap(),
+        json!(1)
+    );
+    assert_eq!(
+        metric_value(&metric("percentageEmptyName"), &names).unwrap(),
+        json!(0.5)
+    );
+    assert_eq!(
+        metric_value(
+            &metric("percentageNotEmptyName"),
+            &values_of("name", vec![json!("a")])
+        )
+        .unwrap(),
+        json!(1)
     );
 }
