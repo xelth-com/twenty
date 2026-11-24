@@ -11,6 +11,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ECK } from './lib.mjs';
+import { loadIntrospection, columnsOf } from './groupby-verdict.mjs';
 
 const TWIN = fileURLToPath(new URL('./groupby-twin.mjs', import.meta.url));
 const CASE = 'fe.01.OpportunitiesGroupByAggregates.admin';
@@ -140,4 +141,12 @@ test('item 6: an equal case whose data moved is void, not equal', async () => {
   assert.notEqual(r.code, 0, r.out);
   assert.equal(r.report?.frontend?.equal, 0, r.out);
   assert.equal(r.report?.frontend?.void, 1, r.out);
+});
+
+test('item 6: a digest column is a value of the record: the signed url of a file is not (it changes with every read)', () => {
+  const intro = loadIntrospection(path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json'));
+  const columns = columnsOf(intro, 'EckProbe');
+  assert.match(columns, /fFiles { fileId/);
+  assert.doesNotMatch(columns, /fFiles {[^}]*url/);
+  assert.match(columnsOf(intro, 'Opportunity'), /amount { amountMicros currencyCode }/);
 });

@@ -50,7 +50,8 @@ export const columnsOf = (intro, typeName) => {
     if (n?.kind !== 'OBJECT' || /Connection$/.test(n.name)) continue;
     const sub = intro.types.get(n.name);
     if ((sub?.fields ?? []).some((x) => x.name === 'id')) continue; // a relation: its target is another object
-    const leaves = (sub?.fields ?? []).filter((x) => !x.args?.length && leaf(x.type)).map((x) => x.name);
+    // a file's url is signed afresh on every read: it moves by itself, and is not a value of the record
+    const leaves = (sub?.fields ?? []).filter((x) => !x.args?.length && leaf(x.type) && !(n.name === 'FileObject' && x.name === 'url')).map((x) => x.name);
     if (leaves.length) out.push(`${f.name} { ${leaves.join(' ')} }`);
   }
   return out.join(' ');
