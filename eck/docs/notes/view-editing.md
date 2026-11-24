@@ -988,3 +988,15 @@ The reviewer who held called every round-3 finding resolved and left three small
 ### C. The self-check before the libraries' guards
 
 **The tool check before**: `ECK_PERM_LOCAL=1 node view-live-twin.mjs --self-check` (and the same with `ECK_REFERENCE=http://127.0.0.1:3411`) died with perm-lib's guard ("ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off") before any fixture ran - its static import ran the guard first. **The fix**: `perm-lib.mjs` is loaded by a dynamic import after the self-check; the libraries the self-check uses import nothing guarded. After: four `ok` in both environments and in a plain one; a real run with `ECK_PERM_LOCAL=1` still stops on the guard before anything is sent or made.
+
+### The final runs of stage 6 (after `cargo clean -p` for every workspace crate; each build under `HOLD`; our gateway on `127.0.0.1:3482`, its listener checked by process id before the twin ran)
+
+| run | expected | now |
+|---|---|---|
+| "fails before" (merged sources, only the new tests) | each new test fails | A: the LF document forwarded with an upstream; B: the opening comment sent after the cut and after the deadline; C: the self-check died on perm-lib's guard in both of the reviewer's environments |
+| tests of `crm-gateway`, one target at a time | all pass | lib 67 (2 new), `routing` 8 (1 new), `identity` 14, `view_writes` 16, `commands` 1, `frontend` 5, `native` 18, `proxy` 14, `record` 11, `state` 6, `writes` 5 |
+| `cargo fmt --all -- --check`; `clippy -p crm-gateway --all-targets -D warnings` | clean | clean |
+| `--self-check` with `ECK_PERM_LOCAL=1`, and with it plus `ECK_REFERENCE=http://127.0.0.1:3411` | four verdicts right | 4 `ok`, exit 0, in both |
+| twin against our gateway (port 3482) | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins |
+
+No browser run, no live twin, nothing on the reference. The session was cut off by the account's usage limit after the twin had finished; the results above are read from its logs, nothing was run again.
