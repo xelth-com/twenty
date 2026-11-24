@@ -392,3 +392,47 @@ the `key` caller (not run: no credential at ours) and the REST cases. The 24 fro
 `(value)` 5, `(selection)` 4 (1b: dimension 245, date 129, aggregate 87, relation 43, cut 30, group-order 27, dimensions 21, view 18,
 records-order 5, selection 4). `(cut)` grew from 30 to 77 because the dimensions that were refused as `(dimension)` are now planned and meet the
 undecided cut (more groups than `limit`, no `orderBy`): that is decision 3 at work, not a regression.
+
+### The live twin, and every number
+
+The tunnel to the reference answered again before the end (`/client-config` 200). The twin was run live: `--cases all`, 45 requests a minute,
+the reference at 127.0.0.1:3411 and our gateway (the debug build of this branch at its final sources, copied out of the shared target
+directory while `HOLD` was held) on 127.0.0.1:3485 over a fresh copy of the base (`wp070r-3`, `ECK_CRM_STARTUP=on`), a key of ours with the Admin
+role for the `key` caller, reads only: **891 requests to the reference, 0 retries, 0 failed sign-ins, every session signed out; 0 different, 0
+void, 0 credential failures, 0 not run, 0 drifted; digests of the 12 objects (now also those the filters and orders reach) read whole before
+and after: none moved; the 24 frontend cases served and equal.**
+
+| class | equal | refused by name | different | (stage 1b live: equal / refused) |
+|---|---|---|---|---|
+| the 24 frontend replays | **24** | 0 | **0** | 24 / 0 |
+| A (118) | 26 | 92 | 0 | 19 / 99 |
+| B (205) | 143 | 62 | 0 | 28 / 177 |
+| C (380) | 163 | 217 | 0 | 75 / 305 |
+| D (60) | 10 | 50 | 0 | 10 / 50 |
+
+342 of 763 equal (1b: 132); 421 refused by name. The refusals by reason, against 1b's: `group-by (dimension)` 18 (245), `(date)` 129 (129),
+`(aggregate)` 46 (87), `(relation)` 43 (43), `(cut)` 87 (30), `(group-order)` 18 (27), `(dimensions)` 21 (21), `(view)` 18 (18), `(records-order)` 10 (5),
+`(value)` 5 (new), `(selection)` 4 (4); no reference configured for REST 10; an object not imported 5; the list's filter refusals 5, the duplicate
+root and the parse error 1 each. **Which refusals became answers, and why:** 227 fewer dimension refusals (5 of them are now `(value)` refusals; the rest became answers: equal, or
+`(cut)`: a TEXT, a composite part or a NUMBER grouping with more groups than `limit` and no `orderBy` is planned now and meets the undecided cut,
+which is why `(cut)` grew by 57), 41 fewer aggregate refusals (the count and percentage family, `countUniqueValues`, `min`, `max`, `avg` of the
+served kinds), 9 fewer group-order refusals (`orderBy` on the dimension and on `totalCount` or a selected aggregate), and 7 more equal answers of class A, the
+reference's own refusals now answered word for word for dimensions that are served. What is left in `(dimension)` / `(value)` /
+`(aggregate)` / `(group-order)` / `(records-order)` is the 18 + 5 + 46 + 18 + 10 above: the dimensions the stored form cannot give (`addressLat` /
+`addressLng`, a null list, a bigint that is no integer, `id`, `position`, RICH_TEXT, RAW_JSON, FILES), the full aggregate selections that
+include a field of several columns, a list, a JSON field or a non-integer number, the order sentences of rule 19 (stage 2c), the orders by an
+aggregate that is not selected and the records ordered by other keys than `position` (a later stage).
+
+**Other runs.** The tests of the three crates, every target (crm-core lib 187, `document_fixtures` 3; crm-exec lib 2, `exec` 46 (1 ignored),
+`group_by` 15, `phone_golden` 2, `write` 30, `store_calls` 1; crm-gateway lib 67 and every target of 1b): 0 failed; `node --test` of the two tool test
+files 42; `cargo fmt --all -- --check` (by `rustfmt --check` of the changed files at the end) and `clippy -p crm-core -p crm-exec -p crm-gateway
+--all-targets -D warnings`: clean; the fork guard OK. The store-call net on a fresh copy: **4,663 cases, 2,665 equal to the recording (1b: 2,658),
+0 wrong**; answered 2,113 (+5), the rest as before except unsupported by the engine 1,341 (-7).
+
+### Left open after stage 2a
+
+* Dates and time zones, two dimensions (stage 2b); `viewId`, an unknown field in a node or `pageInfo`, the validation sentences of rules 4 and 19
+  (stage 2c). The records ordered by a key other than `position` (10 cases), and `orderBy` on an aggregate that is not selected (two recordings).
+* `avg` of a currency or of a rating is served only where the quotient is a terminating decimal; the reference's decimal division of any other
+  quotient needs a recording of its scale. `countUniqueValues` of a DATE_TIME needs the microseconds, which the import (through the API) does not have.
+* A document with a group-by root and a root answered by a validation error is refused by name; what the reference answers for the pair is not recorded.
