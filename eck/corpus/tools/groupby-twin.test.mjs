@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ECK } from './lib.mjs';
-import { loadIntrospection, columnsOf, digestOf } from './groupby-verdict.mjs';
+import { loadIntrospection, columnsOf, digestOf, objectsOfCase } from './groupby-verdict.mjs';
 
 const TWIN = fileURLToPath(new URL('./groupby-twin.mjs', import.meta.url));
 const CASE = 'fe.01.OpportunitiesGroupByAggregates.admin';
@@ -51,8 +51,8 @@ const stub = ({ answer, digest }) => {
 const rows = (n) => ({ status: 200, body: { data: { opportunities: { totalCount: n, edges: Array.from({ length: n }, (_, i) => ({ node: { id: `id-${i}`, name: 'n' } })), pageInfo: { hasNextPage: false, endCursor: null } } } } });
 
 /** Runs the twin on the one frontend case against the two stubs. Resolves { code, out, report }. */
-const run = async ({ reference = {}, ours = {} }) => {
-  const rec = recording();
+const run = async ({ reference = {}, ours = {}, caseId = CASE, all = false, noOursKey = false, recordings = null }) => {
+  const rec = caseId === CASE ? recording() : { response: { status: 200, body: { data: {} } } };
   const sameAnswer = () => ({ status: rec.response.status, body: rec.response.body });
   const r = await stub({ answer: reference.answer ?? sameAnswer, digest: reference.digest ?? (() => rows(3)) });
   const o = await stub({ answer: ours.answer ?? sameAnswer, digest: () => rows(3) });
@@ -61,8 +61,8 @@ const run = async ({ reference = {}, ours = {} }) => {
   fs.writeFileSync(key, 'dummy');
   const reportFile = path.join(dir, 'report.json');
   try {
-    const child = spawn(process.execPath, [TWIN, '--key-file', key, '--ours-key-file', key, '--reference', `http://127.0.0.1:${r.port}`, '--ours', `http://127.0.0.1:${o.port}`,
-      '--cases', 'frontend', '--only', CASE, '--per-minute', '55', '--min-gap-ms', '0', '--digest-pages', '3', '--report', reportFile], { env: { ...process.env, ECK_TWIN_HIT_FILE: path.join(dir, 'hits.log') } });
+    const child = spawn(process.execPath, [TWIN, '--key-file', key, ...(noOursKey ? [] : ['--ours-key-file', key]), '--reference', `http://127.0.0.1:${r.port}`, '--ours', `http://127.0.0.1:${o.port}`,
+      '--cases', all ? 'all' : 'frontend', '--only', caseId, '--per-minute', '55', '--min-gap-ms', '0', '--digest-pages', '3', '--report', reportFile, ...(recordings ? ['--recordings', recordings] : [])], { env: { ...process.env, ECK_TWIN_HIT_FILE: path.join(dir, 'hits.log') } });
     let out = '';
     child.stdout.on('data', (c) => { out += c; });
     child.stderr.on('data', (c) => { out += c; });
@@ -158,4 +158,73 @@ test('item 6: the digest does not see the signed url the reference puts on a fil
   const two = await digestOf({ plural: 'eckProbes', intro, readPage: async () => page('two') });
   assert.equal(one.ok, true);
   assert.equal(one.sha256, two.sha256);
+});
+
+// ---- stage 2a, items 12 to 14 ----------------------------------------------------------------------------------------------------------
+
+const A_CASE = 'filter.stage.in.empty'; // recorded class A (a validation error), the opportunities, as admin
+const succeeds = () => ({ status: 200, body: { data: { opportunitiesGroupBy: [{ totalCount: 3, groupByDimensionValues: ['NEW'] }] } } });
+const intro = () => loadIntrospection(path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json'));
+const recorded = (part, id) => JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'group-by', part, `${id}.json`), 'utf8'));
+
+test('item 12: a case recorded as class A whose LIVE answer reads rows gets its digest: moved data is void, not equal', async () => {
+  const moving = (plural, n) => rows(n === 1 ? 3 : 4);
+  const r = await run({ caseId: A_CASE, all: true, reference: { answer: succeeds, digest: moving }, ours: { answer: succeeds } });
+  assert.notEqual(r.code, 0, r.out);
+  assert.deepEqual(r.report?.movedCases, [A_CASE], r.out);
+  assert.equal(r.report?.tally?.A?.equal ?? 0, 0, r.out);
+});
+
+test('item 12: a class A case whose live answer is an error reads nothing: the object may move, the case stays equal', async () => {
+  const moving = (plural, n) => rows(n === 1 ? 3 : 4);
+  const fails = () => ({ status: 200, body: { data: { opportunitiesGroupBy: null }, errors: [{ message: 'x', extensions: { code: 'BAD_USER_INPUT' } }] } });
+  const r = await run({ caseId: A_CASE, all: true, reference: { answer: fails, digest: moving }, ours: { answer: fails } });
+  assert.equal(r.report?.tally?.A?.equal, 1, r.out);
+  assert.deepEqual(r.report?.moved, [], r.out);
+});
+
+test('item 13: a selected case that is not run (no credential at ours), frontend or not, fails the twin', async () => {
+  const r = await run({ caseId: 'who.opp.ownerId.key', all: true, noOursKey: true });
+  assert.notEqual(r.code, 0, r.out);
+  assert.deepEqual(r.report?.notRun, ['who.opp.ownerId.key'], r.out);
+  assert.match(r.out, /FAILED: .*not run/);
+});
+
+test('item 14: the objects a case reads include those it reaches only through its filter, its orders or its grouping (arguments and variables)', () => {
+  const i = intro();
+  const filtered = objectsOfCase(i, recorded('filter', 'filter.relation.filter'));
+  assert.ok(filtered.includes('companies') && filtered.includes('opportunities'), String(filtered));
+  const q = (query, variables = {}) => ({ request: { method: 'POST', route: '/graphql', query, variables } });
+  const viaVariable = objectsOfCase(i, q('query Q($f: OpportunityFilterInput) { opportunitiesGroupBy(groupBy:[{stage:true}], filter:$f) { totalCount } }', { f: { and: [{ company: { name: { like: 'A%' } } }] } }));
+  assert.ok(viaVariable.includes('companies'), String(viaVariable));
+  const viaOrder = objectsOfCase(i, q('query Q($o: [OpportunityOrderByInput]) { opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:$o) { edges { node { id } } } }', { o: [{ company: { name: 'AscNullsFirst' } }] }));
+  assert.ok(viaOrder.includes('companies'), String(viaOrder));
+  const viaGroup = objectsOfCase(i, q('{ opportunitiesGroupBy(groupBy:[{company:{name:true}}]) { totalCount } }'));
+  assert.ok(viaGroup.includes('companies'), String(viaGroup));
+  const plain = objectsOfCase(i, q('{ opportunitiesGroupBy(groupBy:[{ownerId:true}], filter:{stage:{eq:NEW}}) { totalCount } }'));
+  assert.deepEqual(plain, ['opportunities']);
+});
+
+test('item 14: a document the digest cannot parse is not "nothing to check": it throws, and the twin voids the run', async () => {
+  assert.throws(() => objectsOfCase(intro(), { request: { method: 'POST', route: '/graphql', query: '{ opportunitiesGroupBy(groupBy:[{stage:true}]) { ...F } }' } }));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-rec-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'p'));
+    fs.writeFileSync(path.join(dir, 'twin-cases.json'), JSON.stringify({ rows: [{ part: 'p', case: 'made.up', class: 'B' }] }));
+    fs.writeFileSync(path.join(dir, 'p', 'made.up.json'), JSON.stringify({ case: 'made.up', caller: 'admin (Admin)', request: { method: 'POST', route: '/graphql', query: '{ opportunitiesGroupBy(groupBy:[{stage:true}]) { ...F } }', variables: {} }, response: { status: 200, body: { data: { opportunitiesGroupBy: [] } } } }));
+    const r = await run({ caseId: 'made.up', all: true, recordings: dir, reference: { answer: () => ({ status: 200, body: { data: { opportunitiesGroupBy: [] } } }) }, ours: { answer: () => ({ status: 200, body: { data: { opportunitiesGroupBy: [] } } }) } });
+    assert.notEqual(r.code, 0, r.out);
+    assert.equal(r.report?.void, true, r.out);
+    assert.match(r.out, /FAILED: .*VOID/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('item 14: the one recorded document that does not parse (a syntax error) reads nothing on the reference either: not void', async () => {
+  const rec = recorded('validate', 'validate.syntax');
+  const same = () => ({ status: rec.response.status, body: rec.response.body });
+  const r = await run({ caseId: 'validate.syntax', all: true, reference: { answer: same, digest: () => rows(3) }, ours: { answer: same } });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.report?.void, false, r.out);
 });

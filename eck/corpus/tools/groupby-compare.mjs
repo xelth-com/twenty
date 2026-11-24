@@ -140,6 +140,13 @@ const resolve = (v, vars, defaults) => {
   return v;
 };
 
+/** The arguments of one selection (as the parser gives them) with the variables put in: { name: value }, an absent variable left out. */
+export const resolveArgs = (argList, vars, defaults) => {
+  const args = {};
+  for (const [k, v] of argList ?? []) { const r = resolve(v, vars, defaults); if (r !== ABSENT) args[k] = r; }
+  return args;
+};
+
 /** The root fields of a document with their arguments resolved: [{ alias, name, args: {name: value} (absent ones left out), selections }]. */
 export const rootsOf = (doc, vars) => {
   const d = parseDocument(doc);

@@ -331,3 +331,22 @@ The full run was made before that decision and showed the nine as different (exi
   equal counts of stage 1 show the base had not drifted from the reference on these objects).
 * A hidden order key (an order key the answer does not show) still counts as "not told apart": the run of tied neighbours is then a set, as
   before; item 4 keeps every position the visible keys decide.
+
+## Stage 2a - the leftovers of the core-contract check round 2, then the dimensions, the group order and the aggregates
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 2a" (items 12 to 18). Each item starts from a test that failed on the code as merged.
+
+### The oracle and the routing (items 12 to 15)
+
+| item | check that failed on the merged tools | the fix |
+|---|---|---|
+| 12 | `groupby-twin.test.mjs`: a class A recording (`filter.stage.in.empty`) whose live answer, on both sides, is a successful group-by while the opportunities digest moves: merged exit 0, the case equal (the class A case digested nothing) | the twin derives the objects of EVERY case, whatever its recorded class, and digests them; `judge` counts a class A case as depending on its objects only when its LIVE answer is not an error (`liveClass`), and only the objects of dependent cases decide moved / void: a class A case answered by an error live may sit next to a moving object (a second test) |
+| 13 | the same file: a non-frontend case (`who.opp.ownerId.key`) with no credential at ours: merged exit 0 | a non-empty `notRun` is a failure line (`N selected case(s) not run`) |
+| 14 | `objectsOfCase` on `filter.relation.filter` (group by stage, filter `company.name`), on a filter given in a variable, on a relation key in `orderByForRecords` given in a variable, on a grouping through `company`: no `companies`; a document that does not parse gave `[]` | the digest also covers the objects the arguments `groupBy`, `filter`, `orderBy`, `orderByForRecords` reach through a relation key (with the variables put in; `and` / `or` / `not` followed; the arguments of nested selections too); a document the reader cannot read throws, and the case is void for the run (`what it reads is unknown`) - except where the reference's own live answer is an error as well (the one recorded syntax error, `validate.syntax`: no rows are read) |
+
+Before: `node --test groupby-twin.test.mjs` on the merged tools with the new tests: 4 of the 5 new tests fail (items 12, 13, 14 twice; the
+negative control of 12 and the syntax-error guard pass as they should). After: `groupby-twin.test.mjs` 17, `groupby-compare.test.mjs` 24, all pass.
+`objectsOfCase` over the 763 cases of classes A to D: the objects are those of 1b (companies, eckProbes, pets, opportunities, people, tasks,
+workspaceMembers, noteTargets, taskTargets, agentTurns, rockets, workflowRuns); `agentTurns` is read only by class A cases (forbidden to the
+key: its digest fails, which voids the run only if a live answer of such a case reads rows).
+The twin has a new option `--recordings <dir>` (default the contract directory) so that the tests can give it a made-up recording.
