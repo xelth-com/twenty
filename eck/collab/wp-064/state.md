@@ -90,3 +90,13 @@ chunks of a stream are sent without the cut and deadline check; older than stage
 (`eck/docs/wp/WP-064-view-editing.md`, "Stage 6"): read in `crm-gateway/src/state.rs` (the backslash branch advances two bytes) and
 `stream.rs` (`Step::Comment`, `Step::Next`). The evidence gate stays: the state replay 93 / 0 / 0 / 0 on the fresh base, with the
 merged build, before any further run writes to the reference. k3.1-pro is asked after 13:01 with brief 17.
+
+## The evidence gate of round 4: the state replay on the fresh base (2026-11-23, 12:04 to 12:16)
+
+Run by the supervisor: a copy of `wp070-store` (records imported 06:55 to 07:25, the state imported again until 11:22:56, nothing
+writing to the reference since), a gateway built from the merged stage 5 tree (`08038b9b9c`, every workspace crate cleaned before
+the build), a key issued in the copy with the Admin role, `native-state-replay.mjs` against the reference and that gateway:
+**93 equal, 0 refused, 0 forwarded, 0 different** (`FindMinimalMetadata.views` compared as sets: 5 lists, 395 rows). The copy, the
+gateway and the key were removed afterwards; the log is kept outside the repository.
+
+All work stopped at about 12:30 that day (the account's usage limit) and resumed on 2026-11-24 at 09:00.
