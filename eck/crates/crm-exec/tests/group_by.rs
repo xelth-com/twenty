@@ -982,3 +982,26 @@ fn a_join_column_is_grouped_only_by_a_caller_who_may_read_the_target() {
         assert!(audited.iter().all(|(a, _)| a.pointed_at.is_empty()));
     });
 }
+
+#[test]
+fn a_root_answered_by_a_validation_error_never_runs_beside_an_executable_root() {
+    run(async {
+        let f = fixture().await;
+        // two roots: a group-by the reference refuses (an unknown field) and a list that is executable. What the reference answers for
+        // the pair (the order of the errors, `data` of the other root) was never recorded: refused by name, before any store call.
+        for q in [
+            "{ bad: opportunitiesGroupBy(groupBy: [{nope: true}]) { totalCount } ok: opportunities { edges { node { id } } } }",
+            "{ ok: opportunitiesGroupBy(groupBy: [{stage: true}], filter: {stage: {in: [\"NEW\"]}}, limit: 1) { totalCount } bad: companiesGroupBy(groupBy: [{nope: true}]) { totalCount } }",
+            "{ ok: opportunities { edges { node { id } } } bad: companies(filter: {id: {in: [\"NEW\"]}}) { edges { node { id } } } }",
+        ] {
+            f.reset_counts();
+            match execute(&f, q, json!({})).await {
+                Err(ExecError::Unsupported(m)) => {
+                    assert!(m.contains("validation error"), "{q}: {m}");
+                }
+                other => panic!("{q}: {other:?}"),
+            }
+            assert!(f.store.reads.lock().unwrap().is_empty(), "{q}");
+        }
+    });
+}

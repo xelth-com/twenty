@@ -357,6 +357,11 @@ impl Executor<'_> {
                 self.prepare_root(record_operation, field, &variables)?,
             ));
         }
+        if prepared.len() > 1 && prepared.iter().any(|(_, p)| p.rejected()) {
+            return unsupported(
+                "several root fields in one request, one of them answered by a validation error: what the reference answers for the pair was never recorded",
+            );
+        }
         // the gate: validation answers first (a rejected request is not looked at), then permission, before any store call
         let mut gated = Vec::new();
         let mut accesses = Vec::new();
