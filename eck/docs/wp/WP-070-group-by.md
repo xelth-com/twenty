@@ -223,6 +223,20 @@ Acceptance of stage 2a: each item from a test or tool check that fails before it
 the stricter oracle: the 24 frontend cases served and equal, 0 different, the run not void, and the counts by class
 and reason showing which refusals became answers; the store-call net 0 wrong; the tests of the changed crates.
 
+## Stage 2a done (2026-11-24, merged `64ec8440b1`), and stage 2b
+
+Stage 2a: the live twin over the 763 cases gave 0 different, 0 void, 0 drifted; equal 342 (stage 1b: 132), the 24
+frontend cases equal; refused by name 421 (dimension 18, aggregate 46, group-order 18, cut 87 - the cut rose because
+more dimensions now reach decision 3). Two corrections of the observation by its own recordings: RATING `min` / `max`
+/ `avg` are the option's number (`RATING_4` gives 4), not null as rule 28 said; `countUniqueValues` of a DATE_TIME
+counts microseconds on the reference while the import holds milliseconds - refused by name.
+
+**Stage 2b** (the next worker): dates and time zones (decision 8, rules 9 to 14), two dimensions (rule 8), records
+ordered by keys other than `position` (decision 4, the list's rules), ordering by an aggregate that is not selected
+(where recorded), `avg` of a currency or a rating whose quotient does not terminate (only with a recording of the
+reference's scale). Same acceptance as 2a. **Stage 2c**: `viewId`, an unknown field in a node or `pageInfo`, the
+remaining validation sentences, who may; then the acceptance of the package by the council.
+
 ## Acceptance (of the whole package)
 
 - The live twin: 763 cases counted by class and outcome, 0 different; the must-serve lists served.
