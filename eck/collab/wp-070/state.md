@@ -63,3 +63,19 @@ exhausted (handoff 13 is the failure). k3.1-pro (handoff 12) and grok-4.7 (hando
 | A validation-answer root and an executable root still run together (F07-4, partly) | k3.1-pro | adopted -> item 15 |
 
 Next: stage 2a (`eck/docs/wp/WP-070-group-by.md`), a Sonnet worker; the four leftovers first.
+
+## Acceptance round 1 (2026-11-24, after stage 2c `3d5e903e58`; brief `handoffs/15`)
+
+Panel without the OpenAI reviewers (another session needs their week): glm-5.4 (handoff 16), k3.1-pro (17), grok-4.7
+(18) - all three **HOLD**; deepseek failed on its plan's monthly quota. No reviewer found a wrong answer of the engine.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| The browser run and a full verification on the merged tree after 2c are missing | F16-1, F17-1, grok | adopted -> stage 3 F |
+| An order key the answer does not show is treated as a tie, so reversed groups compare equal | F17-2, F18-1 | adopted -> stage 3 A |
+| The zone list rests on four sampled years and is not re-derived by a test | F16-2, F16-6, F17-3, F18-2 | adopted -> stage 3 C (a two-hour margin around every bucket boundary, the list re-derived by a test) |
+| The "of the" names of a DATE_TIME assume the database zone is UTC | F16-3 | adopted -> stage 3 C (pinned by a probe or refused) |
+| Board sorts end in refusals | F16-4 | partly: E settles the cursor of an unselected order key; SELECT / RATING / DATE / relation sorts and edge ties stay refused (recorded) |
+| The byte budget is counted after the store returned the rows | F16-5 | recorded: a streaming read is a store change |
+| The report does not name the reference; a regression to "refused" passes green | F16-7 | adopted -> stage 3 B |
+| `offsetForRecords` 0.5 | F16-8 | adopted -> stage 3 D |
