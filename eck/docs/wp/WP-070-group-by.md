@@ -194,6 +194,35 @@ Acceptance of stage 1b: each fix from a test (or a tool check) that fails before
 cases served and equal under the stricter oracle, 0 different, the other cases counted by outcome; the store-call net
 0 wrong; the tests of the changed crates; then the same reviewers.
 
+## Stage 2a - the core-contract leftovers, then the dimensions, the group order and the aggregates (2026-11-24)
+
+Round 2 of the core-contract check (handoffs 10 to 14; two reviewers answered, two were out of quota): the engine
+repairs of stage 1b are sound; build stage 2 after closing four small things. They come FIRST in stage 2a:
+
+12. A case whose LIVE reference answer reads rows gets its dependency digest whatever its recorded class (today a
+    recorded class A case digests nothing, even when the live answer has become a row-reading one).
+13. A selected case that is not run fails the twin, frontend or not.
+14. The digest also covers the objects a case reads only through its filter or its order (from the arguments and the
+    variables); a document the digest cannot parse makes the run void, never "nothing to check".
+15. A document that mixes a root answered by a validation error with an executable root is refused by name before any
+    store call (or answered in the recorded composed form, if a recording shows it).
+
+Then, from the reasons stage 1 refuses with (dimension 245, aggregate 87, group-order 27, cut 30 of the 631):
+16. **Every dimension kind of rule 4** that the stored form can give exactly (rule 5 and decision 7): TEXT, NUMBER,
+    BOOLEAN, RATING, UUID, ARRAY, MULTI_SELECT (bare words only), the sub-fields of a composite; empty versus NULL as
+    rule 6; an option without records absent (rule 7). Each kind proved by its recordings (`dims.*`).
+17. **The order of the groups** (rules 15 to 19): `orderBy` on the dimension and on an aggregate, the direction words
+    and the null placement, text by the reference's collation, SELECT as text; and with it the cuts that the order now
+    decides (decision 3).
+18. **The other aggregates** (rule 28): the count and percentage family, `countUniqueValues`, `min`, `max`, `avg`,
+    with their value types; `avg` under the same exactness rule as `sum`, or refused.
+Not in 2a: dates and time zones, two dimensions (stage 2b); `viewId`, an unknown field in a node or `pageInfo`, the
+rest of the validation answers (stage 2c).
+
+Acceptance of stage 2a: each item from a test or tool check that fails before it; the live twin over the 763 cases with
+the stricter oracle: the 24 frontend cases served and equal, 0 different, the run not void, and the counts by class
+and reason showing which refusals became answers; the store-call net 0 wrong; the tests of the changed crates.
+
 ## Acceptance (of the whole package)
 
 - The live twin: 763 cases counted by class and outcome, 0 different; the must-serve lists served.
