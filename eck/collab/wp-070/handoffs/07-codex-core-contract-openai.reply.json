@@ -1,0 +1,254 @@
+{
+  "schema_version": "1",
+  "verdict": "ADVISE",
+  "verdict_reason": "Build on stage 1 after fixes because the single root-row read is a sound foundation, but the twin can certify wrong answers and the foreign-key and numeric paths still admit unproved results.",
+  "reply_markdown": "**BUILD ON IT AFTER FIXES.** Keep the pure planner and single root-row read. Fix the comparison and run gates, constrain multi-root execution, and settle foreign-key and numeric eligibility before extending the served surface.\n\n**Q1.** An isolated SELECT root groups, counts, sums, ranks and shapes its own rows from one store result (`crm-exec/src/group_by.rs:161–251`). `crm-store/src/standalone.rs:688–754,2004–2013` opens a read-only transaction, executes with a deadline, collects results and cancels. Open, statement and timeout failures surface as store errors. Cancellation failure is logged. Grouping, capacity and window failures end the request with a named refusal. Distinct roots run separately (`crm-exec/src/lib.rs:345–401`). A grouped foreign key passes a separate liveness check, then relation shaping can null the selected scalar foreign key from a later snapshot, leaving it inconsistent with the group (`group_by.rs:199–234`, `crm-core/src/select.rs:1091–1124`). The existing write barrier covers a root-row move, not that target transition.\n\n**Q2.** Missing, null, zero, negative and fractional limits default to 50. Positive integers are honoured. An unordered group cut is refused. Offset −1 gives up to nine rows, 1.5 truncates to one, null means zero, and offsets beyond Int give empty pages under the row cap. The window tests client keys at both interior boundaries, excluding the synthetic `id` tie-break. Ten rows at offset zero form a whole page, including ties. Ordered group cuts remain unimplemented (`crm-core/src/group_by.rs:507–572,825–843,995–1038`).\n\n**Q3.** Singleton and one-element list inputs are admitted by metadata, but the join-column branch can admit inactive relations and morph tails (`crm-core/src/group_by.rs:362–375,432–500`). Unknown leaf group fields and nonexistent aggregates can be null. Unknown node, pageInfo and edge fields receive named refusals. PageInfo alone has null cursors when the group cut permits service (`group_by.rs:246–332,1043–1080`, `select.rs:397–486,588–592,1008–1036`). Root aliases and defaults work. Nested aliases and duplicate roots are refused. Distinct roots can mix an exact validation error with a store-backed answer, outside the recorded envelope (`classify.rs:221–230`, `args.rs:12–37`, `crm-exec/src/lib.rs:360–401`). Derivation checks recorded envelopes and templates. Runtime template failures become named refusals (`derive-groupby-rules.mjs:87–130`, `group_by.rs:69–121`). Combined error precedence remains unproved.\n\n**Q4.** Preparation leads to allow, deny, match-nothing or named refusal before record-table access. Explicit denials perform zero record reads. Access accounts for the dimension, sum, client `position`, filters, nodes and loaded relations. The foreign-key target is audited as `pointed_at`, which skips enforcement even though the result depends on its `id` and `deletedAt`. The query physically retrieves whole documents (`crm-exec/src/access.rs:192–239,300–342,379–424`, `crm-perm/src/enforce.rs:154–157,797–807`, `crm-exec/src/group_by.rs:167–189,276–300`).\n\n**Q5.** Missing and null values are skipped, all-null returns null, and negative integers work. Fractions and stored magnitudes above 2^53 are refused. The final integer JSON conversion is exact in the admitted range. The running bound protects one traversal. Cancellation can make another floating-point traversal disagree, and a stored `amountMicros` value carries no proof of exact import (`crm-core/src/group_by.rs:865–924`, `document.rs:301–324`).\n\n**Q6.** Synthetic probes produced false equality for a second root, strict order lost after a tie, and wrong page endpoints. A malformed 500 with partial data counted as refused (`groupby-compare.mjs:205–255,275–295,326–364`). The twin signs in, renews, retries, compares, checks drift, applies digest voids and writes its report. Auth gaps can become `not run`; exhausted HTTP failures can reach comparison; failed cleanup is logged. Weak or failed digests can count as stable, and the exit gate permits missing credentials and required refusals (`groupby-twin.mjs:93–161,183–201,220–271`). All 18 existing comparator tests and the ten-rule derivation check passed here.\n\n**Q7.** Keep planning pure and make the executable plan carry typed dimensions, aggregate and order dependencies, projected fields and a typed refusal outcome. Derive projection and Access from those dependencies. Bound bytes at the read boundary and give foreign-key validation and shaping one consistent source. After hardening the oracle, start with explicit SELECT group ordering and `totalCount` ordering, including hidden order keys and tie-boundary tests. Then widen dimensions, dates and aggregates.\n\nI read targeted ranges and selected recordings. The full prior replies, remaining code and test ranges, live twin, merged Rust suite and upstream implementation were outside this review's evidence.\n\n## Requested checks\n\n- **RC1** — Repository root, workspace-write. Run the merged twin against disposable endpoints with a required refusal, missing credential, failed digest and changed dependency. Each invalid run must fail. Four cases.\n- **RC2** — Repository root, workspace-write. Extend the executor barrier to soft-delete the grouped target between its check and relation load and repeat with target access denied. Require coherent keys or refusal and the expected table trace. Two cases.\n- **RC3** — Repository root, workspace-write. Compare local and reference NUMBER sums in both cancellation orders and replay a near-2^53 currency import with cancellation. Require parity or named refusal. Three cases.\n- **RC4** — Repository root, workspace-write. Run narrow group-by over wide rows across 64 MiB. Record peak memory at store and executor boundaries plus the refusal. Two runs.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 205},
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 245},
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 343}
+      ],
+      "claim": "A tie discards enforceable ordering constraints. One tied pair makes every group's edges unordered, and one tied group pair makes the entire group list unordered.",
+      "trigger": "An ordered answer includes a tied run and the implementation moves an item across unequal order keys or reverses a fully ordered page in another group.",
+      "evidence": [
+        {"kind": "read-code", "reference": "groupby-compare.mjs:205–255,343–364", "observation": "The classifier records a Boolean for the whole list or all record pages. The comparator sorts complete pages or matches complete sets once that Boolean is false."},
+        {"kind": "ran-command", "reference": "Inline Node probe importing classify and compare", "observation": "Positions [1,1,2] were returned as [2,1,1] and a second page with positions [1,2] was reversed. The result was class D and equal."}
+      ],
+      "verification": "Add record and aggregate-order cases that swap only tied peers, then move an item across a strict key boundary. Only the former should compare equal.",
+      "remedy": "Preserve ordering per group and per tied run. Resolve hidden keys with independent evidence or report the order coverage as unverified.",
+      "supersedes": []
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 128},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 177},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 183},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 246}
+      ],
+      "claim": "Equal pre- and post-run digest objects can represent failed, incomplete or weak reads. The twin also leaves the imported side outside its digest check.",
+      "trigger": "Both digest reads fail identically, fall back to ID-only, exhaust their page budget, or omit a dependency whose values change. An imported or local value can also differ without changing either reference digest.",
+      "evidence": [
+        {"kind": "read-code", "reference": "groupby-twin.mjs:177–201,216–220,242–254", "observation": "The digest hashes reference IDs and timestamps, falls back to IDs, returns error objects, and stops after 200 pages without requiring completion. Movement is decided by equality of these return values. Related dependencies use a fixed three-object list."},
+        {"kind": "read-code", "reference": "WP-070-group-by.md:128–131", "observation": "The specification calls for digests of the imported objects' IDs and values read."}
+      ],
+      "verification": "Use a stub to return the same digest error twice, then an ID-only result whose underlying sort value changes. Assert that neither run can certify an affected served case.",
+      "remedy": "Require complete, authenticated digests for the inputs of each served case. Tie them to the import or check both sides, derive dependency coverage from the request, and distinguish invalid evidence from actual drift.",
+      "supersedes": ["F02-9", "F03-8"]
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 133},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 161},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 227},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 263},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 271}
+      ],
+      "claim": "The twin can exit successfully with required frontend cases refused or unrun. Its credential check also misses HTTP auth failures outside two GraphQL error strings.",
+      "trigger": "A required frontend request returns a named refusal, a case lacks a usable key, or both endpoints return the same bare 401 or 403 credential response.",
+      "evidence": [
+        {"kind": "read-code", "reference": "groupby-twin.mjs:161,211–238,249–271", "observation": "Credential failures and missing tokens can become not run. The auth predicate only searches serialized GraphQL errors. The final exit condition considers differences and moved digests only."}
+      ],
+      "verification": "Run the twin against stubs for one required refusal, one missing key and a pair of bare 401s. Require failure or an explicit incomplete verdict in every run.",
+      "remedy": "Validate the expected case set and per-case allowed outcomes. Require equal for each mandatory case, and classify HTTP authentication and transport failures as invalid evidence.",
+      "supersedes": ["F02-13"]
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/crates/crm-core/src/classify.rs", "line": 221},
+        {"path": "eck/crates/crm-exec/src/lib.rs", "line": 361},
+        {"path": "eck/crates/crm-exec/src/lib.rs", "line": 376},
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 219},
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 338}
+      ],
+      "claim": "The gateway executes distinct roots together while the success comparator checks only the first root. A recorded validation error in one root can also be combined with another root's record read and response.",
+      "trigger": "A query mixes a group-by with another distinct root and the second value differs, or one root is a validation answer while another is executable.",
+      "evidence": [
+        {"kind": "read-code", "reference": "classify.rs:221–248 and crm-exec/src/lib.rs:345–401", "observation": "Duplicate names and response keys are refused. Distinct roots proceed, and validation roots are marked Open for the execution loop."},
+        {"kind": "ran-command", "reference": "Inline Node two-root and envelope probes", "observation": "Changing the second root's totalCount from 2 to 99 compared equal. Changing the value of an extra top-level extensions key also compared equal."}
+      ],
+      "verification": "Pass a valid list plus a group-by with invalid groupBy through the traced gateway. Run the comparator with matching root keys and different second-root payloads.",
+      "remedy": "Refuse mixed group-by documents until composition is proved. Require the oracle to compare every root and envelope field or explicitly reject documents outside its single-root contract.",
+      "supersedes": []
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/crates/crm-exec/src/group_by.rs", "line": 205},
+        {"path": "eck/crates/crm-exec/src/group_by.rs", "line": 234},
+        {"path": "eck/crates/crm-core/src/select.rs", "line": 1091},
+        {"path": "eck/crates/crm-exec/tests/group_by.rs", "line": 459}
+      ],
+      "claim": "A foreign-key group can expose its target ID while an edge's selected scalar key is null, because target validation and relation-based node shaping use separate reads.",
+      "trigger": "Group by a foreign key, select the scalar key and its relation on the node, then soft-delete the target after it passes the liveness check and before the node relation loads.",
+      "evidence": [
+        {"kind": "read-code", "reference": "crm-exec/src/group_by.rs:199–234,263–303 and crm-core/src/select.rs:1091–1124", "observation": "The group retains the raw key after the liveness check. A later related row with deletedAt set causes the shaper to null the selected scalar key."},
+        {"kind": "read-code", "reference": "crm-exec/tests/group_by.rs:459–505,588–624", "observation": "The concurrency test moves a SELECT-grouped root and renames a company. The join test checks an already deleted target."}
+      ],
+      "verification": "Place a write barrier immediately after check_targets returns and soft-delete the selected target. Assert that the group and returned scalar key agree or that execution refuses.",
+      "remedy": "Resolve dependency liveness once with the root projection and reuse it for the selected grouped key, or refuse the combination until a consistent read is available.",
+      "supersedes": ["F02-1"]
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/crates/crm-core/src/group_by.rs", "line": 865},
+        {"path": "eck/crates/crm-core/src/group_by.rs", "line": 908},
+        {"path": "eck/crates/crm-core/src/document.rs", "line": 319},
+        {"path": "eck/docs/notes/group-by.md", "line": 243}
+      ],
+      "claim": "The integer sum gate proves exact arithmetic for the encountered local prefixes only. This leaves a reference-order risk for NUMBER and an independent provenance risk for amountMicros imported through a rounded number.",
+      "trigger": "Signed NUMBER values cancel around 2^53 and the store and reference visit them in different orders, or the import rounds a currency amount into the admitted range.",
+      "evidence": [
+        {"kind": "read-code", "reference": "group_by.rs:865–924 and document.rs:301–324", "observation": "The loop bounds each local prefix and stored value. The currency part stores a JSON number without exact-source metadata."},
+        {"kind": "read-code", "reference": "group-by.md:243–244 and 15-group-by-observed.md:166–167,245", "observation": "The worker identifies the reference NUMBER accumulator as float8. The observed currency dimension can expose a raw decimal string beyond binary64 precision."},
+        {"kind": "ran-command", "reference": "Inline Node binary64 sum permutations", "observation": "Summing [1,-1,2^53] returned 9007199254740992. Summing [2^53,1,-1] returned 9007199254740991. This demonstrates the arithmetic risk independently of the reference execution plan."}
+      ],
+      "verification": "Replay cancellation vectors in both scan orders against an isolated reference and compare a currency vector using independently captured exact source values.",
+      "remedy": "For NUMBER, admit an order-independent exact subset such as a sum of absolute magnitudes at most 2^53 until reference arithmetic is proved. For currency, require exact source provenance or refuse cases whose inputs cannot be certified.",
+      "supersedes": ["F03-3", "F04-2", "F04-6"]
+    },
+    {
+      "severity": "blocker",
+      "locations": [
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 275},
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 330},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 233},
+        {"path": "eck/crates/crm-gateway/src/native.rs", "line": 935}
+      ],
+      "claim": "The oracle can classify a malformed or partially successful response as a valid named refusal before checking HTTP status or the refusal envelope.",
+      "trigger": "The first error carries eck_unsupported and the response also carries HTTP 500, non-null data, extra errors or an empty reason.",
+      "evidence": [
+        {"kind": "read-code", "reference": "groupby-compare.mjs:275–277,326–341 and native.rs:935–942", "observation": "The comparator keys on the first error code and returns before status checks. The native refusal format has one error, a reason and data null."},
+        {"kind": "ran-command", "reference": "Inline Node malformed refusal probe", "observation": "A 500 response with non-null group data and an eck_unsupported error was reported as refused."}
+      ],
+      "verification": "Compare the successful board fixture against a 500, a partial-data 200 and a 200 with an extra error, each carrying the unsupported code. Require different for all three.",
+      "remedy": "Recognize named refusals only after validating status, data, one-error shape and a nonempty reason.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/corpus/tools/groupby-compare.mjs", "line": 288},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 217}
+      ],
+      "claim": "For unordered pages, the comparator accepts any on-page cursor as either endpoint. A response whose pageInfo contradicts its own edge order can compare equal.",
+      "trigger": "A page of at least three edges returns a middle edge's cursor as both startCursor and endCursor.",
+      "evidence": [
+        {"kind": "read-code", "reference": "groupby-compare.mjs:288–296 and 15-group-by-observed.md:217", "observation": "The comparator replaces any on-page endpoint with a common marker. The recorded rule associates endpoints with the returned first and last edges."},
+        {"kind": "ran-command", "reference": "Inline Node unordered-page cursor probe", "observation": "Edges a, b, c with endpoints a and c compared equal to the same ordered edges with b as both endpoints."}
+      ],
+      "verification": "Compare an unordered edge permutation with consistent endpoints, then the same permutation with a middle cursor in pageInfo. Require only the first case to compare equal.",
+      "remedy": "Validate each answer's endpoints against its own edge order before normalizing allowed permutations. Use independent cursor evidence when edge cursors are absent.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-070-group-by.md", "line": 57},
+        {"path": "eck/crates/crm-exec/src/group_by.rs", "line": 167},
+        {"path": "eck/crates/crm-exec/src/lib.rs", "line": 1372},
+        {"path": "eck/crates/crm-store/src/standalone.rs", "line": 739}
+      ],
+      "claim": "The byte threshold limits served responses after allocation. It does not bound the store result or executor materialization.",
+      "trigger": "An admitted narrow query matches at most 50,000 rows whose full documents exceed 64 MiB because of wide selected or unselected fields.",
+      "evidence": [
+        {"kind": "read-code", "reference": "crm-exec/src/group_by.rs:161–197 and crm-exec/src/lib.rs:1372–1380", "observation": "SELECT data returns whole documents. The executor clones and serializes each document before checking the total after the loop."},
+        {"kind": "read-code", "reference": "crm-store/src/standalone.rs:739–754", "observation": "The transaction materializes statement outputs before returning them to the executor."}
+      ],
+      "verification": "Run a narrow query on a small number of very wide documents and measure peak resident memory and bytes returned before the capacity refusal.",
+      "remedy": "Project the planned dependencies only and enforce a byte ceiling before full store-result materialization, with the same snapshot for the capacity decision and the data used.",
+      "supersedes": ["F02-4"]
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/crates/crm-exec/src/access.rs", "line": 338},
+        {"path": "eck/crates/crm-perm/src/enforce.rs", "line": 154},
+        {"path": "eck/crates/crm-perm/src/enforce.rs", "line": 797},
+        {"path": "eck/crates/crm-exec/src/group_by.rs", "line": 276},
+        {"path": "eck/crates/crm-exec/tests/store_calls.rs", "line": 461}
+      ],
+      "claim": "Foreign-key grouping relies on target liveness under an audit-only Access entry whose justification comes from writes. The store-call net can pass without proving that a group-by caller may learn that liveness.",
+      "trigger": "A caller can read the root and its relation field while the target object is forbidden, and at least one non-null grouped key needs a target check.",
+      "evidence": [
+        {"kind": "read-code", "reference": "access.rs:338–342 and enforce.rs:154–157,797–807", "observation": "The target is recorded under pointed_at with empty field use. That entry is omitted from the enforced object list and is documented for write-time foreign keys."},
+        {"kind": "read-code", "reference": "group_by.rs:276–301 and store_calls.rs:452–471", "observation": "The lookup reads id and deletedAt and changes serve versus refusal. The net includes pointed_at when deciding which table touches are allowed."}
+      ],
+      "verification": "Replay a grouped foreign key with live and deleted targets for a role that can read the root relation but cannot read the target. Compare the reference envelopes and local table trace.",
+      "remedy": "Make target-liveness access explicit and gate the lookup unless the read-specific exception is established by recordings.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/crates/crm-core/src/document.rs", "line": 43},
+        {"path": "eck/crates/crm-core/src/group_by.rs", "line": 362},
+        {"path": "eck/crates/crm-core/src/group_by.rs", "line": 486},
+        {"path": "eck/docs/upstream/15-group-by-observed.md", "line": 344}
+      ],
+      "claim": "The join-column gate treats canonical storage eligibility as group-by eligibility. Inactive many-to-one fields and non-head morph-relation join columns can reach the served ForeignKey plan without recorded support.",
+      "trigger": "A singleton true grouping names the generated join key of an inactive relation or a non-head morph relation with a live target.",
+      "evidence": [
+        {"kind": "read-code", "reference": "document.rs:43–76 and group_by.rs:362–375,471–500", "observation": "Storage emits join keys for many-to-one relations other than morph heads. The grouping branch checks target, cardinality and the true definition, with no active-field or ordinary-relation condition."},
+        {"kind": "read-code", "reference": "15-group-by-observed.md:339–345", "observation": "The recorded capability rule excludes morph relations and does not establish these generated keys as supported dimensions."}
+      ],
+      "verification": "Construct metadata for an inactive ordinary relation and an active morph tail. Plan each generated join key and require a named refusal unless a matching recording establishes support.",
+      "remedy": "Bind the dimension to an active ordinary many-to-one field and explicitly gate any additional relation kinds.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    {"id":"F02-1","status":"still-open","note":"The original root hydration race is fixed. Finding #5 narrows the remaining race to grouped-target liveness and scalar-key shaping."},
+    {"id":"F02-2","status":"fixed","note":"Stage 1 refuses unordered group cuts and all explicit group order. The specification requires tie checks when ordered cuts are enabled."},
+    {"id":"F02-3","status":"fixed","note":"The specification explicitly permits a read for capacity refusal and keeps validation and permission refusals subject to the record-table rule."},
+    {"id":"F02-4","status":"still-open","note":"Per-group scans were removed. Finding #9 replaces the resource claim with the remaining byte-materialization defect."},
+    {"id":"F02-5","status":"fixed","note":"The rank window is implemented in Rust for the recorded offset forms."},
+    {"id":"F02-6","status":"fixed","note":"PageInfo without edges uses an empty page and null cursors when served. The original recording also requests a cut that stage 1 can refuse."},
+    {"id":"F02-7","status":"still-open","note":"Singleton input is supported. The exact composite-Boolean and unknown-edge refusals are deferred."},
+    {"id":"F02-8","status":"still-open","note":"The named-field and edges-only design is implemented for admitted order keys. The unreadable non-position order case still gets a capability refusal."},
+    {"id":"F02-9","status":"still-open","note":"Finding #2 replaces the totals-only claim with the incomplete digest verification."},
+    {"id":"F02-10","status":"still-open","note":"Variable-driven position order is classified. Text order still gets a stage 1 refusal and the stock gesture remains unverified."},
+    {"id":"F02-11","status":"fixed","note":"The revised package explicitly excludes the calendar."},
+    {"id":"F02-12","status":"fixed","note":"Stage 3 explicitly requires the second session to requery."},
+    {"id":"F02-13","status":"still-open","note":"The specification includes all 763 cases and requires frontend success. Finding #3 covers the runner's remaining enforcement gap."},
+    {"id":"F03-1","status":"fixed","note":"Root node values and group statistics use the same read result."},
+    {"id":"F03-2","status":"fixed","note":"The lossy representation remains. The revised contract requires named refusal for operations that depend on the distinction."},
+    {"id":"F03-3","status":"still-open","note":"Finding #6 corrects the numeric claim for the implemented integer gate and its unproved reference boundary."},
+    {"id":"F03-4","status":"fixed","note":"Per-group ID lists and hydration statements were removed. The separate foreign-key target lookup has a different shape."},
+    {"id":"F03-5","status":"fixed","note":"The specification uses 763 cases and class-aware frontend comparison."},
+    {"id":"F03-6","status":"fixed","note":"Stage 1 refuses explicit unnest, and the revised specification requires a recorded capability gate."},
+    {"id":"F03-7","status":"fixed","note":"Stage 1 refuses dates. The specification requires exact zone validation before bucketing."},
+    {"id":"F03-8","status":"still-open","note":"Finding #2 replaces the proposed totals check with the actual digest failure modes."},
+    {"id":"F03-9","status":"fixed","note":"The revised scope excludes calendar browser acceptance."},
+    {"id":"F04-1","status":"fixed","note":"The byte-for-byte criterion was replaced. The revised classifier is pinned by tests and the frontend cases are B or C."},
+    {"id":"F04-2","status":"still-open","note":"The comparator checks aggregate values for matched groups. Finding #6 replaces the arithmetic portion with the implemented gate's remaining gap."},
+    {"id":"F04-3","status":"fixed","note":"The second root-row hydration read was removed."},
+    {"id":"F04-4","status":"fixed","note":"The executor uses the Rust rank window and passes no raw offset to SurrealQL START."},
+    {"id":"F04-5","status":"still-open","note":"Stage 1 refuses unsupported combinations by name. The exact group-order and unknown-edge errors remain deferred."},
+    {"id":"F04-6","status":"still-open","note":"Raw currency grouping is excluded in stage 1 and the revised spec refuses unrecoverable values. Finding #6 covers the import provenance issue for served sums."},
+    {"id":"F04-7","status":"still-open","note":"The specification removes the group cap and excludes calendar acceptance. Stock board text ordering still awaits implementation and verification."},
+    {"id":"F04-8","status":"fixed","note":"Second-session freshness requires a new query. Automatic refetch is outside package scope."},
+    {"id":"F04-9","status":"fixed","note":"The named-zone range refusal is specified and all date buckets are refused in stage 1. Stage 2 implementation remains to be checked."},
+    {"id":"F04-10","status":"fixed","note":"Relation sub-field grouping is explicitly refused. The foreign-key liveness boundary has separate findings."},
+    {"id":"F04-11","status":"fixed","note":"The revised specification restricts synthesis to bare words, and stage 1 refuses MULTI_SELECT."},
+    {"id":"F05-1","status":"fixed","note":"Unordered group cuts and nonempty undecided windows are refused. Empty and whole windows have decided membership."},
+    {"id":"F05-2","status":"fixed","note":"The executor hydrates root nodes from the original read result."},
+    {"id":"F05-3","status":"fixed","note":"Stage 1 excludes the cited dimension kinds. The revised specification distinguishes raw values, date-zone rules and lossy array cases."},
+    {"id":"F05-4","status":"still-open","note":"Stage 1 uses Aggregate even with edges and refuses composite and relation Boolean groupings by name. The exact recorded validation answers remain deferred."}
+  ],
+  "unproven": [
+    "Merged-tree Rust tests, the live 763-case twin and the store-call and state oracles were not rerun in this consultation.",
+    "Reference answers for grouped-target liveness under concurrent changes or target permission denial, and the native result at the proposed second target-read barrier.",
+    "Reference NUMBER accumulation order, exact currency import near 2^53 and parity on adversarial cancellation vectors.",
+    "Complete dependency and credential coverage for live digest runs, including hidden order keys, omitted relation objects, partial pagination and repeated HTTP failures.",
+    "Peak memory at the store boundary and database cost of the large foreign-key target lookup.",
+    "Exact behavior for combined validation and permission failures, mixed roots, and the deferred stage 2 date, aggregate, selection and order cases."
+  ],
+  "first_run_checklist": []
+}

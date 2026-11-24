@@ -27,3 +27,24 @@ did not:
 
 Open after the round: whether the list path itself should guard its root rows against its relation reads (it does not today; the
 group-by inherits exactly that and no more).
+
+## Core-contract check of stage 1 (2026-11-24, panel 2193fa43: gpt-6.2-sol, k3.1-pro, grok-4.7; brief `handoffs/06`)
+
+All three: **build on it after fixes** (handoffs 07, 08, 09). qwen4-max was out (usage limit) and was not asked.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| The twin exits 0 when must-serve frontend cases are refused or not run; credential failures in other forms are compared | F07-3, F08-2, F09-1 | **adopted** -> stage 1b item 1 (confirmed: `groupby-twin.mjs` sets the exit code from "different" and "moved" only) |
+| Only the first root of `data` is compared | F07-4, F08-1, F09-3 | **adopted** -> item 2 (confirmed: `groupby-compare.mjs` takes `roots[0]`) |
+| A malformed response with `eck_unsupported` first counts as a refusal | F07-7 | **adopted** -> item 3 |
+| One tie makes a whole list unordered | F07-1 | **adopted** -> item 4 |
+| A middle edge's cursor accepted as a page endpoint | F07-8 | **adopted** -> item 5 |
+| The digest reads ids, `updatedAt` and `deletedAt` of three fixed objects; a failed digest can look stable; a moved case leaves "different" | F07-2, F08-4, F09-4 | **adopted** -> item 6 (confirmed in `groupby-twin.mjs`) |
+| A join-column group and its node's relation can disagree after a target is soft-deleted between the reads | F07-5, F09-2 | **adopted** -> item 8: detect, ask once more, then refuse |
+| The one read is `SELECT data`; the byte budget is checked after everything is held | F07-9, F08-3 | **adopted** -> item 9 (confirmed: `crm-exec/src/group_by.rs`) |
+| `sum`: order of addition, and an `amountMicros` rounded by the API at the import | F07-6, F09-6 | **adopted** -> item 10 (integers, each and the sum of absolute values below 2^53) |
+| Target liveness learnt under an audit-only entry; inactive and morph join columns | F07-10, F07-11 | **adopted** -> item 11 |
+| A self-relation of a node reads the object's table again | F09-5 | **not changed**: relations are loaded as for a list; invariant 1 is about the grouped and counted rows (worded so in the specification) |
+| An unknown field in a node or `pageInfo` is refused although decision 6 allows `null` | F09-7 | **later**: a refusal is not a wrong answer; stage 2 serves it |
+
+Next: stage 1b (`eck/docs/wp/WP-070-group-by.md`, "Stage 1b"), a Sonnet worker; then the same reviewers.
