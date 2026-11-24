@@ -6,9 +6,14 @@
 //!   there (`MISSING_TIMEZONE_FOR_DATE_GROUP_BY`; absent or a number counts as missing) and must be an exact name of the zone table
 //!   (`INVALID_TIMEZONE` otherwise, case-sensitive): the table is the planner's [`ZoneRules`], which the executor gives from the
 //!   port's time-zone data (1970 to 2100: an instant outside it in a named zone is refused by name, never guessed).
-//! * **DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR, QUARTER_OF_THE_YEAR** are English names (`Tuesday`, `November`, `Q4`) of the UTC date of the
-//!   instant, with no zone argument needed or used (rule 11: the reference computes them in the database's zone, which the data can
-//!   only show to be UTC).
+//!   **Dates near a boundary are refused, not guessed** (stage 3 C): the reference's tz database is the 2022a release and the port's is
+//!   2025b; every rule change between them moves an offset by at most an hour. A bucket of a zone that ever changes its offset is served
+//!   only when every instant of the request lies more than [`MARGIN_SECONDS`] from a bucket boundary of that zone - the bucket of the
+//!   instant is the bucket two hours before it (one second more: a boundary exactly two hours away is not "more") and two hours after it.
+//! * **DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR, QUARTER_OF_THE_YEAR of a DATE** are English names (`Tuesday`, `November`, `Q4`) of the date
+//!   itself. Of a **DATE_TIME** they are refused by name (stage 3 C): the reference computes them in the database's zone, which the
+//!   recordings do not pin (the one recorded instant, 17:05:34 UTC, gives the same date in every zone from -17 to +6 hours); they are
+//!   served only once a read-only probe of an instant within an hour of UTC midnight has shown that zone.
 //! * **Every bucket of a DATE** uses no zone (rule 12): its text is the date itself.
 //! * A week starts on Monday unless `weekStartDay` is `SUNDAY` or `SATURDAY`; any other weekday word is the default (rule 13: only
 //!   `WEDNESDAY` was recorded; any other value is refused by name).
@@ -32,6 +37,10 @@ use crate::metadata::FieldType;
 pub trait ZoneOffsets: Send + Sync {
     /// The offset from UTC, in seconds, at an instant (epoch seconds); an error where the zone's data does not reach.
     fn offset_at(&self, epoch_second: i64) -> Result<i32, String>;
+
+    /// Whether the zone never changes its offset (`UTC`, `Etc/GMT+12`, a zone of one offset since 1970): no change of a tz release can
+    /// move a bucket boundary of such a zone, so the margin of [`MARGIN_SECONDS`] is not asked of it.
+    fn is_fixed(&self) -> bool;
 }
 
 /// What the zone table says about a spelling.
@@ -298,6 +307,13 @@ pub(super) fn plan(
         );
         return None;
     }
+    if source == DateSource::DateTime && granularity.is_name() {
+        found.refuse(
+            "date",
+            format!("`{key}` by {}: the reference names the date of its database's time zone, which no recording pins (stage 3 C); refused for a DATE_TIME until a probe of an instant near UTC midnight shows it", granularity.name()),
+        );
+        return None;
+    }
     let week_start = match week_value {
         None => WeekStart::Monday,
         Some(Value::String(word)) => match word.as_str() {
@@ -463,29 +479,12 @@ fn name_at(names: &[&str], place: usize) -> Result<String, String> {
         .ok_or_else(|| format!("no name at place {place}"))
 }
 
-/// The bucket of a stored value: its text as the reference gives it, or why the stored form cannot give it.
-pub fn bucket(date: &DateDimension, stored: &str) -> Result<String, String> {
-    let days = match date.source {
-        DateSource::Date => {
-            let (year, month, day) =
-                parse_date(stored).ok_or_else(|| format!("{stored:?} is not a stored date"))?;
-            days_from_civil(year, month, day)
-        }
-        DateSource::DateTime => {
-            let seconds = parse_instant(stored)
-                .ok_or_else(|| format!("{stored:?} is not a stored instant"))?;
-            let offset = match &date.zone {
-                Some(zone) => i64::from(zone.offsets.offset_at(seconds).map_err(|why| {
-                    format!(
-                        "{stored} in the zone {}: {why} (an instant outside the zone's data is never guessed)",
-                        zone.name
-                    )
-                })?),
-                None => 0,
-            };
-            (seconds + offset).div_euclid(86_400)
-        }
-    };
+/// The distance from a bucket boundary below which a bucket of a zone that changes its offset is not served: two hours (every rule change
+/// between the reference's tz release and the port's moves an offset by at most one hour; the margin is twice that).
+pub const MARGIN_SECONDS: i64 = 2 * 3600;
+
+/// The bucket of the local day `days` (since the epoch): its text as the reference gives it.
+fn bucket_of_days(date: &DateDimension, days: i64) -> Result<String, String> {
     let (year, month, day) = civil_from_days(days);
     // Monday is 0 (1970-01-01 was a Thursday)
     let weekday = (days + 3).rem_euclid(7);
@@ -506,5 +505,54 @@ pub fn bucket(date: &DateDimension, stored: &str) -> Result<String, String> {
         Granularity::DayOfTheWeek => name_at(&DAYS, weekday as usize),
         Granularity::MonthOfTheYear => name_at(&MONTHS, month as usize - 1),
         Granularity::QuarterOfTheYear => name_at(&QUARTERS, (month as usize - 1) / 3),
+    }
+}
+
+/// The bucket of an instant (epoch seconds) of a DATE_TIME: the local day in the zone, or the UTC day where no zone is used.
+fn bucket_of_instant(date: &DateDimension, seconds: i64) -> Result<String, String> {
+    let offset = match &date.zone {
+        Some(zone) => i64::from(zone.offsets.offset_at(seconds).map_err(|why| {
+            format!(
+                "the zone {}: {why} (an instant outside the zone's data is never guessed)",
+                zone.name
+            )
+        })?),
+        None => 0,
+    };
+    bucket_of_days(date, (seconds + offset).div_euclid(86_400))
+}
+
+/// The bucket of a stored value: its text as the reference gives it, or why the stored form cannot give it.
+pub fn bucket(date: &DateDimension, stored: &str) -> Result<String, String> {
+    match date.source {
+        DateSource::Date => {
+            let (year, month, day) =
+                parse_date(stored).ok_or_else(|| format!("{stored:?} is not a stored date"))?;
+            bucket_of_days(date, days_from_civil(year, month, day))
+        }
+        DateSource::DateTime => {
+            let seconds = parse_instant(stored)
+                .ok_or_else(|| format!("{stored:?} is not a stored instant"))?;
+            let here =
+                bucket_of_instant(date, seconds).map_err(|why| format!("{stored} in {why}"))?;
+            if let Some(zone) = date.zone.as_ref().filter(|z| !z.offsets.is_fixed()) {
+                // more than two hours from a boundary of the bucket: the bucket is the same two hours (and a second) before and two hours after
+                for probe in [seconds - MARGIN_SECONDS - 1, seconds + MARGIN_SECONDS] {
+                    let near = match bucket_of_instant(date, probe) {
+                        Ok(there) => there != here,
+                        // the data does not reach two hours on: nothing is known of what is there
+                        Err(_) => true,
+                    };
+                    if near {
+                        return Err(format!(
+                            "{stored} in the zone {} lies within two hours of a {} boundary: the reference's older time-zone database may place the boundary elsewhere, so no bucket is guessed",
+                            zone.name,
+                            date.granularity.name()
+                        ));
+                    }
+                }
+            }
+            Ok(here)
+        }
     }
 }

@@ -1253,7 +1253,9 @@ fn counted(groups: &[Value]) -> std::collections::BTreeMap<String, u64> {
 
 /// Rule 10 to 13: every bucket of every instant in every zone is the one JavaScript's `Intl` computes (`date_buckets.json`, made
 /// by `corpus/tools/gen-date-buckets.mjs`, not by the engine): the local date of the instant in the zone, the first day of the week
-/// as the week-start word says, the names of the UTC date for the three "of the" granularities.
+/// as the week-start word says. Stage 3 C: where Intl puts a boundary of the bucket within two hours of an instant (`near`), a zone that
+/// ever changes its offset is refused by name - for the whole request, and instant by instant for the others; a zone that never
+/// changes its offset (`fixed`) has no margin; the "of the" names of a DATE_TIME are refused (`refused`).
 #[test]
 fn the_date_buckets_are_the_ones_intl_computes() {
     run(async {
@@ -1266,7 +1268,13 @@ fn the_date_buckets_are_the_ones_intl_computes() {
             .map(|i| i.as_str().unwrap().to_owned())
             .collect();
         add_dated(&f, &instants).await;
-        let mut checked = 0;
+        let refused_by_date = |result: Result<Executed, ExecError>, what: &str| match result {
+            Err(ExecError::Unsupported(m)) => {
+                assert!(m.starts_with("group-by (date)"), "{what}: {m}")
+            }
+            other => panic!("{what}: {other:?}"),
+        };
+        let (mut checked, mut served, mut refused) = (0, 0, 0);
         for case in file["cases"].as_array().unwrap() {
             let mut definition = json!({"granularity": case["granularity"]});
             if !case["zone"].is_null() {
@@ -1275,27 +1283,66 @@ fn the_date_buckets_are_the_ones_intl_computes() {
             if !case["weekStartDay"].is_null() {
                 definition["weekStartDay"] = case["weekStartDay"].clone();
             }
-            let gs = groups(
-                &f,
-                DATES,
-                json!({"groupBy": {"closeDate": definition.clone()}, "filter": dated_only(), "limit": 100}),
-            )
-            .await;
+            let all = json!({"groupBy": {"closeDate": definition.clone()}, "filter": dated_only(), "limit": 100});
+            checked += 1;
+            if case.get("refused").is_some() {
+                refused_by_date(execute(&f, DATES, all).await, &definition.to_string());
+                refused += 1;
+                continue;
+            }
+            let near: Vec<bool> = case["near"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|n| n.as_bool().unwrap())
+                .collect();
+            let buckets = case["buckets"].as_array().unwrap();
+            if near.iter().any(|n| *n) {
+                // one instant within two hours of a boundary refuses the request: nothing is guessed for the others either
+                refused_by_date(execute(&f, DATES, all).await, &definition.to_string());
+                for (n, bucket) in buckets.iter().enumerate() {
+                    let one = json!({"groupBy": {"closeDate": definition.clone()}, "filter": {"name": {"eq": format!("dated {n}")}}, "limit": 5});
+                    if near[n] {
+                        refused_by_date(
+                            execute(&f, DATES, one).await,
+                            &format!("{definition} dated {n}"),
+                        );
+                        refused += 1;
+                    } else {
+                        let gs = groups(&f, DATES, one).await;
+                        assert_eq!(
+                            counted(&gs),
+                            [(bucket.to_string(), 1)].into(),
+                            "{definition} dated {n}"
+                        );
+                        served += 1;
+                    }
+                }
+                continue;
+            }
+            let gs = groups(&f, DATES, all).await;
             let mut expected = std::collections::BTreeMap::new();
-            for bucket in case["buckets"].as_array().unwrap() {
+            for bucket in buckets {
                 *expected.entry(bucket.to_string()).or_insert(0u64) += 1;
             }
             assert_eq!(counted(&gs), expected, "{definition}");
-            checked += 1;
+            served += buckets.len();
         }
         assert_eq!(checked, 80);
+        // a zone with a margin does refuse something, and every zone is still served where it is far from a boundary
+        assert!(
+            refused > 100 && served > 500,
+            "{refused} refused, {served} served"
+        );
     });
 }
 
-/// Rule 11: the three names are of the UTC date, whatever zone is given; a zone that is not used is not looked at beyond its
-/// spelling.
+/// Rule 11, stage 3 C: the three names of a DATE are the names of the date itself, whatever zone is given. Of a DATE_TIME they are
+/// refused by name: the reference names the date of its database's zone, which no recording pins (the recorded instant, 17:05 UTC,
+/// has the same date in every zone from -17 to +6 hours); a zone that is not used is not looked at beyond its spelling.
 #[test]
-fn the_names_of_the_week_the_month_and_the_quarter_use_no_zone() {
+fn the_names_of_the_week_the_month_and_the_quarter_of_a_date_time_are_refused_until_the_database_zone_is_pinned(
+) {
     run(async {
         let f = fixture().await;
         add_dated(&f, &["2026-11-30T23:30:00.000000Z".to_owned()]).await;
@@ -1305,28 +1352,142 @@ fn the_names_of_the_week_the_month_and_the_quarter_use_no_zone() {
             json!("Pacific/Kiritimati"),
             json!("Etc/GMT+12"),
         ] {
-            let mut definition = json!({"granularity": "DAY_OF_THE_WEEK"});
-            if !zone.is_null() {
-                definition["timeZone"] = zone;
+            for granularity in [
+                "DAY_OF_THE_WEEK",
+                "MONTH_OF_THE_YEAR",
+                "QUARTER_OF_THE_YEAR",
+            ] {
+                let mut definition = json!({"granularity": granularity});
+                if !zone.is_null() {
+                    definition["timeZone"] = zone.clone();
+                }
+                match execute(
+                    &f,
+                    DATES,
+                    json!({"groupBy": {"closeDate": definition.clone()}, "filter": {"name": {"eq": "dated 0"}}, "limit": 5}),
+                )
+                .await
+                {
+                    Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by (date)"), "{definition}: {m}"),
+                    other => panic!("{definition}: {other:?}"),
+                }
             }
-            let gs = groups(
-                &f,
-                DATES,
-                json!({"groupBy": {"closeDate": definition}, "filter": {"name": {"eq": "dated 0"}}, "limit": 5}),
-            )
-            .await;
-            assert_eq!(counted(&gs), [("\"Monday\"".to_owned(), 1)].into());
+        }
+        for (granularity, expected) in [
+            ("DAY_OF_THE_WEEK", "Sunday"),
+            ("MONTH_OF_THE_YEAR", "May"),
+            ("QUARTER_OF_THE_YEAR", "Q2"),
+        ] {
+            for zone in [json!(null), json!("UTC"), json!("Pacific/Kiritimati")] {
+                let mut definition = json!({"granularity": granularity});
+                if !zone.is_null() {
+                    definition["timeZone"] = zone;
+                }
+                let gs = groups(
+                    &f,
+                    DATES,
+                    json!({"groupBy": {"birthday": definition}, "filter": {"name": {"eq": "born 1"}}, "limit": 5}),
+                )
+                .await;
+                assert_eq!(
+                    counted(&gs),
+                    [(format!("\"{expected}\""), 1)].into(),
+                    "{granularity}"
+                );
+            }
         }
         // a zone that is not an exact name is refused by name where it is not used (the reference's answer is only recorded where it is)
         match execute(
             &f,
             DATES,
-            json!({"groupBy": {"closeDate": {"granularity": "DAY_OF_THE_WEEK", "timeZone": "Mars/Phobos"}}, "limit": 5}),
+            json!({"groupBy": {"birthday": {"granularity": "DAY_OF_THE_WEEK", "timeZone": "Mars/Phobos"}}, "limit": 5}),
         )
         .await
         {
             Err(ExecError::Unsupported(m)) => assert!(m.starts_with("group-by (date)"), "{m}"),
             other => panic!("{other:?}"),
+        }
+    });
+}
+
+/// Stage 3 C: a zone that changes its offset serves a bucket only where every instant of the request lies more than two hours from a
+/// boundary of that bucket (computed with the port's data); a zone that never changes its offset has no margin.
+#[test]
+fn an_instant_near_a_bucket_boundary_is_refused_by_name() {
+    run(async {
+        let f = fixture().await;
+        // Europe/Berlin is UTC+1 on 30 November and on 28 March 2026, UTC+2 in July: local midnight of 1 December is 23:00Z
+        let at = [
+            "2026-11-30T23:30:00.000000Z", // 0: 00:30 on 1 December - 30 minutes after a day boundary and a month boundary
+            "2026-11-30T12:00:00.000000Z", // 1: 13:00, far from every boundary
+            "2026-03-28T22:30:00.000000Z", // 2: 23:30 on 28 March, 30 minutes before midnight, the night before the change to summer time
+            "2026-07-01T11:00:00.000000Z", // 3: 13:00 on 1 July, far from a day boundary
+            "2026-12-01T01:00:00.000000Z", // 4: exactly two hours after local midnight: not "more than" two hours
+            "2026-12-01T01:00:01.000000Z", // 5: two hours and a second after it
+            "2026-11-30T21:00:00.000000Z", // 6: exactly two hours before local midnight
+            "2026-11-30T20:59:59.000000Z", // 7: two hours and a second before it
+        ];
+        add_dated(&f, &at.map(str::to_owned)).await;
+        let one = |n: usize, definition: Value| json!({"groupBy": {"closeDate": definition}, "filter": {"name": {"eq": format!("dated {n}")}}, "limit": 5});
+        let refused = |result: Result<Executed, ExecError>, what: &str| match result {
+            Err(ExecError::Unsupported(m)) => {
+                assert!(
+                    m.starts_with("group-by (date)") && m.contains("two hours"),
+                    "{what}: {m}"
+                )
+            }
+            other => panic!("{what}: {other:?}"),
+        };
+        let berlin =
+            |granularity: &str| json!({"granularity": granularity, "timeZone": "Europe/Berlin"});
+        for n in [0, 2, 4, 6] {
+            refused(
+                execute(&f, DATES, one(n, berlin("DAY"))).await,
+                &format!("{} by day", at[n]),
+            );
+        }
+        for (n, bucket) in [
+            (1, "2026-11-30"),
+            (3, "2026-07-01"),
+            (5, "2026-12-01"),
+            (7, "2026-11-30"),
+        ] {
+            let gs = groups(&f, DATES, one(n, berlin("DAY"))).await;
+            assert_eq!(
+                counted(&gs),
+                [(format!("\"{bucket}\""), 1)].into(),
+                "{} by day",
+                at[n]
+            );
+        }
+        // the margin is to a boundary of the bucket asked for: 00:30 on 1 December is near a month boundary, far from a quarter's and a year's
+        refused(execute(&f, DATES, one(0, berlin("MONTH"))).await, "a month");
+        for (granularity, bucket) in [("QUARTER", "2026-10-01"), ("YEAR", "2026-01-01")] {
+            let gs = groups(&f, DATES, one(0, berlin(granularity))).await;
+            assert_eq!(
+                counted(&gs),
+                [(format!("\"{bucket}\""), 1)].into(),
+                "{granularity}"
+            );
+        }
+        // one instant near a boundary refuses the request for the others too
+        refused(
+            execute(&f, DATES, json!({"groupBy": {"closeDate": berlin("DAY")}, "filter": {"or": [{"name": {"eq": "dated 0"}}, {"name": {"eq": "dated 1"}}]}, "limit": 5})).await,
+            "one near, one far",
+        );
+        // a zone that never changes its offset has no margin: UTC and Etc/GMT+12 serve 23:30Z
+        for zone in ["UTC", "Etc/GMT+12"] {
+            let gs = groups(
+                &f,
+                DATES,
+                one(0, json!({"granularity": "DAY", "timeZone": zone})),
+            )
+            .await;
+            assert_eq!(
+                counted(&gs),
+                [("\"2026-11-30\"".to_owned(), 1)].into(),
+                "{zone}"
+            );
         }
     });
 }
@@ -1603,45 +1764,50 @@ fn the_date_groups_are_ordered_by_the_calendar_and_by_the_place_of_their_names()
                 .map(|g| g["groupByDimensionValues"][0].clone())
                 .collect()
         };
-        let gs = groups(&f, DATES, ordered("DAY_OF_THE_WEEK", "AscNullsLast", 10)).await;
+        // the names of a DATE_TIME are refused until the database zone is pinned (stage 3 C): the names are ordered here on a DATE
+        // (`birthday`: Wednesday x2, Sunday, Saturday, Tuesday), the null group made by `dated 0`
+        let named = |granularity: &str, word: &str| {
+            json!({"groupBy": {"birthday": {"granularity": granularity}},
+                   "orderBy": [{"birthday": {"orderBy": word, "granularity": granularity}}],
+                   "filter": {"or": [{"name": {"like": "born%"}}, {"name": {"eq": "dated 0"}}]}, "limit": 10})
+        };
+        let gs = groups(&f, DATES, named("DAY_OF_THE_WEEK", "AscNullsLast")).await;
         assert_eq!(
             values(&gs),
             [
-                json!("Monday"),
                 json!("Tuesday"),
-                json!("Thursday"),
+                json!("Wednesday"),
+                json!("Saturday"),
                 json!("Sunday"),
                 json!(null)
             ]
         );
-        let gs = groups(&f, DATES, ordered("DAY_OF_THE_WEEK", "DescNullsFirst", 10)).await;
+        let gs = groups(&f, DATES, named("DAY_OF_THE_WEEK", "DescNullsFirst")).await;
         assert_eq!(
             values(&gs),
             [
                 json!(null),
                 json!("Sunday"),
-                json!("Thursday"),
-                json!("Tuesday"),
-                json!("Monday")
+                json!("Saturday"),
+                json!("Wednesday"),
+                json!("Tuesday")
             ]
         );
-        let gs = groups(&f, DATES, ordered("MONTH_OF_THE_YEAR", "AscNullsFirst", 10)).await;
+        let gs = groups(&f, DATES, named("MONTH_OF_THE_YEAR", "AscNullsFirst")).await;
         assert_eq!(
             values(&gs),
             [
                 json!(null),
                 json!("January"),
-                json!("November"),
+                json!("May"),
                 json!("December")
             ]
         );
-        let gs = groups(
-            &f,
-            DATES,
-            ordered("QUARTER_OF_THE_YEAR", "DescNullsLast", 10),
-        )
-        .await;
-        assert_eq!(values(&gs), [json!("Q4"), json!("Q1"), json!(null)]);
+        let gs = groups(&f, DATES, named("QUARTER_OF_THE_YEAR", "DescNullsLast")).await;
+        assert_eq!(
+            values(&gs),
+            [json!("Q4"), json!("Q2"), json!("Q1"), json!(null)]
+        );
         let gs = groups(&f, DATES, ordered("MONTH", "AscNullsFirst", 10)).await;
         assert_eq!(
             values(&gs),
@@ -2268,7 +2434,13 @@ fn a_plain_direction_on_a_date_orders_the_buckets() {
             [json!("2027-01-01"), json!("2026-01-01"), json!(null)]
         );
         // the names of the "of the" granularities: no recording orders them by a plain direction
-        match execute(&f, DATES, ordered("DAY_OF_THE_WEEK", "AscNullsFirst")).await {
+        match execute(
+            &f,
+            DATES,
+            json!({"groupBy": {"birthday": {"granularity": "DAY_OF_THE_WEEK"}}, "orderBy": [{"birthday": "AscNullsFirst"}], "limit": 10}),
+        )
+        .await
+        {
             Err(ExecError::Unsupported(m)) => {
                 assert!(m.starts_with("group-by (group-order)"), "{m}")
             }

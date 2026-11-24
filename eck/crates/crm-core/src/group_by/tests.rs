@@ -346,6 +346,10 @@ fn everything_else_is_refused_by_name_with_its_reason() {
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { countUniqueValuesCloseDate } }", "group-by (aggregate)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], viewId: \"20202020-0000-4000-8000-000000000001\") { totalCount } }", "group-by (view)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: -2) { totalCount } }", "group-by (offset)"),
+        // stage 3 D: a fraction whose whole part is 0 (the reference's answer is recorded for 1.5, not for 0.5)
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: 0.5) { totalCount } }", "group-by (offset)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: 0.999) { totalCount } }", "group-by (offset)"),
+        ("{ opportunitiesGroupBy(groupBy: [{stage: true}], offsetForRecords: -0.5) { totalCount } }", "group-by (offset)"),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}]) { edges { node { id } } } }", ""),
         ("{ opportunitiesGroupBy(groupBy: [{stage: true}], orderByForRecords: [{stage: AscNullsFirst}]) { edges { node { id } } } }", "group-by (records-order)"),
         ("{ opportunitiesGroupBy(groupBy: [{nope: true}], first: 2) { totalCount } }", "group-by (validation-order)"),
@@ -1109,31 +1113,22 @@ fn the_buckets_that_use_no_zone_are_cut_from_the_stored_value() {
         .unwrap(),
         json!(null)
     );
-    // the three names of an instant are of its UTC date: 23:30 UTC on a Monday is Monday whatever a zone would say
-    let instant = |granularity: &str, stored: &str| {
-        bucket_of(
-            json!({"closeDate": {"granularity": granularity}}),
-            json!(stored),
-            "closeDate",
-        )
-        .unwrap()
-    };
-    assert_eq!(
-        instant("DAY_OF_THE_WEEK", "2026-11-30T23:30:00.000000Z"),
-        json!("Monday")
-    );
-    assert_eq!(
-        instant("DAY_OF_THE_WEEK", "2026-11-24T17:05:34.240000Z"),
-        json!("Tuesday")
-    );
-    assert_eq!(
-        instant("MONTH_OF_THE_YEAR", "2026-11-30T23:30:00.000000Z"),
-        json!("November")
-    );
-    assert_eq!(
-        instant("QUARTER_OF_THE_YEAR", "2027-01-01T00:00:00.000000Z"),
-        json!("Q1")
-    );
+    // the three names of an INSTANT are refused by name at planning (stage 3 C): the reference names the date of its database's zone, which no
+    // recording pins; a DATE has no zone, so its names (above) are served
+    for granularity in [
+        "DAY_OF_THE_WEEK",
+        "MONTH_OF_THE_YEAR",
+        "QUARTER_OF_THE_YEAR",
+    ] {
+        let message = refused(
+            FIGURES,
+            json!({"groupBy": {"closeDate": {"granularity": granularity}}, "limit": 5}),
+        );
+        assert!(
+            message.starts_with("group-by (date)"),
+            "{granularity}: {message}"
+        );
+    }
     // a stored value that is no date is refused by name
     for (group_by, stored, field) in [
         (
@@ -1224,21 +1219,21 @@ fn the_date_groups_are_ordered_by_the_place_of_a_name_and_by_the_calendar() {
         stored
             .iter()
             .enumerate()
-            .map(|(i, s)| data(json!({"id": i.to_string(), "closeDate": s})))
+            .map(|(i, s)| data(json!({"id": i.to_string(), "startDate": s})))
             .collect()
     };
     let mut all = rows(&[
-        "2026-11-24T17:05:34.240000Z", // Tuesday, November, Q4
-        "2026-12-31T23:59:59.999999Z", // Thursday, December, Q4
-        "2027-01-03T10:00:00.000000Z", // Sunday, January, Q1
-        "2026-11-30T09:00:00.000000Z", // Monday, November, Q4
+        "2026-11-24", // Tuesday, November, Q4
+        "2026-12-31", // Thursday, December, Q4
+        "2027-01-03", // Sunday, January, Q1
+        "2026-11-30", // Monday, November, Q4
     ]);
-    all.push(data(json!({"id": "n", "closeDate": null})));
+    all.push(data(json!({"id": "n", "startDate": null})));
     let ordered = |granularity: &str, word: &str| {
         let plan = the_plan(
             FIGURES,
-            json!({"groupBy": {"closeDate": {"granularity": granularity}},
-                   "orderBy": [{"closeDate": {"orderBy": word, "granularity": granularity}}], "limit": 10}),
+            json!({"groupBy": {"startDate": {"granularity": granularity}},
+                   "orderBy": [{"startDate": {"orderBy": word, "granularity": granularity}}], "limit": 10}),
         );
         group_rows(&plan, all.clone())
             .unwrap()
@@ -1283,21 +1278,21 @@ fn the_date_groups_are_ordered_by_the_place_of_a_name_and_by_the_calendar() {
         // no granularity and another granularity are the reference's sentences (stage 2c, replayed in crm-exec); a key besides the
         // two, a word that is no direction, and a plain direction on the names of the "of the" granularities are refused by name
         (
-            json!([{"closeDate": {"orderBy": "AscNullsFirst", "granularity": "DAY_OF_THE_WEEK", "x": 1}}]),
+            json!([{"startDate": {"orderBy": "AscNullsFirst", "granularity": "DAY_OF_THE_WEEK", "x": 1}}]),
             "group-by (group-order)",
         ),
         (
-            json!([{"closeDate": {"orderBy": "Sideways", "granularity": "DAY_OF_THE_WEEK"}}]),
+            json!([{"startDate": {"orderBy": "Sideways", "granularity": "DAY_OF_THE_WEEK"}}]),
             "group-by (group-order)",
         ),
         (
-            json!([{"closeDate": "AscNullsFirst"}]),
+            json!([{"startDate": "AscNullsFirst"}]),
             "group-by (group-order)",
         ),
     ] {
         let message = refused(
             FIGURES,
-            json!({"groupBy": {"closeDate": {"granularity": "DAY_OF_THE_WEEK"}}, "orderBy": query.clone(), "limit": 5}),
+            json!({"groupBy": {"startDate": {"granularity": "DAY_OF_THE_WEEK"}}, "orderBy": query.clone(), "limit": 5}),
         );
         assert!(message.starts_with(code), "{query}: {message}");
     }

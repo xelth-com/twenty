@@ -814,8 +814,9 @@ fn limit_of(value: Option<&Value>, default: u64, found: &mut Findings) -> u64 {
     }
 }
 
-/// `offsetForRecords` (rule 21): absent or null 0; a whole number from -1 up as it is; a positive number with a fraction acts as
-/// its whole part (1.5 as 1); anything else never recorded.
+/// `offsetForRecords` (rule 21): absent or null 0; a whole number from -1 up as it is; a number above 1 with a fraction acts as
+/// its whole part (1.5 as 1); anything else never recorded - also a fraction whose whole part is 0 (0.5: stage 3 D, the recording
+/// is of 1.5).
 fn offset_of(value: Option<&Value>, found: &mut Findings) -> i64 {
     match value {
         None | Some(Value::Null) => 0,
@@ -827,7 +828,7 @@ fn offset_of(value: Option<&Value>, found: &mut Findings) -> i64 {
             } else if n.as_u64().is_some() {
                 return i64::MAX;
             } else if let Some(f) = n.as_f64() {
-                if f > 0.0 {
+                if f >= 1.0 {
                     return if f >= i64::MAX as f64 {
                         i64::MAX
                     } else {

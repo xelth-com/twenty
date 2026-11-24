@@ -58,6 +58,10 @@ impl ZoneOffsets for PortZone {
             .offset_at(epoch_second)
             .map_err(|error| error.message().to_owned())
     }
+
+    fn is_fixed(&self) -> bool {
+        self.0.is_fixed()
+    }
 }
 
 /// The zone table a date grouping is checked against.
