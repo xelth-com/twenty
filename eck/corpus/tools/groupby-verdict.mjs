@@ -207,8 +207,13 @@ export const movement = (before, after, objects) => {
  * A case whose objects moved, or whose digest is void, cannot be called equal (`void`); a case that is DIFFERENT stays different, and is
  * also listed as moved: movement never hides a difference. Every frontend case must be served and equal; a credential failure anywhere, a
  * void or moved digest, a difference, or a missing frontend case makes the exit code non-zero.
+ *
+ * `baseline` (stage 3 item B): `{ equal: [case names], fullRun }` - the cases that were equal in the last accepted run. A case of it that is
+ * run now and is not equal (refused by name, different, void, not run, a credential failure) is a REGRESSION and fails the run: a case
+ * cannot go from served to refused with the run still green. When the run covers every case (`fullRun`), a baseline case that is not in
+ * the run at all is a failure too.
  */
-export const judge = (report, { expectedFrontend } = {}) => {
+export const judge = (report, { expectedFrontend, baseline } = {}) => {
   // A case depends on the objects it may read. A case RECORDED as an error answer (class A) reads no rows - unless its LIVE answer is not an
   // error (the reference changed): then it depends on them like any other. Whether a class A case reads is known from its live answer only.
   const depends = (r) => r.recordedClass !== 'A' || (r.liveClass !== undefined && r.liveClass !== 'A');
@@ -238,7 +243,15 @@ export const judge = (report, { expectedFrontend } = {}) => {
   const fe = report.results.filter((r) => r.part === 'frontend');
   const frontend = { cases: fe.length, expected: expectedFrontend ?? null };
   for (const o of ['equal', 'refused', 'different', 'void', 'credential', 'not run']) frontend[o] = fe.filter((r) => r.outcome === o).length;
-  const failures = [];
+  const regressions = [];
+  const byCase = new Map(report.results.map((r) => [r.case, r]));
+  const regressionWhy = [];
+  for (const name of baseline?.equal ?? []) {
+    const r = byCase.get(name);
+    if (!r) { if (baseline.fullRun) { regressions.push(name); regressionWhy.push(`regression: the case ${name} was equal in the baseline and is not in this run`); } continue; }
+    if (r.outcome !== 'equal') { regressions.push(name); regressionWhy.push(`regression: the case ${name} was equal in the baseline and is now ${r.outcome}${r.reason ? ` (${r.reason})` : ''}`); }
+  }
+  const failures = [...regressionWhy];
   if (different.length) failures.push(`${different.length} case(s) different`);
   if (voidWhy.length) failures.push(`the run is VOID: ${voidWhy.slice(0, 4).join('; ')}`);
   if (moved.length) failures.push(`the data moved during the run: ${moved.join(', ')}`);
@@ -246,5 +259,5 @@ export const judge = (report, { expectedFrontend } = {}) => {
   if (credential.length) failures.push(`${credential.length} case(s) met a credential failure (not compared)`);
   if (expectedFrontend !== undefined && fe.length !== expectedFrontend) failures.push(`${fe.length} frontend cases ran, ${expectedFrontend} expected`);
   for (const r of fe) if (r.outcome !== 'equal') failures.push(`frontend case ${r.case} is ${r.outcome}${r.reason ? ` (${r.reason})` : ''}, not served and equal`);
-  return { tally, refusedByReason: reasons, different, drifted, moved, voidWhy, voidCases, credential, notRun, frontend, failures, exitCode: failures.length ? 1 : 0 };
+  return { tally, refusedByReason: reasons, different, drifted, moved, voidWhy, voidCases, credential, notRun, frontend, regressions, failures, exitCode: failures.length ? 1 : 0 };
 };

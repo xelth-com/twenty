@@ -4,6 +4,9 @@
 //        [--ours http://127.0.0.1:3480] [--cases frontend|all] [--per-minute 40] [--report <file>] [--only <case substring>]
 //        [--reference http://127.0.0.1:3411] [--schema <graphql introspection>] [--min-gap-ms 1000] [--digest-pages 400]
 //        [--recordings <dir with twin-cases.json>]   (the recordings; the tests of the tool give it a made-up one)
+//        [--baseline <file>] [--write-baseline]      (stage 3 B: the cases that were equal in the last accepted run; default
+//                                                     <recordings>/twin-baseline.json. A baseline case that is not equal now fails the run.
+//                                                     --write-baseline writes the file after a clean run over every case, and only then)
 //
 // For every case of `contract/v2.59.3/group-by/twin-cases.json` of classes A to D (`--cases frontend`: the 24 replays of the
 // frontend's documents), the recorded request is sent, as the recorded caller, to the reference and then to our gateway; the
@@ -23,6 +26,7 @@
 // `--per-minute` requests a minute reach the reference, counted over every process that shares the hit file of the other tools
 // (perm-lib.mjs); a timeout or a 5xx of the reference is waited out and repeated, never recorded. At most ten failed sign-ins. The
 // API keys are read from their files inside the program and never printed.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -47,6 +51,8 @@ if (!KEY_FILE) throw new Error('usage: groupby-twin.mjs --key-file <reference AP
 if (REFERENCE.port === OURS.port && REFERENCE.hostname === OURS.hostname) throw new Error('the reference and ours are the same server');
 
 const REC = path.resolve(opt('recordings', path.join(ECK, 'contract', 'v2.59.3', 'group-by')));
+const BASELINE = path.resolve(opt('baseline', path.join(REC, 'twin-baseline.json')));
+const WRITE_BASELINE = args.includes('--write-baseline');
 
 /** Throws unless `doc` is one anonymous selection or one `query` and names no mutation or subscription (as groupby-lib.mjs's guard,
  *  which is not imported: its signal handler would end the process before this tool's sessions are signed out). */
@@ -189,6 +195,28 @@ const reasonOf = (message) => {
   return String(message).replace(/^not served natively: /, '').replace(/`[^`]*`/g, '`..`').slice(0, 90);
 };
 
+/** Who the reference is: its origin and what it answers about itself (`/client-config`, no credential) - a stand-in that answers from the frozen
+ *  recordings shows in the report (and differs from the last accepted run's). Never fails the run: a missing answer is recorded as such. */
+const nameReference = async () => {
+  const out = { origin: REFERENCE.origin };
+  try {
+    const r = await call('reference', { method: 'GET', route: '/client-config' });
+    out.clientConfig = { status: r.status, sha256: crypto.createHash('sha256').update(JSON.stringify(r.body ?? null)).digest('hex') };
+  } catch (e) { out.clientConfig = { error: String(e.message).slice(0, 80) }; }
+  return out;
+};
+
+const readBaseline = () => {
+  try {
+    const b = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+    if (!Array.isArray(b?.equal)) throw new Error('no "equal" list');
+    return b;
+  } catch (e) {
+    if (e.code === 'ENOENT') return null;
+    throw new Error(`the baseline ${BASELINE} cannot be read: ${e.message}`);
+  }
+};
+
 const main = async () => {
   const table = JSON.parse(fs.readFileSync(path.join(REC, 'twin-cases.json'), 'utf8'));
   const inRun = (r) => ['A', 'B', 'C', 'D'].includes(r.class) && (CASES === 'all' || r.part === 'frontend');
@@ -206,8 +234,11 @@ const main = async () => {
     try { objectsOf.set(row, objectsOfCase(INTRO, rec)); } catch (e) { objectsOf.set(row, []); objectsError.set(row, e.message); }
   }
   const objects = [...new Set([...objectsOf.values()].flat())].sort();
-  const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, objects, digests: {}, results: [] };
+  const baseline = readBaseline();
+  const fullRun = CASES === 'all' && !ONLY;
+  const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, reference: null, baseline: baseline ? { file: path.basename(BASELINE), equal: baseline.equal.length, reference: baseline.reference ?? null } : null, objects, digests: {}, results: [] };
   try {
+    report.reference = await nameReference();
     for (const c of needed) await renewIfOld(c);
     report.digests.before = await digests(objects);
     for (const { row, rec } of recs) {
@@ -238,17 +269,29 @@ const main = async () => {
   } finally {
     await signOutAll();
   }
-  const v = judge(report, { expectedFrontend });
-  Object.assign(report, { tally: v.tally, refusedByReason: v.refusedByReason, different: v.different, drifted: v.drifted, moved: v.moved, void: v.voidWhy.length > 0, voidWhy: v.voidWhy, movedCases: v.voidCases, credential: v.credential, notRun: v.notRun, frontend: v.frontend, failures: v.failures, stats, finished: new Date().toISOString() });
+  const v = judge(report, { expectedFrontend, baseline: baseline ? { equal: baseline.equal, fullRun } : undefined });
+  Object.assign(report, { tally: v.tally, refusedByReason: v.refusedByReason, different: v.different, drifted: v.drifted, moved: v.moved, void: v.voidWhy.length > 0, voidWhy: v.voidWhy, movedCases: v.voidCases, credential: v.credential, notRun: v.notRun, frontend: v.frontend, regressions: v.regressions, failures: v.failures, stats, finished: new Date().toISOString() });
   if (REPORT) { fs.mkdirSync(path.dirname(path.resolve(REPORT)), { recursive: true }); fs.writeFileSync(path.resolve(REPORT), `${JSON.stringify(report, null, 2)}\n`); }
   console.log(`\nby class: ${JSON.stringify(v.tally)}`);
   console.log(`refused by reason: ${JSON.stringify(v.refusedByReason)}`);
   console.log(`different: ${v.different.length}${v.different.length ? ` (${v.different.join(', ')})` : ''}; drifted: ${v.drifted.length}; credential failures: ${v.credential.length}; not run: ${v.notRun.length}`);
   console.log(`digests moved: ${v.moved.length ? v.moved.join(', ') : 'none'}; run void: ${v.voidWhy.length ? `YES (${v.voidWhy.join('; ')})` : 'no'}; cases of moved data: ${v.voidCases.length}`);
   console.log(`frontend: ${JSON.stringify(v.frontend)}`);
+  console.log(`reference: ${report.reference.origin} (${report.reference.clientConfig?.status ?? report.reference.clientConfig?.error}); baseline: ${baseline ? `${baseline.equal.length} cases equal, ${v.regressions.length} regressed` : 'none'}`);
   console.log(`requests: reference ${stats.reference}, ours ${stats.ours}, retries ${stats.retries}, failed sign-ins ${stats.failedSignIns}`);
   for (const f of v.failures) console.log(`FAILED: ${f}`);
   console.log(v.failures.length ? 'RESULT: FAILED' : 'RESULT: ok');
+  if (WRITE_BASELINE) {
+    if (!fullRun) console.log('baseline NOT written: only a run over every case (--cases all, no --only) can write it');
+    else if (v.exitCode !== 0) console.log('baseline NOT written: the run failed');
+    else {
+      const equal = report.results.filter((r) => r.outcome === 'equal').map((r) => r.case).sort();
+      fs.mkdirSync(path.dirname(BASELINE), { recursive: true });
+      fs.writeFileSync(BASELINE, `${JSON.stringify({ schema: 1, written: report.finished, reference: report.reference, ours: OURS.origin, cases: report.results.length, equal }, null, 2)}
+`);
+      console.log(`baseline written: ${equal.length} of ${report.results.length} cases equal -> ${BASELINE}`);
+    }
+  }
   process.exitCode = v.exitCode;
 };
 await main();

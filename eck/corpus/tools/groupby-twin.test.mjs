@@ -51,7 +51,7 @@ const stub = ({ answer, digest }) => {
 const rows = (n) => ({ status: 200, body: { data: { opportunities: { totalCount: n, edges: Array.from({ length: n }, (_, i) => ({ node: { id: `id-${i}`, name: 'n' } })), pageInfo: { hasNextPage: false, endCursor: null } } } } });
 
 /** Runs the twin on the one frontend case against the two stubs. Resolves { code, out, report }. */
-const run = async ({ reference = {}, ours = {}, caseId = CASE, all = false, noOursKey = false, recordings = null }) => {
+const run = async ({ reference = {}, ours = {}, caseId = CASE, all = false, noOursKey = false, recordings = null, baseline = null, extraArgs = [], only = true }) => {
   const rec = caseId === CASE ? recording() : { response: { status: 200, body: { data: {} } } };
   const sameAnswer = () => ({ status: rec.response.status, body: rec.response.body });
   const r = await stub({ answer: reference.answer ?? sameAnswer, digest: reference.digest ?? (() => rows(3)) });
@@ -60,16 +60,20 @@ const run = async ({ reference = {}, ours = {}, caseId = CASE, all = false, noOu
   const key = path.join(dir, 'key.txt');
   fs.writeFileSync(key, 'dummy');
   const reportFile = path.join(dir, 'report.json');
+  const baselineFile = path.join(dir, 'baseline.json');
+  if (baseline) fs.writeFileSync(baselineFile, JSON.stringify(baseline));
   try {
     const child = spawn(process.execPath, [TWIN, '--key-file', key, ...(noOursKey ? [] : ['--ours-key-file', key]), '--reference', `http://127.0.0.1:${r.port}`, '--ours', `http://127.0.0.1:${o.port}`,
-      '--cases', all ? 'all' : 'frontend', '--only', caseId, '--per-minute', '55', '--min-gap-ms', '0', '--digest-pages', '3', '--report', reportFile, ...(recordings ? ['--recordings', recordings] : [])], { env: { ...process.env, ECK_TWIN_HIT_FILE: path.join(dir, 'hits.log') } });
+      '--cases', all ? 'all' : 'frontend', ...(only ? ['--only', caseId] : []), '--per-minute', '55', '--min-gap-ms', '0', '--digest-pages', '3', '--report', reportFile, '--baseline', baselineFile, ...extraArgs, ...(recordings ? ['--recordings', recordings] : [])], { env: { ...process.env, ECK_TWIN_HIT_FILE: path.join(dir, 'hits.log') } });
     let out = '';
     child.stdout.on('data', (c) => { out += c; });
     child.stderr.on('data', (c) => { out += c; });
     const code = await new Promise((resolve) => child.on('close', resolve));
     let report = null;
     try { report = JSON.parse(fs.readFileSync(reportFile, 'utf8')); } catch { /* the run did not get to write one */ }
-    return { code, out, report };
+    let written = null;
+    try { written = JSON.parse(fs.readFileSync(baselineFile, 'utf8')); } catch { /* none */ }
+    return { code, out, report, written };
   } finally {
     r.server.close(); o.server.close();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -227,4 +231,56 @@ test('item 14: the one recorded document that does not parse (a syntax error) re
   const r = await run({ caseId: 'validate.syntax', all: true, reference: { answer: same, digest: () => rows(3) }, ours: { answer: same } });
   assert.equal(r.code, 0, r.out);
   assert.equal(r.report?.void, false, r.out);
+});
+
+// ---- stage 3, item B: a regression cannot pass green ---------------------------------------------------------------------------------
+
+test('stage 3 B: the report names the reference it compared with', async () => {
+  const r = await run({});
+  assert.equal(r.code, 0, r.out);
+  assert.match(String(r.report?.reference?.origin), /^http:\/\/127\.0\.0\.1:\d+$/, JSON.stringify(r.report?.reference));
+  assert.ok(r.report?.reference?.clientConfig, 'the report holds what the reference answered about itself');
+});
+
+const WHO = 'who.opp.ownerId.key';
+
+test('stage 3 B: a case that was equal in the baseline and is now refused fails the run (a refusal elsewhere is not a failure)', async () => {
+  const none = { schema: 1, equal: [] };
+  const clean = await run({ caseId: WHO, all: true, ours: { answer: () => refusal }, baseline: none });
+  assert.equal(clean.code, 0, clean.out);
+  const r = await run({ caseId: WHO, all: true, ours: { answer: () => refusal }, baseline: { schema: 1, equal: [WHO] } });
+  assert.notEqual(r.code, 0, r.out);
+  assert.match(r.out, /FAILED: .*regression.*who\.opp\.ownerId\.key.*refused/);
+  assert.deepEqual(r.report?.regressions, [WHO], r.out);
+});
+
+test('stage 3 B: a case that is still equal passes against the baseline', async () => {
+  const r = await run({ caseId: WHO, all: true, baseline: { schema: 1, equal: [WHO] } });
+  assert.equal(r.code, 0, r.out);
+});
+
+test('stage 3 B: the baseline is written by a clean full run only', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-rec-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'p'));
+    fs.writeFileSync(path.join(dir, 'twin-cases.json'), JSON.stringify({ rows: [{ part: 'p', case: 'made.up', class: 'B' }] }));
+    const doc = '{ opportunitiesGroupBy(groupBy:[{stage:true}]) { totalCount } }';
+    const body = { data: { opportunitiesGroupBy: [] } };
+    fs.writeFileSync(path.join(dir, 'p', 'made.up.json'), JSON.stringify({ case: 'made.up', caller: 'key', request: { method: 'POST', route: '/graphql', query: doc, variables: {} }, response: { status: 200, body } }));
+    const same = { answer: () => ({ status: 200, body }) };
+    const full = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, extraArgs: ['--write-baseline'] });
+    assert.equal(full.code, 0, full.out);
+    assert.deepEqual(full.written?.equal, ['made.up'], full.out);
+    assert.match(String(full.written?.reference?.origin), /^http:/);
+    // a failed run writes none
+    const failed = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: { answer: () => ({ status: 200, body: { data: { opportunitiesGroupBy: [{ totalCount: 1 }] } } }) }, extraArgs: ['--write-baseline'] });
+    assert.notEqual(failed.code, 0, failed.out);
+    assert.equal(failed.written, null, failed.out);
+    // a partial run (--only) writes none
+    const partial = await run({ caseId: 'made.up', all: true, recordings: dir, reference: same, ours: same, extraArgs: ['--write-baseline'] });
+    assert.equal(partial.code, 0, partial.out);
+    assert.equal(partial.written, null, partial.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
