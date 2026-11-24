@@ -23,6 +23,7 @@ import { ECK } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import * as G from './groupby-lib.mjs';
 import * as C from './groupby-cases.mjs';
+import { classify } from './groupby-compare.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -133,11 +134,12 @@ const partIndex = () => {
 
 // ---- part: twin (offline) -----------------------------------------------------------------------------------------------------
 /**
- * Which recordings an engine can be compared with, and how. Classes (the weakest that applies):
- *   A refusal        an error answer: HTTP status, code, sub-code and message are compared word for word
- *   B exact          a 200 answer whose group order is decided (an orderBy, or a single group, or no groups) and whose records, if any, are in a decided order
- *   C set            a 200 answer with several groups and no orderBy: compare the SET of groups (the reference's own order is a hash order, stable only for the same data)
- *   D records-set    records without a decided order (no orderByForRecords, or ties): compare the set of records per group
+ * Which recordings an engine can be compared with, and how: `classify` of `groupby-compare.mjs` (WP-070 decision 13), which resolves the
+ * document's variables and decides an order only where the answer shows it total. Classes (the weakest that applies):
+ *   A refusal        an error answer: status and body compared whole (word for word)
+ *   B exact          groups in a decided order (a total orderBy, one group or none) and records, if selected, in a decided order
+ *   C set            several groups in no decided order: compare the SET of groups (the reference's own order is a hash order)
+ *   D records-set    records in no decided order (no orderByForRecords, or neighbours the order leaves tied): the records of a group as a set
  *   E list           an answer to a different kind of query (REST) or a derived comparison (list vs group): compared as stated in the document
  */
 const partTwin = () => {
@@ -147,24 +149,13 @@ const partTwin = () => {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(G.OUT_ROOT, part.name, f), 'utf8')); } catch { continue; }
       if (!j.case || !j.request) continue;
       const q = String(j.request.query ?? j.request.route ?? '');
-      const b = j.response.body; const isRest = !j.request.query;
-      let cls;
-      const groups = Array.isArray(b) ? b : (b?.data ? Object.values(b.data)[0] : null);
-      if (j.response.status !== 200 || b?.errors) cls = 'A';
-      else if (isRest) cls = 'E';
-      else if (/^relate\./.test(j.case)) cls = 'E';
-      else if (!Array.isArray(groups)) cls = 'A';
-      else {
-        const ordered = /orderBy:/.test(q) || groups.length <= 1;
-        const hasEdges = /edges/.test(q);
-        const recOrdered = !hasEdges || (/orderByForRecords:\[\{position/.test(q.replace(/\s/g, '')) || groups.every((g) => !g.edges?.length));
-        cls = !recOrdered ? 'D' : ordered ? (/ties/.test(j.case) ? 'C' : 'B') : 'C';
-      }
+      const c = classify(j);
+      const cls = c.class;
       const raw = j.tags?.object ?? (q.match(/\{ (\w+)GroupBy/)?.[1] ?? q.match(/query (\w+?)GroupBy/)?.[1] ?? 'other');
       const lc = raw[0].toLowerCase() + raw.slice(1);
       const object = root(lc)?.singular ?? lc;
       const kind = j.tags?.kind ?? j.tags?.part;
-      rows.push({ part: part.name, case: j.case, class: cls, object, kind });
+      rows.push({ part: part.name, case: j.case, class: cls, object, kind, groupsOrdered: c.groupsOrdered, recordsOrdered: c.recordsOrdered, why: c.why });
       byClass[cls] = (byClass[cls] ?? 0) + 1;
       (byObject[object] ??= {})[cls] = ((byObject[object] ?? {})[cls] ?? 0) + 1;
       (byKind[kind] ??= {})[cls] = ((byKind[kind] ?? {})[cls] ?? 0) + 1;

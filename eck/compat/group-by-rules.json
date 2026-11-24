@@ -1,0 +1,155 @@
+{
+  "source": "derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/v2.59.3/group-by/ (WP-070a); do not edit by hand",
+  "envelope": "HTTP 200; data {<root field>: null} first, then errors with this one entry: message, extensions; no path, no locations",
+  "refusals": {
+    "missing_group_by": {
+      "when": "`groupBy` absent or null",
+      "recordings": [
+        "validate/validate.missing",
+        "validate/validate.null"
+      ],
+      "placeholders": [],
+      "message": "Missing required argument: \"groupBy\" must be an array.",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "multiple_fields": {
+      "when": "one grouping object with two or more keys, each a field of the object (checked before the field is looked up)",
+      "recordings": [
+        "validate/validate.two.keys",
+        "two/two.opp.onekey2"
+      ],
+      "placeholders": [],
+      "message": "You cannot provide multiple fields in one GroupByInput, split them into multiple GroupByInput",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "unidentified_field": {
+      "when": "the one key of the one grouping object names no field and no join column of the object",
+      "recordings": [
+        "validate/validate.unknown.field",
+        "validate/validate.unknown.field.var",
+        "relations/rel.var.opp.unknownkey"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Unidentified field in groupBy: {field}",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "invalid_definition": {
+      "when": "a SELECT field given false, null, a text or a number",
+      "recordings": [
+        "validate/validate.false",
+        "validate/validate.null.val",
+        "validate/validate.notbool"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Invalid groupBy definition for field \"{field}\"",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "nested_subfields": {
+      "when": "a SELECT field given an object (that has no `unnest` key)",
+      "recordings": [
+        "validate/validate.sub.of.scalar",
+        "validate/validate.date.on.nondate"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Field \"{field}\" does not support nested subfields in groupBy",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "limit_not_number": {
+      "when": "`limit` given as a text",
+      "recordings": [
+        "limits/limits.string"
+      ],
+      "placeholders": [],
+      "message": "Invalid argument: \"limit\" must be a number",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "argument_not_allowed": {
+      "when": "an argument the field does not declare",
+      "recordings": [
+        "validate/validate.arg.unknown"
+      ],
+      "placeholders": [
+        "argument"
+      ],
+      "message": "Argument not allowed: {argument}",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "records_order_unknown_field": {
+      "when": "with `edges` selected: an `orderByForRecords` key that names no field and no join column of the object",
+      "recordings": [
+        "validate/validate.ofr.unknown"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Field \"{field}\" does not exist or is not sortable",
+      "extensions": {
+        "subCode": "FIELD_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "records_order_direction": {
+      "when": "with `edges` selected: `position` in `orderByForRecords` given a text that is not a direction",
+      "recordings": [
+        "validate/validate.ofr.badDir"
+      ],
+      "placeholders": [
+        "field"
+      ],
+      "message": "Scalar field \"{field}\" requires a direction value (AscNullsFirst, AscNullsLast, DescNullsFirst, DescNullsLast)",
+      "extensions": {
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+      }
+    },
+    "view_not_uuid": {
+      "when": "`viewId` a text that holds a character no form of a UUID has (and no quote, backslash or control character)",
+      "recordings": [
+        "validate/validate.view.notuuid"
+      ],
+      "placeholders": [
+        "value"
+      ],
+      "message": "invalid input syntax for type uuid: \"{value}\"",
+      "extensions": {
+        "code": "INTERNAL_SERVER_ERROR"
+      }
+    }
+  }
+}

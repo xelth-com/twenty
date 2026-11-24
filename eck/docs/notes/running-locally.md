@@ -8,22 +8,22 @@ repository).
 ## The demonstration without Node (since WP-066)
 
 Needs nothing but the gateway: no tunnel, no reference, no Node, Postgres or
-Redis. A debug build of the merged code is kept as `demo/eck-crm-064d.exe`
+Redis. A debug build of the merged code is kept as `demo/eck-crm-064e.exe`
 (built 2026-11-22 after WP-064, SurrealDB 4.0.1: permissions are enforced, and
 **views can be edited** - columns, table and board views, filters, sorts, with
-every other session told at once); its store is `demo-store-064d` (a copy of
-`wp064-store2`, the base imported afresh in WP-064: records, workspace state
+every other session told at once); its store is `demo-store-064e` (a copy of
+`wp070-store`, the base imported afresh on 2026-11-23: records, workspace state
 in format 2, identity, the four seeded callers' passwords set). A board shows
 its groups but no cards yet (`opportunitiesGroupBy` is refused by name).
 
 ```
 cd /c/Users/Dmytro/twenty-crm-wt
 ECK_CRM_LISTEN=127.0.0.1:3410 ECK_CRM_PUBLIC_ORIGINS=http://localhost:3410 \
-ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\demo-store-064d\store' \
-ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\demo-store-064d\definitions.json' \
+ECK_CRM_NATIVE_STORE='C:\Users\Dmytro\twenty-crm-wt\demo-store-064e\store' \
+ECK_CRM_NATIVE_DEFINITIONS='C:\Users\Dmytro\twenty-crm-wt\demo-store-064e\definitions.json' \
 ECK_CRM_UNSERVED=refuse ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on \
 ECK_CRM_NATIVE_WRITES=on ECK_CRM_STARTUP=on \
-ECK_CRM_FRONT_DIR='C:\Users\Dmytro\twenty-crm-wt\front-2.59.3' RUST_LOG=warn demo/eck-crm-064d.exe
+ECK_CRM_FRONT_DIR='C:\Users\Dmytro\twenty-crm-wt\front-2.59.3' RUST_LOG=warn demo/eck-crm-064e.exe
 ```
 
 Open exactly `http://localhost:3410` (the configured public origin; another

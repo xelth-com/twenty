@@ -208,7 +208,7 @@ fn permission_cases() -> Vec<Case> {
     out
 }
 
-/// Every record read of the recorded corpus (find-many, find-one, aggregate), as Admin.
+/// Every record read of the recorded corpus (find-many, find-one, aggregate, group-by), as Admin.
 fn corpus_cases() -> Vec<Case> {
     let mut out = Vec::new();
     let dir = eck("corpus/v2.59.3");
@@ -226,9 +226,11 @@ fn corpus_cases() -> Vec<Case> {
             };
             let request = &record["request"];
             let name = request["body"]["operationName"].as_str().unwrap_or("");
+            // WP-070 stage 1: the group-by operations of the corpus (`<Plural>GroupByRecords`, `<Plural>GroupByAggregates`)
             let is_read = ["FindMany", "FindOne", "Aggregate"]
                 .iter()
-                .any(|p| name.starts_with(p));
+                .any(|p| name.starts_with(p))
+                || name.contains("GroupBy");
             if request["path"] != "/graphql" || !is_read {
                 continue;
             }

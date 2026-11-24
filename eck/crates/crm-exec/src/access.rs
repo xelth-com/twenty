@@ -292,6 +292,58 @@ impl Executor<'_> {
         )
     }
 
+    /// The access of a group-by (WP-070 decision 11): `OpKind::Aggregate` whether or not it selects edges. Named: the grouped key,
+    /// the summed fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
+    /// recorded refusal names the field; the `id` tie-break is ours and counts as an ordering, as in the list). Filtered: the
+    /// filter's. The target of a grouped join column is read only to check that its records exist: pointed at, not asked (as a
+    /// foreign key's target in a write; the column itself is the relation field's).
+    pub(crate) fn group_access(
+        &self,
+        object: &ObjectMetadata,
+        plan: &crm_core::group_by::GroupByPlan,
+        filter_value: Option<&Value>,
+        filter_fields: &[String],
+    ) -> Result<Access, ExecError> {
+        let mut related = Vec::new();
+        let mut used = match plan.node_plan() {
+            Some(node) => self.node_fields(node, &mut related)?,
+            None => Used::default(),
+        };
+        used.key(object, &plan.dimension.key)?;
+        for (_, sum) in plan.sums() {
+            if let Some(key) = sum.path.first() {
+                used.key(object, key)?;
+            }
+        }
+        let (client, tie_break) = plan
+            .records_order
+            .split_at(plan.client_keys.min(plan.records_order.len()));
+        for term in client {
+            let Some(key) = term.leaf.path.first() else {
+                return unsupported(
+                    "an ordering term that names no field: what it reads cannot be asked about",
+                );
+            };
+            used.key(object, key)?;
+        }
+        let mut access = self.read_access_with(
+            object,
+            OpKind::Aggregate,
+            used,
+            related,
+            filter_value,
+            filter_fields,
+            tie_break,
+        )?;
+        if let crm_core::group_by::DimensionKind::ForeignKey { target } = plan.dimension.kind {
+            let target = self.object_of(target)?;
+            access
+                .pointed_at
+                .push(self.object_use(target, Used::default(), Vec::new())?);
+        }
+        Ok(access)
+    }
+
     /// The access of a find-one.
     pub(crate) fn read_access_one(
         &self,
