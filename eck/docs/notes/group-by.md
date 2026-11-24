@@ -242,3 +242,92 @@ equal to a fresh copy's (digests) before.
   rule 5); no group-by recording shows a forbidden caller with an invalid argument.
 * **`sum` of a value that is not a whole number** (a NUMBER with a fraction): refused by name - Postgres adds `float8` in its own order,
   so an exact decimal sum is not surely the reference's answer there; it needs a recording.
+
+## Stage 1b - the findings of the core-contract check
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 1b" (items 1 to 11). Each fix starts from a test or a tool check that failed on
+the code as merged; the "before" runs were made on the merged sources plus only the new tests.
+
+### The oracle (items 1 to 7; Node only)
+
+New or changed: `corpus/tools/groupby-compare.mjs`, `groupby-twin.mjs`, the new `groupby-verdict.mjs` (the twin's verdict, kept apart from
+its HTTP so that it can be tested), the tests `groupby-compare.test.mjs` (+6) and the new `groupby-twin.test.mjs` (9; the twin itself is
+run against two stub servers, one standing for the reference and one for ours).
+
+| item | check that failed on the merged tools | what it showed | the fix |
+|---|---|---|---|
+| 1 | twin against stubs: a frontend case that ours refuses; a bare 401 / 403 on both sides or one | exit 0, the pair compared equal | outcome `credential` (HTTP 401 or 403 that the recording does not itself expect, `UNAUTHENTICATED`, an expired token) is never compared, counted apart and fails the run; every frontend case must be served and equal, and the number of frontend cases must be the table's |
+| 2 | second root changed (2 -> 99), a key outside `data` changed, a root that is no list | equal | every root and every key outside `data` is compared, the key lists of `data` must be equal |
+| 3 | a 500, a partial `data`, a second error, an empty reason, an extra top-level key - each with `eck_unsupported` | `refused` | a refusal only in the gateway's full envelope (HTTP 200, one error, the code, a non-empty reason, `data` null, no other key); else it is compared as an answer |
+| 4 | tied groups swapped / a group moved across a strict boundary; the same for records, one fully ordered group reversed | equal in each case (one tie made the whole list a set) | `classify` returns the tied neighbours (`groupTies`, `recordTies`, per root); only the members of a tied run are a set, every other position is compared in place |
+| 5 | three edges, a middle edge's cursor as both ends | equal | a start / end cursor is a marker only if it is the cursor of the answer's own first / last edge (or, where the edge shows no cursor, holds its node's id) |
+| 6 | a digest that fails twice the same, an incomplete one, one that never ends, a different case whose data moved | stable / "void" in place of "different" | the digest reads every row (soft-deleted included) with every column of the objects a case reads (derived from the case and the schema introspection: root object and the objects its selection reaches); no fallback to ids; a failed, incomplete (count, page budget) digest makes the run VOID; an equal case of moved data is `void`, a different one stays different and is also in `movedCases`; a class A case digests nothing (an error answer reads no rows) |
+| 7 | - | - | the tests above |
+
+Before / after: `groupby-compare.test.mjs` on the merged tools 18 pass, the 6 new fail; fixed 24 / 24. `groupby-twin.test.mjs` on the merged
+twin: 7 of 9 fail (the baseline and "an equal case whose data moved is void" pass, as they should); fixed 9 / 9. The classification of the 790
+recordings is unchanged. The digests of the 12 objects the cases read were read once whole from the reference (52 requests); `agentTurns` is
+FORBIDDEN for the key (its five cases are class A permission refusals and digest nothing).
+
+### The engine (items 8 to 11)
+
+The "before" runs were made on the merged sources with only the new tests (the five source files reverted, the lines and the one test that
+need the new `Options` field taken out), after `cargo clean -p` of every member of the workspace; then the fixes.
+
+| item | test that failed on the merged code | the fix | after |
+|---|---|---|---|
+| 8 | `an_answer_that_would_contradict_itself_is_asked_for_once_more`: grouped by `companyId`, node with `companyId` and `company`; a store wrapper (`Barrier`, now a queue of writes each fired after the next read of its table) soft-deletes the company after the read that checks the targets and unlinks its cards. Merged: one read of the object's table, a node with a null key under a group that names the company. `a_second_contradiction_is_refused_by_name`: the company deleted, restored and deleted again at the three reads. Merged: no refusal | `crm-exec/src/group_by.rs`: `contradicts` (a record of a join-column group whose relation target, as the relation read found it, is missing or soft-deleted, or whose key is not the group's value); the executor asks once more from the start (`attempt`), a second contradiction is `group-by (consistency)` | 2 reads of the object's table, the coherent answer (one null group, 17 cards, no card with a key under a group naming a company); the second contradiction refused by name |
+| 9 | `the_one_read_is_a_projection`: the text of the read of the opportunities. Merged: `SELECT data FROM ...` | the select list is `data.<key> AS <key>` for the keys the answer reads: the id, the dimension, the summed fields, the ranking keys, the node plan's stored keys and join columns; the byte budget is `Options.group_by_bytes_max` (default `GROUP_BY_BYTES_MAX`, 64 MiB) and is counted as the rows are taken (the rest is dropped unread). `a_request_over_the_byte_budget_is_refused_by_name` needs the new option and so could not be run before | figures document: `id, stage, amount` only; the board's records: `id, name, stage, position, companyId`, no `amount`; over the budget: `group-by (capacity)` |
+| 10 | `sums_are_exact_or_refused` (crm-core): `[2^53]`, `[2^53-1, 1]`, `[1, -1, 2^53-1]`, `[2^53-1, -(2^53-1)]`, `[5e15, -5e15]` were served | `sum`: every value a whole number with an absolute value strictly below 2^53 and the sum of the absolute values strictly below 2^53, else `group-by (aggregate)` (also for a value that is not a number or not whole: it was `(value)`) | the five are refused; `[2^53-1]` alone and `[4e15, -4e15, 1]` are served |
+| 11 | `only_the_join_column_of_an_active_ordinary_relation_is_a_dimension` (crm-core): the generated keys `formerOwnerId` (inactive relation) and `favoriteId` (a morph relation's tail) were planned as dimensions. `a_join_column_is_grouped_only_by_a_caller_who_may_read_the_target` (crm-exec, with a gate): a role that reads the opportunities but not the companies was served, the target listed as `pointed_at` | `dimension`: the relation field must be active, `FieldType::Relation` and many-to-one; `Executor::require_target_readable` asks the rule for a read of the target's object (an access of its own) before the first store call, a refusal or a match-nothing is `group-by (relation)`; `group_access` no longer lists the target as pointed at | both refused by name, no table touched; for a role that reads both: served, the audit holds the read of the company object and no `pointed_at` |
+
+Tests of the changed crates, one target at a time (the last run, every `cargo` under `HOLD`): crm-core lib 180, `document_fixtures` 3;
+crm-exec lib 2, `exec` 46 (1 ignored), `group_by` 11 (5 new), `phone_golden` 2, `write` 30, `store_calls` 1; crm-gateway lib 67, `commands` 1,
+`frontend` 5, `identity` 14, `native` 18, `proxy` 14, `record` 11, `routing` 8, `state` 6, `view_writes` 16, `writes` 5: 0 failed.
+`cargo fmt --all -- --check` and `clippy -p <crate> --all-targets -D warnings` for crm-core, crm-exec, crm-gateway: clean. The fork guard:
+OK. The store-call net (`ECK_WP067_NET_STORE` a copy of the base): **4,663 cases, 2,658 equal to the recording, 0 wrong** (answered 2,108;
+validation 526; refused 429; not a record request 200; unsupported by the engine 1,348; by the rule 52): the same numbers as before 1b, the
+join column's target is now in the audit as a read of its own.
+
+### The live twin under the stricter oracle, and every number
+
+Run on a fresh copy of the base (`wp070q-twin`, our gateway on 127.0.0.1:3484, the debug build of this branch copied out of the shared target
+directory while `HOLD` was held), `--cases all`, 45 requests a minute, reads only: 889 requests to the reference, 0 retries, 0 failed sign-ins,
+every session signed out. Two runs, because the first showed a defect of the tool (below).
+
+| | equal | refused by name | different | void |
+|---|---|---|---|---|
+| the 24 frontend replays | **24** | 0 | **0** | 0 |
+| class A (118) | 19 | 99 | 0 | 0 |
+| class B (205, 8 of them frontend) | 28 (20 beyond the frontend) | 177 | 0 | 0 |
+| class C (380, 16 frontend) | 75 (59 beyond) | 305 | 0 | 0 |
+| class D (60) | 10 | 50 | 0 | 0 |
+
+The equal and the refused counts of stage 1 are the same (the 739 beyond the frontend: 19 + 20 + 59 + 10 equal; 99 - 9 + 177 + 305 + 50 refused);
+the reasons of the refusals are unchanged (`group-by (dimension)` 245, `(date)` 129, `(aggregate)` 87, ...). **What moved, and why:**
+
+* **The REST refusals (9 cases of class A: `rest.aggregate.obj`, `rest.badjson`, `rest.date`, `rest.limit.bad`, `rest.limit.neg`, `rest.nogroup`,
+  `rest.records.order`, `rest.unknown`, `who.rest.rocket.groupby.demo`) were "different" in the full run** under the strict envelope: the gateway
+  refuses a path that is not `/graphql` or `/metadata` with HTTP 404 in the same body `native::refusal` makes (`proxy.rs`, `no_upstream`), where the
+  envelope of item 3 says 200. Decided by the supervisor: the oracle accepts that form, strictly, for a REST request only (`compare` takes
+  `how.rest`; the twin sets it for a GET): HTTP 404, exactly the one error `{message: "not served natively: <reason>", extensions: {code}}`, `data`
+  null, no other key; a GraphQL case keeps the 200 envelope, and anything else (a REST refusal with 200, a second error, an extra key, a GraphQL
+  refusal with 404) is different - one test of each. The nine cases were rerun alone (`--only rest`, 19 requests, a fresh copy of the base, our
+  gateway on 3484): **9 refused, 0 different, exit 0**. The table counts them as refused (99 in class A, as in stage 1).
+* **The first run made 10 cases "void"** (8 C, 2 B: the `eckProbe` ones) and was not counted: the digest of `eckProbes` moved between the
+  two readings of one run. Cause: the reference puts a signed `url` on every file object (`fFiles`) whether it is selected or not, and it differs on
+  every read - not a change of the data. The digest now drops the `url` of a file object (test `the digest does not see the signed url ...`); the
+  two reruns of the `eckProbe` cases (`--only probe`, `--only eckProbe`: 10 cases) were equal with no digest moved. So the 10 void cases are 10 equal.
+* A credential failure, a case not run, a frontend case not served: none (0 each).
+* Drift of the frozen recordings against the live reference: 0.
+
+The full run was made before that decision and showed the nine as different (exit 1); with it, the nine are refused and the rest of the run is as in the table (the REST cases were rerun alone). Before 1b the twin exited 0 whenever no case differed and no digest moved; it now exits non-zero for each of the failures of items 1 and 6.
+
+### Left open after stage 1b
+
+* Item 11 refuses a join column whose target the caller may not read; no recording shows what the reference answers there. The twin cannot
+  tell (the four callers read the objects of the frontend cases), so only the unit test and the store-call net cover it.
+* The digest is of the reference only; the imported side is taken to be the import (the twin runs on a copy made from the base, and the
+  equal counts of stage 1 show the base had not drifted from the reference on these objects).
+* A hidden order key (an order key the answer does not show) still counts as "not told apart": the run of tied neighbours is then a set, as
+  before; item 4 keeps every position the visible keys decide.
