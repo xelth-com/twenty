@@ -31,6 +31,7 @@ use crm_store::{object_source, table_of, Bindings, StoreError};
 use graphql_parser::query::Field;
 use serde_json::Value;
 
+use crate::zones::PortZones;
 use crate::{compile_filter, cursor_of, rows_of, Arguments, ExecError, Executor, Root};
 
 /// The most bytes of stored documents one group-by holds in memory (decision 2's stated budget of projected bytes).
@@ -53,9 +54,9 @@ pub(crate) struct GroupPlan<'w> {
     pub(crate) access: Option<Access>,
 }
 
-/// One group after the one read: its dimension value, its count, its aggregates and the records of its page.
+/// One group after the one read: its dimension values, its count, its aggregates and the records of its page.
 struct Made {
-    value: Value,
+    values: Vec<Value>,
     total: u64,
     metrics: HashMap<String, Value>,
     page: Vec<Data>,
@@ -125,33 +126,37 @@ fn projection(plan: &GroupByPlan) -> Result<String, ExecError> {
 /// its page whose key is not the group's value or whose target, as the relation read found it, is missing or soft-deleted - the shape
 /// would null the key (or the relation) while the group still names the target.
 fn contradicts(plan: &GroupByPlan, made: &[Made], related: &Related) -> bool {
-    let (DimensionKind::ForeignKey { .. }, Some(node)) = (&plan.dimension.kind, plan.node_plan())
-    else {
+    let Some(node) = plan.node_plan() else {
         return false;
     };
-    for item in &node.items {
-        let NodeItem::Relation {
-            join_key, target, ..
-        } = item
-        else {
-            continue;
-        };
-        if *join_key != plan.dimension.key {
+    for (at, dimension) in plan.dimensions.iter().enumerate() {
+        if !matches!(dimension.kind, DimensionKind::ForeignKey { .. }) {
             continue;
         }
-        for group in made {
-            let Some(id) = group.value.as_str() else {
+        for item in &node.items {
+            let NodeItem::Relation {
+                join_key, target, ..
+            } = item
+            else {
                 continue;
             };
-            for stored in &group.page {
-                if stored.get(join_key).and_then(Value::as_str) != Some(id) {
-                    return true;
-                }
-                let live = related
-                    .get(target.object_id, id)
-                    .is_some_and(|data| data.get("deletedAt").is_none_or(Value::is_null));
-                if !live {
-                    return true;
+            if *join_key != dimension.key {
+                continue;
+            }
+            for group in made {
+                let Some(id) = group.values.get(at).and_then(Value::as_str) else {
+                    continue;
+                };
+                for stored in &group.page {
+                    if stored.get(join_key).and_then(Value::as_str) != Some(id) {
+                        return true;
+                    }
+                    let live = related
+                        .get(target.object_id, id)
+                        .is_some_and(|data| data.get("deletedAt").is_none_or(Value::is_null));
+                    if !live {
+                        return true;
+                    }
                 }
             }
         }
@@ -167,7 +172,8 @@ impl Executor<'_> {
         arguments: &Arguments,
     ) -> Result<GroupPlan<'w>, ExecError> {
         let default_limit = crm_port::query_constants::DEFAULT_NUMBER_OF_GROUPS_LIMIT as u64;
-        let planned = group_by::plan(
+        let planned = group_by::plan_with(
+            &PortZones,
             self.workspace,
             object,
             &field.selection_set,
@@ -210,7 +216,10 @@ impl Executor<'_> {
         if let Some(node) = plan.node_plan() {
             self.guard_node(node)?;
         }
-        if let DimensionKind::ForeignKey { target } = plan.dimension.kind {
+        for dimension in &plan.dimensions {
+            let DimensionKind::ForeignKey { target } = dimension.kind else {
+                continue;
+            };
             let Some(target) = self.workspace.object_by_id(target) else {
                 return Err(ExecError::Unsupported(
                     "an object that is not in the workspace's definitions".into(),
@@ -219,7 +228,7 @@ impl Executor<'_> {
             if let Some(why) = self.options.viewer_scope_refusal(target) {
                 return unsupported(group_by::unserved(
                     "relation",
-                    format!("the join column `{}`: {why}", plan.dimension.key),
+                    format!("the join column `{}`: {why}", dimension.key),
                 ));
             }
             if !self.options.served.contains(&target.id) {
@@ -227,7 +236,7 @@ impl Executor<'_> {
                     "relation",
                     format!(
                         "the join column `{}`: records of `{}` are not served natively, so its targets cannot be checked",
-                        plan.dimension.key, target.name_singular
+                        dimension.key, target.name_singular
                     ),
                 ));
             }
@@ -264,8 +273,10 @@ impl Executor<'_> {
         }
         // item 11: grouping by a join column tells which targets exist, so the caller must be allowed to read the target's object;
         // asked before the first store call
-        if let DimensionKind::ForeignKey { target } = plan.dimension.kind {
-            self.require_target_readable(target, &plan.dimension.key)?;
+        for dimension in &plan.dimensions {
+            if let DimensionKind::ForeignKey { target } = dimension.kind {
+                self.require_target_readable(target, &dimension.key)?;
+            }
         }
         let base: Bindings = binds.into_map();
         // item 8: an answer that would contradict itself is asked for once more from the start; a second contradiction is refused
@@ -342,12 +353,17 @@ impl Executor<'_> {
         }
 
         let groups = group_by::group_rows(plan, rows)?;
-        if let DimensionKind::ForeignKey { target } = plan.dimension.kind {
-            let values: Vec<String> = groups
-                .iter()
-                .filter_map(|group| group.value.as_str().map(str::to_owned))
-                .collect();
-            self.check_targets(plan, target, values).await?;
+        for (at, dimension) in plan.dimensions.iter().enumerate() {
+            if let DimensionKind::ForeignKey { target } = dimension.kind {
+                let values: Vec<String> = groups
+                    .iter()
+                    .filter_map(|group| group.values.get(at).and_then(Value::as_str))
+                    .map(str::to_owned)
+                    .collect::<HashSet<String>>()
+                    .into_iter()
+                    .collect();
+                self.check_targets(&dimension.key, target, values).await?;
+            }
         }
 
         // per group: the window of its records (the count and the aggregates were made with the groups)
@@ -359,7 +375,7 @@ impl Executor<'_> {
                 Vec::new()
             };
             made.push(Made {
-                value: group.value,
+                values: group.values,
                 total: group.total,
                 metrics: group.metrics,
                 page,
@@ -380,7 +396,7 @@ impl Executor<'_> {
 
         let mut answer = Vec::with_capacity(made.len());
         for Made {
-            value,
+            values,
             total,
             metrics,
             page,
@@ -394,7 +410,7 @@ impl Executor<'_> {
             match group_by::shape_group(
                 self.workspace,
                 plan,
-                &value,
+                &values,
                 total,
                 &metrics,
                 rows,
@@ -414,7 +430,7 @@ impl Executor<'_> {
     /// what the reference's join groups a missing or soft-deleted target under is not recorded.
     async fn check_targets(
         &self,
-        plan: &GroupByPlan,
+        key: &str,
         target: uuid::Uuid,
         values: Vec<String>,
     ) -> Result<(), ExecError> {
@@ -448,7 +464,7 @@ impl Executor<'_> {
                 "relation",
                 format!(
                     "the join column `{}` holds `{missing}`, which names no live record: what the reference's join groups it under is not recorded",
-                    plan.dimension.key
+                    key
                 ),
             ));
         }

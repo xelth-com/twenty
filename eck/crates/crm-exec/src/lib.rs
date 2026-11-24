@@ -20,6 +20,7 @@ mod access;
 mod group_by;
 mod phone;
 mod write;
+mod zones;
 
 pub use access::{Gate, Gated};
 pub use group_by::GROUP_BY_BYTES_MAX;

@@ -16,17 +16,18 @@ use std::cmp::Ordering;
 
 use serde_json::Value;
 
-use super::dimension::Dimension;
-use super::metrics::Metric;
+use super::dimension::{Dimension, DimensionKind};
+use super::metrics::{metric_of, Metric};
 use super::{unserved, GroupItem};
+use crate::metadata::ObjectMetadata;
 use crate::order::Direction;
 use crate::Unsupported;
 
 /// What one key of the order reads in a group.
 #[derive(Debug, Clone, PartialEq)]
 pub enum OrderSource {
-    /// The dimension value.
-    Dimension,
+    /// The value of the dimension at this place of the grouping.
+    Dimension(usize),
     /// An aggregate of the group: `key` is the response key it is selected under (`None` for `totalCount`, which is computed).
     Metric { key: Option<String>, metric: Metric },
 }
@@ -48,10 +49,58 @@ fn direction_of(value: &Value, what: &str) -> Result<Direction, Unsupported> {
         .ok_or_else(|| refuse(format!("`{what}` given {value}: not a direction word")))
 }
 
-/// The keys of an `orderBy` argument over the grouped `dimension`; `items` is the selection of the group (an aggregate is ordered by
-/// only where it is selected).
-pub fn plan(
+/// The word of an order key `given` for the grouped `dimension`: a direction for a scalar, `{part: Dir}` for the grouped part of a
+/// composite, `{orderBy: Dir, granularity: G}` with the grouping's own granularity for a date (rule 17).
+fn dimension_word(
     dimension: &Dimension,
+    key: &str,
+    given: &Value,
+) -> Result<Direction, Unsupported> {
+    if !dimension.kind.orderable() {
+        return Err(refuse(format!(
+            "an order by `{key}`: no recording shows the order of this kind of dimension"
+        )));
+    }
+    if let DimensionKind::Date(date) = &dimension.kind {
+        let Value::Object(inner) = given else {
+            return Err(refuse(format!(
+                "`{key}` given {given}: a date is ordered by `{{orderBy, granularity}}`; a plain direction on a date is not recorded"
+            )));
+        };
+        let granularity = inner.get("granularity").and_then(Value::as_str);
+        let word = inner.get("orderBy");
+        let (true, Some(word), Some(granularity)) = (inner.len() == 2, word, granularity) else {
+            return Err(refuse(format!(
+                "`{key}` given {given}: only `{{orderBy, granularity}}` with the grouping's granularity is served (the reference's sentences for the other forms are stage 2c)"
+            )));
+        };
+        if granularity != date.granularity.name() {
+            return Err(refuse(format!(
+                "an order by `{key}` with the granularity {granularity}, not the grouping's {} (the reference answers a sentence of its own)",
+                date.granularity.name()
+            )));
+        }
+        return direction_of(word, key);
+    }
+    let word = match dimension.path.get(1) {
+        None => given,
+        Some(part) => match given {
+            Value::Object(inner) if inner.len() == 1 => inner.get(part).ok_or_else(|| {
+                refuse(format!(
+                    "an order by a part of `{key}` that is not the grouped part `{part}`"
+                ))
+            })?,
+            other => return Err(refuse(format!("`{key}` given {other}"))),
+        },
+    };
+    direction_of(word, key)
+}
+
+/// The keys of an `orderBy` argument over the grouped `dimensions`; `items` is the selection of the group (an aggregate is ordered by
+/// only where it is selected). A key names one dimension; one that could be two (the same field grouped twice) is refused.
+pub fn plan(
+    object: &ObjectMetadata,
+    dimensions: &[Dimension],
     value: Option<&Value>,
     items: &[GroupItem],
 ) -> Result<Vec<GroupOrderKey>, Unsupported> {
@@ -85,45 +134,62 @@ pub fn plan(
                             }
                             _ => None,
                         });
-                        let Some((key, metric)) = selected else {
-                            return Err(refuse(format!(
-                                "an order by `{name}`, which is not selected (or is no aggregate): only a selected aggregate and totalCount are ordered by"
-                            )));
-                        };
-                        OrderSource::Metric {
-                            key: Some(key),
-                            metric,
+                        match selected {
+                            Some((key, metric)) => OrderSource::Metric {
+                                key: Some(key),
+                                metric,
+                            },
+                            // not selected: made for the order alone (recorded for `sum` and `avg` of an amount, `order.opp.agg.*`)
+                            None => match metric_of(object, name)? {
+                                Some(metric) => OrderSource::Metric {
+                                    key: Some(name.clone()),
+                                    metric,
+                                },
+                                None => {
+                                    return Err(refuse(format!(
+                                        "an order by `{name}`, which is no aggregate of `{}` (the reference answers a sentence of its own)",
+                                        object.name_plural
+                                    )))
+                                }
+                            },
                         }
                     };
                     keys.push(GroupOrderKey { source, direction });
                 }
                 continue;
             }
-            if *key != dimension.key {
+            let candidates: Vec<(usize, &Dimension)> = dimensions
+                .iter()
+                .enumerate()
+                .filter(|(_, dimension)| dimension.key == *key)
+                .collect();
+            if candidates.is_empty() {
                 return Err(refuse(format!(
-                    "an order by `{key}`, which is not the grouped field (the reference refuses it by a sentence of its own)"
+                    "an order by `{key}`, which is not a grouped field (the reference refuses it by a sentence of its own)"
                 )));
             }
-            if !dimension.kind.orderable() {
-                return Err(refuse(format!(
-                    "an order by `{key}`: no recording shows the order of this kind of dimension"
-                )));
-            }
-            let word = match dimension.path.get(1) {
-                None => given,
-                Some(part) => match given {
-                    Value::Object(inner) if inner.len() == 1 => {
-                        inner.get(part).ok_or_else(|| {
-                            refuse(format!("an order by a part of `{key}` that is not the grouped part `{part}`"))
-                        })?
+            let mut served = Vec::new();
+            let mut why = None;
+            for (at, dimension) in candidates {
+                match dimension_word(dimension, key, given) {
+                    Ok(direction) => served.push((at, direction)),
+                    Err(refusal) => {
+                        why.get_or_insert(refusal);
                     }
-                    other => return Err(refuse(format!("`{key}` given {other}"))),
-                },
-            };
-            keys.push(GroupOrderKey {
-                source: OrderSource::Dimension,
-                direction: direction_of(word, key)?,
-            });
+                }
+            }
+            match (served.as_slice(), why) {
+                ([(at, direction)], _) => keys.push(GroupOrderKey {
+                    source: OrderSource::Dimension(*at),
+                    direction: *direction,
+                }),
+                ([], Some(refusal)) => return Err(refusal),
+                _ => {
+                    return Err(refuse(format!(
+                        "an order by `{key}`, which could be more than one of the grouped dimensions: which the reference orders by is not recorded"
+                    )))
+                }
+            }
         }
     }
     Ok(keys)
@@ -141,11 +207,7 @@ pub enum Sortable {
 }
 
 /// The sortable form of a dimension value of the given kind.
-pub fn sortable_dimension(
-    kind: &super::dimension::DimensionKind,
-    value: &Value,
-) -> Result<Sortable, Unsupported> {
-    use super::dimension::DimensionKind;
+pub fn sortable_dimension(kind: &DimensionKind, value: &Value) -> Result<Sortable, Unsupported> {
     match (kind, value) {
         (_, Value::Null) => Ok(Sortable::Null),
         (DimensionKind::Select | DimensionKind::Text, Value::String(text)) => {
@@ -161,6 +223,12 @@ pub fn sortable_dimension(
             .parse::<i64>()
             .map(|whole| Sortable::Number(whole as f64))
             .map_err(|_| refuse("a bigint that is not a whole number")),
+        (DimensionKind::Date(date), Value::String(text)) if date.sorts_by_place() => date
+            .place_of(text)
+            .map(|place| Sortable::Number(place as f64))
+            .ok_or_else(|| refuse(format!("the date name {text:?} has no place"))),
+        // a bucket of a date is `YYYY-MM-DD`: the text order is the calendar order
+        (DimensionKind::Date(_), Value::String(text)) => Ok(Sortable::Plain(text.clone())),
         (_, other) => Err(refuse(format!(
             "the value {other} of a dimension that is not ordered"
         ))),
