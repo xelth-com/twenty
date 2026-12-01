@@ -1615,6 +1615,30 @@
                                                      "note":  "decided: the second session sees the move after it asks again. The browser run is still to be made (finding 1).",
                                                      "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                                      "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                                 },
+                                                 {
+                                                     "consult":  17,
+                                                     "when":  "2026-12-01T19:34:39+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Stage 3 now explicitly requires the second session to ask again, removing the freshness ambiguity; successful runtime demonstration remains blocked by finding #1.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  18,
+                                                     "when":  "2026-12-01T19:42:34+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The spec now says the second session shows the card after it asks again (WP-070-group-by.md:147 and :285) and leaves automatic refetch out of scope (:306). The browser did reload session 2; the card stayed in New because UpdateOneOpportunity was refused, so membership and figures after a stored move were not verified.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  16,
+                                                     "when":  "2026-12-01T19:55:22+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The binding text is unambiguous now (WP document lines 147 and 285: the second session shows the move \u0027after it asks again\u0027), but the scenario was never observed on a stored move: the browser run\u0027s steps 4 and 5 failed because the drag\u0027s write is refused. See finding 1; it stays open until a stored drag is shown in a second session.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
                                                  }
                                              ]
                      },
@@ -4104,6 +4128,30 @@
                                                      "note":  "as decided.",
                                                      "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                                      "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                                 },
+                                                 {
+                                                     "consult":  17,
+                                                     "when":  "2026-12-01T19:34:39+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Explicit requery replaces the contradictory automatic-refetch requirement; automatic refetch remains out of scope. The actual requery scenario is still unproven because the write failed.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  18,
+                                                     "when":  "2026-12-01T19:42:34+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The acceptance text no longer requires the SSE refetch; session 2 is specified to ask again, and the run records that it did not update by itself. The same reload still showed New, so the verify step (requery after a stored move) did not pass. The native SSE emitter was not re-read; packages/ is out of scope.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  16,
+                                                     "when":  "2026-12-01T19:55:22+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "No contradiction remains: stage 3 F asks for a re-query (\u0027asks again\u0027), automatic refetch on a record event stays out of scope (WP document line 306), and observed.md:79 documents the stock SSE mechanism as source-only. The SSE question needs no answer for this package.",
+                                                     "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                                     "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
                                                  }
                                              ]
                      },
@@ -8637,7 +8685,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F23-1"
                                            ],
                          "source":  {
                                         "consult":  13,
@@ -8802,7 +8850,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F23-1"
                                            ],
                          "source":  {
                                         "consult":  14,
@@ -8829,6 +8877,670 @@
                                              "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
                                              "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
                                              "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  147
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  285
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  299
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  404
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  484
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  412
+                                           }
+                                       ],
+                         "claim":  "The binding sentence of stage 3 F (a dragged card is shown in its new column and a second session shows it there after it asks again) is unmet: the drag\u0027s write is refused, the store keeps the old stage and the second session shows the old column; the browser tool still exits 0 by marking steps 4 and 5 as known gaps, and the binding text still requires the sentence in three places.",
+                         "trigger":  "Recording the acceptance of WP-070 against the binding text as written; or a user drags a card and reloads the page.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by-browser/groupby-browser.json:402-510",
+                                              "observation":  "steps 4 and 5 have ok false: the write, the two column figures, the stored stage and the second session all fail; both steps carry knownGap true"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser.mjs:409-417",
+                                              "observation":  "any UpdateOneOpportunity answered 200 eck_unsupported marks every failed check of steps 4 and 5 as knownGap; exit code 0"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:147,285,299",
+                                              "observation":  "Stages item 3, stage 3 F and the acceptance list still require the drag and the second session"
+                                          }
+                                      ],
+                         "verification":  "Open the committed report: `ok` of steps 4 and 5 is false; grep the WP document for \u0027a second session shows it after it asks again\u0027 (three hits).",
+                         "remedy":  "In the commit that records the acceptance, amend the binding text: the persistence of the drag and the second-session demonstration move to the write-path follow-up (stock UpdateOneOpportunity selecting calendarEvent.title), F02-12 stays open until shown on a stored move, and the acceptance says the board is read-complete while a moved card returns to its old column after a reload.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  298
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by.md",
+                                               "line":  799
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by.md",
+                                               "line":  812
+                                           }
+                                       ],
+                         "claim":  "The acceptance list requires every earlier oracle unchanged; the state replay on the merged tree is 88 / 0 / 0 / 5 against 93 / 0 / 0 / 0. The explanation (the reference\u0027s collectionHashes lists the collections in its cache at that moment) fits what the engine stores, but that stage 3 changed neither the state nor its path is asserted from the diff and was not shown.",
+                         "trigger":  "Recording the acceptance with the sentence \u0027every earlier oracle unchanged\u0027.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by.md:785-817",
+                                              "observation":  "the row \u0027state replay 93 / 0 / 0 / 0 | 88 / 0 / 0 / 5\u0027; all five differences are FindMinimalMetadata and only collectionHashes; 43 names on 2026-11-19, 35 on 2026-12-01, 20 on a freshly started clone"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/norm.rs:84",
+                                              "observation":  "MinimalMetadata.collectionHashes is a list of stored tokens in the reference\u0027s order; a write replaces tokens - our list is the stored one, not a cache"
+                                          },
+                                          {
+                                              "kind":  "assumed",
+                                              "reference":  "the diff of 0d24740956..fa6b427b79 over the state path",
+                                              "observation":  "not checked: no git in this consultation"
+                                          }
+                                      ],
+                         "verification":  "RC1: the diff of the round lists no file of the state path; otherwise the state replay on a build of 0d24740956 gives the same five differences.",
+                         "remedy":  "Run RC1; record the exception in the acceptance table and the WP-062 follow-up (compare collectionHashes by design) instead of \u0027unchanged\u0027.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-3",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  409
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  411
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  414
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  758
+                                           }
+                                       ],
+                         "claim":  "The browser tool masks too much and the committed report is not the tool\u0027s output: once any UpdateOneOpportunity eck_unsupported refusal is seen in session 1, every failing check of steps 4 and 5 becomes a known gap, including the two that need no stored write (the card is shown in the new column, it is gone from the old one), so a regression of the board\u0027s display after a drag exits 0; and the committed report holds a second knownGaps entry (\u0027Load more\u0027 of a grouped table) that the committed tool never writes.",
+                         "trigger":  "A later run in which the board stops showing a dragged card in its new column (exit code still 0); or regenerating the report from the committed tool (one knownGaps entry, not two).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser.mjs:405-417",
+                                              "observation":  "writeRefusal matches the prefix ^UpdateOneOpportunity 200 eck_unsupported; then every step 4 or 5 with ok false gets knownGap true; report.failed and the exit code ignore known gaps; report.knownGaps is assigned a one-element array at line 411"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by-browser/groupby-browser.json:722-766",
+                                              "observation":  "knownGaps has two entries (the drag\u0027s write, and \u0027Load more\u0027); the tool records Load more only as a note (line 370)"
+                                          }
+                                      ],
+                         "verification":  "grep -n knownGaps eck/corpus/tools/groupby-browser.mjs shows one assignment (line 411) while the committed report has two entries (lines 749 and 758).",
+                         "remedy":  "Mark as known gap only the checks that need the stored write, keyed on the full refusal text (calendarEvent.title), not on the eck_unsupported prefix or the step; let the tool write the \u0027Load more\u0027 gap itself from the observed FindManyTasks refusal, or leave the report exactly as the tool wrote it.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-4",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  273
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/group_by/date.rs",
+                                               "line":  484
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-zones-lib.mjs",
+                                               "line":  36
+                                           },
+                                           {
+                                               "path":  "eck/compat/group-by-zones.json",
+                                               "line":  614
+                                           },
+                                           {
+                                               "path":  "eck/collab/wp-070/handoffs/20-claude-acceptance-r2.md",
+                                               "line":  91
+                                           }
+                                       ],
+                         "claim":  "The two-hour margin is correct only under a premise that is asserted and not verified: that every zone the engine serves differs from the reference\u0027s 2022a rules by at most 3600 s at every instant. The premise is false for at least one zone of the port\u0027s data (Antarctica/Casey steps 3 h between +08 and +11) and holds there only because the unstable list refuses the zone; that list is derived from the port\u0027s data alone (2021 against 2022-2035), so it cannot see a zone whose 2022a rules differ by 2 h or more without a change of pattern in 2025b. The brief\u0027s \u0027the two-hour margin does not depend on it\u0027 is wrong as worded.",
+                         "trigger":  "An instant 2 h or more from local midnight in a served zone whose 2022a offset differs from the port\u0027s by more than one hour.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/group_by/date.rs:526-558",
+                                              "observation":  "probes at seconds-7201 and seconds+7200 must give the bucket of the instant, for a zone that is not fixed; under a pointwise offset difference of at most 3600 s this puts the local clock inside 02:00:01..22:00:00"
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "date.rs:512-523 (bucket_of_instant)",
+                                              "observation":  "with a DST transition inside the window the probes measure a shorter local distance (down to 3601 s), still above the 3600 s the premise needs; fall-back and spring-forward worked through by hand"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-zones-lib.mjs:36-43",
+                                              "observation":  "isStable compares the signature of 2021 with each year 2022-2035 of the port\u0027s own entry; nothing of the reference\u0027s data enters"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/group-by-zones.json:614 and eck/crates/crm-port/data/tail_tz.json (Antarctica/Casey)",
+                                              "observation":  "Casey is in the unstable list; its entry alternates 28800 and 39600 seconds (+08 and +11: 3 h apart)"
+                                          },
+                                          {
+                                              "kind":  "assumed",
+                                              "reference":  "tzdb history between 2022a and 2025b, from memory",
+                                              "observation":  "no other zone changes by 2 h or more in that window; not checkable in the repository (no 2022a data)"
+                                          }
+                                      ],
+                         "verification":  "RC2: the maximum absolute offset difference per served zone between tzdata 2022a and the port\u0027s data, 1970-2100.",
+                         "remedy":  "Run the exhaustive 2022a diff once and commit its result (maximum difference per zone, at most 3600 s) as a test fixture next to groupby-zones.test.mjs; or raise MARGIN_SECONDS to 3 h, which covers every step the port\u0027s data shows for Casey at the price of more refusals.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-5",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  215
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  297
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-verdict.mjs",
+                                               "line":  249
+                                           }
+                                       ],
+                         "claim":  "The regression guard of stage 3 B has two holes: a baseline file that is not there (ENOENT) is read as \u0027none\u0027, the run stays green and --write-baseline may then write a smaller baseline, so a served-to-refused regression can pass in a tree without the file; and the verdict never compares the run\u0027s reference (origin, sha256 of /client-config) with the baseline\u0027s, so a baseline made against another reference is reused without a word.",
+                         "trigger":  "A full run with --write-baseline in a tree where contract/v2.59.3/group-by/twin-baseline.json is absent or renamed; or a run against a reference other than the baseline\u0027s.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:209-218",
+                                              "observation":  "readBaseline returns null on ENOENT"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:297-306",
+                                              "observation":  "with a null baseline judge gets no baseline, regressions stay empty, exit code 0, and the baseline is written from the current run\u0027s equal cases"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-verdict.mjs:216-263",
+                                              "observation":  "judge takes { equal, fullRun } only; report.reference and baseline.reference are copied into the report and printed, never compared"
+                                          }
+                                      ],
+                         "verification":  "Run the twin with --baseline pointing at a path that does not exist: today the console says \u0027baseline: none\u0027 and the exit code is 0.",
+                         "remedy":  "A full run (--cases all, no --only) whose default baseline cannot be read fails; judge fails or reports when report.reference.origin or clientConfig.sha256 differs from the baseline\u0027s.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-6",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  271
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/group_by/date.rs",
+                                               "line":  538
+                                           }
+                                       ],
+                         "claim":  "The binding text of stage 3 C asks the margin of every named zone, but the engine exempts zones with no transition in 1970-2100 in the port\u0027s data (is_fixed), as the supervisor accepted in the notes only. The exemption is sound in practice (a zone fixed in 2025b differs from 2022a only if a later release removed one of its rules, which I know of none), but the binding text and the code disagree.",
+                         "trigger":  "A reader of the binding text checking a bucket of UTC, Etc/* or Asia/Kolkata near local midnight (served, although C says refused).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/group_by/date.rs:536-554",
+                                              "observation":  "the probes run only for a zone whose offsets are not fixed"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/tail_zoned.rs:143-145",
+                                              "observation":  "is_fixed is transitions.is_empty()"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:271-274 and eck/docs/notes/group-by.md:720-722",
+                                              "observation":  "the binding text has no exemption; the notes record it as \u0027accepted by the supervisor\u0027"
+                                          }
+                                      ],
+                         "verification":  "Read C in the WP document against date.rs:538.",
+                         "remedy":  "Add one sentence to C: a zone with one offset over 1970-2100 in the port\u0027s data is served without the margin.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F21-7",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/notes/group-by.md",
+                                               "line":  791
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  4
+                                           }
+                                       ],
+                         "claim":  "Two parts of the evidence were not produced on the merged tree that was verified on 2026-12-01: the tests of crm-store, crm-state, crm-views, crm-perm and crm-import were not re-run (disk at 3 GB), and the browser run was made on 2026-11-24T20:13Z on a debug build of the branch, before the merge.",
+                         "trigger":  "A change of tail_zoned.rs or of crm-core that one of the five crates consumes, or a later engine edit between the browser build and fa6b427b79.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by.md:790-791",
+                                              "observation":  "\u0027not re-run: stage 3 changed none of their files (the disk was at 3 GB)\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by-browser/groupby-browser.json:4 and eck/docs/notes/group-by.md:749-750",
+                                              "observation":  "started 2026-11-24T20:13:03Z; a debug gateway of the branch built after C and D"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "grep tail_zoned over eck/crates",
+                                              "observation":  "outside crm-port only crm-exec/src/zones.rs uses it"
+                                          }
+                                      ],
+                         "verification":  "RC3 and RC4 on the accepted commit.",
+                         "remedy":  "Run the five crates\u0027 tests and the browser tool once on a build of the accepted commit.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  16,
+                                        "reply":  "handoffs/21-claudecode-acceptance-r2-zai-claude.md",
+                                        "thread":  "535b0bc8-8858-49d8-8ae8-932838b7d622",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:55:22+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F22-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  407
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  414
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  402
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  482
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  282
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  299
+                                           }
+                                       ],
+                         "claim":  "The browser runner exits 0 after required stage-3 drag and second-session checks fail: any failed steps 4–5 accompanied by the stock write refusal are marked knownGap and removed from report.failed, although the binding acceptance requires the browser run including those scenarios.",
+                         "trigger":  "The stock UpdateOneOpportunity is refused during the browser drag, leaving the store and second session unchanged.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser.mjs:407-417",
+                                              "observation":  "The write refusal marks failed steps 4 and 5 knownGap; report.failed excludes them and process.exit therefore returns 0."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by-browser/groupby-browser.json:402-510,748-765",
+                                              "observation":  "Steps 4 and 5 have ok:false; the store remains NEW and the second session remains New, while failed is empty and both are knownGaps."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:282-299",
+                                              "observation":  "Stage 3 requires the drag and explicit second-session requery, and whole-package acceptance requires the stage-3 browser run."
+                                          }
+                                      ],
+                         "verification":  "Run RC1 and inspect the report independently of its exit code: all required checks must be true, with the persisted stage and second-session figures observed.",
+                         "remedy":  "Remove the known-gap exclusion for binding acceptance steps. Make the stock drag write succeed and rerun, or explicitly amend the binding acceptance criterion before accepting a reduced result.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  17,
+                                        "reply":  "handoffs/22-kimi-acceptance-r2-kimi.md",
+                                        "thread":  "session_568e0b90-4725-4f16-b1b0-42e6f5ce88ce",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:34:39+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F23-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-core/src/group_by/date.rs",
+                                               "line":  538
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/group_by/date.rs",
+                                               "line":  483
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-port/src/tail_zoned.rs",
+                                               "line":  143
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-zones-lib.mjs",
+                                               "line":  36
+                                           },
+                                           {
+                                               "path":  "eck/compat/group-by-zones.json",
+                                               "line":  219
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  273
+                                           }
+                                       ],
+                         "claim":  "Invariant 5 is not met. A DAY/WEEK/MONTH/QUARTER/YEAR bucket of a DATE_TIME is served from the 2025b table whenever the zone has no 2025b transition, or whenever the 2025b bucket is unchanged at t-7201s and t+7200s. That matches tzdata 2022a only if every offset disagreement is at most one hour. A larger disagreement after a multi-hour fall-back, or any disagreement on a fixed zone near local midnight, can be served on the wrong local date. isStable never reads 2022a, and the 2022a diff was not run. The live twin\u0027s 0 different covers the corpus instants only.",
+                         "trigger":  "A DATE_TIME grouped by DAY (or WEEK, MONTH, QUARTER, YEAR) in an accepted non-unstable zone, at an instant whose 2022a offset differs from the 2025b offset by more than one hour and whose 2025b bucket is unchanged across the two-hour probes, or in a zone with an empty 2025b transition list at an instant within that disagreement of local midnight.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/group_by/date.rs:526-557",
+                                              "observation":  "bucket skips the margin when is_fixed is true, and otherwise refuses only when the port bucket at t-7201s or t+7200s differs or the probe falls outside the table."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/tail_zoned.rs:141-145",
+                                              "observation":  "is_fixed is transitions.is_empty() on the 2025b table. The comment says no tz release can move such a boundary."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-zones-lib.mjs:4-42",
+                                              "observation":  "isStable compares yearSig(2021) and January/July offsets with 2022-2035, all taken from the same port file. The comment equates the 2021 column with what 2022a knew."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/group-by-zones.json:219 and :597-628",
+                                              "observation":  "Antarctica/Troll is accepted and is not in unstable, so lookup serves it and only the margin guards it."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-070/handoffs/20-claude-acceptance-r2.md:89-91",
+                                              "observation":  "16-RC3, the exhaustive 2022a diff, is recorded as not run, with the reason that the two-hour margin does not depend on it."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/docs/notes/group-by.md:800",
+                                              "observation":  "The twin\u0027s 0 different shows the served corpus instants matched the live reference. It does not sample every 1970-2100 instant of every accepted zone."
+                                          }
+                                      ],
+                         "verification":  "Run RC1. Any served instant whose 2022a local date differs is a confirmation. An empty diff means this finding\u0027s trigger does not occur in the two databases.",
+                         "remedy":  "Diff tzdata 2022a against tail_tz.json for every accepted zone over 1970-2100. Refuse by name any zone whose offsets differ, or keep the margin only where the measured delta is at most one hour and stop exempting is_fixed unless that zone\u0027s constant offset is identical. Do not treat invariant 5 as shown until that diff is in the tree.",
+                         "supersedes":  [
+                                            "F17-3",
+                                            "F18-2"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  18,
+                                        "reply":  "handoffs/23-grok-acceptance-r2-grok.md",
+                                        "thread":  "01a232de-5082-7821-8c33-40b212923905",
+                                        "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                        "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-01T19:42:34+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
+                                             "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -9112,6 +9824,75 @@
                                       "source":  "consult_coordinator"
                                   },
                         "telemetry_sent":  1795545188
+                    },
+                    {
+                        "n":  16,
+                        "consult_id":  "8d9b87bc-7837-4774-9e3f-11de9e6d875e",
+                        "lineage":  "ZAI-claude :: glm-5.4 [claude]",
+                        "provider":  "ZAI-claude",
+                        "model":  "glm-5.4",
+                        "engine":  "claude",
+                        "purpose":  "acceptance",
+                        "topics":  [
+                                       "group-by"
+                                   ],
+                        "consult_when":  "2026-12-01T19:29:46+01:00",
+                        "useful":  "yes",
+                        "note":  "seven precise findings; the drag sentence, the browser tool\u0027s over-masking and hand-edited report, the margin\u0027s unverified premise, the baseline holes - all confirmed",
+                        "when":  "2026-12-01T20:01:40+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796151701
+                    },
+                    {
+                        "n":  17,
+                        "consult_id":  "67b3ea32-4486-4f5f-a010-117b04291fa4",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "acceptance",
+                        "topics":  [
+                                       "group-by"
+                                   ],
+                        "consult_when":  "2026-12-01T19:29:46+01:00",
+                        "useful":  "yes",
+                        "note":  "the one blocker (the binding drag scenario hidden by the harness) is right and forced a deliberate decision",
+                        "when":  "2026-12-01T20:01:41+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796151701
+                    },
+                    {
+                        "n":  18,
+                        "consult_id":  "a637bf50-064e-4edf-b398-1784f914ee57",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "acceptance",
+                        "topics":  [
+                                       "group-by"
+                                   ],
+                        "consult_when":  "2026-12-01T19:29:17+01:00",
+                        "useful":  "yes",
+                        "note":  "the premise blocker led to the discovery that the reference buckets with Postgres system tzdata 2026f, not 2022a",
+                        "when":  "2026-12-01T20:01:41+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796151701
                     }
                 ]
 }
