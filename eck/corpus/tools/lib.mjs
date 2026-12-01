@@ -97,12 +97,20 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
     }
   };
   /** Waits until no API request has been in flight for `quiet` ms. */
-  const settle = async ({ quiet = 900, timeout = 30000 } = {}) => {
+  // with ECK_SETTLE_PROBE_URL (the paced relay's /__relay) the page is also not quiet while the relay still holds a request back
+  const relayBusy = async () => {
+    const url = process.env.ECK_SETTLE_PROBE_URL;
+    if (!url) return false;
+    try { const j = await (await fetch(url)).json(); return j.queued > 0 || j.awaiting > 0; } catch { return false; }
+  };
+  // a reference that is reached through a paced relay answers late: ECK_SETTLE_FACTOR (default 1) stretches every wait for the page to go quiet
+  const settle = async ({ quiet = 900, timeout: timeout0 = 30000 } = {}) => {
+    const timeout = timeout0 * Number(process.env.ECK_SETTLE_FACTOR ?? 1);
     const t0 = Date.now();
     let idleSince = null;
     while (Date.now() - t0 < timeout) {
       track();
-      if (inflight.size === 0) {
+      if (inflight.size === 0 && !(await relayBusy())) {
         idleSince ??= Date.now();
         if (Date.now() - idleSince >= quiet) return true;
       } else idleSince = null;

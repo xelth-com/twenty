@@ -1,7 +1,16 @@
-// UI recipes shared by the sessions. Positions are those of Twenty v2.59 in a
+// UI recipes shared by the sessions. Positions are those of the release being recorded (LAYOUTS, chosen by ECK_CONTRACT_VERSION) in a
 // 1500 x 950 window; a recipe that cannot find what it clicks throws, so a
 // re-recording after an upstream update fails loudly instead of recording the wrong thing.
-import { sleep } from './lib.mjs';
+import { CONTRACT_VERSION, sleep } from './lib.mjs';
+
+// Where the toolbar (Filter, Sort, Options), the chip bar and the dropdowns' back arrow are; dy moves every dropdown threshold below the toolbar.
+// v2.65.1 moved the toolbar into the view bar, 45 px up.
+const LAYOUTS = {
+  'v2.59.3': { toolbar: { minY: 90, maxY: 130, minX: 1300 }, chips: { minY: 130, maxY: 160 }, tabBar: { minY: 90, maxY: 130, minX: 570 }, back: [1307, 145], dy: 0 },
+  'v2.65.1': { toolbar: { minY: 40, maxY: 100, minX: 1300 }, chips: { minY: 90, maxY: 125 }, tabBar: { minY: 40, maxY: 100, minX: 570 }, back: [1307, 105], dy: -45 },
+};
+const LAYOUT = LAYOUTS[CONTRACT_VERSION] ?? LAYOUTS['v2.59.3'];
+export const DY = LAYOUT.dy; // 0 for v2.59.3
 
 /** Click an item of the left navigation (nth: which one, counted from the top, when a label occurs twice). */
 export const nav = async (b, label, { nth = 0 } = {}) => {
@@ -26,13 +35,14 @@ export const scrollUp = async (b, { steps = 16, deltaY = 500, pause = 150 } = {}
 /** The open dropdown: Twenty renders each one into a portal element directly under <body> whose id starts
  *  with "_r_" (a role=dialog for Sort, a role=listbox for Filter and Options); the last one is the top-most. */
 export const DROP = { within: "[...document.body.children].filter((e) => /^_r_/.test(e.id) && e.querySelector('*')).pop()" };
-export const TOOLBAR = { minY: 90, maxY: 130, minX: 1300 };
-const CHIPS = { minY: 130, maxY: 160 };
+export const TOOLBAR = LAYOUT.toolbar;
+const CHIPS = LAYOUT.chips;
+export const TAB_BAR = LAYOUT.tabBar; // the tab bar of a record page, right of the field column
 
 /** Sort: pick a field in the Sort menu (ascending), then toggle the chip to descending, then back to the table's own order. */
 export const sortAscThenDesc = async (b, field, onAsc, onDesc) => {
   await b.click('Sort', TOOLBAR); await sleep(600);
-  await b.click(field, { ...DROP, minY: 200 });
+  await b.click(field, { ...DROP, minY: 200 + DY });
   await settled(b);
   if (onAsc) await onAsc();
   await toggleChip(b); // a plain field: the chip toggles the direction
@@ -64,7 +74,7 @@ export const resetView = async (b) => {
 
 /** Options > Fields: the row's eye icon at its right edge appears on hover (its x moves when the list has a scrollbar). */
 const clickRowEye = async (b, label) => {
-  const row = await b.find(`(e) => e.children.length <= 3 && (e.innerText || '').trim() === ${JSON.stringify(label)}`, { ...DROP, minY: 160 });
+  const row = await b.find(`(e) => e.children.length <= 3 && (e.innerText || '').trim() === ${JSON.stringify(label)}`, { ...DROP, minY: 160 + DY });
   if (!row) throw new Error(`fields panel: no row ${label}`);
   await b.hover(row.x + 60, row.y); await sleep(400);
   const eye = await b.find(`(e) => e.tagName === 'svg' && Math.abs(e.getBoundingClientRect().y + e.getBoundingClientRect().height / 2 - ${row.y}) < 8 && e.getBoundingClientRect().x > ${row.x + 50}`, { ...DROP, byY: false, nth: 0 });
@@ -75,12 +85,12 @@ const clickRowEye = async (b, label) => {
 
 export const openFieldsPanel = async (b) => {
   await b.click('Options', TOOLBAR); await sleep(600);
-  await b.click('Fields', { ...DROP, minY: 200, maxY: 320 }); await sleep(700);
+  await b.click('Fields', { ...DROP, minY: 200 + DY, maxY: 320 + DY }); await sleep(700);
 };
 export const hideField = async (b, label) => clickRowEye(b, label); // in the visible list
-export const openHiddenFields = async (b) => { await b.click('Hidden Fields', { ...DROP, minY: 300 }); await sleep(700); };
+export const openHiddenFields = async (b) => { await b.click('Hidden Fields', { ...DROP, minY: 300 + DY }); await sleep(700); };
 export const showField = async (b, label) => clickRowEye(b, label); // in the hidden list
-export const back = async (b) => { await b.clickAt(1307, 145); await sleep(600); };
+export const back = async (b) => { await b.clickAt(...LAYOUT.back); await sleep(600); };
 export const closePanels = async (b) => { await b.escape(); await sleep(300); await b.escape(); await sleep(300); };
 
 /** The recipes of filters; `Filter` opens the field list, `Add filter` does the same once a chip exists. */
@@ -91,7 +101,7 @@ export const openFilterMenu = async (b) => {
 };
 export const filterText = async (b, field, text) => {
   await openFilterMenu(b);
-  await b.click(field, { ...DROP, minY: 160 });
+  await b.click(field, { ...DROP, minY: 160 + DY });
   await sleep(500);
   await b.typeSlowly(text);
   await settled(b, 800);
@@ -101,9 +111,9 @@ export const filterText = async (b, field, text) => {
 /** Options > Group > Group by > <field>: regroups a board (the choice closes the menu, so each call starts at Options). */
 export const setGroupBy = async (b, field) => {
   await b.click('Options', TOOLBAR); await sleep(600);
-  await b.click('Group', { ...DROP, minY: 200, maxY: 320 }); await sleep(700);
-  await b.click('Group by', { ...DROP, minY: 160, maxY: 210 }); await sleep(700);
-  await b.click(field, { ...DROP, minY: 200 });
+  await b.click('Group', { ...DROP, minY: 200 + DY, maxY: 320 + DY }); await sleep(700);
+  await b.click('Group by', { ...DROP, minY: 160 + DY, maxY: 210 + DY }); await sleep(700);
+  await b.click(field, { ...DROP, minY: 200 + DY });
   await settled(b, 2000);
   await b.escape(); await sleep(400);
   if (await b.has('Options', TOOLBAR) && await b.find("(e) => (e.getAttribute('role') || '') === 'listbox' || (e.getAttribute('role') || '') === 'dialog'")) { await b.escape(); await sleep(300); }

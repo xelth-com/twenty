@@ -1,5 +1,5 @@
 import { sleep } from '../lib.mjs';
-import { nav, settled } from '../ui.mjs';
+import { nav, settled, TAB_BAR } from '../ui.mjs';
 
 export const title = 'Record pages: three people and three companies, every tab of each';
 
@@ -28,7 +28,7 @@ export default async ({ b, step }) => {
       if (tabs.length < 6) throw new Error(`${kind.label} row ${row + 1}: only the tabs ${JSON.stringify(tabs)}`);
       step(`  tabs of the page, left to right: ${tabs.join(', ')}`);
       for (const name of tabs) {
-        await b.click(name, { minY: 90, maxY: 130, minX: 570 }); // the tab bar, right of the field column
+        await b.click(name, TAB_BAR);
         await sleep(700);
         await b.settle({ quiet: 1200 });
         await sleep(500);

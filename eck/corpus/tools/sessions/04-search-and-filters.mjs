@@ -1,5 +1,5 @@
 import { sleep } from '../lib.mjs';
-import { nav, settled, resetView, openFilterMenu, filterText, DROP } from '../ui.mjs';
+import { nav, settled, resetView, openFilterMenu, filterText, DROP, DY } from '../ui.mjs';
 
 export const title = 'Search and filters: global search (three terms); People filters - text, date, relation, combined';
 
@@ -38,7 +38,7 @@ export default async ({ b, step }) => {
 
   step("People: date filter - Filter > Creation date, type yesterday's date into the date field; then Reset");
   await openFilterMenu(b);
-  await b.click('Creation date', { ...DROP, minY: 160 });
+  await b.click('Creation date', { ...DROP, minY: 160 + DY });
   await sleep(800);
   const dateField = await b.find(`(e) => e.tagName === 'INPUT' && /\\d\\d\\/\\d\\d\\/\\d{4}/.test(e.value)`, { minX: 1000 });
   if (!dateField) throw new Error('date filter: no date input');
@@ -52,11 +52,11 @@ export default async ({ b, step }) => {
 
   step('People: relation filter - Filter > Company, search "Google", pick Google; then Reset');
   await openFilterMenu(b);
-  await b.click('Company', { ...DROP, minY: 160 });
+  await b.click('Company', { ...DROP, minY: 160 + DY });
   await sleep(900);
   await b.typeSlowly('Google', 80);
   await settled(b, 1200);
-  await b.click('Google', { ...DROP, minY: 220 });
+  await b.click('Google', { ...DROP, minY: 220 + DY });
   await settled(b, 1000);
   await b.escape(); await sleep(400);
   await resetView(b);

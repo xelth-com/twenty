@@ -15,8 +15,11 @@ export default async ({ b, step }) => {
     ['Campaigns', 'folder: opens its first child, "Campaigns", and shows the children'], ['Lists', 'second child of the folder'],
     ['Pets'], ['Survey results'], ['Employment Histories'], ['Pet Care Agreements'], ['Star History'], ['Eck probes'], ['Eck probe reqs'],
   ];
-  for (const [label, note] of items) {
-    step(`Left navigation: ${label}${note ? ` (${note})` : ''}`);
+  // a release may rename an item (v2.65.1 shows the folder "Workflows" as "Automations"): the label that is there is clicked, and the README says which
+  const RENAMED = { Workflows: 'Automations' };
+  for (const [label0, note] of items) {
+    const label = !(await b.has(label0, { maxX: 220, minY: 90 })) && RENAMED[label0] ? RENAMED[label0] : label0;
+    step(`Left navigation: ${label}${label !== label0 ? ` (shown as "${label0}" in v2.59.3)` : ''}${note ? ` (${note})` : ''}`);
     await nav(b, label);
     await sleep(800);
   }
