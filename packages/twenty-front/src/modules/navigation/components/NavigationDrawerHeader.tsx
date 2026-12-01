@@ -7,7 +7,12 @@ import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useOpenRecordsSearchPageInSidePanel } from '@/side-panel/hooks/useOpenRecordsSearchPageInSidePanel';
+import { MainNavigationDrawerEditButton } from '@/navigation/components/MainNavigationDrawerEditButton';
 import { MultiWorkspaceDropdownButton } from '@/navigation/components/MultiWorkspaceDropdown/MultiWorkspaceDropdownButton';
+import { NavigationDrawerCloseSettingsButton } from '@/navigation/components/NavigationDrawerCloseSettingsButton';
+import { useIsSettingsDrawer } from '@/navigation/hooks/useIsSettingsDrawer';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsWorkspaceActivationStatusEqualsTo';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { NavigationDrawerCollapseButton } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerCollapseButton';
 import { useLingui } from '@lingui/react/macro';
@@ -63,6 +68,12 @@ export const NavigationDrawerHeader = () => {
   const isCustomizableSidebarEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
+  const isSettingsDrawer = useIsSettingsDrawer();
+  const isWorkspaceSuspended = useIsWorkspaceActivationStatusEqualsTo(
+    WorkspaceActivationStatus.SUSPENDED,
+  );
+  const shouldShowCloseSettingsButton =
+    isCustomizableSidebarEnabled && isSettingsDrawer && !isWorkspaceSuspended;
 
   const searchButton = !isMobile && !isCustomizableSidebarEnabled && (
     <LightIconButton
@@ -79,12 +90,17 @@ export const NavigationDrawerHeader = () => {
     <StyledContainer>
       <StyledHeaderRow>
         <StyledWorkspaceDropdownContainer>
-          <MultiWorkspaceDropdownButton />
+          {shouldShowCloseSettingsButton ? (
+            <NavigationDrawerCloseSettingsButton />
+          ) : (
+            <MultiWorkspaceDropdownButton />
+          )}
         </StyledWorkspaceDropdownContainer>
         {isExpanded && (
           <StyledRightActions>
             <MediaAccessIndicator />
             {searchButton}
+            <MainNavigationDrawerEditButton />
             <NavigationDrawerCollapseButton
               direction="left"
               size={isMobile ? 'md' : 'sm'}

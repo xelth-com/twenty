@@ -2,9 +2,9 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatSkeletonLoader } from '@/ai/components/internal/AiChatSkeletonLoader';
-import { useAiChatPageThreadId } from '@/ai/hooks/useAiChatPageThreadId';
-import { useAiChatThreadClick } from '@/ai/hooks/useAiChatThreadClick';
+import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
+import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
+import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxFavoritesSection } from '@/inbox/components/NavigationDrawerInboxFavoritesSection';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
@@ -65,7 +65,6 @@ export const LegacyAiChatNavigationDrawerContent = () => {
       <StyledThreadList>
         <StyledSectionsContainer>
           <NavigationDrawerInboxFavoritesSection
-            channels={[]}
             threads={inboxFavoriteThreads}
             currentThreadId={aiChatPageThreadId}
             onThreadClick={handleThreadClick}
