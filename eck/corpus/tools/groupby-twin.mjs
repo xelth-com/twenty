@@ -2,7 +2,7 @@
 //
 //   node eck/corpus/tools/groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <our key file>]
 //        [--ours http://127.0.0.1:3480] [--cases frontend|all] [--per-minute 40] [--report <file>] [--only <case substring>]
-//        [--reference http://127.0.0.1:3411] [--schema <graphql introspection>] [--min-gap-ms 1000] [--digest-pages 400]
+//        [--reference http://127.0.0.1:3411 (default ECK_REFERENCE)] [--schema <graphql introspection>] [--min-gap-ms 1000] [--digest-pages 400]
 //        [--recordings <dir with twin-cases.json>]   (the recordings; the tests of the tool give it a made-up one)
 //        [--baseline <file>] [--write-baseline]      (stage 3 B: the cases that were equal in the last accepted run; default
 //                                                     <recordings>/twin-baseline.json. A baseline case that is not equal now fails the run.
@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
+import { CONTRACT_VERSION, ECK, REFERENCE as REFERENCE_ORIGIN, REFERENCE_HOST, sleep, DEMO_PASSWORD } from './lib.mjs';
 import { classify, compare, decodeCursors, learnRequest, learnedFrom } from './groupby-compare.mjs';
 import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge } from './groupby-verdict.mjs';
 
@@ -40,7 +40,7 @@ const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i
 const KEY_FILE = opt('key-file', '');
 const OURS_KEY_FILE = opt('ours-key-file', '');
 const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
-const REFERENCE = new URL(opt('reference', 'http://127.0.0.1:3411'));
+const REFERENCE = new URL(opt('reference', REFERENCE_ORIGIN));
 const CASES = opt('cases', 'frontend');
 const ONLY = opt('only', '');
 const PER_MINUTE = Math.min(55, Math.max(1, Number(opt('per-minute', '40'))));
@@ -50,7 +50,7 @@ const DIGEST_PAGES = Math.max(1, Number(opt('digest-pages', '400')));
 if (!KEY_FILE) throw new Error('usage: groupby-twin.mjs --key-file <reference API key file> [--ours-key-file <file>] [--cases frontend|all] [--report <file>]');
 if (REFERENCE.port === OURS.port && REFERENCE.hostname === OURS.hostname) throw new Error('the reference and ours are the same server');
 
-const REC = path.resolve(opt('recordings', path.join(ECK, 'contract', 'v2.59.3', 'group-by')));
+const REC = path.resolve(opt('recordings', path.join(ECK, 'contract', CONTRACT_VERSION, 'group-by')));
 const BASELINE = path.resolve(opt('baseline', path.join(REC, 'twin-baseline.json')));
 const WRITE_BASELINE = args.includes('--write-baseline');
 
@@ -65,7 +65,7 @@ const assertQuery = (doc) => {
 const CALLERS = { admin: 'jane.austen@apple.dev', member: 'jony.ive@apple.dev', guest: 'phil.schiler@apple.dev', demo: 'tim@apple.dev' };
 // the reference was told its address is http://localhost:3410; ours answers at its public origin
 const SIDES = {
-  reference: { url: REFERENCE, host: 'localhost:3410', origin: 'http://localhost:3410', paced: true },
+  reference: { url: REFERENCE, host: REFERENCE_HOST, origin: `http://${REFERENCE_HOST}`, paced: true },
   ours: { url: OURS, host: OURS.host, origin: OURS.origin, paced: false },
 };
 
@@ -184,7 +184,7 @@ const ask = async (side, caller, request) => {
 };
 
 // ---- digests -----------------------------------------------------------------------------------------------------------------------
-const INTRO = loadIntrospection(opt('schema', path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json')));
+const INTRO = loadIntrospection(opt('schema', path.join(ECK, 'contract', CONTRACT_VERSION, 'schema', 'graphql.json')));
 const readPage = (query, variables) => call('reference', { route: '/graphql', token: keys.reference, body: { query: assertQuery(query), variables } });
 const digests = async (plurals) => { const out = {}; for (const plural of plurals) out[plural] = await digestOf({ plural, intro: INTRO, readPage, maxPages: DIGEST_PAGES }); return out; };
 

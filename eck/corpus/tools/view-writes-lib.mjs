@@ -5,13 +5,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ECK } from './lib.mjs';
+import { CONTRACT_VERSION, ECK } from './lib.mjs';
 
 export const uuid = () => crypto.randomUUID();
 export const sha = (v) => crypto.createHash('sha256').update(typeof v === 'string' ? v : JSON.stringify(v)).digest('hex').slice(0, 16);
 
 // ---- the corpus: fragments and the start-up reads ---------------------------------------------------------------------------------
-const CORPUS = path.join(ECK, 'corpus', 'v2.59.3');
+const CORPUS = path.join(ECK, 'corpus', CONTRACT_VERSION);
 
 /** Every request of the five corpus files, parsed. */
 export const corpusRequests = () => {
@@ -38,7 +38,7 @@ export const corpusFragments = (reqs = corpusRequests()) => {
 
 /** The 19 distinct start-up reads: { name, query, variables }, in order of first sight (see workspace-state.md 1.5). */
 export const stateReads = (reqs = corpusRequests()) => {
-  const inv = JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/non-record-inventory.json'), 'utf8'));
+  const inv = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', CONTRACT_VERSION, 'non-record-inventory.json'), 'utf8'));
   const cfg = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/workspace-state.json'), 'utf8'));
   const served = new Set(cfg.roots.filter((r) => r.serve).map((r) => r.field));
   const info = new Map(inv.operations.filter((o) => o.endpoint === '/metadata').map((o) => [o.name, o]));

@@ -5,7 +5,7 @@
 // `docs/upstream/12-sign-in-observed.md`, each named by its recorded case; the verdict of a case is `equal`,
 // `by design` (it differs, and the case says why: a decision of the WP-065 review), or `DIFFERENT`.
 //
-//   node eck/corpus/tools/sign-in-twin.mjs --phase main [--a http://127.0.0.1:3411] [--b http://127.0.0.1:3460]
+//   node eck/corpus/tools/sign-in-twin.mjs --phase main [--a http://127.0.0.1:3411 (default ECK_REFERENCE)] [--b http://127.0.0.1:3460]
 //        [--key-file <the reference's API key>] [--b-key-file <our API key>] [--scratch <dir>] [--report <file.json>]
 //   node eck/corpus/tools/sign-in-twin.mjs --phase late --scratch <dir>     (at least 15.5 minutes after `main`: the login token that was held)
 //   node eck/corpus/tools/sign-in-twin.mjs --phase throttle                 (B only: the sign-in throttle)
@@ -17,12 +17,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DEMO_EMAIL, DEMO_PASSWORD, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, REFERENCE, REFERENCE_HOST, sleep } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const PHASE = opt('phase', 'main');
-const A_URL = new URL(opt('a', 'http://127.0.0.1:3411'));
+const A_URL = new URL(opt('a', REFERENCE));
 const B_URL = new URL(opt('b', 'http://127.0.0.1:3460'));
 const SCRATCH = opt('scratch', '');
 const REPORT = opt('report', '');
@@ -30,10 +30,10 @@ const A_KEY = opt('key-file', '') ? fs.readFileSync(opt('key-file', ''), 'utf8')
 const B_KEY = opt('b-key-file', '') ? fs.readFileSync(opt('b-key-file', ''), 'utf8').trim() : '';
 
 const SIDES = {
-  A: { name: 'A', url: A_URL, host: 'localhost:3410', origin: 'http://localhost:3410', paced: true },
+  A: { name: 'A', url: A_URL, host: REFERENCE_HOST, origin: `http://${REFERENCE_HOST}`, paced: true },
   B: { name: 'B', url: B_URL, host: B_URL.host, origin: `http://${B_URL.host}`, paced: false },
 };
-const OTHER_ORIGIN = { A: 'http://other.localhost:3410', B: 'http://other.localhost:3460' };
+const OTHER_ORIGIN = { A: `http://other.${REFERENCE_HOST}`, B: 'http://other.localhost:3460' };
 const FAKE_SESSION = `sess_${'A'.repeat(43)}`;
 
 // ---- the budget of A -------------------------------------------------------------------------------------------------
