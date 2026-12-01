@@ -79,3 +79,21 @@ Panel without the OpenAI reviewers (another session needs their week): glm-5.4 (
 | The byte budget is counted after the store returned the rows | F16-5 | recorded: a streaming read is a store change |
 | The report does not name the reference; a regression to "refused" passes green | F16-7 | adopted -> stage 3 B |
 | `offsetForRecords` 0.5 | F16-8 | adopted -> stage 3 D |
+
+## Stage 3 and its verification (2026-12-01)
+
+Stage 3 (`c27c1820bb..fa6b427b79`, a Sonnet worker, 2026-11-24) answered round 1: A (a hidden order key is not a tie), B (the report names the reference;
+a baseline turns served-to-refused into a failure), C (a two-hour margin around every date bucket boundary of a zone that changes its offset; the names of a
+DATE_TIME refused; the zone list re-derived by a test over 2022-2035), D (`offsetForRecords` below 1 refused), F (the browser run). E stays refused.
+
+The supervisor read the engine and tool changes and had the merged tree verified by a fresh run (numbers: `eck/docs/notes/group-by.md`, the last section):
+every test of the changed crates, fmt, clippy clean; store-call net, record replay, view twin, first boot as before; **the live twin 500 equal, 263 refused,
+0 different, 24/24 frontend; baseline committed (500 cases)**. Two findings of the run:
+- the twin's learning of hidden order keys never succeeds, because the reference ignores aliases inside a group's selection; it falls back to exact order (strict);
+- the state replay is 88/5: `FindMinimalMetadata.collectionHashes` on the reference lists what its cache holds at the moment (43, 35, 20 names seen), so it is
+  no function of the state - a by-design comparison for WP-062 to record.
+
+The ledger was reconciled with this record (every finding since F02 had stayed `proposed`): 63 verified, 2 superseded, 8 wontfix with reasons, 2 implemented
+(the second session, not demonstrated because of the drag's write refusal).
+
+Next: acceptance round 2 by the round-1 reviewers (glm-5.4, k3.1-pro, grok-4.7), brief `handoffs/20-claude-acceptance-r2.md`.

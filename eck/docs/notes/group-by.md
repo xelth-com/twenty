@@ -776,3 +776,44 @@ that shape by name (`group-by (records-order)`), as before.
   reference side).
 * Open - needs the shared target (cleared for disk, on the supervisor's "hold"): every `crm-gateway` test target, `crm-exec` `store_calls` (4,663 cases, 0 wrong), `clippy -D warnings` for
   the three crates, the fork guard, the final secret search.
+
+### The verification on the merged tree (2026-12-01, supervisor; a Sonnet verification worker ran it)
+
+On `eck` at `fa6b427b79`, a fresh build, the reference v2.59.3 at 127.0.0.1:3411, the base `wp070-store` (imported 2026-11-23).
+Brief: `C:\Users\Dmytro\twenty-crm-wt\briefs\WP-070-stage3-verify-brief.md`.
+
+| item | expected | got |
+|---|---|---|
+| crm-core lib / `document_fixtures` | 195 / 3 | 195 / 3 |
+| crm-exec lib / `exec` / `group_by` / `phone_golden` / `write` | 4 / 46 (1 ignored) / 36 / 2 / 30 | the same |
+| crm-gateway lib, `commands`, `frontend`, `identity`, `native`, `proxy`, `record`, `routing`, `state`, `view_writes`, `writes` | 67, 1, 5, 14, 19, 14, 11, 8, 6, 16, 5 | the same |
+| crm-port (stage 3 changed `tail_zoned.rs`) | pass | 1,086 passed |
+| crm-store, crm-state, crm-views, crm-perm, crm-import | - | not re-run: stage 3 changed none of their files (the disk was at 3 GB) |
+| `cargo fmt --all -- --check`; `clippy -p crm-core -p crm-exec -p crm-gateway -p crm-port --all-targets -D warnings` | clean | clean; clean |
+| `node --test` compare / twin / zones; `derive-groupby-rules.mjs --check` | pass | 30 / 24 / 6; as the recordings give (it prints 26: the field rules; the document rule, the duplicate root, makes the file's 27) |
+| the fork guard; the secret search over the 21 files of stage 3 | OK; nothing | OK; only the cookie NAME `twenty-session` |
+| the store-call net | 4,663 / 2,665 / 0 wrong | 4,663 / 2,665 / 0 wrong |
+| the record replay (demo user) | 392 / 92 / 0 | 392 / 92 / 0 |
+| the view twin | 564 / 358 / 126 / 80 / 0 | the same |
+| first boot without Node | People, 80 rows | 80 rows |
+| the state replay | 93 / 0 / 0 / 0 | 88 / 0 / 0 / 5, also after a state-only re-import (below) |
+| **the group-by live twin, 763 cases, `--write-baseline`** | 24 frontend equal, 0 different | **500 equal, 263 refused by name, 0 different, 0 void, 0 drifted, 0 not run, 0 credential failures; 24/24 frontend; 919 requests to the reference, 0 failed sign-ins; baseline written (500 cases)** |
+
+By class, equal / refused (2c in brackets): A 91 / 27 (91 / 27), B 162 / 47 (164 / 41), C 247 / 154 (254 / 126), D 0 / 35 (10 / 50). The classes follow the
+reclassified recordings of item A; `(date)` refusals rose from 4 to 23 (item C). Refused by reason: cut 106, aggregate 47, relation 37, date 23, view 18, REST and
+the unknown root 10, dimension 8, value 7, records-order 2, selection 1, parse 1, list filter 3.
+
+**The learned order keys never get learned on the reference.** 27 cases asked for them, all 27 `not learnable` (12 equal, 15 refused by name). A probe of
+`order.opp.agg.sum.asc` showed why: the reference ignores aliases inside a group's selection - `eckDims: groupByDimensionValues eckKey0: sumAmountAmountMicros` comes
+back as `groupByDimensionValues` and `sumAmountAmountMicros` - so `learnedFrom` cannot pair the groups. The twin then compares in exact order, which is the strict
+side of rule A; no difference was hidden. Our engine refuses an alias inside a group by name, so it gives no answer the reference would shape otherwise. Follow-up
+for the tool: learn group-level keys under their own field names (node-level aliases are the list's and untested here).
+
+**The state replay's five differences are the reference's cache, not the state.** All five are `FindMinimalMetadata`, and only its `collectionHashes` differs.
+On the reference that list holds the collections whose hash is in its cache at that moment: 43 names in the recording of 2026-11-19, 35 on 2026-12-01, 20 on the
+freshly started v2.65.1 clone; a hash token changes when the cache is rebuilt. A state-only re-import (1,952 requests: 1 created, 2 updated, 1 removed) moved the
+first difference from a hash at slot 0 to a name at slot 27 (`applicationVariable` against `mcpServer`): our own import reads the collections and so changes the
+reference's list. The other 88 state reads are equal. Stage 3 changes neither the state nor its path. Follow-up for WP-062: compare `collectionHashes` by design
+(our hashes are ours; the frontend uses them only to decide when to fetch again), with the reason recorded.
+
+What is left on the reference: nothing (reads only, every session signed out). On the disk: the shared target holds clippy's check artefacts (871 MB).

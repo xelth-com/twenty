@@ -3,7 +3,7 @@
     "findings":  [
                      {
                          "id":  "F02-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -62,6 +62,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:03+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: one read of the object\u0027s table, grouping in Rust (decision 2); concurrent-write tests of stage 1",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -133,7 +142,7 @@
                      },
                      {
                          "id":  "F02-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -187,6 +196,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:08+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: an undecided cut is refused by name (decision 3)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -258,7 +276,7 @@
                      },
                      {
                          "id":  "F02-3",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -312,6 +330,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:14+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "clarified, not changed: a capacity refusal follows a read the caller was allowed, as the list\u0027s text-order cap; refusals by permission or validation touch no table (state.md, framing round 1)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -383,7 +410,7 @@
                      },
                      {
                          "id":  "F02-4",
-                         "status":  "proposed",
+                         "status":  "superseded",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -442,6 +469,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:11+01:00",
+                                             "status":  "superseded",
+                                             "by":  "coordinator",
+                                             "note":  "moot: no per-group statement any more; the one read has a row cap and a byte budget (decision 2)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -513,7 +549,7 @@
                      },
                      {
                          "id":  "F02-5",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -558,6 +594,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:16+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the recorded rank window of offsetForRecords in Rust (decision 4); 0.5 refused since stage 3 D",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -629,7 +674,7 @@
                      },
                      {
                          "id":  "F02-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -674,6 +719,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:19+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: a pageInfo-only selection has null cursors (decision 4)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -745,7 +799,7 @@
                      },
                      {
                          "id":  "F02-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -807,6 +861,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:22+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the port parses, a gate keyed to recordings decides; sentences from compat/group-by-rules.json (decision 5)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -878,7 +941,7 @@
                      },
                      {
                          "id":  "F02-8",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -940,6 +1003,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:29+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: orderByForRecords names its field in the permission check only when edges are selected (decision 11)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1011,7 +1083,7 @@
                      },
                      {
                          "id":  "F02-9",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1062,6 +1134,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:40+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the twin runs live side by side on a fresh import, bracketed by digests (decision 13)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1133,7 +1214,7 @@
                      },
                      {
                          "id":  "F02-10",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1196,6 +1277,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:47+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: text ranked in Rust by the list\u0027s collation; browser run step 3 (a board sorted by Name) passes",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1267,7 +1357,7 @@
                      },
                      {
                          "id":  "F02-11",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1321,6 +1411,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:50+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "the calendar is not claimed by WP-070 (decision 12): no recorded calendar document, no calendar view on this engine yet",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1392,7 +1491,7 @@
                      },
                      {
                          "id":  "F02-12",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1441,6 +1540,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:52+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the second session sees the move after it asks again; not demonstrated in the browser run because the stock UpdateOneOpportunity is refused by name on the write path (a known gap outside group-by)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1512,7 +1620,7 @@
                      },
                      {
                          "id":  "F02-13",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1562,6 +1670,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:43+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: 763 cases by class with a pinned comparator and a must-serve list (decision 13)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1633,7 +1750,7 @@
                      },
                      {
                          "id":  "F03-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1687,6 +1804,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:04+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: one read of the object\u0027s table, grouping in Rust (decision 2); concurrent-write tests of stage 1",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1758,7 +1884,7 @@
                      },
                      {
                          "id":  "F03-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1817,6 +1943,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:30+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1888,7 +2023,7 @@
                      },
                      {
                          "id":  "F03-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1938,6 +2073,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:38+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: exact accumulation, sum and avg only where exact (decision 9, stage 1b item 10)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2009,7 +2153,7 @@
                      },
                      {
                          "id":  "F03-4",
-                         "status":  "proposed",
+                         "status":  "superseded",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2059,6 +2203,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:12+01:00",
+                                             "status":  "superseded",
+                                             "by":  "coordinator",
+                                             "note":  "moot: no per-group statement any more; the one read has a row cap and a byte budget (decision 2)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2130,7 +2283,7 @@
                      },
                      {
                          "id":  "F03-5",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2189,6 +2342,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:44+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: 763 cases by class with a pinned comparator and a must-serve list (decision 13)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2260,7 +2422,7 @@
                      },
                      {
                          "id":  "F03-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2310,6 +2472,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:25+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the port parses, a gate keyed to recordings decides; sentences from compat/group-by-rules.json (decision 5)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2381,7 +2552,7 @@
                      },
                      {
                          "id":  "F03-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2435,6 +2606,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:31+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2506,7 +2686,7 @@
                      },
                      {
                          "id":  "F03-8",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2557,6 +2737,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:41+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the twin runs live side by side on a fresh import, bracketed by digests (decision 13)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2628,7 +2817,7 @@
                      },
                      {
                          "id":  "F03-9",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -2678,6 +2867,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:51+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "the calendar is not claimed by WP-070 (decision 12): no recorded calendar document, no calendar view on this engine yet",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2749,7 +2947,7 @@
                      },
                      {
                          "id":  "F04-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2812,6 +3010,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:46+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: 763 cases by class with a pinned comparator and a must-serve list (decision 13)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2883,7 +3090,7 @@
                      },
                      {
                          "id":  "F04-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -2951,6 +3158,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:39+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: exact accumulation, sum and avg only where exact (decision 9, stage 1b item 10)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3022,7 +3238,7 @@
                      },
                      {
                          "id":  "F04-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -3090,6 +3306,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:06+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: one read of the object\u0027s table, grouping in Rust (decision 2); concurrent-write tests of stage 1",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3161,7 +3386,7 @@
                      },
                      {
                          "id":  "F04-4",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -3224,6 +3449,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:17+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the recorded rank window of offsetForRecords in Rust (decision 4); 0.5 refused since stage 3 D",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3295,7 +3529,7 @@
                      },
                      {
                          "id":  "F04-5",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -3366,6 +3600,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:26+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the port parses, a gate keyed to recordings decides; sentences from compat/group-by-rules.json (decision 5)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3437,7 +3680,7 @@
                      },
                      {
                          "id":  "F04-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -3505,6 +3748,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:32+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3576,7 +3828,7 @@
                      },
                      {
                          "id":  "F04-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -3643,6 +3895,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:48+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: text ranked in Rust by the list\u0027s collation; browser run step 3 (a board sorted by Name) passes",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3714,7 +3975,7 @@
                      },
                      {
                          "id":  "F04-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -3768,6 +4029,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:54+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the second session sees the move after it asks again; not demonstrated in the browser run because the stock UpdateOneOpportunity is refused by name on the write path (a known gap outside group-by)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3839,7 +4109,7 @@
                      },
                      {
                          "id":  "F04-9",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -3889,6 +4159,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:34+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -3960,7 +4239,7 @@
                      },
                      {
                          "id":  "F04-10",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -4023,6 +4302,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:55+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "a relation\u0027s sub-field needs a join: refused by name in WP-070 (decision 5); the foreign key is served",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4094,7 +4382,7 @@
                      },
                      {
                          "id":  "F04-11",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -4144,6 +4432,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:35+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4215,7 +4512,7 @@
                      },
                      {
                          "id":  "F05-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -4282,6 +4579,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:10+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: an undecided cut is refused by name (decision 3)",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4353,7 +4659,7 @@
                      },
                      {
                          "id":  "F05-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -4408,6 +4714,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:07+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: one read of the object\u0027s table, grouping in Rust (decision 2); concurrent-write tests of stage 1",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4479,7 +4794,7 @@
                      },
                      {
                          "id":  "F05-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -4551,6 +4866,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:36+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: each stored form that cannot give the reference\u0027s raw value is a named refusal (decisions 7, 8)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4622,7 +4946,7 @@
                      },
                      {
                          "id":  "F05-4",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -4689,6 +5013,15 @@
                                              "evidence":  "",
                                              "base_commit":  "ec6e94926fda59ad0e94e275e2b0af9832fa6510",
                                              "tree_sha256":  "f52f52884ec0fd6c11c50dfc2e4ca6a0dffb514adbbeff9934df0966cca94cfe"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:27+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "adopted: the port parses, a gate keyed to recordings decides; sentences from compat/group-by-rules.json (decision 5)",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4760,7 +5093,7 @@
                      },
                      {
                          "id":  "F07-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -4814,6 +5147,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:05+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 4: ties keep what they do not tie",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4861,7 +5203,7 @@
                      },
                      {
                          "id":  "F07-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -4920,6 +5262,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:08+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 6: digest of what is read; a failed digest voids the run; movement never hides a difference",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -4967,7 +5318,7 @@
                      },
                      {
                          "id":  "F07-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5024,6 +5375,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:56+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 1: the twin fails when a must-serve case is not served",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5071,7 +5431,7 @@
                      },
                      {
                          "id":  "F07-4",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5133,6 +5493,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:00+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 2: every root compared",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5180,7 +5549,7 @@
                      },
                      {
                          "id":  "F07-5",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5238,6 +5607,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:12+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 8: no self-contradiction, ask once more then refuse",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5285,7 +5663,7 @@
                      },
                      {
                          "id":  "F07-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5350,6 +5728,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:17+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 10: sum only for integers below 2^53 with the sum of absolute values below 2^53",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5397,7 +5784,7 @@
                      },
                      {
                          "id":  "F07-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5455,6 +5842,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:04+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 3: a refusal only in its full envelope",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5502,7 +5898,7 @@
                      },
                      {
                          "id":  "F07-8",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -5552,6 +5948,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:07+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 5: a page\u0027s cursors are its first and last edges\u0027",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5599,7 +6004,7 @@
                      },
                      {
                          "id":  "F07-9",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -5657,6 +6062,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:16+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "the byte budget is still counted after Store::read returns the projected rows: a streaming read is a store change, recorded as a follow-up (same as F16-5)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5704,7 +6118,7 @@
                      },
                      {
                          "id":  "F07-10",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -5766,6 +6180,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:20+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 11: a join column only for an active non-morph many-to-one, the target object readable",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5813,7 +6236,7 @@
                      },
                      {
                          "id":  "F07-11",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -5871,6 +6294,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:22+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 11: a join column only for an active non-morph many-to-one, the target object readable",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -5918,7 +6350,7 @@
                      },
                      {
                          "id":  "F08-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -5967,6 +6399,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:01+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 2: every root compared",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6014,7 +6455,7 @@
                      },
                      {
                          "id":  "F08-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -6068,6 +6509,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:58+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 1: the twin fails when a must-serve case is not served",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6115,7 +6565,7 @@
                      },
                      {
                          "id":  "F08-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6164,6 +6614,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:15+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 9: the read is a projection",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6211,7 +6670,7 @@
                      },
                      {
                          "id":  "F08-4",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6265,6 +6724,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:09+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 6: digest of what is read; a failed digest voids the run; movement never hides a difference",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6312,7 +6780,7 @@
                      },
                      {
                          "id":  "F09-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -6362,6 +6830,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:32:59+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 1: the twin fails when a must-serve case is not served",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6409,7 +6886,7 @@
                      },
                      {
                          "id":  "F09-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -6468,6 +6945,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:13+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 8: no self-contradiction, ask once more then refuse",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6515,7 +7001,7 @@
                      },
                      {
                          "id":  "F09-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6565,6 +7051,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:03+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 2: every root compared",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6612,7 +7107,7 @@
                      },
                      {
                          "id":  "F09-4",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6662,6 +7157,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:11+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 6: digest of what is read; a failed digest voids the run; movement never hides a difference",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6709,7 +7213,7 @@
                      },
                      {
                          "id":  "F09-5",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6764,6 +7268,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:23+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "not changed: relations of the nodes, also of the same object, are loaded as for a list; invariant 1 is about the grouped and counted rows (state.md)",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6811,7 +7324,7 @@
                      },
                      {
                          "id":  "F09-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -6870,6 +7383,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:19+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 1b item 10: sum only for integers below 2^53 with the sum of absolute values below 2^53",
+                                             "evidence":  "stage 1 (d9509c322b) and 1b (89fc009084) runs; re-run 2026-12-01 on eck fa6b427b79: crm-exec group_by 36, exec 46, store-call net 4663/2665/0 wrong, live twin 763: 500 equal, 263 refused by name, 0 different, 24/24 frontend equal",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -6917,7 +7439,7 @@
                      },
                      {
                          "id":  "F09-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -6976,6 +7498,15 @@
                                              "evidence":  "",
                                              "base_commit":  "a8d985f49a9bb6109d9cd3ca56b3fcb8055ea0bd",
                                              "tree_sha256":  "8b8135a57083ed02bb7630df49158f344b14280e78fb8417528d6e798493be8c"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:24+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "served in stage 2c: an unknown field in a node or pageInfo is null as recorded",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7023,7 +7554,7 @@
                      },
                      {
                          "id":  "F12-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -7077,6 +7608,15 @@
                                              "evidence":  "",
                                              "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
                                              "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:28+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 2a item 12: a case whose live answer reads rows gets its digest",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7108,7 +7648,7 @@
                      },
                      {
                          "id":  "F12-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7162,6 +7702,15 @@
                                              "evidence":  "",
                                              "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
                                              "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:30+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 2a item 13: a selected case not run fails the twin",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7193,7 +7742,7 @@
                      },
                      {
                          "id":  "F14-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7261,6 +7810,15 @@
                                              "evidence":  "",
                                              "base_commit":  "3c788dad313765ad08e2c618c3cc953fcdcb8c96",
                                              "tree_sha256":  "335bff9d7d530a157374508023f1afbd654b65e7683fd25a9ee056ce89d3b986"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:31+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 2a item 14: the digest covers filter and order objects; a document it cannot parse voids the run",
+                                             "evidence":  "stage 2a/2b/2c runs (64ec8440b1, a800951ae2, 3d5e903e58); re-run 2026-12-01 on fa6b427b79: crm-core 195, crm-exec group_by 36, live twin 0 different of 763, 24/24 frontend",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7292,7 +7850,7 @@
                      },
                      {
                          "id":  "F16-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -7351,6 +7909,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T18:41:46+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 F: the browser run and the full verification on the merged tree",
+                                             "evidence":  "2026-12-01 on fa6b427b79: browser run report docs/notes/group-by-browser/groupby-browser.json (steps 1-3, 6, 7 pass; 4-5 the known write-path gap); full verification: tests of crm-core, crm-exec, crm-gateway, crm-port, fmt, clippy -D warnings clean; store-call net 4663/2665/0; record replay 392/92/0; view twin 564/358/126/80/0; first boot 80 rows; live twin 500 equal 0 different 24/24; state replay 88/5 (reference cache, notes/group-by.md)",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "15ea8eb53a3789e9f9669aff3559832974530ec92c728e40dfc985d8c3e3659b"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7359,7 +7926,7 @@
                      },
                      {
                          "id":  "F16-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7426,6 +7993,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:33+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 C: the zone list re-derived by a test over every year 2022-2035 (Pacific/Easter added), and a two-hour margin around every bucket boundary of a zone that changes its offset",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7434,7 +8010,7 @@
                      },
                      {
                          "id":  "F16-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7507,6 +8083,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:39+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 C: the names of a DATE_TIME are refused until a probe pins the reference\u0027s database zone",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7515,7 +8100,7 @@
                      },
                      {
                          "id":  "F16-4",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7593,6 +8178,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:40+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "partly: a text sort is served (browser step 3); SELECT, RATING, DATE and relation sorts stay refused as in the list path; the cursor of an unselected order key (stage 3 E) stays refused by name",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7601,7 +8195,7 @@
                      },
                      {
                          "id":  "F16-5",
-                         "status":  "proposed",
+                         "status":  "wontfix",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -7656,6 +8250,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:42+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "recorded follow-up: counting the byte budget while rows stream needs a streaming Store read",
+                                             "evidence":  "",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7664,7 +8267,7 @@
                      },
                      {
                          "id":  "F16-6",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -7705,6 +8308,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:35+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 C: the zone list re-derived by a test over every year 2022-2035 (Pacific/Easter added), and a two-hour margin around every bucket boundary of a zone that changes its offset",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7713,7 +8325,7 @@
                      },
                      {
                          "id":  "F16-7",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -7768,6 +8380,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:44+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 B: the report names the reference; a baseline case not equal now fails the run; baseline of 500 cases written 2026-12-01",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7776,7 +8397,7 @@
                      },
                      {
                          "id":  "F16-8",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -7817,6 +8438,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:45+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 D: a fraction whose whole part is 0 is refused by name",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7825,7 +8455,7 @@
                      },
                      {
                          "id":  "F17-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -7875,6 +8505,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T18:41:47+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 F: the browser run and the full verification on the merged tree",
+                                             "evidence":  "2026-12-01 on fa6b427b79: browser run report docs/notes/group-by-browser/groupby-browser.json (steps 1-3, 6, 7 pass; 4-5 the known write-path gap); full verification: tests of crm-core, crm-exec, crm-gateway, crm-port, fmt, clippy -D warnings clean; store-call net 4663/2665/0; record replay 392/92/0; view twin 564/358/126/80/0; first boot 80 rows; live twin 500 equal 0 different 24/24; state replay 88/5 (reference cache, notes/group-by.md)",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "15ea8eb53a3789e9f9669aff3559832974530ec92c728e40dfc985d8c3e3659b"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7883,7 +8522,7 @@
                      },
                      {
                          "id":  "F17-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -7941,6 +8580,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:47+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 A: a key the answer does not show is not a tie; compared in exact order unless learned. Live: learning never succeeds because the reference ignores aliases in a group\u0027s selection (probe 2026-12-01), so the order is always compared exactly; 0 different",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -7949,7 +8597,7 @@
                      },
                      {
                          "id":  "F17-3",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -8007,6 +8655,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:36+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 C: the zone list re-derived by a test over every year 2022-2035 (Pacific/Easter added), and a two-hour margin around every bucket boundary of a zone that changes its offset",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -8015,7 +8672,7 @@
                      },
                      {
                          "id":  "F18-1",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -8087,6 +8744,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:48+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 A: a key the answer does not show is not a tie; compared in exact order unless learned. Live: learning never succeeds because the reference ignores aliases in a group\u0027s selection (probe 2026-12-01), so the order is always compared exactly; 0 different",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -8095,7 +8761,7 @@
                      },
                      {
                          "id":  "F18-2",
-                         "status":  "proposed",
+                         "status":  "verified",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -8154,6 +8820,15 @@
                                              "evidence":  "",
                                              "base_commit":  "2c66c30fa4128c8f5bf5aae13335f5a1de115510",
                                              "tree_sha256":  "1e9383a5ddc0ee9ebcecf72e081c8eef85654ac5f97c17173a8e8db85041cb6d"
+                                         },
+                                         {
+                                             "when":  "2026-12-01T17:33:38+01:00",
+                                             "status":  "verified",
+                                             "by":  "coordinator",
+                                             "note":  "stage 3 C: the zone list re-derived by a test over every year 2022-2035 (Pacific/Easter added), and a two-hour margin around every bucket boundary of a zone that changes its offset",
+                                             "evidence":  "stage 3 (c27c1820bb..fa6b427b79); re-run 2026-12-01: crm-core 195, crm-exec group_by 36, crm-port 1086, node tests compare 30 / twin 24 / zones 6, live twin 500 equal 0 different, baseline written",
+                                             "base_commit":  "fa6b427b79741678240dba9144f28649dc7134e8",
+                                             "tree_sha256":  "3baf5d03004e1def45ef992d82afe17ff9800219d46eaadced16bcf49ac34630"
                                          }
                                      ],
                          "reviewer_checks":  [
