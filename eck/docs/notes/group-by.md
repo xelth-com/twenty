@@ -817,3 +817,77 @@ reference's list. The other 88 state reads are equal. Stage 3 changes neither th
 (our hashes are ours; the frontend uses them only to decide when to fetch again), with the reason recorded.
 
 What is left on the reference: nothing (reads only, every session signed out). On the disk: the shared target holds clippy's check artefacts (871 MB).
+
+## Stage 3b - the findings of acceptance round 2 (WP-070; items 1 to 5)
+
+Binding text: `docs/wp/WP-070-group-by.md`, section "Stage 3b". Brief: `briefs/WP-070-stage3b-brief.md`. Each change started from a test or a tool check that failed on the code as it was.
+
+### 1. Date buckets from the reference's own tzdata
+
+**What the reference does** (the specification; re-checked here): `TO_CHAR(DATE_TRUNC(<g>, <col>, Z) AT TIME ZONE Z, 'YYYY-MM-DD')` in Postgres with the system tzdata of its database
+container (`postgres:16`, Debian `tzdata 2026f-0+deb13u1`, `--with-system-tzdata`). The stage 3 margin (two hours around a boundary), `is_fixed` as an exemption, `unstable` and
+`tail_tz.json` for group-by are **retired**: the bucket is exact. The port's `tail_tz.json` is still the data of `tail_zoned` (the list path); `is_fixed` of stage 3 is removed again.
+
+**The data** (`compat/group-by-tzdata.json`, derived by `corpus/tools/derive-groupby-tzdata.mjs`, never edited): `zdump -v -c 1800,2101` run in the reference's database container for the 521
+zones that the names of `compat/group-by-zone-names.json` give after the alias map (the file has the version `2026f`, the image, the range served: 1970-01-01 up to 2101-01-01 excluded; the
+POSIX rule after 2037 comes from `zdump` itself). Per zone: the offset at 1970-01-01 and every change after it (40,170 changes in all). Of the 594 names of the reference's list **567 are
+served and 27 refused by name**:
+
+* **23 zones the database does not know** (`Cuba Egypt Eire GB Greenwich Hongkong Iceland Iran Israel Jamaica Japan Kwajalein Libya NZ Navajo PRC Poland Portugal ROC ROK Singapore Turkey
+  Universal`: `tzdata-legacy` is absent; the reference fails inside Postgres there, an answer never copied). A zone with no change at all in `zdump` cannot be told from an unknown name by
+  `zdump` (glibc reads an unknown name as a POSIX rule of offset 0), so each of the 72 of them was asked of Postgres itself (`SELECT (TIMESTAMPTZ '2040-07-01 00:30+00' AT TIME ZONE '<name>')`
+  in a read-only transaction, one call each): 23 are unknown, 49 are served with one offset for ever (`UTC`, `Etc/GMT*`, and the abbreviations Postgres reads before a zone name: `CET`
+  +1, `EET` +2, `MET` +1, `WET` 0, `EST` -5, `MST` -7, `HST` -10 - fixed offsets, no daylight saving time, unlike the zones of the same names in the port's data).
+* **4 names that are POSIX rules to the database, not zones** (`CST6CDT`, `EST5EDT`, `MST7MDT`, `PST8PDT`): Postgres reads them as "six hours west, with daylight saving time" and takes the
+  rule from its `posixrules` file, so its local times differ from `zdump`'s (glibc's default rule) in 1,327 / 337 / 1,486 / 1,476 of the instants asked and in no other name. The golden
+  data found them; they are **not modelled** (`notModelled` in the file) and refused by name.
+* `US/Alaska` and the like are **served**: they are in the alias map (`US/Alaska` -> `America/Anchorage`), so Z is a zone the database knows. (The specification's example is true only for names the
+  map does not touch.) `Europe/Kiev` (alias of `Europe/Kyiv`) is served; `Europe/Kyiv` itself is not in the reference's list and stays "invalid" as probed.
+* `compat/group-by-zones.json` keeps what the probe saw (the 26 names refused with `INVALID_TIMEZONE`, the 563 accepted); its `unstable` list is gone (`probe-groupby-zones.mjs --retire-unstable`).
+  A test checks that every accepted name is in the list of twenty-shared and no refused one is.
+
+**The golden data** (`crates/crm-exec/tests/date_golden.json`, derived by `corpus/tools/gen-groupby-golden.mjs`, never edited): for every one of the 494 zones, every change of its offset at
+-1 s, +0, +1 s, -+1 h and -+3 h; the first midnight of each quarter of nine years (-+1 s); random local midnights (-1 s, +0, +1 s) and random Mondays (-1 s, +0); 24 random instants of
+1970-2100 and 12 after 2037; the 20 instants of the executor's tests: **386,800 instants, each cut five ways (DAY, WEEK, MONTH, QUARTER, YEAR) by `SELECT` on constants in a read-only
+transaction in the reference's database, the very expression above, 1,934,000 buckets**. The same query gave the local time of each instant: the file's offsets agree with the database's at all
+386,800 (0 differences). Postgres never differed from the plain calendar arithmetic of the local day (0 exceptions - also not at a day that was skipped), so the file keeps the day and an
+exceptions list that is empty. The engine's test (`crm-exec` `zones::tests::every_bucket_is_what_the_references_postgres_gave`) compares **every** bucket: **1,932,305 equal, 1,695 refused by
+name, 0 different**; all 1,695 refusals are an instant within a day of 1970-01-01 or 2101-01-01 in a zone that changes its offset (the data does not reach what Postgres would do there).
+
+**The rule** (`crm_core::group_by::date`): the bucket is the local date of the instant in Z, cut as Postgres cuts it - which is the plain calendar date, except where the local midnight that starts the
+bucket does not exist (the clocks go forward at midnight, a day was skipped): Postgres reads that midnight with the offset before the change; the bucket is served where that reading falls on the
+same day (an hour's gap at midnight: yes) and refused by name where it does not, or where several changes crowd within a day of the midnight (tests with made-up zones: a skipped Monday, a gap
+of an hour, a crowd). **A WEEK that starts on SUNDAY or SATURDAY**: the reference shifts the week in a way no recording shows and the specification gives only the default week's expression, so
+this is served only where the zone's offset has no change within two days of the week's first midnight or of the instant (every way of shifting by a day then gives the calendar's week), else refused by name
+(`within two days of the week`). **OPEN QUESTION**: the exact shift of the reference's SQL (not readable under rule 4); the golden data holds the default (Monday) week only.
+
+**The names of a DATE_TIME** (`DAY_OF_THE_WEEK`, `MONTH_OF_THE_YEAR`, `QUARTER_OF_THE_YEAR`): `probe-groupby-dbzone.mjs` (reads only) found 4 records of `timelineActivity.happensAt` within an hour of UTC midnight
+(23:03:39Z and 23:10:39Z of 2026-11-18; 00:19:30Z of 2026-11-20 and 00:00:00Z of 2024-05-02) and asked the reference for the name of each one's group: all four are named as their UTC date
+(Wednesday / November / Q4 twice, Friday / November / Q4, Thursday / May / Q2) - the database's session zone is UTC (an offset between 0 and +57 minutes is the only one that fits, and no zone is). `compat/group-by-dbzone.json`
+holds the evidence; the names of a DATE_TIME are now served (the UTC date), where the zone table says so (`ZoneRules::database_zone_is_utc`).
+
+**Tools and tests**: `derive-groupby-tzdata.mjs`, `gen-groupby-golden.mjs`, `probe-groupby-dbzone.mjs` (new); `gen-date-buckets.mjs`, `date_buckets.json`, `groupby-zones-lib.mjs` (Intl, the unstable list) deleted;
+`groupby-zones.test.mjs` rewritten (6 tests). Rust: `crm-exec` `zones` (the table from the files; 5 tests), `group_by` 37 (the three stage 3 C tests rewritten: exact buckets of twelve zones through the executor
+in five granularities, the boundary served to the second, the Sunday/Saturday weeks, the names of an instant), `crm-core` lib 199 (4 new: skipped day, gap of an hour, crowd, shifted week).
+**What was run on the server**: `zdump -v -c 1800,2101` (once for all zones; the version line `# version 2026f` was read once with `sh -c 'grep ... tzdata.zi'` in the container - one command outside the two
+kinds the brief allows, read-only; nothing else), a first exploratory loop of 45 one-line `psql` calls (a server-side shell loop around them), the 72 one-line calls of the derivation, and the golden `SELECT` in chunks of 12,000 instants (three captures: the first two were replaced - by the one without the four POSIX names, then by the one with the executor's instants); files on the server: none.
+
+### 2. The browser tool (`groupby-browser.mjs`, `groupby-browser-verdict.mjs`)
+
+The tool's exemption is narrowed to what the binding text allows: only a CHECK that needs a stored write (the write's answer, the figures after it, the stored stage, step 5) is exempt, and only while the
+write the page sent was refused by name (`UpdateOneOpportunity ... eck_unsupported`); the card shown in its new column and gone from the old one must pass, a step that threw fails, and a write answered in
+another way exempts nothing. The rule is a pure function with a test (`groupby-browser-verdict.test.mjs`, 6 tests). "Load more" is written by the tool as an `observations` entry with the list's own answer. The report is
+regenerated by the tool on the final build (below) - never edited.
+
+### 3. The baseline guard (`groupby-twin.mjs`, `groupby-verdict.mjs` `baselineGuard`)
+
+On a full run (`--cases all`, no `--only`) a missing baseline file fails the run (`FAILED: no baseline file`) unless `--no-baseline`; a baseline whose reference - origin and the sha256 of its `/client-config`
+- is not the run's reference fails (`the baseline belongs to another reference`) unless `--rebaseline` (which does not judge regressions against the other reference's baseline and may write the new one).
+Two tests of `groupby-twin.test.mjs` fail on the stage 3 tool and pass now (26 tests; the older tests that run a full run pass `--no-baseline`).
+
+### 4. The state replay (`native-state-replay.mjs`, `state-by-design.mjs`)
+
+**The diff of stage 3 against the state path** (`git diff --name-only c27c1820bb fa6b427b79`, 20 files): not one file of `crates/crm-state`, of `crates/crm-gateway` (its state module and `src/state/`), of `crates/crm-import`, of `compat/workspace-state.json`
+or of a state tool; `crm-state` does not depend on `crm-core`, `crm-exec` or `crm-port`. What stage 3 changed: `crm-core` (group_by), `crm-exec` (zones, tests), `crm-port` (`tail_zoned.rs`, +6 lines), the
+comparison tools of group-by, the browser tool, two data files and notes. **`collectionHashes` is compared by design**: the replay checks its shape (a list of `{collectionName, hash}` with non-empty strings), not its content,
+for the reason written beside the rule (on the reference it lists what its cache holds at that moment: 43, 35 and 20 names were seen); every other field is still compared as text. 4 tests (`state-by-design.test.mjs`).

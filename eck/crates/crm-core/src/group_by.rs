@@ -52,8 +52,8 @@ mod group_order;
 mod metrics;
 
 pub use date::{
-    DateDimension, DateSource, Granularity, NoZones, WeekStart, Zone, ZoneLookup, ZoneOffsets,
-    ZoneRules,
+    DateDimension, DateSource, Granularity, NoZones, Transition, WeekStart, Zone, ZoneLookup,
+    ZoneOffsets, ZoneRules,
 };
 pub use dimension::{dimension_value, Dimension, DimensionKind};
 pub use group_order::{GroupOrderKey, OrderSource};

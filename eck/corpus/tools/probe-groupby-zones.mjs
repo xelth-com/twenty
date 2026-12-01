@@ -3,22 +3,19 @@
 // MONTH, timeZone: <name>}}], limit: 1) { totalCount } }`, with the API key read from its file inside the program and never printed.
 //
 //   node eck/corpus/tools/probe-groupby-zones.mjs --key-file <file> [--write] [--per-minute 40] [--only <name,...>]
-//   node eck/corpus/tools/probe-groupby-zones.mjs --unstable-only      (recomputes the `unstable` list of the file; no request)
+//   node eck/corpus/tools/probe-groupby-zones.mjs --retire-unstable    (stage 3b: rewrites the file without its `unstable` list; no request)
 //
-// Why a probe: the engine's zone data (`crm-port`'s `tail_tz.json`, ICU 2025b) is the data of the port's calendar code; the reference's own
-// check is a list of its own. The recordings give four refusals (`europe/berlin`, `Mars/Phobos`, `UTC+1`, `Z`) and eight acceptances; a probe
+// Why a probe: the reference's own check of a zone name is a list of its own (since stage 3b the engine's offsets are the reference's own tzdata,
+// `compat/group-by-tzdata.json`, derived by `derive-groupby-tzdata.mjs`; this file keeps what the reference was SEEN to accept and to refuse). The recordings give four refusals (`europe/berlin`, `Mars/Phobos`, `UTC+1`, `Z`) and eight acceptances; a probe
 // of the 2026-11-24 reference showed that the lists differ at the edges (`Europe/Kyiv`, known to the data, is refused by the reference;
 // `GMT0` and `W-SU` are accepted and are no names of the data). So a name is served only where BOTH know it, answered as invalid only where
 // the reference was seen to refuse it, and every other spelling is refused by name.
 //
 // The names asked: every name of the port's zone data, the names of the recordings, and the legacy names of the tz database that ICU may
-// lack. `unstable` lists the zones of the data whose rules the reference's older database (it refuses `Europe/Kyiv`, added by the
-// tz release 2022b) may not share: a zone whose last change of offset in the data is after 2022-03-01 and before 2030 (a one-off change:
-// a daylight saving time abolished, a permanent shift) - the engine refuses those by name.
+// lack. (Stage 3b retired the `unstable` list: the offsets are the reference's own tzdata, not an older database's guess.)
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK } from './lib.mjs';
-import { unstableZones } from './groupby-zones-lib.mjs';
 
 const OUT = path.join(ECK, 'compat', 'group-by-zones.json');
 const TZ = path.join(ECK, 'crates', 'crm-port', 'data', 'tail_tz.json');
@@ -51,8 +48,6 @@ const LEGACY = [
 ];
 const names = [...new Set([...table, ...LEGACY])].filter((n) => !ONLY || ONLY.includes(n));
 
-const unstable = () => unstableZones(data);
-
 const recorded = () => {
   const accepted = new Set(); const refused = new Set();
   for (const f of fs.readdirSync(REC)) {
@@ -67,16 +62,16 @@ const recorded = () => {
   return { accepted, refused };
 };
 
-if (process.argv.includes('--unstable-only')) {
-  // recomputes the `unstable` list of the file from the port's data alone (no request)
+if (process.argv.includes('--retire-unstable')) {
+  // stage 3b: the two-hour margin and the list of unstable zones are retired (the bucket is exact); the file keeps what the probe saw
   const file = JSON.parse(fs.readFileSync(OUT, 'utf8'));
-  file.unstable = unstable().filter((n) => file.accepted.includes(n));
+  delete file.unstable;
   fs.writeFileSync(OUT, `${JSON.stringify(file, null, 1)}\n`);
-  console.log(`unstable: ${file.unstable.length} of ${file.accepted.length} accepted names`);
+  console.log(`accepted ${file.accepted.length}, refused ${file.refused.length}; no unstable list`);
   process.exit(0);
 }
 if (!KEY_FILE) {
-  console.log(`${names.length} names would be asked (${table.length} of the data, the rest legacy and odd spellings); ${unstable().length} unstable zones`);
+  console.log(`${names.length} names would be asked (${table.length} of the data, the rest legacy and odd spellings)`);
   process.exit(0);
 }
 const { pathToFileURL } = await import('node:url');
@@ -103,7 +98,6 @@ const file = {
   probedAt: new Date().toISOString().slice(0, 10),
   accepted: accepted.sort(),
   refused: refused.sort(),
-  unstable: unstable().filter((n) => accepted.includes(n)),
 };
 const out = `${JSON.stringify(file, null, 1)}\n`;
 console.log(`asked ${names.length}: accepted ${accepted.length}, refused ${refused.length}; requests ${L.stats.requests}, failed sign-ins ${L.stats.failedSignIns}`);
