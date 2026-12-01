@@ -891,3 +891,18 @@ Two tests of `groupby-twin.test.mjs` fail on the stage 3 tool and pass now (26 t
 or of a state tool; `crm-state` does not depend on `crm-core`, `crm-exec` or `crm-port`. What stage 3 changed: `crm-core` (group_by), `crm-exec` (zones, tests), `crm-port` (`tail_zoned.rs`, +6 lines), the
 comparison tools of group-by, the browser tool, two data files and notes. **`collectionHashes` is compared by design**: the replay checks its shape (a list of `{collectionName, hash}` with non-empty strings), not its content,
 for the reason written beside the rule (on the reference it lists what its cache holds at that moment: 43, 35 and 20 names were seen); every other field is still compared as text. 4 tests (`state-by-design.test.mjs`).
+
+### 5. The final runs, on the accepted build (items 1 to 4 committed; every cargo command under `HOLD`; the target directory is shared, so every member of the workspace was cleaned inside the lock whenever another build had touched it; every binary copied out while the lock was held)
+
+The machine restarted at about 23:50 on 2026-12-01 and every process died: no number of a run that was cut off is kept - each interrupted run was started again whole on a fresh store copy.
+
+**Tests, one target at a time** (executables deleted after the result was written down): crm-core lib **199** (stage 3: 195; +4), `document_fixtures` 3; crm-exec lib **7** (the zone table and the golden data), `exec` 46 (1 ignored),
+`group_by` **37** (36), `phone_golden` 2, `write` 30; crm-gateway lib 67, bins 0, `commands` 1, `frontend` 5, `identity` 14, `native` 19, `proxy` 14, `record` 11, `routing` 8, `state` 6, `view_writes` 16, `writes` 5; crm-port lib 1,086: 0 failed.
+
+**The group-by live twin, 763 cases** (`groupby-twin.mjs --cases all`, the committed baseline, 45 requests a minute; the reference at 127.0.0.1:3411; our gateway - the debug build of this branch's final sources, copied out of the shared target while the lock was held -
+on 127.0.0.1:3491 over a fresh copy of the base, `wp070w-twin`, `ECK_CRM_STARTUP=on`, a key of ours with the Admin role; the listener checked by process id), run on 2026-12-02 after the restart: **919 requests to the reference, 0 retries, 0 failed sign-ins,
+every session signed out; 0 different, 0 void, 0 drifted, 0 credential failures, 0 not run; the digests of the objects the cases read did not move; 24/24 frontend equal; baseline 500 cases equal, 0 regressed; RESULT ok.**
+By class, equal / refused (stage 3 verified: A 91 / 27, B 162 / 47, C 247 / 154, D 0 / 35): **A 91 / 27, B 165 / 44, C 263 / 138, D 0 / 35 - 519 of 763 equal** (500). Refused by reason: cut 106, aggregate 47, relation 37, view 18, REST and the unknown root 10, dimension 8, value 7,
+date 4 (23), records-order 2, list filter 3, selection 1, parse error 1. **The 19 date cases that moved from refused to equal**: the names of a DATE_TIME (`dates.closeDate.DAY_OF_THE_WEEK` / `MONTH_OF_THE_YEAR` / `QUARTER_OF_THE_YEAR`, each `.notz` and `.utc`: 6;
+`order.opp.closeDate.DOW.asc`, `.DOW.none`, `.MOY.asc`, `.QOY.asc`: 4; `who.dow` of the five callers: 5) and the buckets of a zone that the stage 3 margin refused (`dates.fDateTime.DAY.kiritimati`, `dates.tz.01.createdAt.DAY`, `dates.tz.04.createdAt.DAY`, `dates.tz.11.createdAt.DAY`: 4); no case that was
+equal is refused. The 4 date refusals left are NONE of an instant. The 27 cases that ask for a learned order key were all `not learnable` (the reference ignores aliases inside a group's selection), compared in exact order, as in the stage 3 verification.
