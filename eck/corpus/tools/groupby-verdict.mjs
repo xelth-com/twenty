@@ -213,7 +213,7 @@ export const movement = (before, after, objects) => {
  * cannot go from served to refused with the run still green. When the run covers every case (`fullRun`), a baseline case that is not in
  * the run at all is a failure too.
  */
-export const judge = (report, { expectedFrontend, baseline } = {}) => {
+export const judge = (report, { expectedFrontend, baseline, extraFailures = [] } = {}) => {
   // A case depends on the objects it may read. A case RECORDED as an error answer (class A) reads no rows - unless its LIVE answer is not an
   // error (the reference changed): then it depends on them like any other. Whether a class A case reads is known from its live answer only.
   const depends = (r) => r.recordedClass !== 'A' || (r.liveClass !== undefined && r.liveClass !== 'A');
@@ -251,7 +251,7 @@ export const judge = (report, { expectedFrontend, baseline } = {}) => {
     if (!r) { if (baseline.fullRun) { regressions.push(name); regressionWhy.push(`regression: the case ${name} was equal in the baseline and is not in this run`); } continue; }
     if (r.outcome !== 'equal') { regressions.push(name); regressionWhy.push(`regression: the case ${name} was equal in the baseline and is now ${r.outcome}${r.reason ? ` (${r.reason})` : ''}`); }
   }
-  const failures = [...regressionWhy];
+  const failures = [...extraFailures, ...regressionWhy];
   if (different.length) failures.push(`${different.length} case(s) different`);
   if (voidWhy.length) failures.push(`the run is VOID: ${voidWhy.slice(0, 4).join('; ')}`);
   if (moved.length) failures.push(`the data moved during the run: ${moved.join(', ')}`);
@@ -260,4 +260,26 @@ export const judge = (report, { expectedFrontend, baseline } = {}) => {
   if (expectedFrontend !== undefined && fe.length !== expectedFrontend) failures.push(`${fe.length} frontend cases ran, ${expectedFrontend} expected`);
   for (const r of fe) if (r.outcome !== 'equal') failures.push(`frontend case ${r.case} is ${r.outcome}${r.reason ? ` (${r.reason})` : ''}, not served and equal`);
   return { tally, refusedByReason: reasons, different, drifted, moved, voidWhy, voidCases, credential, notRun, frontend, regressions, failures, exitCode: failures.length ? 1 : 0 };
+};
+
+/**
+ * Stage 3b item 3 (F21-5): what a baseline file may be used for.
+ *
+ * - On a full run (every case, no `--only`) a missing baseline file fails the run unless `noBaseline` (`--no-baseline`) is given; with it the
+ *   run is judged without one (the first run of a reference, or the run that writes the first baseline).
+ * - A baseline whose reference - the origin and the hash of its `/client-config` answer - is not the run's reference fails the run unless
+ *   `rebaseline` (`--rebaseline`) is given: a case that was equal against another server says nothing of this one. With `--rebaseline` the
+ *   other reference's baseline is not used to judge regressions (the run may write the new baseline).
+ * Returns `{ use, failures }`: the baseline to judge with (or none) and what fails the run.
+ */
+export const baselineGuard = ({ baseline, reference, fullRun, noBaseline = false, rebaseline = false }) => {
+  if (noBaseline) return { use: null, failures: [] };
+  if (!baseline) return { use: null, failures: fullRun ? ['no baseline file: a full run is judged against the cases that were equal in the last accepted run (give --no-baseline to run without one)'] : [] };
+  const was = baseline.reference;
+  const sha = (r) => r?.clientConfig?.sha256;
+  const same = !!was && !!reference && was.origin === reference.origin && !!sha(was) && sha(was) === sha(reference);
+  if (same) return { use: baseline, failures: [] };
+  if (rebaseline) return { use: null, failures: [] };
+  const why = !was ? 'it names no reference' : was.origin !== reference?.origin ? `it was written against ${was.origin}, this run's reference is ${reference?.origin}` : `the /client-config of ${was.origin} is not the one it was written against`;
+  return { use: null, failures: [`the baseline belongs to another reference (${why}): give --rebaseline to replace it`] };
 };
