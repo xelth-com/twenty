@@ -77,10 +77,10 @@ async fn run(db: &Surreal<Db>, statements: &[String], vars: Object) -> Result<()
         .query(statements.join(";\n"))
         .bind(DbValue::Object(vars))
         .await?;
-    for index in 0..statements.len() {
+    for (index, statement) in statements.iter().enumerate() {
         answer
             .take::<DbValue>(index)
-            .with_context(|| format!("statement `{}`", statements[index]))?;
+            .with_context(|| format!("statement `{statement}`"))?;
     }
     Ok(())
 }
@@ -197,7 +197,6 @@ pub struct Expected {
     pub object_ids: Vec<String>,
     pub events: (u64, u64, String),
     pub identity: BTreeMap<&'static str, String>,
-    pub identity_counts: (usize, usize),
 }
 
 fn invalid(message: impl Into<String>) -> MigrateError {

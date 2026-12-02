@@ -364,7 +364,6 @@ async fn run_migration(
             object_ids,
             events: events.clone(),
             identity,
-            identity_counts: (users, memberships),
         },
     )
     .await?;
