@@ -6,8 +6,9 @@
 //! golden data of `tests/date_golden.json` (`corpus/tools/gen-groupby-golden.mjs`). Z is the requested name after the reference's
 //! deprecated-alias map; the names it accepts are the list of `compat/group-by-zone-names.json` (twenty-shared at `twenty/v2.59.3`).
 //!
-//! A name is a zone where the reference's list has it and the container's tzdata knows its Z; a name the tzdata does not know (`US/Alaska`,
-//! `Japan`: no `tzdata-legacy`) makes the reference fail inside the database, an answer never copied - it is refused by name. A name is
+//! A name is a zone where the reference's list has it and the container's tzdata knows its Z; a name the tzdata does not know (`Japan`,
+//! `Cuba`: no `tzdata-legacy`; `US/*` names reach it through the alias map first) makes the reference fail inside the database, an
+//! answer never copied - it is refused by name. A name is
 //! answered as invalid only where the reference was seen to refuse it (`compat/group-by-zones.json`, `probe-groupby-zones.mjs`); everything
 //! else - a name nobody asked, a name outside the list - is unsettled and refused by name.
 
