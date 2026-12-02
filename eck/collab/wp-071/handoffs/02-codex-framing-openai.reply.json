@@ -1,0 +1,136 @@
+{
+  "schema_version": "1",
+  "verdict": "ADVISE",
+  "verdict_reason": "Target v2.65.1 with one release per deployment, and make preservation of previously served cases and persisted data explicit promotion criteria.",
+  "reply_markdown": "**Q1.** Choose **1 for deployment**, with a fourth option for development. Land release-neutral importer and oracle changes on `eck` while they still pass on v2.59.3. Keep the candidate branch small and promote the frontend, engine and compatible store together. Repeated long branches accumulate integration work. Option 2 multiplies caller, schema and store combinations and pays off only if deployments must serve both frontends concurrently. Option 3 saves an adoption only if the target stays fixed long enough to finish. Decide from supported deployment versions, allowable downtime, store rebuildability and maximum release lag. A retained reference cannot restore native-only writes. (`eck/docs/wp/WP-071-upstream-v2.65.1.md:78`, `eck/docs/UPSTREAM_SYNC.md:89`)\n\n**Q2.** Run the diff first, alongside importer work. Restore two copies of one quiescent snapshot, upgrade one, and record image, flags, roles and before/after data and metadata digests. Replay the union of both corpora and oracle cases by caller, endpoint, document and variables. Track three comparisons independently: frozen versus matching reference, old versus upgraded reference, candidate versus upgraded reference. Record frontend additions/removals separately. Classify each changed path as migration/data, behavioral change on matched inputs, nondeterminism, or unresolved. Keep errors, skips and unmatched cases in the denominator. One response can have several causes. Retry the 27 unanswered reads. (`eck/docs/upstream/16-v2.65.1-contract-diff.md:368`, `:399`)\n\n**Q3.** Stage 2 unlocks caller testing: generate selections, import and verify state, replay metadata. In parallel fix the null-refresh sign-in harness, observe write behavior on disposable clones, and prepare group-by and zone fixtures. Run caller permissions before requiring stage 3’s People table. Then run startup/browser, group-by and view-write suites on independent stores. Add record mutation **and readback**, viewer-scope remeasurement, channel-rule checks and stored-formula dependency checks. Audit both inbox spellings where ownership is enforced. Stage 7 must account for every formerly served case and rehearse cutover on a populated store. (`eck/docs/upstream/16-v2.65.1-contract-diff.md:279`, `:425`, `eck/docs/upstream/06-what-node-needs-from-records.md:201`, `:315`)\n\n**Q4.** Refresh the permission matrix by caller, the view-write cases and checkpoints, the 91 sign-in dispositions, and field-type fixtures consumed by offline tests. Freeze sanitized cookie/error shapes, validation precedence and write/readback values. Preserve old evidence. For group-by, retain all 790 case identities, account for the 27 outside the live twin, freeze deterministic examples and the accepted served-case list. Use live twins for current rows, tied ordering, token lifecycles and view gestures with second-session events. Reuse an unchanged frozen answer after target verification. A fresh baseline still needs comparison to the old served set. (`eck/corpus/tools/groupby-twin.mjs:14`, `eck/corpus/tools/view-live-twin.mjs:1`, `eck/crates/crm-core/tests/document_fixtures.rs:16`)\n\n**Q5.** Refuse optional presence, authorization and inbox operations by name unless their caller-specific answers are supported. A presence acknowledgement needs a two-caller update/readback test before treating it as a sink. A single `[]` cannot establish an empty authorization list for every caller. After `GetCurrentUser` works, inject refusals individually and together. (`eck/docs/upstream/16-v2.65.1-contract-diff.md:181`, `:257`)\n\n**Q6.** Finish **v2.65.1**. Probe each published image, batch promotions within the agreed lag, and retarget only for a concrete deadline or required fix. Automate snapshot restore, release-path validation, selection generation, replay, coverage comparison and artifact provenance. Time the unchanged-release path under the shared request budget. Hours is a plausible measurement goal for that path. (`eck/docs/UPSTREAM_SYNC.md:83`, `eck/corpus/v2.65.1/README.md:30`)\n\n## Requested checks\n\n- RC1 — Repository root, workspace-write on disposable copies, one cutover cycle. Seed a native-only record and edited view in the old store, execute the proposed upgrade and rollback, and verify both through the old and new frontends at their respective stages (finding #5).\n- RC2 — Repository root, workspace-write on a disposable browser profile and clone, five scripted sessions. Inject each proposed refusal and their combination. Require populated People rows, working navigation, board and view edits, and no redirect or retry storm across two presence intervals (finding #7).",
+  "findings": [
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 90},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 390},
+        {"path": "eck/corpus/tools/groupby-twin.mjs", "line": 302}
+      ],
+      "claim": "Zero different answers plus named refusals can pass a candidate that has lost previously served cases. Writing a target-specific baseline can preserve that loss.",
+      "trigger": "A previously equal case becomes a named refusal and the candidate is assessed only against a newly established baseline.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:390", "observation": "The old group-by baseline exposed 499 of 500 formerly equal cases as no longer equal."},
+        {"kind": "read-code", "reference": "eck/corpus/tools/groupby-twin.mjs:294", "observation": "The verdict receives the prior equal-case list only when a baseline is in use."}
+      ],
+      "verification": "Compare the old accepted case IDs with the candidate equal-case IDs before generating its baseline, including cases the new frontend stopped sending.",
+      "remedy": "Require an explicit disposition for each lost case. Preserve service for surviving supported inputs and verify removal or changed validation against the target reference.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 95},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 425},
+        {"path": "eck/corpus/tools/twin-write.mjs", "line": 1}
+      ],
+      "claim": "Stage 4 has no explicit oracle for native record mutation results and persisted values.",
+      "trigger": "A mutation touches only permitted tables but stores a wrong value or leaves a derived value stale.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:425", "observation": "Stage 0 lists record writes as unmeasured and cites only the store-call table check."},
+        {"kind": "read-code", "reference": "eck/corpus/tools/twin-write.mjs:1", "observation": "The existing runner compares both mutation responses and subsequent record reads."},
+        {"kind": "read-code", "reference": "eck/docs/upstream/06-what-node-needs-from-records.md:202", "observation": "Formula recomputation can involve related records after a record event."}
+      ],
+      "verification": "Run the record-write twin against the candidate and an isolated upgraded clone, checking readback of affected rows, including dependent formula values where enabled.",
+      "remedy": "Name the record-write twin in stage 4, disposition skips, and cover observable derived effects or refuse affected operations by name.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 102},
+        {"path": "eck/corpus/tools/sign-in-observe.mjs", "line": 25},
+        {"path": "eck/corpus/tools/perm-twin.mjs", "line": 28},
+        {"path": "eck/crates/crm-exec/tests/store_calls.rs", "line": 109}
+      ],
+      "claim": "Selecting the candidate release does not isolate all recording outputs and oracle inputs. Sign-in observation targets the historical directory and permission checks can consume historical evidence.",
+      "trigger": "The coordinator follows stage 5's recording policy by setting the target release and running the existing tools.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/corpus/tools/sign-in-observe.mjs:25", "observation": "OUT is constructed with the literal v2.59.3 and passed to setOutDir."},
+        {"kind": "read-code", "reference": "eck/corpus/tools/perm-twin.mjs:28", "observation": "The reference permissions directory contains the literal v2.59.3."},
+        {"kind": "read-code", "reference": "eck/crates/crm-exec/tests/store_calls.rs:109", "observation": "Roles, permission flags, permission cases and corpus paths select v2.59.3 explicitly."}
+      ],
+      "verification": "Produce a dry-run inventory of every resolved input and output for v2.65.1 and inspect it for undeclared historical dependencies before recording.",
+      "remedy": "Pass a common release selector through observers, comparators and offline fixtures. Reject a destination belonging to a different release and label deliberate historical comparisons.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 279},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 106},
+        {"path": "eck/docs/upstream/06-what-node-needs-from-records.md", "line": 201}
+      ],
+      "claim": "The candidate import reused the old viewer-scope classification. Stable object IDs do not establish that the importing key and each caller can still see the same rows and fields.",
+      "trigger": "Channel visibility rules, membership or inbox naming differ on a target workspace.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:279", "observation": "The import used v2.59.3 viewer-scope.json without repeating the measurement."},
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:106", "observation": "New flags include channel-visibility enforcement on API keys and inbox object naming."}
+      ],
+      "verification": "Compare row identities and withheld fields for the key and representative member sessions on the target fixture, recording its flags and channel rules.",
+      "remedy": "Regenerate viewer scope before the final import and carry caller-specific visibility and member lifecycle cases into the permission gate.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 88},
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 101},
+        {"path": "eck/docs/UPSTREAM_SYNC.md", "line": 90}
+      ],
+      "claim": "The proposed format change specifies rejection of an old store but gives no transition for a populated deployment whose authoritative records exist only in the native store.",
+      "trigger": "A deployment contains native edits absent from the reference used for a fresh import.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/wp/WP-071-upstream-v2.65.1.md:88", "observation": "The draft proposes format 3, rejection of other formats and retention of the old reference after cutover."},
+        {"kind": "read-code", "reference": "eck/docs/UPSTREAM_SYNC.md:90", "observation": "The release policy identifies the native store as the sole home of records."}
+      ],
+      "verification": "Perform RC1 on an old store containing native-only edits.",
+      "remedy": "If every deployment is explicitly rebuildable, document that assumption. Otherwise test a store migration and rollback with defined treatment of writes made after cutover.",
+      "supersedes": []
+    },
+    {
+      "severity": "major",
+      "locations": [
+        {"path": "eck/docs/wp/WP-071-upstream-v2.65.1.md", "line": 84},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 408},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 368}
+      ],
+      "claim": "A stable digest during replay cannot attribute a cross-reference difference to changed server behavior, and requests without responses leave comparison coverage incomplete.",
+      "trigger": "The upgrade rewrites inputs, the old reference moves after cloning, or a request times out.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:408", "observation": "Digests stayed stable during the run, but 34 group-set/order and 19 within-group differences still had unresolved causes."},
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:368", "observation": "The reference failed to answer 27 record requests and the run did not retry them."}
+      ],
+      "verification": "Replay affected case IDs on paired disposable restores from the same dump, recording dependency digests, caller state and the first differing response paths.",
+      "remedy": "Keep migration effects, later drift, matched-input behavior changes and inconclusive cases distinct. Retry transport failures and retain unresolved rows in the report.",
+      "supersedes": []
+    },
+    {
+      "severity": "minor",
+      "locations": [
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 181},
+        {"path": "eck/docs/upstream/16-v2.65.1-contract-diff.md", "line": 257}
+      ],
+      "claim": "The available boot trace cannot establish that the new optional operations tolerate refusal or that their recorded answers are safe constants.",
+      "trigger": "The boot passes GetCurrentUser, another member comes online, or the caller has application authorizations or inbox items.",
+      "evidence": [
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:181", "observation": "The capture saw one online member, an empty authorization list and repeated successful presence mutations."},
+        {"kind": "read-code", "reference": "eck/docs/upstream/16-v2.65.1-contract-diff.md:257", "observation": "The candidate boot stopped before metadata, views and record lists."}
+      ],
+      "verification": "Perform RC2 after GetCurrentUser succeeds.",
+      "remedy": "Use named refusals for optional unsupported operations that pass the browser check. Implement caller-specific reference behavior wherever refusal blocks an enabled flow.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [],
+  "unproven": [
+    "Whether deployed stores are disposable, whether concurrent frontend versions are required, and how much release lag is acceptable.",
+    "Which of the 72 group-by drifts survive matched inputs and which of the 27 unanswered record reads compare equal on retry.",
+    "Target behavior for native record writes, changed visibility rules, optional startup operations and post-cutover rollback. This consultation reviewed repository evidence only."
+  ],
+  "first_run_checklist": []
+}

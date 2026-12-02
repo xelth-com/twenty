@@ -1,0 +1,1972 @@
+{
+    "task_id":  "wp-071",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  90
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  390
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  302
+                                           }
+                                       ],
+                         "claim":  "Zero different answers plus named refusals can pass a candidate that has lost previously served cases. Writing a target-specific baseline can preserve that loss.",
+                         "trigger":  "A previously equal case becomes a named refusal and the candidate is assessed only against a newly established baseline.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:390",
+                                              "observation":  "The old group-by baseline exposed 499 of 500 formerly equal cases as no longer equal."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:294",
+                                              "observation":  "The verdict receives the prior equal-case list only when a baseline is in use."
+                                          }
+                                      ],
+                         "verification":  "Compare the old accepted case IDs with the candidate equal-case IDs before generating its baseline, including cases the new frontend stopped sending.",
+                         "remedy":  "Require an explicit disposition for each lost case. Preserve service for surviving supported inputs and verify removal or changed validation against the target reference.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  95
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  425
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/twin-write.mjs",
+                                               "line":  1
+                                           }
+                                       ],
+                         "claim":  "Stage 4 has no explicit oracle for native record mutation results and persisted values.",
+                         "trigger":  "A mutation touches only permitted tables but stores a wrong value or leaves a derived value stale.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:425",
+                                              "observation":  "Stage 0 lists record writes as unmeasured and cites only the store-call table check."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/twin-write.mjs:1",
+                                              "observation":  "The existing runner compares both mutation responses and subsequent record reads."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:202",
+                                              "observation":  "Formula recomputation can involve related records after a record event."
+                                          }
+                                      ],
+                         "verification":  "Run the record-write twin against the candidate and an isolated upgraded clone, checking readback of affected rows, including dependent formula values where enabled.",
+                         "remedy":  "Name the record-write twin in stage 4, disposition skips, and cover observable derived effects or refuse affected operations by name.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  102
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/sign-in-observe.mjs",
+                                               "line":  25
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/perm-twin.mjs",
+                                               "line":  28
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/tests/store_calls.rs",
+                                               "line":  109
+                                           }
+                                       ],
+                         "claim":  "Selecting the candidate release does not isolate all recording outputs and oracle inputs. Sign-in observation targets the historical directory and permission checks can consume historical evidence.",
+                         "trigger":  "The coordinator follows stage 5\u0027s recording policy by setting the target release and running the existing tools.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/sign-in-observe.mjs:25",
+                                              "observation":  "OUT is constructed with the literal v2.59.3 and passed to setOutDir."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/perm-twin.mjs:28",
+                                              "observation":  "The reference permissions directory contains the literal v2.59.3."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/tests/store_calls.rs:109",
+                                              "observation":  "Roles, permission flags, permission cases and corpus paths select v2.59.3 explicitly."
+                                          }
+                                      ],
+                         "verification":  "Produce a dry-run inventory of every resolved input and output for v2.65.1 and inspect it for undeclared historical dependencies before recording.",
+                         "remedy":  "Pass a common release selector through observers, comparators and offline fixtures. Reject a destination belonging to a different release and label deliberate historical comparisons.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  279
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  106
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  201
+                                           }
+                                       ],
+                         "claim":  "The candidate import reused the old viewer-scope classification. Stable object IDs do not establish that the importing key and each caller can still see the same rows and fields.",
+                         "trigger":  "Channel visibility rules, membership or inbox naming differ on a target workspace.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:279",
+                                              "observation":  "The import used v2.59.3 viewer-scope.json without repeating the measurement."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:106",
+                                              "observation":  "New flags include channel-visibility enforcement on API keys and inbox object naming."
+                                          }
+                                      ],
+                         "verification":  "Compare row identities and withheld fields for the key and representative member sessions on the target fixture, recording its flags and channel rules.",
+                         "remedy":  "Regenerate viewer scope before the final import and carry caller-specific visibility and member lifecycle cases into the permission gate.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  88
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  101
+                                           },
+                                           {
+                                               "path":  "eck/docs/UPSTREAM_SYNC.md",
+                                               "line":  90
+                                           }
+                                       ],
+                         "claim":  "The proposed format change specifies rejection of an old store but gives no transition for a populated deployment whose authoritative records exist only in the native store.",
+                         "trigger":  "A deployment contains native edits absent from the reference used for a fresh import.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:88",
+                                              "observation":  "The draft proposes format 3, rejection of other formats and retention of the old reference after cutover."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/UPSTREAM_SYNC.md:90",
+                                              "observation":  "The release policy identifies the native store as the sole home of records."
+                                          }
+                                      ],
+                         "verification":  "Perform RC1 on an old store containing native-only edits.",
+                         "remedy":  "If every deployment is explicitly rebuildable, document that assumption. Otherwise test a store migration and rollback with defined treatment of writes made after cutover.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  84
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  408
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  368
+                                           }
+                                       ],
+                         "claim":  "A stable digest during replay cannot attribute a cross-reference difference to changed server behavior, and requests without responses leave comparison coverage incomplete.",
+                         "trigger":  "The upgrade rewrites inputs, the old reference moves after cloning, or a request times out.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:408",
+                                              "observation":  "Digests stayed stable during the run, but 34 group-set/order and 19 within-group differences still had unresolved causes."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:368",
+                                              "observation":  "The reference failed to answer 27 record requests and the run did not retry them."
+                                          }
+                                      ],
+                         "verification":  "Replay affected case IDs on paired disposable restores from the same dump, recording dependency digests, caller state and the first differing response paths.",
+                         "remedy":  "Keep migration effects, later drift, matched-input behavior changes and inconclusive cases distinct. Retry transport failures and retain unresolved rows in the report.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  181
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  257
+                                           }
+                                       ],
+                         "claim":  "The available boot trace cannot establish that the new optional operations tolerate refusal or that their recorded answers are safe constants.",
+                         "trigger":  "The boot passes GetCurrentUser, another member comes online, or the caller has application authorizations or inbox items.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:181",
+                                              "observation":  "The capture saw one online member, an empty authorization list and repeated successful presence mutations."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:257",
+                                              "observation":  "The candidate boot stopped before metadata, views and record lists."
+                                          }
+                                      ],
+                         "verification":  "Perform RC2 after GetCurrentUser succeeds.",
+                         "remedy":  "Use named refusals for optional unsupported operations that pass the browser check. Implement caller-specific reference behavior wherever refusal blocks an enabled flow.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-codex-framing-openai.md",
+                                        "thread":  "01a235a4-3668-7230-936a-75594212390a",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:29:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  82
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  399
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  193
+                                           }
+                                       ],
+                         "claim":  "Stage 1\u0027s reference-against-reference diff cannot separate the release\u0027s changed answers from moved data, and will mis-count schema-validation errors as changed answers: the two live references do not hold identical data (the old reference keeps moving; the clone was altered by 210 upgrade commands), and the 18 changed documents are invalid on the other release\u0027s schema in both directions.",
+                         "trigger":  "Sending every recorded read to both live references as drafted: the 72 group-by drifts stay unclassified (semantics vs upgrade/moved data), and old documents asking deletedAt/visibility (removed) or new documents asking isPrivate/presetFilter (added) produce validation errors on the opposite side that a naive answer-diff reports as differences.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:399-409",
+                                              "observation":  "72 of 763 recorded group-by answers differ live; the doc states whether the 34+19 group-set/record-order changes are changed semantics or moved data of the cloned/upgraded database \u0027is not separated by this run\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:193-194",
+                                              "observation":  "FindAllViews/UpdateView/UpdateViewField documents added isPrivate/presetFilter/listPinnedFieldMetadataId and dropped deletedAt/visibility; the old and new documents are each invalid on the other schema."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:82-86",
+                                              "observation":  "Decision 2 sends every recorded READ to both live references and treats a difference as the release\u0027s \u0027(or the upgrade commands\u0027 data change)\u0027, with digests before/after but no pinned old-image stack and no schema-validity filter."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "doc 16:8-14, 279-280",
+                                              "observation":  "The clone is the old DB upgraded; the old reference is live and moving; digests catch movement during a run, not between the clone snapshot and the run, so identical-data is not established."
+                                          }
+                                      ],
+                         "verification":  "RC1 (frozen old-image stack on the same dump, re-run the 72) and RC2 (count one-sided-invalid documents) together show how much of the diff is semantics vs data vs request-change.",
+                         "remedy":  "Stand up a pinned v2.59.3-image stack restored from the same 14:23 dump (workers/cron off or fresh restore per run) so both sides start identical; make the diff schema-aware (compare answers only for documents valid on both schemas, route one-sided documents to re-recording as class (b)); label data-moved via a row-level digest diff of the two databases; for the contested 72 use a fresh-seed pair to isolate pure semantics. Only the semantics class drives engine work.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  425
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  95
+                                           }
+                                       ],
+                         "claim":  "Record writes are a switched-on capability with no oracle scheduled in the adoption: the gap list marks them \u0027not measured\u0027, and draft stage 4 names the record replay and store-call net but not the twin-write run.",
+                         "trigger":  "Adopting v2.65.1 with native writes on: the write path (create/update/delete/restore, the large recorded write set) is never compared against the v2.65.1 reference, so a changed write answer or side effect passes unmeasured.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:425",
+                                              "observation":  "Gap list row \u0027records written: not measured ... no oracle of the list covers it (the twin-write run writes to the reference); the store-call net ... passes\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:95-97",
+                                              "observation":  "Stage 4 lists the record replay, the store-call net, removed objects/new fields and formula refusal; no twin-write oracle is named."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/WORKPLAN.md:313",
+                                              "observation":  "WP-069 records \u0027the large recorded write set 808 sent / 0 different\u0027 and twin writes 593 as standing oracles on v2.59.3, confirming writes are switched on and have an oracle that the draft omits."
+                                          }
+                                      ],
+                         "verification":  "Add the twin-write run (on the v2.65.1 clone, cleaned up) to stage 4 and re-record the write/field-types cases; confirm 0 different on the v2.65.1 reference before the merge gate.",
+                         "remedy":  "Schedule the twin-write oracle (593/808 recorded write cases) in stage 4, re-recorded on v2.65.1 per decision 5, writes only on the clone and cleaned up; the store-call net\u0027s offline table check is necessary but not sufficient for write answers.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  367
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  424
+                                           }
+                                       ],
+                         "claim":  "The record-replay evidence has a 6% hole: 27 of 435 reads got no reference answer (request-failed errors), cause uninvestigated and not re-asked, so \u0027318 equal / 0 different\u0027 is over 408 answered reads, not 435; stage 4\u0027s \u00270 different\u0027 gate can pass with those 27 unmeasured.",
+                         "trigger":  "Believing the records-read capability equal on v2.65.1 from the stage-0 run: the 27 errors (AggregatePeople/Companies, FindManyPeople/Companies in 03-record-pages) are neither equal nor different and were never retried.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:367-370",
+                                              "observation":  "27 errors, all in 03-record-pages, \u0027error sending request for url (http://127.0.0.1:3421/graphql)\u0027; \u0027the cause was not looked into ... They are neither equal nor different; they were not asked again.\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:424",
+                                              "observation":  "Gap list records-read row repeats \u002727 not answered by the reference\u0027 alongside \u0027318 equal, 0 different\u0027."
+                                          }
+                                      ],
+                         "verification":  "RC3: re-run the 03-record-pages replay against 3421 on a fresh copy; observe the 27 answered (equal/different) or a reproduced, explained cause.",
+                         "remedy":  "Re-run the 27 errored reads and record their verdicts before treating records-read as equal; make the replay oracle fail (not silently skip) on a reference transport error so an unmeasured read can never count as a pass.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/sign-in-twin.mjs",
+                                               "line":  89
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/sign-in-twin.mjs",
+                                               "line":  114
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  341
+                                           }
+                                       ],
+                         "claim":  "The sign-in oracle tool is not release-safe: its exchange document requests refreshToken{token expiresAt} and line 114 reads tokens.refreshToken.token unconditionally, so it crashes on v2.65.1 where refreshToken is null; stage 3 cannot measure sign-in past case 03 until the tool tolerates the nullable field.",
+                         "trigger":  "Running sign-in-twin.mjs --phase main against the v2.65.1 reference: case 04 throws TypeError (Cannot read properties of null reading \u0027token\u0027), leaving the reference session open and every later case uncomparable.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/sign-in-twin.mjs:89,114",
+                                              "observation":  "Q.exchange selects refreshToken{token expiresAt}; signIn returns refresh: tokens.refreshToken.token with no null guard."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:341-346",
+                                              "observation":  "Stage 0 sign-in twin stopped at case 04 on the reference\u0027s answer, TypeError at sign-in-twin.mjs:114 (tokens.refreshToken.token); class (a), refreshToken null on v2.65.1; no case after 03 compared on either side."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:102-104",
+                                              "observation":  "Decision 5 claims the tools take the reference and release since stage 0a, but this tool\u0027s answer-shape assumption (non-null refresh token) is not parametrized by the schema."
+                                          }
+                                      ],
+                         "verification":  "RC4: guard the nullable refreshToken per the v2.65.1 schema and re-run --phase main; observe cases past 04 compared with 0 different and every session signed out.",
+                         "remedy":  "Make the tool read token fields according to the contract schema (nullable refreshToken on v2.65.1), adjust the signOut/renew cases that pass the refresh token, and re-record the 91 sign-in cases on v2.65.1; treat \u0027tool assumes a release-specific answer shape\u0027 as a per-release checklist item.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  92
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  249
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  181
+                                           }
+                                       ],
+                         "claim":  "The refusal-safety of the new start-up operations is unmeasured and unmeasurable as drafted: stage 3 says new ops are \u0027refused by name where that stops nothing - measured by the first boot\u0027, but the only first boot stopped at GetCurrentUser and never reached them, so the plan is circular.",
+                         "trigger":  "Deciding to refuse UpdateTabPresence / GetOnlineWorkspaceMemberIds / CurrentUserApplicationAuthorizations / GetAgentChatOpenThreadsSummary by name on the strength of a first boot that halted at GetCurrentUser: nothing after that refusal was observed, so a page-stopping refusal would be discovered only in production.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:249-257",
+                                              "observation":  "First boot: GetCurrentUser refused twice (11 unknown fields); \u0027It never asks for the metadata, the views or a record, so no later operation was measured.\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:92-94",
+                                              "observation":  "Stage 3 proposes answering or refusing the new start-up ops \u0027measured by the first boot\u0027, with no iterative-boot provision."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:181-185",
+                                              "observation":  "The three new ops\u0027 reference answers are observed and trivial: onlineWorkspaceMemberIds (one member), currentUserApplicationAuthorizations [], UpdateTabPresence true (~every 30 s)."
+                                          }
+                                      ],
+                         "verification":  "After GetCurrentUser answers the 11 fields, re-run first-boot.mjs and record, per new operation, whether answering-as-reference vs refusing-by-name leaves the People table shown; iterate boot-by-boot.",
+                         "remedy":  "Answer the trivial sinks/registries as the reference does (UpdateTabPresence-\u003etrue, GetOnlineWorkspaceMemberIds-\u003e[id], CurrentUserApplicationAuthorizations-\u003e[]); refuse GetAgentChatOpenThreadsSummary by name only after an iterative boot proves it stops nothing. Replace \u0027measured by the first boot\u0027 with an explicit iterative-boot loop in stage 3.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  378
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  7
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-twin.mjs",
+                                               "line":  57
+                                           }
+                                       ],
+                         "claim":  "Doc 16 section 6.4 misdescribes the group-by twin tool: it states the tool has no --no-baseline and no --write-baseline, but the tool on this branch has both plus --rebaseline and --recordings; the \u0027499 regressions\u0027 is the baseline guard firing against a foreign reference, not a missing capability.",
+                         "trigger":  "The panel reading doc 16 budgets tool-building for re-baselining on v2.65.1 that already exists, or misreads the 499 regressions as an engine failure rather than the v2.59.3 baseline being applied to a different reference.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:378-379",
+                                              "observation":  "\u0027The tool has no --no-baseline: it compares with contract/v2.59.3/group-by/twin-baseline.json ...; no --write-baseline.\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-twin.mjs:7-12,57-60",
+                                              "observation":  "Usage documents --baseline/--write-baseline (stage 3B) and --no-baseline/--rebaseline (stage 3b); REC resolves via CONTRACT_VERSION; BASELINE/WRITE_BASELINE/NO_BASELINE/REBASELINE all parsed; line 302 reports \u0027not used (another reference, --rebaseline)\u0027."
+                                          }
+                                      ],
+                         "verification":  "Run groupby-twin.mjs --help / read lines 7-12 and 57-60 on this branch; confirm the flags exist and that --rebaseline suppresses the foreign-reference baseline failure.",
+                         "remedy":  "Correct doc 16 section 6.4 to state the flags exist and that the 499 regressions are the baseline guard against a foreign reference (use --rebaseline / re-record on v2.65.1 then --write-baseline); keep the draft\u0027s stage-5 \u0027new baseline\u0027 but note the machinery is already built.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  279
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  87
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  90
+                                           }
+                                       ],
+                         "claim":  "viewer-scope.json is not re-derived for v2.65.1 (stage 0 reused v2.59.3\u0027s on the assumption the two object ids are the same), and draft decision 3 parametrizes the importer by schema/full-selection/corpus but not viewer-scope; the inbox-naming feature flag can rename the viewer-scoped objects in a future release, breaking the assumption.",
+                         "trigger":  "A release that enables IS_INBOX_OBJECT_NAMING_ENABLED renames agentChatThread/agentChatThreadParticipant to inboxThread/inboxThreadParticipant; the reused viewer-scope file names the legacy objects, so the import\u0027s viewer-scoping silently mis-targets or fails.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:279-280",
+                                              "observation":  "\u0027The viewer-scope file is v2.59.3\u0027s (not measured again on v2.65.1: the two object ids are the same in the clone).\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:87-89",
+                                              "observation":  "Decision 3 lists schema, full-selection texts and corpus as the release parameters; viewer-scope is not named."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:90",
+                                              "observation":  "AI-chat table names resolve at run time: legacy names while IS_INBOX_OBJECT_NAMING_ENABLED is off, inbox* when on; the flag is not in DEFAULT_FEATURE_FLAGS."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.65.1 (glob)",
+                                              "observation":  "contract/v2.65.1 holds only client-config.json and schema/; no viewer-scope.json, no full-selection/."
+                                          }
+                                      ],
+                         "verification":  "Re-derive viewer-scope.json from the v2.65.1 reference (confirm the viewer-scoped object ids/names) and add it to the per-release contract artifacts; check the importer reads it by release parameter.",
+                         "remedy":  "Add viewer-scope.json to the per-release contract set and to decision 3\u0027s importer parameters; re-derive it each release rather than assuming ids carry over, so the inbox-naming flag (and any future object rename) is caught by measurement, not assumption.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  96
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  88
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  197
+                                           }
+                                       ],
+                         "claim":  "Formula fields are deferred (\u0027refused by name unless a recording settles them\u0027) without first measuring whether the demo workspace has any STORED formula field; ObjectMetadataItems now asks \u0027formula\u0027 and IS_FORMULA_FIELD_ENABLED is new, so a future release that enables it makes a native write diverge from Node (which recomputes stored formulas after every record event) - a wrong answer, the only failure - and refusing a field the frontend selects could stop a page.",
+                         "trigger":  "A release enables IS_FORMULA_FIELD_ENABLED and the workspace gains a STORED formula field: the reference recomputes it on write while the native engine does not, or the engine refuses a field the new frontend\u0027s document selects.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:96",
+                                              "observation":  "Stage 4: \u0027formula fields refused by name unless a recording settles them\u0027 - no prior measurement of whether any exist."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:88",
+                                              "observation":  "New in v2.65.1: Node reads records and writes the computed value of every STORED formula field back after every record event (created/restored/deleted/destroyed/updated) plus a queued recompute."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:197",
+                                              "observation":  "ObjectMetadataItems document added \u0027formula\u0027 (and disabledObjectPermissionActions); FeatureFlagKey gained IS_FORMULA_FIELD_ENABLED (line 106)."
+                                          }
+                                      ],
+                         "verification":  "Query the v2.65.1 reference for fields with a STORED formula in the demo workspace and check IS_FORMULA_FIELD_ENABLED in client-config; if none, record refuse-by-name as moot for this release and add a per-release formula-field check to the contract diff.",
+                         "remedy":  "Measure whether any STORED formula field exists before deciding refuse-by-name; add \u0027formula fields present / flag state\u0027 to the per-release contract diff so the write-recompute divergence is caught when the flag turns on, and verify a refusal of a selected formula field does not stop the page (Q5 iterative boot).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-claudecode-framing-alibaba-claude.md",
+                                        "thread":  "6277427f-b411-4ac3-a8ea-e26d8b9a3578",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:19+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  86
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  14
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  407
+                                           }
+                                       ],
+                         "claim":  "Stage 1 treats a difference between the two live references as the release or the upgrade, but the old reference has also moved since the 2026-12-01 dump and the group-by digest does not see movement outside the run, so a changed answer can be filed as data or a data change can be built as engine work.",
+                         "trigger":  "A frozen group-by read whose group set differs (for example createdBy.source) while both in-run digests stay still.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:13-14",
+                                              "observation":  "The measurement itself says schema differences are not separated from what the 210 upgrade commands did to the clone."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:407-409",
+                                              "observation":  "The 34 group-set and 19 within-group diffs are explicitly not separated into semantics versus moved data; digests did not move during the run and the recordings are older than the clone."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:82-86",
+                                              "observation":  "Stage 1 says a difference is the release\u0027s or the upgrade\u0027s, records digests, and does not say to withhold attribution when the before-digests differ."
+                                          }
+                                      ],
+                         "verification":  "Run RC2 and see whether the group-set diffs already exist between the pre-upgrade dump and the clone, or only between the live old reference and the clone.",
+                         "remedy":  "Add the restored pre-upgrade dump as a third stack. Keep every SHAPE diff on a v2.65.1 frontend document as engine work. Leave VALUE diffs with unequal before-digests unresolved, neither engine work nor equal.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  424
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  90
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  322
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  314
+                                           }
+                                       ],
+                         "claim":  "Record writes are switched on and were not measured, and stages 2-7 never name a write oracle, so the new workspaceMember update hook and the stored-formula writer are neither matched nor refused.",
+                         "trigger":  "Updating a workspaceMember name that the reference trims, or creating a row on an object that has a STORED formula while IS_FORMULA_FIELD_ENABLED is on.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:424",
+                                              "observation":  "The gap list marks record writes \u0027not measured\u0027 because no listed oracle covers them."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:90-101",
+                                              "observation":  "Stages 2-7 name state, start-up, caller reads, group-by and view writes, not a record-write differential."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:314,322",
+                                              "observation":  "v2.65.1 adds a stored-formula recompute after record events, gated by a flag the dev seeder turns on, and a workspaceMember.updateOne pre-hook that checks and trims the name. The hook\u0027s behaviour is listed as not determined."
+                                          }
+                                      ],
+                         "verification":  "After a v2.65.1 state import, run the existing record-write differential against the v2.65.1 reference on a scratch copy, including one padded workspaceMember name.",
+                         "remedy":  "Put a record-write stage after the state import and before the People-table oracle. Observe the member-update hook or refuse that write by name. Refuse formula fields by name unless a recording shows the flag off and no such column.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-perm/src/lib.rs",
+                                               "line":  608
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-perm/src/lib.rs",
+                                               "line":  443
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  94
+                                           }
+                                       ],
+                         "claim":  "The People-table check is placed on stage 3, before caller permissions, and a role whose imported rowLevelPermissionRules list is non-empty makes crm-perm refuse the whole role, which refuses every caller read.",
+                         "trigger":  "A demo-user FindManyPeople after importing a v2.65.1 role that has row-level rules, or any boot that expects People rows as soon as GetCurrentUser answers.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-perm/src/lib.rs:443-450",
+                                              "observation":  "has_row_level is set when rowLevelPermissionRules, or the predicate lists, is a non-empty list."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-perm/src/lib.rs:608-609",
+                                              "observation":  "compute() then refuses with \u0027the role has row-level permissions; no recorded role has any\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:92-95",
+                                              "observation":  "Stage 3\u0027s oracle is that the first boot shows the People table; stage 4 is the first stage that serves records as a caller."
+                                          }
+                                      ],
+                         "verification":  "Run RC1. If any role has rules, import state and send FindManyPeople as the demo user; the refusal string above confirms the gate.",
+                         "remedy":  "Move the People-table oracle to stage 4. In stage 2, count rules per role. If any served role has them, re-record that behaviour or keep refusing those roles by name on purpose, and do not call the table green.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/v2.65.1/README.md",
+                                               "line":  32
+                                           },
+                                           {
+                                               "path":  "eck/contract/v2.65.1/client-config.json",
+                                               "line":  68
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/clientconfig.rs",
+                                               "line":  70
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  251
+                                           }
+                                       ],
+                         "claim":  "The new start-up operations in the v2.65.1 corpus were recorded against the reference client-config, which advertises IS_AI_CHAT_INBOX_ENABLED. Our gateway publishes an empty publicFeatureFlags list, so a sink-versus-refuse choice taken from the corpus describes a page this server does not serve.",
+                         "trigger":  "First boot of the v2.65.1 frontend on our gateway with no upstream, which is the run in doc 16 section 4.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/v2.65.1/README.md:30-33",
+                                              "observation":  "The paced relay forwarded /client-config to the reference and served only the frontend files itself."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/contract/v2.65.1/client-config.json:66-74",
+                                              "observation":  "The reference\u0027s publicFeatureFlags include IS_AI_CHAT_INBOX_ENABLED."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/clientconfig.rs:70",
+                                              "observation":  "Our client-config hardcodes publicFeatureFlags to an empty list."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md section 3 row 8",
+                                              "observation":  "Tab presence is mounted under IS_AI_CHAT_INBOX_ENABLED. The stage-0 boot on our gateway issued 12 API calls and stopped at GetCurrentUser, so those operations were not observed under our config."
+                                          }
+                                      ],
+                         "verification":  "After GetCurrentUser answers from our client-config, rerun first-boot.mjs and list operation names before the first People query.",
+                         "remedy":  "Decide presence, online member ids, the inbox summary and authorizations only from that boot. Treat presence and online ids as one pair: refuse both if People still renders; if a refusal blocks the page, answer true and the signed-in member and keep that pair off the D5 match list.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  95
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  324
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/14-view-writes-observed.md",
+                                               "line":  865
+                                           }
+                                       ],
+                         "claim":  "Allowing permission cases to be re-checked rather than regenerated keeps a case list that names three objects v2.65.1 removed, and the view-write recordings still send fields the new View type does not have, so neither frozen suite can go green on this release.",
+                         "trigger":  "Replaying the v2.59.3 permission recordings or the view-write mutations against the v2.65.1 schema.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:323-326",
+                                              "observation":  "The permission recordings name accessGroup 353 times, recordShare 353 times and workflowVersion 279 times; on the new import those cases become \u0027not a record request\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:95",
+                                              "observation":  "Stage 4 accepts cases \u0027re-recorded or re-checked\u0027, which permits the old list."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/14-view-writes-observed.md:865",
+                                              "observation":  "View writes are 677 frozen recordings from v2.59.3. Doc 16 §1.4 removes deletedAt and visibility from View, which those mutations send."
+                                          }
+                                      ],
+                         "verification":  "Send one stored view-write document that selects deletedAt to the v2.65.1 reference and confirm a validation error; count permission files whose operation names the three removed objects.",
+                         "remedy":  "Regenerate permission cases and re-observe view writes from the v2.65.1 schema before either oracle is allowed to pass. Reuse group-by requests only, and replace their frozen answers from the live twin.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-6",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  332
+                                           },
+                                           {
+                                               "path":  "eck/docs/UPSTREAM_SYNC.md",
+                                               "line":  75
+                                           }
+                                       ],
+                         "claim":  "The two compat lists UPSTREAM_SYNC step 6 says must be updated on every release do not exist, so the release routine that is supposed to catch a new Node-owned object is not runnable yet.",
+                         "trigger":  "The next tag adds a standard object or a record-derived field and the contract diff is read without those lists.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/UPSTREAM_SYNC.md:75-82",
+                                              "observation":  "Step 6 requires eck/compat/node-owned-objects.toml and eck/compat/record-derived-fields.toml to be updated from fact file 06 on every release."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:332",
+                                              "observation":  "The v2.65.1 re-derivation says both files do not exist yet and are still to be made."
+                                          }
+                                      ],
+                         "verification":  "Confirm both paths are absent under eck/compat.",
+                         "remedy":  "Write the two lists from fact file 06 before calling adoption a routine, and fail the release check when they are older than UPSTREAM_VERSION.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-grok-framing-grok.md",
+                                        "thread":  "01a235a4-44bb-7513-8278-f49bcf6988ca",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:37:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  51
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  65
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/permissions.rs",
+                                               "line":  20
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/clientconfig.rs",
+                                               "line":  17
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/state.rs",
+                                               "line":  46
+                                           }
+                                       ],
+                         "claim":  "crm-gateway embeds v2.59.3 contract files, APP_VERSION, and a 38-key client-config assertion at compile time, which the draft\u0027s release-parameterisation plan (mentioning only crm-import) overlooks.",
+                         "trigger":  "Starting crm-gateway or running cargo test against v2.65.1 contract files and a format-3 store.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:51-52",
+                                              "observation":  "SCHEMA and CONFIG are embedded via include_str! from contract/v2.59.3/schema/metadata.json and compat/workspace-state.json."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:65-78",
+                                              "observation":  "WORKSPACE_PARTS embeds 13 full-selection GraphQL fragments from contract/v2.59.3/schema/full-selection/."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/permissions.rs:20-22",
+                                              "observation":  "FEATURE_FLAGS_QUERY embeds contract/v2.59.3/schema/full-selection/currentWorkspace.part-featureFlags.graphql."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/clientconfig.rs:17,110-123",
+                                              "observation":  "APP_VERSION is hardcoded to v2.59.3 and unit test asserts 38 keys matching contract/v2.59.3/client-config.json, whereas v2.65.1 has 39 keys (adding webPushVapidPublicKey)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:87-89",
+                                              "observation":  "Decision 3 parameterises crm-import only, omitting crm-gateway\u0027s compile-time dependencies."
+                                          }
+                                      ],
+                         "verification":  "Update contract files for v2.65.1 and run cargo test -p crm-gateway -p crm-import to verify clientconfig and state loading without v2.59.3 literals.",
+                         "remedy":  "Parameterise contract schema, full-selection fragments, client-config, and APP_VERSION in crm-gateway alongside crm-import via ECK_CONTRACT_VERSION (or a unified contract loader) before Stage 2.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  91
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  96
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-views/src/rows.rs",
+                                               "line":  107
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/state.rs",
+                                               "line":  28
+                                           }
+                                       ],
+                         "claim":  "Stage 2 (state import and state reads) is blocked by Stage 6\u0027s View row schema changes because crm-import and crm-state share crm_views::rows::ViewRow and ViewState::skeleton, which require the removed visibility field and lack v2.65.1 view fields.",
+                         "trigger":  "Running crm-import --state against v2.65.1 once v2.65.1 full-selection queries are present.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:91-99",
+                                              "observation":  "Stage 2 imports workspace state and runs native-state-replay while view writes and v2.65.1 view-type updates are deferred to Stage 6."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:27,93-98",
+                                              "observation":  "skeleton(Kind::View) requires visibility: \"\" and STATE_FORMAT is hardcoded to 2."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-views/src/rows.rs:107,115",
+                                              "observation":  "ViewRow declares non-optional visibility: String and deleted_at: Option\u003cString\u003e, without isPrivate, presetFilter, or listPinnedFieldMetadataId."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:91-93",
+                                              "observation":  "v2.65.1 removed visibility and deletedAt from View and added isPrivate, presetFilter, listPinnedFieldMetadataId, ViewType::INBOX, ViewField::relationScope/label, and ViewSort::relationTargetFieldMetadataId."
+                                          }
+                                      ],
+                         "verification":  "Inspect crm-import/src/state.rs normaliser path and run cargo test -p crm-state -p crm-views with v2.65.1 View fixtures.",
+                         "remedy":  "Move the View/ViewField/ViewSort row schema update in crm-views::rows and crm-state::viewstate (STATE_FORMAT = 3) ahead of Stage 2.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  32
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  82
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  761
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  183
+                                           }
+                                       ],
+                         "claim":  "UpdateTabPresence is omitted from startup::OWNED (so forwarding it in development mode marks stored state stale every ~30s), and GetCurrentUser / ROLES_QUERY / permission_json lack v2.65.1 fields.",
+                         "trigger":  "Booting front-2.65.1 on crm-gateway after GetCurrentUser is unblocked.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:181-184",
+                                              "observation":  "UpdateTabPresence, GetOnlineWorkspaceMemberIds, and CurrentUserApplicationAuthorizations are new v2.65.1 operations, with UpdateTabPresence sent every ~30s."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:32-48",
+                                              "observation":  "OWNED lists 15 operations including agentChatOpenThreadsSummary, but not updateTabPresence, onlineWorkspaceMemberIds, or currentUserApplicationAuthorizations."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:8-17",
+                                              "observation":  "Any forwarded /metadata mutation not in workspace-state.json\u0027s no-op list writes the stale mark, blocking native state reads."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:82-90,761-773",
+                                              "observation":  "ROLES_QUERY omits areRecordPermissionsEditable and permission_json omits canReadSomeRecords required by v2.65.1 GetCurrentUser."
+                                          }
+                                      ],
+                         "verification":  "Run node eck/corpus/tools/first-boot.mjs against the updated gateway and confirm no stale mark is written and People table loads.",
+                         "remedy":  "Add updateTabPresence, onlineWorkspaceMemberIds, and currentUserApplicationAuthorizations to startup::OWNED (with UpdateTabPresence as sink/refusal) and update GetCurrentUser, ROLES_QUERY, and permission_json in Stage 3.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/UPSTREAM_SYNC.md",
+                                               "line":  75
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/06-what-node-needs-from-records.md",
+                                               "line":  314
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  95
+                                           }
+                                       ],
+                         "claim":  "Required UPSTREAM_SYNC step 6 boundary files (node-owned-objects.toml, record-derived-fields.toml) do not exist yet, and Stages 2-7 omit new v2.65.1 record-path behaviours documented in fact file 06.",
+                         "trigger":  "Updating workspaceMember, enabling IS_FORMULA_FIELD_ENABLED / IS_INBOX_OBJECT_NAMING_ENABLED, or checking UPSTREAM_SYNC step 6 compliance.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/UPSTREAM_SYNC.md:75-82",
+                                              "observation":  "UPSTREAM_SYNC step 6 requires updating eck/compat/node-owned-objects.toml and eck/compat/record-derived-fields.toml on every release."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/06-what-node-needs-from-records.md:313-332,344",
+                                              "observation":  "Fact file 06 notes the two TOML files do not exist yet and documents stored formula fields (STORED), channel-visibility listener, workspaceMember.updateOne pre-hook, inbox* table renaming, and accountOwner/handle."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:95-96",
+                                              "observation":  "Draft Stage 4 mentions refusing formula fields only and omits the TOML files and workspaceMember.updateOne pre-hook."
+                                          }
+                                      ],
+                         "verification":  "Create eck/compat/node-owned-objects.toml and record-derived-fields.toml and verify gateway refusal/serving rules against them in Stage 4.",
+                         "remedy":  "Create both boundary TOML files from doc 06 and explicitly handle or refuse by name STORED formula fields, workspaceMember.updateOne pre-hook, and inbox* aliases in Stage 4.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  367
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  408
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  82
+                                           }
+                                       ],
+                         "claim":  "Stage 0 left 27 reference connection failures unexplained in native-replay.mjs and did not separate v2.59.3 drift from v2.65.1 upgrade/semantic changes in groupby-twin.mjs.",
+                         "trigger":  "Running Stage 1 ref-vs-ref diffs across all read oracles against 3411 and 3421.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:367-370",
+                                              "observation":  "27 of 435 record requests in 03-record-pages failed against http://127.0.0.1:3421/graphql without retry or diagnosis."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:404-409",
+                                              "observation":  "53 of 72 group-by differences (34 group sets + 19 record orders) were not separated between v2.65.1 semantics, upgrade commands, and post-recording drift on 3411."
+                                          }
+                                      ],
+                         "verification":  "Re-run the 4 failing operations of 03-record-pages against 127.0.0.1:3421 (RC1) to confirm whether errors clear under pacing/retry.",
+                         "remedy":  "Investigate and add retry/backoff to native-replay.mjs before Stage 1, and pair Stage 1 ref-vs-ref diffs with pre/post object digests and direct record lookups on both 3411 and 3421.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/sign-in-twin.mjs",
+                                               "line":  89
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/sign-in-twin.mjs",
+                                               "line":  114
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  341
+                                           }
+                                       ],
+                         "claim":  "sign-in-twin.mjs crashes at case 04 on v2.65.1 because refreshToken is null, leaving cases 04-53 and late unmeasured and leaking an open session on the reference.",
+                         "trigger":  "Executing sign-in-twin.mjs --phase main against any v2.65.1 server.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/sign-in-twin.mjs:89,114",
+                                              "observation":  "Q.exchange selects refreshToken and signIn() unconditionally reads tokens.refreshToken.token at line 114."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:192,341-348",
+                                              "observation":  "sign-in-twin crashed at case 04 with TypeError on refreshToken null, leaving an unclosed session on 3421; front-2.65.1 now asks __typename only."
+                                          }
+                                      ],
+                         "verification":  "Run sign-in-twin.mjs --phase main against 3421 and verify all 53 cases complete without crashing or leaking sessions.",
+                         "remedy":  "Make refreshToken optional in sign-in-twin.mjs, wrap signIn() cleanup in try/finally so failed exchanges revoke the session, and adapt renewToken cases for deprecation.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-071-upstream-v2.65.1.md",
+                                               "line":  90
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/16-v2.65.1-contract-diff.md",
+                                               "line":  138
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/group_by/date.rs",
+                                               "line":  8
+                                           }
+                                       ],
+                         "claim":  "client-config.json gained webPushVapidPublicKey (38 to 39 keys) and IANA_TIME_ZONES gained three names, neither of which is assigned to a stage in Stages 2-7.",
+                         "trigger":  "Testing clientconfig.rs or running group-by date buckets on new IANA zone names.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/16-v2.65.1-contract-diff.md:138-141",
+                                              "observation":  "client-config.json grew from 38 to 39 keys (adding webPushVapidPublicKey)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-071-upstream-v2.65.1.md:90-106",
+                                              "observation":  "Draft lists IANA_TIME_ZONES re-extraction in decision 6 without placing it or client-config updates in Stages 2-7."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/group_by/date.rs:8-19",
+                                              "observation":  "Group-by date bucketing relies on compat/group-by-tzdata.json extracted from the reference Postgres tzdata."
+                                          }
+                                      ],
+                         "verification":  "Check Postgres tzdata and the 3 new IANA_TIME_ZONES on stack-2651 (RC2) and update clientconfig.rs for 39 keys.",
+                         "remedy":  "Assign client-config key updates to Stage 3 and tzdata/zone verification (RC2) to Stage 5.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-agy-framing-gemini.md",
+                                        "thread":  "2921987c-cffe-4ac1-8103-f2a4addcd9a7",
+                                        "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                        "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T08:30:18+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "0b2f7d26a0ab30e183ddc5c635a7f496bef15837",
+                                             "tree_sha256":  "e1c36b81df3877760117f8ade22ea43d1aff8b0e1ca8945ff45f715baac631bc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "97f08008-f5cc-46b3-ad48-fc846fd3067e",
+                        "lineage":  "openai :: gpt-6.2-astra",
+                        "provider":  "openai",
+                        "model":  "gpt-6.2-astra",
+                        "engine":  "codex",
+                        "purpose":  "framing",
+                        "topics":  [
+                                       "upstream-sync"
+                                   ],
+                        "consult_when":  "2026-12-02T08:24:42+01:00",
+                        "useful":  "yes",
+                        "note":  "the pinned snapshot pair, preserve-served as a promotion criterion, the store migration for native-only records, the write oracle",
+                        "when":  "2026-12-02T08:39:26+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796197166
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "be83d1c5-c47c-4e87-8c72-6574ddb91539",
+                        "lineage":  "alibaba-claude :: qwen4-max [claude]",
+                        "provider":  "alibaba-claude",
+                        "model":  "qwen4-max",
+                        "engine":  "claude",
+                        "purpose":  "framing",
+                        "topics":  [
+                                       "upstream-sync"
+                                   ],
+                        "consult_when":  "2026-12-02T08:24:43+01:00",
+                        "useful":  "yes",
+                        "note":  "schema-invalid documents in a reference diff, the 27 unanswered reads, the sign-in tool, viewer-scope; a balanced Q5",
+                        "when":  "2026-12-02T08:39:26+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796197166
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "ed27bc3f-3bc6-4b90-8510-1d863a2136cc",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "framing",
+                        "topics":  [
+                                       "upstream-sync"
+                                   ],
+                        "consult_when":  "2026-12-02T08:24:43+01:00",
+                        "useful":  "yes",
+                        "note":  "rowLevelPermissionRules refuses a whole role (checked in crm-perm), the client-config inbox flag behind the new operations, the third stack",
+                        "when":  "2026-12-02T08:39:26+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796197166
+                    },
+                    {
+                        "n":  4,
+                        "consult_id":  "baf9c938-b0bc-4e00-8e09-f18b3f3abc4c",
+                        "lineage":  "gemini :: gemini-4-hydrogen-high [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-hydrogen-high",
+                        "engine":  "agy",
+                        "purpose":  "framing",
+                        "topics":  [
+                                       "upstream-sync"
+                                   ],
+                        "consult_when":  "2026-12-02T08:25:16+01:00",
+                        "useful":  "yes",
+                        "note":  "release constants compiled into the gateway, the shared view row types coupling stages 2 and 6, UpdateTabPresence missing from OWNED",
+                        "when":  "2026-12-02T08:39:26+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796197166
+                    }
+                ]
+}
