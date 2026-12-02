@@ -114,3 +114,12 @@ answer of the engine; the holds are about the binding text and an unproven premi
 | `drifted` does not fail the twin | grok (Q2) | not changed: the live reference is the comparison; drift of the frozen recordings is reported, by design |
 
 Next: stage 3b (`eck/docs/wp/WP-070-group-by.md`), a Sonnet worker; then round 3 with the same reviewers.
+
+## Stage 3b (2026-12-02, merged `284ff37691`)
+
+A Sonnet worker (interrupted twice: an API outage, a reboot; every cut-off run started again whole) did items 1 to 5: buckets from the
+reference's own tzdata 2026f with golden data from its own Postgres (1,934,000 buckets, 0 different), the drag amended to WP-072 and the
+browser tool narrowed, the baseline guard, `collectionHashes` by design; every final run clean, the live twin 519 equal / 0 different, a new
+baseline of 519 cases. The supervisor checked the one widening it looked like (weeks starting on SUNDAY / SATURDAY): they were served before
+3b by calendar arithmetic, and 3b added a guard near offset changes - against the reference's expression it is the calendar week away from
+a change; no golden data covers those two week starts yet (follow-up). Next: round 3, brief `handoffs/24-claude-acceptance-r3.md`.
