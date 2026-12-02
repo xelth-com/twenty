@@ -123,3 +123,16 @@ browser tool narrowed, the baseline guard, `collectionHashes` by design; every f
 baseline of 519 cases. The supervisor checked the one widening it looked like (weeks starting on SUNDAY / SATURDAY): they were served before
 3b by calendar arithmetic, and 3b added a guard near offset changes - against the reference's expression it is the calendar week away from
 a change; no golden data covers those two week starts yet (follow-up). Next: round 3, brief `handoffs/24-claude-acceptance-r3.md`.
+
+## Acceptance round 3 (2026-12-02, after stage 3b; brief `handoffs/24`)
+
+glm-5.4 did not answer (its 5-hour window was spent: handoff 25 is the failure); k3.1-pro (26) and grok-4.7 (27) **HOLD**, each on one small
+blocker, with every engine finding of round 2 fixed (11 and 10 prior findings marked fixed). No wrong answer of the engine.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| The browser exemption is keyed to ANY refusal of the write in session 1, not to the drag step's own writes: an earlier refusal could exempt a drag that sent nothing or got an answer | F26-1 (blocker), F27-2 | adopted, fixed by the supervisor (`7eab19c0af`, `groupby-browser-verdict.mjs` `dragRefusal`): only the one step that recorded its writes, every write refused by name; tests for each case; the committed report judged again gives the same verdict |
+| Stages item 3 and stage 3 F still carried the old second-session sentence beside the stage 3b amendment | F27-1 (blocker), F26-2 | adopted: both replaced in place |
+| A comment named `US/Alaska` as unknown to the database; it goes through the alias map | F26-3 | fixed |
+
+Next: round 4 with the same three once glm-5.4's window is back (brief `handoffs/28`).

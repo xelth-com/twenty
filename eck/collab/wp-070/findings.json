@@ -1639,6 +1639,22 @@
                                                      "note":  "The binding text is unambiguous now (WP document lines 147 and 285: the second session shows the move \u0027after it asks again\u0027), but the scenario was never observed on a stored move: the browser run\u0027s steps 4 and 5 failed because the drag\u0027s write is refused. See finding 1; it stays open until a stored drag is shown in a second session.",
                                                      "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
                                                      "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Fixed for WP-070 by the explicit scope amendment; persisted second-session freshness is now WP-072 evidence and remains unproven there.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The second session is assigned to WP-072. The browser report still shows session 2 on New, which stage 3b places outside this package. Live refetch stays out of scope.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
                                                  }
                                              ]
                      },
@@ -4152,6 +4168,22 @@
                                                      "note":  "No contradiction remains: stage 3 F asks for a re-query (\u0027asks again\u0027), automatic refetch on a record event stays out of scope (WP document line 306), and observed.md:79 documents the stock SSE mechanism as source-only. The SSE question needs no answer for this package.",
                                                      "base_commit":  "2c651057362cd2fab2ea9d9110403994c4a20a6c",
                                                      "tree_sha256":  "5d9d4d3ebf9a2984123f27de49c9ac8dad7f573e14360f76497f39d5725fb4c4"
+                                                 },
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The later binding text removes second-session refetch from WP-070 rather than implying it is provided by the existing SSE path.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Stage 3b no longer requires the second session to follow a drag, and line 348 still leaves automatic refetch out of scope. The native SSE path was not re-proven and is not required for this package.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
                                                  }
                                              ]
                      },
@@ -8938,7 +8970,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F27-1"
                                            ],
                          "source":  {
                                         "consult":  16,
@@ -8968,7 +9000,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The stored move and second session were deliberately reassigned to WP-072; the remaining stale original wording is finding #2.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "The known-gap exit path is gone and the two display checks pass. The residual is finding 1: the second-session sentence remains at lines 147 and 285.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9044,7 +9091,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The state replay now has an explicit shape-only collectionHashes rule and the committed final account reports 93/0/0/0.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "native-state-replay.mjs compares collectionHashes by shape via state-by-design.mjs, with the reason beside the rule. The stage-3 diff against the state path was not re-listed here (no shell).",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9119,7 +9181,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Display checks are mandatory, Load more is tool-generated, and the report is consistent. The distinct stale-refusal correlation defect is finding #1.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "groupby-browser.mjs has no knownGaps assignment. The committed report has no knownGaps key. Load more is one observations entry. The card-in-column and gone-from-old checks are ok true.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9213,7 +9290,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The two-hour premise and margin were retired in favor of the reference database\u0027s own 2026f zone data.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The two-hour margin, is_fixed and the unstable list are gone from the group-by code. Buckets use the 2026f table. The one-hour premise is no longer the rule.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9289,7 +9381,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Missing-baseline and different-reference guards are implemented and covered by tests.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A full run with a missing baseline fails unless --no-baseline. A baseline whose origin or client-config sha256 differs fails unless --rebaseline, and that flag does not use the other file for regressions.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9361,7 +9468,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The is_fixed exemption was retired with the old margin; fixed zones now use reference-probed offsets.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The is_fixed exemption is gone. Zones with one offset, including UTC and the abbreviations, are ordinary rows of the 2026f table, some marked forever.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9433,7 +9555,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Committed notes record the full test and oracle set on the final build; this consultation did not independently rerun them.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Section 5 of eck/docs/notes/group-by.md records the five crates and a browser run started 2026-12-01T23:50:21Z. Those runs were not re-executed in this consultation.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9521,7 +9658,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The original unmet binding sentence was amended and only write-dependent checks are eligible for exemption; finding #1 covers the remaining correlation hole.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Display checks are not exempt. The six exemptions are the write checks the amended sentence allows, and the committed report shows the card in the new column. The leftover binding sentences are finding 1, not this masking bug.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
                                              ]
                      },
                      {
@@ -9622,6 +9774,391 @@
                                              "evidence":  "",
                                              "base_commit":  "284ff37691ec196c6464b0a8394d11d32932f1d5",
                                              "tree_sha256":  "9fe8f41c6256f2736101169b6d56cf5dc9eb46133722a523aaa4f202215ec0cc"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  20,
+                                                     "when":  "2026-12-02T01:42:14+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "The 2022a premise was replaced by reference-derived 2026f data and extensive reference-Postgres golden comparisons.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 },
+                                                 {
+                                                     "consult":  21,
+                                                     "when":  "2026-12-02T01:44:27+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "Served DAY/WEEK/MONTH/QUARTER/YEAR buckets come from the 2026f table, and the golden file has no non-empty exception list. The one-hour 2022a premise is retired. Sunday and Saturday weeks remain unproven (RC2); that is a different gap.",
+                                                     "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                                     "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F26-1",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser-verdict.mjs",
+                                               "line":  18
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser.mjs",
+                                               "line":  276
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  320
+                                           }
+                                       ],
+                         "claim":  "The browser exemption is keyed to any matching refusal anywhere in session 1 rather than the mutation sent by the drag, so an unrelated earlier refusal can mask a drag that sent no write or received a non-refusal answer.",
+                         "trigger":  "Session 1 records an earlier UpdateOneOpportunity eck_unsupported refusal; a later drag has passing display checks but failed write-dependent checks and sends no write or receives ok/a different error.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser-verdict.mjs:17-30",
+                                              "observation":  "The judge finds a refusal in the session-wide mutation list and exempts every failing needsWrite check without inspecting the drag\u0027s recorded mutations."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser.mjs:263-288",
+                                              "observation":  "The runner separately records the drag-specific mutations in rec.saw.mutations, but that field is not consumed by the verdict."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser-verdict.test.mjs:9-63",
+                                              "observation":  "Tests cover a present or absent global refusal, but not an earlier unrelated refusal combined with an absent or different drag-specific outcome."
+                                          }
+                                      ],
+                         "verification":  "Run RC1: a report with an earlier session refusal and saw.mutations empty currently returns exit 0 with no failed steps.",
+                         "remedy":  "Determine exemption eligibility exclusively from step 4\u0027s drag-specific mutation slice, require the relevant UpdateOneOpportunity to have the named refusal, and reject ambiguous or additional drag-write outcomes. Add regression tests for stale refusal plus absent, successful, and differently failing drag writes.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  20,
+                                        "reply":  "handoffs/26-kimi-acceptance-r3-kimi.md",
+                                        "thread":  "session_55b0804e-0f4a-41d5-a8f5-e387faed9326",
+                                        "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                        "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T01:42:14+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                             "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                         },
+                                         {
+                                             "when":  "2026-12-02T01:47:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "7eab19c0af: the exemption only from the drag step\u0027s own writes (dragRefusal); tests for an earlier refusal with no write, an answered write, another error, mixed; the committed report judged again: 0 failed, 6 exemptions",
+                                             "evidence":  "",
+                                             "base_commit":  "63b68d18b980768cca784f5c8bfd705d18a1f2d9",
+                                             "tree_sha256":  "aac2d27c8edae10813686e7f3dff84e10b318cb899133b8f753147f823d5735f"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F26-2",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  147
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  285
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  319
+                                           }
+                                       ],
+                         "claim":  "The stage-3b amendment says the drag sentence now requires only display and a stored-or-named-refusal write, but both original binding passages still require a second session to show the move.",
+                         "trigger":  "A reader or acceptance runner follows Stages item 3 or stage 3 F without inferring that the later stage-3b section overrides them.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:145-148,282-286,317-323",
+                                              "observation":  "The two old second-session requirements remain verbatim while the later section supplies their replacement."
+                                          }
+                                      ],
+                         "verification":  "After the documentation fix, inspect both original passages and confirm they contain the amended requirement and WP-072 ownership.",
+                         "remedy":  "Replace the old sentences in place and retain a short stage-3b note recording the scope decision.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  20,
+                                        "reply":  "handoffs/26-kimi-acceptance-r3-kimi.md",
+                                        "thread":  "session_55b0804e-0f4a-41d5-a8f5-e387faed9326",
+                                        "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                        "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T01:42:14+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                             "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                         },
+                                         {
+                                             "when":  "2026-12-02T01:47:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "7eab19c0af: Stages item 3 and stage 3 F replaced in place with the amended sentence (the stored move and the second session are WP-072\u0027s)",
+                                             "evidence":  "",
+                                             "base_commit":  "63b68d18b980768cca784f5c8bfd705d18a1f2d9",
+                                             "tree_sha256":  "aac2d27c8edae10813686e7f3dff84e10b318cb899133b8f753147f823d5735f"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F26-3",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/zones.rs",
+                                               "line":  9
+                                           },
+                                           {
+                                               "path":  "eck/compat/group-by-zone-names.json",
+                                               "line":  662
+                                           }
+                                       ],
+                         "claim":  "The zone-module comment incorrectly lists US/Alaska as unknown to the container database even though it is served through the deprecated-alias map.",
+                         "trigger":  "A maintainer relies on the module documentation when reviewing refused names or changing alias handling.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/zones.rs:9-12,173-190",
+                                              "observation":  "The comment names US/Alaska as unknown, while lookup resolves aliases before consulting the zone table."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/group-by-zone-names.json:662",
+                                              "observation":  "US/Alaska maps to America/Anchorage."
+                                          }
+                                      ],
+                         "verification":  "Check the corrected comment against the alias entry and ReferenceZones.lookup behavior.",
+                         "remedy":  "Use an actually unknown unaliased name such as Japan or Cuba in the comment and state explicitly that US/* aliases are resolved first.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  20,
+                                        "reply":  "handoffs/26-kimi-acceptance-r3-kimi.md",
+                                        "thread":  "session_55b0804e-0f4a-41d5-a8f5-e387faed9326",
+                                        "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                        "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T01:42:14+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                             "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                         },
+                                         {
+                                             "when":  "2026-12-02T01:47:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "7eab19c0af: the zones.rs comment names Japan and Cuba and says US/* names go through the alias map first",
+                                             "evidence":  "",
+                                             "base_commit":  "63b68d18b980768cca784f5c8bfd705d18a1f2d9",
+                                             "tree_sha256":  "aac2d27c8edae10813686e7f3dff84e10b318cb899133b8f753147f823d5735f"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F27-1",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  147
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  285
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-070-group-by.md",
+                                               "line":  319
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  453
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/group-by-browser/groupby-browser.json",
+                                               "line":  497
+                                           }
+                                       ],
+                         "claim":  "Stage 3b says stage 3 F now reads \"a card dragged to another column is shown there by the board, and the board\u0027s write is either stored or refused by name\", but Stages item 3 (line 147) and stage 3 F (line 285) still require \"a second session shows it after it asks again\". The committed browser report shows that check failed (detail New) and the stored stage still NEW, with the step marked ok only because the check was exempted. Recording acceptance against the file as written records a sentence the run does not meet.",
+                         "trigger":  "Recording acceptance of WP-070 against Stages item 3 or stage 3 F as those paragraphs stand.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:147",
+                                              "observation":  "Stages item 3 still ends the drag with \"a second session shows it after it asks again\"."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:285",
+                                              "observation":  "Stage 3 F, introduced as binding on stage 3, still contains the same second-session sentence."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-070-group-by.md:319",
+                                              "observation":  "Stage 3b item 2 says \"In stage 3 F the sentence now reads\" and quotes the shorter sentence. The stage 3 F paragraph was not replaced."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/group-by-browser/groupby-browser.json:491-497 and :453",
+                                              "observation":  "Step 5 is ok true while the second-session check is ok false with detail New and is exempt; the store detail stage is NEW."
+                                          }
+                                      ],
+                         "verification":  "Search WP-070-group-by.md for \"a second session shows it after it asks again\". Two hits remain, at the Stages list and at stage 3 F. Open the browser report and confirm step 5\u0027s column check is ok false with detail New.",
+                         "remedy":  "Replace the drag sentence at lines 147 and 285 with the stage 3b sentence, and point the Acceptance bullet \"the browser run of stage 3\" at that sentence. Leave the stored move and the second session on WP-072.",
+                         "supersedes":  [
+                                            "F21-1"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  21,
+                                        "reply":  "handoffs/27-grok-acceptance-r3-grok.md",
+                                        "thread":  "01a2342a-3c70-7120-a405-3cabe9a45842",
+                                        "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                        "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T01:44:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                             "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                         },
+                                         {
+                                             "when":  "2026-12-02T01:47:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "7eab19c0af: Stages item 3 and stage 3 F replaced in place with the amended sentence (the stored move and the second session are WP-072\u0027s)",
+                                             "evidence":  "",
+                                             "base_commit":  "63b68d18b980768cca784f5c8bfd705d18a1f2d9",
+                                             "tree_sha256":  "aac2d27c8edae10813686e7f3dff84e10b318cb899133b8f753147f823d5735f"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F27-2",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser-verdict.mjs",
+                                               "line":  18
+                                           },
+                                           {
+                                               "path":  "eck/corpus/tools/groupby-browser-verdict.mjs",
+                                               "line":  22
+                                           }
+                                       ],
+                         "claim":  "judgeBrowserReport exempts every failing needsWrite check in every step when any session-1 mutation line matches UpdateOneOpportunity 200 eck_unsupported. The drag step\u0027s own write is not the input. An earlier refusal of that operation exempts a later failed figure or store check even when the drag\u0027s write returned ok.",
+                         "trigger":  "Session 1 has already logged one UpdateOneOpportunity eck_unsupported, and the drag\u0027s write then returns 200 ok while a needsWrite figure or store check fails.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser-verdict.mjs:18-22",
+                                              "observation":  "refusal is report.mutations[\u0027session 1\u0027].find(isWriteRefusal). Failing checks with needsWrite are exempted whenever that find succeeds."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser.mjs:391-393",
+                                              "observation":  "report.mutations is the full session list, assigned before judgeBrowserReport runs."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/corpus/tools/groupby-browser-verdict.test.mjs:18-24",
+                                              "observation":  "The tests put a single mutation on the report. They do not cover a refusal plus a later answered write."
+                                          }
+                                      ],
+                         "verification":  "Call judgeBrowserReport with session-1 mutations [the refused UpdateOneOpportunity line, \u0027UpdateOneOpportunity 200 ok\u0027] and a failing needsWrite figure check. The current function returns exit 0 and records an exemption.",
+                         "remedy":  "Exempt only from the drag step\u0027s own mutation list, and exempt nothing when that list contains a write that was answered.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  21,
+                                        "reply":  "handoffs/27-grok-acceptance-r3-grok.md",
+                                        "thread":  "01a2342a-3c70-7120-a405-3cabe9a45842",
+                                        "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                        "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-02T01:44:27+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "a789a20d4364cb210d53e05a361532027afd2c18",
+                                             "tree_sha256":  "d65e22bc10709321b303419bdc66a532d90a7b97c47a9aa877fe0d00decde8fe"
+                                         },
+                                         {
+                                             "when":  "2026-12-02T01:47:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "7eab19c0af: the exemption only from the drag step\u0027s own writes (dragRefusal); tests for an earlier refusal with no write, an answered write, another error, mixed; the committed report judged again: 0 failed, 6 exemptions",
+                                             "evidence":  "",
+                                             "base_commit":  "63b68d18b980768cca784f5c8bfd705d18a1f2d9",
+                                             "tree_sha256":  "aac2d27c8edae10813686e7f3dff84e10b318cb899133b8f753147f823d5735f"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -9974,6 +10511,52 @@
                                       "source":  "consult_coordinator"
                                   },
                         "telemetry_sent":  1796151701
+                    },
+                    {
+                        "n":  20,
+                        "consult_id":  "c37eb17b-7a1b-480a-b2d0-9304bb310c29",
+                        "lineage":  "kimi :: kimi-code/k3.1-pro [kimi]",
+                        "provider":  "kimi",
+                        "model":  "kimi-code/k3.1-pro",
+                        "engine":  "kimi",
+                        "purpose":  "acceptance",
+                        "topics":  [
+                                       "group-by"
+                                   ],
+                        "consult_when":  "2026-12-02T01:32:25+01:00",
+                        "useful":  "yes",
+                        "note":  "the browser exemption keyed to any session refusal: a real hole; plus the stale sentences and a wrong comment",
+                        "when":  "2026-12-02T01:47:39+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796172459
+                    },
+                    {
+                        "n":  21,
+                        "consult_id":  "f0f7f4d7-1378-4489-aa89-d19bbde88dfc",
+                        "lineage":  "grok :: grok-4.7 [grok]",
+                        "provider":  "grok",
+                        "model":  "grok-4.7",
+                        "engine":  "grok",
+                        "purpose":  "acceptance",
+                        "topics":  [
+                                       "group-by"
+                                   ],
+                        "consult_when":  "2026-12-02T01:31:49+01:00",
+                        "useful":  "yes",
+                        "note":  "the binding sentences left in place: right; the same exemption hole found independently",
+                        "when":  "2026-12-02T01:47:40+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1796172460
                     }
                 ]
 }

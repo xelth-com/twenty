@@ -1,0 +1,179 @@
+{
+  "schema_version": "1",
+  "verdict": "HOLD",
+  "verdict_reason": "The engine-side round-2 holds are addressed, but the browser verdict can still exempt a failed drag because of an unrelated earlier refusal, so its green result is not yet a reliable acceptance gate.",
+  "reply_markdown": "## Q1. Group-by answers\n\nI found no wrong served answer in the paths reviewed. `ReferenceZones` applies the alias map before lookup; unknown and unmodelled names remain refusals; fixed-offset abbreviations are represented from Postgres probes rather than ICU rules. The golden test compares every served bucket against reference-Postgres data and restricts refusal reasons. The SUNDAY/SATURDAY guard is conservative and consistent with the now-quoted SQL away from offset changes. Four ordinary shifted-week cases are also in the committed live-twin baseline. Generated golden coverage near transitions remains absent, but the engine refuses those cases rather than guessing.\n\n## Q2. Twin and browser verdicts\n\nThe baseline fixes are sound: missing baselines and reference/origin or client-config mismatches now fail as specified, and the tests exercise both.\n\n**Finding #1 (blocker): the browser can still call a failed drag a pass.** `judgeBrowserReport` takes any `UpdateOneOpportunity ... eck_unsupported` from all of session 1. It does not use step 4's `saw.mutations`, although the runner records exactly the mutations sent by that drag. Thus an earlier refused opportunity write can exempt a later drag that sent no write or received a different answer; failed write-dependent checks then disappear from `report.failed` and the tool exits 0. This violates the binding condition that *the drag's write* was refused by name.\n\nThe committed report itself is internally consistent: its drag-specific mutation is the named refusal, both non-write checks pass, exactly six checks are exempt, and `groupByFailures` is empty. This is a future-run false-pass defect, not evidence that the committed report was hand-edited.\n\n## Q3. Moving persistence to WP-072\n\nThe package decision is acceptable: the optimistic board move is group-by evidence, while the stock write fails on `calendarEvent.title`, explicitly outside group-by. The stored move and second-session verification belong to WP-072.\n\n**Finding #2 (minor):** the amendment leaves the old mandatory second-session sentences at WP lines 147 and 285, despite line 319 saying the sentence “now reads” differently. The later section is an explicit override, so this does not block by itself, but the original text should be amended to avoid reactivating the requirement accidentally.\n\n## Q4. Other acceptance issues\n\n**Finding #3 (minor):** `zones.rs:9` incorrectly names `US/Alaska` as unknown to the database; the committed alias data maps it to `America/Anchorage`, and lookup serves it. Correct the comment.\n\nNo additional engine blocker was found. Verdict: **HOLD for finding #1**, then rerun the browser gate.\n\nReading was limited to the named documents and the date/zone, browser, twin, state-replay, data and report paths. I did not read every hunk of all 32 changed files or upstream source, and ran no commands under the consultation rules.\n\n## Requested checks\n\n- **RC1 — finding #1.** Working directory: repository root; read-only; budget 1 minute. Run: `node --input-type=module -e 'import {judgeBrowserReport} from \"./eck/corpus/tools/groupby-browser-verdict.mjs\"; const r={mutations:{\"session 1\":[\"UpdateOneOpportunity 200 eck_unsupported: earlier\"]},steps:[{step:\"4 drag\",saw:{mutations:[]},checks:[{what:\"card\",ok:true},{what:\"write\",ok:false,needsWrite:true}]}]}; console.log(JSON.stringify({exit:judgeBrowserReport(r),failed:r.failed,exemptions:r.exemptions}));'` Observation settling it: `exit:0` and `failed:[]` despite the drag-specific mutation list being empty.\n- **RC2 — shifted-week follow-up.** Working directory: `eck`; reference-database read-only permission; budget 30 minutes. Evaluate the quoted SUNDAY/SATURDAY SQL at transitions and neighboring instants, then compare engine results. Any served differing bucket is a new engine defect; named refusals near transitions are expected.\n- **RC3 — after finding #1 is fixed.** Working directory: repository root; workspace-write permission for the browser's fresh store/output; budget 15 minutes. Add the stale-refusal regression test and rerun the real browser procedure. The normal refused-drag report must retain six exemptions, while no drag write or a different drag-write outcome must produce a nonzero exit.",
+  "findings": [
+    {
+      "severity": "blocker",
+      "locations": [
+        {
+          "path": "eck/corpus/tools/groupby-browser-verdict.mjs",
+          "line": 18
+        },
+        {
+          "path": "eck/corpus/tools/groupby-browser.mjs",
+          "line": 276
+        },
+        {
+          "path": "eck/docs/wp/WP-070-group-by.md",
+          "line": 320
+        }
+      ],
+      "claim": "The browser exemption is keyed to any matching refusal anywhere in session 1 rather than the mutation sent by the drag, so an unrelated earlier refusal can mask a drag that sent no write or received a non-refusal answer.",
+      "trigger": "Session 1 records an earlier UpdateOneOpportunity eck_unsupported refusal; a later drag has passing display checks but failed write-dependent checks and sends no write or receives ok/a different error.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-browser-verdict.mjs:17-30",
+          "observation": "The judge finds a refusal in the session-wide mutation list and exempts every failing needsWrite check without inspecting the drag's recorded mutations."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-browser.mjs:263-288",
+          "observation": "The runner separately records the drag-specific mutations in rec.saw.mutations, but that field is not consumed by the verdict."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/corpus/tools/groupby-browser-verdict.test.mjs:9-63",
+          "observation": "Tests cover a present or absent global refusal, but not an earlier unrelated refusal combined with an absent or different drag-specific outcome."
+        }
+      ],
+      "verification": "Run RC1: a report with an earlier session refusal and saw.mutations empty currently returns exit 0 with no failed steps.",
+      "remedy": "Determine exemption eligibility exclusively from step 4's drag-specific mutation slice, require the relevant UpdateOneOpportunity to have the named refusal, and reject ambiguous or additional drag-write outcomes. Add regression tests for stale refusal plus absent, successful, and differently failing drag writes.",
+      "supersedes": []
+    },
+    {
+      "severity": "minor",
+      "locations": [
+        {
+          "path": "eck/docs/wp/WP-070-group-by.md",
+          "line": 147
+        },
+        {
+          "path": "eck/docs/wp/WP-070-group-by.md",
+          "line": 285
+        },
+        {
+          "path": "eck/docs/wp/WP-070-group-by.md",
+          "line": 319
+        }
+      ],
+      "claim": "The stage-3b amendment says the drag sentence now requires only display and a stored-or-named-refusal write, but both original binding passages still require a second session to show the move.",
+      "trigger": "A reader or acceptance runner follows Stages item 3 or stage 3 F without inferring that the later stage-3b section overrides them.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/docs/wp/WP-070-group-by.md:145-148,282-286,317-323",
+          "observation": "The two old second-session requirements remain verbatim while the later section supplies their replacement."
+        }
+      ],
+      "verification": "After the documentation fix, inspect both original passages and confirm they contain the amended requirement and WP-072 ownership.",
+      "remedy": "Replace the old sentences in place and retain a short stage-3b note recording the scope decision.",
+      "supersedes": []
+    },
+    {
+      "severity": "minor",
+      "locations": [
+        {
+          "path": "eck/crates/crm-exec/src/zones.rs",
+          "line": 9
+        },
+        {
+          "path": "eck/compat/group-by-zone-names.json",
+          "line": 662
+        }
+      ],
+      "claim": "The zone-module comment incorrectly lists US/Alaska as unknown to the container database even though it is served through the deprecated-alias map.",
+      "trigger": "A maintainer relies on the module documentation when reviewing refused names or changing alias handling.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-exec/src/zones.rs:9-12,173-190",
+          "observation": "The comment names US/Alaska as unknown, while lookup resolves aliases before consulting the zone table."
+        },
+        {
+          "kind": "read-code",
+          "reference": "eck/compat/group-by-zone-names.json:662",
+          "observation": "US/Alaska maps to America/Anchorage."
+        }
+      ],
+      "verification": "Check the corrected comment against the alias entry and ReferenceZones.lookup behavior.",
+      "remedy": "Use an actually unknown unaliased name such as Japan or Cuba in the comment and state explicitly that US/* aliases are resolved first.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    {
+      "id": "F02-12",
+      "status": "fixed",
+      "note": "Fixed for WP-070 by the explicit scope amendment; persisted second-session freshness is now WP-072 evidence and remains unproven there."
+    },
+    {
+      "id": "F04-8",
+      "status": "fixed",
+      "note": "The later binding text removes second-session refetch from WP-070 rather than implying it is provided by the existing SSE path."
+    },
+    {
+      "id": "F21-1",
+      "status": "fixed",
+      "note": "The stored move and second session were deliberately reassigned to WP-072; the remaining stale original wording is finding #2."
+    },
+    {
+      "id": "F21-2",
+      "status": "fixed",
+      "note": "The state replay now has an explicit shape-only collectionHashes rule and the committed final account reports 93/0/0/0."
+    },
+    {
+      "id": "F21-3",
+      "status": "fixed",
+      "note": "Display checks are mandatory, Load more is tool-generated, and the report is consistent. The distinct stale-refusal correlation defect is finding #1."
+    },
+    {
+      "id": "F21-4",
+      "status": "fixed",
+      "note": "The two-hour premise and margin were retired in favor of the reference database's own 2026f zone data."
+    },
+    {
+      "id": "F21-5",
+      "status": "fixed",
+      "note": "Missing-baseline and different-reference guards are implemented and covered by tests."
+    },
+    {
+      "id": "F21-6",
+      "status": "fixed",
+      "note": "The is_fixed exemption was retired with the old margin; fixed zones now use reference-probed offsets."
+    },
+    {
+      "id": "F21-7",
+      "status": "fixed",
+      "note": "Committed notes record the full test and oracle set on the final build; this consultation did not independently rerun them."
+    },
+    {
+      "id": "F22-1",
+      "status": "fixed",
+      "note": "The original unmet binding sentence was amended and only write-dependent checks are eligible for exemption; finding #1 covers the remaining correlation hole."
+    },
+    {
+      "id": "F23-1",
+      "status": "fixed",
+      "note": "The 2022a premise was replaced by reference-derived 2026f data and extensive reference-Postgres golden comparisons."
+    }
+  ],
+  "unproven": [
+    "SUNDAY/SATURDAY DATE_TIME weeks near offset transitions lack generated reference-Postgres golden coverage; ordinary shifted weeks are covered by four live-twin baseline cases, and near-transition cases are intentionally refused.",
+    "This read-only consultation did not independently re-derive the zdump/Postgres captures or rerun the final workspace tests and live oracles.",
+    "Persisted drag behavior, second-session requery after a stored move, and grouped-table cursor pagination remain outside WP-070 and were not proven here."
+  ],
+  "first_run_checklist": [
+    "The golden zone test logs 494 zones, 386,800 instants, 1,932,305 equal buckets and 1,695 named refusals, with no 'other' refusal class and a passing test result.",
+    "The live twin logs 763 results: 519 equal, 244 refused, and zero different, void, drifted, credential failures and not-run cases; frontend is 24/24 equal.",
+    "The live twin identifies the expected reference origin and client-config hash, uses the committed 519-case baseline, reports zero regressions, and prints RESULT: ok.",
+    "The state replay prints TOTAL 93 requests, 93 equal, zero refused, forwarded and different, with the five expected FindMinimalMetadata collectionHashes by-design comparisons visible.",
+    "The record replay prints 484 replayed: 392 equal, 92 unsupported, zero different and zero errors; the view twin prints 564/358/126/80 with zero different and zero checkpoint/event differences.",
+    "The store-call net prints 4,663 cases, 2,665 equal to the recording and zero wrong; first boot without Node visibly shows 80 People rows.",
+    "The browser report has seven steps and failed=[], but also shows the card in Screening and absent from New as unexempt true checks, exactly six needsWrite exemptions tied to the drag-specific refusal, and empty groupByFailures for both sessions.",
+    "If the drag sends no write or its write receives anything other than the named refusal, the browser run must list step 4 as failed and exit nonzero; an earlier session refusal must not change that outcome.",
+    "All workspace tests, fmt, clippy -D warnings, Node tool tests and the fork guard report success; exit code 0 alone is insufficient without these observable counts and refusal details."
+  ]
+}
