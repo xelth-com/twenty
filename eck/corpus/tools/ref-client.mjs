@@ -22,7 +22,7 @@ export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) =
   const gap = Math.ceil(60000 / Math.min(30, perMinute));
   let last = 0;
   /** One POST (JSON in, JSON out) to `route`, paced; resolves { status, body } (body is the parsed JSON, or { notJson } ). */
-  const post = async (route, body, token) => {
+  const post = async (route, body, token, extraHeaders = {}) => {
     const wait = last + gap - Date.now();
     if (wait > 0) await sleep(wait);
     last = Date.now();
@@ -30,12 +30,13 @@ export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) =
       try {
         return await new Promise((resolve, reject) => {
           const req = http.request({ host: REF.hostname, port: REF.port, path: route, method: 'POST',
-            headers: { 'content-type': 'application/json', host: HOST, origin: ORIGIN, ...(token ? { authorization: `Bearer ${token}` } : {}) } }, (res) => {
+            headers: { 'content-type': 'application/json', host: HOST, origin: ORIGIN, ...extraHeaders, ...(token ? { authorization: `Bearer ${token}` } : {}) } }, (res) => {
             const chunks = [];
             res.on('data', (c) => chunks.push(c));
             res.on('end', () => {
               const text = Buffer.concat(chunks).toString('utf8');
-              try { resolve({ status: res.statusCode, body: JSON.parse(text) }); } catch { resolve({ status: res.statusCode, body: { notJson: text.slice(0, 300) } }); }
+              let body; try { body = JSON.parse(text); } catch { body = { notJson: text.slice(0, 300) }; }
+              resolve({ status: res.statusCode, body, setCookie: res.headers['set-cookie'] ?? [] });
             });
           });
           req.on('error', reject);
@@ -50,13 +51,21 @@ export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) =
   return { post };
 };
 
-/** Signs a member in (email, password) and returns { token } or { error }. */
+/** Signs a member in (email, password) and returns { token, cookie } or { error }. The cookie is only for `signOut`: v2.65.1 issues no refresh token, so the session is closed through its cookie. */
 export const signIn = async (client, email, password) => {
   const a = await client.post('/metadata', { query: `mutation { getLoginTokenFromCredentials(email: ${JSON.stringify(email)}, password: ${JSON.stringify(password)}, origin: "${ORIGIN}") { loginToken { token } } }` });
   const loginToken = a.body.data?.getLoginTokenFromCredentials?.loginToken?.token;
   if (!loginToken) return { error: `${a.body.errors?.[0]?.extensions?.code ?? a.status}: ${String(a.body.errors?.[0]?.message ?? JSON.stringify(a.body).slice(0, 160)).slice(0, 200)}` };
-  const b = await client.post('/metadata', { query: `mutation { getAuthTokensFromLoginToken(loginToken: "${loginToken}", origin: "${ORIGIN}") { tokens { accessOrWorkspaceAgnosticToken { token } } } }` });
+  const b = await client.post('/metadata', { query: `mutation { getAuthTokensFromLoginToken(loginToken: "${loginToken}", origin: "${ORIGIN}") { tokens { accessOrWorkspaceAgnosticToken { token } } } }` }, undefined, { 'x-twenty-session-cookie': '1' });
   const token = b.body.data?.getAuthTokensFromLoginToken?.tokens?.accessOrWorkspaceAgnosticToken?.token;
   if (!token) return { error: `${b.body.errors?.[0]?.extensions?.code ?? b.status}: ${String(b.body.errors?.[0]?.message ?? '').slice(0, 200)}` };
-  return { token };
+  const cookie = (b.setCookie ?? []).map((l) => l.split(';')[0]).filter((c) => /^(__Host-)?twenty-session=/.test(c)).join('; ');
+  return { token, cookie };
+};
+
+/** Closes the session of `signIn` (through its cookie). Returns whether the reference said it was closed. */
+export const signOut = async (client, session) => {
+  if (!session?.cookie) return false;
+  const r = await client.post('/metadata', { query: 'mutation SignOut($refreshToken: String) { signOut(refreshToken: $refreshToken) }', variables: {} }, undefined, { cookie: session.cookie, 'x-twenty-session-cookie': '1' });
+  return r.body.data?.signOut != null && !r.body.errors;
 };
