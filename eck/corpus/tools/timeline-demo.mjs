@@ -9,11 +9,12 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { makeServer, sleep } from './twin-lib.mjs';
 
+import { REFERENCE_URL } from './lib.mjs';
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const KEY = fs.readFileSync(opt('key-file', ''), 'utf8').trim();
 const HOST = opt('host', 'localhost:3410');
-const A = makeServer({ name: 'reference', base: opt('a', 'http://127.0.0.1:3411'), host: HOST, limited: true, perMinute: 55 });
+const A = makeServer({ name: 'reference', base: opt('a', REFERENCE_URL), host: HOST, limited: true, perMinute: 55 });
 const B = makeServer({ name: 'native', base: opt('b', 'http://127.0.0.1:3430'), host: HOST, limited: false, perMinute: 55 });
 const CREATE = 'mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id name } }';
 const TIMELINE = 'query($f: TimelineActivityFilterInput) { timelineActivities(filter: $f, first: 20) { totalCount edges { node { id happensAt targetCompanyId } } } }';

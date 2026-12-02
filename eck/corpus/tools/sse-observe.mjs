@@ -6,12 +6,12 @@
 //   node eck/corpus/tools/sse-observe.mjs [--seconds 12] [--reference http://127.0.0.1:3411]
 import http from 'node:http';
 import { makeClient, signIn, HOST, ORIGIN } from './ref-client.mjs';
-import { DEMO_EMAIL, DEMO_PASSWORD, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, sleep, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const SECONDS = Number(opt('seconds', '12'));
-const REF = new URL(opt('reference', 'http://127.0.0.1:3411'));
+const REF = new URL(opt('reference', REFERENCE_URL));
 const QUERY = `subscription OnEventSubscription($eventStreamId: String!) {
     onEventSubscription(eventStreamId: $eventStreamId) {
       eventStreamId

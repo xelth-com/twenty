@@ -17,11 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 
 if (!L.LOCAL_TARGET) throw new Error('view-index-replay.mjs runs against OUR gateway only: set ECK_PERM_LOCAL=1, ECK_PERM_HOST and ECK_REFERENCE (never the reference)');
-const DIR = path.join(ECK, 'contract', 'v2.59.3', 'view-writes', 'index');
+const DIR = path.join(CONTRACT_DIR, 'view-writes', 'index');
 const ORDER = ['rename', 'rename.back', 'icon', 'icon.back', 'compact', 'compact.back'];
 const argi = process.argv.indexOf('--series');
 const SERIES = argi >= 0 ? process.argv[argi + 1] : 'I';

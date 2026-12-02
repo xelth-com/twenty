@@ -1,4 +1,4 @@
-// A paced, read-only client of the reference (by default Twenty v2.59.3 at 127.0.0.1:3411; `ECK_REFERENCE` names another) for the WP-061 scripts.
+// A paced, read-only client of the reference (Twenty v2.59.3 at 127.0.0.1:3411) for the WP-061 scripts.
 //
 // - `makeClient({ keyFile, perMinute })` -> { post(route, body, token), sleepPaced }: one POST, paced so that ALL requests of
 //   one client together stay at `perMinute` (default and ceiling 30).
@@ -10,14 +10,14 @@
 // Nothing here sends a mutation other than the two sign-in steps; the full-selection and schema scripts send queries only.
 import fs from 'node:fs';
 import http from 'node:http';
-import { REFERENCE, REFERENCE_HOST, sleep } from './lib.mjs';
+import { sleep, REFERENCE_URL } from './lib.mjs';
 
-export const HOST = REFERENCE_HOST; // the address the reference was told is its own
+export const HOST = 'localhost:3410'; // the address the reference was told is its own
 export const ORIGIN = `http://${HOST}`;
 
 export const keyOf = (keyFile) => fs.readFileSync(keyFile, 'utf8').trim();
 
-export const makeClient = ({ reference = REFERENCE, perMinute = 30 } = {}) => {
+export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) => {
   const REF = new URL(reference);
   const gap = Math.ceil(60000 / Math.min(30, perMinute));
   let last = 0;

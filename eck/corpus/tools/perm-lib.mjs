@@ -13,15 +13,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { REFERENCE as REFERENCE_ORIGIN, REFERENCE_HOST, sleep, DEMO_PASSWORD } from './lib.mjs';
+import { sleep, DEMO_PASSWORD, REFERENCE_URL } from './lib.mjs';
 
 // the address the reference was told is its own; `ECK_PERM_HOST` (host:port) for another server (WP-067: our gateway, whose public origin is `http://127.0.0.1:3480`)
-export const HOST = process.env.ECK_PERM_HOST ?? REFERENCE_HOST;
+export const HOST = process.env.ECK_PERM_HOST ?? 'localhost:3410';
 export const ORIGIN = `http://${HOST}`;
 /** True when the target is not the reference: no pacing (the budget is the reference's), and the cases the target does not serve are asked as they are. */
 export const LOCAL_TARGET = process.env.ECK_PERM_LOCAL === '1';
-export const REFERENCE = new URL(REFERENCE_ORIGIN);
-if (process.env.ECK_PERM_LOCAL === '1' && ['3411', '3421'].includes(REFERENCE.port)) throw new Error('ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off');
+export const REFERENCE = new URL(REFERENCE_URL);
+if (process.env.ECK_PERM_LOCAL === '1' && !process.env.ECK_REFERENCE) throw new Error('ECK_PERM_LOCAL=1 with the reference as the target: the pacing would be off');
 
 export const CALLERS = {
   admin: { email: 'jane.austen@apple.dev', role: 'Admin' },

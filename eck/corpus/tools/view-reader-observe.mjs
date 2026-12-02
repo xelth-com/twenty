@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { ECK, sleep } from './lib.mjs';
+import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import { uuid, stateReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
@@ -27,8 +27,8 @@ const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : dflt; };
 const KEY_FILE = opt('key-file', '');
 if (!KEY_FILE) throw new Error('--key-file <the reference api key file> is required');
-if (L.LOCAL_TARGET || L.REFERENCE.port !== '3411') throw new Error('this tool observes the reference at http://127.0.0.1:3411 only');
-const REC = path.join(ECK, 'contract', 'v2.59.3', 'view-writes');
+if (L.LOCAL_TARGET) throw new Error(`this tool observes the reference at ${REFERENCE_URL} only`);
+const REC = path.join(CONTRACT_DIR, 'view-writes');
 const OUT = path.resolve(opt('out', path.join(REC, 'reader')));
 const RUN = opt('run', Math.random().toString(36).slice(2, 7));
 const PREFIX = 'eck-wp064c-';

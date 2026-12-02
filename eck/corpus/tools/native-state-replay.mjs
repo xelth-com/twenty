@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { CONTRACT_VERSION, ECK, REFERENCE, REFERENCE_HOST, sleep } from './lib.mjs';
+import { ECK, sleep, CONTRACT_DIR, CORPUS_DIR, REFERENCE_URL } from './lib.mjs';
 import { alignSets } from './view-writes-lib.mjs';
 import { withCollectionHashesByDesign } from './state-by-design.mjs';
 
@@ -38,11 +38,11 @@ const key = fs.readFileSync(keyFile, 'utf8').trim();
 // `eck-crm key issue`, sent to B as its Bearer. Without it B is asked with no credential, as before.
 const bKey = opt('b-key-file') ? fs.readFileSync(opt('b-key-file'), 'utf8').trim() : '';
 const [gwHost, gwPort] = opt('gateway', '127.0.0.1:3450').split(':');
-const [refHost, refPort] = opt('reference', `${new URL(REFERENCE).hostname}:${new URL(REFERENCE).port}`).split(':');
+const [refHost, refPort] = opt('reference', new URL(REFERENCE_URL).host).split(':');
 const perMinute = Math.min(60, Number(opt('per-minute', '30')));
 const gap = Math.ceil(60000 / perMinute);
 const maxDiffs = Number(opt('max-diffs', '10'));
-const HOST = REFERENCE_HOST;
+const HOST = 'localhost:3410';
 
 let last = 0;
 const post = (host, port, body, { auth, paced } = {}) => new Promise(async (resolve, reject) => {
@@ -61,13 +61,13 @@ const post = (host, port, body, { auth, paced } = {}) => new Promise(async (reso
   req.end(JSON.stringify(body));
 });
 
-const inventory = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', CONTRACT_VERSION, 'non-record-inventory.json'), 'utf8'));
+const inventory = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'non-record-inventory.json'), 'utf8'));
 const config = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/workspace-state.json'), 'utf8'));
 const served = new Set(config.roots.filter((r) => r.serve).map((r) => r.field));
 const opInfo = new Map(inventory.operations.filter((o) => o.endpoint === '/metadata').map((o) => [o.name, o]));
 const isStateRead = (name) => { const o = opInfo.get(name); return o && o.kind === 'query' && o.root_fields.length > 0 && o.root_fields.every((f) => served.has(f)); };
 
-const corpus = path.join(ECK, 'corpus', CONTRACT_VERSION);
+const corpus = CORPUS_DIR;
 const sessions = fs.readdirSync(corpus).filter((f) => f.endsWith('.jsonl')).sort();
 const requests = [];
 for (const file of sessions) {

@@ -2,7 +2,7 @@
 // A case: { id, caller?, title, doc | rest, vars?, tags, note? }. The ids are stable: a re-run overwrites the recording of the same id.
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONTRACT_VERSION, ECK } from './lib.mjs';
+import { ECK, CORPUS_DIR } from './lib.mjs';
 import { Enum as E, gbDoc, gqlLit, parseSdl, groupByRoots } from './groupby-lib.mjs';
 
 const ASC = new E('AscNullsFirst');
@@ -14,7 +14,7 @@ export const rootOf = (plural) => roots.find((r) => r.plural === plural);
 
 // the viewId of the Opportunities board of the seed, from the corpus (FindAllViews); a view with filters, if the seed has one
 const viewIds = () => {
-  const lines = fs.readFileSync(path.join(ECK, 'corpus', CONTRACT_VERSION, '01-navigation.jsonl'), 'utf8').split('\n').filter(Boolean);
+  const lines = fs.readFileSync(path.join(CORPUS_DIR, '01-navigation.jsonl'), 'utf8').split('\n').filter(Boolean);
   for (const l of lines) {
     const j = JSON.parse(l);
     if (j.request.body?.operationName !== 'FindAllViews') continue;

@@ -9,6 +9,7 @@ use axum::response::Response;
 use axum::Router;
 use serde_json::{json, Value};
 use std::process::Output;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 /// The cookie value passed with `--cookie-file`; it must reach both servers
@@ -434,7 +435,7 @@ async fn a_graphql_eck_unsupported_error_is_unsupported_and_operations_filter_th
     assert!(
         stdout.lines().any(|l| l.starts_with("Wanted")
             && l.split_whitespace().collect::<Vec<_>>()
-                == ["Wanted", "2", "0", "0", "1", "1", "0"]),
+                == ["Wanted", "2", "0", "0", "1", "1", "0", "0"]),
         "per-operation row: {stdout}"
     );
     assert!(
@@ -444,5 +445,168 @@ async fn a_graphql_eck_unsupported_error_is_unsupported_and_operations_filter_th
     for mock in [&mock_a, &mock_b] {
         assert_eq!(mock.received.lock().expect("received lock").len(), 2);
     }
+    std::fs::remove_file(&corpus_path).ok();
+}
+
+/// A front for `target` that closes the first `drops` connections without a word, as an unreachable reference
+/// does, and forwards the rest. Returns its address and the number of connections it has seen.
+async fn spawn_flaky(target: &str, drops: usize) -> (String, Arc<AtomicUsize>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind ephemeral port");
+    let address = listener.local_addr().expect("local address");
+    let target = target.trim_start_matches("http://").to_owned();
+    let seen = Arc::new(AtomicUsize::new(0));
+    let counter = seen.clone();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut client, _)) = listener.accept().await else {
+                return;
+            };
+            if counter.fetch_add(1, Ordering::SeqCst) < drops {
+                drop(client);
+                continue;
+            }
+            let target = target.clone();
+            tokio::spawn(async move {
+                if let Ok(mut upstream) = tokio::net::TcpStream::connect(&target).await {
+                    let _ = tokio::io::copy_bidirectional(&mut client, &mut upstream).await;
+                }
+            });
+        }
+    });
+    (format!("http://{address}"), seen)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_request_the_reference_does_not_answer_is_retried_and_then_answered() {
+    let shared = r#"{"data":{"x":1}}"#;
+    let (a_real, mock_a) = spawn_mock(vec![(200, shared.to_owned())]).await;
+    let (a_url, connections) = spawn_flaky(&a_real, 2).await;
+    let (b_url, _mock_b) = spawn_mock(vec![(200, shared.to_owned())]).await;
+    let corpus_path = write_temp(
+        "t-retry-corpus.jsonl",
+        &format!("{}\n", line(1, "query X { x }", Some("X"))),
+    );
+    let output = run(&[
+        "--corpus",
+        corpus_path.to_str().expect("utf-8 path"),
+        "--a",
+        a_url.as_str(),
+        "--b",
+        b_url.as_str(),
+        "--a-retry-pause-ms",
+        "20",
+    ])
+    .await;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert_eq!(output.status.code(), Some(0), "stdout:\n{stdout}");
+    assert!(
+        stdout.contains("replayed 1   equal 1   key_order 0   unsupported 0   different 0   errors 0   unanswered 0"),
+        "summary: {stdout}"
+    );
+    assert_eq!(
+        connections.load(Ordering::SeqCst),
+        3,
+        "two dropped, one answered"
+    );
+    assert_eq!(mock_a.received.lock().expect("received lock").len(), 1);
+    std::fs::remove_file(&corpus_path).ok();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_request_still_unanswered_after_the_retries_is_counted_never_equal() {
+    // Two requests; the reference answers neither (every connection is dropped). The first is
+    // sent three times (one try, two retries), the second likewise; B is never asked.
+    let (a_real, _mock_a) = spawn_mock(vec![]).await;
+    let (a_url, connections) = spawn_flaky(&a_real, usize::MAX).await;
+    let (b_url, mock_b) = spawn_mock(vec![]).await;
+    let corpus_path = write_temp(
+        "t-unanswered-corpus.jsonl",
+        &format!(
+            "{}\n{}\n",
+            line(1, "query X { x }", Some("X")),
+            line(2, "query Y { y }", Some("Y"))
+        ),
+    );
+    let report_path = temp_path("t-unanswered-report.json");
+    std::fs::remove_file(&report_path).ok();
+    let output = run(&[
+        "--corpus",
+        corpus_path.to_str().expect("utf-8 path"),
+        "--a",
+        a_url.as_str(),
+        "--b",
+        b_url.as_str(),
+        "--a-retry-pause-ms",
+        "10",
+        "--operations",
+        "X,Y",
+        "--report",
+        report_path.to_str().expect("utf-8 path"),
+    ])
+    .await;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert_eq!(output.status.code(), Some(1), "stdout:\n{stdout}");
+    assert!(
+        stdout.contains("replayed 2   equal 0   key_order 0   unsupported 0   different 0   errors 0   unanswered 2"),
+        "summary: {stdout}"
+    );
+    assert_eq!(
+        connections.load(Ordering::SeqCst),
+        6,
+        "three tries per request"
+    );
+    assert!(mock_b.received.lock().expect("received lock").is_empty());
+    assert!(
+        stdout.lines().any(|l| l.starts_with("X")
+            && l.split_whitespace().collect::<Vec<_>>()
+                == ["X", "1", "0", "0", "0", "0", "0", "1"]),
+        "per-operation row: {stdout}"
+    );
+    let report: Value =
+        serde_json::from_str(&std::fs::read_to_string(&report_path).expect("report written"))
+            .expect("report is JSON");
+    assert_eq!(report["summary"]["replayed"], 2);
+    assert_eq!(report["summary"]["unanswered"], 2);
+    assert_eq!(report["summary"]["equal"], 0);
+    assert_eq!(report["pairs"][0]["outcome"], "unanswered");
+    std::fs::remove_file(&corpus_path).ok();
+    std::fs::remove_file(&report_path).ok();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_unanswered_request_does_not_stop_the_ones_after_it() {
+    // The first request is never answered (three dropped connections), the second is.
+    let shared = r#"{"data":{"y":2}}"#;
+    let (a_real, _mock_a) = spawn_mock(vec![(200, shared.to_owned())]).await;
+    let (a_url, _connections) = spawn_flaky(&a_real, 3).await;
+    let (b_url, mock_b) = spawn_mock(vec![(200, shared.to_owned())]).await;
+    let corpus_path = write_temp(
+        "t-mixed-corpus.jsonl",
+        &format!(
+            "{}\n{}\n",
+            line(1, "query X { x }", Some("X")),
+            line(2, "query Y { y }", Some("Y"))
+        ),
+    );
+    let output = run(&[
+        "--corpus",
+        corpus_path.to_str().expect("utf-8 path"),
+        "--a",
+        a_url.as_str(),
+        "--b",
+        b_url.as_str(),
+        "--a-retry-pause-ms",
+        "10",
+    ])
+    .await;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    assert_eq!(output.status.code(), Some(1), "stdout:\n{stdout}");
+    assert!(
+        stdout.contains("replayed 2   equal 1   key_order 0   unsupported 0   different 0   errors 0   unanswered 1"),
+        "summary: {stdout}"
+    );
+    assert_eq!(mock_b.received.lock().expect("received lock").len(), 1);
     std::fs::remove_file(&corpus_path).ok();
 }

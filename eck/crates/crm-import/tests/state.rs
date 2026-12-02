@@ -129,7 +129,7 @@ impl TwentyApi for Recorded {
 #[test]
 fn the_state_is_imported_verified_and_imported_again_without_change() {
     run(async {
-        let files = StateFiles::load(&eck()).unwrap();
+        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
         let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
@@ -269,7 +269,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
 #[test]
 fn a_difference_is_found_by_verify() {
     run(async {
-        let files = StateFiles::load(&eck()).unwrap();
+        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
         let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
@@ -385,7 +385,7 @@ fn rest_of(state: &crm_state::norm::State) -> std::collections::BTreeMap<String,
 #[test]
 fn the_rest_lists_are_read_page_by_page_and_agree() {
     run(async {
-        let files = StateFiles::load(&eck()).unwrap();
+        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
         let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
             .await
             .unwrap();
@@ -428,7 +428,7 @@ fn the_rest_lists_are_read_page_by_page_and_agree() {
 #[test]
 fn a_disagreement_is_a_conflict_a_row_only_rest_has_stops_the_import_and_so_does_a_wrong_total() {
     run(async {
-        let files = StateFiles::load(&eck()).unwrap();
+        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
         let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
             .await
             .unwrap();

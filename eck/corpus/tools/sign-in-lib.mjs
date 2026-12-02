@@ -9,11 +9,11 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { CONTRACT_VERSION, REFERENCE as REFERENCE_ORIGIN, REFERENCE_HOST, sleep } from './lib.mjs';
+import { sleep, REFERENCE_URL, CONTRACT_VERSION } from './lib.mjs';
 
-export const HOST = REFERENCE_HOST; // the address the reference was told is its own
+export const HOST = 'localhost:3410'; // the address the reference was told is its own
 export const ORIGIN = `http://${HOST}`;
-export const REFERENCE = new URL(REFERENCE_ORIGIN);
+export const REFERENCE = new URL(REFERENCE_URL);
 const APP_VERSION = CONTRACT_VERSION;
 
 const SECRET_KEYS = /^(password|token|logintoken|accesstoken|refreshtoken|apptoken|apikey|secret|authorization|cookie|set-cookie)$/i;

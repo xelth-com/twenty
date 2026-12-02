@@ -11,13 +11,17 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ECK = path.resolve(HERE, '..', '..');
 
-// The reference the tools read (a tunnel on this laptop), the release its recordings are filed under, the address the
-// reference was told is its own, and where the recording gateway is reached; each can be set for another release (WP-071).
-export const REFERENCE = process.env.ECK_REFERENCE ?? 'http://127.0.0.1:3411';
+// The release the tools work on (WP-071 1a): one value picks the contract and corpus directories, the reference that serves it and the
+// address that reference was told; the defaults are the v2.59.3 reference. `ECK_CONTRACT_VERSION=v2.65.1` and its reference's address
+// are all a tool needs to read and write another release.
 export const CONTRACT_VERSION = process.env.ECK_CONTRACT_VERSION ?? 'v2.59.3';
-export const REFERENCE_HOST = process.env.ECK_REFERENCE_HOST ?? 'localhost:3410';
+export const CONTRACT_DIR = path.join(ECK, 'contract', CONTRACT_VERSION);
+export const CORPUS_DIR = path.join(ECK, 'corpus', CONTRACT_VERSION);
+export const CALLERS_CORPUS_DIR = path.join(ECK, 'corpus', `${CONTRACT_VERSION}-callers`);
+export const REFERENCE_URL = process.env.ECK_REFERENCE ?? 'http://127.0.0.1:3411';
+export const REFERENCE_HOST = process.env.ECK_REFERENCE_HOST ?? new URL(REFERENCE_URL).host;
+export const REFERENCE_PORT = Number(new URL(REFERENCE_URL).port);
 export const GATEWAY_URL = process.env.ECK_GATEWAY_URL ?? 'http://localhost:3410';
-export const GATEWAY_PORT = Number(new URL(GATEWAY_URL).port);
 export const DEMO_EMAIL = 'tim@apple.dev';
 export const DEMO_PASSWORD = 'tim@apple.dev';
 
@@ -26,7 +30,7 @@ export const targetDir = () => process.env.CARGO_TARGET_DIR ?? path.join(ECK, 't
 export const gatewayBinary = () => process.env.ECK_CRM_BIN ?? path.join(targetDir(), 'debug', exe('eck-crm'));
 
 /** Starts the gateway with recording on; resolves once /eck/healthz answers. */
-export const startGateway = async ({ recordDir, listen = `127.0.0.1:${GATEWAY_PORT}`, upstream = REFERENCE, logFile, noRecord = false, env = {} }) => {
+export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstream = REFERENCE_URL, logFile, noRecord = false, env = {} }) => {
   if (!noRecord) fs.mkdirSync(recordDir, { recursive: true });
   const log = logFile ? fs.openSync(logFile, 'w') : 'ignore';
   const proc = spawn(gatewayBinary(), [], {
@@ -49,7 +53,7 @@ export const startGateway = async ({ recordDir, listen = `127.0.0.1:${GATEWAY_PO
   const url = `http://${listen}`;
   // a debug build opening a large store can take longer than ten seconds on a busy machine (WP-064 stage 3): up to 90 s
   for (let i = 0; i < 450; i++) {
-    if (exited) throw new Error('the gateway exited at start-up (is its port free?)');
+    if (exited) throw new Error('the gateway exited at start-up (is port 3410 free?)');
     try { if ((await fetch(`${url}/eck/healthz`)).ok) break; } catch { /* not up yet */ }
     await sleep(200);
     if (i === 449) { proc.kill(); throw new Error('the gateway did not come up'); }
@@ -84,7 +88,7 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
         const entry = { method: params.request.method, path: url.pathname, op, status: null, type: '', t: Math.round(params.wallTime * 1000) };
         // a body with no operation name (an anonymous query, a subscription): keep its head, to see what it is
         if (!op && params.request.postData) entry.bodyHead = params.request.postData.slice(0, 160);
-        if (url.host !== new URL(GATEWAY_URL).host) entry.host = url.host; // not the gateway's address: a third party, never seen by the gateway
+        if (url.host !== 'localhost:3410') entry.host = url.host; // not the gateway's address: a third party, never seen by the gateway
         netIndex.set(params.requestId, entry);
         netlog.push(entry);
         if (/\/(graphql|metadata|rest)/.test(url.pathname)) inflight.set(params.requestId, url.pathname);

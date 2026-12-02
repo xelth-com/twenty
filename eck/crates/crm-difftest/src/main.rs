@@ -2,8 +2,10 @@
 //!
 //! Arguments are parsed by hand (no argument-parsing crate). Replay is
 //! strictly sequential - first A, then B - on purpose: results must be
-//! reproducible. Transport failures are counted as `errors`, never fatal;
-//! setup problems (bad arguments, unreadable corpus or ignore file) exit 2.
+//! reproducible. A transport failure of B is counted as `errors`, never fatal;
+//! a request A does not answer is retried and, if still unanswered, counted
+//! `unanswered` (in the denominator, never equal). Setup problems (bad
+//! arguments, unreadable corpus or ignore file) exit 2.
 
 #![forbid(unsafe_code)]
 
@@ -23,6 +25,11 @@ use std::str::FromStr;
 use tracing::info;
 
 const DEFAULT_MAX_DIFFS: usize = 20;
+/// A request the reference does not answer is sent again this many times.
+const DEFAULT_A_RETRIES: u32 = 2;
+const DEFAULT_A_RETRY_PAUSE_MS: u64 = 5_000;
+/// The reference answering slower than this counts as not answering.
+const DEFAULT_A_TIMEOUT_MS: u64 = 60_000;
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -85,6 +92,9 @@ async fn run(args: Args) -> Result<ExitCode> {
         cookie: read_secret(&args.cookie_file, "cookie")?,
         b_cookie: read_secret(&args.b_cookie_file, "cookie")?,
         a_gap: std::time::Duration::from_millis(args.a_gap_ms),
+        a_retries: args.a_retries,
+        a_retry_pause: std::time::Duration::from_millis(args.a_retry_pause_ms),
+        a_timeout: std::time::Duration::from_millis(args.a_timeout_ms),
         last_a: tokio::sync::Mutex::new(None),
         bearer: read_secret(&args.bearer_file, "bearer")?,
         origin: args.origin.clone(),
@@ -125,7 +135,8 @@ async fn run(args: Args) -> Result<ExitCode> {
     }
     report::print_differing(&rep, args.max_diffs);
 
-    let mut failed = rep.summary.different > 0 || rep.summary.errors > 0;
+    let mut failed =
+        rep.summary.different > 0 || rep.summary.errors > 0 || rep.summary.unanswered > 0;
     if let Some(path) = &args.report {
         if let Err(err) = rep.write(Path::new(path)) {
             eprintln!("error: {err:#}");
@@ -194,6 +205,10 @@ struct Replayer {
     b_cookie: Option<String>,
     /// The least time between two requests to A (the reference is shared and limits its callers).
     a_gap: std::time::Duration,
+    /// How often a request A does not answer is sent again, and the pause before each new try.
+    a_retries: u32,
+    a_retry_pause: std::time::Duration,
+    a_timeout: std::time::Duration,
     last_a: tokio::sync::Mutex<Option<std::time::Instant>>,
     bearer: Option<String>,
     origin: Option<String>,
@@ -225,6 +240,9 @@ impl Replayer {
         let method = reqwest::Method::from_str(&request.method)
             .map_err(|err| format!("{label}: invalid method `{}`: {err}", request.method))?;
         let mut req = self.client.request(method, &url);
+        if label == "A" && !self.a_timeout.is_zero() {
+            req = req.timeout(self.a_timeout);
+        }
         for (name, value) in &request.headers {
             req = req.header(name.as_str(), value.as_str());
         }
@@ -264,6 +282,23 @@ impl Replayer {
     }
 }
 
+impl Replayer {
+    /// A is asked up to `1 + a_retries` times; the last transport failure is the answer when it never replies.
+    async fn send_to_a(&self, entry: &Entry) -> std::result::Result<Reply, String> {
+        let mut attempt = 0;
+        loop {
+            match self.send(&self.a, "A", entry, &[]).await {
+                Ok(reply) => return Ok(reply),
+                Err(err) if attempt >= self.a_retries => return Err(err),
+                Err(_) => {
+                    attempt += 1;
+                    tokio::time::sleep(self.a_retry_pause).await;
+                }
+            }
+        }
+    }
+}
+
 async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, rep: &mut Report) {
     let outcome = replay_pair(replayer, rules, entry, rep).await;
     let name = entry
@@ -279,6 +314,7 @@ async fn replay_one(replayer: &Replayer, rules: &ignore::Rules, entry: &Entry, r
         "key_order" => counts.key_order += 1,
         "unsupported" => counts.unsupported += 1,
         "error" => counts.errors += 1,
+        "unanswered" => counts.unanswered += 1,
         _ => counts.equal += 1,
     }
 }
@@ -312,19 +348,19 @@ fn unsupported_reason(status: u16, body: &Value) -> Option<String> {
 }
 
 /// Replays one entry against both servers and returns its outcome label:
-/// `equal`, `key_order`, `unsupported`, `different` or `error`.
+/// `equal`, `key_order`, `unsupported`, `different`, `unanswered` or `error`.
 async fn replay_pair(
     replayer: &Replayer,
     rules: &ignore::Rules,
     entry: &Entry,
     rep: &mut Report,
 ) -> &'static str {
-    let reply_a = match replayer.send(&replayer.a, "A", entry, &[]).await {
+    let reply_a = match replayer.send_to_a(entry).await {
         Ok(reply) => reply,
         Err(err) => {
-            rep.summary.errors += 1;
-            rep.pairs.push(Pair::error(entry, err));
-            return "error";
+            rep.summary.unanswered += 1;
+            rep.pairs.push(Pair::unanswered(entry, err));
+            return "unanswered";
         }
     };
     let reply_b = match replayer
@@ -425,6 +461,9 @@ struct Args {
     cookie_file: Option<String>,
     b_cookie_file: Option<String>,
     a_gap_ms: u64,
+    a_retries: u32,
+    a_retry_pause_ms: u64,
+    a_timeout_ms: u64,
     bearer_file: Option<String>,
     origin: Option<String>,
     b_headers: Vec<(String, String)>,
@@ -449,6 +488,9 @@ impl Args {
             cookie_file: None,
             b_cookie_file: None,
             a_gap_ms: 0,
+            a_retries: DEFAULT_A_RETRIES,
+            a_retry_pause_ms: DEFAULT_A_RETRY_PAUSE_MS,
+            a_timeout_ms: DEFAULT_A_TIMEOUT_MS,
             bearer_file: None,
             origin: None,
             b_headers: Vec::new(),
@@ -482,6 +524,24 @@ impl Args {
                     args.a_gap_ms = raw
                         .parse()
                         .with_context(|| format!("--a-gap-ms expects a number, got `{raw}`"))?;
+                }
+                "--a-retries" => {
+                    let raw = take_value(&argv, &mut i, flag)?;
+                    args.a_retries = raw
+                        .parse()
+                        .with_context(|| format!("--a-retries expects a number, got `{raw}`"))?;
+                }
+                "--a-retry-pause-ms" => {
+                    let raw = take_value(&argv, &mut i, flag)?;
+                    args.a_retry_pause_ms = raw.parse().with_context(|| {
+                        format!("--a-retry-pause-ms expects a number, got `{raw}`")
+                    })?;
+                }
+                "--a-timeout-ms" => {
+                    let raw = take_value(&argv, &mut i, flag)?;
+                    args.a_timeout_ms = raw
+                        .parse()
+                        .with_context(|| format!("--a-timeout-ms expects a number, got `{raw}`"))?;
                 }
                 "--b-cookie-file" => args.b_cookie_file = Some(take_value(&argv, &mut i, flag)?),
                 "--bearer-file" => args.bearer_file = Some(take_value(&argv, &mut i, flag)?),
@@ -545,6 +605,7 @@ fn usage() -> &'static str {
     concat!(
         "usage: crm-difftest --corpus <file.jsonl>... --a <base-url> --b <base-url>\n",
         "                    [--cookie-file <path>] [--b-cookie-file <path>] [--a-gap-ms <n>] [--bearer-file <path>] [--origin <url>]\n",
+        "                    [--a-retries <n>] [--a-retry-pause-ms <n>] [--a-timeout-ms <n>]\n",
         "                    [--b-header <name>=<value>]... [--include-mutations]\n",
         "                    [--ignore-file <path.toml>] [--report <path.json>] [--max-diffs <n>]\n",
     )

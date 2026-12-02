@@ -10,7 +10,7 @@
 // `unsupported`); where two recordings disagree it stops with a message: a rule is never guessed.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
 import { REC, readJson, replay, corpusCases, indexCases, jsonbOrder, documents, documentHead } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
@@ -288,7 +288,7 @@ const validation = { headlines, flatEntityMinimalInformationKeys: fmiKeys, manyM
 
 // ---- filters: which operands a field type takes, the default operand, the checks of the value ----------------------------------------------
 const objectsOf = () => {
-  const text = fs.readFileSync(path.join(ECK, 'corpus', 'v2.59.3', '01-navigation.jsonl'), 'utf8');
+  const text = fs.readFileSync(path.join(CORPUS_DIR, '01-navigation.jsonl'), 'utf8');
   for (const line of text.split('\n')) {
     if (!line.includes('"ObjectMetadataItems"')) continue;
     const r = JSON.parse(line);
@@ -541,9 +541,9 @@ for (const f of fs.readdirSync(path.join(REC, 'events')).filter((x) => /^V\.stre
 
 // ---- the file ------------------------------------------------------------------------------------------------------------------------------
 const file = {
-  reference: 'Twenty v2.59.3',
+  reference: `Twenty ${CONTRACT_VERSION}`,
   derived_by: 'eck/corpus/tools/derive-view-rules.mjs (WP-064 stage 1): do not edit, run it again',
-  evidence: 'eck/contract/v2.59.3/view-writes/ (WP-064a), docs/upstream/14-view-writes-observed.md',
+  evidence: `eck/contract/${CONTRACT_VERSION}/view-writes/ (WP-064a), docs/upstream/14-view-writes-observed.md`,
   frontend_mutations: FRONTEND,
   unsupported_mutations: Object.fromEntries(OTHER.map((n) => [n, n.startsWith('delete') ? 'a soft delete can never be finished through the API (doc 14 rule 7)' : n === 'upsertViewWidget' ? 'a widget view of a page layout (doc 14 open 8)' : n.includes('FieldGroup') ? 'view field groups are out of scope (WP-064 decision 1)' : 'not sent by the stock frontend (WP-064 decision 1)'])),
   mutations,

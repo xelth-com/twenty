@@ -12,12 +12,12 @@
 // v2.60 and the reference v2.59.3; a field that the checkout does not hold is listed as not found.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 import { loadSchema, typeStr } from './full-selection.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const contract = path.join(ECK, 'contract', 'v2.59.3', 'schema');
+const contract = path.join(CONTRACT_DIR, 'schema');
 const schemaFile = path.resolve(opt('schema', path.join(contract, 'metadata.json')));
 const UPSTREAM = opt('upstream', '');
 if (!UPSTREAM) throw new Error('usage: mutation-list.mjs --upstream <twenty checkout> [--schema <file>] [--out <json>] [--md <md>]');
@@ -80,8 +80,8 @@ for (const f of mutations) {
 }
 const list = [...families.entries()].sort(([a], [b]) => (a === NOT_FOUND) - (b === NOT_FOUND) || a.localeCompare(b)).map(([file, fields]) => ({ family: file === NOT_FOUND ? NOT_FOUND : familyOf(file), file: file === NOT_FOUND ? null : file, fields: fields.length, mutations: fields }));
 const total = list.reduce((s, f) => s + f.fields, 0);
-fs.writeFileSync(OUT, `${JSON.stringify({ reference: 'Twenty v2.59.3', schema: path.basename(schemaFile), root_mutation_fields: mutations.length, grouped: total, families: list.length,
-  upstream: { checkout: 'v2.60 (the reference is v2.59.3)', resolver_and_controller_files: all.length, listed_enterprise_not_opened: enterpriseListed.length, enterprise_header_not_opened: enterpriseHeader.map((f) => f.rel), opened: open.length }, groups: list }, null, 1)}\n`);
+fs.writeFileSync(OUT, `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, schema: path.basename(schemaFile), root_mutation_fields: mutations.length, grouped: total, families: list.length,
+  upstream: { checkout: `v2.60 (the reference is ${CONTRACT_VERSION})`, resolver_and_controller_files: all.length, listed_enterprise_not_opened: enterpriseListed.length, enterprise_header_not_opened: enterpriseHeader.map((f) => f.rel), opened: open.length }, groups: list }, null, 1)}\n`);
 const md = [`${mutations.length} root mutation fields in ${list.length} groups (sum ${total}). Not run. Family = the upstream resolver file that holds the field.\n`];
 md.push('| family (resolver file) | fields |\n|---|--:|');
 for (const f of list) md.push(`| ${f.family} | ${f.fields} |`);

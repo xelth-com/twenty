@@ -15,14 +15,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEMO_EMAIL, DEMO_PASSWORD, ECK, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, ECK, sleep, CONTRACT_DIR } from './lib.mjs';
 import { ORIGIN, Q, absorb, cookieHeader, failedSignIns, gql, jwtParts, mark, record, send, sessionHeaders, setOutDir } from './sign-in-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const phase = opt('phase', '');
 const keyFile = opt('key-file', '');
-const OUT = path.join(ECK, 'contract', 'v2.59.3', 'sign-in');
+const OUT = path.join(CONTRACT_DIR, 'sign-in');
 setOutDir(OUT);
 const OTHER_ORIGIN = 'http://other.localhost:3410';
 const FOREIGN_ORIGIN = 'http://evil.example';

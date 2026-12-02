@@ -16,7 +16,7 @@
 // Cursors are left out of the comparison.
 import fs from 'node:fs';
 import path from 'node:path';
-import { startGateway, sleep } from './lib.mjs';
+import { startGateway, sleep, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -32,7 +32,7 @@ const onlyRelations = args.includes('--only-relations');
 // limits the relation scan to records created before that instant, on both sides.
 const CREATED_BEFORE = opt('created-before', '');
 const withRelations = onlyRelations || args.includes('--relations');
-const REF = 'http://127.0.0.1:3411';
+const REF = REFERENCE_URL;
 const GW = `http://127.0.0.1:${PORT}`;
 const definitionsFile = path.resolve(opt('definitions', path.join(path.dirname(path.resolve(store)), 'definitions.json')));
 const defs = JSON.parse(fs.readFileSync(definitionsFile, 'utf8'));

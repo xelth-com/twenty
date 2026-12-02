@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEMO_EMAIL, DEMO_PASSWORD } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 import { keyOf, makeClient, signIn } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
@@ -28,7 +28,7 @@ const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const keyFile = opt('key-file', '');
 if (!keyFile) throw new Error('usage: non-record-state.mjs --key-file <file> [--out <dir>] [--stage noarg|ids|all] [--per-minute 30]');
-const contract = path.join(here, '..', '..', 'contract', 'v2.59.3');
+const contract = CONTRACT_DIR;
 const outDir = path.resolve(opt('out', path.join(contract, 'non-record-state')));
 const selDir = path.join(contract, 'schema', 'full-selection');
 const stage = opt('stage', 'all');
@@ -110,7 +110,7 @@ const main = async () => {
       const prev = runs.findIndex((x) => x.file === run.file);
       if (prev >= 0) runs[prev] = run; else runs.push(run);
       console.log(`${field}${variables ? ` ${JSON.stringify(variables)}` : ''}\t${asker}\t${r.status}\t${run.has_errors ? `errors ${run.error_codes.join(',')}: ${String(body.errors[0].message).slice(0, 90)}` : run.has_data ? 'data' : 'null'}`);
-      fs.writeFileSync(runsFile, `${JSON.stringify({ reference: 'Twenty v2.59.3', runs }, null, 1)}\n`);
+      fs.writeFileSync(runsFile, `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, runs }, null, 1)}\n`);
     }
   };
   if (stage === 'noarg' || stage === 'all') {
@@ -136,7 +136,7 @@ const main = async () => {
       for (const id of ids.slice(0, 3)) await ask(spec.field, { [spec.arg]: id }, `${spec.field}.${id}`);
     }
   }
-  fs.writeFileSync(runsFile, `${JSON.stringify({ reference: 'Twenty v2.59.3', runs }, null, 1)}
+  fs.writeFileSync(runsFile, `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, runs }, null, 1)}
 `);
   console.log(`done: ${runs.length} runs in ${runsFile}`);
 };

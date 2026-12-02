@@ -7,18 +7,16 @@
 //                                     without the proxy"
 //        [--rec-dir <dir>]            outside the repository; default: <repo parent>/rec
 //        [--out <dir>]                where the .jsonl files go (proxy mode); default eck/corpus/<version>
-//        [--version v2.59.3]          default: ECK_CONTRACT_VERSION
-//   ECK_REFERENCE (default http://127.0.0.1:3411) is the stock server; ECK_GATEWAY_URL (default http://localhost:3410) the gateway's
-//   address for the browser; ECK_CONTRACT_VERSION the release the recordings are filed under (WP-071).
+//        [--version v2.59.3]
 //
-// Needs: the stock Twenty server answering at ECK_REFERENCE and configured with the public address
-// http://localhost:3410, the gateway's port free, the gateway built (cargo build -p crm-gateway), Chrome.
+// Needs: the stock Twenty server answering at 127.0.0.1:3411 and configured with the public address
+// http://localhost:3410, port 3410 free, the gateway built (cargo build -p crm-gateway), Chrome.
 // Output next to the recordings in <rec-dir>: <session>.steps.json, <session>.<mode>.net.json (what the
 // browser saw), <session>.gateway.log (method, path, status of every request the gateway forwarded).
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { CONTRACT_VERSION, ECK, GATEWAY_PORT, HERE, GATEWAY_URL, REFERENCE, makeContext, openBrowser, signIn, sleep, startGateway } from './lib.mjs';
+import { ECK, HERE, GATEWAY_URL, makeContext, openBrowser, signIn, sleep, startGateway, CONTRACT_VERSION, REFERENCE_URL, REFERENCE_PORT } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -45,9 +43,9 @@ const startRelay = (listenPort, targetPort) => new Promise((resolve, reject) => 
 });
 
 const preflight = async () => {
-  try { const r = await fetch(`${REFERENCE}/healthz`); if (!r.ok) throw new Error(`status ${r.status}`); } catch (e) { throw new Error(`the Twenty server does not answer at ${REFERENCE}: ${e.message}`); }
-  const free = await new Promise((r) => { const s = net.connect(GATEWAY_PORT, '127.0.0.1'); s.on('connect', () => { s.destroy(); r(false); }); s.on('error', () => r(true)); });
-  if (!free) throw new Error(`port ${GATEWAY_PORT} is not free`);
+  try { const r = await fetch(`${REFERENCE_URL}/healthz`); if (!r.ok) throw new Error(`status ${r.status}`); } catch (e) { throw new Error(`the Twenty server does not answer at ${REFERENCE_URL}: ${e.message}`); }
+  const free = await new Promise((r) => { const s = net.connect(3410, '127.0.0.1'); s.on('connect', () => { s.destroy(); r(false); }); s.on('error', () => r(true)); });
+  if (!free) throw new Error('port 3410 is not free');
 };
 
 const runSession = async (name) => {
@@ -59,7 +57,7 @@ const runSession = async (name) => {
   let gateway = null;
   let relay = null;
   if (MODE === 'proxy') gateway = await startGateway({ recordDir: tmpRec, logFile: path.join(REC_DIR, `${name}.gateway.log`) });
-  else relay = await startRelay(GATEWAY_PORT, Number(new URL(REFERENCE).port));
+  else relay = await startRelay(3410, REFERENCE_PORT);
   const b = await openBrowser();
   const steps = [];
   try {

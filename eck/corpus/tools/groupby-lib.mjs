@@ -6,11 +6,11 @@
 // mutation the tool's process ever sends is the sign-in / sign-out of a caller (inside perm-lib.mjs, not through `ask`).
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONTRACT_VERSION, ECK } from './lib.mjs';
+import { ECK, CONTRACT_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 
-export const OUT_ROOT = path.join(ECK, 'contract', CONTRACT_VERSION, 'group-by');
-export const SCHEMA_SDL = path.join(ECK, 'contract', CONTRACT_VERSION, 'schema', 'graphql.graphql');
+export const OUT_ROOT = path.join(CONTRACT_DIR, 'group-by');
+export const SCHEMA_SDL = path.join(CONTRACT_DIR, 'schema', 'graphql.graphql');
 
 // ---- the guard -----------------------------------------------------------------------------------------------------------------
 

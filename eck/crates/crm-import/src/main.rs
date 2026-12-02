@@ -121,8 +121,9 @@ async fn run(config: Config) -> Result<i32> {
     // The workspace state is imported in one language: the reference translates labels and names by
     // the request's `x-locale` (the data file says which).
     let api = if config.state || config.state_only {
-        require_eck(&config.eck)?;
-        api.with_locale(&StateFiles::load(&config.eck)?.config.locale)
+        let release = config.release()?;
+        require_eck(&config.eck, &release)?;
+        api.with_locale(&StateFiles::load(&config.eck, &release)?.config.locale)
     } else {
         api
     };
@@ -244,8 +245,9 @@ async fn run_identity(config: &Config, api: &HttpApi) -> Result<i32> {
             .context("definitions.json has no workspaceId")?,
     )
     .map_err(|_| anyhow::anyhow!("the workspace id of definitions.json is not an id"))?;
-    require_eck(&config.eck)?;
-    let reference = StateFiles::load(&config.eck)?.config.reference;
+    let release = config.release()?;
+    require_eck(&config.eck, &release)?;
+    let reference = StateFiles::load(&config.eck, &release)?.config.reference;
     let store = StandaloneStore::open(
         &config.to,
         Options {
@@ -302,8 +304,9 @@ async fn run_state_only(config: &Config, api: &HttpApi) -> Result<i32> {
 
 /// The workspace state: imported, or with `--verify` compared with the store.
 async fn run_state(config: &Config, api: &HttpApi, store: &StandaloneStore) -> Result<i32> {
-    require_eck(&config.eck)?;
-    let files = StateFiles::load(&config.eck)?;
+    let release = config.release()?;
+    require_eck(&config.eck, &release)?;
+    let files = StateFiles::load(&config.eck, &release)?;
     if config.verify {
         let (fetch, verified) = verify_state(api, store, &files, true).await?;
         print!("{}", state_report(&fetch, None, Some(&verified)));

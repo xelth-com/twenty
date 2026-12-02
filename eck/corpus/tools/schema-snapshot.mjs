@@ -3,7 +3,6 @@
 // mutation, see ref-client.mjs).
 //
 //   node eck/corpus/tools/schema-snapshot.mjs --key-file <api key file> --out eck/contract/v2.59.3/schema [--per-minute 30]
-//   (the reference: ECK_REFERENCE, default http://127.0.0.1:3411; the release named in the report: ECK_CONTRACT_VERSION)
 //
 // Writes, in --out:
 //   <endpoint>.json            (compact JSON) the introspection answer (`data`) of the key; of the session if the key was refused
@@ -15,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CONTRACT_VERSION, DEMO_EMAIL, DEMO_PASSWORD } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, CONTRACT_VERSION } from './lib.mjs';
 import { keyOf, makeClient, signIn } from './ref-client.mjs';
 
 const args = process.argv.slice(2);

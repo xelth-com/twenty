@@ -12,7 +12,7 @@
 // Offline: committed files only. The recordings are not copied: the test reads each by its file.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION } from './lib.mjs';
 import { REC, TOOL, PARTS, readJson, recordings, planOrder, isMutation } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
@@ -59,7 +59,7 @@ for (const part of ['gestures', 'mutations', 'effects', 'events']) {
   }
   out[part] = items.map(({ key, ...rest }) => rest);
 }
-const text = `${JSON.stringify({ note: 'derived by eck/corpus/tools/derive-view-chains.mjs from contract/v2.59.3/view-writes/: do not edit, run it again', parts: out })}\n`;
+const text = `${JSON.stringify({ note: `derived by eck/corpus/tools/derive-view-chains.mjs from contract/${CONTRACT_VERSION}/view-writes/: do not edit, run it again`, parts: out })}\n`;
 const file = path.join(DIR, 'chains.json');
 if (WRITE) {
   fs.mkdirSync(DIR, { recursive: true });

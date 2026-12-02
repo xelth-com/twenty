@@ -5,7 +5,7 @@
 // `docs/upstream/12-sign-in-observed.md`, each named by its recorded case; the verdict of a case is `equal`,
 // `by design` (it differs, and the case says why: a decision of the WP-065 review), or `DIFFERENT`.
 //
-//   node eck/corpus/tools/sign-in-twin.mjs --phase main [--a http://127.0.0.1:3411 (default ECK_REFERENCE)] [--b http://127.0.0.1:3460]
+//   node eck/corpus/tools/sign-in-twin.mjs --phase main [--a http://127.0.0.1:3411] [--b http://127.0.0.1:3460]
 //        [--key-file <the reference's API key>] [--b-key-file <our API key>] [--scratch <dir>] [--report <file.json>]
 //   node eck/corpus/tools/sign-in-twin.mjs --phase late --scratch <dir>     (at least 15.5 minutes after `main`: the login token that was held)
 //   node eck/corpus/tools/sign-in-twin.mjs --phase throttle                 (B only: the sign-in throttle)
@@ -17,12 +17,13 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DEMO_EMAIL, DEMO_PASSWORD, REFERENCE, REFERENCE_HOST, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, sleep, REFERENCE_URL } from './lib.mjs';
+import { closeSessions, cookieOf, notApplicable, openSession, sidesWithoutRefresh, summaryLine } from './sign-in-twin-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const PHASE = opt('phase', 'main');
-const A_URL = new URL(opt('a', REFERENCE));
+const A_URL = new URL(opt('a', REFERENCE_URL));
 const B_URL = new URL(opt('b', 'http://127.0.0.1:3460'));
 const SCRATCH = opt('scratch', '');
 const REPORT = opt('report', '');
@@ -30,10 +31,10 @@ const A_KEY = opt('key-file', '') ? fs.readFileSync(opt('key-file', ''), 'utf8')
 const B_KEY = opt('b-key-file', '') ? fs.readFileSync(opt('b-key-file', ''), 'utf8').trim() : '';
 
 const SIDES = {
-  A: { name: 'A', url: A_URL, host: REFERENCE_HOST, origin: `http://${REFERENCE_HOST}`, paced: true },
+  A: { name: 'A', url: A_URL, host: 'localhost:3410', origin: 'http://localhost:3410', paced: true },
   B: { name: 'B', url: B_URL, host: B_URL.host, origin: `http://${B_URL.host}`, paced: false },
 };
-const OTHER_ORIGIN = { A: `http://other.${REFERENCE_HOST}`, B: 'http://other.localhost:3460' };
+const OTHER_ORIGIN = { A: 'http://other.localhost:3410', B: 'http://other.localhost:3460' };
 const FAKE_SESSION = `sess_${'A'.repeat(43)}`;
 
 // ---- the budget of A -------------------------------------------------------------------------------------------------
@@ -97,22 +98,14 @@ const Q = {
 const op = (name, query, variables = {}) => ({ operationName: name, query, variables });
 
 const sessionHeaders = (side, cookieValue, extra = {}) => ({ cookie: `twenty-session=${cookieValue}`, 'x-twenty-session-cookie': '1', origin: side.origin, ...extra });
-const cookieOf = (r) => {
-  for (const line of [r.headers['set-cookie'] ?? []].flat()) { const [pair] = line.split(';'); const i = pair.indexOf('='); if (pair.slice(0, i) === 'twenty-session' && pair.slice(i + 1)) return pair.slice(i + 1); }
-  return null;
-};
 
-/** login + exchange; returns the session's secrets (in memory only). */
-const signIn = async (side, { email = DEMO_EMAIL, password = DEMO_PASSWORD, origin = side.origin } = {}) => {
-  const a = await send(side, { route: '/metadata', body: op('GetLoginTokenFromCredentials', Q.login, { email, password, origin }), headers: { 'x-twenty-session-cookie': '1' } });
-  const loginToken = a.json?.data?.getLoginTokenFromCredentials?.loginToken?.token;
-  if (!loginToken) throw new Error(`${side.name}: sign-in refused: ${a.json?.errors?.[0]?.extensions?.code}/${a.json?.errors?.[0]?.message}`);
-  const b = await send(side, { route: '/metadata', body: op('getAuthTokensFromLoginToken', Q.exchange, { loginToken, origin }), headers: { 'x-twenty-session-cookie': '1' } });
-  const tokens = b.json?.data?.getAuthTokensFromLoginToken?.tokens;
-  const cookie = cookieOf(b);
-  if (!tokens || !cookie) throw new Error(`${side.name}: exchange refused: ${b.json?.errors?.[0]?.message}`);
-  return { cookie, access: tokens.accessOrWorkspaceAgnosticToken.token, refresh: tokens.refreshToken.token, loginToken, login: a, exchange: b };
-};
+/** login + exchange; returns the session's secrets (in memory only). A session of A is on `openOnA` the moment it has a cookie. */
+const signIn = async (side, { email = DEMO_EMAIL, password = DEMO_PASSWORD, origin = side.origin } = {}) => openSession({
+  name: side.name,
+  login: () => send(side, { route: '/metadata', body: op('GetLoginTokenFromCredentials', Q.login, { email, password, origin }), headers: { 'x-twenty-session-cookie': '1' } }),
+  exchange: (loginToken) => send(side, { route: '/metadata', body: op('getAuthTokensFromLoginToken', Q.exchange, { loginToken, origin }), headers: { 'x-twenty-session-cookie': '1' } }),
+  onOpen: side.paced ? (session) => openOnA.push(session) : undefined,
+});
 
 // ---- redaction and comparison --------------------------------------------------------------------------------------
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -194,13 +187,17 @@ const twin = async (id, title, make, opts) => {
 };
 
 const signedOut = new Set(); // sessions of A still open, to be signed out at the end
-const openOnA = [];
-const closeAll = async () => {
-  for (const s of openOnA) {
-    try { await send(SIDES.A, { route: '/metadata', headers: sessionHeaders(SIDES.A, s.cookie), body: op('SignOut', Q.signOut) }); } catch { /* best effort */ }
-  }
-  openOnA.length = 0;
+/** True when the exchange of both sides gave a refresh token; otherwise the case is reported "not applicable to this release". */
+const needsRefreshToken = (id, title, sessions) => {
+  const without = sidesWithoutRefresh(sessions);
+  if (without.length === 0) return true;
+  const result = notApplicable(id, title, `the exchange gave no refresh token on ${without.join(' and ')}`);
+  results.push(result);
+  console.log(`n/a      ${id.padEnd(5)} ${title}  [${result.note}]`);
+  return false;
 };
+const openOnA = [];
+const closeAll = () => closeSessions(openOnA, (session) => send(SIDES.A, { route: '/metadata', headers: sessionHeaders(SIDES.A, session.cookie), body: op('SignOut', Q.signOut) }));
 
 // ---- the main phase ----------------------------------------------------------------------------------------------------------
 const main = async () => {
@@ -211,7 +208,7 @@ const main = async () => {
     { byDesign: 'the reference counts the two workspaces its server holds for this user (2); our store holds one (1): the importing key cannot see the other, and the answer is never made up' });
   await twin('03', 'CheckUserExists, no such member', (s) => ({ route: '/metadata', headers: { 'x-twenty-session-cookie': '1' }, body: op('CheckUserExists', Q.checkUser, { email: 'nobody.wp065b@apple.dev' }) }));
   // 04 / 05: the good path
-  for (const side of [SIDES.A, SIDES.B]) { S[side.name] = await signIn(side); if (side.paced) openOnA.push(S.A); }
+  for (const side of [SIDES.A, SIDES.B]) S[side.name] = await signIn(side);
   compare('04', 'getLoginTokenFromCredentials', S.A.login, S.B.login);
   compare('05', 'getAuthTokensFromLoginToken (the cookie, the tokens, their lifetimes)', S.A.exchange, S.B.exchange);
   const cookieFor = (side) => S[side.name].cookie;
@@ -263,7 +260,6 @@ const main = async () => {
   // 24: a login token used twice
   const second = {};
   for (const side of [SIDES.A, SIDES.B]) second[side.name] = await signIn(side);
-  openOnA.push(second.A);
   await twin('24', 'a login token used twice', (s) => ({ route: '/metadata', headers: { 'x-twenty-session-cookie': '1' }, body: op('getAuthTokensFromLoginToken', Q.exchange, { loginToken: second[s.name].loginToken, origin: s.origin }) }));
   // 82 / 83: garbage as a login token, an access token as a login token
   await twin('82', 'a garbage login token', (s) => ({ route: '/metadata', headers: { 'x-twenty-session-cookie': '1' }, body: op('getAuthTokensFromLoginToken', Q.exchange, { loginToken: 'garbage-login-token-xxxx', origin: s.origin }) }));
@@ -294,10 +290,12 @@ const main = async () => {
     fs.writeFileSync(path.join(SCRATCH, 'held-login-tokens.json'), JSON.stringify(held));
   }
   // renewToken: the reference opens a new session (and keeps accepting a refresh token after sign-out); we do not serve it
-  const [r33a] = await twin('33', 'renewToken', (s) => ({ route: '/metadata', headers: sessionHeaders(s, cookieFor(s)), body: op('RenewToken', Q.renew, { appToken: S[s.name].refresh }) }),
-    { byDesign: 'decision 3 of the review: renewToken is not served (refused by name); the reference opens a new session on every call' });
-  const renewed = cookieOf(r33a);
-  if (renewed) openOnA.push({ cookie: renewed });
+  if (needsRefreshToken('33', 'renewToken', S)) {
+    const [r33a] = await twin('33', 'renewToken', (s) => ({ route: '/metadata', headers: sessionHeaders(s, cookieFor(s)), body: op('RenewToken', Q.renew, { appToken: S[s.name].refresh }) }),
+      { byDesign: 'decision 3 of the review: renewToken is not served (refused by name); the reference opens a new session on every call' });
+    const renewed = cookieOf(r33a);
+    if (renewed) openOnA.push({ cookie: renewed });
+  }
   // 42 .. 49: sign-out, per session
   await twin('42', 'signOut by the cookie', (s) => ({ route: '/metadata', headers: sessionHeaders(s, second[s.name].cookie), body: op('SignOut', Q.signOut) }));
   await twin('43', 'the cookie after sign-out', (s) => ({ route: '/metadata', headers: sessionHeaders(s, second[s.name].cookie), body: op('GetCurrentUser', Q.getCurrentUser) }));
@@ -308,8 +306,12 @@ const main = async () => {
     { note: 'first-entry' });
   const fourth = {};
   for (const side of [SIDES.A, SIDES.B]) fourth[side.name] = await signIn(side);
-  openOnA.push(fourth.A);
-  await twin('48', 'signOut with a refreshToken argument and the cookie', (s) => ({ route: '/metadata', headers: sessionHeaders(s, fourth[s.name].cookie), body: op('SignOut', Q.signOut, { refreshToken: fourth[s.name].refresh }) }));
+  if (needsRefreshToken('48', 'signOut with a refreshToken argument and the cookie', fourth)) {
+    await twin('48', 'signOut with a refreshToken argument and the cookie', (s) => ({ route: '/metadata', headers: sessionHeaders(s, fourth[s.name].cookie), body: op('SignOut', Q.signOut, { refreshToken: fourth[s.name].refresh }) }));
+  } else {
+    // the case is not run, the session it would have closed still is (A's by closeAll)
+    await send(SIDES.B, { route: '/metadata', headers: sessionHeaders(SIDES.B, fourth.B.cookie), body: op('SignOut', Q.signOut) });
+  }
   // API keys: the reference's own key against one of ours (the key is the file's; ours was issued by `eck-crm key issue`)
   if (A_KEY && B_KEY) {
     await twin('55', 'an API key on /graphql', (s) => ({ route: '/graphql', headers: { authorization: `Bearer ${s.name === 'A' ? A_KEY : B_KEY}`, origin: s.origin }, body: op('People', Q.people) }),
@@ -362,6 +364,6 @@ try {
 }
 
 const count = (v) => results.filter((r) => r.verdict.startsWith(v)).length;
-console.log(`\ncases ${results.length}: equal ${results.filter((r) => r.verdict === 'equal' || r.verdict.startsWith('equal (')).length}, by design ${count('by design')}, DIFFERENT ${count('DIFFERENT')}; failed sign-ins sent to A in all: ${failed.count}`);
+console.log(`\n${summaryLine(results, failed.count)}`);
 if (REPORT) fs.writeFileSync(REPORT, `${JSON.stringify({ phase: PHASE, results, failedSignInsToA: failed.count }, null, 2)}\n`);
 process.exit(count('DIFFERENT') ? 1 : 0);

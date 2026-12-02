@@ -1,9 +1,9 @@
 // Writes eck/corpus/<version>/README.md from the step logs the recorder left in <rec-dir> (WP-007).
 //
-//   node eck/corpus/tools/readme.mjs [--version v2.59.3 (default ECK_CONTRACT_VERSION)] [--rec-dir <dir>]
+//   node eck/corpus/tools/readme.mjs [--version v2.59.3] [--rec-dir <dir>]
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONTRACT_VERSION, ECK, GATEWAY_URL, REFERENCE } from './lib.mjs';
+import { ECK, CONTRACT_VERSION } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -78,8 +78,8 @@ Found by replaying the corpus twice against the same stack, and fixed in \`eck/c
 ## Re-recording
 
 \`\`\`sh
-# the stock server answering at ${REFERENCE.replace('http://', '')}, configured with the public address http://localhost:3410;
-# the gateway's port (${new URL(GATEWAY_URL).port}) free; cargo build -p crm-gateway -p crm-difftest; Chrome installed
+# the stock server answering at 127.0.0.1:3411, configured with the public address http://localhost:3410;
+# port 3410 free; cargo build -p crm-gateway -p crm-difftest; Chrome installed
 export CARGO_TARGET_DIR=<where cargo builds>
 node eck/corpus/tools/record.mjs --rec-dir <dir outside the repo> [--only 03-record-pages]
 node eck/corpus/tools/readme.mjs --rec-dir <same dir>
