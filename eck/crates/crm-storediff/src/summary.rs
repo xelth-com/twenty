@@ -29,6 +29,12 @@ pub fn summary(report: &Report, only_differences: bool) -> String {
                 t.only_in_a,
                 t.only_in_b,
             ));
+            if t.common_order_kept == Some(false) {
+                out.push_str(
+                    "    the rows both hold are NOT in the same order
+",
+                );
+            }
             if t.changed > 0 {
                 out.push_str(&format!("    changed keys: {}\n", counts(&t.changed_keys)));
             }

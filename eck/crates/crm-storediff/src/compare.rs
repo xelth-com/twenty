@@ -91,6 +91,9 @@ pub struct TypeReport {
     pub only_in_b: usize,
     pub only_in_a_ids: Vec<String>,
     pub only_in_b_ids: Vec<String>,
+    /// For rows that carry `$ord` (view rows): whether the rows both stores hold come in the same order in both.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub common_order_kept: Option<bool>,
 }
 
 impl TypeReport {
@@ -287,11 +290,30 @@ fn compare_type(
         }
     }
 
+    report.common_order_kept = common_order_kept(rows_a, rows_b);
     report.only_in_a = left_a.len();
     report.only_in_b = left_b.len();
     report.only_in_a_ids = left_a.iter().take(5).map(|id| id.to_string()).collect();
     report.only_in_b_ids = left_b.iter().take(5).map(|id| id.to_string()).collect();
     report
+}
+
+fn common_order_kept(
+    rows_a: &BTreeMap<String, Value>,
+    rows_b: &BTreeMap<String, Value>,
+) -> Option<bool> {
+    let place = |row: &Value| row.get("$ord").and_then(Value::as_i64);
+    let mut common: Vec<(i64, i64)> = Vec::new();
+    for (id, row_a) in rows_a {
+        if let (Some(a), Some(b)) = (place(row_a), rows_b.get(id).and_then(place)) {
+            common.push((a, b));
+        }
+    }
+    if common.is_empty() {
+        return None;
+    }
+    common.sort();
+    Some(common.windows(2).all(|pair| pair[0].1 < pair[1].1))
 }
 
 type Matched<'a> = (
@@ -431,15 +453,33 @@ fn diff_paths(
             }
         }
         (Value::Array(list_a), Value::Array(list_b)) if depth > 0 => {
+            let texts_a: Vec<String> = list_a.iter().map(Value::to_string).collect();
+            let texts_b: Vec<String> = list_b.iter().map(Value::to_string).collect();
             if list_a.len() != list_b.len() {
+                // the elements both lists hold, in the order each shows them
+                let kept_a: Vec<&String> = texts_a.iter().filter(|t| texts_b.contains(t)).collect();
+                let kept_b: Vec<&String> = texts_b.iter().filter(|t| texts_a.contains(t)).collect();
+                let label = if kept_a == kept_b {
+                    "(length)"
+                } else {
+                    "(length and order)"
+                };
                 out.push((
-                    format!("{prefix}[] (length)"),
+                    format!("{prefix}[] {label}"),
                     Some(Value::from(list_a.len())),
                     Some(Value::from(list_b.len())),
                 ));
             } else {
-                for (x, y) in list_a.iter().zip(list_b) {
-                    diff_paths(x, y, &format!("{prefix}[]"), depth - 1, out);
+                let mut sorted_a = texts_a.clone();
+                let mut sorted_b = texts_b.clone();
+                sorted_a.sort();
+                sorted_b.sort();
+                if sorted_a == sorted_b {
+                    out.push((format!("{prefix}[] (order only)"), None, None));
+                } else {
+                    for (x, y) in list_a.iter().zip(list_b) {
+                        diff_paths(x, y, &format!("{prefix}[]"), depth - 1, out);
+                    }
                 }
             }
         }

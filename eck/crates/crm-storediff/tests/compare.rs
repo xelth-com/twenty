@@ -366,3 +366,78 @@ fn marks_are_compared_key_by_key_and_tables_by_row_count() {
         "record tables are reported per object"
     );
 }
+
+#[test]
+fn a_list_in_another_order_or_with_other_members_is_told_apart() {
+    let (mut a, mut b) = pair();
+    entity(
+        &mut a,
+        "Object",
+        "o1",
+        json!({"id": "o1", "fieldsList": ["x", "y", "z"], "indexes": ["i", "j"], "tags": ["p", "q"]}),
+    );
+    entity(
+        &mut b,
+        "Object",
+        "o1",
+        json!({"id": "o1", "fieldsList": ["z", "x", "y"], "indexes": ["i", "j", "k"], "tags": ["q"]}),
+    );
+    entity(
+        &mut a,
+        "Object",
+        "o2",
+        json!({"id": "o2", "fieldsList": ["a", "b", "c"]}),
+    );
+    entity(
+        &mut b,
+        "Object",
+        "o2",
+        json!({"id": "o2", "fieldsList": ["c", "a"]}),
+    );
+    let report = compare(&a, &b, &options());
+    let object = &report.parts[PART_STATE_ENTITIES]["Object"];
+    assert_eq!(object.changed_keys["fieldsList[] (order only)"], 1);
+    assert_eq!(
+        object.changed_keys["indexes[] (length)"], 1,
+        "a member added behind the others"
+    );
+    assert_eq!(
+        object.changed_keys["tags[] (length)"], 1,
+        "a member removed"
+    );
+    assert_eq!(
+        object.changed_keys["fieldsList[] (length and order)"], 1,
+        "a member removed and the rest moved"
+    );
+}
+
+#[test]
+fn view_rows_that_swapped_places_are_told() {
+    let (mut a, mut b) = pair();
+    for (id, ord_a, ord_b) in [("v1", 1, 2), ("v2", 2, 1), ("v3", 3, 3)] {
+        a.put(PART_VIEW_ROWS, "view", id, json!({"id": id, "$ord": ord_a}));
+        b.put(PART_VIEW_ROWS, "view", id, json!({"id": id, "$ord": ord_b}));
+    }
+    // a row only B holds does not count, and a type with no `$ord` has no answer
+    b.put(PART_VIEW_ROWS, "view", "v4", json!({"id": "v4", "$ord": 0}));
+    entity(&mut a, "Skill", "s", json!({"id": "s"}));
+    entity(&mut b, "Skill", "s", json!({"id": "s"}));
+    let report = compare(&a, &b, &options());
+    assert_eq!(
+        report.parts[PART_VIEW_ROWS]["view"].common_order_kept,
+        Some(false)
+    );
+    assert_eq!(
+        report.parts[PART_STATE_ENTITIES]["Skill"].common_order_kept,
+        None
+    );
+    let (mut c, mut d) = pair();
+    for (id, ord_a, ord_b) in [("v1", 1, 5), ("v2", 2, 6)] {
+        c.put(PART_VIEW_ROWS, "view", id, json!({"id": id, "$ord": ord_a}));
+        d.put(PART_VIEW_ROWS, "view", id, json!({"id": id, "$ord": ord_b}));
+    }
+    assert_eq!(
+        compare(&c, &d, &options()).parts[PART_VIEW_ROWS]["view"].common_order_kept,
+        Some(true)
+    );
+}

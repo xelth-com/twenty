@@ -5,7 +5,8 @@ use crm_storediff::{compare, load_dir, summary, Options};
 
 const USAGE: &str = "usage: crm-storediff --a <dir> --b <dir> --out <report.json> [--summary <file>] [--examples 2] [--depth 3] [--all]
   <dir>: a COPY of a store directory made by crm-import (it holds `store/` and `definitions.json`); the engine may write to what it opens
-  --out: the JSON report; --summary: the text (default: next to --out); --all: list the types that are equal too";
+  --out: the JSON report; --summary: the text (default: next to --out); --all: list the types that are equal too
+  --dump <part>/<type> (marks/<name> for a mark): also write every row of that type of both stores to <out>.<part>.<type>.json (for reading by hand; repeatable)";
 
 struct Arguments {
     a: PathBuf,
@@ -15,6 +16,7 @@ struct Arguments {
     examples: usize,
     depth: usize,
     all: bool,
+    dump: Vec<String>,
 }
 
 fn parse(args: &[String]) -> Result<Arguments> {
@@ -25,6 +27,7 @@ fn parse(args: &[String]) -> Result<Arguments> {
     let mut examples = 2;
     let mut depth = 3;
     let mut all = false;
+    let mut dump = Vec::new();
     let mut iter = args.iter();
     while let Some(flag) = iter.next() {
         let mut value = |name: &str| -> Result<String> {
@@ -40,6 +43,7 @@ fn parse(args: &[String]) -> Result<Arguments> {
             "--examples" => examples = value("--examples")?.parse().context("--examples")?,
             "--depth" => depth = value("--depth")?.parse().context("--depth")?,
             "--all" => all = true,
+            "--dump" => dump.push(value("--dump")?),
             other => return Err(anyhow!("unknown argument {other}\n{USAGE}")),
         }
     }
@@ -51,6 +55,7 @@ fn parse(args: &[String]) -> Result<Arguments> {
         examples,
         depth,
         all,
+        dump,
     })
 }
 
@@ -75,14 +80,40 @@ fn main() -> Result<()> {
 async fn run(arguments: Arguments) -> Result<()> {
     let a = load_dir(&arguments.a, "A").await?;
     let b = load_dir(&arguments.b, "B").await?;
-    let mut options = Options::default();
-    options.examples = arguments.examples;
-    options.depth = arguments.depth;
-    options.content_keys = crm_storediff::default_content_keys();
+    let options = Options {
+        examples: arguments.examples,
+        depth: arguments.depth,
+        content_keys: crm_storediff::default_content_keys(),
+        ..Options::default()
+    };
     let report = compare(&a, &b, &options);
     std::fs::write(&arguments.out, serde_json::to_string_pretty(&report)?)
         .with_context(|| format!("writing {}", arguments.out.display()))?;
     let text = summary(&report, !arguments.all);
+    for spec in &arguments.dump {
+        let (part, ty) = spec
+            .split_once('/')
+            .ok_or_else(|| anyhow!("--dump {spec}: expected <part>/<type>"))?;
+        let path =
+            arguments
+                .out
+                .with_extension(format!("{}.{}.json", part, ty.replace([':', '/'], "_")));
+        let document = if part == "marks" {
+            serde_json::json!({"a": a.marks.get(ty), "b": b.marks.get(ty)})
+        } else {
+            let rows = |snapshot: &crm_storediff::Snapshot| {
+                snapshot
+                    .parts
+                    .get(part)
+                    .and_then(|types| types.get(ty))
+                    .cloned()
+                    .unwrap_or_default()
+            };
+            serde_json::json!({"a": rows(&a), "b": rows(&b)})
+        };
+        std::fs::write(&path, serde_json::to_string_pretty(&document)?)
+            .with_context(|| format!("writing {}", path.display()))?;
+    }
     let summary_path = arguments
         .summary
         .unwrap_or_else(|| arguments.out.with_extension("txt"));
