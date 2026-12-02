@@ -23,8 +23,10 @@ use crate::norm::{EntityKey, State};
 use crate::StateError;
 
 /// The format of the stored state. Format 1 (no number was stored) kept the six view types as entities and
-/// `collectionHashes` inside the `minimalMetadata` root; it is not read any more.
-pub const STATE_FORMAT: u32 = 2;
+/// `collectionHashes` inside the `minimalMetadata` root; it is not read any more. Format 2 held the view rows of v2.59.3 (`visibility`,
+/// `deletedAt`); format 3 holds those of v2.65.1 (`crm_views::rows`) and is imported from a v2.65.1 reference. A store of format 2 is
+/// not read: it is imported again until the migration in place (WP-071 stage 2b) is built.
+pub const STATE_FORMAT: u32 = 3;
 
 /// The six kinds of rows, in the order the rows are listed.
 pub const KINDS: [Kind; 6] = [
@@ -94,7 +96,7 @@ fn skeleton(kind: Kind) -> Value {
     match kind {
         Kind::View => {
             json!({"id": "", "name": "", "objectMetadataId": "", "type": "", "icon": "", "position": 0,
-            "isCompact": false, "shouldHideEmptyGroups": false, "shouldDisplayGroupsAsTabs": false, "groupLoadLimit": 0, "visibility": ""})
+            "isCompact": false, "shouldHideEmptyGroups": false, "shouldDisplayGroupsAsTabs": false, "groupLoadLimit": 0, "isPrivate": false})
         }
         Kind::ViewField => {
             json!({"id": "", "viewId": "", "fieldMetadataId": "", "isVisible": false, "isCanonical": false, "position": 0, "size": 0})
@@ -790,7 +792,7 @@ impl State {
     pub fn from_stored(stored: StoredState) -> Result<State, StateError> {
         if stored.format != STATE_FORMAT {
             return Err(StateError::Stored(format!(
-                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only)",
+                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a v2.65.1 reference; the migration of a store in place is not built yet (WP-071 stage 2b)",
                 stored.format
             )));
         }

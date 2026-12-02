@@ -218,6 +218,14 @@ fn the_rows_as_the_store_keeps_them() {
         e.contains("format 1") && e.contains("import the state again"),
         "{e}"
     );
+    // a store of format 2 (the view rows of v2.59.3) is not read either: refused by name, the message says to import again
+    let mut old = stored.clone();
+    old.format = 2;
+    let e = State::from_stored(old).unwrap_err().to_string();
+    assert!(
+        e.contains("format 2") && e.contains("format 3") && e.contains("import the state again"),
+        "{e}"
+    );
     // rows that do not fit are refused, never filled in
     let mut bad = stored.clone();
     bad.view_rows[0].text = "{\"id\":1}".into();
@@ -400,7 +408,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         .into_iter()
         .find_map(|h| match &h.row {
             Row::View(v)
-                if v.key.is_none() && v.view_type == "TABLE" && v.visibility == "WORKSPACE" =>
+                if v.key.is_none() && v.view_type == "TABLE" && !v.is_private =>
             {
                 Some(v.id.clone())
             }

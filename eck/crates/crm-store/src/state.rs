@@ -364,11 +364,12 @@ pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), S
     }
     let (hashes, mut control) = match rows_of(4).first() {
         Some(row) => control_from_text(&row_text(row, "text")?).map_err(StoreError::Unavailable)?,
-        // a state of format 2 always has its control (written with every import and every write): one without it is damaged
+        // a state of the current format always has its control (written with every import and every write): one without it is damaged
         None if mark.format == crm_state::viewstate::STATE_FORMAT => {
-            return Err(StoreError::Unavailable(
-                "the stored state of format 2 has no control record (crm_state_control:current): it is damaged; import it again".into(),
-            ))
+            return Err(StoreError::Unavailable(format!(
+                "the stored state of format {} has no control record (crm_state_control:current): it is damaged; import it again",
+                mark.format
+            )))
         }
         None => (Vec::new(), StoredControl::default()),
     };
@@ -495,7 +496,7 @@ mod tests {
 
     fn mark() -> StateMark {
         StateMark {
-            format: 2,
+            format: 3,
             revision: 3,
             view_rows: 756,
             generation: "g1".into(),
