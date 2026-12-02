@@ -6,6 +6,7 @@ use crm_storediff::{compare, load_dir, summary, Options};
 const USAGE: &str = "usage: crm-storediff --a <dir> --b <dir> --out <report.json> [--summary <file>] [--examples 2] [--depth 3] [--all]
   <dir>: a COPY of a store directory made by crm-import (it holds `store/` and `definitions.json`); the engine may write to what it opens
   --out: the JSON report; --summary: the text (default: next to --out); --all: list the types that are equal too
+  --a-label / --b-label: how the report names the two stores (default A and B)
   --dump <part>/<type> (marks/<name> for a mark): also write every row of that type of both stores to <out>.<part>.<type>.json (for reading by hand; repeatable)";
 
 struct Arguments {
@@ -17,6 +18,8 @@ struct Arguments {
     depth: usize,
     all: bool,
     dump: Vec<String>,
+    a_label: String,
+    b_label: String,
 }
 
 fn parse(args: &[String]) -> Result<Arguments> {
@@ -28,6 +31,8 @@ fn parse(args: &[String]) -> Result<Arguments> {
     let mut depth = 3;
     let mut all = false;
     let mut dump = Vec::new();
+    let mut a_label = "A".to_string();
+    let mut b_label = "B".to_string();
     let mut iter = args.iter();
     while let Some(flag) = iter.next() {
         let mut value = |name: &str| -> Result<String> {
@@ -44,6 +49,8 @@ fn parse(args: &[String]) -> Result<Arguments> {
             "--depth" => depth = value("--depth")?.parse().context("--depth")?,
             "--all" => all = true,
             "--dump" => dump.push(value("--dump")?),
+            "--a-label" => a_label = value("--a-label")?,
+            "--b-label" => b_label = value("--b-label")?,
             other => return Err(anyhow!("unknown argument {other}\n{USAGE}")),
         }
     }
@@ -56,6 +63,8 @@ fn parse(args: &[String]) -> Result<Arguments> {
         depth,
         all,
         dump,
+        a_label,
+        b_label,
     })
 }
 
@@ -78,8 +87,8 @@ fn main() -> Result<()> {
 }
 
 async fn run(arguments: Arguments) -> Result<()> {
-    let a = load_dir(&arguments.a, "A").await?;
-    let b = load_dir(&arguments.b, "B").await?;
+    let a = load_dir(&arguments.a, &arguments.a_label).await?;
+    let b = load_dir(&arguments.b, &arguments.b_label).await?;
     let options = Options {
         examples: arguments.examples,
         depth: arguments.depth,
