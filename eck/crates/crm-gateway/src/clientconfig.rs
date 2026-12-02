@@ -14,7 +14,7 @@ use crate::identity::normalise_origin;
 
 /// The contract version this gateway serves: the reference's release (the data files and the schema snapshot it is built
 /// with are of it). `compat/workspace-state.json` says `Twenty v2.59.3`; a test holds the two together.
-pub const APP_VERSION: &str = "v2.59.3";
+pub const APP_VERSION: &str = crate::release::RELEASE;
 
 /// What the configuration depends on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -107,7 +107,7 @@ mod tests {
     use super::*;
 
     fn reference() -> Value {
-        serde_json::from_str(include_str!("../../../contract/v2.59.3/client-config.json"))
+        serde_json::from_str(crate::release::contract_text!("client-config.json"))
             .expect("the committed reference body is JSON")
     }
 

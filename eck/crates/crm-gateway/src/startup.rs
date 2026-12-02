@@ -26,6 +26,7 @@ use tracing::{info, warn};
 use crate::identity::project::project_held;
 use crate::identity::Authenticated;
 use crate::native::{refusal, Native, Verdict};
+use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
@@ -63,19 +64,66 @@ pub const ENV_STREAMS_TOTAL: &str = "ECK_CRM_STREAMS_TOTAL";
 
 /// The parts of `currentWorkspace` the state holds, as the data file lists them, with the query of each.
 const WORKSPACE_PARTS: [(&str, &str); 13] = [
-    ("scalars", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-scalars.graphql")),
-    ("workspaceUrls", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-workspaceUrls.graphql")),
-    ("featureFlags", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-featureFlags.graphql")),
-    ("iframeMediaPermissions", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-iframeMediaPermissions.graphql")),
-    ("aiChatAssistantProfile", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-aiChatAssistantProfile.graphql")),
-    ("aiDataPolicy", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-aiDataPolicy.graphql")),
-    ("defaultRole", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-defaultRole.graphql")),
-    ("workspaceCustomApplication", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-workspaceCustomApplication.graphql")),
-    ("installedApplications", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-installedApplications.graphql")),
-    ("billingCustomer", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingCustomer.graphql")),
-    ("billingSubscriptions", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingSubscriptions.graphql")),
-    ("currentBillingSubscription", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-currentBillingSubscription.graphql")),
-    ("billingEntitlements", include_str!("../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-billingEntitlements.graphql")),
+    (
+        "scalars",
+        contract_text!("schema/full-selection/currentWorkspace.part-scalars.graphql"),
+    ),
+    (
+        "workspaceUrls",
+        contract_text!("schema/full-selection/currentWorkspace.part-workspaceUrls.graphql"),
+    ),
+    (
+        "featureFlags",
+        contract_text!("schema/full-selection/currentWorkspace.part-featureFlags.graphql"),
+    ),
+    (
+        "iframeMediaPermissions",
+        contract_text!(
+            "schema/full-selection/currentWorkspace.part-iframeMediaPermissions.graphql"
+        ),
+    ),
+    (
+        "aiChatAssistantProfile",
+        contract_text!(
+            "schema/full-selection/currentWorkspace.part-aiChatAssistantProfile.graphql"
+        ),
+    ),
+    (
+        "aiDataPolicy",
+        contract_text!("schema/full-selection/currentWorkspace.part-aiDataPolicy.graphql"),
+    ),
+    (
+        "defaultRole",
+        contract_text!("schema/full-selection/currentWorkspace.part-defaultRole.graphql"),
+    ),
+    (
+        "workspaceCustomApplication",
+        contract_text!(
+            "schema/full-selection/currentWorkspace.part-workspaceCustomApplication.graphql"
+        ),
+    ),
+    (
+        "installedApplications",
+        contract_text!("schema/full-selection/currentWorkspace.part-installedApplications.graphql"),
+    ),
+    (
+        "billingCustomer",
+        contract_text!("schema/full-selection/currentWorkspace.part-billingCustomer.graphql"),
+    ),
+    (
+        "billingSubscriptions",
+        contract_text!("schema/full-selection/currentWorkspace.part-billingSubscriptions.graphql"),
+    ),
+    (
+        "currentBillingSubscription",
+        contract_text!(
+            "schema/full-selection/currentWorkspace.part-currentBillingSubscription.graphql"
+        ),
+    ),
+    (
+        "billingEntitlements",
+        contract_text!("schema/full-selection/currentWorkspace.part-billingEntitlements.graphql"),
+    ),
 ];
 
 /// What `crm-perm` reads of the roles, the flag catalogue and the objects: asked of the stored state.
