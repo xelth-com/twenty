@@ -56,19 +56,32 @@ fn every_recorded_answer_round_trips_exactly() {
         }
     }
     println!("lists compared as sets: {set_lists}");
+    println!(
+        "view rows {:?}, hashes {}, ViewFieldGroup {:?}",
+        [
+            crm_views::rows::Kind::View,
+            crm_views::rows::Kind::ViewField,
+            crm_views::rows::Kind::ViewFilter,
+            crm_views::rows::Kind::ViewFilterGroup,
+            crm_views::rows::Kind::ViewSort,
+            crm_views::rows::Kind::ViewGroup
+        ]
+        .map(|k| state.views.of_kind(k).len()),
+        state.hashes.len(),
+        counts.get("ViewFieldGroup")
+    );
     assert!(bad.is_empty(), "not equal: {bad:#?}");
 
     assert_eq!(
         runs.len(),
-        104,
-        "answers (91, and the 13 parts of currentWorkspace)"
+        105,
+        "answers (92, and the 13 parts of currentWorkspace)"
     );
     assert_eq!(fields.len(), 56, "root fields");
-    // WP-064 stage 2a: the six view types and MinimalView (79 + 663 + 2 + 12 + 79 = 835 entities) are rows now, not
-    // entities (4686 - 835), and the 19 roots that list them (getViews, getView x3, getViewFields x3, getViewField x3,
-    // getViewFilters, getViewFilter x2, getViewFilterGroups, getViewSorts, getViewGroups, getViewGroup x3) are derived from
-    // the rows (92 - 19). No answer changed: the loop above is the proof.
-    assert_eq!(entities, 3851, "entities (the workspace is one)");
+    // WP-064 stage 2a: the six view types and MinimalView are rows, not entities, and the roots that list them (getViews, getView,
+    // getViewFields, ...) are derived from the rows. No answer changed: the loop above is the proof. The numbers are those of the
+    // v2.65.1 answers (WP-071 stage 2a).
+    assert_eq!(entities, 4831, "entities (the workspace is one)");
     assert_eq!(state.roots.len(), 73, "roots");
     for t in [
         "View",
@@ -92,21 +105,21 @@ fn every_recorded_answer_round_trips_exactly() {
             held(Kind::ViewSort),
             held(Kind::ViewGroup)
         ),
-        (79, 663, 2, 0, 0, 12),
+        (87, 672, 8, 0, 0, 12),
         "rows"
     );
-    assert_eq!(state.hashes.len(), 43, "stored collection hash tokens");
+    assert_eq!(state.hashes.len(), 40, "stored collection hash tokens");
     assert_eq!(state.revision, 0);
     assert_eq!(counts.get("WorkspaceMember"), Some(&1005));
-    assert_eq!(counts.get("Field"), Some(&846));
-    assert_eq!(counts.get("ViewFieldGroup"), Some(&38));
-    assert_eq!(counts.get("ApplicationContentItem"), Some(&615));
-    assert_eq!(counts.get("PageLayoutWidget"), Some(&257));
-    assert_eq!(counts.get("IndexField"), Some(&224));
-    assert_eq!(counts.get("Index"), Some(&191));
-    assert_eq!(counts.get("PageLayoutTab"), Some(&159));
-    assert_eq!(counts.get("CommandMenuItem"), Some(&132));
-    assert_eq!(counts.get("PageLayout"), Some(&84));
+    assert_eq!(counts.get("Field"), Some(&808));
+    assert_eq!(counts.get("ViewFieldGroup"), Some(&36));
+    assert_eq!(counts.get("ApplicationContentItem"), Some(&1659));
+    assert_eq!(counts.get("PageLayoutWidget"), Some(&255));
+    assert_eq!(counts.get("IndexField"), Some(&213));
+    assert_eq!(counts.get("Index"), Some(&184));
+    assert_eq!(counts.get("PageLayoutTab"), Some(&154));
+    assert_eq!(counts.get("CommandMenuItem"), Some(&128));
+    assert_eq!(counts.get("PageLayout"), Some(&80));
 
     // The one disagreement of the committed answers: the resolver of `ApiKey.role` and of
     // `getApiKeyRoles` does not load a role's permission lists (null), `getRoles` does (lists). Three
@@ -146,7 +159,7 @@ fn every_recorded_answer_round_trips_exactly() {
         }
     }
     // WP-066: the same kind of difference once more, between `findManyApplications` and the applications inside
-    // `currentWorkspace`: seven fields of three applications are null on one side and a value on the other.
+    // `currentWorkspace`: ten fields of three applications are null on one side and a value on the other.
     for (id, field, second) in [
         (
             "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
@@ -157,6 +170,21 @@ fn every_recorded_answer_round_trips_exactly() {
             "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
             "defaultRoleId",
             "currentWorkspace/workspaceCustomApplication",
+        ),
+        (
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+            "requestedRoleId",
+            "currentWorkspace/workspaceCustomApplication",
+        ),
+        (
+            "d0382887-5f00-4846-8b52-4678fe20d8bf",
+            "requestedRoleId",
+            "currentWorkspace/installedApplications",
+        ),
+        (
+            "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+            "requestedRoleId",
+            "currentWorkspace/installedApplications",
         ),
         (
             "c2a8c66c-6085-41e3-a809-38b0d6dc515a",

@@ -679,7 +679,7 @@ mod tests {
     fn the_json_scalar_takes_any_json_value_and_a_string_does_not() {
         let schema = Schema::from_introspection(
             &serde_json::from_str::<Value>(include_str!(
-                "../../../contract/v2.59.3/schema/metadata.json"
+                "../../../contract/v2.65.1/schema/metadata.json"
             ))
             .unwrap(),
         )

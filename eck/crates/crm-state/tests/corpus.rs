@@ -106,7 +106,7 @@ fn the_corpus_reads_of_workspace_state() {
         "05-kanban-and-groups",
     ] {
         let text =
-            fs::read_to_string(common::eck().join(format!("corpus/v2.59.3/{session}.jsonl")))
+            fs::read_to_string(common::eck().join(format!("corpus/{}/{session}.jsonl", common::release())))
                 .unwrap();
         for line in text.lines() {
             let rec: Value = serde_json::from_str(line).unwrap();
@@ -219,28 +219,28 @@ fn the_corpus_reads_of_workspace_state() {
     println!("differing paths: {drift:?}");
     println!("lists compared as sets : {set_lists}");
 
-    assert_eq!((read, equal, refused, different), (93, 65, 18, 10));
-    // The ten differences are drift between two recordings of the same reference, not defects. The
-    // corpus README: sessions 02 and 05 edit views and edit them back (`UpdateViewField` shows and hides
-    // columns; `UpdateView` changes the kanban's grouping field and back), and a view edited back is not
-    // the view as found - the `updatedAt` of the edited view fields moved (4 per request), and the
-    // groups of the changed kanban were created again with new ids and times (5 groups, 3 values each),
-    // and with them the hashes of three metadata collections (3 per request). The answers the state is
-    // built from were recorded after all five sessions, so they carry the later values. Nothing else
-    // differs, in 93 requests.
-    let expected: BTreeMap<String, usize> = [
-        ("/data/getViews/*/viewFields/*/updatedAt".to_string(), 4 * 5),
-        ("/data/getViews/*/viewGroups/*/id".to_string(), 5 * 5),
-        ("/data/getViews/*/viewGroups/*/createdAt".to_string(), 5 * 5),
-        ("/data/getViews/*/viewGroups/*/updatedAt".to_string(), 5 * 5),
-        (
-            "/data/minimalMetadata/collectionHashes/*/hash".to_string(),
-            3 * 5,
-        ),
+    assert_eq!((read, equal, refused, different), (93, 43, 18, 32));
+    // The 32 differences are drift between two stacks of one release, not defects (doc 17 section 1.1): the corpus was recorded on the
+    // clone that the v2.65.1 image upgraded, the answers the state is built from are the pinned stack's, whose own upgrade made the
+    // same things again - the ids and universal identifiers of the views and their rows (so the view lists no longer pair), the
+    // widgets' `updatedAt`, the command menu items' ids and the SDK checksum of `core`. The state replay against the live reference
+    // is the oracle (`native-state-replay.mjs`); here the operations that differ are pinned, and no other one may.
+    let differing: BTreeMap<&str, usize> = per_op
+        .iter()
+        .filter(|(_, t)| !t.different.is_empty())
+        .map(|(op, t)| (op.as_str(), t.different.len()))
+        .collect();
+    let expected: BTreeMap<&str, usize> = [
+        ("FindAllRecordPageLayouts", 5),
+        ("FindAllViews", 5),
+        ("FindManyCommandMenuItems", 5),
+        ("FindManyNavigationMenuItems", 5),
+        ("FindMinimalMetadata", 5),
+        ("GetApplicationSdkClientChecksums", 7),
     ]
     .into_iter()
     .collect();
-    assert_eq!(drift, expected);
+    assert_eq!(differing, expected);
     let refusals: BTreeMap<&str, usize> = [("argument-form", 13), ("not-imported", 5)]
         .into_iter()
         .collect();

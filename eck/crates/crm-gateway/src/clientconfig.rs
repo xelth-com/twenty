@@ -1,6 +1,6 @@
 //! The client configuration (`GET /client-config`, and the same body inside the application's page): **our server's**, not a
 //! copy of the reference's (WP-066, decision 4). One row per field of the reference's body
-//! (`contract/v2.59.3/client-config.json`, 38 fields, in its order): the value ours has, and why that is true of this
+//! (`contract/<release>/client-config.json`, in its order; v2.65.1 has one more field than the 38 rows here, see the test): the value ours has, and why that is true of this
 //! server. A field that names a capability this server does not have takes the disabled or absent value even where the
 //! reference says otherwise. The same rows are in `docs/notes/current-user.md`; the test below holds the names and the
 //! order to the reference's file.
@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use crate::identity::normalise_origin;
 
 /// The contract version this gateway serves: the reference's release (the data files and the schema snapshot it is built
-/// with are of it). `compat/workspace-state.json` says `Twenty v2.59.3`; a test holds the two together.
+/// with are of it). `compat/workspace-state.json` says `Twenty <release>`; a test holds the two together.
 pub const APP_VERSION: &str = crate::release::RELEASE;
 
 /// What the configuration depends on.
@@ -116,10 +116,19 @@ mod tests {
         let ours = ClientConfig::new("http://127.0.0.1:3480", false)
             .unwrap()
             .json();
-        let want: Vec<String> = reference().as_object().unwrap().keys().cloned().collect();
+        // v2.65.1 added `webPushVapidPublicKey` (a public key of the reference's push service): the row, and what this server says
+        // for it, is stage 3's (WP-071), so the reference's list less that one is what ours holds until then
+        let want: Vec<String> = reference()
+            .as_object()
+            .unwrap()
+            .keys()
+            .filter(|k| k.as_str() != "webPushVapidPublicKey")
+            .cloned()
+            .collect();
         let got: Vec<String> = ours.as_object().unwrap().keys().cloned().collect();
         assert_eq!(got, want);
         assert_eq!(got.len(), 38);
+        assert!(reference().get("webPushVapidPublicKey").is_some());
     }
 
     #[test]

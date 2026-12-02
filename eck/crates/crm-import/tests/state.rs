@@ -17,6 +17,14 @@ fn eck() -> PathBuf {
         .join("..")
 }
 
+/// The release the checkout serves (`eck/REFERENCE_VERSION`): the test reads its contract files and its corpus.
+fn release() -> String {
+    std::fs::read_to_string(eck().join("REFERENCE_VERSION"))
+        .unwrap()
+        .trim()
+        .to_string()
+}
+
 fn run<F>(body: F)
 where
     F: std::future::Future<Output = ()> + Send + 'static,
@@ -45,7 +53,7 @@ struct Recorded {
 impl Recorded {
     fn new(schema: crm_state::schema::Schema) -> Recorded {
         let text =
-            std::fs::read_to_string(eck().join("corpus/v2.59.3/01-navigation.jsonl")).unwrap();
+            std::fs::read_to_string(eck().join(format!("corpus/{}/01-navigation.jsonl", release()))).unwrap();
         let record: Value = text
             .lines()
             .filter(|l| l.contains("\"ObjectMetadataItems\""))
@@ -107,7 +115,7 @@ impl TwentyApi for Recorded {
                         .unwrap_or_default()
                 })
                 .unwrap_or_default();
-            let dir = eck().join("contract/v2.59.3/non-record-state");
+            let dir = eck().join(format!("contract/{}/non-record-state", release()));
             let read = |f: String| -> Value {
                 serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap()
             };
@@ -118,7 +126,7 @@ impl TwentyApi for Recorded {
             answer["data"]["currentWorkspace"]["id"] = id;
             return Ok(answer);
         }
-        let path = eck().join("contract/v2.59.3/non-record-state").join(file);
+        let path = eck().join(format!("contract/{}/non-record-state", release())).join(file);
         match std::fs::read_to_string(&path) {
             Ok(text) => Ok(serde_json::from_str(&text).unwrap()),
             Err(_) => Ok(json!({"data": {field: null}})),
@@ -129,7 +137,7 @@ impl TwentyApi for Recorded {
 #[test]
 fn the_state_is_imported_verified_and_imported_again_without_change() {
     run(async {
-        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
+        let files = StateFiles::load(&eck(), &release()).unwrap();
         let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
@@ -213,7 +221,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             .iter()
             .any(|l| l == "root objectRecordCounts"));
         let stored = read_state_rows(&store).await.unwrap();
-        assert_eq!(stored.format, 2);
+        assert_eq!(stored.format, crm_state::viewstate::STATE_FORMAT);
         let (entities, roots) = (stored.entities.clone(), stored.roots.clone());
         assert!(entities
             .iter()
@@ -227,7 +235,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             "the origin, never the path"
         );
         assert_eq!(mark.entities as usize, entities.len());
-        assert_eq!((mark.format, mark.revision), (2, 0));
+        assert_eq!((mark.format, mark.revision), (crm_state::viewstate::STATE_FORMAT, 0));
         assert_eq!(mark.view_rows as usize, stored.view_rows.len());
         assert!(!stored.view_rows.is_empty(), "the views are rows");
         assert!(stored
@@ -269,7 +277,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
 #[test]
 fn a_difference_is_found_by_verify() {
     run(async {
-        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
+        let files = StateFiles::load(&eck(), &release()).unwrap();
         let api = Recorded::new(files.schema.clone());
         let store = StandaloneStore::in_memory(Options::default())
             .await
@@ -385,7 +393,7 @@ fn rest_of(state: &crm_state::norm::State) -> std::collections::BTreeMap<String,
 #[test]
 fn the_rest_lists_are_read_page_by_page_and_agree() {
     run(async {
-        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
+        let files = StateFiles::load(&eck(), &release()).unwrap();
         let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
             .await
             .unwrap();
@@ -428,7 +436,7 @@ fn the_rest_lists_are_read_page_by_page_and_agree() {
 #[test]
 fn a_disagreement_is_a_conflict_a_row_only_rest_has_stops_the_import_and_so_does_a_wrong_total() {
     run(async {
-        let files = StateFiles::load(&eck(), "v2.59.3").unwrap();
+        let files = StateFiles::load(&eck(), &release()).unwrap();
         let plain = fetch_state(&Recorded::new(files.schema.clone()), &files, false)
             .await
             .unwrap();

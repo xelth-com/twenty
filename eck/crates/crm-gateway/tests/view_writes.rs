@@ -72,13 +72,13 @@ fn state() -> State {
     let view = json!({
         "anyFieldFilterValue": null, "applicationId": APP, "calendarEndFieldMetadataId": null,
         "calendarFieldMetadataId": null, "calendarLayout": null, "createdAt": "2026-11-01T00:00:00.000Z",
-        "createdByUserWorkspaceId": null, "deletedAt": null, "groupLoadLimit": 8, "icon": "IconTable", "id": V1,
+        "createdByUserWorkspaceId": null, "groupLoadLimit": 8, "icon": "IconTable", "id": V1,
         "isActive": true, "isCompact": false, "isSystemSideEffect": false, "kanbanAggregateOperation": null,
         "kanbanAggregateOperationFieldMetadataId": null, "kanbanColumnWidth": null, "key": null,
         "mainGroupByFieldMetadataId": null, "name": "All things", "objectMetadataId": OBJ,
         "openRecordIn": "SIDE_PANEL", "position": 1, "shouldDisplayGroupsAsTabs": false,
         "shouldHideEmptyGroups": false, "type": "TABLE", "universalIdentifier": "45ba8a0c-c4bc-426c-94f1-3df3ac193b81",
-        "updatedAt": "2026-11-01T00:00:00.000Z", "visibility": "WORKSPACE", "workspaceId": WS
+        "updatedAt": "2026-11-01T00:00:00.000Z", "isPrivate": false, "workspaceId": WS
     });
     st.views.rows.insert(
         (Kind::View, V1.to_string()),
@@ -326,7 +326,35 @@ fn open_stream(
     Box::pin(response.into_body().into_data_stream())
 }
 
+/// What the gateway does with a view write on this release (WP-071 stage 2a): the rule's recordings are v2.59.3's, the rows are v2.65.1's,
+/// so the write is refused by name - not forwarded, no store call, no frame, the state as it was.
 #[test]
+fn a_view_write_is_refused_by_name_on_this_release_and_changes_nothing() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let before = names(&rig).await;
+        let who = caller(&["VIEWS"]);
+        let calls = counted(&rig);
+        let verdict = rig.serving.handle(&rename("renamed"), None, Some(&who)).await;
+        let StateVerdict::Refused(refusal) = verdict else {
+            panic!("not refused by name: {verdict:?}")
+        };
+        let text = format!("{refusal:?}");
+        assert!(text.contains("release-not-recorded"), "{text}");
+        assert_eq!(counted(&rig), calls, "no store call");
+        assert_eq!(names(&rig).await, before, "the state as it was");
+        assert!(
+            silent(&mut a).await,
+            "no frame is sent for a write that was refused"
+        );
+    });
+}
+
+#[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_view_write_is_committed_answered_announced_and_read_back() {
     run(async {
         let rig = rig().await;
@@ -407,6 +435,7 @@ fn a_view_write_is_committed_answered_announced_and_read_back() {
 }
 
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
     run(async {
         let rig = rig().await;
@@ -542,6 +571,7 @@ fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
 /// WP-064 stage 3, part A: a view mutation inside a fragment at the root (named, inline, or beside another field) goes to the
 /// native route even for a caller who may write views, and is refused there by name: no store call, no frame, nothing forwarded.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_view_mutation_in_a_root_fragment_is_refused_by_name_with_no_store_call() {
     run(async {
         let rig = rig().await;
@@ -579,6 +609,7 @@ fn a_view_mutation_in_a_root_fragment_is_refused_by_name_with_no_store_call() {
 /// operation or a fragment it does not use is refused by name - for a caller who may write views, with no store call and no
 /// frame. The rule receives the bound arguments, never the variable map.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn only_the_observed_document_is_served() {
     run(async {
         let rig = rig().await;
@@ -678,6 +709,7 @@ fn only_the_observed_document_is_served() {
 }
 
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
     run(async {
         let rig = rig().await;
@@ -698,6 +730,7 @@ fn an_update_that_changes_nothing_is_answered_and_writes_nothing() {
 }
 
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
     run(async {
         let rig = rig().await;
@@ -764,6 +797,7 @@ fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
 }
 
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_store_fault_is_refused_by_name_leaves_the_state_as_it_was_and_sends_no_frame() {
     run(async {
         let rig = rig().await;
@@ -800,6 +834,7 @@ fn a_store_fault_is_refused_by_name_leaves_the_state_as_it_was_and_sends_no_fram
 /// WP-064 stage 3, part C: a write whose outcome the store reports unknown is refused by name, the state in memory is dropped
 /// (the next read loads what the store holds - here the write did land) and every stream of the workspace is closed.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_write_whose_outcome_is_unknown_drops_the_state_and_closes_the_streams() {
     run(async {
         let rig = rig().await;
@@ -837,6 +872,7 @@ fn a_write_whose_outcome_is_unknown_drops_the_state_and_closes_the_streams() {
 }
 
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_stale_state_and_a_foreign_import_are_met() {
     run(async {
         let rig = rig().await;
@@ -931,6 +967,7 @@ async fn stored_views(rig: &Rig) -> std::collections::BTreeMap<String, String> {
 /// WP-064 stage 3, part D: two view writes through the gateway at once, one of them a `createView`. Both land, one after the
 /// other; each answer's ids are the stored rows' ids; the frames come in commit order (the order of the store's events).
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
     run(async {
         let rig = rig().await;
@@ -1013,6 +1050,7 @@ fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
 /// WP-064 stage 3, part D: a `createView` whose state moved under it is made again on the new state: it lands once, with the
 /// id it was asked with, and is announced once.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_create_view_whose_state_moved_is_made_again_once() {
     run(async {
         let rig = rig().await;
@@ -1097,6 +1135,7 @@ impl Callers for Changing {
 /// moved, and whose caller lost the VIEWS flag in between, is refused on the second attempt in the rule's words, and nothing
 /// of it lands.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn the_caller_is_computed_again_for_every_attempt() {
     run(async {
         let rig = rig().await;
@@ -1157,6 +1196,7 @@ fn the_caller_is_computed_again_for_every_attempt() {
 /// the mark, finds the change's id and says it landed: the gateway answers it once, with one store write, one view and one
 /// frame - never a second attempt that would make the view again.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_create_view_whose_commit_landed_and_said_conflict_is_answered_once() {
     run(async {
         let rig = rig().await;
@@ -1204,6 +1244,7 @@ fn a_create_view_whose_commit_landed_and_said_conflict_is_answered_once() {
 /// rejects at validation - no selection set on a composite result, a sub-selection on a scalar, a field the type does not have,
 /// a fragment that can never apply, at any level - is refused by name: no store call, no frame, nothing renamed.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_selection_the_schema_does_not_allow_is_refused_before_the_rule() {
     run(async {
         let rig = rig().await;
@@ -1280,6 +1321,7 @@ fn a_selection_the_schema_does_not_allow_is_refused_before_the_rule() {
 /// 10^9 visits when every spread is followed anew; each (fragment, type) checked once, the document is answered at once. The
 /// check runs on a thread of its own so that a check that does not end fails the test instead of hanging it.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_selection_whose_fragments_share_descendants_is_checked_at_once() {
     let mut fragments = String::new();
     for i in 0..10 {
@@ -1317,6 +1359,7 @@ fn a_selection_whose_fragments_share_descendants_is_checked_at_once() {
 /// WP-064 stage 5, part A: the nesting depth of a selection is bounded - beyond it the document is refused by name, with no
 /// store call; a fragment cycle is still refused.
 #[test]
+#[ignore = "the view writes are recorded on v2.59.3 and the rows are v2.65.1's: every write is refused by name (release-not-recorded) until WP-071 stage 6 records them again"]
 fn a_selection_nested_too_deep_or_in_a_cycle_is_refused_by_name() {
     run(async {
         let rig = rig().await;

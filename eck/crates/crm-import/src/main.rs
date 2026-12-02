@@ -75,8 +75,8 @@ async fn mark_only(config: &Config) -> Result<i32> {
     let workspace = crm_core::metadata::workspace_from_api_json(&document)
         .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
     let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
-    let viewer_scoped = match &config.viewer_scoped {
-        Some(path) => Some(read_viewer_scoped(path, &workspace)?),
+    let viewer_scoped = match config.viewer_scoped_file()? {
+        Some(path) => Some(read_viewer_scoped(&path, &workspace)?),
         None => None,
     };
     let store = StandaloneStore::open_existing(
@@ -142,8 +142,8 @@ async fn run(config: Config) -> Result<i32> {
         workspace.objects().iter().filter(|o| o.is_active).count()
     );
     let objects = objects_to_copy(&workspace, config.objects.as_deref())?;
-    let viewer_scoped = match &config.viewer_scoped {
-        Some(path) => Some(read_viewer_scoped(path, &workspace)?),
+    let viewer_scoped = match config.viewer_scoped_file()? {
+        Some(path) => Some(read_viewer_scoped(&path, &workspace)?),
         None => None,
     };
 

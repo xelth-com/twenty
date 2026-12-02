@@ -620,6 +620,7 @@ fn run_all(skip: Option<&str>, say: bool) -> Tally {
 }
 
 #[test]
+#[ignore = "applies the view-write chains recorded on v2.59.3 to a state of v2.59.3 rows: the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
     let total = run_all(None, true);
     println!(

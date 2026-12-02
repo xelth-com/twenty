@@ -17,6 +17,14 @@ pub fn eck() -> PathBuf {
         .join("..")
 }
 
+/// The release the checkout serves (`eck/REFERENCE_VERSION`): the tests read its contract files and its corpus.
+pub fn release() -> String {
+    fs::read_to_string(eck().join("REFERENCE_VERSION"))
+        .unwrap()
+        .trim()
+        .to_string()
+}
+
 pub fn read_json(rel: &str) -> Value {
     let p = eck().join(rel);
     serde_json::from_str(&fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display())))
@@ -24,7 +32,7 @@ pub fn read_json(rel: &str) -> Value {
 }
 
 pub fn schema() -> Schema {
-    Schema::from_introspection(&read_json("contract/v2.59.3/schema/metadata.json")).unwrap()
+    Schema::from_introspection(&read_json(&format!("contract/{}/schema/metadata.json", release()))).unwrap()
 }
 
 pub fn config() -> Config {
@@ -45,7 +53,7 @@ pub struct Run {
 
 /// Every answer to the key, of the fields the data file imports.
 pub fn runs(cfg: &Config) -> Vec<Run> {
-    let runs = read_json("contract/v2.59.3/non-record-state/runs.json");
+    let runs = read_json(&format!("contract/{}/non-record-state/runs.json", release()));
     let mut out = Vec::new();
     for r in runs["runs"].as_array().unwrap() {
         if r["asker"] != "key" {
@@ -66,7 +74,7 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
             None if !root.parts.is_empty() => continue,
             _ => {}
         }
-        let response = read_json(&format!("contract/v2.59.3/non-record-state/{file}"));
+        let response = read_json(&format!("contract/{}/non-record-state/{file}", release()));
         if response.get("errors").is_some()
             || response["data"].get(field).is_none_or(Value::is_null) && r["variables"].is_null()
         {
@@ -78,14 +86,16 @@ pub fn runs(cfg: &Config) -> Vec<Run> {
             None => format!("{field}.graphql"),
         };
         let query = fs::read_to_string(eck().join(format!(
-            "contract/v2.59.3/schema/full-selection/{query_file}"
+            "contract/{}/schema/full-selection/{query_file}",
+            release()
         )))
         .unwrap();
         let (ingest_query, ingest_response) = match part {
             None => (query.clone(), response.clone()),
             Some(_) => {
                 let scalars = read_json(&format!(
-                    "contract/v2.59.3/non-record-state/{field}.part-scalars.key.json"
+                    "contract/{}/non-record-state/{field}.part-scalars.key.json",
+                    release()
                 ));
                 let id = scalars["data"][field]["id"].clone();
                 assert!(id.is_string(), "{field}: the scalars part has the id");

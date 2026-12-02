@@ -459,11 +459,24 @@ fn replacing_the_state_makes_events_for_what_changed() {
     });
 }
 
-/// The store of a gateway that was started on a state of format 1 (what the code before view rows wrote): the gateway does
-/// not start native state, and says which command imports the state again. No converter and no second reader.
+/// The store of a gateway that was started on a state of an older format (format 1: what the code before view rows wrote; format 2:
+/// the view rows of v2.59.3): the gateway does not start native state, and says which command imports the state again. No converter
+/// and no second reader (the migration of a store in place is WP-071 stage 2b).
 #[test]
 fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_command() {
-    run(async {
+    a_store_of_an_older_format_is_not_opened(1, "version: 1");
+}
+
+#[test]
+fn a_store_of_format_2_is_not_opened_for_native_state_and_the_message_names_the_command() {
+    a_store_of_an_older_format_is_not_opened(
+        2,
+        "version: 2, format: 2, revision: 0, view_rows: 0, change: null",
+    );
+}
+
+fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static str) {
+    run(async move {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("store");
         drop(
@@ -481,7 +494,7 @@ fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_
                 .unwrap()
                 .reference;
             db.query(format!(
-                "UPSERT crm_state_mark:current SET data = {{ version: 1, generation: 'g', reference: '{reference}',                  source: 'http://127.0.0.1:3411', at: '2026-11-20T10:00:00.000000Z', entities: 0, roots: 0, left_out: [], stale: null }}"
+                "UPSERT crm_state_mark:current SET data = {{ {mark_fields}, generation: 'g', reference: '{reference}',                  source: 'http://127.0.0.1:3411', at: '2026-11-20T10:00:00.000000Z', entities: 0, roots: 0, left_out: [], stale: null }}"
             ))
             .await
             .unwrap()
@@ -503,13 +516,14 @@ fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_
         )
         .unwrap();
         let refused = format!("{:#}", native.enable_state().await.unwrap_err());
-        assert!(refused.contains("format 1"), "{refused}");
-        assert!(refused.contains("format 2"), "{refused}");
+        assert!(refused.contains(&format!("format {format}")), "{refused}");
+        assert!(refused.contains("reads format 3"), "{refused}");
+        assert!(refused.contains("stage 2b"), "{refused}");
         assert!(
             refused.contains("crm-import --state-only"),
             "the message names the command: {refused}"
         );
-        // after the import of format 2 the same store opens
+        // after the import of the current format the same store opens
         store.replace_state(import_of(&ROOTS)).await.unwrap();
         native.enable_state().await.unwrap();
     });

@@ -30,7 +30,10 @@ fn the_import_queries_leave_out_secrets_and_what_is_derived_from_records() {
     });
     for (root, file) in files {
         let text = fs::read_to_string(
-            common::eck().join(format!("contract/v2.59.3/schema/full-selection/{file}")),
+            common::eck().join(format!(
+                "contract/{}/schema/full-selection/{file}",
+                common::release()
+            )),
         )
         .unwrap();
         let p = prune(&schema, &cfg, &text).unwrap();

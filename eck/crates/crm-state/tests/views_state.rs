@@ -38,6 +38,7 @@ fn build(rest: &[(Kind, Vec<Value>)]) -> Result<(State, Vec<Conflict>), crm_stat
 const VIEW: &str = "d2a5d751-9b87-465a-bc49-5e5eb6cf4a14";
 
 #[test]
+#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn the_rest_merge_on_what_the_recordings_have() {
     // GraphQL alone: the keys only REST has stay absent - exactly the list of stage 1's data file
     let (st, conflicts) = build(&[]).unwrap();
@@ -168,8 +169,8 @@ fn the_rows_as_the_store_keeps_them() {
     let reads = StartReads::new();
     let stored = state.to_stored();
     assert_eq!(stored.format, STATE_FORMAT);
-    assert_eq!(stored.view_rows.len(), 79 + 663 + 2 + 12);
-    assert_eq!(stored.hashes.len(), 43);
+    assert_eq!(stored.view_rows.len(), 87 + 672 + 8 + 12);
+    assert_eq!(stored.hashes.len(), 40);
     assert!(stored.entities.iter().all(|(t, _, _)| !matches!(
         t.as_str(),
         "View"
@@ -364,7 +365,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
     let before = state.to_stored();
     let mut src = Made::default();
 
-    // unsupported: a mutation the frontend does not send
+    // the rule's recordings are another release's: every write, served on v2.59.3 or not, is refused by name (WP-071 stage 2a)
     let vars = json!({});
     let w = state
         .write(
@@ -380,11 +381,11 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         )
         .unwrap();
     assert!(
-        matches!(w, Written::Unsupported(ref u) if u.code == "mutation-not-served"),
+        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
         "{w:?}"
     );
 
-    // refused: a view that does not exist
+    // a view that does not exist
     let vars = json!({"id": "00000000-0000-4000-8000-0000000000cc", "input": {"name": "x"}});
     let w = state
         .write(
@@ -399,9 +400,12 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
             &mut src,
         )
         .unwrap();
-    assert!(matches!(w, Written::Refused(_)), "{w:?}");
+    assert!(
+        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        "{w:?}"
+    );
 
-    // a view that is there, written with an empty name: refused
+    // a view that is there, written with an empty name
     let target = state
         .views
         .of_kind(Kind::View)
@@ -429,11 +433,14 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
             &mut src,
         )
         .unwrap();
-    assert!(matches!(w, Written::Refused(_)), "{w:?}");
+    assert!(
+        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        "{w:?}"
+    );
     assert_eq!(state.to_stored(), before, "the state is what it was");
     assert_eq!(state.revision, 0);
 
-    // and a write that is served makes the next state, one revision higher; the old one is untouched
+    // a write that would be served on v2.59.3 (a rename) is refused the same way: no revision, no row changes
     let vars = json!({"id": target, "input": {"name": "renamed by the test"}});
     let w = state
         .write(
@@ -448,30 +455,15 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
             &mut src,
         )
         .unwrap();
-    let Written::Applied {
-        state: next,
-        effects,
-    } = w
-    else {
-        panic!("{w:?}")
-    };
-    assert_eq!(next.revision, 1);
-    assert_eq!(
-        effects
-            .hash_moves
-            .iter()
-            .map(|(c, _)| c.as_str())
-            .collect::<Vec<_>>(),
-        ["view"]
+    assert!(
+        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        "{w:?}"
     );
-    let Row::View(v) = &next.views.get(Kind::View, &target).unwrap().row else {
-        panic!()
-    };
-    assert_eq!(v.name, "renamed by the test");
     assert_eq!(state.to_stored(), before);
 }
 
 #[test]
+#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn what_the_rule_needs_comes_from_the_state() {
     let (_, _, state) = base();
     // Meta equals the table of stage 1 (made from the corpus's ObjectMetadataItems) on everything it holds
@@ -574,6 +566,7 @@ fn what_the_rule_needs_comes_from_the_state() {
 }
 
 #[test]
+#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn what_the_reader_refused_before_it_still_refuses() {
     use crm_state::reader::{Outcome, Reader};
     let schema = common::schema();
@@ -633,6 +626,7 @@ fn what_the_reader_refused_before_it_still_refuses() {
 /// (`E.destroy.after.*`, a destroyed view and its children read by id). The reader gives the recorded answer, as text, key
 /// order included, for the five roots it serves; the roots it does not serve at all, and an id that is not a uuid, stay refused.
 #[test]
+#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_recording_shows_it()
 {
     use crm_state::reader::{Outcome, Reader};
@@ -1006,6 +1000,7 @@ fn view_rows_of_another_workspace_stop_the_import() {
 /// WP-064 stage 3, part K: the import fails closed on a damaged answer - a REST row without an id, a REST row listed twice, a
 /// collection named twice among the hash tokens - each stops it, by name.
 #[test]
+#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn a_damaged_answer_stops_the_import_by_name() {
     let row = rest_body("R.views.patch");
     let mut no_id = row.clone();

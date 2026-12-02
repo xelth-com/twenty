@@ -13,7 +13,7 @@ use crm_state::schema::Schema;
 use crm_views::{Caller, CallerKind, Context, Source};
 use serde_json::Value;
 
-use super::{eck, read_json};
+use super::{eck, read_json, release};
 
 pub const MADE: &str = "00000000-0000-4000-8000-";
 
@@ -96,7 +96,7 @@ pub fn lower_first(s: &str) -> String {
 
 /// The text and the variables of the first request of a recorded corpus session that has the operation name.
 pub fn corpus_request(session: &str, op: &str) -> (String, Value) {
-    let text = fs::read_to_string(eck().join(format!("corpus/v2.59.3/{session}.jsonl"))).unwrap();
+    let text = fs::read_to_string(eck().join(format!("corpus/{}/{session}.jsonl", release()))).unwrap();
     for line in text.lines() {
         if !line.contains(op) {
             continue;
