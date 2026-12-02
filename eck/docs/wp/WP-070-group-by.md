@@ -1,6 +1,6 @@
 # WP-070 - group-by served natively: a board shows its cards
 
-Status: **framed** (2026-11-23). The draft of 2026-11-22 was read by a panel of four outside reviewers
+Status: **accepted 2026-12-02** (acceptance round 4: k3.1-pro and grok-4.7 ACCEPT; glm-5.4 ACCEPT in round 2, its follow-ups done in stage 3b). Framed 2026-11-23. The draft of 2026-11-22 was read by a panel of four outside reviewers
 (`eck/collab/wp-070/`: the brief, the four replies, `state.md` with what was taken from each). The decisions below are
 the framed ones and are binding. Nothing is built. Stage 1 starts when WP-064 stage 3 is merged (one engine-building
 package at a time).
@@ -300,7 +300,7 @@ engine was found. Binding on stage 3b:
    bucket of a DATE_TIME in Postgres - `TO_CHAR(DATE_TRUNC(<g>, <col>, Z) AT TIME ZONE Z, 'YYYY-MM-DD')`, Z the requested name after the
    deprecated-alias map, WEEK with the shifts of `weekStartDay` - with the database's system tzdata: **2026f** (`postgres:16`
    `sha256:dd2bf3ce...`, Debian `tzdata 2026f-0+deb13u1`, configured `--with-system-tzdata=/usr/share/zoneinfo`; session zone `Etc/UTC`;
-   `tzdata-legacy` absent, so names such as `US/Alaska` are unknown to it). The engine's group-by zone table therefore comes from that data,
+   `tzdata-legacy` absent, so names such as `Japan` or `Cuba` are unknown to it; a `US/*` name reaches it through the alias map). The engine's group-by zone table therefore comes from that data,
    not from the port's ICU 2025b table:
    - `compat/group-by-tzdata.json`, derived by a committed script from `zdump` run in the reference's database container (read-only), for
      every name of the reference's accepted list after the alias map (`compat/group-by-zone-names.json`: the list `IANA_TIME_ZONES` and the

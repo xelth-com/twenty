@@ -136,3 +136,18 @@ blocker, with every engine finding of round 2 fixed (11 and 10 prior findings ma
 | A comment named `US/Alaska` as unknown to the database; it goes through the alias map | F26-3 | fixed |
 
 Next: round 4 with the same three once glm-5.4's window is back (brief `handoffs/28`).
+
+## Acceptance round 4 - WP-070 ACCEPTED (2026-12-02; brief `handoffs/28`)
+
+k3.1-pro (handoff 29) **ACCEPT** - both round-3 blockers fixed, one documentation slip (F29-1: the stage 3b text named `US/Alaska` as
+unknown to the database; it reaches it through the alias map - corrected; a test already asserts it is served); grok-4.7 (30) **ACCEPT**, no
+finding. glm-5.4 accepted in round 2 with follow-ups, all done in stage 3b; its 5-hour window was out for round 3 and it was not asked again.
+(Correction to the round-2 table above: `US/Alaska` is served through the alias map; `Japan`, `Cuba` and the other 21 legacy names are the
+ones the database does not know.)
+
+**WP-070 is accepted**: the stock frontend's boards and grouped tables are served natively - every group-by answer equal to the reference's
+(763 cases: 519 equal, 244 refused by name, 0 different; 24/24 frontend documents), the rest refused by name. Follow-ups, none blocking:
+WP-072 (a dragged card's write is stored); golden data for weeks that start on SUNDAY / SATURDAY; the byte budget counted while rows stream
+(a store change); the cursor of an unselected order key (stage 3 E); the twin's learning of hidden order keys under their own field names;
+`collectionHashes` recorded as by design for WP-062; a relation's sub-field, `viewId` naming a view, `avg` of a quotient that does not
+terminate, `countUniqueValues` of an instant or a composite - each refused by name today.
