@@ -43,6 +43,8 @@ DEFINE FIELD IF NOT EXISTS actor ON crm_event TYPE any;
 DEFINE FIELD IF NOT EXISTS at ON crm_event TYPE string;
 DEFINE TABLE IF NOT EXISTS crm_import_mark SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS data ON crm_import_mark TYPE object FLEXIBLE;
+DEFINE TABLE IF NOT EXISTS crm_seed SCHEMAFULL;
+DEFINE FIELD IF NOT EXISTS data ON crm_seed TYPE object FLEXIBLE;
 DEFINE TABLE IF NOT EXISTS crm_state_entity SCHEMAFULL;
 DEFINE FIELD IF NOT EXISTS type_name ON crm_state_entity TYPE string;
 DEFINE FIELD IF NOT EXISTS entity_id ON crm_state_entity TYPE string;

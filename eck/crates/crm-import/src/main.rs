@@ -13,6 +13,10 @@ use crm_import::identity::{
 };
 use crm_import::import::{now, ImportContext, Rejects};
 use crm_import::mark::{describe_mark, write_mark};
+use crm_import::seed::{
+    describe_record, read_definition_objects, record_posthoc, record_step, state_contract_digest,
+    StepInput,
+};
 use crm_import::state::{
     import_state, require_eck, state_import_exit_code, state_report, state_verify_exit_code,
     verify_state, StateFiles,
@@ -23,6 +27,7 @@ use crm_import::{
     parse_args, read_viewer_scoped, summary, verified_objects, verify_all, verify_exit_code,
     verify_report, Config, USAGE,
 };
+use crm_store::seed::{STEP_IDENTITY, STEP_RECORDS, STEP_STATE};
 use crm_store::{Options, StandaloneStore};
 
 fn main() -> ExitCode {
@@ -101,9 +106,70 @@ async fn mark_only(config: &Config) -> Result<i32> {
     Ok(0)
 }
 
+/// The seed record at the end of an import step (`crm_store::seed`).
+async fn note_seed(
+    config: &Config,
+    store: &StandaloneStore,
+    step: &str,
+    contract_digest: Option<String>,
+) -> Result<()> {
+    let objects = read_definition_objects(&beside(&config.to)).unwrap_or_else(|e| {
+        eprintln!("crm-import: the seed record has no coverage of unreadable objects: {e:#}");
+        Vec::new()
+    });
+    let release = config.release().unwrap_or_else(|_| "unknown".into());
+    let at = now();
+    let record = record_step(
+        store,
+        step,
+        &StepInput {
+            options: &config.seed,
+            source_url: &config.from,
+            release: &release,
+            at: &at,
+            objects: &objects,
+            contract_digest,
+        },
+    )
+    .await?;
+    eprintln!("{}", describe_record(&record));
+    Ok(())
+}
+
+/// `--record-seed`: the seed record of a store imported before there was one; calls no API.
+async fn record_seed(config: &Config) -> Result<i32> {
+    let store = StandaloneStore::open_existing(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let record = record_posthoc(
+        &store,
+        &beside(&config.to),
+        config.release.as_deref(),
+        &config.seed,
+        &now(),
+    )
+    .await?;
+    eprintln!("{}", describe_record(&record));
+    if let Some(recorded) = &record.recorded {
+        println!(
+            "recorded after the fact; the store proved: {}",
+            serde_json::to_string(&recorded.proof)?
+        );
+    }
+    Ok(0)
+}
+
 async fn run(config: Config) -> Result<i32> {
     if config.mark_only {
         return mark_only(&config).await;
+    }
+    if config.record_seed {
+        return record_seed(&config).await;
     }
     let key_file = config.key_file.as_ref().context("--key-file is required")?;
     let key = Secret::from_file(key_file)
@@ -206,6 +272,14 @@ async fn run(config: Config) -> Result<i32> {
             )
             .await?;
             eprintln!("{}", describe_mark(&mark));
+            let digest = match config.viewer_scoped_file()? {
+                Some(path) => Some(crm_import::seed::contract_digest(
+                    &beside(&path),
+                    std::slice::from_ref(&path),
+                )?),
+                None => None,
+            };
+            note_seed(&config, &store, STEP_RECORDS, digest).await?;
         }
         code
     };
@@ -266,6 +340,7 @@ async fn run_identity(config: &Config, api: &HttpApi) -> Result<i32> {
         let source = crm_import::mark::origin_of(&config.from)?;
         let done = import_identity(api, &store, &workspace, &reference, &source, &now()).await?;
         print!("{}", identity_report(&done));
+        note_seed(config, &store, STEP_IDENTITY, None).await?;
         identity_import_exit_code(&done)
     };
     eprintln!(
@@ -314,6 +389,10 @@ async fn run_state(config: &Config, api: &HttpApi, store: &StandaloneStore) -> R
     } else {
         let done = import_state(api, store, &files, &config.from, &now(), true).await?;
         print!("{}", state_report(&done.fetch, done.written.as_ref(), None));
+        if done.written.is_some() {
+            let digest = state_contract_digest(&config.eck, &release)?;
+            note_seed(config, store, STEP_STATE, Some(digest)).await?;
+        }
         Ok(state_import_exit_code(&done))
     }
 }
