@@ -342,3 +342,76 @@ fn the_commands_work_on_a_store_directory_and_print_no_hash_and_no_password() {
         }
     });
 }
+
+async fn set(path: &str) {
+    command(
+        &[
+            "user",
+            "set-password",
+            "--store",
+            path,
+            "--email",
+            "ann@example.test",
+        ],
+        "a password
+",
+    )
+    .await
+    .0
+    .unwrap();
+}
+
+#[test]
+fn set_password_notes_its_step_in_a_seed_record_that_is_there_and_makes_none() {
+    use crm_store::seed::{SeedCoverage, SeedParts, Watermark, SEED_VERSION, STEP_SET_PASSWORD};
+    use crm_store::{read_seed_record, SeedRecord, Store};
+    run(async {
+        let dir = tempfile::tempdir().unwrap();
+        let store = dir.path().join("store");
+        seed(&store).await;
+        let path = store.to_str().unwrap();
+        set(path).await;
+        {
+            let s = StandaloneStore::open_existing(&store, Options::default())
+                .await
+                .unwrap();
+            assert!(
+                read_seed_record(&s).await.unwrap().is_none(),
+                "a store with no record stays without"
+            );
+            s.set_seed_record(&SeedRecord {
+                version: SEED_VERSION,
+                label: None,
+                dump_sha256: None,
+                source: "http://127.0.0.1:3431".into(),
+                release: "v2.59.3".into(),
+                at: "2026-12-02T18:00:00.000000Z".into(),
+                parts: SeedParts::default(),
+                coverage: SeedCoverage::default(),
+                watermark: Watermark::default(),
+                steps: vec![],
+                recorded: None,
+                migrations: vec![],
+            })
+            .await
+            .unwrap();
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        set(path).await;
+        set(path).await;
+        let s = StandaloneStore::open_existing(&store, Options::default())
+            .await
+            .unwrap();
+        let record = read_seed_record(&s).await.unwrap().unwrap();
+        assert_eq!(
+            record.steps.len(),
+            1,
+            "the step is noted once, whatever the number of runs"
+        );
+        assert_eq!(record.steps[0].name, STEP_SET_PASSWORD);
+        assert!(
+            record.parts == SeedParts::default(),
+            "no part is changed by a password"
+        );
+    });
+}

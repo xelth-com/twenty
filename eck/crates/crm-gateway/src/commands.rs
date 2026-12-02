@@ -186,6 +186,14 @@ pub async fn run_with(
             if !store.set_password(&change).await? {
                 bail!("no user with the e-mail {email}");
             }
+            // a store that holds a seed record notes the step; one that holds none stays without
+            crm_store::seed::note_step(
+                &store,
+                crm_store::seed::STEP_SET_PASSWORD,
+                &crm_exec::instant_now(),
+            )
+            .await
+            .map_err(|e| anyhow!("the seed record was not updated: {e}"))?;
             writeln!(out, "password set for {}", user.email)?;
         }
         ("user", "list") => {
