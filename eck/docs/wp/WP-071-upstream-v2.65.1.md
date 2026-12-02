@@ -71,35 +71,48 @@ at start-up. Two answers of the reference changed: `getAuthTokensFromLoginToken`
 `__typename` is `<Object>GroupByConnection`. 72 of the 763 recorded group-by answers differ live, semantics and moved data not separated. Fact file 06
 (v2.65.1): stored formula fields written by Node, a channel-visibility listener on `workspaceMember`, the inbox names of the AI-chat objects.
 
-## The adoption - DRAFT for the framing panel
+## The adoption - framed 2026-12-02
 
-Decisions proposed (the panel may change any):
+Framed by a panel of four (`eck/collab/wp-071/`: gpt-6.2-astra, qwen4-max, grok-4.7, gemini-4-hydrogen-high); the record and every decision with
+its reason is `eck/collab/wp-071/state.md`. Binding:
 
-1. **One release per engine, adopted on the sync branch.** The engine on `eck-sync/v2.65.1` serves v2.65.1 only; `eck` stays on v2.59.3 (its
-   frontend, its reference, its demonstration) until every capability that is switched on passes on v2.65.1, then the sync branch is merged into
-   `eck` (UPSTREAM_SYNC steps 9-10). `eck` is merged into the sync branch whenever it moves (WP-072 and other work go on there). Rejected: an engine
-   that serves two releases at once (every rule twice, the stored state in two formats, for a frontend that is one release per deployment).
-2. **The release's changes are measured reference against reference before any engine work** (stage 1). Every recorded READ request of every
-   oracle (the two corpora, the 790 group-by recordings, the 2,317 permission cases' reads, the 91 sign-in cases' reads, the state reads) is sent
-   to both live references as the same caller; the two references hold the same records (the v2.65.1 one is a clone of the other, upgraded), so a
-   difference between their answers is the release's (or the upgrade commands' data change), and each live answer against its frozen recording is
-   the drift. Digests of the objects read, before and after, on both sides. Output: per capability, the list of answers v2.65.1 gives otherwise.
-3. **The importer and the stored state per release**: `crm-import` takes the release (its schema, full-selection texts and corpus) as a parameter;
-   the v2.65.1 full-selection texts are derived from its schema as WP-061/062 derived v2.59.3's; the state moves to format 3 (the v2.65.1 types);
-   the gateway refuses a store of another format (WP-050's rule).
-4. **The stages after stage 1**, each to its oracle on v2.65.1, 0 different, the rest refused by name:
-   2. the state import and the state reads (the changed types of doc 16 section 1.4); the state replay on the v2.65.1 corpus;
-   3. start-up and sign-in: `GetCurrentUser` with the new fields, the sign-in exchange without a refresh token, the new start-up operations
-      (answered as the reference answers them, or refused by name where that stops nothing - measured by the first boot); the first boot of the new
-      frontend shows the People table;
-   4. records and permissions as a caller: the record replay (v2.65.1 corpus), the store-call net on cases re-recorded or re-checked on v2.65.1, the
-      removed objects and the new fields; formula fields refused by name unless a recording settles them;
-   5. group-by: the new `__typename`, the changes stage 1 finds, the live twin and a new baseline;
-   6. view writes: the v2.65.1 view types (no soft delete; `isPrivate`, `presetFilter`, `listPinnedFieldMetadataId`, `relationScope`,
-      `relationTargetFieldMetadataId`), the twin;
-   7. the browser run on the new frontend, every oracle on the merged sync branch, the council; then the merge into `eck`, the demonstration on
-      v2.65.1; the v2.59.3 reference kept until the first week on v2.65.1 is clean.
-5. **Recordings per release**: an oracle that compares with frozen answers gets them recorded again on v2.65.1 by its own observation tool (the tools
-   take the reference and the release since stage 0a), reads only where the tool allows it; writes only on the v2.65.1 clone, cleaned up as before.
-   The v2.59.3 recordings stay in `contract/v2.59.3/` as history.
-6. **The zone data**: the v2.65.1 clone runs the same `postgres:16` image (tzdata 2026f); `IANA_TIME_ZONES` gained three names in v2.65.1: re-extracted.
+1. **One release per engine and deployment; the target is v2.65.1.** `eck` stays on v2.59.3 until every switched-on capability passes on v2.65.1.
+   **The sync branch stays short**: release-neutral changes land on `eck` first and pass there on v2.59.3; only release-specific engine changes
+   live on `eck-sync/v2.65.1`. WP-072 waits for the adoption. Before cut-over the newest published image is measured; if its gap classes are the
+   same, its tag may be taken instead.
+2. **Promotion preserves what is served**: every case served on v2.59.3 is served on v2.65.1, or its loss is explained by a changed answer of the
+   reference; 0 different everywhere; the record writes proved by the write twin with read-back; a store migrated in place.
+3. **A pinned reference pair per release**: two stacks restored from ONE quiescent snapshot (the worker stopped for the dump), one on v2.59.3, one
+   upgraded to v2.65.1, their workers stopped during runs, digests before and after. The moving v2.59.3 reference serves `eck` until cut-over.
+
+### Stages
+
+1. **1a - release as data, on `eck`** (v2.59.3 behaviour unchanged, every oracle as before):
+   - every tool reads and writes the directories of the release it is given (`ECK_CONTRACT_VERSION`) - no `v2.59.3` literal left in a tool that
+     records or compares (`sign-in-observe.mjs`, `perm-twin.mjs`, ...);
+   - tolerance of the changed answers stage 0 met: the sign-in twin records a null refresh token as an answer shape instead of crashing; a
+     request the reference does not answer is retried and, if still unanswered, counted UNANSWERED in the denominator;
+   - `crm-import` takes the release (its `/metadata` schema, full-selection texts, corpus, viewer-scope file); the full-selection texts are
+     GENERATED from a schema by a committed tool, proved by regenerating v2.59.3's and comparing with the committed ones;
+   - the gateway takes the release as data selected at start (the contract files it embeds today, `APP_VERSION`, the client-config rows), the
+     v2.59.3 data as the default.
+   **1b - the pinned pair and the release's changes, measured** (observation): the pair (the supervisor sets it up); the three-way comparison over
+   the union of both corpora, the 790 group-by cases, the permission cases' reads and the sign-in reads - frozen vs its release, v2.59.3 vs v2.65.1
+   on matched inputs, classes SHAPE / VALUE / SCHEMA-INVALID / UNANSWERED / NONDET, written as `docs/upstream/17-v2.65.1-changed-answers.md`;
+   counts on v2.65.1: row-level permission rules per role, formula fields, feature flags that `crm-perm` refuses on; the viewer-scope file
+   re-measured; `compat/node-owned-objects.toml` and `compat/record-derived-fields.toml` made from fact file 06.
+2. **The state on v2.65.1**: the v2.65.1 view row types (shared by the importer and the state), the state import and format 3, **the migration of
+   an existing format-2 store in place** (proved on a store seeded with native-only records and an edited view), the state reads; the state
+   replay on the v2.65.1 corpus.
+3. **Sign-in and start-up**: the exchange without a refresh token; `GetCurrentUser` with the new fields; the client config of v2.65.1
+   (`webPushVapidPublicKey`); `UpdateTabPresence` owned; the new operations measured with OUR client config, answered only where a two-caller test
+   shows a caller-independent answer, else refused by name with injected-refusal browser runs.
+4. **Callers and records**: the row-level rules and the new feature flags in `crm-perm` (what stage 1b counts decides: served where recorded,
+   refused by name otherwise); the permission matrix recorded again on the pinned v2.65.1 stack; the record replay as each caller; **the write twin
+   with read-back**; the removed objects and the new fields; formula fields as stage 1b finds them; then the first boot shows the People table.
+5. **Group-by**: the new `__typename`, the changed answers of stage 1b, the three new zone names; the live twin; preserved served cases, then a
+   new baseline.
+6. **View writes**: the v2.65.1 mutations and their recordings made again; the view twin.
+7. **Cut-over**: the browser runs on the new frontend; every oracle on the merged sync branch; the council; a cut-over rehearsal on a populated
+   store (migrate, read through the new frontend); merge into `eck`; the demonstration on v2.65.1; the moving v2.59.3 reference kept until the
+   first clean week.
