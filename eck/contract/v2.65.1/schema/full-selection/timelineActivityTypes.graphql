@@ -1,0 +1,31 @@
+# query field: timelineActivityTypes
+# arguments: (none)
+# returns: [TimelineActivityType!]!
+# needs an argument: no
+# selected leaves: 18; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullTimelineActivityTypes {
+  timelineActivityTypes {
+    id
+    universalIdentifier
+    name
+    label
+    emit {
+      on
+      objectUniversalIdentifier
+      through {
+        relationFieldUniversalIdentifier
+        triggerFieldUniversalIdentifiers
+        happensAtFieldUniversalIdentifier
+      }
+    }
+    action
+    icon
+    frontComponentUniversalIdentifier
+    objectUniversalIdentifier
+    replacesTimelineActivityTypeUniversalIdentifier
+    isActive
+    applicationId
+    createdAt
+    updatedAt
+  }
+}

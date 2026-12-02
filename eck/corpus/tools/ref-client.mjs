@@ -10,9 +10,9 @@
 // Nothing here sends a mutation other than the two sign-in steps; the full-selection and schema scripts send queries only.
 import fs from 'node:fs';
 import http from 'node:http';
-import { sleep, REFERENCE_URL } from './lib.mjs';
+import { sleep, REFERENCE_URL, GATEWAY_URL } from './lib.mjs';
 
-export const HOST = 'localhost:3410'; // the address the reference was told is its own
+export const HOST = new URL(GATEWAY_URL).host; // the address the reference was told is its own (ECK_GATEWAY_URL)
 export const ORIGIN = `http://${HOST}`;
 
 export const keyOf = (keyFile) => fs.readFileSync(keyFile, 'utf8').trim();

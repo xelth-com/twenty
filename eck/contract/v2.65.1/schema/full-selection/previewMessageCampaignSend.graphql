@@ -1,0 +1,23 @@
+# query field: previewMessageCampaignSend
+# arguments: input: PreviewMessageCampaignSendInput!
+# returns: PreviewMessageCampaignSendOutputDTO!
+# needs an argument: yes (input)
+# selected leaves: 10; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullPreviewMessageCampaignSend($input: PreviewMessageCampaignSendInput!) {
+  previewMessageCampaignSend(input: $input) {
+    audience {
+      totalMembers
+      withoutEmail
+      duplicateEmails
+      hardSuppressed
+      globallyUnsubscribed
+      topicUnsubscribed
+      trackingRefused
+      sendable
+    }
+    blockers {
+      code
+      message
+    }
+  }
+}

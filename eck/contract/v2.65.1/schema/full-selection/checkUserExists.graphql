@@ -1,0 +1,12 @@
+# query field: checkUserExists
+# arguments: email: String!, captchaToken: String
+# returns: CheckUserExist!
+# needs an argument: yes (email)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCheckUserExists($email: String!) {
+  checkUserExists(email: $email) {
+    exists
+    availableWorkspacesCount
+    isEmailVerified
+  }
+}

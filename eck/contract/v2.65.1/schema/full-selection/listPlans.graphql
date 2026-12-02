@@ -1,0 +1,48 @@
+# query field: listPlans (deprecated)
+# arguments: (none)
+# returns: [BillingPlan!]!
+# needs an argument: no
+# selected leaves: 27; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullListPlans {
+  listPlans {
+    planKey
+    isSellable
+    isCheckoutDefault
+    upgradePlanKeys
+    downgradePlanKeys
+    baseProducts {
+      name
+      description
+      images
+      metadata {
+        planKey
+        productKey
+        isLegacy
+      }
+      prices {
+        recurringInterval
+        unitAmount
+        stripePriceId
+        creditAmount
+        isSellable
+      }
+    }
+    resourceCreditProducts {
+      name
+      description
+      images
+      metadata {
+        planKey
+        productKey
+        isLegacy
+      }
+      prices {
+        recurringInterval
+        unitAmount
+        stripePriceId
+        creditAmount
+        isSellable
+      }
+    }
+  }
+}

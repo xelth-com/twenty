@@ -1,0 +1,11 @@
+# query field: getAutoCompleteAddress
+# arguments: address: String!, token: String!, country: String, isFieldCity: Boolean
+# returns: [AutocompleteResult!]!
+# needs an argument: yes (address, token)
+# selected leaves: 2; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetAutoCompleteAddress($address: String!, $token: String!) {
+  getAutoCompleteAddress(address: $address, token: $token) {
+    text
+    placeId
+  }
+}

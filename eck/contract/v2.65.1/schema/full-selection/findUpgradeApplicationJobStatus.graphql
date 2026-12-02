@@ -1,0 +1,18 @@
+# query field: findUpgradeApplicationJobStatus
+# arguments: universalIdentifier: String!, jobId: String
+# returns: JobStatus
+# needs an argument: yes (universalIdentifier)
+# selected leaves: 9; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindUpgradeApplicationJobStatus($universalIdentifier: String!) {
+  findUpgradeApplicationJobStatus(universalIdentifier: $universalIdentifier) {
+    jobId
+    state
+    attemptsMade
+    failedReason
+    progress
+    enqueuedAt
+    scheduledAt
+    startedAt
+    finishedAt
+  }
+}

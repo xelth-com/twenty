@@ -1,0 +1,3254 @@
+{
+ "schema": "metadata.json",
+ "root": "query",
+ "fields": [
+  {
+   "field": "applicationSdkClientChecksums",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "SdkClientChecksums",
+   "needs_argument": true,
+   "query_bytes": 158,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "isApplicationStopped",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationUniversalIdentifier",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "Boolean!",
+   "needs_argument": true,
+   "query_bytes": 165,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayoutWidgets",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "pageLayoutTabId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "[PageLayoutWidget!]!",
+   "needs_argument": true,
+   "query_bytes": 5853,
+   "selected_leaves": 168,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 175,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayoutWidget",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "PageLayoutWidget!",
+   "needs_argument": true,
+   "query_bytes": 5812,
+   "selected_leaves": 168,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 175,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayoutTabs",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "pageLayoutId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "[PageLayoutTab!]!",
+   "needs_argument": true,
+   "query_bytes": 6554,
+   "selected_leaves": 182,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 190,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayoutTab",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "PageLayoutTab!",
+   "needs_argument": true,
+   "query_bytes": 6522,
+   "selected_leaves": 182,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 190,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayouts",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "objectMetadataId",
+     "type": "String",
+     "required": false
+    },
+    {
+     "name": "pageLayoutType",
+     "type": "PageLayoutType",
+     "required": false
+    }
+   ],
+   "returns": "[PageLayout!]!",
+   "needs_argument": false,
+   "query_bytes": 7250,
+   "selected_leaves": 194,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 203,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPageLayout",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "PageLayout",
+   "needs_argument": true,
+   "query_bytes": 7271,
+   "selected_leaves": 194,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 203,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViews",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "objectMetadataId",
+     "type": "String",
+     "required": false
+    },
+    {
+     "name": "viewTypes",
+     "type": "[ViewType!]",
+     "required": false
+    }
+   ],
+   "returns": "[View!]!",
+   "needs_argument": false,
+   "query_bytes": 3459,
+   "selected_leaves": 149,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 165,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getView",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "View",
+   "needs_argument": true,
+   "query_bytes": 3480,
+   "selected_leaves": 149,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 165,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFields",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "[ViewField!]!",
+   "needs_argument": true,
+   "query_bytes": 850,
+   "selected_leaves": 35,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 40,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewField",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewField",
+   "needs_argument": true,
+   "query_bytes": 836,
+   "selected_leaves": 35,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 40,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFieldGroups",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "[ViewFieldGroup!]!",
+   "needs_argument": true,
+   "query_bytes": 1097,
+   "selected_leaves": 45,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 51,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFieldGroup",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewFieldGroup",
+   "needs_argument": true,
+   "query_bytes": 1083,
+   "selected_leaves": 45,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 51,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "recordSharing",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "target",
+     "type": "RecordTargetInput!",
+     "required": true
+    }
+   ],
+   "returns": "RecordSharingDTO!",
+   "needs_argument": true,
+   "query_bytes": 455,
+   "selected_leaves": 18,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 22,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "apiKeys",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApiKey!]!",
+   "needs_argument": false,
+   "query_bytes": 4265,
+   "selected_leaves": 151,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 166,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getApiKeyRoles",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Role!]!",
+   "needs_argument": false,
+   "query_bytes": 3848,
+   "selected_leaves": 145,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 159,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "apiKey",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "GetApiKeyInput!",
+     "required": true
+    }
+   ],
+   "returns": "ApiKey",
+   "needs_argument": true,
+   "query_bytes": 4303,
+   "selected_leaves": 151,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 166,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "currentUserApplicationAuthorizations",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApplicationAuthorization!]!",
+   "needs_argument": false,
+   "query_bytes": 325,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "workspaceApplicationAuthorizations",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationId",
+     "type": "UUID",
+     "required": false
+    }
+   ],
+   "returns": "[ApplicationAuthorization!]!",
+   "needs_argument": false,
+   "query_bytes": 321,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "workspaceApplicationConnectedMemberCounts",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApplicationConnectedMemberCount!]!",
+   "needs_argument": false,
+   "query_bytes": 149,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "currentUserSessions",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[UserSession!]!",
+   "needs_argument": false,
+   "query_bytes": 241,
+   "selected_leaves": 13,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 14,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "enterprisePortalSession",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "returnUrlPath",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "String",
+   "needs_argument": false,
+   "query_bytes": 64,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "enterpriseCheckoutSession",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "billingInterval",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "String",
+   "needs_argument": false,
+   "query_bytes": 68,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "enterpriseSubscriptionStatus",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "EnterpriseSubscriptionStatusDTO",
+   "needs_argument": false,
+   "query_bytes": 180,
+   "selected_leaves": 6,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 7,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getUsageAnalytics",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "UsageAnalyticsInput",
+     "required": false
+    }
+   ],
+   "returns": "UsageAnalytics!",
+   "needs_argument": false,
+   "query_bytes": 774,
+   "selected_leaves": 29,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 37,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "billingPortalSession",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "returnUrlPath",
+     "type": "String",
+     "required": false
+    },
+    {
+     "name": "forPaymentMethodUpdate",
+     "type": "Boolean",
+     "required": false
+    }
+   ],
+   "returns": "BillingSession!",
+   "needs_argument": false,
+   "query_bytes": 72,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 2,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "billingPartnerCode",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "BillingPartnerCode!",
+   "needs_argument": false,
+   "query_bytes": 91,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "billingPlans",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[BillingPlan!]!",
+   "needs_argument": false,
+   "query_bytes": 697,
+   "selected_leaves": 27,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 34,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "listPlans",
+   "deprecated": true,
+   "arguments": [],
+   "returns": "[BillingPlan!]!",
+   "needs_argument": false,
+   "query_bytes": 691,
+   "selected_leaves": 27,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 34,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getResourceCreditUsage",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[BillingResourceCreditUsage!]!",
+   "needs_argument": false,
+   "query_bytes": 333,
+   "selected_leaves": 11,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 12,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "usageLimits",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[UsageLimit!]!",
+   "needs_argument": false,
+   "query_bytes": 230,
+   "selected_leaves": 13,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 14,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "usageQuotasWithConsumption",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[UsageQuotaWithConsumption!]!",
+   "needs_argument": false,
+   "query_bytes": 286,
+   "selected_leaves": 14,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "usageQuotaDefinitions",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "UsageQuotaDefinitions!",
+   "needs_argument": false,
+   "query_bytes": 394,
+   "selected_leaves": 11,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "usageQuotaScopeConsumption",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "UsageQuotaScopeInput!",
+     "required": true
+    }
+   ],
+   "returns": "UsageQuotaScopeConsumption",
+   "needs_argument": true,
+   "query_bytes": 170,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFilterGroups",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "[ViewFilterGroup!]!",
+   "needs_argument": false,
+   "query_bytes": 202,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFilterGroup",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewFilterGroup",
+   "needs_argument": true,
+   "query_bytes": 223,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFilters",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "[ViewFilter!]!",
+   "needs_argument": false,
+   "query_bytes": 259,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewFilter",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewFilter",
+   "needs_argument": true,
+   "query_bytes": 280,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getInviteSuggestions",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[InviteSuggestion!]!",
+   "needs_argument": false,
+   "query_bytes": 90,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "applicationConnectionProviders",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "[ApplicationConnectionProvider!]!",
+   "needs_argument": true,
+   "query_bytes": 286,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findWorkspaceInvitations",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[WorkspaceInvitation!]!",
+   "needs_argument": false,
+   "query_bytes": 114,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "gettingStartedProgress",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "GettingStartedProgress!",
+   "needs_argument": false,
+   "query_bytes": 367,
+   "selected_leaves": 16,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyMarketplaceApps",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifiers",
+     "type": "[String!]",
+     "required": false
+    }
+   ],
+   "returns": "[MarketplaceApp!]!",
+   "needs_argument": false,
+   "query_bytes": 202,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findMarketplaceAppDetail",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "MarketplaceAppDetail!",
+   "needs_argument": true,
+   "query_bytes": 7916,
+   "selected_leaves": 340,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 368,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "publicMarketplaceApps",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[MarketplaceApp!]!",
+   "needs_argument": false,
+   "query_bytes": 198,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "publicMarketplaceAppDetail",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "MarketplaceAppDetail!",
+   "needs_argument": true,
+   "query_bytes": 7920,
+   "selected_leaves": 340,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 368,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findApplicationRegistrationByUniversalIdentifier",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ApplicationRegistration",
+   "needs_argument": true,
+   "query_bytes": 482,
+   "selected_leaves": 17,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyApplicationRegistrations",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApplicationRegistration!]!",
+   "needs_argument": false,
+   "query_bytes": 376,
+   "selected_leaves": 17,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findOneApplicationRegistration",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ApplicationRegistration!",
+   "needs_argument": true,
+   "query_bytes": 395,
+   "selected_leaves": 17,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findApplicationRegistrationStats",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "periodStart",
+     "type": "DateTime",
+     "required": false
+    },
+    {
+     "name": "periodEnd",
+     "type": "DateTime",
+     "required": false
+    }
+   ],
+   "returns": "ApplicationRegistrationStats!",
+   "needs_argument": true,
+   "query_bytes": 383,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findApplicationRegistrationVariables",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationRegistrationId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "[ApplicationRegistrationVariable!]!",
+   "needs_argument": true,
+   "query_bytes": 336,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "applicationRegistrationTarballUrl",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "String",
+   "needs_argument": true,
+   "query_bytes": 107,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findClaimableApplicationRegistration",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "sourcePackage",
+     "type": "String",
+     "required": false
+    },
+    {
+     "name": "universalIdentifier",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "ClaimableApplicationRegistration",
+   "needs_argument": false,
+   "query_bytes": 205,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "githubClaimAuthorizationUrl",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationRegistrationId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "String!",
+   "needs_argument": true,
+   "query_bytes": 164,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myConnectedAccounts",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ConnectedAccountPublicDTO!]!",
+   "needs_argument": false,
+   "query_bytes": 658,
+   "selected_leaves": 30,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 35,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "applicationConnectedAccounts",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "[ApplicationConnectedAccountDTO!]!",
+   "needs_argument": true,
+   "query_bytes": 755,
+   "selected_leaves": 31,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 36,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getApprovedAccessDomains",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApprovedAccessDomain!]!",
+   "needs_argument": false,
+   "query_bytes": 120,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "frontComponents",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[FrontComponent!]!",
+   "needs_argument": false,
+   "query_bytes": 785,
+   "selected_leaves": 27,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 33,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "frontComponent",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "FrontComponent",
+   "needs_argument": true,
+   "query_bytes": 804,
+   "selected_leaves": 27,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 33,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myUserApplicationVariables",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[WorkspaceMemberApplicationVariables!]!",
+   "needs_argument": false,
+   "query_bytes": 268,
+   "selected_leaves": 11,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "navigationMenuItems",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[NavigationMenuItem!]!",
+   "needs_argument": false,
+   "query_bytes": 530,
+   "selected_leaves": 28,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 30,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "navigationMenuItem",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "NavigationMenuItem",
+   "needs_argument": true,
+   "query_bytes": 549,
+   "selected_leaves": 28,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 30,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyAgents",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Agent!]!",
+   "needs_argument": false,
+   "query_bytes": 347,
+   "selected_leaves": 21,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 22,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findOneAgent",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "AgentIdInput!",
+     "required": true
+    }
+   ],
+   "returns": "Agent!",
+   "needs_argument": true,
+   "query_bytes": 381,
+   "selected_leaves": 21,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 22,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getToolIndex",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ToolIndexEntry!]!",
+   "needs_argument": false,
+   "query_bytes": 172,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getToolInputSchema",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "toolName",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "JSON",
+   "needs_argument": true,
+   "query_bytes": 95,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "previewMessageCampaignAudience",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "PreviewMessageCampaignAudienceInput!",
+     "required": true
+    }
+   ],
+   "returns": "CampaignAudiencePreviewDTO!",
+   "needs_argument": true,
+   "query_bytes": 298,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "previewMessageCampaignSend",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "PreviewMessageCampaignSendInput!",
+     "required": true
+    }
+   ],
+   "returns": "PreviewMessageCampaignSendOutputDTO!",
+   "needs_argument": true,
+   "query_bytes": 369,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "messageSuppressions",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "FindMessageSuppressionsInput!",
+     "required": true
+    }
+   ],
+   "returns": "MessageSuppressionList!",
+   "needs_argument": true,
+   "query_bytes": 246,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "unsubscribeTopics",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[UnsubscribeTopic!]!",
+   "needs_argument": false,
+   "query_bytes": 133,
+   "selected_leaves": 6,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 7,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myMessageChannels",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "connectedAccountId",
+     "type": "UUID",
+     "required": false
+    }
+   ],
+   "returns": "[MessageChannel!]!",
+   "needs_argument": false,
+   "query_bytes": 1283,
+   "selected_leaves": 54,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 60,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "appMessageChannels",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "filter",
+     "type": "ListAppMessageChannelsInput",
+     "required": false
+    }
+   ],
+   "returns": "[MessageChannel!]!",
+   "needs_argument": false,
+   "query_bytes": 1285,
+   "selected_leaves": 54,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 60,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "appMessageFolders",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "filter",
+     "type": "ListAppMessageFoldersInput",
+     "required": false
+    }
+   ],
+   "returns": "[MessageFolder!]!",
+   "needs_argument": false,
+   "query_bytes": 209,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getEmailingDomains",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[EmailingDomain!]!",
+   "needs_argument": false,
+   "query_bytes": 272,
+   "selected_leaves": 13,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "validationRules",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "objectMetadataId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "[ValidationRule!]!",
+   "needs_argument": true,
+   "query_bytes": 244,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "validationRulesReadingField",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "fieldMetadataId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "[ValidationRule!]!",
+   "needs_argument": true,
+   "query_bytes": 265,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "fields",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "paging",
+     "type": "CursorPaging!",
+     "required": false
+    },
+    {
+     "name": "filter",
+     "type": "FieldFilter!",
+     "required": false
+    }
+   ],
+   "returns": "FieldConnection!",
+   "needs_argument": false,
+   "query_bytes": 12978,
+   "selected_leaves": 404,
+   "skipped_nested": [],
+   "skipped_cycle_count": 14,
+   "field_count": 465,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "field",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "Field!",
+   "needs_argument": true,
+   "query_bytes": 11037,
+   "selected_leaves": 404,
+   "skipped_nested": [],
+   "skipped_cycle_count": 14,
+   "field_count": 467,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewGroups",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "[ViewGroup!]!",
+   "needs_argument": false,
+   "query_bytes": 154,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewGroup",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewGroup",
+   "needs_argument": true,
+   "query_bytes": 175,
+   "selected_leaves": 8,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "objects",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "paging",
+     "type": "CursorPaging!",
+     "required": false
+    },
+    {
+     "name": "filter",
+     "type": "ObjectFilter!",
+     "required": false
+    }
+   ],
+   "returns": "ObjectConnection!",
+   "needs_argument": false,
+   "query_bytes": 3868,
+   "selected_leaves": 138,
+   "skipped_nested": [],
+   "skipped_cycle_count": 18,
+   "field_count": 159,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "object",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "Object!",
+   "needs_argument": true,
+   "query_bytes": 3072,
+   "selected_leaves": 133,
+   "skipped_nested": [],
+   "skipped_cycle_count": 18,
+   "field_count": 151,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "objectRecordCounts",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ObjectRecordCount!]!",
+   "needs_argument": false,
+   "query_bytes": 96,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "mostlyEmptyFieldMetadataIds",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "objectMetadataId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "[UUID!]!",
+   "needs_argument": true,
+   "query_bytes": 135,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getRoles",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Role!]!",
+   "needs_argument": false,
+   "query_bytes": 3836,
+   "selected_leaves": 145,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 159,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getRole",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "Role!",
+   "needs_argument": true,
+   "query_bytes": 3855,
+   "selected_leaves": 145,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 159,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "accessGroupPropagationProgress",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "AccessGroupPropagationProgress!",
+   "needs_argument": false,
+   "query_bytes": 147,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "webhooks",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Webhook!]!",
+   "needs_argument": false,
+   "query_bytes": 4318,
+   "selected_leaves": 154,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 169,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "webhook",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "Webhook",
+   "needs_argument": true,
+   "query_bytes": 4337,
+   "selected_leaves": 154,
+   "skipped_nested": [],
+   "skipped_cycle_count": 1,
+   "field_count": 169,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewSorts",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "viewId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "[ViewSort!]!",
+   "needs_argument": false,
+   "query_bytes": 195,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getViewSort",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ViewSort",
+   "needs_argument": true,
+   "query_bytes": 216,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "skills",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Skill!]!",
+   "needs_argument": false,
+   "query_bytes": 184,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "skill",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "Skill",
+   "needs_argument": true,
+   "query_bytes": 203,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findOneLogicFunction",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "LogicFunctionIdInput!",
+     "required": true
+    }
+   ],
+   "returns": "LogicFunction!",
+   "needs_argument": true,
+   "query_bytes": 462,
+   "selected_leaves": 18,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 19,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyLogicFunctions",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[LogicFunction!]!",
+   "needs_argument": false,
+   "query_bytes": 420,
+   "selected_leaves": 18,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 19,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getAvailablePackages",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "LogicFunctionIdInput!",
+     "required": true
+    }
+   ],
+   "returns": "JSON!",
+   "needs_argument": true,
+   "query_bytes": 104,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getLogicFunctionSourceCode",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "LogicFunctionIdInput!",
+     "required": true
+    }
+   ],
+   "returns": "String",
+   "needs_argument": true,
+   "query_bytes": 116,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "commandMenuItems",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[CommandMenuItem!]!",
+   "needs_argument": false,
+   "query_bytes": 1540,
+   "selected_leaves": 53,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 61,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "commandMenuItem",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "CommandMenuItem",
+   "needs_argument": true,
+   "query_bytes": 1559,
+   "selected_leaves": 53,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 61,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myMessageFolders",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "messageChannelId",
+     "type": "UUID",
+     "required": false
+    }
+   ],
+   "returns": "[MessageFolder!]!",
+   "needs_argument": false,
+   "query_bytes": 207,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myCalendarChannels",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "connectedAccountId",
+     "type": "UUID",
+     "required": false
+    }
+   ],
+   "returns": "[CalendarChannel!]!",
+   "needs_argument": false,
+   "query_bytes": 1041,
+   "selected_leaves": 45,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 51,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "calendarChannels",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[PublicCalendarChannel!]!",
+   "needs_argument": false,
+   "query_bytes": 813,
+   "selected_leaves": 34,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 40,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "mcpServers",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[McpServer!]!",
+   "needs_argument": false,
+   "query_bytes": 298,
+   "selected_leaves": 16,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "mcpServer",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "McpServer",
+   "needs_argument": true,
+   "query_bytes": 317,
+   "selected_leaves": 16,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 18,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPermissionFlags",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[PermissionFlag!]!",
+   "needs_argument": false,
+   "query_bytes": 199,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "minimalMetadata",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "MinimalMetadata!",
+   "needs_argument": false,
+   "query_bytes": 369,
+   "selected_leaves": 16,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 20,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "myApplicationPreferences",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[ApplicationPreferences!]!",
+   "needs_argument": false,
+   "query_bytes": 643,
+   "selected_leaves": 30,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 35,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "appKeyValue",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "key",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "scope",
+     "type": "AppKeyValueScope",
+     "required": false
+    }
+   ],
+   "returns": "AppKeyValue",
+   "needs_argument": true,
+   "query_bytes": 100,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getJobs",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "jobIds",
+     "type": "[String!]!",
+     "required": true
+    }
+   ],
+   "returns": "[JobStatus!]!",
+   "needs_argument": true,
+   "query_bytes": 203,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "appConnections",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "filter",
+     "type": "ListAppConnectionsInput",
+     "required": false
+    }
+   ],
+   "returns": "[AppConnection!]!",
+   "needs_argument": false,
+   "query_bytes": 267,
+   "selected_leaves": 14,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "appConnection",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "ID!",
+     "required": true
+    }
+   ],
+   "returns": "AppConnection!",
+   "needs_argument": true,
+   "query_bytes": 284,
+   "selected_leaves": 14,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findWorkspaceAiStats",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "WorkspaceAiStats!",
+   "needs_argument": false,
+   "query_bytes": 118,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "aiChatUsage",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "AiChatUsage",
+   "needs_argument": false,
+   "query_bytes": 102,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "aiChatUserCreditsUsage",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "AiChatUserCreditsUsage",
+   "needs_argument": false,
+   "query_bytes": 115,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "chatThread",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "AgentChatThread!",
+   "needs_argument": true,
+   "query_bytes": 309,
+   "selected_leaves": 13,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 14,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getAiSystemPromptPreview",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "AiSystemPromptPreview!",
+   "needs_argument": false,
+   "query_bytes": 169,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 6,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "chatMessages",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "threadId",
+     "type": "UUID",
+     "required": false
+    },
+    {
+     "name": "agentUniversalIdentifier",
+     "type": "UUID",
+     "required": false
+    },
+    {
+     "name": "threadKey",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "[AgentMessage!]!",
+   "needs_argument": false,
+   "query_bytes": 830,
+   "selected_leaves": 41,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 44,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "chatStreamCatchupChunks",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "threadId",
+     "type": "UUID",
+     "required": false
+    },
+    {
+     "name": "agentUniversalIdentifier",
+     "type": "UUID",
+     "required": false
+    },
+    {
+     "name": "threadKey",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "ChatStreamCatchupChunks!",
+   "needs_argument": false,
+   "query_bytes": 135,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 6,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentChatChannelThreadIds",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "channelId",
+     "type": "UUID!",
+     "required": true
+    },
+    {
+     "name": "status",
+     "type": "AgentChatChannelThreadStatus",
+     "required": false
+    },
+    {
+     "name": "assignment",
+     "type": "AgentChatChannelAssignmentFilter",
+     "required": false
+    },
+    {
+     "name": "filter",
+     "type": "AgentChatChannelThreadFilter",
+     "required": false
+    },
+    {
+     "name": "first",
+     "type": "Int",
+     "required": false
+    },
+    {
+     "name": "after",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "AgentChatChannelThreadIds!",
+   "needs_argument": true,
+   "query_bytes": 160,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentChatChannelSummaries",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[AgentChatChannelSummary!]!",
+   "needs_argument": false,
+   "query_bytes": 276,
+   "selected_leaves": 11,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 12,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentChatChannels",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[AgentChatChannel!]!",
+   "needs_argument": false,
+   "query_bytes": 166,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentChatChannelRoles",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[AgentChatChannelRole!]!",
+   "needs_argument": false,
+   "query_bytes": 126,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentChatOpenThreadsSummary",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "AgentChatOpenThreadsSummary!",
+   "needs_argument": false,
+   "query_bytes": 330,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 11,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "onlineWorkspaceMemberIds",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[UUID!]!",
+   "needs_argument": false,
+   "query_bytes": 66,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentRuns",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "agentId",
+     "type": "UUID!",
+     "required": true
+    },
+    {
+     "name": "limit",
+     "type": "Int!",
+     "required": false
+    }
+   ],
+   "returns": "[AgentRun!]!",
+   "needs_argument": true,
+   "query_bytes": 325,
+   "selected_leaves": 18,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 19,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentRunSummaries",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[AgentRunSummary!]!",
+   "needs_argument": false,
+   "query_bytes": 154,
+   "selected_leaves": 5,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 7,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "agentRunInsights",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "agentId",
+     "type": "UUID!",
+     "required": true
+    },
+    {
+     "name": "timeZone",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "AgentRunInsights!",
+   "needs_argument": true,
+   "query_bytes": 325,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 12,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "relatedRecordPaths",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[RelatedRecordPath!]!",
+   "needs_argument": false,
+   "query_bytes": 192,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 8,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "timelineActivityTypes",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[TimelineActivityType!]!",
+   "needs_argument": false,
+   "query_bytes": 521,
+   "selected_leaves": 18,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 21,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "metadataTranslations",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "MetadataTranslationsInput!",
+     "required": true
+    }
+   ],
+   "returns": "[MetadataTranslation!]!",
+   "needs_argument": true,
+   "query_bytes": 250,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "recordPermissions",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "targets",
+     "type": "[RecordTargetInput!]!",
+     "required": true
+    }
+   ],
+   "returns": "[RecordPermissionsResult!]!",
+   "needs_argument": true,
+   "query_bytes": 234,
+   "selected_leaves": 6,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 8,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "checkUserExists",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "email",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "captchaToken",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "CheckUserExist!",
+   "needs_argument": true,
+   "query_bytes": 146,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "checkWorkspaceInviteHashIsValid",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "inviteHash",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "WorkspaceInviteHashValid!",
+   "needs_argument": true,
+   "query_bytes": 145,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 2,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findWorkspaceFromInviteHash",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "inviteHash",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "WorkspaceFromInviteHash!",
+   "needs_argument": true,
+   "query_bytes": 180,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "checkWorkspaceSubdomainAvailability",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "subdomain",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "SubdomainAvailabilityDTO!",
+   "needs_argument": true,
+   "query_bytes": 211,
+   "selected_leaves": 4,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 5,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getWorkspaceCreationDefaults",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "WorkspaceCreationDefaultsDTO!",
+   "needs_argument": false,
+   "query_bytes": 110,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "validatePasswordResetToken",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "passwordResetToken",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "ValidatePasswordResetToken!",
+   "needs_argument": true,
+   "query_bytes": 180,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findApplicationRegistrationByClientId",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "clientId",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "PublicApplicationRegistration",
+   "needs_argument": true,
+   "query_bytes": 246,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 8,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "twoFactorAuthenticationBackupCodeStatus",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "TwoFactorAuthenticationBackupCodeStatus!",
+   "needs_argument": false,
+   "query_bytes": 131,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 2,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "twoFactorAuthenticationRecoveryStatus",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "userId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "TwoFactorAuthenticationRecoveryStatus!",
+   "needs_argument": true,
+   "query_bytes": 242,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "currentUser",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "User!",
+   "needs_argument": false,
+   "query_bytes": 73491,
+   "selected_leaves": 2464,
+   "skipped_nested": [],
+   "skipped_cycle_count": 44,
+   "field_count": 2729,
+   "over_server_limit": true,
+   "parts": [
+    {
+     "part": "scalars",
+     "field_count": 19,
+     "over_server_limit": false
+    },
+    {
+     "part": "workspaceMember",
+     "field_count": 160,
+     "over_server_limit": false
+    },
+    {
+     "part": "userWorkspaces",
+     "field_count": 65,
+     "over_server_limit": false
+    },
+    {
+     "part": "currentWorkspace",
+     "field_count": 2160,
+     "over_server_limit": true
+    },
+    {
+     "part": "currentUserWorkspace",
+     "field_count": 65,
+     "over_server_limit": false
+    },
+    {
+     "part": "workspaceMembers",
+     "field_count": 160,
+     "over_server_limit": false
+    },
+    {
+     "part": "deletedWorkspaceMembers",
+     "field_count": 9,
+     "over_server_limit": false
+    },
+    {
+     "part": "workspaces",
+     "field_count": 65,
+     "over_server_limit": false
+    },
+    {
+     "part": "availableWorkspaces",
+     "field_count": 34,
+     "over_server_limit": false
+    }
+   ]
+  },
+  {
+   "field": "currentWorkspace",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "Workspace!",
+   "needs_argument": false,
+   "query_bytes": 52988,
+   "selected_leaves": 1950,
+   "skipped_nested": [],
+   "skipped_cycle_count": 39,
+   "field_count": 2159,
+   "over_server_limit": true,
+   "parts": [
+    {
+     "part": "scalars",
+     "field_count": 46,
+     "over_server_limit": false
+    },
+    {
+     "part": "views",
+     "field_count": 166,
+     "over_server_limit": false
+    },
+    {
+     "part": "viewFields",
+     "field_count": 41,
+     "over_server_limit": false
+    },
+    {
+     "part": "viewFilters",
+     "field_count": 14,
+     "over_server_limit": false
+    },
+    {
+     "part": "viewFilterGroups",
+     "field_count": 10,
+     "over_server_limit": false
+    },
+    {
+     "part": "viewGroups",
+     "field_count": 10,
+     "over_server_limit": false
+    },
+    {
+     "part": "viewSorts",
+     "field_count": 11,
+     "over_server_limit": false
+    },
+    {
+     "part": "iframeMediaPermissions",
+     "field_count": 5,
+     "over_server_limit": false
+    },
+    {
+     "part": "defaultRole",
+     "field_count": 160,
+     "over_server_limit": false
+    },
+    {
+     "part": "aiChatAssistantProfile",
+     "field_count": 7,
+     "over_server_limit": false
+    },
+    {
+     "part": "workspaceCustomApplication",
+     "field_count": 808,
+     "over_server_limit": false
+    },
+    {
+     "part": "featureFlags",
+     "field_count": 4,
+     "over_server_limit": false
+    },
+    {
+     "part": "aiDataPolicy",
+     "field_count": 5,
+     "over_server_limit": false
+    },
+    {
+     "part": "billingSubscriptions",
+     "field_count": 34,
+     "over_server_limit": false
+    },
+    {
+     "part": "installedApplications",
+     "field_count": 808,
+     "over_server_limit": false
+    },
+    {
+     "part": "currentBillingSubscription",
+     "field_count": 34,
+     "over_server_limit": false
+    },
+    {
+     "part": "billingCustomer",
+     "field_count": 6,
+     "over_server_limit": false
+    },
+    {
+     "part": "billingEntitlements",
+     "field_count": 4,
+     "over_server_limit": false
+    },
+    {
+     "part": "workspaceUrls",
+     "field_count": 4,
+     "over_server_limit": false
+    }
+   ]
+  },
+  {
+   "field": "getPublicWorkspaceDataByDomain",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "origin",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "PublicWorkspaceData!",
+   "needs_argument": false,
+   "query_bytes": 426,
+   "selected_leaves": 17,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 22,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getPublicWorkspaceDataById",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "PublicWorkspaceDataSummary!",
+   "needs_argument": true,
+   "query_bytes": 129,
+   "selected_leaves": 3,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 4,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findUpgradeApplicationJobStatus",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "jobId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "JobStatus",
+   "needs_argument": true,
+   "query_bytes": 287,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyApplications",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[Application!]!",
+   "needs_argument": false,
+   "query_bytes": 18340,
+   "selected_leaves": 732,
+   "skipped_nested": [],
+   "skipped_cycle_count": 19,
+   "field_count": 807,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findOneApplication",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID",
+     "required": false
+    },
+    {
+     "name": "universalIdentifier",
+     "type": "UUID",
+     "required": false
+    }
+   ],
+   "returns": "Application!",
+   "needs_argument": false,
+   "query_bytes": 18336,
+   "selected_leaves": 732,
+   "skipped_nested": [],
+   "skipped_cycle_count": 19,
+   "field_count": 807,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findInstallApplicationJobStatus",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "jobId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "JobStatus",
+   "needs_argument": true,
+   "query_bytes": 287,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findUninstallApplicationJobStatus",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "jobId",
+     "type": "String",
+     "required": false
+    }
+   ],
+   "returns": "JobStatus",
+   "needs_argument": true,
+   "query_bytes": 291,
+   "selected_leaves": 9,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 10,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getSSOIdentityProviders",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[FindAvailableSSOIDP!]!",
+   "needs_argument": false,
+   "query_bytes": 166,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "eventLogs",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "EventLogQueryInput!",
+     "required": true
+    }
+   ],
+   "returns": "EventLogQueryResult!",
+   "needs_argument": true,
+   "query_bytes": 287,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getConnectedImapSmtpCaldavAccount",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "ConnectedImapSmtpCaldavAccount!",
+   "needs_argument": true,
+   "query_bytes": 481,
+   "selected_leaves": 17,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 22,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getAutoCompleteAddress",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "address",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "token",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "country",
+     "type": "String",
+     "required": false
+    },
+    {
+     "name": "isFieldCity",
+     "type": "Boolean",
+     "required": false
+    }
+   ],
+   "returns": "[AutocompleteResult!]!",
+   "needs_argument": true,
+   "query_bytes": 159,
+   "selected_leaves": 2,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 3,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "getAddressDetails",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "placeId",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "token",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "PlaceDetailsResult!",
+   "needs_argument": true,
+   "query_bytes": 224,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "gettingStartedWorkflowPreviews",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[GettingStartedWorkflowPreview!]!",
+   "needs_argument": false,
+   "query_bytes": 214,
+   "selected_leaves": 6,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findManyPublicDomains",
+   "deprecated": false,
+   "arguments": [],
+   "returns": "[PublicDomain!]!",
+   "needs_argument": false,
+   "query_bytes": 132,
+   "selected_leaves": 5,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 6,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "exportApplication",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "universalIdentifier",
+     "type": "UUID!",
+     "required": true
+    },
+    {
+     "name": "shouldIncludeDependencies",
+     "type": "Boolean",
+     "required": false
+    },
+    {
+     "name": "shouldIncludeSourceFiles",
+     "type": "Boolean",
+     "required": false
+    },
+    {
+     "name": "shouldIncludeSourceDependencies",
+     "type": "Boolean",
+     "required": false
+    },
+    {
+     "name": "shouldIncludeLogicFunctionSources",
+     "type": "Boolean",
+     "required": false
+    },
+    {
+     "name": "shouldIncludePublicAssets",
+     "type": "Boolean",
+     "required": false
+    }
+   ],
+   "returns": "ApplicationExport!",
+   "needs_argument": true,
+   "query_bytes": 391,
+   "selected_leaves": 12,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 16,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "applicationCoreGraphqlSchema",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "applicationUniversalIdentifier",
+     "type": "String!",
+     "required": true
+    }
+   ],
+   "returns": "String!",
+   "needs_argument": true,
+   "query_bytes": 181,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "findApplicationRegistrationMonitoring",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "id",
+     "type": "String!",
+     "required": true
+    },
+    {
+     "name": "periodStart",
+     "type": "DateTime",
+     "required": false
+    },
+    {
+     "name": "periodEnd",
+     "type": "DateTime",
+     "required": false
+    }
+   ],
+   "returns": "ApplicationMonitoring!",
+   "needs_argument": true,
+   "query_bytes": 981,
+   "selected_leaves": 38,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 45,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "pieChartData",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "PieChartDataInput!",
+     "required": true
+    }
+   ],
+   "returns": "PieChartData!",
+   "needs_argument": true,
+   "query_bytes": 231,
+   "selected_leaves": 7,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 9,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "lineChartData",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "LineChartDataInput!",
+     "required": true
+    }
+   ],
+   "returns": "LineChartData!",
+   "needs_argument": true,
+   "query_bytes": 286,
+   "selected_leaves": 10,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 13,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "barChartData",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "input",
+     "type": "BarChartDataInput!",
+     "required": true
+    }
+   ],
+   "returns": "BarChartData!",
+   "needs_argument": true,
+   "query_bytes": 297,
+   "selected_leaves": 13,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 15,
+   "over_server_limit": false,
+   "parts": []
+  },
+  {
+   "field": "callRecordingIdForCalendarEvent",
+   "deprecated": false,
+   "arguments": [
+    {
+     "name": "calendarEventId",
+     "type": "UUID!",
+     "required": true
+    }
+   ],
+   "returns": "UUID",
+   "needs_argument": true,
+   "query_bytes": 140,
+   "selected_leaves": 1,
+   "skipped_nested": [],
+   "skipped_cycle_count": 0,
+   "field_count": 1,
+   "over_server_limit": false,
+   "parts": []
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+# query field: exportApplication
+# arguments: universalIdentifier: UUID!, shouldIncludeDependencies: Boolean = false, shouldIncludeSourceFiles: Boolean = false, shouldIncludeSourceDependencies: Boolean = false, shouldIncludeLogicFunctionSources: Boolean = false, shouldIncludePublicAssets: Boolean = false
+# returns: ApplicationExport!
+# needs an argument: yes (universalIdentifier)
+# selected leaves: 12; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullExportApplication($universalIdentifier: UUID!) {
+  exportApplication(universalIdentifier: $universalIdentifier) {
+    application {
+      universalIdentifier
+      displayName
+      sourceType
+    }
+    manifest
+    coverage {
+      metadataName
+      universalIdentifier
+      status
+      reason
+    }
+    files {
+      folder
+      path
+      content
+      encoding
+    }
+  }
+}

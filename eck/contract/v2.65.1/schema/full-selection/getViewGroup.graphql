@@ -1,0 +1,17 @@
+# query field: getViewGroup
+# arguments: id: String!
+# returns: ViewGroup
+# needs an argument: yes (id)
+# selected leaves: 8; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetViewGroup($id: String!) {
+  getViewGroup(id: $id) {
+    id
+    isVisible
+    fieldValue
+    position
+    viewId
+    workspaceId
+    createdAt
+    updatedAt
+  }
+}

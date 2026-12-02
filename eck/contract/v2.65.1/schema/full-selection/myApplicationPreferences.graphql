@@ -1,0 +1,47 @@
+# query field: myApplicationPreferences
+# arguments: (none)
+# returns: [ApplicationPreferences!]!
+# needs an argument: no
+# selected leaves: 30; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullMyApplicationPreferences {
+  myApplicationPreferences {
+    applicationId
+    settingsMenuItems {
+      id
+      frontComponentId
+      title
+      icon
+      position
+      scope
+      slug
+      universalIdentifier
+      applicationId
+      createdAt
+      updatedAt
+    }
+    variables {
+      key
+      value
+      description
+      label
+      isSecret
+      isDeprecated
+      isRequired
+      type
+      options
+    }
+    connectionProviders {
+      id
+      applicationId
+      type
+      name
+      displayName
+      scope
+      oauth {
+        scopes
+        isClientCredentialsConfigured
+      }
+      logoUrl
+    }
+  }
+}

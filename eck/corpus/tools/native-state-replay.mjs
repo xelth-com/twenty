@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { ECK, sleep, CONTRACT_DIR, CORPUS_DIR, REFERENCE_URL } from './lib.mjs';
+import { ECK, sleep, CONTRACT_DIR, CORPUS_DIR, REFERENCE_URL, GATEWAY_URL } from './lib.mjs';
 import { alignSets } from './view-writes-lib.mjs';
 import { withCollectionHashesByDesign } from './state-by-design.mjs';
 
@@ -42,7 +42,7 @@ const [refHost, refPort] = opt('reference', new URL(REFERENCE_URL).host).split('
 const perMinute = Math.min(60, Number(opt('per-minute', '30')));
 const gap = Math.ceil(60000 / perMinute);
 const maxDiffs = Number(opt('max-diffs', '10'));
-const HOST = 'localhost:3410';
+const HOST = new URL(GATEWAY_URL).host; // the address the reference was told is its own (ECK_GATEWAY_URL)
 
 let last = 0;
 const post = (host, port, body, { auth, paced } = {}) => new Promise(async (resolve, reject) => {

@@ -1,0 +1,12 @@
+# query field: usageQuotaScopeConsumption
+# arguments: input: UsageQuotaScopeInput!
+# returns: UsageQuotaScopeConsumption
+# needs an argument: yes (input)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullUsageQuotaScopeConsumption($input: UsageQuotaScopeInput!) {
+  usageQuotaScopeConsumption(input: $input) {
+    consumedValue
+    periodStart
+    periodEnd
+  }
+}

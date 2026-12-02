@@ -1,0 +1,13 @@
+# query field: findWorkspaceFromInviteHash
+# arguments: inviteHash: String!
+# returns: WorkspaceFromInviteHash!
+# needs an argument: yes (inviteHash)
+# selected leaves: 4; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindWorkspaceFromInviteHash($inviteHash: String!) {
+  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
+    id
+    displayName
+    logo
+    allowImpersonation
+  }
+}

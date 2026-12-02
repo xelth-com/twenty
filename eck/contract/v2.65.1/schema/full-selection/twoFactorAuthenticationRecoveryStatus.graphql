@@ -1,0 +1,12 @@
+# query field: twoFactorAuthenticationRecoveryStatus
+# arguments: userId: UUID!
+# returns: TwoFactorAuthenticationRecoveryStatus!
+# needs an argument: yes (userId)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullTwoFactorAuthenticationRecoveryStatus($userId: UUID!) {
+  twoFactorAuthenticationRecoveryStatus(userId: $userId) {
+    hasVerifiedTwoFactorAuthenticationMethod
+    isAwaitingRecoveryEnrollment
+    pendingRecoveryCodeExpiresAt
+  }
+}

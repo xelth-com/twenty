@@ -1,0 +1,52 @@
+# query field: getViewField
+# arguments: id: String!
+# returns: ViewField
+# needs an argument: yes (id)
+# selected leaves: 35; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetViewField($id: String!) {
+  getViewField(id: $id) {
+    id
+    universalIdentifier
+    applicationId
+    isSystemSideEffect
+    isCanonical
+    fieldMetadataId
+    isVisible
+    size
+    position
+    aggregateOperation
+    viewId
+    viewFieldGroupId
+    relationTargetFieldMetadataId
+    relationScope {
+      filters {
+        id
+        fieldMetadataId
+        operand
+        value
+        subFieldName
+        relationTargetFieldMetadataId
+        filterGroupId
+      }
+      filterGroups {
+        id
+        parentFilterGroupId
+        logicalOperator
+      }
+      sorts {
+        fieldMetadataId
+        direction
+        subFieldName
+        relationTargetFieldMetadataId
+      }
+      limit
+      aggregateOperation
+    }
+    label
+    workspaceId
+    createdAt
+    updatedAt
+    isActive
+    isOverridden
+  }
+}

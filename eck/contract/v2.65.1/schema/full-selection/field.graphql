@@ -1,0 +1,537 @@
+# query field: field
+# arguments: id: UUID!
+# returns: Field!
+# needs an argument: yes (id)
+# selected leaves: 404; nested fields left out for a required argument: 0; left out as a type already entered on the path: 14
+query FullField($id: UUID!) {
+  field(id: $id) {
+    id
+    universalIdentifier
+    type
+    name
+    label
+    description
+    icon
+    isActive
+    isSystem
+    isUIEditable
+    isSystemSideEffect
+    disabledFieldPermissionActions
+    isUIReadOnly
+    isNullable
+    isUnique
+    isSearchable
+    isAuditLogged
+    defaultValue
+    options
+    settings
+    formula
+    objectMetadataId
+    isLabelSyncedWithName
+    morphId
+    createdAt
+    updatedAt
+    applicationId
+    object {
+      id
+      universalIdentifier
+      nameSingular
+      namePlural
+      labelSingular
+      labelPlural
+      description
+      icon
+      shortcut
+      color
+      isRemote
+      isActive
+      isSystem
+      isAuditLogged
+      isUIEditable
+      isUICreatable
+      isUIReadOnly
+      isSearchable
+      openRecordIn
+      disabledObjectPermissionActions
+      applicationId
+      createdAt
+      updatedAt
+      labelIdentifierFieldMetadataId
+      imageIdentifierFieldMetadataId
+      isLabelSyncedWithName
+      duplicateCriteria
+      fields {
+        pageInfo {
+          hasNextPage
+          hasPreviousPage
+          startCursor
+          endCursor
+        }
+        edges {
+          cursor
+        }
+      }
+      indexMetadatas {
+        pageInfo {
+          hasNextPage
+          hasPreviousPage
+          startCursor
+          endCursor
+        }
+        edges {
+          node {
+            id
+            name
+            isUnique
+            applicationId
+            isSystemSideEffect
+            indexWhereClause
+            indexType
+            createdAt
+            updatedAt
+            isCustom
+            indexFieldMetadataList {
+              id
+              fieldMetadataId
+              order
+              subFieldName
+              createdAt
+              updatedAt
+            }
+          }
+          cursor
+        }
+      }
+      indexMetadataList {
+        id
+        name
+        isUnique
+        applicationId
+        isSystemSideEffect
+        indexWhereClause
+        indexType
+        createdAt
+        updatedAt
+        isCustom
+        indexFieldMetadataList {
+          id
+          fieldMetadataId
+          order
+          subFieldName
+          createdAt
+          updatedAt
+        }
+      }
+      searchFieldMetadataList {
+        id
+        fieldMetadataId
+        tsVectorFieldMetadataId
+        position
+        createdAt
+        updatedAt
+      }
+    }
+    relation {
+      type
+      sourceObjectMetadata {
+        id
+        universalIdentifier
+        nameSingular
+        namePlural
+        labelSingular
+        labelPlural
+        description
+        icon
+        shortcut
+        color
+        isRemote
+        isActive
+        isSystem
+        isAuditLogged
+        isUIEditable
+        isUICreatable
+        isUIReadOnly
+        isSearchable
+        openRecordIn
+        disabledObjectPermissionActions
+        applicationId
+        createdAt
+        updatedAt
+        labelIdentifierFieldMetadataId
+        imageIdentifierFieldMetadataId
+        isLabelSyncedWithName
+        duplicateCriteria
+        fields {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            cursor
+          }
+        }
+        indexMetadatas {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            node {
+              id
+              name
+              isUnique
+              applicationId
+              isSystemSideEffect
+              indexWhereClause
+              indexType
+              createdAt
+              updatedAt
+              isCustom
+              indexFieldMetadataList {
+                id
+                fieldMetadataId
+                order
+                subFieldName
+                createdAt
+                updatedAt
+              }
+            }
+            cursor
+          }
+        }
+        indexMetadataList {
+          id
+          name
+          isUnique
+          applicationId
+          isSystemSideEffect
+          indexWhereClause
+          indexType
+          createdAt
+          updatedAt
+          isCustom
+          indexFieldMetadataList {
+            id
+            fieldMetadataId
+            order
+            subFieldName
+            createdAt
+            updatedAt
+          }
+        }
+        searchFieldMetadataList {
+          id
+          fieldMetadataId
+          tsVectorFieldMetadataId
+          position
+          createdAt
+          updatedAt
+        }
+      }
+      targetObjectMetadata {
+        id
+        universalIdentifier
+        nameSingular
+        namePlural
+        labelSingular
+        labelPlural
+        description
+        icon
+        shortcut
+        color
+        isRemote
+        isActive
+        isSystem
+        isAuditLogged
+        isUIEditable
+        isUICreatable
+        isUIReadOnly
+        isSearchable
+        openRecordIn
+        disabledObjectPermissionActions
+        applicationId
+        createdAt
+        updatedAt
+        labelIdentifierFieldMetadataId
+        imageIdentifierFieldMetadataId
+        isLabelSyncedWithName
+        duplicateCriteria
+        fields {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            cursor
+          }
+        }
+        indexMetadatas {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            node {
+              id
+              name
+              isUnique
+              applicationId
+              isSystemSideEffect
+              indexWhereClause
+              indexType
+              createdAt
+              updatedAt
+              isCustom
+              indexFieldMetadataList {
+                id
+                fieldMetadataId
+                order
+                subFieldName
+                createdAt
+                updatedAt
+              }
+            }
+            cursor
+          }
+        }
+        indexMetadataList {
+          id
+          name
+          isUnique
+          applicationId
+          isSystemSideEffect
+          indexWhereClause
+          indexType
+          createdAt
+          updatedAt
+          isCustom
+          indexFieldMetadataList {
+            id
+            fieldMetadataId
+            order
+            subFieldName
+            createdAt
+            updatedAt
+          }
+        }
+        searchFieldMetadataList {
+          id
+          fieldMetadataId
+          tsVectorFieldMetadataId
+          position
+          createdAt
+          updatedAt
+        }
+      }
+    }
+    morphRelations {
+      type
+      sourceObjectMetadata {
+        id
+        universalIdentifier
+        nameSingular
+        namePlural
+        labelSingular
+        labelPlural
+        description
+        icon
+        shortcut
+        color
+        isRemote
+        isActive
+        isSystem
+        isAuditLogged
+        isUIEditable
+        isUICreatable
+        isUIReadOnly
+        isSearchable
+        openRecordIn
+        disabledObjectPermissionActions
+        applicationId
+        createdAt
+        updatedAt
+        labelIdentifierFieldMetadataId
+        imageIdentifierFieldMetadataId
+        isLabelSyncedWithName
+        duplicateCriteria
+        fields {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            cursor
+          }
+        }
+        indexMetadatas {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            node {
+              id
+              name
+              isUnique
+              applicationId
+              isSystemSideEffect
+              indexWhereClause
+              indexType
+              createdAt
+              updatedAt
+              isCustom
+              indexFieldMetadataList {
+                id
+                fieldMetadataId
+                order
+                subFieldName
+                createdAt
+                updatedAt
+              }
+            }
+            cursor
+          }
+        }
+        indexMetadataList {
+          id
+          name
+          isUnique
+          applicationId
+          isSystemSideEffect
+          indexWhereClause
+          indexType
+          createdAt
+          updatedAt
+          isCustom
+          indexFieldMetadataList {
+            id
+            fieldMetadataId
+            order
+            subFieldName
+            createdAt
+            updatedAt
+          }
+        }
+        searchFieldMetadataList {
+          id
+          fieldMetadataId
+          tsVectorFieldMetadataId
+          position
+          createdAt
+          updatedAt
+        }
+      }
+      targetObjectMetadata {
+        id
+        universalIdentifier
+        nameSingular
+        namePlural
+        labelSingular
+        labelPlural
+        description
+        icon
+        shortcut
+        color
+        isRemote
+        isActive
+        isSystem
+        isAuditLogged
+        isUIEditable
+        isUICreatable
+        isUIReadOnly
+        isSearchable
+        openRecordIn
+        disabledObjectPermissionActions
+        applicationId
+        createdAt
+        updatedAt
+        labelIdentifierFieldMetadataId
+        imageIdentifierFieldMetadataId
+        isLabelSyncedWithName
+        duplicateCriteria
+        fields {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            cursor
+          }
+        }
+        indexMetadatas {
+          pageInfo {
+            hasNextPage
+            hasPreviousPage
+            startCursor
+            endCursor
+          }
+          edges {
+            node {
+              id
+              name
+              isUnique
+              applicationId
+              isSystemSideEffect
+              indexWhereClause
+              indexType
+              createdAt
+              updatedAt
+              isCustom
+              indexFieldMetadataList {
+                id
+                fieldMetadataId
+                order
+                subFieldName
+                createdAt
+                updatedAt
+              }
+            }
+            cursor
+          }
+        }
+        indexMetadataList {
+          id
+          name
+          isUnique
+          applicationId
+          isSystemSideEffect
+          indexWhereClause
+          indexType
+          createdAt
+          updatedAt
+          isCustom
+          indexFieldMetadataList {
+            id
+            fieldMetadataId
+            order
+            subFieldName
+            createdAt
+            updatedAt
+          }
+        }
+        searchFieldMetadataList {
+          id
+          fieldMetadataId
+          tsVectorFieldMetadataId
+          position
+          createdAt
+          updatedAt
+        }
+      }
+    }
+  }
+}

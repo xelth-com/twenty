@@ -1,0 +1,13 @@
+# query field: checkWorkspaceSubdomainAvailability
+# arguments: subdomain: String!
+# returns: SubdomainAvailabilityDTO!
+# needs an argument: yes (subdomain)
+# selected leaves: 4; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCheckWorkspaceSubdomainAvailability($subdomain: String!) {
+  checkWorkspaceSubdomainAvailability(subdomain: $subdomain) {
+    isValid
+    available
+    suggestedSubdomain
+    suggestedSubdomains
+  }
+}
