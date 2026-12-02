@@ -1,16 +1,21 @@
-//! The stored rows (WP-064 decision 6: one stored truth).
+//! The stored rows (WP-064 decision 6: one stored truth), in the shape of v2.65.1 (WP-071 stage 2).
 //!
-//! A view and each of its children is **one flat row**, with the keys of the flat entity the reference puts in its events (doc 14
-//! section 4.4: 30 keys for a view, 19 for a view field, 15 for a filter, 11 for a filter group, a sort and a group). The GraphQL
+//! A view and each of its children is **one flat row**, with the keys of the flat entity the reference puts in its events. The GraphQL
 //! answer, the flat row of an event and the state reads are all produced from that row: `serde_json::to_value` of it IS the flat row;
 //! the GraphQL object is the same keys (the frontend selects some of them) and, for a view, its six lists.
 //!
-//! Keys the present import does not have (the importer reads the frontend's GraphQL selection) are `Option` and `None` after an
-//! import: `workspaceId`, `applicationId` and `universalIdentifier` of every child, `isSystemSideEffect`, `overrides`, `openRecordIn`,
-//! `relationTargetFieldMetadataId` of a view field, `createdAt`/`updatedAt`/`deletedAt` of a view and a filter group. See
-//! `docs/notes/view-editing.md` (c) for the full list and where each comes from. A row made by this rule has all of them.
+//! v2.65.1 against v2.59.3 (`docs/upstream/16-v2.65.1-contract-diff.md` 1.4, the schema is the authority): a view has no `deletedAt` and no
+//! `visibility`, and has `isPrivate`, `presetFilter`, `listPinnedFieldMetadataId`; a view field has `relationScope` and `label`; a sort has
+//! `relationTargetFieldMetadataId`; none of the children has `deletedAt`. What the write rule does with these rows is not recorded on this
+//! release (stage 6): see `apply` and `docs/notes/v2.65.1-state.md`.
+//!
+//! Keys a source of the import does not have are `Option` and `None` after an import (`applicationId`, `universalIdentifier` and
+//! `workspaceId` of the children, `isSystemSideEffect`, `overrides`, `openRecordIn`, ...); the held row keeps a note of which.
 
 use serde::{Deserialize, Serialize};
+
+/// The release whose rows these are. A rule whose data file was recorded on another one is not applied to them (`apply`).
+pub const ROWS_RELEASE: &str = "v2.65.1";
 use serde_json::{Map, Value};
 
 /// The kinds of rows a view holds. The names are the reference's `metadataName`.
@@ -104,15 +109,17 @@ pub struct ViewRow {
     pub calendar_field_metadata_id: Option<String>,
     #[serde(default)]
     pub calendar_end_field_metadata_id: Option<String>,
-    pub visibility: String,
+    #[serde(default)]
+    pub list_pinned_field_metadata_id: Option<String>,
+    #[serde(default)]
+    pub preset_filter: Option<String>,
+    pub is_private: bool,
     #[serde(default)]
     pub created_by_user_workspace_id: Option<String>,
     #[serde(default = "yes")]
     pub is_active: bool,
     #[serde(default)]
     pub is_system_side_effect: Option<bool>,
-    #[serde(default)]
-    pub deleted_at: Option<String>,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
@@ -154,14 +161,18 @@ pub struct ViewFieldRow {
     pub view_field_group_id: Option<String>,
     #[serde(default)]
     pub relation_target_field_metadata_id: Option<String>,
+    /// The scope of a relation column (v2.65.1): an object of `filters`, `filterGroups`, `sorts`, `limit`, `aggregateOperation`, kept as the
+    /// reference gives it.
+    #[serde(default)]
+    pub relation_scope: Option<Value>,
+    #[serde(default)]
+    pub label: Option<String>,
     #[serde(default = "yes")]
     pub is_active: bool,
     #[serde(default)]
     pub is_system_side_effect: Option<bool>,
     #[serde(default)]
     pub overrides: Option<Value>,
-    #[serde(default)]
-    pub deleted_at: Option<String>,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
@@ -191,8 +202,6 @@ pub struct ViewFilterRow {
     #[serde(default)]
     pub relation_target_field_metadata_id: Option<String>,
     #[serde(default)]
-    pub deleted_at: Option<String>,
-    #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
     pub updated_at: Option<String>,
@@ -215,8 +224,6 @@ pub struct ViewFilterGroupRow {
     #[serde(default, serialize_with = "ser_opt_num")]
     pub position_in_view_filter_group: Option<f64>,
     #[serde(default)]
-    pub deleted_at: Option<String>,
-    #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
     pub updated_at: Option<String>,
@@ -238,7 +245,7 @@ pub struct ViewSortRow {
     #[serde(default)]
     pub sub_field_name: Option<String>,
     #[serde(default)]
-    pub deleted_at: Option<String>,
+    pub relation_target_field_metadata_id: Option<String>,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]
@@ -260,8 +267,6 @@ pub struct ViewGroupRow {
     pub is_visible: bool,
     #[serde(serialize_with = "ser_num")]
     pub position: f64,
-    #[serde(default)]
-    pub deleted_at: Option<String>,
     #[serde(default)]
     pub created_at: Option<String>,
     #[serde(default)]

@@ -43,6 +43,18 @@ pub(crate) fn run(
     m: Mutation<'_>,
     src: &mut dyn Source,
 ) -> Res<Effects> {
+    // the rows are v2.65.1's; the data file's recordings are another release's, so no clause of it settles a write to them (stage 6)
+    let recorded_on = rules.string("reference").unwrap_or_default();
+    if recorded_on != format!("Twenty {}", crate::rows::ROWS_RELEASE) {
+        return unsupported(
+            "release-not-recorded",
+            format!(
+                "{}: the view rows are those of {} and the rule's recordings are of \"{recorded_on}\"",
+                m.name,
+                crate::rows::ROWS_RELEASE
+            ),
+        );
+    }
     let args = coerce::arguments(rules, m.name, m.variables)?;
     let mut r = Run {
         rules,
@@ -174,10 +186,7 @@ impl Run<'_> {
         if !self.served_type(&view.view_type) {
             return unsupported("view-type", format!("a view of type {}", view.view_type));
         }
-        if !self
-            .rules
-            .has_in_list("visibility_served", &view.visibility)
-        {
+        if view.is_private {
             // someone else's UNLISTED view, written by a caller without the flag: recorded (FORBIDDEN, doc 14 section 5)
             let own = view.created_by_user_workspace_id.is_some()
                 && view.created_by_user_workspace_id == self.caller.user_workspace_id;
@@ -311,7 +320,6 @@ impl Run<'_> {
         }
         row.insert("createdAt".into(), json!(now));
         row.insert("updatedAt".into(), json!(now));
-        row.insert("deletedAt".into(), Value::Null);
         match Row::from_value(kind, Value::Object(row)) {
             Ok(r) => Ok(r),
             Err(e) => unsupported("row-shape", e.to_string()),
@@ -676,11 +684,9 @@ impl Run<'_> {
                         }
                     }
                 }
-                "visibility" => {
-                    if v.as_str()
-                        .is_some_and(|x| !self.rules.has_in_list("visibility_served", x))
-                    {
-                        return unsupported("unlisted", "visibility other than WORKSPACE");
+                "isPrivate" => {
+                    if v.as_bool() != Some(false) {
+                        return unsupported("unlisted", "a private view");
                     }
                 }
                 "name" if !creating => {
@@ -810,12 +816,15 @@ impl Run<'_> {
 
     fn create_view(&mut self, args: &M) -> Res<Effects> {
         let input = obj(&Value::Object(args.clone()), "input")?.clone();
-        let vis = text(&input, "visibility").unwrap_or_else(|| "WORKSPACE".into());
+        let private = input
+            .get("isPrivate")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         let vtype = text(&input, "type").unwrap_or_else(|| "TABLE".into());
         if !self.served_type(&vtype) {
             return unsupported("view-type", format!("type {vtype}"));
         }
-        if !self.rules.has_in_list("visibility_served", &vis) {
+        if private {
             if self.caller.kind == CallerKind::Key {
                 return self.rules.refuse("forbidden.create-workspace-view", &[]);
             }
@@ -904,9 +913,9 @@ impl Run<'_> {
             };
         };
         // a caller without the flag may not share a view of its own (recorded); every other write to UNLISTED is refused by name
-        if view.visibility != "WORKSPACE"
+        if view.is_private
             && !self.has_flag()
-            && input.get("visibility").and_then(Value::as_str) == Some("WORKSPACE")
+            && input.get("isPrivate").and_then(Value::as_bool) == Some(false)
         {
             return self.rules.refuse("forbidden.modify-view", &[]);
         }
@@ -1942,10 +1951,7 @@ impl Run<'_> {
         self.remove(Kind::ViewFilter, &id);
         let ev = self.deleted(&row);
         self.event(0, ev);
-        let mut answer = row.to_value();
-        if let Value::Object(m) = &mut answer {
-            m.insert("deletedAt".into(), json!(self.src.now()));
-        }
+        let answer = row.to_value();
         self.finish("destroyViewFilter", answer)
     }
 

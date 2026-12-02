@@ -45,6 +45,7 @@ pub const REASONS: &[(&str, &str)] = &[
     ("operand-not-observed", "a filter on a field type or with an operand the probes did not cover (decision 4)"),
     ("value-not-observed", "a filter value of a kind the probes did not cover for that field type and operand"),
     ("row-shape", "the stored row or the input does not fit the row type"),
+    ("release-not-recorded", "the view rows are those of the release the engine serves and the rule's recordings are of another: a write to them is not settled (WP-071 stage 6 records the writes of v2.65.1)"),
     ("other-workspace", "a view of another workspace than the caller's (WP-064 stage 3, part I): one workspace per store"),
 ];
 
