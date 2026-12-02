@@ -105,9 +105,10 @@ fn the_corpus_reads_of_workspace_state() {
         "04-search-and-filters",
         "05-kanban-and-groups",
     ] {
-        let text =
-            fs::read_to_string(common::eck().join(format!("corpus/{}/{session}.jsonl", common::release())))
-                .unwrap();
+        let text = fs::read_to_string(
+            common::eck().join(format!("corpus/{}/{session}.jsonl", common::release())),
+        )
+        .unwrap();
         for line in text.lines() {
             let rec: Value = serde_json::from_str(line).unwrap();
             if rec["request"]["path"] != "/metadata" {

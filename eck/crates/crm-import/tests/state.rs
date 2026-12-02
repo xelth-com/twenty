@@ -52,8 +52,10 @@ struct Recorded {
 
 impl Recorded {
     fn new(schema: crm_state::schema::Schema) -> Recorded {
-        let text =
-            std::fs::read_to_string(eck().join(format!("corpus/{}/01-navigation.jsonl", release()))).unwrap();
+        let text = std::fs::read_to_string(
+            eck().join(format!("corpus/{}/01-navigation.jsonl", release())),
+        )
+        .unwrap();
         let record: Value = text
             .lines()
             .filter(|l| l.contains("\"ObjectMetadataItems\""))
@@ -126,7 +128,9 @@ impl TwentyApi for Recorded {
             answer["data"]["currentWorkspace"]["id"] = id;
             return Ok(answer);
         }
-        let path = eck().join(format!("contract/{}/non-record-state", release())).join(file);
+        let path = eck()
+            .join(format!("contract/{}/non-record-state", release()))
+            .join(file);
         match std::fs::read_to_string(&path) {
             Ok(text) => Ok(serde_json::from_str(&text).unwrap()),
             Err(_) => Ok(json!({"data": {field: null}})),
@@ -235,7 +239,10 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             "the origin, never the path"
         );
         assert_eq!(mark.entities as usize, entities.len());
-        assert_eq!((mark.format, mark.revision), (crm_state::viewstate::STATE_FORMAT, 0));
+        assert_eq!(
+            (mark.format, mark.revision),
+            (crm_state::viewstate::STATE_FORMAT, 0)
+        );
         assert_eq!(mark.view_rows as usize, stored.view_rows.len());
         assert!(!stored.view_rows.is_empty(), "the views are rows");
         assert!(stored

@@ -32,7 +32,11 @@ pub fn read_json(rel: &str) -> Value {
 }
 
 pub fn schema() -> Schema {
-    Schema::from_introspection(&read_json(&format!("contract/{}/schema/metadata.json", release()))).unwrap()
+    Schema::from_introspection(&read_json(&format!(
+        "contract/{}/schema/metadata.json",
+        release()
+    )))
+    .unwrap()
 }
 
 pub fn config() -> Config {
@@ -53,7 +57,10 @@ pub struct Run {
 
 /// Every answer to the key, of the fields the data file imports.
 pub fn runs(cfg: &Config) -> Vec<Run> {
-    let runs = read_json(&format!("contract/{}/non-record-state/runs.json", release()));
+    let runs = read_json(&format!(
+        "contract/{}/non-record-state/runs.json",
+        release()
+    ));
     let mut out = Vec::new();
     for r in runs["runs"].as_array().unwrap() {
         if r["asker"] != "key" {

@@ -411,9 +411,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         .of_kind(Kind::View)
         .into_iter()
         .find_map(|h| match &h.row {
-            Row::View(v)
-                if v.key.is_none() && v.view_type == "TABLE" && !v.is_private =>
-            {
+            Row::View(v) if v.key.is_none() && v.view_type == "TABLE" && !v.is_private => {
                 Some(v.id.clone())
             }
             _ => None,

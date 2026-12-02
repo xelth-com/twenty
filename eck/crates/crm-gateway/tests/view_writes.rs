@@ -338,7 +338,10 @@ fn a_view_write_is_refused_by_name_on_this_release_and_changes_nothing() {
         let before = names(&rig).await;
         let who = caller(&["VIEWS"]);
         let calls = counted(&rig);
-        let verdict = rig.serving.handle(&rename("renamed"), None, Some(&who)).await;
+        let verdict = rig
+            .serving
+            .handle(&rename("renamed"), None, Some(&who))
+            .await;
         let StateVerdict::Refused(refusal) = verdict else {
             panic!("not refused by name: {verdict:?}")
         };

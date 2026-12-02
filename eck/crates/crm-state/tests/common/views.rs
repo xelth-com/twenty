@@ -96,7 +96,8 @@ pub fn lower_first(s: &str) -> String {
 
 /// The text and the variables of the first request of a recorded corpus session that has the operation name.
 pub fn corpus_request(session: &str, op: &str) -> (String, Value) {
-    let text = fs::read_to_string(eck().join(format!("corpus/{}/{session}.jsonl", release()))).unwrap();
+    let text =
+        fs::read_to_string(eck().join(format!("corpus/{}/{session}.jsonl", release()))).unwrap();
     for line in text.lines() {
         if !line.contains(op) {
             continue;

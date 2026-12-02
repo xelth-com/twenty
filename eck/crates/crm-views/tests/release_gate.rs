@@ -44,7 +44,9 @@ fn keys(row: &Row) -> Vec<String> {
 
 #[test]
 fn a_view_row_has_the_keys_of_v2_65_1_and_not_the_two_that_went() {
-    let row = Row::View(view(json!({"presetFilter": "INBOX_OPEN", "listPinnedFieldMetadataId": null})));
+    let row = Row::View(view(
+        json!({"presetFilter": "INBOX_OPEN", "listPinnedFieldMetadataId": null}),
+    ));
     let have = keys(&row);
     for key in ["isPrivate", "presetFilter", "listPinnedFieldMetadataId"] {
         assert!(have.iter().any(|k| k == key), "{key} is a key of a view");
@@ -87,16 +89,37 @@ fn the_children_have_the_keys_of_v2_65_1() {
         json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "direction": "ASC", "relationTargetFieldMetadataId": "d"}),
     )
     .expect("a view sort row");
-    assert!(keys(&sort).iter().any(|k| k == "relationTargetFieldMetadataId"));
+    assert!(keys(&sort)
+        .iter()
+        .any(|k| k == "relationTargetFieldMetadataId"));
     for (kind, row) in [
-        (Kind::ViewFilter, json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "operand": "IS", "value": null})),
-        (Kind::ViewFilterGroup, json!({"id": "a", "viewId": "b", "logicalOperator": "AND"})),
-        (Kind::ViewGroup, json!({"id": "a", "viewId": "b", "fieldValue": "x", "isVisible": true, "position": 0})),
-        (Kind::ViewSort, json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "direction": "ASC"})),
-        (Kind::ViewField, json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "isVisible": true, "isCanonical": false, "position": 1, "size": 100})),
+        (
+            Kind::ViewFilter,
+            json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "operand": "IS", "value": null}),
+        ),
+        (
+            Kind::ViewFilterGroup,
+            json!({"id": "a", "viewId": "b", "logicalOperator": "AND"}),
+        ),
+        (
+            Kind::ViewGroup,
+            json!({"id": "a", "viewId": "b", "fieldValue": "x", "isVisible": true, "position": 0}),
+        ),
+        (
+            Kind::ViewSort,
+            json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "direction": "ASC"}),
+        ),
+        (
+            Kind::ViewField,
+            json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "isVisible": true, "isCanonical": false, "position": 1, "size": 100}),
+        ),
     ] {
         let have = keys(&Row::from_value(kind, row).expect("a row"));
-        assert!(!have.iter().any(|k| k == "deletedAt"), "{} has no deletedAt", kind.name());
+        assert!(
+            !have.iter().any(|k| k == "deletedAt"),
+            "{} has no deletedAt",
+            kind.name()
+        );
     }
 }
 
@@ -124,18 +147,24 @@ fn every_write_is_refused_by_name_while_the_rule_was_recorded_on_another_release
     let names = rules.str_list("frontend_mutations");
     assert_eq!(names.len(), 17);
     for name in names {
-        let variables = json!({"id": "11111111-1111-4111-8111-111111111111", "input": {"name": "x"}});
+        let variables =
+            json!({"id": "11111111-1111-4111-8111-111111111111", "input": {"name": "x"}});
         let outcome = apply(
             rules,
             &caller,
             &context,
             &Meta::default(),
             &stored,
-            Mutation { name: &name, variables: &variables },
+            Mutation {
+                name: &name,
+                variables: &variables,
+            },
             &mut Counter(0),
         );
         match outcome {
-            Outcome::Unsupported(u) => assert_eq!(u.code, "release-not-recorded", "{name}: {}", u.detail),
+            Outcome::Unsupported(u) => {
+                assert_eq!(u.code, "release-not-recorded", "{name}: {}", u.detail)
+            }
             _ => panic!("{name} was not refused by name"),
         }
     }
@@ -143,5 +172,7 @@ fn every_write_is_refused_by_name_while_the_rule_was_recorded_on_another_release
 
 #[test]
 fn the_reason_is_listed() {
-    assert!(crm_views::REASONS.iter().any(|(code, _)| *code == "release-not-recorded"));
+    assert!(crm_views::REASONS
+        .iter()
+        .any(|(code, _)| *code == "release-not-recorded"));
 }
