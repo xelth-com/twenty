@@ -83,7 +83,11 @@ its reason is `eck/collab/wp-071/state.md`. Binding:
 2. **Promotion preserves what is served**: every case served on v2.59.3 is served on v2.65.1, or its loss is explained by a changed answer of the
    reference; 0 different everywhere; the record writes proved by the write twin with read-back; a store migrated in place.
 3. **A pinned reference pair per release**: two stacks restored from ONE quiescent snapshot (the worker stopped for the dump), one on v2.59.3, one
-   upgraded to v2.65.1, their workers stopped during runs, digests before and after. The moving v2.59.3 reference serves `eck` until cut-over.
+   upgraded to v2.65.1, their workers stopped during runs, digests before and after. **After the upgrade, the upgraded stack's worker runs once
+   until every non-cron queue is empty** (2026-12-02: without it, 36 access-group and 96 webhook jobs of the upgrade stayed queued and eight
+   messaging and calendar objects answered `PERMISSION_DENIED` to every caller - a stack artefact that looked like a release change). The moving
+   v2.59.3 reference serves `eck` until cut-over. The pair: `/opt/eck-crm-ref/stack-2593p` (v2.59.3, 3430) and `stack-2651p` (v2.65.1, 3440),
+   restored from the dump of 2026-12-02 07:41 UTC; tunnels 3431 and 3441.
 
 ### Stages
 
