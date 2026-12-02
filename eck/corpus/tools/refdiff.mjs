@@ -161,6 +161,8 @@ export const validationFailure = (answer) => {
   const errors = Array.isArray(answer?.body?.errors) ? answer.body.errors : [];
   return errors.length > 0 && errors.some((e) => e?.extensions?.code === 'GRAPHQL_VALIDATION_FAILED' || VALIDATION_MESSAGE.test(String(e?.message ?? '')));
 };
+/** The answer v2.65.1 gives to a request whose `x-app-version` header is not its own version (a frontend of another release). */
+export const isAppVersionMismatch = (answer) => (Array.isArray(answer?.body?.errors) ? answer.body.errors : []).some((e) => e?.extensions?.code === 'APP_VERSION_MISMATCH');
 export const isUnanswered = (answer) => !answer || answer.unanswered === true || answer.status === undefined;
 
 const view = (answer, rules) => ({ status: answer.status, body: normalise(answer.body ?? null, rules) });
@@ -423,7 +425,7 @@ export const makeStack = ({ name, url, host, key, perMinute, hitFile }) => {
     const bearer = cred.bearer;
     const caller = cred.caller ?? 'demo';
     if (cred.cookie) {
-      const s = cred.cookie.value === 'dead' ? await deadSession() : await session('demo', { renew });
+      const s = cred.cookie.value === 'dead' ? await deadSession() : await session(cred.cookie.caller ?? 'demo', { renew });
       const v = cred.cookie.value === 'live' || cred.cookie.value === 'dead' ? s.cookieValue : cred.cookie.value === 'malformed' ? 'Zm9vYmFyYmF6cXV4MTIzNDU2' : `sess_${'A'.repeat(43)}`;
       headers.cookie = `${cred.cookie.name}=${v}`;
     }
@@ -445,9 +447,10 @@ export const makeStack = ({ name, url, host, key, perMinute, hitFile }) => {
     return headers;
   };
   /** One recorded request. A session that the server says has expired is renewed once. */
-  const ask = async (input) => {
+  const ask = async (input, { ownVersion = false } = {}) => {
     const send = async (renew) => {
       const headers = await prepare(input, { renew });
+      if (ownVersion && 'x-app-version' in headers) headers['x-app-version'] = name; // as the frontend of THIS release would send it
       return call({ method: input.method, route: input.route, headers, body: input.method === 'GET' ? undefined : input.body });
     };
     let r = await send(false);
@@ -505,6 +508,8 @@ export const summarize = (results, { skipped = [], held = {}, digests = null } =
       if (d) slot(driftBySource, s.source)[d.cls] = (driftBySource[s.source][d.cls] ?? 0) + 1;
     }
   }
+  const versionRefused = {};
+  for (const r of results) for (const [side, refused] of Object.entries(r.appVersionMismatch ?? {})) if (refused) for (const src of new Set(r.sources.map((x) => x.source))) { versionRefused[src] ??= {}; versionRefused[src][side] = (versionRefused[src][side] ?? 0) + 1; }
   const byClass = Object.fromEntries(CLASSES.map((c) => [c, results.filter((r) => r.cls === c).length]));
   const causes = new Map();
   for (const r of results.filter((x) => x.cls === 'SHAPE' || x.cls === 'VALUE')) {
@@ -528,16 +533,20 @@ export const summarize = (results, { skipped = [], held = {}, digests = null } =
   };
   const skippedBy = {};
   for (const s of skipped) { skippedBy[s.source] ??= {}; skippedBy[s.source][s.reason] = (skippedBy[s.source][s.reason] ?? 0) + 1; }
-  return { inputs: results.length, held, skipped: skippedBy, byClass, bySource, driftBySource, nondet, schemaInvalid, causes: [...causes.values()].map((c) => ({ kind: c.kind, op: c.op, path: c.path, count: c.count, requests: c.requests.size, distinctPairs: c.pairs.size, examples: [...c.pairs].sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, n]) => ({ ab: k, n })) })).sort((p, q) => q.requests - p.requests), digests };
+  return { inputs: results.length, appVersionRefused: versionRefused, held, skipped: skippedBy, byClass, bySource, driftBySource, nondet, schemaInvalid, causes: [...causes.values()].map((c) => ({ kind: c.kind, op: c.op, path: c.path, count: c.count, requests: c.requests.size, distinctPairs: c.pairs.size, examples: [...c.pairs].sort((p, q) => q[1] - p[1]).slice(0, 3).map(([k, n]) => ({ ab: k, n })) })).sort((p, q) => q.requests - p.requests), digests };
 };
 
 // ---- the run -----------------------------------------------------------------------------------------------------------------------------
 
+/** The stored answers by id; a later line of the same id (the `versioned` answers) adds to the earlier one. */
+const loadAnswers = (file) => { const m = new Map(); for (const l of readJsonl(file)) m.set(l.id, { ...(m.get(l.id) ?? {}), ...l }); return m; };
 const readJsonl = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 
 /** The result of one input from its stored answers. */
 export const resultOf = (input, answers, rules) => {
-  const [a1, a2] = answers.a; const [b1, b2] = answers.b;
+  const mismatch = { 'v2.59.3': isAppVersionMismatch(answers.a[0]), 'v2.65.1': isAppVersionMismatch(answers.b[0]) };
+  const used = answers.versioned ?? answers; // a request a stack refused for its version header is judged on its answer to the request with that stack's own version
+  const [a1, a2] = used.a; const [b1, b2] = used.b;
   const pair = classifyPair({ a1, b1, a2, b2 }, rules);
   const firstCls = classifyPair({ a1, b1 }, rules).cls;
   const resent = !!(a2 && b2);
@@ -550,6 +559,7 @@ export const resultOf = (input, answers, rules) => {
   return {
     id: input.id, op: operationOf(input), sources: input.sources.map((s) => ({ source: s.source, ref: s.ref, side: s.side })), caller: input.cred?.caller ?? (input.cred?.cookie ? 'demo (cookie)' : input.cred?.bearer ?? 'none'),
     cls: pair.cls, rejectedBy: pair.rejectedBy, unansweredSides: pair.unansweredSides, diffs: pair.diffs.slice(0, 40), nDiffs: pair.diffs.length, truncated: !!pair.truncated,
+    appVersionMismatch: mismatch, ownVersion: !!answers.versioned,
     nondet: { a: pair.nondet.a.slice(0, 10), b: pair.nondet.b.slice(0, 10) }, resent, control: resent && firstCls === 'EQUAL', drift,
     ...(pair.cls === 'UNANSWERED' ? { why: { a: a1?.why ?? a1?.status, b: b1?.why ?? b1?.status } } : {}),
   };
@@ -575,7 +585,7 @@ const main = async (argv) => {
   if (limit) inputs = inputs.slice(0, limit);
 
   if (phase === 'report') {
-    const answered = new Map(readJsonl(answersFile).map((a) => [a.id, a]));
+    const answered = loadAnswers(answersFile);
     const results = inputs.filter((i) => answered.has(i.id)).map((i) => resultOf(i, answered.get(i.id), rules));
     const digestEntries = readJsonl(path.join(out, 'digests.jsonl'));
     const chains = { v2_59_3: digestChain(digestEntries.filter((e) => e.side === 'v2.59.3')), v2_65_1: digestChain(digestEntries.filter((e) => e.side === 'v2.65.1')) };
@@ -607,6 +617,24 @@ const main = async (argv) => {
       const bad = (d) => Object.entries(d).filter(([, v]) => !v.ok).map(([p, v]) => `${p}: ${v.error}`);
       console.log(`digests ${tag}: v2.59.3 ${Object.keys(d59).length} objects (${bad(d59).length} unread), v2.65.1 ${Object.keys(d65).length} objects (${bad(d65).length} unread)`);
       for (const b of [...bad(d59).map((x) => `v2.59.3 ${x}`), ...bad(d65).map((x) => `v2.65.1 ${x}`)].slice(0, 12)) console.log(`  unread: ${b}`);
+      return;
+    }
+    if (phase === 'versioned') {
+      // the inputs a stack refused for the version in their header are asked again, both sides, with each stack's own version in it
+      const answered = loadAnswers(answersFile);
+      const todo = inputs.filter((i) => { const a = answered.get(i.id); return a && !a.versioned && (isAppVersionMismatch(a.a[0]) || isAppVersionMismatch(a.b[0])); });
+      const deadline = Date.now() + Number(arg(argv, 'budget-min', '9')) * 60000;
+      console.log(`${todo.length} inputs were refused for their version header`);
+      let n = 0;
+      for (const input of todo) {
+        if (Date.now() > deadline) { console.log('time budget spent: stopping cleanly'); break; }
+        const [a1, b1] = await Promise.all([s59.ask(input, { ownVersion: true }), s65.ask(input, { ownVersion: true })]);
+        let a2 = null; let b2 = null;
+        if (needsSecond(classifyPair({ a1, b1 }, rules).cls, input.id, controlPercent)) [a2, b2] = await Promise.all([s59.ask(input, { ownVersion: true }), s65.ask(input, { ownVersion: true })]);
+        fs.appendFileSync(answersFile, `${JSON.stringify({ id: input.id, versioned: { a: [a1, a2], b: [b1, b2] } })}\n`);
+        n += 1;
+      }
+      console.log(`this chunk: ${n} inputs asked again; requests v2.59.3 ${s59.stats.requests}, v2.65.1 ${s65.stats.requests}`);
       return;
     }
     if (phase !== 'run') throw new Error(`unknown phase ${phase}`);

@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   kindOfDocument, assertRead, operationOf, parseIgnoreToml, loadRules, diffValues, classifyPair, classifyDrift, needsSecond, validationFailure,
-  digestChain, summarize, loadInputs, makeStack, resultOf,
+  digestChain, summarize, loadInputs, makeStack, resultOf, isAppVersionMismatch,
 } from './refdiff.mjs';
 
 const rules = loadRules();
@@ -229,4 +229,17 @@ test('digests chain over the stub: a digest that moves between two reads is repo
     assert.equal(d1.people.ok, true);
     assert.deepEqual(digestChain([{ digests: d1 }, { digests: d2 }]).moved, ['people']);
   } finally { s.server.close(); }
+});
+
+test('a request refused for its version header is judged on its answer with the stack\'s own version, and the refusal is counted', () => {
+  const mismatch = { status: 200, body: { errors: [{ message: 'App version mismatch.', extensions: { code: 'APP_VERSION_MISMATCH' } }] } };
+  assert.equal(isAppVersionMismatch(mismatch), true);
+  assert.equal(isAppVersionMismatch(ok({ n: 1 })), false);
+  const input = { id: 'x', method: 'POST', route: '/metadata', cred: {}, body: { operationName: 'Q', query: 'query Q { a }' }, sources: [{ source: 'corpus-v2.59.3', ref: 'r', side: 'v2.59.3', frozen: { status: 200, body: { data: { n: 1 } } } }] };
+  const asRecorded = resultOf(input, { a: [ok({ n: 1 }), null], b: [mismatch, null] }, rules);
+  assert.equal(asRecorded.cls, 'SHAPE'); assert.equal(asRecorded.ownVersion, false);
+  const own = resultOf(input, { a: [ok({ n: 1 }), null], b: [mismatch, null], versioned: { a: [ok({ n: 1 }), null], b: [ok({ n: 2 }), null] } }, rules);
+  assert.equal(own.cls, 'VALUE'); assert.equal(own.ownVersion, true);
+  assert.deepEqual(own.appVersionMismatch, { 'v2.59.3': false, 'v2.65.1': true });
+  assert.deepEqual(summarize([own]).appVersionRefused, { 'corpus-v2.59.3': { 'v2.65.1': 1 } });
 });
