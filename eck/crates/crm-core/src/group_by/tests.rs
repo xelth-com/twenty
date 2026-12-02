@@ -1025,7 +1025,7 @@ fn bucket_of(group_by: Value, stored: Value, field: &str) -> Result<Value, Strin
 }
 
 /// Rules 10 to 13 where no zone is used: a DATE is cut from its own text, the three "of the" granularities from the UTC date of an
-/// instant. (The buckets that use a zone are proved against `Intl` in `crm-exec`'s `date_buckets.json`.)
+/// instant. (The buckets that use a zone are proved against the reference's own Postgres in `crm-exec`'s `date_golden.json`.)
 #[test]
 fn the_buckets_that_use_no_zone_are_cut_from_the_stored_value() {
     let date = |definition: Value, stored: &str| {

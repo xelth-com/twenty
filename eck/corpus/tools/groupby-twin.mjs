@@ -7,6 +7,9 @@
 //        [--baseline <file>] [--write-baseline]      (stage 3 B: the cases that were equal in the last accepted run; default
 //                                                     <recordings>/twin-baseline.json. A baseline case that is not equal now fails the run.
 //                                                     --write-baseline writes the file after a clean run over every case, and only then)
+//        [--no-baseline] [--rebaseline]             (stage 3b: a full run with no baseline file fails unless --no-baseline is given; a baseline
+//                                                     written against another reference - its origin and the hash of its /client-config -
+//                                                     fails the run unless --rebaseline is given)
 //
 // For every case of `contract/v2.59.3/group-by/twin-cases.json` of classes A to D (`--cases frontend`: the 24 replays of the
 // frontend's documents), the recorded request is sent, as the recorded caller, to the reference and then to our gateway; the
@@ -33,7 +36,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
 import { classify, compare, decodeCursors, learnRequest, learnedFrom } from './groupby-compare.mjs';
-import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge } from './groupby-verdict.mjs';
+import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge, baselineGuard } from './groupby-verdict.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -53,6 +56,8 @@ if (REFERENCE.port === OURS.port && REFERENCE.hostname === OURS.hostname) throw 
 const REC = path.resolve(opt('recordings', path.join(ECK, 'contract', 'v2.59.3', 'group-by')));
 const BASELINE = path.resolve(opt('baseline', path.join(REC, 'twin-baseline.json')));
 const WRITE_BASELINE = args.includes('--write-baseline');
+const NO_BASELINE = args.includes('--no-baseline');
+const REBASELINE = args.includes('--rebaseline');
 
 /** Throws unless `doc` is one anonymous selection or one `query` and names no mutation or subscription (as groupby-lib.mjs's guard,
  *  which is not imported: its signal handler would end the process before this tool's sessions are signed out). */
@@ -234,11 +239,15 @@ const main = async () => {
     try { objectsOf.set(row, objectsOfCase(INTRO, rec)); } catch (e) { objectsOf.set(row, []); objectsError.set(row, e.message); }
   }
   const objects = [...new Set([...objectsOf.values()].flat())].sort();
-  const baseline = readBaseline();
+  const baselineFile = readBaseline();
   const fullRun = CASES === 'all' && !ONLY;
-  const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, reference: null, baseline: baseline ? { file: path.basename(BASELINE), equal: baseline.equal.length, reference: baseline.reference ?? null } : null, objects, digests: {}, results: [] };
+  let guard = { use: null, failures: [] }; let baseline = null;
+  const report = { started: new Date().toISOString(), cases: CASES, ours: OURS.origin, reference: null, baseline: null, objects, digests: {}, results: [] };
   try {
     report.reference = await nameReference();
+    guard = baselineGuard({ baseline: baselineFile, reference: report.reference, fullRun, noBaseline: NO_BASELINE, rebaseline: REBASELINE });
+    baseline = guard.use;
+    report.baseline = baselineFile && !NO_BASELINE ? { file: path.basename(BASELINE), equal: baselineFile.equal.length, reference: baselineFile.reference ?? null, used: !!baseline } : null;
     for (const c of needed) await renewIfOld(c);
     report.digests.before = await digests(objects);
     for (const { row, rec } of recs) {
@@ -282,7 +291,7 @@ const main = async () => {
   } finally {
     await signOutAll();
   }
-  const v = judge(report, { expectedFrontend, baseline: baseline ? { equal: baseline.equal, fullRun } : undefined });
+  const v = judge(report, { expectedFrontend, baseline: baseline ? { equal: baseline.equal, fullRun } : undefined, extraFailures: guard.failures });
   Object.assign(report, { tally: v.tally, refusedByReason: v.refusedByReason, different: v.different, drifted: v.drifted, moved: v.moved, void: v.voidWhy.length > 0, voidWhy: v.voidWhy, movedCases: v.voidCases, credential: v.credential, notRun: v.notRun, frontend: v.frontend, regressions: v.regressions, failures: v.failures, stats, finished: new Date().toISOString() });
   if (REPORT) { fs.mkdirSync(path.dirname(path.resolve(REPORT)), { recursive: true }); fs.writeFileSync(path.resolve(REPORT), `${JSON.stringify(report, null, 2)}\n`); }
   console.log(`\nby class: ${JSON.stringify(v.tally)}`);
@@ -290,7 +299,7 @@ const main = async () => {
   console.log(`different: ${v.different.length}${v.different.length ? ` (${v.different.join(', ')})` : ''}; drifted: ${v.drifted.length}; credential failures: ${v.credential.length}; not run: ${v.notRun.length}`);
   console.log(`digests moved: ${v.moved.length ? v.moved.join(', ') : 'none'}; run void: ${v.voidWhy.length ? `YES (${v.voidWhy.join('; ')})` : 'no'}; cases of moved data: ${v.voidCases.length}`);
   console.log(`frontend: ${JSON.stringify(v.frontend)}`);
-  console.log(`reference: ${report.reference.origin} (${report.reference.clientConfig?.status ?? report.reference.clientConfig?.error}); baseline: ${baseline ? `${baseline.equal.length} cases equal, ${v.regressions.length} regressed` : 'none'}`);
+  console.log(`reference: ${report.reference.origin} (${report.reference.clientConfig?.status ?? report.reference.clientConfig?.error}); baseline: ${baseline ? `${baseline.equal.length} cases equal, ${v.regressions.length} regressed` : NO_BASELINE ? 'none (--no-baseline)' : baselineFile ? 'not used (another reference, --rebaseline)' : 'none'}`);
   console.log(`requests: reference ${stats.reference}, ours ${stats.ours}, retries ${stats.retries}, failed sign-ins ${stats.failedSignIns}`);
   for (const f of v.failures) console.log(`FAILED: ${f}`);
   console.log(v.failures.length ? 'RESULT: FAILED' : 'RESULT: ok');

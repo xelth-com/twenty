@@ -9,14 +9,18 @@
 //   2. a column scrolled to its next window: the next cards, in order, and the request that asked for them (`offsetForRecords`)
 //   3. the board sorted by a text field (Name): its cards are shown, in the order of the names
 //   4. a card dragged to another column: the board shows it there, the figures of both columns move by its amount, the store holds the new stage
+//      (stage 3b: the binding sentence is "a card dragged to another column is shown there by the board, and the board's write is either stored or
+//      refused by name"; the stored move and step 5 are WP-072's while the stock `UpdateOneOpportunity` is refused by name on the write path)
 //   5. the second session, which still shows the old board, shows the card in its new column after it asks again (the page is loaded again)
 //   6. the Tasks board "By Status": its cards, its columns, the counts it shows once the column figure is "Count all"
 //   7. a grouped table (All Tasks grouped by Status): the count of each group, and the next rows of a group ("Load more")
-// A step that fails is reported and the run goes on; the exit code is 1 if any step failed. The report holds no screenshot and no secret.
+// A step that fails is reported and the run goes on; the exit code is 1 if any step failed (a check that needs a stored write is exempt only while the
+// write was refused by name: groupby-browser-verdict.mjs). The report holds no screenshot and no secret and is written by this tool, never edited.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openBrowser, sleep } from './lib.mjs';
 import * as H from './view-browser-lib.mjs';
+import { judgeBrowserReport } from './groupby-browser-verdict.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -143,8 +147,9 @@ const step = async (name, s, fn) => {
   const rec = { step: name, session: s?.name, ok: false, checks: [], saw: {}, shots: [] };
   report.steps.push(rec);
   log(`\n== ${name}`);
-  const check = (what, ok, detail) => { rec.checks.push({ what, ok: !!ok, ...(detail === undefined ? {} : { detail }) }); log(`   ${ok ? 'ok  ' : 'FAIL'} ${what}${detail !== undefined && !ok ? ` :: ${JSON.stringify(detail).slice(0, 300)}` : ''}`); };
-  try { await fn({ rec, check }); rec.ok = rec.checks.length > 0 && rec.checks.every((c) => c.ok); } catch (e) { rec.error = String(e.message).slice(0, 300); log(`   ERROR ${rec.error}`); try { if (s) rec.shots.push(await Promise.race([shot(s, `error-${name.slice(0, 12).replace(/\W+/g, '')}`), new Promise((_, no) => setTimeout(() => no(new Error('no shot')), 10000))])); } catch { /* no shot */ } }
+  // `needsWrite`: the check needs a stored write; it alone may be exempted, and only while the write was refused by name (`groupby-browser-verdict.mjs`)
+  const check = (what, ok, detail, { needsWrite = false } = {}) => { rec.checks.push({ what, ok: !!ok, ...(needsWrite ? { needsWrite: true } : {}), ...(detail === undefined ? {} : { detail }) }); log(`   ${ok ? 'ok  ' : 'FAIL'} ${what}${detail !== undefined && !ok ? ` :: ${JSON.stringify(detail).slice(0, 300)}` : ''}`); };
+  try { await fn({ rec, check }); rec.ok = rec.checks.length > 0 && rec.checks.every((c) => c.ok); /* judged again at the end, with the exemptions */ } catch (e) { rec.error = String(e.message).slice(0, 300); log(`   ERROR ${rec.error}`); try { if (s) rec.shots.push(await Promise.race([shot(s, `error-${name.slice(0, 12).replace(/\W+/g, '')}`), new Promise((_, no) => setTimeout(() => no(new Error('no shot')), 10000))])); } catch { /* no shot */ } }
   return rec;
 };
 const useWindow = (s) => s.b.evaluate(`(() => { window.__log = []; if (!window.__patched) { window.__patched = true; const f = window.fetch; window.fetch = (u, o) => { try { const j = JSON.parse(o?.body ?? '{}'); if (/GroupBy/.test(j.operationName ?? '')) window.__log.push({ op: j.operationName, vars: j.variables }); if (/^\s*mutation\b/.test(j.query ?? '')) (window.__muts ??= []).push({ op: j.operationName, vars: j.variables, query: j.query }); } catch {} return f(u, o); }; } })()`);
@@ -271,16 +276,16 @@ const main = async () => {
       const sent = S1.mutations.slice(mutationsBefore);
       rec.saw.mutations = sent.map((m) => `${m.op} ${m.status} ${m.outcome}`);
       fs.writeFileSync(path.join(OUT, 'mutation-documents.json'), JSON.stringify(sent.map((m) => ({ op: m.op, variables: m.variables, outcome: m.outcome, query: m.query })), null, 1));
-      check('the page sent a write and the gateway answered it', sent.length > 0 && sent.every((m) => m.status === 200 && m.outcome === 'ok'), rec.saw.mutations);
+      check('the page sent a write and the gateway answered it', sent.length > 0 && sent.every((m) => m.status === 200 && m.outcome === 'ok'), rec.saw.mutations, { needsWrite: true });
       const fig = await headers(S1, names);
       rec.saw.figures = { before: figBefore.map((h) => h.figure), after: fig.map((h) => h.figure) };
       // what the move means: the card's stage changes; the sums are computed from the store as it was, not read back after
       const expectedRows = opps.map((r) => (r.id === moved.id ? { ...r, stage: 'SCREENING' } : r));
       const after = byStage(expectedRows);
-      check('the figure of New is its sum without the card', fig[0]?.figure === short(sumOf(after.NEW)), { shown: fig[0]?.figure, expected: short(sumOf(after.NEW)) });
-      check('the figure of Screening is its sum with the card', fig[1]?.figure === short(sumOf(after.SCREENING)), { shown: fig[1]?.figure, expected: short(sumOf(after.SCREENING)) });
+      check('the figure of New is its sum without the card', fig[0]?.figure === short(sumOf(after.NEW)), { shown: fig[0]?.figure, expected: short(sumOf(after.NEW)) }, { needsWrite: true });
+      check('the figure of Screening is its sum with the card', fig[1]?.figure === short(sumOf(after.SCREENING)), { shown: fig[1]?.figure, expected: short(sumOf(after.SCREENING)) }, { needsWrite: true });
       const row = (await listFirst('opportunities', 'id stage', { filter: `{id: {eq: "${moved.id}"}}`, first: 1 })).rows[0];
-      check('the store holds the new stage of the card', row?.stage === 'SCREENING', row);
+      check('the store holds the new stage of the card', row?.stage === 'SCREENING', row, { needsWrite: true });
       moved.after = after;
       rec.shots.push(await shot(S1, 'after-drop'));
     });
@@ -293,9 +298,9 @@ const main = async () => {
       await S2.b.send('Page.reload'); await loaded(S2, 'By Stage'); await sleep(2500); await S2.b.settle({ quiet: 2000, timeout: 60000 });
       const now = (await cards(S2)).find((c) => c.id === moved.id);
       rec.saw.afterAskingAgain = now ? names[now.col] : 'not on screen';
-      check(`after it asks again the card "${moved.name}" is in Screening`, now?.col === 1, rec.saw.afterAskingAgain);
+      check(`after it asks again the card "${moved.name}" is in Screening`, now?.col === 1, rec.saw.afterAskingAgain, { needsWrite: true });
       const fig = await headers(S2, names);
-      check('its figures are the new sums', fig[0]?.figure === short(sumOf(moved.after.NEW)) && fig[1]?.figure === short(sumOf(moved.after.SCREENING)), fig.map((h) => `${h.name} ${h.figure}`));
+      check('its figures are the new sums', fig[0]?.figure === short(sumOf(moved.after.NEW)) && fig[1]?.figure === short(sumOf(moved.after.SCREENING)), fig.map((h) => `${h.name} ${h.figure}`), { needsWrite: true });
       rec.shots.push(await shot(S2, 'after-asking-again'));
     });
 
@@ -367,6 +372,8 @@ const main = async () => {
       // what "Load more" does is an OBSERVATION, not a check of this package: the table asks the LIST for the next rows with a cursor (`after`), and
       // cursor pagination of the list is not served (a refusal by name of the list path, not of the group-by)
       const loadMore = S1.requests.filter((r) => r.op === 'FindManyTasks').map((r) => r.outcome);
+      // written by the tool from what it saw, never by hand: an observation of the LIST path, with the list's own answer
+      (report.observations ??= []).push({ what: '"Load more" of a grouped table', outsideGroupBy: 'the table asks the list for the next rows with a cursor; cursor pagination of the list is refused by name', rowsBefore, rowsAfter, listAnswered: [...new Set(loadMore)] });
       report.notes.push(`"Load more" of a grouped table: rows ${rowsBefore} -> ${rowsAfter}; the table's own request FindManyTasks answered: ${[...new Set(loadMore)].join(' | ') || 'no request'}`);
       rec.saw.loadMore = { rowsBefore, rowsAfter, answered: [...new Set(loadMore)] };
       rec.shots.push(await shot(S1, 'grouped-table-more'));
@@ -404,14 +411,9 @@ const main = async () => {
 
 try { await main(); } catch (e) { report.fatal = String(e.message).slice(0, 300); console.error(`FATAL ${report.fatal}`); }
 report.finished = new Date().toISOString();
-// KNOWN GAP (decided by the supervisor, not this package): the stock `UpdateOneOpportunity` of a card dragged to another column is refused by name on
-// the WRITE path (a refusal, not a wrong answer); steps 4 and 5 depend on that write and count as "refused by name, outside group-by". The refusal text is kept.
-const writeRefusal = (report.mutations['session 1'] ?? []).find((m) => /^UpdateOneOpportunity 200 eck_unsupported/.test(m));
-if (writeRefusal) {
-  report.knownGaps = [{ what: 'the write of a dragged card (stock UpdateOneOpportunity) is refused by name on the write path, so the store keeps the old stage and a second session still shows the card in its old column after it asks again', refusal: writeRefusal, outsideGroupBy: true, steps: report.steps.filter((x) => /^[45] /.test(x.step)).map((x) => x.step) }];
-  for (const x of report.steps) if (/^[45] /.test(x.step) && !x.ok) x.knownGap = true;
-}
-report.failed = report.steps.filter((s) => !s.ok && !s.knownGap).map((s) => s.step);
+// The verdict (`groupby-browser-verdict.mjs`): a check that needs a stored write is exempt only while the write was refused by name; the card in its
+// new column and gone from the old one must pass. The write path's refusal is WP-072's, outside group-by.
+const exitCode = judgeBrowserReport(report);
 fs.writeFileSync(path.join(OUT, 'groupby-browser.json'), `${JSON.stringify(report, null, 1)}\n`);
 console.log(`\n${report.steps.length} steps, ${report.failed.length} failed${report.fatal ? `, fatal: ${report.fatal}` : ''}`);
-process.exit(report.failed.length || report.fatal ? 1 : 0);
+process.exit(exitCode);

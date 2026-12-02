@@ -138,12 +138,6 @@ impl ZoneInfo {
         }
     }
 
-    /// Whether the zone has one offset for good: no change of it in the table (a fixed-offset zone, or a named zone that never
-    /// changed since 1970).
-    pub fn is_fixed(&self) -> bool {
-        self.transitions.is_empty()
-    }
-
     /// Offset in seconds at an instant, or `RangeError` when a named zone is asked outside its data window.
     pub fn offset_at(&self, epoch_second: i64) -> Result<i32, TemporalError> {
         if let Some((from, to)) = self.window {

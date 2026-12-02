@@ -31,7 +31,7 @@ use crm_store::{object_source, table_of, Bindings, StoreError};
 use graphql_parser::query::Field;
 use serde_json::Value;
 
-use crate::zones::PortZones;
+use crate::zones::ReferenceZones;
 use crate::{compile_filter, cursor_of, rows_of, Arguments, ExecError, Executor, Root};
 
 /// The most bytes of stored documents one group-by holds in memory (decision 2's stated budget of projected bytes).
@@ -176,7 +176,7 @@ impl Executor<'_> {
     ) -> Result<GroupPlan<'w>, ExecError> {
         let default_limit = crm_port::query_constants::DEFAULT_NUMBER_OF_GROUPS_LIMIT as u64;
         let planned = group_by::plan_with(
-            &PortZones,
+            &ReferenceZones,
             self.workspace,
             object,
             &field.selection_set,
