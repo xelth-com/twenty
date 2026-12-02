@@ -13,6 +13,7 @@ pub mod fetch;
 pub mod identity;
 pub mod import;
 pub mod mark;
+pub mod seed;
 pub mod selection;
 pub mod state;
 pub mod verify;
@@ -62,6 +63,12 @@ pub struct Config {
     /// The release whose `contract/<release>/` and `corpus/<release>/` directories the state import reads
     /// (`--release`); when absent, the one `<eck>/REFERENCE_VERSION` names.
     pub release: Option<String>,
+    /// `--seed-label` and `--seed-dump-sha256`: what the operator says about the seed, written into the seed record
+    /// (`crm_store::seed`); absent = unknown.
+    pub seed: crate::seed::SeedOptions,
+    /// `--record-seed`: write the seed record of a store imported before there was one, after the fact, if the
+    /// store proves that only an import ever wrote to it; calls no API.
+    pub record_seed: bool,
 }
 
 impl Config {
@@ -113,6 +120,8 @@ pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> -
        crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c [--viewer-scoped <file>]   (no API call: the mark of an existing store, by counting)
        crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
        crm-import --identity --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify [--limit 50]]   (the identity only: users, memberships and roles, never a password)
+       crm-import --record-seed --to <store directory> [--release <name>] [--seed-label <text>] [--seed-dump-sha256 <hex>]   (no API call: the seed record of a store imported before there was one, written only if the store proves that nothing but an import wrote to it)
+       --seed-label, --seed-dump-sha256: what you say about the dump the import came from, written into the seed record (absent = unknown); every import step updates the record
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark; `@release` is the file of the release (eck/contract/<release>/viewer-scope.json)
        --release: the release whose schema, full-selection queries and corpus the state import reads (eck/contract/<release>/, eck/corpus/<release>/); default: the one in eck/REFERENCE_VERSION";
 
@@ -132,6 +141,9 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut identity = false;
     let mut eck = PathBuf::from("eck");
     let mut release = None;
+    let mut seed_label = None;
+    let mut seed_dump_sha256 = None;
+    let mut record_seed = false;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -174,6 +186,9 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--state-only" => state_only = true,
             "--identity" => identity = true,
             "--eck" => eck = PathBuf::from(value("--eck")?),
+            "--seed-label" => seed_label = Some(value("--seed-label")?),
+            "--seed-dump-sha256" => seed_dump_sha256 = Some(value("--seed-dump-sha256")?),
+            "--record-seed" => record_seed = true,
             "--release" => {
                 let name = value("--release")?;
                 if !is_release_name(&name) {
@@ -198,6 +213,14 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                 .into(),
         );
     }
+    if record_seed && (mark_only || state || state_only || identity || verify || objects.is_some())
+    {
+        return Err(
+            "--record-seed is a run of its own: it takes none of --mark-only, --state, --state-only, --identity, --verify, --objects"
+                .into(),
+        );
+    }
+    let seed = crate::seed::SeedOptions::checked(seed_label, seed_dump_sha256)?;
     if mark_only && state {
         return Err("--mark-only and --state are two different runs".into());
     }
@@ -213,11 +236,15 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                     .into(),
             );
         }
-    } else if key_file.is_none() {
+    } else if key_file.is_none() && !record_seed {
         return Err("--key-file is required".into());
     }
     Ok(Config {
-        from: from.ok_or("--from is required")?,
+        from: match (from, record_seed) {
+            (Some(from), _) => from,
+            (None, true) => String::new(),
+            (None, false) => return Err("--from is required".into()),
+        },
         key_file,
         to: to.ok_or("--to is required")?,
         objects,
@@ -232,6 +259,8 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         identity,
         eck,
         release,
+        seed,
+        record_seed,
     })
 }
 
@@ -670,6 +699,78 @@ mod release_tests {
         assert_eq!(
             plain.viewer_scoped_file().expect("file"),
             Some(PathBuf::from("some/file.json"))
+        );
+    }
+}
+
+#[cfg(test)]
+mod seed_args_tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn the_seed_is_said_with_a_label_and_a_digest_and_is_unknown_otherwise() {
+        let plain = parse_args(&args(&[
+            "--from",
+            "http://x",
+            "--key-file",
+            "k",
+            "--to",
+            "s",
+        ]))
+        .expect("parses");
+        assert_eq!(plain.seed, seed::SeedOptions::default());
+        let said = parse_args(&args(&[
+            "--from",
+            "http://x",
+            "--key-file",
+            "k",
+            "--to",
+            "s",
+            "--seed-label",
+            "dump of 2026-12-02",
+            "--seed-dump-sha256",
+            &"AB".repeat(32),
+        ]))
+        .expect("parses");
+        assert_eq!(said.seed.label.as_deref(), Some("dump of 2026-12-02"));
+        assert_eq!(said.seed.dump_sha256, Some("ab".repeat(32)));
+        assert!(parse_args(&args(&[
+            "--from",
+            "http://x",
+            "--key-file",
+            "k",
+            "--to",
+            "s",
+            "--seed-dump-sha256",
+            "nope",
+        ]))
+        .is_err());
+    }
+
+    #[test]
+    fn recording_a_seed_needs_no_key_and_no_url_and_takes_no_other_run() {
+        let record = parse_args(&args(&[
+            "--record-seed",
+            "--to",
+            "s",
+            "--release",
+            "v2.59.3",
+        ]))
+        .expect("parses");
+        assert!(record.record_seed && record.key_file.is_none());
+        for other in ["--verify", "--state", "--state-only", "--identity"] {
+            assert!(
+                parse_args(&args(&["--record-seed", "--to", "s", other])).is_err(),
+                "{other}"
+            );
+        }
+        assert!(
+            parse_args(&args(&["--to", "s", "--key-file", "k"])).is_err(),
+            "--from is required"
         );
     }
 }

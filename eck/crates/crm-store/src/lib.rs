@@ -37,6 +37,7 @@ mod index;
 pub mod key;
 pub mod mark;
 mod schema;
+pub mod seed;
 mod standalone;
 pub mod state;
 
@@ -49,6 +50,7 @@ pub use mark::{
     count_records, read_import_mark, ImportMark, MarkedObject, IMPORT_FORMAT,
     MIN_NATIVE_IMPORT_FORMAT,
 };
+pub use seed::{read_seed_record, SeedRecord};
 pub use standalone::{CommitFault, Options, StandaloneStore};
 pub use state::{
     control_from_text, control_text, read_state, read_state_mark, read_state_rows, StateChange,
@@ -110,6 +112,14 @@ pub trait Store: Send + Sync {
     async fn set_import_mark(&self, _mark: &ImportMark) -> Result<(), StoreError> {
         Err(StoreError::Unavailable(
             "this store keeps no import mark".into(),
+        ))
+    }
+
+    /// Write the seed record (see [`seed`]): what the store says about the import it started from. Replaces the
+    /// record already there; makes no event. The default refuses.
+    async fn set_seed_record(&self, _record: &SeedRecord) -> Result<(), StoreError> {
+        Err(StoreError::Unavailable(
+            "this store keeps no seed record".into(),
         ))
     }
 

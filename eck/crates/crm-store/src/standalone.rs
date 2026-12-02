@@ -24,8 +24,8 @@ use crate::schema::{
 };
 use crate::{
     Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, ImportMark,
-    IndexSpec, IndexState, RecordKey, StateChange, StateChangeWritten, StateImport, StateMark,
-    StateWriteError, StateWritten, Store, StoreError, WriteBatch,
+    IndexSpec, IndexState, RecordKey, SeedRecord, StateChange, StateChangeWritten, StateImport,
+    StateMark, StateWriteError, StateWritten, Store, StoreError, WriteBatch,
 };
 
 const EVENT_TABLE: &str = "crm_event";
@@ -1120,6 +1120,16 @@ impl Store for StandaloneStore {
         let write = self
             .db
             .query("UPSERT crm_import_mark:current SET data = $data RETURN NONE")
+            .bind(("data", data));
+        self.run_checked(write).await
+    }
+
+    async fn set_seed_record(&self, record: &SeedRecord) -> Result<(), StoreError> {
+        let data = serde_json::Value::Object(record.to_data()).into_value();
+        let _serial = self.apply_lock.lock().await;
+        let write = self
+            .db
+            .query("UPSERT crm_seed:current SET data = $data RETURN NONE")
             .bind(("data", data));
         self.run_checked(write).await
     }
