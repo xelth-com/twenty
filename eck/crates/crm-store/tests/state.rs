@@ -1,4 +1,4 @@
-//! The stored workspace state of format 2 (WP-064 stage 2b-1): the view rows, the control row (hash tokens, next place,
+//! The stored workspace state of format 2 and now 3 (WP-064 stage 2b-1): the view rows, the control row (hash tokens, next place,
 //! field group order) and the mark's format and revision are written in one transaction, read back as
 //! `crm_state::norm::State::from_stored` takes them, and replaced row by row with an event for each change. A store of
 //! format 1 (a mark of version 1, no view rows) is read as format 1, and `from_stored` refuses it by name.
@@ -107,12 +107,12 @@ async fn the_rows_the_mark_and_the_control_are_written_and_read_back_equal() {
     );
 
     let mark = read_state_mark(&store).await.unwrap().unwrap();
-    assert_eq!((mark.format, mark.revision, mark.view_rows), (2, 4, 2));
+    assert_eq!((mark.format, mark.revision, mark.view_rows), (STATE_FORMAT, 4, 2));
     assert_eq!((mark.entities, mark.roots), (1, 1));
 
     let back = sorted(read_state_rows(&store).await.unwrap());
     let i = import();
-    assert_eq!(back.format, 2);
+    assert_eq!(back.format, STATE_FORMAT);
     assert_eq!(back.entities, i.entities);
     assert_eq!(back.roots, i.roots);
     assert_eq!(back.view_rows, i.view_rows, "text and place as written");
@@ -261,7 +261,7 @@ async fn a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state() {
         "{written:?}"
     );
     let mark = read_state_mark(&store).await.unwrap().unwrap();
-    assert_eq!((mark.format, mark.revision), (2, 4));
+    assert_eq!((mark.format, mark.revision), (STATE_FORMAT, 4));
     State::from_stored(read_state_rows(&store).await.unwrap())
         .map(|_| ())
         .unwrap_or_else(|e| {
