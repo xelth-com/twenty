@@ -107,7 +107,15 @@ its reason is `eck/collab/wp-071/state.md`. Binding:
    re-measured; `compat/node-owned-objects.toml` and `compat/record-derived-fields.toml` made from fact file 06.
 2. **The state on v2.65.1**: the v2.65.1 view row types (shared by the importer and the state), the state import and format 3, **the migration of
    an existing format-2 store in place** (proved on a store seeded with native-only records and an edited view), the state reads; the state
-   replay on the v2.65.1 corpus.
+   replay on the v2.65.1 corpus. 2a done (`docs/notes/v2.65.1-state.md`); 2b-1 measured what the upgrade does to a store
+   (`docs/upstream/18-v2.65.1-store-upgrade.md`). **The migration, framed again 2026-12-02 (round 2, `state.md`): substitute and carry.** A store
+   records its seed (the quiescent dump it was imported from and the import of it, with a watermark). At cut-over the seed is restored, upgraded
+   by the release's image once, offline, and imported (the upgraded seed); the new store takes the reference-owned part (definitions, every
+   state entity but the view rows, roots, marks) from it and carries the native part: records (seed rows the workspace did not change take the
+   upgraded seed's row; changed and native rows are kept; destroyed rows stay gone), the six view row kinds (three-way by id, conflicts refused
+   by name), identity. A gate refuses the store when the workspace wrote anything the upgrade touches. Copy-and-swap into a new directory with a
+   completion marker. **2b-2a**: the seed record (on `eck` too), the migration tool, the unedited proof on the pinned pair. **2b-2b**: the edit
+   twin on a third restore of the dump, with a pre-upgrade control; cut-over failures; continuity of sessions, credentials and events.
 3. **Sign-in and start-up**: the exchange without a refresh token; `GetCurrentUser` with the new fields; the client config of v2.65.1
    (`webPushVapidPublicKey`); `UpdateTabPresence` owned; the new operations measured with OUR client config, answered only where a two-caller test
    shows a caller-independent answer, else refused by name with injected-refusal browser runs.
