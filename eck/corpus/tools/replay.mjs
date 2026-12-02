@@ -136,6 +136,8 @@ try {
   const cliArgs = ['--corpus', ...files, '--a', A, '--b', B, '--cookie-file', cookieFile, '--origin', REPLAY_ORIGIN, '--b-header', `host=${REPLAY_HOST}`, '--max-diffs', opt('max-diffs', '20')];
   if (bCookieFile) cliArgs.push('--b-cookie-file', bCookieFile);
   if (opt('a-gap-ms', '')) cliArgs.push('--a-gap-ms', opt('a-gap-ms', '')); // pace the requests to the reference (it is shared)
+  // a request the reference does not answer is sent again (crm-difftest: twice, after a pause) and then counted UNANSWERED
+  for (const flag of ['a-retries', 'a-retry-pause-ms', 'a-timeout-ms']) if (opt(flag, '')) cliArgs.push(`--${flag}`, opt(flag, ''));
   if (fs.existsSync(IGNORE)) cliArgs.push('--ignore-file', IGNORE);
   if (opt('operations', '')) cliArgs.push('--operations', opt('operations', ''));
   if (opt('only-path', '')) cliArgs.push('--only-path', opt('only-path', ''));

@@ -26,6 +26,8 @@ pub struct Summary {
     pub unsupported: u64,
     pub different: u64,
     pub errors: u64,
+    /// Requests the reference never answered, after the retries: in `replayed`, never `equal`.
+    pub unanswered: u64,
     pub skipped_mutation: u64,
     pub skipped_unparsable: u64,
     pub ignored: u64,
@@ -40,6 +42,7 @@ pub struct OperationCounts {
     pub unsupported: u64,
     pub different: u64,
     pub errors: u64,
+    pub unanswered: u64,
 }
 
 /// The two status codes of a pair.
@@ -110,7 +113,7 @@ pub struct Pair {
     pub seq: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operation: Option<String>,
-    /// `different`, `key_order`, `unsupported`, `error`, or `equal` (only when
+    /// `different`, `key_order`, `unsupported`, `error`, `unanswered`, or `equal` (only when
     /// it carries ignored differences).
     pub outcome: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -141,6 +144,13 @@ impl Pair {
         Pair {
             error: Some(error),
             ..Self::base(entry, "error")
+        }
+    }
+
+    pub fn unanswered(entry: &Entry, error: String) -> Pair {
+        Pair {
+            error: Some(error),
+            ..Self::base(entry, "unanswered")
         }
     }
 
@@ -225,8 +235,8 @@ impl Report {
 pub fn print_summary(report: &Report) {
     let s = &report.summary;
     println!(
-        "replayed {}   equal {}   key_order {}   unsupported {}   different {}   errors {}",
-        s.replayed, s.equal, s.key_order, s.unsupported, s.different, s.errors
+        "replayed {}   equal {}   key_order {}   unsupported {}   different {}   errors {}   unanswered {}",
+        s.replayed, s.equal, s.key_order, s.unsupported, s.different, s.errors, s.unanswered
     );
     println!(
         "skipped: mutation {}, unparsable {}   ignored differences: {}",
@@ -243,25 +253,39 @@ pub fn print_operations(report: &Report) {
         return;
     }
     println!(
-        "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7}",
-        "operation", "requests", "equal", "key_order", "unsupported", "different", "errors"
+        "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7} {:>10}",
+        "operation",
+        "requests",
+        "equal",
+        "key_order",
+        "unsupported",
+        "different",
+        "errors",
+        "unanswered"
     );
     for (name, c) in &report.operations {
         println!(
-            "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7}",
-            name, c.requests, c.equal, c.key_order, c.unsupported, c.different, c.errors
+            "{:<28} {:>8} {:>7} {:>9} {:>11} {:>10} {:>7} {:>10}",
+            name,
+            c.requests,
+            c.equal,
+            c.key_order,
+            c.unsupported,
+            c.different,
+            c.errors,
+            c.unanswered
         );
     }
 }
 
-/// Print the first `max` pairs that failed: outcome `different` or `error`.
+/// Print the first `max` pairs that failed: outcome `different`, `error` or `unanswered`.
 pub fn print_differing(report: &Report, max: usize) {
     let mut shown = 0;
     for pair in &report.pairs {
         if shown >= max {
             break;
         }
-        if !matches!(pair.outcome, "different" | "error") {
+        if !matches!(pair.outcome, "different" | "error" | "unanswered") {
             continue;
         }
         shown += 1;
