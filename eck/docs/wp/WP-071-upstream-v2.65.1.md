@@ -1,6 +1,6 @@
 # WP-071 - adopting upstream `twenty/v2.65.1`
 
-Status: **stage 0 done 2026-12-02** (`eck/docs/upstream/16-v2.65.1-contract-diff.md` on `eck-sync/v2.65.1`); the adoption below is a **draft for the framing panel**.
+Status: **stage 0 done 2026-12-02**; framed 2026-12-02; stages 1a, 1b and 2a done 2026-12-02 (the state on v2.65.1: `eck/docs/notes/v2.65.1-state.md` on the sync branch); stage 2b in work.
 
 ## Objective
 
