@@ -40,7 +40,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
+import { ECK, sleep, DEMO_PASSWORD, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 import { uuid, sha, corpusRequests, corpusFragments, stateReads, buildDocs, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -106,7 +106,7 @@ const PREFIX = 'eck-wp064b-';
 const MARK = `${PREFIX}${RUN}`;
 const LEDGER = path.resolve(opt('ledger', path.join(OUT, 'ledger.jsonl')));
 L.setPerMinute(Number(opt('per-minute', '45')));
-if (!CONTROL && !(L.REFERENCE.port === '3411')) throw new Error('the reference is http://127.0.0.1:3411');
+if (!CONTROL && (L.LOCAL_TARGET || String(OURS.port) === String(L.REFERENCE.port))) throw new Error(`the reference is ${REFERENCE_URL} (ECK_REFERENCE), not our gateway`);
 if (CONTROL && String(OURS.port) === String(L.REFERENCE.port)) throw new Error('control run: the two sides must be two gateways');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -118,7 +118,7 @@ const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
 const ALLVIEWS0 = READS.list.find((x) => x.name === 'FindAllViews');
 const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : rd.slot === ALLVIEWS0.slot ? setOfAllViews : null);
 const ALLVIEWS = READS.list.find((x) => x.name === 'FindAllViews');
-const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'view-writes', 'events', 'V.stream.admin.json'), 'utf8')).subscription;
+const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'view-writes', 'events', 'V.stream.admin.json'), 'utf8')).subscription;
 
 // ---- the two sides ------------------------------------------------------------------------------------------------------------------
 const oursOnce = (method, route, headers, payload) => new Promise((resolve, reject) => {
@@ -760,7 +760,7 @@ const main = async () => {
   }
   const sum = Object.values(chains).reduce((t, c) => { t.steps += c.steps; for (const k of ['answers', 'hashes', 'reads', 'frames', 'full']) for (const [kk, v] of Object.entries(c[k])) t[k][kk] = (t[k][kk] ?? 0) + v; return t; }, mk());
   const report = {
-    run: RUN, control: CONTROL, note: CONTROL ? 'a control run: both sides are our gateways' : 'view-live-twin.mjs: the reference (127.0.0.1:3411) against our gateway, side by side',
+    run: RUN, control: CONTROL, note: CONTROL ? 'a control run: both sides are our gateways' : 'view-live-twin.mjs: the reference (' + new URL(REFERENCE_URL).host + ') against our gateway, side by side',
     total: sum, setCompared: { note: 'compared as sets of rows by id (each row as text); every other list in order', paths: setCompared }, chains, baseline: proof.baseline,
     notCompared, notComparedReasons: [...notCoveredWhy], differences, steps: ALL_STEPS,
     startUpReads: { ref: proof.ref.after && { keyReads: proof.ref.after.keyReads.filter((x) => !x.same), adminReads: proof.ref.after.adminReads.filter((x) => !x.same) }, ours: proof.ours.after && { keyReads: proof.ours.after.keyReads.filter((x) => !x.same), adminReads: proof.ours.after.adminReads.filter((x) => !x.same) } },

@@ -37,6 +37,9 @@ use uuid::Uuid;
 
 const VIEW: &str = "33f6e1f1-22e8-49a7-a622-09e79e403907";
 
+/// The release the gateway is built for (`eck/REFERENCE_VERSION`): its recordings are read.
+const RELEASE: &str = env!("ECK_REFERENCE_VERSION");
+
 fn eck() -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -92,19 +95,19 @@ const ROOT: &str = "timelineActivityTypes";
 
 fn state_read() -> Value {
     json!({
-        "query": read(&format!("contract/v2.59.3/schema/full-selection/{ROOT}.graphql")),
+        "query": read(&format!("contract/{RELEASE}/schema/full-selection/{ROOT}.graphql")),
         "variables": {}
     })
 }
 
 fn import() -> StateImport {
     let schema = Schema::from_introspection(
-        &serde_json::from_str(&read("contract/v2.59.3/schema/metadata.json")).unwrap(),
+        &serde_json::from_str(&read(&format!("contract/{RELEASE}/schema/metadata.json"))).unwrap(),
     )
     .unwrap();
     let mut n = Normaliser::new(&schema);
     let answer: Value = serde_json::from_str(&read(&format!(
-        "contract/v2.59.3/non-record-state/{ROOT}.key.json"
+        "contract/{RELEASE}/non-record-state/{ROOT}.key.json"
     )))
     .unwrap();
     n.ingest_response(

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { CONTRACT_VERSION } from './lib.mjs';
 const args = process.argv.slice(2);
 const all = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
 const one = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -29,5 +30,5 @@ for (const { label, dir } of sets) {
   }
 }
 const target = one('out', '');
-if (target) fs.writeFileSync(path.resolve(target), `${JSON.stringify({ reference: 'Twenty v2.59.3', recordings: rows }, null, 1)}\n`);
+if (target) fs.writeFileSync(path.resolve(target), `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, recordings: rows }, null, 1)}\n`);
 for (const r of rows) console.log(`${r.caller}\t${r.session}\t${r.requests} requests\t${r.mutations} mutations\t${JSON.stringify(r.by_operation)}`);

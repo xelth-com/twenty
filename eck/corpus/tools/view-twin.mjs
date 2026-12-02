@@ -33,7 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { ECK } from './lib.mjs';
+import { ECK, CORPUS_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import { stateReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 import { REC, readJson } from './view-rules-lib.mjs';
@@ -185,7 +185,7 @@ const markWindows = () => { hashWindow = true; fullWindow = true; };
 
 const reqOf = (c) => {
   if (c.file.startsWith('corpus/')) {
-    const lines = fs.readFileSync(path.join(ECK, 'corpus', 'v2.59.3', path.basename(c.file)), 'utf8').split('\n').filter(Boolean);
+    const lines = fs.readFileSync(path.join(CORPUS_DIR, path.basename(c.file)), 'utf8').split('\n').filter(Boolean);
     const rec = lines.map((l) => JSON.parse(l)).find((r) => r.seq === c.seq);
     return { request: { route: '/metadata', operationName: rec.request.body.operationName, query: rec.request.body.query, variables: rec.request.body.variables ?? {} }, response: { status: rec.response.status, body: rec.response.body } };
   }

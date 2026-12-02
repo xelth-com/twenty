@@ -5,9 +5,9 @@
 // Offline: committed files only. No request to any server.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR, CORPUS_DIR } from './lib.mjs';
 
-export const REC = path.join(ECK, 'contract', 'v2.59.3', 'view-writes');
+export const REC = path.join(CONTRACT_DIR, 'view-writes');
 export const TOOL = path.join(ECK, 'corpus', 'tools', 'view-writes-observe.mjs');
 
 /** The parts that hold request/response cases, with the function of the observation tool that ran each (and a second one). */
@@ -77,12 +77,12 @@ export const documents = () => {
       if (j.request && j.case) add(`index/${file}`, j.case, j.request.query);
     }
   }
-  const corpus = path.join(ECK, 'corpus', 'v2.59.3');
+  const corpus = CORPUS_DIR;
   for (const f of fs.readdirSync(corpus).filter((x) => x.endsWith('.jsonl')).sort()) {
     for (const l of fs.readFileSync(path.join(corpus, f), 'utf8').split('\n').filter(Boolean)) {
       const r = JSON.parse(l);
       const b = r.request?.body;
-      if (b && typeof b.operationName === 'string' && /^(Create|Update|Destroy|Delete)(Many)?View/.test(b.operationName)) add(`corpus/v2.59.3/${f}`, `corpus.${f.replace('.jsonl', '')}.${r.seq}`, b.query);
+      if (b && typeof b.operationName === 'string' && /^(Create|Update|Destroy|Delete)(Many)?View/.test(b.operationName)) add(`corpus/${CONTRACT_VERSION}/${f}`, `corpus.${f.replace('.jsonl', '')}.${r.seq}`, b.query);
     }
   }
   return out;
@@ -362,7 +362,7 @@ export const replay = () => {
 };
 
 // ---- the corpus: view mutations the stock frontend made in the five recorded sessions -------------------------------------------------------
-const CORPUS = path.join(ECK, 'corpus', 'v2.59.3');
+const CORPUS = CORPUS_DIR;
 const VIEW_MUTATION = /^(Create|Update|Destroy|Delete)(Many)?View/;
 
 /**
@@ -382,7 +382,7 @@ export const corpusCases = () => {
       const b = r.request.body;
       const op = b?.operationName;
       if (!op || !VIEW_MUTATION.test(op)) continue;
-      const c = { part: 'corpus', file: `corpus/v2.59.3/${f}`, seq: r.seq, case: `corpus.${f.replace('.jsonl', '')}.${r.seq}`, caller: 'demo', op, variables: b.variables ?? {}, status: r.response.status, body: r.response.body };
+      const c = { part: 'corpus', file: `corpus/${CONTRACT_VERSION}/${f}`, seq: r.seq, case: `corpus.${f.replace('.jsonl', '')}.${r.seq}`, caller: 'demo', op, variables: b.variables ?? {}, status: r.response.status, body: r.response.body };
       const before = slice(world, c);
       const row = (id) => world.rows.get(id);
       const viewId = op.endsWith('View') ? c.variables.id : (c.variables.input?.viewId ?? c.variables.inputs?.[0]?.viewId ?? row(c.variables.input?.id ?? c.variables.id)?.viewId);

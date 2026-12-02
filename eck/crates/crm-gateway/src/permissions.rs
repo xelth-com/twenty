@@ -13,13 +13,13 @@ use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::release::contract_text;
 use crate::startup::{FLAGS_QUERY, OBJECTS_QUERY, ROLES_QUERY};
 use crate::state::StateServing;
 
 /// The workspace's feature flags (`currentWorkspace.featureFlags`), as the stored parts hold them.
-const FEATURE_FLAGS_QUERY: &str = include_str!(
-    "../../../contract/v2.59.3/schema/full-selection/currentWorkspace.part-featureFlags.graphql"
-);
+const FEATURE_FLAGS_QUERY: &str =
+    contract_text!("schema/full-selection/currentWorkspace.part-featureFlags.graphql");
 
 /// The permission table and the objects' identifiers.
 pub struct Permissions {

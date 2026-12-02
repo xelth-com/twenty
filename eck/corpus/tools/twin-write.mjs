@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { Ids, makeServer, firstDiff, mapIdsToA, wellFormedRecent, isUuidShaped, textLeaves } from './twin-lib.mjs';
 import { loadDefinitions, recordedSteps, generatedSteps, selectionOf, textOf, upperFirst, MARKER, SIDE } from './twin-cases.mjs';
 
+import { CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ECK = path.resolve(HERE, '..', '..');
 const args = process.argv.slice(2);
@@ -38,7 +39,7 @@ const flag = (name) => args.includes(`--${name}`);
 const keyFile = opt('key-file', '');
 const defsFile = opt('definitions', '');
 if (!defsFile || (!keyFile && !flag('list'))) throw new Error('usage: twin-write.mjs --key-file <file> --definitions <definitions.json> [--a url] [--b url] [--sets recorded,many,seeded] [--report file]');
-const A_URL = opt('a', 'http://127.0.0.1:3411');
+const A_URL = opt('a', REFERENCE_URL);
 const B_URL = opt('b', 'http://127.0.0.1:3430');
 const HOST = opt('host', 'localhost:3410');
 const PER_MINUTE = Number(opt('per-minute', '55'));
@@ -68,7 +69,7 @@ const log = (...m) => console.log(...m);
 // ---- the cases -------------------------------------------------------------------------------------------------------
 const steps = [];
 if (SETS.includes('recorded')) {
-  const { steps: recorded } = recordedSteps(path.join(ECK, 'contract', 'v2.59.3', 'field-types'), lib);
+  const { steps: recorded } = recordedSteps(path.join(CONTRACT_DIR, 'field-types'), lib);
   steps.push(...recorded);
 }
 if (SETS.includes('many')) {

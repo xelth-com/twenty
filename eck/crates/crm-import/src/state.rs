@@ -2,7 +2,7 @@
 //! store as a normalised copy (WP-062; `crm-state` makes the copy, `Store::replace_state` keeps it).
 //!
 //! What is asked: for every root query field the data file imports (`eck/compat/workspace-state.json`)
-//! its full-selection query (`eck/contract/v2.59.3/schema/full-selection/<field>.graphql`) with the
+//! its full-selection query (`eck/contract/<release>/schema/full-selection/<field>.graphql`) with the
 //! fields that are never imported taken out (`crm_state::prune`); the forms of a field's arguments
 //! the data file lists besides the plain one (the frontend's `objects(paging: {first: 1000})`); and
 //! for a field whose argument is an id, one request per entity of the type that id names. Queries
@@ -34,16 +34,17 @@ use crate::api::{Endpoint, GraphqlErrors, TwentyApi};
 pub struct StateFiles {
     pub schema: Schema,
     pub config: StateConfig,
-    /// `contract/v2.59.3/schema/full-selection`.
+    /// `contract/<release>/schema/full-selection`.
     pub queries: PathBuf,
-    /// `corpus/v2.59.3`: the recorded requests the frontend's own queries are taken from.
+    /// `corpus/<release>`: the recorded requests the frontend's own queries are taken from.
     pub corpus: PathBuf,
 }
 
 impl StateFiles {
-    /// From the `eck` directory of a checkout.
-    pub fn load(eck: &Path) -> Result<StateFiles> {
-        let schema_path = eck.join("contract/v2.59.3/schema/metadata.json");
+    /// From the `eck` directory of a checkout, for one release.
+    pub fn load(eck: &Path, release: &str) -> Result<StateFiles> {
+        let contract = eck.join("contract").join(release);
+        let schema_path = contract.join("schema/metadata.json");
         let schema_text = std::fs::read_to_string(&schema_path)
             .with_context(|| format!("reading {}", schema_path.display()))?;
         let schema = Schema::from_introspection(&serde_json::from_str(&schema_text)?)
@@ -57,8 +58,8 @@ impl StateFiles {
         Ok(StateFiles {
             schema,
             config,
-            queries: eck.join("contract/v2.59.3/schema/full-selection"),
-            corpus: eck.join("corpus/v2.59.3"),
+            queries: contract.join("schema/full-selection"),
+            corpus: eck.join("corpus").join(release),
         })
     }
 }
@@ -773,9 +774,14 @@ pub fn state_verify_exit_code(fetch: &StateFetch, v: &StateVerify) -> i32 {
 }
 
 /// `bail!` helper for a missing contract directory.
-pub fn require_eck(eck: &Path) -> Result<()> {
-    if !eck.join("contract/v2.59.3/schema/metadata.json").exists() {
-        bail!("{} is not the eck directory of a checkout (no contract/v2.59.3/schema/metadata.json); pass --eck <dir>", eck.display());
+pub fn require_eck(eck: &Path, release: &str) -> Result<()> {
+    if !eck
+        .join("contract")
+        .join(release)
+        .join("schema/metadata.json")
+        .exists()
+    {
+        bail!("{} is not the eck directory of a checkout for {release} (no contract/{release}/schema/metadata.json); pass --eck <dir> or --release <name>", eck.display());
     }
     Ok(())
 }

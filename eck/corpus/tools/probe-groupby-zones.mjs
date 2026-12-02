@@ -15,11 +15,11 @@
 // lack. (Stage 3b retired the `unstable` list: the offsets are the reference's own tzdata, not an older database's guess.)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_DIR } from './lib.mjs';
 
 const OUT = path.join(ECK, 'compat', 'group-by-zones.json');
 const TZ = path.join(ECK, 'crates', 'crm-port', 'data', 'tail_tz.json');
-const REC = path.join(ECK, 'contract', 'v2.59.3', 'group-by', 'dates');
+const REC = path.join(CONTRACT_DIR, 'group-by', 'dates');
 const arg = (name) => { const i = process.argv.indexOf(name); return i < 0 ? null : process.argv[i + 1]; };
 const WRITE = process.argv.includes('--write');
 const KEY_FILE = arg('--key-file');

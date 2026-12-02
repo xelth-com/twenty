@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { ECK, sleep } from './lib.mjs';
+import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL, REFERENCE_PORT } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -28,7 +28,7 @@ const post = async (host, port, body, { auth, paced, locale = 'en' } = {}) => {
 };
 
 // ids from the stored answers of document 11
-const read = (f) => JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/non-record-state', f), 'utf8'));
+const read = (f) => JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'non-record-state', f), 'utf8'));
 const views = read('getViews.key.json').data.getViews;
 const layouts = read('getPageLayouts.key.json').data.getPageLayouts;
 const viewId = views[0].id, layoutId = layouts[0].id, tabId = layouts[0].tabs[0].id;
@@ -124,5 +124,5 @@ console.log(`TOTAL ${cases.length + 2}: equal ${tally.equal}, refused ${tally.re
 if (opt('report')) fs.writeFileSync(opt('report'), JSON.stringify({ tally, cases: out }, null, 1));
 process.exit(tally.different === 0 ? 0 : 1);
 
-function refHost() { return '127.0.0.1'; }
-function refPort() { return 3411; }
+function refHost() { return new URL(REFERENCE_URL).hostname; }
+function refPort() { return REFERENCE_PORT; }

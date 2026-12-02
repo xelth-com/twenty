@@ -32,7 +32,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ECK, sleep } from './lib.mjs';
+import { ECK, sleep, CONTRACT_VERSION, CONTRACT_DIR, CORPUS_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -41,7 +41,7 @@ const PART = opt('part', '');
 const KEY_FILE = opt('key-file', '');
 const CALLERS = opt('callers', 'admin,member,guest,demo,key').split(',').filter(Boolean);
 const OBJECT_FILTER = opt('objects', '').split(',').filter(Boolean);
-const OUT = path.resolve(opt('out', path.join(ECK, 'contract', 'v2.59.3', 'permissions')));
+const OUT = path.resolve(opt('out', path.join(CONTRACT_DIR, 'permissions')));
 const LEDGER = path.resolve(opt('ledger', path.join(os.tmpdir(), 'wp067a-ledger.jsonl')));
 const LABEL = opt('label', '');
 L.setPerMinute(Number(opt('per-minute', '50')));
@@ -882,14 +882,14 @@ const partReadbacks = async () => {
 /** Offline. The recorded GetCurrentUser of the four members (their per-object booleans) against the recordings of Part A. */
 const partTold = async () => {
   const names = {};
-  for (const l of fs.readFileSync(path.join(ECK, 'corpus/v2.59.3/01-navigation.jsonl'), 'utf8').split('\n')) {
+  for (const l of fs.readFileSync(path.join(CORPUS_DIR, '01-navigation.jsonl'), 'utf8').split('\n')) {
     if (!l.includes('ObjectMetadataItems')) continue;
     const r = JSON.parse(l);
     if (r.request.body?.operationName !== 'ObjectMetadataItems') continue;
     for (const e of r.response.body.data.objects.edges) names[e.node.id] = e.node.nameSingular;
     break;
   }
-  const files = { demo: 'corpus/v2.59.3/01-navigation.jsonl', admin: 'corpus/v2.59.3-callers/admin/01-navigation.jsonl', guest: 'corpus/v2.59.3-callers/guest/01-navigation.jsonl', member: 'corpus/v2.59.3-callers/member/01-navigation.jsonl' };
+  const files = { demo: `corpus/${CONTRACT_VERSION}/01-navigation.jsonl`, admin: `corpus/${CONTRACT_VERSION}-callers/admin/01-navigation.jsonl`, guest: `corpus/${CONTRACT_VERSION}-callers/guest/01-navigation.jsonl`, member: `corpus/${CONTRACT_VERSION}-callers/member/01-navigation.jsonl` };
   const told = {};
   for (const [c, f] of Object.entries(files)) {
     for (const l of fs.readFileSync(path.join(ECK, f), 'utf8').split('\n')) {

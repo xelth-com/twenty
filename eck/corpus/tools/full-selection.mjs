@@ -1,7 +1,10 @@
 // Full-selection query generator (WP-061, part A.2). Offline: reads the introspection snapshot, sends nothing.
 //
-//   node eck/corpus/tools/full-selection.mjs [--schema eck/contract/v2.59.3/schema/metadata.json]
-//        [--out eck/contract/v2.59.3/schema/full-selection] [--root query|mutation]
+//   node eck/corpus/tools/full-selection.mjs [--release v2.59.3 (default ECK_CONTRACT_VERSION)] [--schema eck/contract/<release>/schema/metadata.json]
+//        [--out <the schema's directory>/full-selection] [--root query|mutation]
+//
+// The texts of a release are GENERATED from its schema: `full-selection.test.mjs` regenerates v2.59.3's and compares them, byte for byte,
+// with the committed `contract/v2.59.3/schema/full-selection/`. A new release is `--release <name>` after its `schema/metadata.json` is taken.
 //
 // For EVERY root field of the chosen root type (default: query) of the schema: its arguments, its return type, and a query that selects
 // everything below it - every scalar and enum leaf; objects and lists followed; a union or interface as `__typename` plus one inline
@@ -16,7 +19,8 @@
 // optional arguments are not declared (the field is asked as it is, without them).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
+import { CONTRACT_VERSION, ECK } from './lib.mjs';
 
 export const typeStr = (t) => (t.kind === 'NON_NULL' ? `${typeStr(t.ofType)}!` : t.kind === 'LIST' ? `[${typeStr(t.ofType)}]` : t.name);
 export const named = (t) => (t.ofType ? named(t.ofType) : t);
@@ -122,8 +126,8 @@ export const fullSelectionParts = (types, rootField, rootName) => {
 const main = async () => {
   const args = process.argv.slice(2);
   const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const schemaFile = path.resolve(opt('schema', path.join(here, '..', '..', 'contract', 'v2.59.3', 'schema', 'metadata.json')));
+  const release = opt('release', CONTRACT_VERSION);
+  const schemaFile = path.resolve(opt('schema', path.join(ECK, 'contract', release, 'schema', 'metadata.json')));
   const outDir = path.resolve(opt('out', path.join(path.dirname(schemaFile), 'full-selection')));
   const root = opt('root', 'query');
   const { schema, types } = loadSchema(schemaFile);

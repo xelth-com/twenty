@@ -16,12 +16,12 @@
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { ECK, HERE, GATEWAY_URL, makeContext, openBrowser, signIn, sleep, startGateway } from './lib.mjs';
+import { ECK, HERE, GATEWAY_URL, makeContext, openBrowser, signIn, sleep, startGateway, CONTRACT_VERSION, REFERENCE_URL, REFERENCE_PORT } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const MODE = opt('mode', 'proxy');
-const VERSION = opt('version', 'v2.59.3');
+const VERSION = opt('version', CONTRACT_VERSION);
 const REC_DIR = path.resolve(opt('rec-dir', path.join(ECK, '..', '..', 'rec')));
 const OUT = path.resolve(opt('out', path.join(ECK, 'corpus', VERSION)));
 const ALL = fs.readdirSync(path.join(HERE, 'sessions')).filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, '')).sort();
@@ -43,7 +43,7 @@ const startRelay = (listenPort, targetPort) => new Promise((resolve, reject) => 
 });
 
 const preflight = async () => {
-  try { const r = await fetch('http://127.0.0.1:3411/healthz'); if (!r.ok) throw new Error(`status ${r.status}`); } catch (e) { throw new Error(`the Twenty server does not answer at 127.0.0.1:3411: ${e.message}`); }
+  try { const r = await fetch(`${REFERENCE_URL}/healthz`); if (!r.ok) throw new Error(`status ${r.status}`); } catch (e) { throw new Error(`the Twenty server does not answer at ${REFERENCE_URL}: ${e.message}`); }
   const free = await new Promise((r) => { const s = net.connect(3410, '127.0.0.1'); s.on('connect', () => { s.destroy(); r(false); }); s.on('error', () => r(true)); });
   if (!free) throw new Error('port 3410 is not free');
 };
@@ -57,7 +57,7 @@ const runSession = async (name) => {
   let gateway = null;
   let relay = null;
   if (MODE === 'proxy') gateway = await startGateway({ recordDir: tmpRec, logFile: path.join(REC_DIR, `${name}.gateway.log`) });
-  else relay = await startRelay(3410, 3411);
+  else relay = await startRelay(3410, REFERENCE_PORT);
   const b = await openBrowser();
   const steps = [];
   try {

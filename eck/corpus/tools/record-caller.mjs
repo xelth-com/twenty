@@ -14,7 +14,7 @@
 // The recorded files hold response bodies of the reference's demo workspace; the recorder keeps no Authorization or Cookie header.
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEMO_PASSWORD, ECK, makeContext, openBrowser, sleep, startGateway } from './lib.mjs';
+import { DEMO_PASSWORD, ECK, makeContext, openBrowser, sleep, startGateway, CONTRACT_VERSION, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -26,7 +26,7 @@ const password = opt('password', DEMO_PASSWORD);
 const listen = opt('listen', '127.0.0.1:3440');
 const base = `http://localhost:${listen.split(':')[1]}`;
 const chromePort = Number(opt('chrome-port', '9361'));
-const upstream = opt('upstream', 'http://127.0.0.1:3411');
+const upstream = opt('upstream', REFERENCE_URL);
 const recDir = path.resolve(opt('rec-dir', path.join(ECK, '..', '..', 'wp061-scratch', `rec-${label}`)));
 const names = opt('sessions', '01-navigation,03-record-pages').split(',');
 
@@ -76,5 +76,5 @@ for (const name of names) {
 // a re-run of one session replaces that session's entry and keeps the others
 const summaryFile = path.join(out, 'sessions.json');
 const before = fs.existsSync(summaryFile) ? JSON.parse(fs.readFileSync(summaryFile, 'utf8')).sessions.filter((x) => !summary.some((y) => y.session === x.session)) : [];
-fs.writeFileSync(summaryFile, `${JSON.stringify({ role: label, reference: 'Twenty v2.59.3', sessions: [...before, ...summary].sort((a, b) => a.session.localeCompare(b.session)) }, null, 1)}\n`);
+fs.writeFileSync(summaryFile, `${JSON.stringify({ role: label, reference: `Twenty ${CONTRACT_VERSION}`, sessions: [...before, ...summary].sort((a, b) => a.session.localeCompare(b.session)) }, null, 1)}\n`);
 console.log('\ndone');

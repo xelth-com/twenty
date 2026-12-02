@@ -10,7 +10,7 @@
 // output labels each by role, not by e-mail.
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEMO_PASSWORD } from './lib.mjs';
+import { DEMO_PASSWORD, CONTRACT_VERSION } from './lib.mjs';
 import { makeClient, signIn } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
@@ -38,4 +38,4 @@ for (const [i, email] of emails.entries()) {
   console.log(`${labels[i]}\t${ok ? `signed in with ${ok}` : `cannot sign in: ${attempts.map((a) => a.answer ?? a.result).join(' | ')}`}`);
 }
 const target = opt('out', '');
-if (target) fs.writeFileSync(path.resolve(target), `${JSON.stringify({ reference: 'Twenty v2.59.3', taken: new Date().toISOString(), members: results }, null, 1)}\n`);
+if (target) fs.writeFileSync(path.resolve(target), `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, taken: new Date().toISOString(), members: results }, null, 1)}\n`);

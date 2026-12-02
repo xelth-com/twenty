@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { makeServer } from './twin-lib.mjs';
 
+import { CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ECK = path.resolve(HERE, '..', '..');
 const args = process.argv.slice(2);
@@ -25,8 +26,8 @@ const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i 
 const keyFile = opt('key-file', '');
 if (!keyFile) throw new Error('usage: nul-text.mjs --key-file <file> [--out <dir>] [--per-minute 40]');
 const KEY = fs.readFileSync(keyFile, 'utf8').trim();
-const OUT = path.resolve(opt('out', path.join(ECK, 'contract', 'v2.59.3', 'nul-text')));
-const REF = makeServer({ name: 'reference', base: opt('reference', 'http://127.0.0.1:3411'), host: 'localhost:3410', limited: true, perMinute: Number(opt('per-minute', '40')) });
+const OUT = path.resolve(opt('out', path.join(CONTRACT_DIR, 'nul-text')));
+const REF = makeServer({ name: 'reference', base: opt('reference', REFERENCE_URL), host: 'localhost:3410', limited: true, perMinute: Number(opt('per-minute', '40')) });
 fs.mkdirSync(OUT, { recursive: true });
 let seq = fs.readdirSync(OUT).filter((f) => /^\d{3}-/.test(f)).length;
 const log = (...m) => console.log(...m);

@@ -42,13 +42,14 @@ use tracing::{info, warn};
 
 use crate::config::Unserved;
 use crate::native::refusal;
+use crate::release::contract_text;
 use crate::stream::Streams;
 
 pub use write::{Callers, ViewCaller, MAX_ATTEMPTS};
 
 /// The schema snapshot and the data file the gateway is built with: fixed by the reference it
-/// serves (Twenty v2.59.3), so they are in the binary.
-pub(crate) const SCHEMA: &str = include_str!("../../../contract/v2.59.3/schema/metadata.json");
+/// serves (the release of `eck/REFERENCE_VERSION`), so they are in the binary.
+pub(crate) const SCHEMA: &str = contract_text!("schema/metadata.json");
 pub(crate) const CONFIG: &str = include_str!("../../../compat/workspace-state.json");
 
 /// What the gateway does with one `POST /metadata`.

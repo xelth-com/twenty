@@ -46,8 +46,8 @@ pub struct Config {
     /// How many differences `--verify` prints.
     pub limit: usize,
     /// The file that names the objects whose records depend on who asks
-    /// (`eck/contract/v2.59.3/viewer-scope.json`): the mark carries them
-    /// (WP-052). Works with `--mark-only` too.
+    /// (`eck/contract/<release>/viewer-scope.json`; `@release` names the file of the release): the mark
+    /// carries them (WP-052). Works with `--mark-only` too.
     pub viewer_scoped: Option<PathBuf>,
     /// `--state`: also import the workspace state (WP-062); with `--verify`, verify it too.
     pub state: bool,
@@ -59,13 +59,62 @@ pub struct Config {
     /// The `eck` directory of a checkout: the schema snapshot, the full-selection queries and the data
     /// file of the state import are read from it. Default `eck`.
     pub eck: PathBuf,
+    /// The release whose `contract/<release>/` and `corpus/<release>/` directories the state import reads
+    /// (`--release`); when absent, the one `<eck>/REFERENCE_VERSION` names.
+    pub release: Option<String>,
+}
+
+impl Config {
+    /// The release the state import is made from.
+    pub fn release(&self) -> Result<String> {
+        match &self.release {
+            Some(release) => Ok(release.clone()),
+            None => read_release(&self.eck),
+        }
+    }
+
+    /// The viewer-scope file, `@release` resolved to the release's own.
+    pub fn viewer_scoped_file(&self) -> Result<Option<PathBuf>> {
+        match &self.viewer_scoped {
+            Some(path) if path.as_os_str() == "@release" => Ok(Some(
+                self.eck
+                    .join("contract")
+                    .join(self.release()?)
+                    .join("viewer-scope.json"),
+            )),
+            other => Ok(other.clone()),
+        }
+    }
+}
+
+/// A release is a directory name under `contract/` and `corpus/`: letters, digits, `.`, `-` and `_` only.
+pub fn is_release_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 32
+        && !name.contains("..")
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+/// The release a checkout is built against: the one line of `<eck>/REFERENCE_VERSION`.
+pub fn read_release(eck: &Path) -> Result<String> {
+    let path = eck.join("REFERENCE_VERSION");
+    let text = std::fs::read_to_string(&path)
+        .with_context(|| format!("reading {} (or pass --release)", path.display()))?;
+    let release = text.trim();
+    if !is_release_name(release) {
+        bail!("{} does not hold a release name", path.display());
+    }
+    Ok(release.to_owned())
 }
 
 pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> --to <store directory> [--objects a,b,c] [--page 60] [--rate 60] [--viewer-scoped <file>] [--verify [--limit 50]]
        crm-import --mark-only --from <base url> --to <store directory> --objects a,b,c [--viewer-scoped <file>]   (no API call: the mark of an existing store, by counting)
        crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
        crm-import --identity --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify [--limit 50]]   (the identity only: users, memberships and roles, never a password)
-       --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark";
+       --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark; `@release` is the file of the release (eck/contract/<release>/viewer-scope.json)
+       --release: the release whose schema, full-selection queries and corpus the state import reads (eck/contract/<release>/, eck/corpus/<release>/); default: the one in eck/REFERENCE_VERSION";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut from = None;
@@ -82,6 +131,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut state_only = false;
     let mut identity = false;
     let mut eck = PathBuf::from("eck");
+    let mut release = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -124,6 +174,13 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--state-only" => state_only = true,
             "--identity" => identity = true,
             "--eck" => eck = PathBuf::from(value("--eck")?),
+            "--release" => {
+                let name = value("--release")?;
+                if !is_release_name(&name) {
+                    return Err(format!("--release {name} is not a release name"));
+                }
+                release = Some(name);
+            }
             other => return Err(format!("unknown argument {other}")),
         }
     }
@@ -174,6 +231,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         state_only,
         identity,
         eck,
+        release,
     })
 }
 
@@ -544,4 +602,74 @@ pub async fn load_workspace(
     let workspace = workspace_from_api_json(&document)
         .map_err(|e| anyhow!("the definitions do not load: {e}"))?;
     Ok((workspace, document))
+}
+
+#[cfg(test)]
+mod release_tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    const BASE: [&str; 6] = ["--from", "http://x", "--key-file", "k", "--to", "s"];
+
+    fn config(extra: &[&str]) -> Config {
+        let mut list = BASE.to_vec();
+        list.extend_from_slice(extra);
+        parse_args(&args(&list)).expect("parses")
+    }
+
+    #[test]
+    fn the_release_is_the_one_named_or_the_one_of_the_checkout() {
+        let dir = std::env::temp_dir().join(format!("crm-import-release-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        std::fs::write(dir.join("REFERENCE_VERSION"), "v9.9.9\n").expect("write");
+        let eck = dir.to_str().expect("utf-8 path");
+
+        let named = config(&["--eck", eck, "--release", "v1.2.3"]);
+        assert_eq!(named.release().expect("release"), "v1.2.3");
+        let from_file = config(&["--eck", eck]);
+        assert_eq!(from_file.release().expect("release"), "v9.9.9");
+
+        std::fs::remove_file(dir.join("REFERENCE_VERSION")).expect("remove");
+        assert!(from_file.release().is_err(), "no file, no release");
+        std::fs::write(dir.join("REFERENCE_VERSION"), "../x\n").expect("write");
+        assert!(from_file.release().is_err(), "a path is no release");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_release_that_is_a_path_is_refused() {
+        for bad in ["", "..", "../x", "a/b", r"a\b", "v1 2", "v1..2"] {
+            assert!(!is_release_name(bad), "{bad:?}");
+        }
+        for good in ["v2.59.3", "v2.65.1", "v2.65.1-rc_1"] {
+            assert!(is_release_name(good), "{good:?}");
+        }
+        let mut list = BASE.to_vec();
+        list.extend_from_slice(&["--release", "../x"]);
+        assert!(parse_args(&args(&list)).is_err());
+    }
+
+    #[test]
+    fn the_viewer_scope_file_of_a_release_is_found_by_name() {
+        let named = config(&[
+            "--eck",
+            "e",
+            "--release",
+            "v1.2.3",
+            "--viewer-scoped",
+            "@release",
+        ]);
+        assert_eq!(
+            named.viewer_scoped_file().expect("file"),
+            Some(PathBuf::from("e/contract/v1.2.3/viewer-scope.json"))
+        );
+        let plain = config(&["--viewer-scoped", "some/file.json"]);
+        assert_eq!(
+            plain.viewer_scoped_file().expect("file"),
+            Some(PathBuf::from("some/file.json"))
+        );
+    }
 }

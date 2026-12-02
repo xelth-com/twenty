@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DEMO_EMAIL, DEMO_PASSWORD } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, CONTRACT_VERSION } from './lib.mjs';
 import { keyOf, makeClient, signIn } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
@@ -127,7 +127,7 @@ const main = async () => {
   if (!s.token) throw new Error(`the demo session cannot sign in: ${s.error}`);
   const askers = { key: KEY, session: s.token };
   fs.mkdirSync(outDir, { recursive: true });
-  const report = { reference: 'Twenty v2.59.3', taken: new Date().toISOString(), query: 'the standard introspection query (graphql-js getIntrospectionQuery with descriptions)', endpoints: {} };
+  const report = { reference: `Twenty ${CONTRACT_VERSION}`, taken: new Date().toISOString(), query: 'the standard introspection query (graphql-js getIntrospectionQuery with descriptions)', endpoints: {} };
   const schemas = {};
   for (const endpoint of ['metadata', 'graphql']) {
     report.endpoints[endpoint] = { askers: {} };

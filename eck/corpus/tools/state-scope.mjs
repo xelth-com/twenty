@@ -10,11 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const eck = path.resolve(here, '..', '..');
-const table = JSON.parse(fs.readFileSync(path.join(eck, 'contract/v2.59.3/non-record-state/table.json'), 'utf8'));
+const table = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'non-record-state/table.json'), 'utf8'));
 
-const TABLE = 'contract/v2.59.3/non-record-state/table.json';
+const TABLE = `contract/${CONTRACT_VERSION}/non-record-state/table.json`;
 
 // Fields that are in the table's scope and still not imported / not served, with the reason.
 const NOT_STATE = {
@@ -65,7 +66,7 @@ const rootNames = new Set(roots.filter((r) => r.import).map((r) => r.field));
 for (const i of ids) if (!rootNames.has(i.field)) throw new Error(`id source for a field that is not in scope: ${i.field}`);
 
 const out = {
-  reference: 'Twenty v2.59.3',
+  reference: `Twenty ${CONTRACT_VERSION}`,
   locale: {
     value: 'en',
     evidence: 'asked of the reference (2026-11-20): the labels of objects and the names of views come back translated by x-locale (de-DE: "Reaktion auf Chat-Nachricht", "Alle Aufgaben"); no x-locale answers as en; the frontend of the corpus sends x-locale: en. The copy is imported with x-locale: en and answers a request only when it asks for en or for none',

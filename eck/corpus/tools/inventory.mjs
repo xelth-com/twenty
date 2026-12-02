@@ -7,11 +7,11 @@
 // named queries and the shapes of the variables they were sent with.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CORPUS_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const dir = path.resolve(args.find((a, i) => !a.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')) ?? path.join(ECK, 'corpus', 'v2.59.3'));
+const dir = path.resolve(args.find((a, i) => !a.startsWith('--') && !(args[i - 1] ?? '').startsWith('--')) ?? CORPUS_DIR);
 const FULL = flag('query', 'FindManyPeople,FindManyCompanies').split(',');
 
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).sort();

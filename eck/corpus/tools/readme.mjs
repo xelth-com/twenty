@@ -3,11 +3,11 @@
 //   node eck/corpus/tools/readme.mjs [--version v2.59.3] [--rec-dir <dir>]
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const VERSION = opt('version', 'v2.59.3');
+const VERSION = opt('version', CONTRACT_VERSION);
 const REC_DIR = path.resolve(opt('rec-dir', path.join(ECK, '..', '..', 'rec')));
 const DIR = path.join(ECK, 'corpus', VERSION);
 

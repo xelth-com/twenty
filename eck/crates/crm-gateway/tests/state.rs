@@ -26,6 +26,9 @@ use serde_json::{json, Value};
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
+/// The release the gateway is built for (`eck/REFERENCE_VERSION`): its recordings are read.
+const RELEASE: &str = env!("ECK_REFERENCE_VERSION");
+
 fn eck() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -82,10 +85,10 @@ fn workspace() -> WorkspaceMetadata {
 /// The query and the recorded answer of one root field of document 11.
 fn recorded(field: &str) -> (String, Value) {
     let query = read(&format!(
-        "contract/v2.59.3/schema/full-selection/{field}.graphql"
+        "contract/{RELEASE}/schema/full-selection/{field}.graphql"
     ));
     let answer: Value = serde_json::from_str(&read(&format!(
-        "contract/v2.59.3/non-record-state/{field}.key.json"
+        "contract/{RELEASE}/non-record-state/{field}.key.json"
     )))
     .unwrap();
     (query, answer)
@@ -94,7 +97,7 @@ fn recorded(field: &str) -> (String, Value) {
 /// The rows of an import of the roots named, made the way the importer makes them.
 fn import_of(fields: &[&str]) -> StateImport {
     let schema = Schema::from_introspection(
-        &serde_json::from_str(&read("contract/v2.59.3/schema/metadata.json")).unwrap(),
+        &serde_json::from_str(&read(&format!("contract/{RELEASE}/schema/metadata.json"))).unwrap(),
     )
     .unwrap();
     let mut n = Normaliser::new(&schema);

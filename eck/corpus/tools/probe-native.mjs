@@ -14,7 +14,7 @@
 // Cursors are left out of the comparison (they are ours by design, see corpus/ignore.toml).
 import fs from 'node:fs';
 import path from 'node:path';
-import { startGateway, sleep } from './lib.mjs';
+import { startGateway, sleep, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -25,7 +25,7 @@ const KEY = fs.readFileSync(keyFile, 'utf8').trim();
 const group = opt('group', 'all');
 const only = opt('only', '');
 const showEqual = args.includes('--show-equal');
-const REF = 'http://127.0.0.1:3411';
+const REF = REFERENCE_URL;
 const PORT = opt('port', '3410');
 const GW = `http://127.0.0.1:${PORT}`;
 const extra = opt('extra', '').split(',').map((x) => x.trim()).filter(Boolean);

@@ -14,7 +14,7 @@
 // does not settle it. The names in the file are for the reader and are never read.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION } from './lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const read = (p) => fs.readFileSync(path.join(ECK, p), 'utf8');
@@ -27,10 +27,10 @@ const recorded = (file, operation) => {
   throw new Error(`no ${operation} in ${file}`);
 };
 const CALLERS = {
-  'object-restricted': 'corpus/v2.59.3/01-navigation.jsonl',
-  admin: 'corpus/v2.59.3-callers/admin/01-navigation.jsonl',
-  guest: 'corpus/v2.59.3-callers/guest/01-navigation.jsonl',
-  member: 'corpus/v2.59.3-callers/member/01-navigation.jsonl',
+  'object-restricted': `corpus/${CONTRACT_VERSION}/01-navigation.jsonl`,
+  admin: `corpus/${CONTRACT_VERSION}-callers/admin/01-navigation.jsonl`,
+  guest: `corpus/${CONTRACT_VERSION}-callers/guest/01-navigation.jsonl`,
+  member: `corpus/${CONTRACT_VERSION}-callers/member/01-navigation.jsonl`,
 };
 const ROLE_OF = { 'object-restricted': 'Object-restricted', admin: 'Admin', guest: 'Guest', member: 'Member' };
 const STANDARD_APPLICATION = '20202020-64aa-4b6f-b003-9c74b97cee20';
@@ -39,8 +39,8 @@ const answers = Object.fromEntries(Object.entries(CALLERS).map(([k, f]) => [k, r
 const objects = recorded(CALLERS['object-restricted'], 'ObjectMetadataItems').objects.edges.map((e) => e.node);
 const applications = recorded(CALLERS['object-restricted'], 'FindManyApplications').findManyApplications;
 const standardApplicationId = applications.find((a) => a.universalIdentifier === STANDARD_APPLICATION).id;
-const roles = JSON.parse(read('contract/v2.59.3/non-record-state/getRoles.session.json')).data.getRoles;
-const catalogue = JSON.parse(read('contract/v2.59.3/non-record-state/getPermissionFlags.session.json')).data.getPermissionFlags;
+const roles = JSON.parse(read(`contract/${CONTRACT_VERSION}/non-record-state/getRoles.session.json`)).data.getRoles;
+const catalogue = JSON.parse(read(`contract/${CONTRACT_VERSION}/non-record-state/getPermissionFlags.session.json`)).data.getPermissionFlags;
 
 const five = (p) => `${+p.canCreateAllRecords}${+p.canReadAllRecords}${+p.canUpdateAllRecords}${+p.canSoftDeleteAllRecords}${+p.canDestroyAllRecords}`;
 const perObject = new Map(); // object id -> caller -> permissions
@@ -114,8 +114,8 @@ const observedRoles = Object.fromEntries(Object.entries(ROLE_OF).map(([caller, l
   }];
 }));
 const out = {
-  reference: 'Twenty v2.59.3',
-  evidence: 'GetCurrentUser answers of four callers (corpus/v2.59.3/01-navigation.jsonl and corpus/v2.59.3-callers/{admin,guest,member}/01-navigation.jsonl), the nine roles of getRoles and the flag catalogue of getPermissionFlags; derived by corpus/tools/derive-permissions.mjs, reproduced exactly by crates/crm-perm/tests',
+  reference: `Twenty ${CONTRACT_VERSION}`,
+  evidence: `GetCurrentUser answers of four callers (corpus/${CONTRACT_VERSION}/01-navigation.jsonl and corpus/${CONTRACT_VERSION}-callers/{admin,guest,member}/01-navigation.jsonl), the nine roles of getRoles and the flag catalogue of getPermissionFlags; derived by corpus/tools/derive-permissions.mjs, reproduced exactly by crates/crm-perm/tests`,
   note: 'Keyed by universalIdentifier, never by name: the names are for the reader. A system object that is not in this table is refused by the engine. `order` is the position in the answer; the objects of the table come first, the others after, by creation time.',
   flag_catalogue: { settings: catalogue.filter((f) => f.permissionType === 'settings').length, tool: catalogue.filter((f) => f.permissionType === 'tool').length },
   feature_flags_observed_false: ['IS_CREATE_RECORDS_PERMISSION_ENABLED', 'IS_ACCESS_GROUPS_ENABLED', 'IS_PRIVATE_RECORDS_ENABLED', 'IS_PERMISSION_TABLES_ENABLED', 'IS_RECORD_LEVEL_SHARING_ENABLED', 'IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED'],
