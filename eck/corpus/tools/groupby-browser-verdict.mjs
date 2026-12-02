@@ -11,11 +11,22 @@
 export const isWriteRefusal = (line) => /^UpdateOneOpportunity 200 eck_unsupported/.test(String(line));
 
 /**
+ * The refusal that may exempt checks: taken only from the drag step's own writes (`saw.mutations` of the one step that recorded them), and
+ * only when it sent at least one write and every write it sent was refused by name. A refusal elsewhere in the session never counts.
+ */
+export const dragRefusal = (report) => {
+  const drags = report.steps.filter((s) => Array.isArray(s.saw?.mutations));
+  if (drags.length !== 1) return null;
+  const sent = drags[0].saw.mutations;
+  return sent.length > 0 && sent.every(isWriteRefusal) ? sent[0] : null;
+};
+
+/**
  * Judges `report` in place: sets `ok` and the `exempt` marks of its steps and checks, `report.exemptions` (what was exempted and why) and
  * `report.failed`. Returns the exit code.
  */
 export const judgeBrowserReport = (report) => {
-  const refusal = (report.mutations?.['session 1'] ?? []).find(isWriteRefusal);
+  const refusal = dragRefusal(report);
   report.exemptions = [];
   for (const step of report.steps) {
     const failing = step.checks.filter((c) => !c.ok);

@@ -144,8 +144,9 @@ recordings, or the form in which we store a value, do not settle the answer.
    every aggregate, the validation answers, who may: the live twin over the 763 cases, 0 different.
 3. **The browser, then the council.** With no Node: the Opportunities board "By Stage" and the Tasks board show their
    cards and figures; a column scrolls to its next window; a board sorted by a text field shows its cards; a card is
-   dragged to another column and the board shows it there; a second session shows it after it asks again; a grouped
-   table shows its counts. Then acceptance by the reviewer council.
+   dragged to another column and the board shows it there, and the board's write is either stored or refused by name (the
+   stored move and a second session that shows it after asking again are WP-072's: stage 3b); a grouped table shows its
+   counts. Then acceptance by the reviewer council.
 
 ## Stage 1b - the findings of the core-contract check (2026-11-24)
 
@@ -282,8 +283,8 @@ E. **The cursor of a record whose order key the node does not select**, for keys
 F. **The evidence the package promised**: a verification of every oracle on the merged tree (as on 2026-11-24 after
    stage 1), and the browser run of "Stages" item 3 with no Node - the Opportunities board by stage and the Tasks board
    show their cards and column figures; a column scrolls to its next window; a board sorted by a text field shows its
-   cards; a card dragged to another column shows there, and a second session shows it after it asks again; a grouped
-   table shows its counts. Screenshots outside the repository; the tool's report in it.
+   cards; a card dragged to another column is shown there by the board, and the board's write is either stored or refused
+   by name (amended by stage 3b: the stored move and the second session are WP-072's); a grouped table shows its counts. Screenshots outside the repository; the tool's report in it.
 
 Recorded, not built: the byte budget is counted after the store has returned the projected rows (the store's read
 returns a whole result; a streaming read is a store change - a follow-up); a board sorted by a SELECT, a RATING, a
