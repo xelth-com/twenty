@@ -74,7 +74,7 @@ try {
       if (!page.pageInfo.hasNextPage) break;
       after = page.pageInfo.endCursor;
     }
-    const detail = `{ currentUser { currentUserWorkspace { objectRecordsPermissions { objectMetadataId canReadSomeRecords rowLevelRecordsPermissions { ruleId canCreateRecords canReadRecords canUpdateRecords canSoftDeleteRecords canDestroyRecords predicates { fieldMetadataId operand value subFieldName workspaceMemberFieldMetadataId workspaceMemberSubFieldName rowLevelPermissionPredicateGroupId } predicateGroups { id logicalOperator parentRowLevelPermissionPredicateGroupId } } } } } }`;
+    const detail = `{ currentUser { currentUserWorkspace { objectRecordsPermissions { objectMetadataId ${permFields.includes("canReadSomeRecords") ? "canReadSomeRecords" : ""} rowLevelRecordsPermissions { ruleId canCreateRecords canReadRecords canUpdateRecords canSoftDeleteRecords canDestroyRecords predicates { fieldMetadataId operand value subFieldName workspaceMemberFieldMetadataId workspaceMemberSubFieldName rowLevelPermissionPredicateGroupId } predicateGroups { id logicalOperator parentRowLevelPermissionPredicateGroupId } } } } } }`;
     const hashes = {};
     for (const caller of ['admin', 'member', 'guest', 'demo']) {
       const list = (await gql({ cookie: { name: 'twenty-session', value: 'live', caller } }, detail)).currentUser.currentUserWorkspace.objectRecordsPermissions.filter((o) => (o.rowLevelRecordsPermissions ?? []).length > 0);
