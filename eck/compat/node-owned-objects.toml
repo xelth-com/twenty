@@ -1,0 +1,149 @@
+# Node-owned objects (ARCHITECTURE 5a; UPSTREAM_SYNC step 6): the objects whose records Node's own code reads or writes OUTSIDE the record API.
+# In development mode a Node server with empty record tables stands behind our service; an object listed here stays in Node's Postgres and
+# requests for it are forwarded. A release that makes Node use another object breaks nothing visibly there - the symptom is an empty answer -
+# so this list is re-derived from fact file 06 with every release.
+#
+# Made from eck/docs/upstream/06-what-node-needs-from-records.md (twenty/v2.65.1, derived 2026-12-01), the section "Objects Node must be able to
+# read": one entry per row of its table, `fact` naming the row and the sections it rests on. `written_by_node` is that table's last column.
+# Rows that name a CLASS of objects ("any object with a stored formula field", "any searchable object", ...) are in [[generic]] at the end:
+# no object is named by them, a field or a feature is. What is NOT decided here: whether an object our engine serves natively (person, company, ...)
+# is forwarded or served in development mode - this file says only what Node needs.
+release = "v2.65.1"
+fact_file = "eck/docs/upstream/06-what-node-needs-from-records.md"
+
+[[object]]
+names = ["workspaceMember"]
+fact = "06 'Objects Node must be able to read', row workspaceMember; sections 1.1, 1.2"
+read_by_node = "token issue (sign-in, renew, impersonation); every authenticated request through flatWorkspaceMemberMaps; currentUser; invitations and approved domains; member removal; contact creation; email workflow action; connected-account creation; web-push recipients"
+written_by_node = "workspace activation; invitation, SSO or domain join; updateWorkspaceMemberSettings; email change job; member removal (delete)"
+consequence_if_missing = "sign-in fails (FORBIDDEN, the workspaceMemberId claim cannot be filled); every request fails the membership check"
+
+[[object]]
+names = ["agentChatThread", "agentChatThreadParticipant", "agentChatThreadTarget", "agentTurn", "agentMessage", "agentMessagePart", "agentMessageReaction"]
+aliases_under_flag = { IS_INBOX_OBJECT_NAMING_ENABLED = "the same tables under inbox* names" }
+fact = "06 'Objects Node must be able to read', row agentChatThread ...; sections 1.3, 2 (AI chat row), 3"
+read_by_node = "all /metadata AI-chat resolvers; the frontend's boot thread sync; web push"
+written_by_node = "every chat interaction; member removal (thread delete)"
+consequence_if_missing = "threads and history that Node wrote itself are not shown by a record API backed by another store"
+
+[[object]]
+names = ["workflowRun"]
+fact = "06 'Objects Node must be able to read', row workflowRun; section 1.3"
+read_by_node = "workflow worker jobs and crons; coreWorkflowRunInsights, runSummaries, stopWorkflowRun, retryWorkflowRun, submitFormStep"
+written_by_node = "every workflow run"
+consequence_if_missing = "zero or stale run statistics; stop, retry and form submission answer not found"
+
+[[object]]
+names = ["timelineActivity"]
+fact = "06 'Objects Node must be able to read', row timelineActivity; sections 1.3, 5"
+read_by_node = "timeline-activity.repository.ts (the upsert reads its existing rows)"
+written_by_node = "on every record event (queue job)"
+consequence_if_missing = "the activity feed of every record"
+
+[[object]]
+names = ["message", "messageThread", "messageParticipant", "messageChannelMessageAssociation", "messageChannelMessageAssociationMessageFolder", "messageThreadTarget"]
+fact = "06 'Objects Node must be able to read', row message ...; section 1.3"
+read_by_node = "mail import, cleaner and outbound jobs; /graphql timeline threads; application-message /metadata resolvers"
+written_by_node = "mail import (cron/queue), sending, app ingestion"
+consequence_if_missing = "empty or stale mail data; empty email tab"
+
+[[object]]
+names = ["calendarEvent", "calendarChannelEventAssociation", "calendarEventParticipant"]
+fact = "06 'Objects Node must be able to read', row calendarEvent ...; sections 0, 1.3"
+read_by_node = "calendar import and cleaner jobs; /graphql timeline calendar events"
+written_by_node = "calendar import"
+consequence_if_missing = "empty or stale calendar data; empty calendar tab"
+
+[[object]]
+names = ["callRecording"]
+fact = "06 'Objects Node must be able to read', row callRecording; section 1.3"
+read_by_node = "call-recording.service.ts:33, timeline-calendar-event.service.ts:421"
+written_by_node = "the call-recording resolver"
+consequence_if_missing = "stale call recordings; calendar timeline"
+
+[[object]]
+names = ["attachment"]
+fact = "06 'Objects Node must be able to read', row attachment; section 1.3"
+read_by_node = "message cleaner and import"
+written_by_node = "mail import, app message ingestion and send"
+consequence_if_missing = "mail attachments"
+
+[[object]]
+names = ["blocklist"]
+fact = "06 'Objects Node must be able to read', row blocklist; section 1.3"
+read_by_node = "blocklist.repository.ts, used by both import services"
+written_by_node = "never by Node outside the record path"
+consequence_if_missing = "blocked senders are imported (rows written by another store are never seen)"
+
+[[object]]
+names = ["person", "company"]
+fact = "06 'Objects Node must be able to read', row person, company; section 1.3"
+read_by_node = "contact-creation dedup; participant matching; related-person timeline; campaign audiences"
+written_by_node = "contact creation from mail and calendar; prefill at activation"
+consequence_if_missing = "duplicate contacts; participants not matched"
+
+[[object]]
+names = ["opportunity"]
+fact = "06 'Objects Node must be able to read', row opportunity; section 1.3"
+read_by_node = "participant-target-reconciliation.service.ts:401"
+written_by_node = "prefill at activation"
+consequence_if_missing = "participants not linked to opportunities"
+
+[[object]]
+names = ["noteTarget", "taskTarget"]
+fact = "06 'Objects Node must be able to read', row noteTarget, taskTarget; section 1.3"
+read_by_node = "note and task post-query hooks (record path)"
+written_by_node = "the same hooks"
+consequence_if_missing = "soft-delete and restore of a note or task do not reach its targets"
+
+[[object]]
+names = ["dashboard"]
+fact = "06 'Objects Node must be able to read', row dashboard; sections 1.3, 2 (duplicateDashboard)"
+read_by_node = "page-layout.service.ts:555-580; dashboard-sync.service.ts; dashboard-duplication.service.ts:62; dashboard AI tools"
+written_by_node = "prefill at activation; duplication; AI tools"
+consequence_if_missing = "duplicateDashboard and POST /rest/dashboards/:id/duplicate answer not found"
+
+[[object]]
+names = ["messageCampaign", "messageList", "messageListMember", "campaignDelivery", "messageSuppression", "shortLink"]
+fact = "06 'Objects Node must be able to read', row messageCampaign ...; section 1.3"
+read_by_node = "modules/emailing/services/*; short-link.service.ts:28,64; the /emailing/* controllers"
+written_by_node = "campaign jobs and /metadata emailing mutations"
+consequence_if_missing = "empty audiences and statistics; tracking links"
+
+# Rows of the same table that name a class of objects.
+[[generic]]
+class = "any object with a stored formula field (evaluation STORED)"
+fact = "06 'Objects Node must be able to read', row 'any object with a stored formula field'; sections 1.3, 2, 5"
+read_by_node = "the stored formula recompute job and listener"
+written_by_node = "every record event on the object or on a record it looks up"
+gated_by_flag = "IS_FORMULA_FIELD_ENABLED"
+
+[[generic]]
+class = "any searchable object"
+fact = "06 'Objects Node must be able to read', row 'any searchable object'; section 2 (search)"
+read_by_node = "/graphql search"
+written_by_node = "no"
+
+[[generic]]
+class = "any object targeted by a record favourite"
+fact = "06 'Objects Node must be able to read', row 'any object targeted by a record favourite'; section 2"
+read_by_node = "/metadata navigationMenuItems.targetRecordIdentifier"
+written_by_node = "no"
+
+[[generic]]
+class = "any object used in a chart widget"
+fact = "06 'Objects Node must be able to read', row 'any object used in a chart widget'; section 2"
+read_by_node = "/metadata barChartData, lineChartData, pieChartData"
+written_by_node = "no"
+
+[[generic]]
+class = "any object (statistics)"
+fact = "06 'Objects Node must be able to read', row 'any object (statistics)'; sections 1.3, 2"
+read_by_node = "/metadata objectRecordCounts, mostlyEmptyFieldMetadataIds (raw SQL on the schema)"
+written_by_node = "no"
+
+[[generic]]
+class = "any object (export, workspace export, trash cleanup, DB-trigger conditions, live-update enrichment, record-crud for workflows, AI tools and MCP)"
+fact = "06 'Objects Node must be able to read', last row; section 1.3"
+read_by_node = "generic engine features"
+written_by_node = "workflow record actions, AI tools and MCP write any object; trash cleanup deletes"

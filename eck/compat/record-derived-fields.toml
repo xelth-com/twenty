@@ -1,0 +1,164 @@
+# Static fields computed from records (ARCHITECTURE 5a; UPSTREAM_SYNC step 6): answers of Node that are derived from workspace records, on
+# endpoints that are not the record API. In development mode, where a Node server with empty record tables stands behind our service, such a
+# field is REFUSED, not forwarded: forwarded, it returns an empty or stale answer that looks valid. Re-derived from fact file 06 with every release.
+#
+# Made from eck/docs/upstream/06-what-node-needs-from-records.md (twenty/v2.65.1, derived 2026-12-01), section 2 "Record-derived answers on
+# non-record endpoints" and its table: one entry per row, `fact` naming the row. `with_no_records` is the table's last column.
+# `refuse_in_development_mode` is false only for the rows that read the workspaceMember object alone, which is Node-owned
+# (eck/compat/node-owned-objects.toml) and stays in Node's Postgres, so what Node answers is real.
+release = "v2.65.1"
+fact_file = "eck/docs/upstream/06-what-node-needs-from-records.md"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["currentUser.workspaceMember"]
+resolver = "engine/core-modules/user/user.resolver.ts:244-290"
+reads = ["workspaceMember"]
+with_no_records = "null; the frontend then has no currentWorkspaceMember"
+refuse_in_development_mode = false
+fact = "06 section 2, table row 1"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["currentUser.workspaceMembers", "currentUser.deletedWorkspaceMembers"]
+resolver = "engine/core-modules/user/user.resolver.ts:292-384"
+reads = ["workspaceMember"]
+with_no_records = "[]: an empty member list (settings, assignee pickers)"
+refuse_in_development_mode = false
+fact = "06 section 2, table row 2"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["navigationMenuItems.targetRecordIdentifier"]
+resolver = "engine/metadata-modules/navigation-menu-item/navigation-menu-item.resolver.ts:204-226"
+reads = ["the target record of each record favourite"]
+with_no_records = "null; the frontend drops such items silently"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 3"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["barChartData", "lineChartData", "pieChartData"]
+resolver = "modules/dashboard/chart-data/resolvers/{bar,line,pie}-chart-data.resolver.ts"
+reads = ["CommonGroupByQueryRunnerService over any object", "relation labels"]
+with_no_records = "empty charts"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 4"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["objectRecordCounts", "mostlyEmptyFieldMetadataIds"]
+resolver = "engine/metadata-modules/object-metadata/object-metadata.resolver.ts:234,242"
+reads = ["Postgres statistics of every workspace table"]
+with_no_records = "zero counts and no 'mostly empty' fields"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 5"
+
+[[field]]
+endpoint = "/metadata (subscription)"
+fields = ["exportRecords"]
+resolver = "engine/core-modules/record-export/record-export.resolver.ts:44-50"
+reads = ["CommonFindManyQueryRunnerService"]
+with_no_records = "an empty CSV, served at /file/record-export/:id"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 6"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["AI chat: agent-chat, agent-chat-history, agent-chat-channel, agent-chat-thread (a field resolver of the thread), agent-chat-message-reaction, agent-inbox*, agent-chat-thread-participant, workspace-setup-chat resolvers"]
+resolver = "engine/metadata-modules/ai/ai-chat/resolvers/"
+reads = ["agentChatThread", "agentMessage", "..."]
+with_no_records = "threads and history that Node wrote itself; a record API backed by another store will not show them"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 7"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["application-message-read, -send, -folders, -ingestion resolvers"]
+resolver = "engine/metadata-modules/message-channel/resolvers/"
+reads = ["message", "messageChannelMessageAssociation", "..."]
+with_no_records = "empty or stale mail data"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 8"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["emailing-send, message-list, message-suppression resolvers"]
+resolver = "modules/emailing/resolvers/"
+reads = ["campaigns", "lists", "person"]
+with_no_records = "empty audiences and statistics"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 9"
+
+[[field]]
+endpoint = "/metadata"
+fields = ["call-recording resolver", "channel-sync resolver", "calendar-channel resolver"]
+resolver = "modules/call-recording/resolvers/call-recording.resolver.ts; modules/connected-account/channel-sync/channel-sync.resolver.ts; engine/metadata-modules/calendar-channel/resolvers/calendar-channel.resolver.ts"
+reads = ["callRecording", "the channel association tables"]
+with_no_records = "stale"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 10"
+
+[[field]]
+endpoint = "/metadata and REST"
+fields = ["duplicateDashboard", "POST /rest/dashboards/:id/duplicate"]
+resolver = "modules/dashboard/resolvers/dashboard.resolver.ts:34; modules/dashboard/controllers/dashboard.controller.ts:32"
+reads = ["dashboard"]
+with_no_records = "not found (an error)"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 11"
+
+[[field]]
+endpoint = "any API that returns the object's fields"
+fields = ["stored formula fields (evaluation STORED)"]
+resolver = "twenty-shared/src/utils/formula/getFieldMetadataFormulaEvaluation.ts:5-17"
+reads = ["the value Node's recompute job wrote into the stored column"]
+with_no_records = "never computed for a row written by another process: the column stays null or keeps its last Node-written value. New in v2.65.1; gated by IS_FORMULA_FIELD_ENABLED. A QUERY_TIME formula is not stored (how it is computed at read time sits in the record layer, doc 02, and was not traced)"
+refuse_in_development_mode = true
+gated_by_flag = "IS_FORMULA_FIELD_ENABLED"
+fact = "06 section 2, table row 12; 'Objects Node must be able to read', row 'any object with a stored formula field'"
+
+[[field]]
+endpoint = "/graphql core"
+fields = ["search"]
+resolver = "engine/core-modules/search/search.resolver.ts:23,55"
+reads = ["every searchable object"]
+with_no_records = "empty results (the command-menu search)"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 13"
+
+[[field]]
+endpoint = "/graphql core"
+fields = ["getTimelineThreadsFromObjectRecord", "getTimelineThreadsFromPersonId", "getTimelineThreadsFromCompanyId", "getTimelineThreadsFromOpportunityId", "getTimelineThreadChannelsFromObjectRecord", "getMessageThreadChannel", "searchTimelineThreads"]
+resolver = "engine/core-modules/messaging/timeline-messaging.resolver.ts:146-299"
+reads = ["messageThread", "messageParticipant", "person"]
+with_no_records = "empty email tab"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 14"
+
+[[field]]
+endpoint = "/graphql core"
+fields = ["getTimelineCalendarEventsFromObjectRecord", "getTimelineCalendarEventsFromPersonId", "getTimelineCalendarEventsFromCompanyId", "getTimelineCalendarEventsFromOpportunityId", "searchTimelineCalendarEvents"]
+resolver = "engine/core-modules/calendar/timeline-calendar-event.resolver.ts:115-210"
+reads = ["calendarEvent", "callRecording", "person"]
+with_no_records = "empty calendar tab"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 15"
+
+[[field]]
+endpoint = "/graphql core"
+fields = ["coreWorkflowRunInsights", "CoreWorkflowConnection.runSummaries"]
+resolver = "engine/core-modules/workflow/resolvers/core-workflow.resolver.ts:264-290; core-workflow-connection.resolver.ts:18"
+reads = ["workflowRun"]
+with_no_records = "zero or stale run statistics"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 16"
+
+[[field]]
+endpoint = "/graphql core"
+fields = ["stopWorkflowRun", "retryWorkflowRun", "updateWorkflowRunStep", "submitFormStep"]
+resolver = "engine/core-modules/workflow/resolvers/workflow-trigger.resolver.ts:53-74; workflow-version-step.resolver.ts:162-218"
+reads = ["workflowRun"]
+with_no_records = "not found (an error) (inference in the fact file)"
+refuse_in_development_mode = true
+fact = "06 section 2, table row 17"
