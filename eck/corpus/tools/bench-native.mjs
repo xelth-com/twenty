@@ -16,14 +16,14 @@
 // to the whole body read.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK, startGateway, sleep } from './lib.mjs';
+import { ECK, startGateway, sleep, CORPUS_DIR, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const KEY = fs.readFileSync(opt('key-file', ''), 'utf8').trim();
 const store = path.resolve(opt('store', ''));
 const runs = Number(opt('runs', '15'));
-const REF = 'http://127.0.0.1:3411';
+const REF = REFERENCE_URL;
 const PORT = opt('port', '3410');
 const GW = `http://127.0.0.1:${PORT}`;
 const relations = args.includes('--relations');
@@ -32,7 +32,7 @@ const textOrder = args.includes('--text-order');
 const PEOPLE = `query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { __typename avatarFile { fileId label extension url __typename } company { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } companyId createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } deletedAt emails { primaryEmail additionalEmails __typename } id jobTitle linkedinLink { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } name { firstName lastName __typename } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode __typename } __typename } position updatedAt } cursor __typename } pageInfo { hasNextPage hasPreviousPage startCursor endCursor __typename } totalCount __typename } }`;
 const COUNT = 'query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount __typename } }';
 const corpusQuery = (name) => {
-  const dir = path.join(ECK, 'corpus', 'v2.59.3');
+  const dir = CORPUS_DIR;
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.jsonl')).sort()) {
     for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean)) {
       const body = JSON.parse(line).request?.body;

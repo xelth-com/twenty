@@ -20,11 +20,11 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CORPUS_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const CORPUS = path.resolve(flag('corpus', path.join(ECK, 'corpus', 'v2.59.3')));
+const CORPUS = path.resolve(flag('corpus', CORPUS_DIR));
 const IGNORE = path.resolve(flag('ignore', path.join(ECK, 'corpus', 'ignore.toml')));
 const DEFS = flag('definitions', process.env.ECK_DEFINITIONS);
 const UPSTREAM = flag('upstream');

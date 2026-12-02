@@ -16,12 +16,12 @@
 // `errors`, one error with `message` and `extensions` only (no `path`, no `locations`). Anything else stops the script: a rule is never guessed.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 import { rootsOf } from './groupby-compare.mjs';
 
 const WRITE = process.argv.includes('--write');
 const CHECK = process.argv.includes('--check');
-const REC = path.join(ECK, 'contract', 'v2.59.3', 'group-by');
+const REC = path.join(CONTRACT_DIR, 'group-by');
 const OUT = path.join(ECK, 'compat', 'group-by-rules.json');
 const fail = (m) => { throw new Error(m); };
 
@@ -277,7 +277,7 @@ const derive = () => {
     out[id] = { when: rule.when, recordings: rule.recordings, placeholders: Object.keys(rule.placeholders), scope: 'document', message: template, extensions };
   }
   return {
-    source: 'derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/v2.59.3/group-by/ (WP-070a); do not edit by hand',
+    source: `derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/${CONTRACT_VERSION}/group-by/ (WP-070a); do not edit by hand`,
     envelope: 'HTTP 200; data {<root field>: null} first, then errors with this one entry: message, extensions; no path, no locations',
     refusals: out,
   };

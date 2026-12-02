@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DEMO_EMAIL, DEMO_PASSWORD, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, sleep, CONTRACT_VERSION, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -24,7 +24,7 @@ const keyFile = opt('key-file', '');
 const definitionsFile = opt('definitions', '');
 if (!keyFile || !definitionsFile) throw new Error('usage: viewer-scope.mjs --key-file <file> --definitions <file> [--out <file>] [--objects a,b] [--per-minute 30]');
 const KEY = fs.readFileSync(keyFile, 'utf8').trim();
-const REF = new URL(opt('reference', 'http://127.0.0.1:3411'));
+const REF = new URL(opt('reference', REFERENCE_URL));
 const PER_MINUTE = Math.min(30, Number(opt('per-minute', '30')));
 const ONLY = opt('objects', '').split(',').map((x) => x.trim()).filter(Boolean);
 const HOST = 'localhost:3410'; // the address the reference was told is its own
@@ -101,7 +101,7 @@ for (const o of objects) {
 }
 const scoped = rows.filter((r) => r.verdict === 'viewer-scoped');
 const out = {
-  reference: 'Twenty v2.59.3',
+  reference: `Twenty ${CONTRACT_VERSION}`,
   taken: new Date().toISOString(),
   askers: ['the API key that imports', `session of ${DEMO_EMAIL}`],
   asked: `{ <plural>(first: ${PAGE}, orderBy: [{id: AscNullsFirst}]) { totalCount edges { node { id } } } }`,

@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
 import { REC, readJson, replay, isMutation, corpusCases, indexCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
@@ -34,7 +34,7 @@ callers.key = { kind: 'key', userWorkspaceId: null, flags: [...flags.admin.permi
 
 // ---- meta: the fields, the objects, the INDEX views -----------------------------------------------------------------------------------------
 const corpus = (file, operation) => {
-  const text = fs.readFileSync(path.join(ECK, 'corpus', 'v2.59.3', file), 'utf8');
+  const text = fs.readFileSync(path.join(CORPUS_DIR, file), 'utf8');
   for (const line of text.split('\n')) {
     if (!line.includes(`"${operation}"`)) continue;
     const r = JSON.parse(line);
@@ -115,7 +115,7 @@ for (const c of all.filter((x) => x.part === 'settle' && isMutation(x.op))) {
 for (const c of indexCases()) if (c.frames) events[c.case] = { label: c.title, frames: c.frames };
 // UNLISTED views are viewer-dependent (decision 2): the rule refuses them by name, so their frames are not compared
 const out = {
-  note: 'derived by eck/corpus/tools/derive-view-cases.mjs from contract/v2.59.3/view-writes/: do not edit, run it again',
+  note: `derived by eck/corpus/tools/derive-view-cases.mjs from contract/${CONTRACT_VERSION}/view-writes/: do not edit, run it again`,
   context: meta.context,
   callers,
   worlds,

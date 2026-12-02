@@ -24,7 +24,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const all = (name) => args.flatMap((a, i) => (a === `--${name}` ? [args[i + 1]] : []));
@@ -36,7 +36,7 @@ const OUT = one('out', ''); const MD = one('md', '');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 // ---- the inventory's non-record operations
-const inventory = JSON.parse(fs.readFileSync(path.join(ECK, 'contract', 'v2.59.3', 'non-record-inventory.json'), 'utf8'));
+const inventory = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'non-record-inventory.json'), 'utf8'));
 const KNOWN_NON_RECORD = new Set(inventory.operations.map((o) => o.operation));
 
 // ---- ignore.toml (copied from non-record-inventory.mjs, which runs on import and cannot be imported)
@@ -244,7 +244,7 @@ const rec = {
 };
 const totals = { sessions: SESSIONS, callers: data.map((d) => d.label), baseline: baseline.label,
   requests: Object.fromEntries(data.map((d) => [d.label, SESSIONS.reduce((s, x) => s + d.sessions[x].length, 0)])) };
-const report = { reference: 'Twenty v2.59.3', totals, non_record: { summary: nr, operations: nonRecordOps }, record: { summary: rec, operations: recordOps } };
+const report = { reference: `Twenty ${CONTRACT_VERSION}`, totals, non_record: { summary: nr, operations: nonRecordOps }, record: { summary: rec, operations: recordOps } };
 if (OUT) fs.writeFileSync(path.resolve(OUT), `${JSON.stringify(report, null, 1)}\n`);
 
 // ---- markdown

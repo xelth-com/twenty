@@ -19,12 +19,12 @@
 // The reference's recording is `ok` when `ok` is true; the answers of a refused case are compared whole.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const OURS = path.resolve(opt('ours', ''));
-const THEIRS = path.join(ECK, 'contract', 'v2.59.3', 'permissions');
+const THEIRS = path.join(CONTRACT_DIR, 'permissions');
 const DIRS = ['A-records', 'A-fields', 'A-relations', 'A-system'];
 
 const entryOf = (j) => j.response?.body?.errors?.[0] ?? null;

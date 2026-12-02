@@ -17,12 +17,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DEMO_EMAIL, DEMO_PASSWORD, sleep } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, sleep, REFERENCE_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const PHASE = opt('phase', 'main');
-const A_URL = new URL(opt('a', 'http://127.0.0.1:3411'));
+const A_URL = new URL(opt('a', REFERENCE_URL));
 const B_URL = new URL(opt('b', 'http://127.0.0.1:3460'));
 const SCRATCH = opt('scratch', '');
 const REPORT = opt('report', '');

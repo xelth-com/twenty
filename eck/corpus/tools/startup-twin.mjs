@@ -9,21 +9,21 @@
 // minute to the reference. The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
-const REF = new URL(opt('reference', 'http://127.0.0.1:3411'));
+const REF = new URL(opt('reference', REFERENCE_URL));
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 const REPORT = opt('report', '');
 const WANT = opt('callers', 'demo,admin,guest,member').split(',');
 const CALLERS = {
-  demo: { email: 'tim@apple.dev', corpus: 'corpus/v2.59.3/01-navigation.jsonl', role: 'Object-restricted' },
-  admin: { email: 'jane.austen@apple.dev', corpus: 'corpus/v2.59.3-callers/admin/01-navigation.jsonl', role: 'Admin' },
-  guest: { email: 'phil.schiler@apple.dev', corpus: 'corpus/v2.59.3-callers/guest/01-navigation.jsonl', role: 'Guest' },
-  member: { email: 'jony.ive@apple.dev', corpus: 'corpus/v2.59.3-callers/member/01-navigation.jsonl', role: 'Member' },
+  demo: { email: 'tim@apple.dev', corpus: `corpus/${CONTRACT_VERSION}/01-navigation.jsonl`, role: 'Object-restricted' },
+  admin: { email: 'jane.austen@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/admin/01-navigation.jsonl`, role: 'Admin' },
+  guest: { email: 'phil.schiler@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/guest/01-navigation.jsonl`, role: 'Guest' },
+  member: { email: 'jony.ive@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/member/01-navigation.jsonl`, role: 'Member' },
 };
 let failedSignIns = 0;
 // the reference is asked through the corpus tools' paced client (the Host and Origin the reference was told are its own)
@@ -129,7 +129,7 @@ const compare = async (caller, name, body, tokens) => {
   return note(caller, name, 'DIFFERENT', { count: different.length, first: different.slice(0, 8).map(([p, x, y]) => [p, JSON.stringify(x)?.slice(0, 120), JSON.stringify(y)?.slice(0, 120)]) });
 };
 
-const fullSelectionParts = (field) => fs.readdirSync(path.join(ECK, 'contract/v2.59.3/schema/full-selection')).filter((f) => f.startsWith(`${field}.part-`)).sort();
+const fullSelectionParts = (field) => fs.readdirSync(path.join(CONTRACT_DIR, 'schema/full-selection')).filter((f) => f.startsWith(`${field}.part-`)).sort();
 
 for (const who of WANT) {
   const c = CALLERS[who];
@@ -140,7 +140,7 @@ for (const who of WANT) {
     const gcu = recorded(c.corpus, 'GetCurrentUser');
     await compare(who, 'GetCurrentUser (the frontend\'s query)', gcu, tokens);
     for (const f of fullSelectionParts('currentUser')) {
-      const q = fs.readFileSync(path.join(ECK, 'contract/v2.59.3/schema/full-selection', f), 'utf8');
+      const q = fs.readFileSync(path.join(CONTRACT_DIR, 'schema/full-selection', f), 'utf8');
       await compare(who, `currentUser ${f.replace('currentUser.part-', '').replace('.graphql', '')}`, { query: q }, tokens);
     }
     for (const op of ['MyConnectedAccounts', 'MyMessageChannels', 'MyCalendarChannels', 'GetAgentChatChannels', 'GetAgentChatChannelSummaries', 'GetAgentChatOpenThreadsSummary', 'GetAiChatUsage', 'FindManyTimelineActivityTypes', 'GetApplicationSdkClientChecksums']) {

@@ -11,7 +11,17 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ECK = path.resolve(HERE, '..', '..');
 
-export const GATEWAY_URL = 'http://localhost:3410';
+// The release the tools work on (WP-071 1a): one value picks the contract and corpus directories, the reference that serves it and the
+// address that reference was told; the defaults are the v2.59.3 reference. `ECK_CONTRACT_VERSION=v2.65.1` and its reference's address
+// are all a tool needs to read and write another release.
+export const CONTRACT_VERSION = process.env.ECK_CONTRACT_VERSION ?? 'v2.59.3';
+export const CONTRACT_DIR = path.join(ECK, 'contract', CONTRACT_VERSION);
+export const CORPUS_DIR = path.join(ECK, 'corpus', CONTRACT_VERSION);
+export const CALLERS_CORPUS_DIR = path.join(ECK, 'corpus', `${CONTRACT_VERSION}-callers`);
+export const REFERENCE_URL = process.env.ECK_REFERENCE ?? 'http://127.0.0.1:3411';
+export const REFERENCE_HOST = process.env.ECK_REFERENCE_HOST ?? new URL(REFERENCE_URL).host;
+export const REFERENCE_PORT = Number(new URL(REFERENCE_URL).port);
+export const GATEWAY_URL = process.env.ECK_GATEWAY_URL ?? 'http://localhost:3410';
 export const DEMO_EMAIL = 'tim@apple.dev';
 export const DEMO_PASSWORD = 'tim@apple.dev';
 
@@ -20,7 +30,7 @@ export const targetDir = () => process.env.CARGO_TARGET_DIR ?? path.join(ECK, 't
 export const gatewayBinary = () => process.env.ECK_CRM_BIN ?? path.join(targetDir(), 'debug', exe('eck-crm'));
 
 /** Starts the gateway with recording on; resolves once /eck/healthz answers. */
-export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstream = 'http://127.0.0.1:3411', logFile, noRecord = false, env = {} }) => {
+export const startGateway = async ({ recordDir, listen = '127.0.0.1:3410', upstream = REFERENCE_URL, logFile, noRecord = false, env = {} }) => {
   if (!noRecord) fs.mkdirSync(recordDir, { recursive: true });
   const log = logFile ? fs.openSync(logFile, 'w') : 'ignore';
   const proc = spawn(gatewayBinary(), [], {

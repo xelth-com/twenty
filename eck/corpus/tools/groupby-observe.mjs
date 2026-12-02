@@ -19,7 +19,7 @@
 // program only (never printed, never on a command line except as the path of its file).
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import * as G from './groupby-lib.mjs';
 import * as C from './groupby-cases.mjs';
@@ -67,14 +67,14 @@ const partSchema = () => {
   const seen = new Set();
   const addType = (n) => { n = strip(n); if (seen.has(n) || !sdl.has(n)) return; seen.add(n); const t = sdl.get(n); support[n] = t.kind === 'enum' ? t.values : t.fields.map((f) => `${f.name}: ${f.type}`); if (t.fields) for (const f of t.fields) addType(f.type); };
   for (const n of ['GroupByDateGranularityInput', 'OrderByDateGranularityInput', 'DateGranularityEnum', 'FirstDayOfTheWeek', 'OrderByDirection', 'PageInfo', 'CurrencyGroupByInput', 'ActorGroupByInput', 'AddressGroupByInput', 'FullNameGroupByInput', 'EmailsGroupByInput', 'PhonesGroupByInput', 'LinksGroupByInput', 'CurrencyOrderByInput', 'ActorOrderByInput']) addType(n);
-  const p = G.writeJson('schema/fields.json', { source: 'contract/v2.59.3/schema/graphql.graphql (the reference\'s own declaration; no request sent)', objects: fields.length, fields, supportTypes: support });
+  const p = G.writeJson('schema/fields.json', { source: 'contract/' + CONTRACT_VERSION + '/schema/graphql.graphql (the reference\'s own declaration; no request sent)', objects: fields.length, fields, supportTypes: support });
   console.log(`schema: ${fields.length} objects with a group-by field -> ${path.relative(ECK, p)}`);
 };
 
 // ---- part: frontend ------------------------------------------------------------------------------------------------------------
 /** Every distinct group-by operation of the corpus: { op, doc, vars, recorded answer }, from the main corpus (callers' reruns are compared elsewhere). */
 const corpusGroupBy = () => {
-  const dir = path.join(ECK, 'corpus', 'v2.59.3');
+  const dir = CORPUS_DIR;
   const seen = new Map();
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.jsonl'))) {
     for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean)) {

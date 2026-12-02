@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { startGateway } from './lib.mjs';
+import { startGateway, REFERENCE_URL } from './lib.mjs';
 import { makeServer } from './twin-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -35,7 +35,7 @@ const ONLY = opt('only', '');
 const LEAVES = opt('leaves', '');
 const NO_RELATIONS = opt('no-relations', '').split(',').filter(Boolean); // objects whose through-relation cases are left out (the largest table: they only repeat 106 pages each)
 const PAGE = 200;
-const REF = makeServer({ name: 'reference', base: opt('reference', 'http://127.0.0.1:3411'), host: 'localhost:3410', limited: true, perMinute: Number(opt('per-minute', '50')) });
+const REF = makeServer({ name: 'reference', base: opt('reference', REFERENCE_URL), host: 'localhost:3410', limited: true, perMinute: Number(opt('per-minute', '50')) });
 fs.mkdirSync(CACHE, { recursive: true });
 
 const defs = JSON.parse(fs.readFileSync(DEFS, 'utf8'));

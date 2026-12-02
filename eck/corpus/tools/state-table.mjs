@@ -12,11 +12,11 @@
 //   corpus     the field is a root field of a /metadata operation of the five recorded sessions (non-record-inventory.json)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const contract = path.join(ECK, 'contract', 'v2.59.3');
+const contract = CONTRACT_DIR;
 const stateDir = path.join(contract, 'non-record-state');
 const OUT = path.resolve(opt('out', path.join(stateDir, 'table.json')));
 const MD = path.resolve(opt('md', path.join(stateDir, 'table.md')));
@@ -146,7 +146,7 @@ for (const r of rows.filter((x) => x.run === 'without arguments' && x.answered_t
   const k = `key ${codeOf(r.key)} / session ${codeOf(r.session)}`;
   summary.error_codes_when_neither_answers[k] = (summary.error_codes_when_neither_answers[k] ?? 0) + 1;
 }
-fs.writeFileSync(OUT, `${JSON.stringify({ reference: 'Twenty v2.59.3', summary, rows }, null, 1)}\n`);
+fs.writeFileSync(OUT, `${JSON.stringify({ reference: `Twenty ${CONTRACT_VERSION}`, summary, rows }, null, 1)}\n`);
 
 // ---- markdown
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');

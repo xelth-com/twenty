@@ -24,11 +24,11 @@
 // The REST recordings are a consistency check (403 against a deny, 404 or 400 against a pass).
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 
 const WRITE = process.argv.includes('--write');
 const PRINT = process.argv.includes('--print');
-const DIR = path.join(ECK, 'contract/v2.59.3/permissions/A-system');
+const DIR = path.join(CONTRACT_DIR, 'permissions/A-system');
 const INTRINSICS = path.join(ECK, 'compat/permission-intrinsics.json');
 const intr = JSON.parse(fs.readFileSync(INTRINSICS, 'utf8'));
 const read = (p) => fs.readFileSync(path.join(ECK, p), 'utf8');
@@ -41,7 +41,7 @@ const recorded = (file, operation) => {
   throw new Error(`no ${operation} in ${file}`);
 };
 const CALLERS = ['admin', 'member', 'guest', 'demo', 'key'];
-const TOLD_FILE = { demo: 'corpus/v2.59.3/01-navigation.jsonl', admin: 'corpus/v2.59.3-callers/admin/01-navigation.jsonl', guest: 'corpus/v2.59.3-callers/guest/01-navigation.jsonl', member: 'corpus/v2.59.3-callers/member/01-navigation.jsonl' };
+const TOLD_FILE = { demo: `corpus/${CONTRACT_VERSION}/01-navigation.jsonl`, admin: `corpus/${CONTRACT_VERSION}-callers/admin/01-navigation.jsonl`, guest: `corpus/${CONTRACT_VERSION}-callers/guest/01-navigation.jsonl`, member: `corpus/${CONTRACT_VERSION}-callers/member/01-navigation.jsonl` };
 const objects = recorded(TOLD_FILE.demo, 'ObjectMetadataItems').objects.edges.map((e) => e.node);
 const uidOf = Object.fromEntries(objects.map((o) => [o.id, o.universalIdentifier]));
 const nameOf = Object.fromEntries(objects.map((o) => [o.universalIdentifier, o.nameSingular]));
@@ -229,9 +229,9 @@ for (const o of objectsOfTable) {
 // the refusals in the reference's own words, taken from the recordings (extensions in the recorded key order)
 const first = (name, op, caller) => cell.get(`${name}|${op}|${caller}`)?.response.body.errors[0];
 const tpl = (e, replacements) => { const c = JSON.parse(JSON.stringify(e)); for (const [a, b] of replacements) c.message = c.message.replace(a, b); return c; };
-const fieldRec = JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/permissions/A-fields/F.company.linkedinLink.read.findmany-select.demo.json'), 'utf8')).response.body.errors[0];
-const fieldWrite = JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/permissions/A-fields/F.person.jobTitle.write.update-field-only.demo.json'), 'utf8')).response.body.errors[0];
-const objectRec = JSON.parse(fs.readFileSync(path.join(ECK, 'contract/v2.59.3/permissions/A-records/A.rocket.read.findmany.demo.json'), 'utf8')).response.body.errors[0];
+const fieldRec = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'permissions/A-fields/F.company.linkedinLink.read.findmany-select.demo.json'), 'utf8')).response.body.errors[0];
+const fieldWrite = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'permissions/A-fields/F.person.jobTitle.write.update-field-only.demo.json'), 'utf8')).response.body.errors[0];
+const objectRec = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'permissions/A-records/A.rocket.read.findmany.demo.json'), 'utf8')).response.body.errors[0];
 const apiRead = first('agentTurn', 'read.findmany', 'admin');
 const apiWrite = first('agentTurn', 'write.update', 'admin');
 const notAllowed = first('workflowRun', 'write.create', 'admin');
@@ -262,7 +262,7 @@ for (const c of keyCells) console.log(`  ${c}`);
 if (PRINT) for (const e of table) console.log(JSON.stringify(e));
 if (WRITE) {
   intr.enforcement = {
-    evidence: 'contract/v2.59.3/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs',
+    evidence: `contract/${CONTRACT_VERSION}/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs`,
     note: 'Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference\'s own error entries, in its key order; {object}, {field} and {access} are filled by the rule. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.',
     answers: refusals,
     objects: table,

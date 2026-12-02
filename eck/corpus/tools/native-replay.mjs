@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ECK, HERE } from './lib.mjs';
+import { ECK, HERE, CORPUS_DIR } from './lib.mjs';
 
 export const SIX_OPERATIONS = ['FindManyPeople', 'FindManyCompanies', 'FindOnePerson', 'FindOneCompany', 'AggregatePeople', 'AggregateCompanies'];
 const READ_NAME = /^(FindMany|FindOne|Aggregate|CombinedFindMany)/;
@@ -39,7 +39,7 @@ export const recordReadOperations = (corpusDir) => {
   return [...names].sort();
 };
 
-const corpusDir = path.resolve(opt('corpus', path.join(ECK, 'corpus', 'v2.59.3')));
+const corpusDir = path.resolve(opt('corpus', CORPUS_DIR));
 let operations = opt('operations', '');
 if (!operations) {
   operations = (opt('set', 'all') === 'six' ? SIX_OPERATIONS : recordReadOperations(corpusDir)).join(',');

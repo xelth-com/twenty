@@ -9,12 +9,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { sleep } from './lib.mjs';
+import { sleep, REFERENCE_URL, CONTRACT_VERSION } from './lib.mjs';
 
 export const HOST = 'localhost:3410'; // the address the reference was told is its own
 export const ORIGIN = `http://${HOST}`;
-export const REFERENCE = new URL('http://127.0.0.1:3411');
-const APP_VERSION = 'v2.59.3';
+export const REFERENCE = new URL(REFERENCE_URL);
+const APP_VERSION = CONTRACT_VERSION;
 
 const SECRET_KEYS = /^(password|token|logintoken|accesstoken|refreshtoken|apptoken|apikey|secret|authorization|cookie|set-cookie)$/i;
 const JWT_SHAPE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/;

@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { ECK, sleep } from './lib.mjs';
+import { ECK, sleep, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import { uuid, sha, corpusRequests, corpusFragments, stateReads, buildDocs, diffPaths, collapsePaths, FRONTEND_MUTATIONS, OTHER_MUTATIONS } from './view-writes-lib.mjs';
 
@@ -42,7 +42,7 @@ const DRY = flag('dry');
 const SOFT = flag('soft-deletes');
 const PART_ARG = opt('part', '');
 const KEY_FILE = opt('key-file', '');
-const OUT = path.resolve(opt('out', path.join(ECK, 'contract', 'v2.59.3', 'view-writes')));
+const OUT = path.resolve(opt('out', path.join(CONTRACT_DIR, 'view-writes')));
 const SCRATCH = path.resolve(opt('scratch', path.join(os.tmpdir(), 'wp064a-snapshots')));
 const RUN = opt('run', Date.now().toString(36).slice(-5));
 const LEDGER = path.resolve(opt('ledger', path.join(os.tmpdir(), 'wp064a-ledger.jsonl')));
@@ -367,7 +367,7 @@ fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { 
   }
   const mutations = s.mutationType.fields.filter((f) => isView(f.name)).map(sig);
   saveJson('schema/view-schema.json', {
-    note: 'Introspection of /metadata as the API key (Admin), v2.59.3. `frontendMutations` are the 17 files of twenty-front views/graphql/mutations; `otherMutations` are the rest the server offers for views.',
+    note: 'Introspection of /metadata as the API key (Admin), ' + CONTRACT_VERSION + '. `frontendMutations` are the 17 files of twenty-front views/graphql/mutations; `otherMutations` are the rest the server offers for views.',
     frontendMutations: FRONTEND_MUTATIONS, otherMutations: OTHER_MUTATIONS,
     mutations, queries: s.queryType.fields.filter((f) => isView(f.name)).map(sig), types,
     totals: { mutationsOfServer: s.mutationType.fields.length, queriesOfServer: s.queryType.fields.length },

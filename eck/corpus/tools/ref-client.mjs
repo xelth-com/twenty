@@ -10,14 +10,14 @@
 // Nothing here sends a mutation other than the two sign-in steps; the full-selection and schema scripts send queries only.
 import fs from 'node:fs';
 import http from 'node:http';
-import { sleep } from './lib.mjs';
+import { sleep, REFERENCE_URL } from './lib.mjs';
 
 export const HOST = 'localhost:3410'; // the address the reference was told is its own
 export const ORIGIN = `http://${HOST}`;
 
 export const keyOf = (keyFile) => fs.readFileSync(keyFile, 'utf8').trim();
 
-export const makeClient = ({ reference = 'http://127.0.0.1:3411', perMinute = 30 } = {}) => {
+export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) => {
   const REF = new URL(reference);
   const gap = Math.ceil(60000 / Math.min(30, perMinute));
   let last = 0;

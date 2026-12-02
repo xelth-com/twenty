@@ -18,21 +18,21 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { DEMO_EMAIL, DEMO_PASSWORD, ECK, startGateway, targetDir } from './lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, ECK, startGateway, targetDir, CORPUS_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
-const CORPUS = path.resolve(opt('corpus', path.join(ECK, 'corpus', 'v2.59.3')));
+const CORPUS = path.resolve(opt('corpus', CORPUS_DIR));
 const REC_DIR = path.resolve(opt('rec-dir', path.join(ECK, '..', '..', 'rec')));
 const IGNORE = path.resolve(opt('ignore', path.join(ECK, 'corpus', 'ignore.toml')));
-const A = 'http://127.0.0.1:3411';
+const A = REFERENCE_URL;
 const PORT = opt('port', '3410'); // the gateway's own port; the Host the servers see does not depend on it
 const B = `http://127.0.0.1:${PORT}`;
 const ORIGIN = 'http://localhost:3410'; // the address the server was told is its own (sign-in)
 // The server refuses a cookie-authenticated request whose Origin is not the one derived from its Host header
 // (403 CSRF_ORIGIN_MISMATCH). Both servers must therefore see the same Host: A is reached by it naturally;
 // B is reached at the gateway's own address with this Host sent explicitly, which the gateway forwards unchanged.
-const REPLAY_HOST = '127.0.0.1:3411';
+const REPLAY_HOST = REFERENCE_HOST;
 const REPLAY_ORIGIN = `http://${REPLAY_HOST}`;
 const IDENTITY = args.includes('--identity');
 
