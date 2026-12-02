@@ -4,13 +4,15 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crm_auth::{MembershipId, StoredMembership, Timestamp, UserId, WorkspaceId};
 use crm_import::seed::{record_posthoc, SeedOptions};
 use crm_migrate::{migrate, Inputs, MigrateError, Options, NAMES};
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
-    read_import_mark, read_seed_record, read_state, read_state_mark, Bindings, Change, ImportMark,
-    MarkedObject, Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, StateImport,
-    Store, WriteBatch, IMPORT_FORMAT,
+    read_import_mark, read_seed_record, read_state, read_state_mark, AuthStore, Bindings, Change,
+    IdentityImport, ImportMark, ImportedUser, MarkedObject, MembershipRecord,
+    Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, StateImport, Store,
+    WriteBatch, IMPORT_FORMAT,
 };
 use serde_json::{json, Value};
 use surrealdb::engine::local::SurrealKv;
@@ -75,6 +77,13 @@ struct Side {
     entities: Vec<(&'static str, &'static str, Value)>,
     hashes: Vec<(&'static str, &'static str)>,
     unreadable: Vec<&'static str>,
+    /// The members the identity import found.
+    users: Vec<&'static str>,
+    /// The workspace's own application.
+    app: &'static str,
+    /// Object, field: withheld from the importing key.
+    withheld: Vec<(&'static str, &'static str)>,
+    viewer_scoped: Vec<&'static str>,
 }
 
 fn view2(id: &str, object: u128) -> Value {
@@ -136,6 +145,10 @@ fn seed_side() -> Side {
             ("object", "s-object"),
         ],
         unreadable: vec![],
+        users: vec![],
+        app: APP,
+        withheld: vec![],
+        viewer_scoped: vec![],
     }
 }
 
@@ -166,6 +179,10 @@ fn upgraded_side() -> Side {
             ("object", "u-object"),
         ],
         unreadable: vec![],
+        users: vec![],
+        app: APP,
+        withheld: vec![],
+        viewer_scoped: vec![],
     }
 }
 
@@ -272,7 +289,7 @@ async fn make(dir: &Path, side: &Side) {
             control: StoredControl {
                 revision: 0,
                 next_ord,
-                custom_application_id: Some(APP.into()),
+                custom_application_id: Some(side.app.into()),
                 field_group_order: vec![("v1".into(), vec!["g1".into()])],
             },
             reference: format!("Twenty {}", side.release),
@@ -282,12 +299,23 @@ async fn make(dir: &Path, side: &Side) {
         })
         .await
         .unwrap();
+    import_users(&store, &side.users).await;
     let options = SeedOptions::checked(Some(side.label.into()), None).unwrap();
     let mut record = record_posthoc(&store, dir, Some(side.release), &options, NOW)
         .await
         .unwrap();
-    if !side.unreadable.is_empty() {
+    if !side.unreadable.is_empty() || !side.withheld.is_empty() || !side.viewer_scoped.is_empty() {
         record.coverage.unreadable = side.unreadable.iter().map(|s| (*s).to_owned()).collect();
+        for (object, field) in &side.withheld {
+            record
+                .coverage
+                .withheld
+                .entry((*object).to_owned())
+                .or_default()
+                .push((*field).to_owned());
+        }
+        record.coverage.viewer_scoped =
+            side.viewer_scoped.iter().map(|s| (*s).to_owned()).collect();
         store.set_seed_record(&record).await.unwrap();
     }
     let mut mark = read_state_mark(&store).await.unwrap().unwrap().to_data();
@@ -297,6 +325,50 @@ async fn make(dir: &Path, side: &Side) {
         mark.insert("format".into(), json!(2));
         patch_mark(dir, mark).await;
     }
+}
+
+/// The identity import of an importer: one user and one membership for each e-mail.
+async fn import_users(store: &StandaloneStore, emails: &[&str]) {
+    if emails.is_empty() {
+        return;
+    }
+    let workspace = WorkspaceId::new(WORKSPACE).unwrap();
+    let serde_json::Value::Object(public) = json!({"displayName": "x"}) else {
+        unreachable!()
+    };
+    store
+        .replace_identity(IdentityImport {
+            workspace: workspace.clone(),
+            users: emails
+                .iter()
+                .map(|e| ImportedUser {
+                    id: UserId::new(format!("user-{e}")).unwrap(),
+                    email: format!("{e}@example.test"),
+                })
+                .collect(),
+            memberships: emails
+                .iter()
+                .map(|e| MembershipRecord {
+                    membership: StoredMembership {
+                        id: MembershipId::new(format!("member-{e}")).unwrap(),
+                        user_id: UserId::new(format!("user-{e}")).unwrap(),
+                        workspace_id: workspace.clone(),
+                        deleted_at: None,
+                    },
+                    user_workspace_id: None,
+                    member_id: format!("member-{e}"),
+                    role_id: None,
+                })
+                .collect(),
+            roles: 1,
+            public_workspace: public,
+            reference: "Twenty v2.59.3".into(),
+            source: "http://127.0.0.1:3431".into(),
+            at: AT.into(),
+            at_ms: Timestamp(1_795_156_000_000),
+        })
+        .await
+        .unwrap();
 }
 
 async fn patch_mark(dir: &Path, mark: serde_json::Map<String, Value>) {
@@ -365,6 +437,15 @@ impl World {
 
     /// A native view write: the row's text and the place, in the live store's state.
     async fn put_view_rows(&self, rows: Vec<(&str, &str, u64, Value)>, remove: Vec<(&str, &str)>) {
+        self.rewrite_state(rows, remove, None).await;
+    }
+
+    async fn rewrite_state(
+        &self,
+        rows: Vec<(&str, &str, u64, Value)>,
+        remove: Vec<(&str, &str)>,
+        groups: Option<Vec<(String, Vec<String>)>>,
+    ) {
         let store =
             StandaloneStore::open_existing(&self.live.join("store"), StoreOptions::default())
                 .await
@@ -393,6 +474,7 @@ impl World {
                 control: StoredControl {
                     revision: mark.revision,
                     next_ord,
+                    field_group_order: groups.unwrap_or(stored.control.field_group_order),
                     ..stored.control
                 },
                 reference: mark.reference.clone(),
@@ -926,6 +1008,89 @@ async fn each_refusal_before_the_gate_is_named() {
     );
 }
 
+async fn the_seeds_identity_must_be_the_upgraded_seeds_and_the_live_store_may_hold_no_member_the_seed_lacks(
+) {
+    // the seed and the upgraded seed found different members
+    let mut seed = seed_side();
+    seed.users = vec!["ann"];
+    let mut upgraded = upgraded_side();
+    upgraded.users = vec!["ann", "bob"];
+    let w = world_with(seed, upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("identity-differs") && message.contains("crm_auth_user"),
+        "{message}"
+    );
+
+    // a member only the live store has
+    let mut seed = seed_side();
+    seed.users = vec!["ann"];
+    let mut upgraded = upgraded_side();
+    upgraded.users = vec!["ann"];
+    let w = world_with(seed, upgraded).await;
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    import_users(&live, &["ann", "bob"]).await;
+    drop(live);
+    settle().await;
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("native-identity"), "{message}");
+
+    // the same members: carried
+    let mut seed = seed_side();
+    seed.users = vec!["ann"];
+    let mut upgraded = upgraded_side();
+    upgraded.users = vec!["ann"];
+    let w = world_with(seed, upgraded).await;
+    assert!(w.migrate().await.is_ok());
+}
+
+async fn the_custom_application_and_the_view_field_groups_must_be_the_seeds() {
+    let mut upgraded = upgraded_side();
+    upgraded.app = "app-other";
+    let w = world_with(seed_side(), upgraded).await;
+    assert!(refusal(w.migrate().await).starts_with("custom-application-differs"));
+
+    let w = world().await;
+    w.rewrite_state(vec![], vec![], Some(vec![("v1".into(), vec![])]))
+        .await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("view-field-groups-changed") && message.contains("v1"),
+        "{message}"
+    );
+}
+
+async fn a_field_withheld_from_the_upgraded_seeds_key_or_a_changed_viewer_scope_refuses_the_store()
+{
+    let mut upgraded = upgraded_side();
+    upgraded.withheld = vec![("person", "name")];
+    let w = world_with(seed_side(), upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("coverage-lost") && message.contains("person.name"),
+        "{message}"
+    );
+
+    // withheld in both: nothing was lost
+    let mut seed = seed_side();
+    seed.withheld = vec![("person", "name")];
+    let mut upgraded = upgraded_side();
+    upgraded.withheld = vec![("person", "name")];
+    let w = world_with(seed, upgraded).await;
+    assert!(w.migrate().await.is_ok());
+
+    let mut upgraded = upgraded_side();
+    upgraded.viewer_scoped = vec!["task"];
+    let w = world_with(seed_side(), upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("coverage-lost") && message.contains("viewer scope of task"),
+        "{message}"
+    );
+}
+
 async fn the_gateway_never_opens_a_partial_result_and_a_complete_one_opens() {
     let w = world().await;
     let error = migrate(
@@ -985,5 +1150,8 @@ tests!(
     the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and_a_conflict_is_refused,
     a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses,
     each_refusal_before_the_gate_is_named,
+    the_seeds_identity_must_be_the_upgraded_seeds_and_the_live_store_may_hold_no_member_the_seed_lacks,
+    the_custom_application_and_the_view_field_groups_must_be_the_seeds,
+    a_field_withheld_from_the_upgraded_seeds_key_or_a_changed_viewer_scope_refuses_the_store,
     the_gateway_never_opens_a_partial_result_and_a_complete_one_opens,
 );
