@@ -107,7 +107,10 @@ async fn the_rows_the_mark_and_the_control_are_written_and_read_back_equal() {
     );
 
     let mark = read_state_mark(&store).await.unwrap().unwrap();
-    assert_eq!((mark.format, mark.revision, mark.view_rows), (STATE_FORMAT, 4, 2));
+    assert_eq!(
+        (mark.format, mark.revision, mark.view_rows),
+        (STATE_FORMAT, 4, 2)
+    );
     assert_eq!((mark.entities, mark.roots), (1, 1));
 
     let back = sorted(read_state_rows(&store).await.unwrap());
