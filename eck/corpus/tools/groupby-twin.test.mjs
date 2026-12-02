@@ -9,6 +9,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ECK } from './lib.mjs';
 import { loadIntrospection, columnsOf, digestOf, objectsOfCase } from './groupby-verdict.mjs';
@@ -61,7 +62,11 @@ const run = async ({ reference = {}, ours = {}, caseId = CASE, all = false, noOu
   fs.writeFileSync(key, 'dummy');
   const reportFile = path.join(dir, 'report.json');
   const baselineFile = path.join(dir, 'baseline.json');
-  if (baseline) fs.writeFileSync(baselineFile, JSON.stringify(baseline));
+  // a baseline fixture is written against THIS stub reference (its origin and the hash of its /client-config answer) unless it names another
+  const asked = (reference.answer ?? sameAnswer)({});
+  const configHash = crypto.createHash('sha256').update(JSON.stringify(asked.body ?? null)).digest('hex');
+  const written = baseline && baseline.reference === undefined ? { ...baseline, reference: { origin: `http://127.0.0.1:${r.port}`, clientConfig: { status: asked.status, sha256: configHash } } } : baseline;
+  if (baseline) fs.writeFileSync(baselineFile, JSON.stringify(written).split('SAME_ORIGIN').join(`http://127.0.0.1:${r.port}`));
   try {
     const child = spawn(process.execPath, [TWIN, '--key-file', key, ...(noOursKey ? [] : ['--ours-key-file', key]), '--reference', `http://127.0.0.1:${r.port}`, '--ours', `http://127.0.0.1:${o.port}`,
       '--cases', all ? 'all' : 'frontend', ...(only ? ['--only', caseId] : []), '--per-minute', '55', '--min-gap-ms', '0', '--digest-pages', '3', '--report', reportFile, '--baseline', baselineFile, ...extraArgs, ...(recordings ? ['--recordings', recordings] : [])], { env: { ...process.env, ECK_TWIN_HIT_FILE: path.join(dir, 'hits.log') } });
@@ -268,12 +273,12 @@ test('stage 3 B: the baseline is written by a clean full run only', async () => 
     const body = { data: { opportunitiesGroupBy: [] } };
     fs.writeFileSync(path.join(dir, 'p', 'made.up.json'), JSON.stringify({ case: 'made.up', caller: 'key', request: { method: 'POST', route: '/graphql', query: doc, variables: {} }, response: { status: 200, body } }));
     const same = { answer: () => ({ status: 200, body }) };
-    const full = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, extraArgs: ['--write-baseline'] });
+    const full = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, extraArgs: ['--write-baseline', '--no-baseline'] });
     assert.equal(full.code, 0, full.out);
     assert.deepEqual(full.written?.equal, ['made.up'], full.out);
     assert.match(String(full.written?.reference?.origin), /^http:/);
     // a failed run writes none
-    const failed = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: { answer: () => ({ status: 200, body: { data: { opportunitiesGroupBy: [{ totalCount: 1 }] } } }) }, extraArgs: ['--write-baseline'] });
+    const failed = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: { answer: () => ({ status: 200, body: { data: { opportunitiesGroupBy: [{ totalCount: 1 }] } } }) }, extraArgs: ['--write-baseline', '--no-baseline'] });
     assert.notEqual(failed.code, 0, failed.out);
     assert.equal(failed.written, null, failed.out);
     // a partial run (--only) writes none
@@ -304,7 +309,7 @@ const runAgg = async ({ ours, learn, sums = null }) => {
       if (String(body.query).includes('eckKey0')) return learn(body.query);
       return aggAnswer(AGG_GROUPS);
     } };
-    const r = await run({ caseId: 'agg.order', all: true, only: false, recordings: dir, reference, ours: { answer: () => ours } });
+    const r = await run({ caseId: 'agg.order', all: true, only: false, recordings: dir, reference, ours: { answer: () => ours }, extraArgs: ['--no-baseline'] });
     return { ...r, seen };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -341,4 +346,65 @@ test('stage 3 A: where the key cannot be learned (the reference answers an error
   assert.equal(swapped.report?.results?.[0]?.orderKeys, 'not learnable');
   const same = await runAgg({ ours: aggAnswer(AGG_GROUPS), learn: failing });
   assert.equal(same.code, 0, same.out);
+});
+
+// ---- stage 3b, item 3: the baseline guard -------------------------------------------------------------------------------------------
+
+test('stage 3b: a full run with no baseline file fails, unless --no-baseline is given', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-rec-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'p'));
+    fs.writeFileSync(path.join(dir, 'twin-cases.json'), JSON.stringify({ rows: [{ part: 'p', case: 'made.up', class: 'B' }] }));
+    const doc = '{ opportunitiesGroupBy(groupBy:[{stage:true}]) { totalCount } }';
+    const body = { data: { opportunitiesGroupBy: [] } };
+    fs.writeFileSync(path.join(dir, 'p', 'made.up.json'), JSON.stringify({ case: 'made.up', caller: 'key', request: { method: 'POST', route: '/graphql', query: doc, variables: {} }, response: { status: 200, body } }));
+    const same = { answer: () => ({ status: 200, body }) };
+    const missing = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same });
+    assert.notEqual(missing.code, 0, missing.out);
+    assert.match(missing.out, /FAILED: no baseline file/);
+    const waived = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, extraArgs: ['--no-baseline'] });
+    assert.equal(waived.code, 0, waived.out);
+    // a partial run needs none
+    const partial = await run({ caseId: 'made.up', all: true, recordings: dir, reference: same, ours: same });
+    assert.equal(partial.code, 0, partial.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('stage 3b: a baseline written against another reference fails the run, unless --rebaseline is given', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'twin-rec-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'p'));
+    fs.writeFileSync(path.join(dir, 'twin-cases.json'), JSON.stringify({ rows: [{ part: 'p', case: 'made.up', class: 'B' }] }));
+    const doc = '{ opportunitiesGroupBy(groupBy:[{stage:true}]) { totalCount } }';
+    const body = { data: { opportunitiesGroupBy: [] } };
+    fs.writeFileSync(path.join(dir, 'p', 'made.up.json'), JSON.stringify({ case: 'made.up', caller: 'key', request: { method: 'POST', route: '/graphql', query: doc, variables: {} }, response: { status: 200, body } }));
+    const same = { answer: () => ({ status: 200, body }) };
+    const sha = 'a'.repeat(64);
+    // the same origin, another /client-config
+    const otherConfig = { schema: 1, equal: ['made.up'], reference: { origin: 'SAME_ORIGIN', clientConfig: { status: 200, sha256: sha } } };
+    const bad = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, baseline: otherConfig });
+    assert.notEqual(bad.code, 0, bad.out);
+    assert.match(bad.out, /FAILED: the baseline belongs to another reference/);
+    // another origin
+    const otherOrigin = { schema: 1, equal: ['made.up'], reference: { origin: 'http://127.0.0.1:1', clientConfig: { status: 200, sha256: sha } } };
+    const bad2 = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, baseline: otherOrigin });
+    assert.notEqual(bad2.code, 0, bad2.out);
+    assert.match(bad2.out, /FAILED: the baseline belongs to another reference/);
+    // a baseline that names no reference at all
+    const none = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, baseline: { schema: 1, equal: ['made.up'], reference: null } });
+    assert.notEqual(none.code, 0, none.out);
+    // --rebaseline lets the run go on (and write the new baseline)
+    const rebased = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, baseline: otherOrigin, extraArgs: ['--rebaseline', '--write-baseline'] });
+    assert.equal(rebased.code, 0, rebased.out);
+    assert.deepEqual(rebased.written?.equal, ['made.up']);
+    assert.ok(String(rebased.written?.reference?.origin).startsWith('http://127.0.0.1:'));
+    assert.notEqual(rebased.written?.reference?.origin, 'http://127.0.0.1:1');
+    // the same reference passes with the baseline
+    const fine = await run({ caseId: 'made.up', all: true, only: false, recordings: dir, reference: same, ours: same, baseline: { schema: 1, equal: ['made.up'] } });
+    assert.equal(fine.code, 0, fine.out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

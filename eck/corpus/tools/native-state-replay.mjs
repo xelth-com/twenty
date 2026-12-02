@@ -16,6 +16,9 @@
 //   compared as sets of rows by id (each row still as text, key order included; `view-writes-lib.mjs` `alignSets`): a view's children
 //   (`viewFields`, `viewFilters`, `viewFilterGroups`, `viewSorts`, `viewGroups`, `viewFieldGroups`) and `FindMinimalMetadata.views`. Every
 //   other list is compared in order. The lists compared as sets are counted in the output.
+// - COMPARED BY DESIGN (WP-070 stage 3b item 4): `FindMinimalMetadata.collectionHashes`. On the reference it lists what its cache holds at that
+//   moment (43, 35 and 20 names were seen), so no state of ours can reproduce it; only its shape is checked (a list of {collectionName, hash}
+//   with non-empty strings), see `state-by-design.mjs`. Every other field of the answer is compared as text. Counted in the output.
 // - A is paced at --per-minute (default 30, never more than 60).
 // - --time: ObjectMetadataItems and FindAllViews, 5 asks each, the median in ms of B (native) beside A.
 import fs from 'node:fs';
@@ -23,6 +26,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { CONTRACT_VERSION, ECK, REFERENCE, REFERENCE_HOST, sleep } from './lib.mjs';
 import { alignSets } from './view-writes-lib.mjs';
+import { withCollectionHashesByDesign } from './state-by-design.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -76,6 +80,7 @@ for (const file of sessions) {
 const reads = requests.filter((r) => isStateRead(r.name));
 
 const stats = new Map();
+const byDesign = new Map(); // name -> answers equal only once collectionHashes was compared by design
 const setCompared = {}; // name -> { lists, rows }: the lists compared as sets (answers that were not equal as text)
 const get = (name) => { if (!stats.has(name)) stats.set(name, { requests: 0, equal: 0, refused: new Map(), forwarded: 0, different: [], equalIgnoringOrder: 0 }); return stats.get(name); };
 const diffPath = (a, b, p = '') => {
@@ -105,6 +110,9 @@ for (const r of reads) {
   const bSet = a.json && b.json ? structuredClone(b.json) : b.json;
   if (a.json && bSet) alignSets(bSet, a.json, setCompared);
   if (JSON.stringify(a.json) === JSON.stringify(bSet)) { s.equal += 1; s.equalIgnoringOrder += 1; continue; }
+  const aD = withCollectionHashesByDesign(a.json); const bD = withCollectionHashesByDesign(bSet);
+  if (aD.problems.length || bD.problems.length) { s.different.push(`${r.session} #${r.seq}: ${[...aD.problems.map((p) => `reference ${p}`), ...bD.problems.map((p) => `ours ${p}`)].join('; ')}`); continue; }
+  if (aD.replaced > 0 && JSON.stringify(aD.json) === JSON.stringify(bD.json)) { s.equal += 1; s.equalIgnoringOrder += 1; byDesign.set(r.name, (byDesign.get(r.name) ?? 0) + 1); continue; }
   if (sortedText(a.json) === sortedText(b.json)) { s.equalIgnoringOrder += 1; }
   s.different.push(`${r.session} #${r.seq}: ${diffPath(a.json, bSet)}`);
 }
@@ -119,6 +127,7 @@ for (const [name, s] of [...stats].sort(([x], [y]) => x.localeCompare(y))) {
   total = { requests: total.requests + s.requests, equal: total.equal + s.equal, refused: total.refused + refused, forwarded: total.forwarded + s.forwarded, different: total.different + s.different.length };
 }
 console.log(`compared as sets of rows by id (answers equal as text need none): ${Object.entries(setCompared).map(([k, v]) => `${k} ${v.lists} lists / ${v.rows} rows`).join('; ') || 'none'}`);
+console.log(`compared by design (collectionHashes: its shape, not its content): ${[...byDesign].map(([k, v]) => `${k} ${v}`).join('; ') || 'none'}`);
 console.log(`TOTAL requests ${total.requests}, equal ${total.equal}, refused ${total.refused}, forwarded ${total.forwarded}, different ${total.different}`);
 
 if (flag('startup')) {

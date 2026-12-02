@@ -1,6 +1,6 @@
 # WP-070 - group-by served natively: a board shows its cards
 
-Status: **framed** (2026-11-23). The draft of 2026-11-22 was read by a panel of four outside reviewers
+Status: **accepted 2026-12-02** (acceptance round 4: k3.1-pro and grok-4.7 ACCEPT; glm-5.4 ACCEPT in round 2, its follow-ups done in stage 3b). Framed 2026-11-23. The draft of 2026-11-22 was read by a panel of four outside reviewers
 (`eck/collab/wp-070/`: the brief, the four replies, `state.md` with what was taken from each). The decisions below are
 the framed ones and are binding. Nothing is built. Stage 1 starts when WP-064 stage 3 is merged (one engine-building
 package at a time).
@@ -144,8 +144,9 @@ recordings, or the form in which we store a value, do not settle the answer.
    every aggregate, the validation answers, who may: the live twin over the 763 cases, 0 different.
 3. **The browser, then the council.** With no Node: the Opportunities board "By Stage" and the Tasks board show their
    cards and figures; a column scrolls to its next window; a board sorted by a text field shows its cards; a card is
-   dragged to another column and the board shows it there; a second session shows it after it asks again; a grouped
-   table shows its counts. Then acceptance by the reviewer council.
+   dragged to another column and the board shows it there, and the board's write is either stored or refused by name (the
+   stored move and a second session that shows it after asking again are WP-072's: stage 3b); a grouped table shows its
+   counts. Then acceptance by the reviewer council.
 
 ## Stage 1b - the findings of the core-contract check (2026-11-24)
 
@@ -282,13 +283,55 @@ E. **The cursor of a record whose order key the node does not select**, for keys
 F. **The evidence the package promised**: a verification of every oracle on the merged tree (as on 2026-11-24 after
    stage 1), and the browser run of "Stages" item 3 with no Node - the Opportunities board by stage and the Tasks board
    show their cards and column figures; a column scrolls to its next window; a board sorted by a text field shows its
-   cards; a card dragged to another column shows there, and a second session shows it after it asks again; a grouped
-   table shows its counts. Screenshots outside the repository; the tool's report in it.
+   cards; a card dragged to another column is shown there by the board, and the board's write is either stored or refused
+   by name (amended by stage 3b: the stored move and the second session are WP-072's); a grouped table shows its counts. Screenshots outside the repository; the tool's report in it.
 
 Recorded, not built: the byte budget is counted after the store has returned the projected rows (the store's read
 returns a whole result; a streaming read is a store change - a follow-up); a board sorted by a SELECT, a RATING, a
 DATE or a relation's field stays refused (the list path does not order them either); ties at a window's edge stay an
 undecided cut.
+
+## Stage 3b - the findings of acceptance round 2 (2026-12-01)
+
+Round 2 (`eck/collab/wp-070/handoffs/21-23`, the record in `state.md`): glm-5.4 accepts, k3.1-pro and grok-4.7 hold. No wrong answer of the
+engine was found. Binding on stage 3b:
+
+1. **Date buckets from the reference's own zone data** (F23-1, F21-4, F21-6). The reference computes a DAY / WEEK / MONTH / QUARTER / YEAR
+   bucket of a DATE_TIME in Postgres - `TO_CHAR(DATE_TRUNC(<g>, <col>, Z) AT TIME ZONE Z, 'YYYY-MM-DD')`, Z the requested name after the
+   deprecated-alias map, WEEK with the shifts of `weekStartDay` - with the database's system tzdata: **2026f** (`postgres:16`
+   `sha256:dd2bf3ce...`, Debian `tzdata 2026f-0+deb13u1`, configured `--with-system-tzdata=/usr/share/zoneinfo`; session zone `Etc/UTC`;
+   `tzdata-legacy` absent, so names such as `Japan` or `Cuba` are unknown to it; a `US/*` name reaches it through the alias map). The engine's group-by zone table therefore comes from that data,
+   not from the port's ICU 2025b table:
+   - `compat/group-by-tzdata.json`, derived by a committed script from `zdump` run in the reference's database container (read-only), for
+     every name of the reference's accepted list after the alias map (`compat/group-by-zone-names.json`: the list `IANA_TIME_ZONES` and the
+     map `DEPRECATED_IANA_TIME_ZONE_ALIASES` of twenty-shared at `twenty/v2.59.3`, as data, with their source); it records the tzdata version
+     and the image. A name the container's tzdata does not know is refused by name (the reference fails inside the database there; that
+     answer is never copied).
+   - **Golden data from the reference's own database**: the bucket text for every transition of every served zone at -1 s, +0, +1 s,
+     +-1 h, +-3 h, for random instants 1970-2100 and for instants after 2037 (the POSIX rule), computed by `SELECT` on constants in a
+     read-only transaction in that container; the engine's test compares every one.
+   - The two-hour margin, `is_fixed` as an exemption and the "unstable" list are retired for group-by: the bucket is exact. An instant
+     outside the derived data is refused by name, as before.
+   - **The names of a DATE_TIME** (DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR, QUARTER_OF_THE_YEAR: `TO_CHAR(<col>, 'TMDay' | 'TMMonth' | '"Q"Q')`
+     in the session zone): served once a read-only API probe of a record whose instant lies within an hour of UTC midnight shows the session
+     zone (expected `Etc/UTC`, as the container says); refused by name otherwise.
+2. **The drag is amended, not hidden** (F22-1, F21-1, F21-3). The stored move of a dragged card and the second session that shows it
+   after asking again move to **WP-072** (the stock `UpdateOneOpportunity` is refused by name on the write path: its selection reaches
+   `calendarEvent.title`, whose true values the import key was not shown). In stage 3 F the sentence now reads: "a card dragged to another
+   column is shown there by the board, and the board's write is either stored or refused by name". The browser tool may exempt ONLY the
+   checks that need a stored write (the write's answer, the figures after it, the stored stage, step 5), and only when the write was refused
+   by name; the card shown in its new column and gone from the old must pass. "Load more" of a grouped table is written by the tool itself as
+   an observation with the list's refusal. The report is regenerated by the committed tool on the accepted build - never edited by hand.
+3. **The baseline guard** (F21-5): on a full run a missing baseline file fails the run unless `--no-baseline` is given; a baseline whose
+   reference (origin and the hash of `/client-config`) differs from the run's fails the run unless `--rebaseline` is given.
+4. **The state replay** (F21-2): the diff of stage 3 listed against the state path (crates `crm-state`, the gateway's state module, the
+   state tools); `collectionHashes` of `FindMinimalMetadata` compared by design in `native-state-replay.mjs` - the shape (a list of
+   `{collectionName, hash}` with non-empty strings) is checked, the content is not, because on the reference it lists what its cache holds at
+   that moment (43, 35 and 20 names were seen) - with the reason written beside the rule.
+5. **Final runs on the accepted build** (F21-7): every test of every crate (the five untouched by stage 3 too), fmt, clippy `-D warnings`,
+   the fork guard; the store-call net; the state replay with item 4; the record replay; the view twin; first boot; the browser run (item 2);
+   the live twin over 763 cases with the committed baseline (0 regressions), then a new baseline written by a clean run - the date cases that
+   item 1 serves are expected to become equal.
 
 ## Acceptance (of the whole package)
 

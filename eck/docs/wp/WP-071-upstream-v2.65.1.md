@@ -1,6 +1,6 @@
 # WP-071 - adopting upstream `twenty/v2.65.1`
 
-Status: **stage 0 (observation) cut 2026-12-01**; the adoption stages are framed by a panel after stage 0 reports.
+Status: **stage 0 done 2026-12-02** (`eck/docs/upstream/16-v2.65.1-contract-diff.md` on `eck-sync/v2.65.1`); the adoption below is a **draft for the framing panel**.
 
 ## Objective
 
@@ -57,3 +57,49 @@ from it.
 
 Any change to the engine; merging the tag into `eck` (it goes into `eck-sync/v2.65.1` first, and into `eck` only when the
 suite passes); any write on either reference; switching the demonstration to the new frontend.
+
+## Stage 0 - what it found (2026-12-02)
+
+Doc 16 on the sync branch, section 7 the gap list. In short: the record roots of the 45 remaining objects are identical (three objects are
+gone: `accessGroup`, `recordShare`, `workflowVersion`; `accountOwner` / `handle` added on the two channel associations); records and identity import
+and verify with 0 differences, and the records read without the identity layer give 318 equal / 0 different of 435. **The workspace-state import
+stops** (the importer's schema, full-selection texts and corpus are v2.59.3's; the v2.65.1 `View` has no `deletedAt` / `visibility` and has
+`isPrivate`, `presetFilter`, `listPinnedFieldMetadataId`), and everything that needs the state stops behind it: permissions (so every record read as a
+caller), start-up, view writes, the state replay, group-by as a caller. The new frontend stops at `GetCurrentUser` (11 new fields) and adds three
+operations (`UpdateTabPresence` every ~30 s, `GetOnlineWorkspaceMemberIds`, `CurrentUserApplicationAuthorizations`) and `GetAgentChatOpenThreadsSummary`
+at start-up. Two answers of the reference changed: `getAuthTokensFromLoginToken` gives `refreshToken: null` (`renewToken` deprecated), and a group's
+`__typename` is `<Object>GroupByConnection`. 72 of the 763 recorded group-by answers differ live, semantics and moved data not separated. Fact file 06
+(v2.65.1): stored formula fields written by Node, a channel-visibility listener on `workspaceMember`, the inbox names of the AI-chat objects.
+
+## The adoption - DRAFT for the framing panel
+
+Decisions proposed (the panel may change any):
+
+1. **One release per engine, adopted on the sync branch.** The engine on `eck-sync/v2.65.1` serves v2.65.1 only; `eck` stays on v2.59.3 (its
+   frontend, its reference, its demonstration) until every capability that is switched on passes on v2.65.1, then the sync branch is merged into
+   `eck` (UPSTREAM_SYNC steps 9-10). `eck` is merged into the sync branch whenever it moves (WP-072 and other work go on there). Rejected: an engine
+   that serves two releases at once (every rule twice, the stored state in two formats, for a frontend that is one release per deployment).
+2. **The release's changes are measured reference against reference before any engine work** (stage 1). Every recorded READ request of every
+   oracle (the two corpora, the 790 group-by recordings, the 2,317 permission cases' reads, the 91 sign-in cases' reads, the state reads) is sent
+   to both live references as the same caller; the two references hold the same records (the v2.65.1 one is a clone of the other, upgraded), so a
+   difference between their answers is the release's (or the upgrade commands' data change), and each live answer against its frozen recording is
+   the drift. Digests of the objects read, before and after, on both sides. Output: per capability, the list of answers v2.65.1 gives otherwise.
+3. **The importer and the stored state per release**: `crm-import` takes the release (its schema, full-selection texts and corpus) as a parameter;
+   the v2.65.1 full-selection texts are derived from its schema as WP-061/062 derived v2.59.3's; the state moves to format 3 (the v2.65.1 types);
+   the gateway refuses a store of another format (WP-050's rule).
+4. **The stages after stage 1**, each to its oracle on v2.65.1, 0 different, the rest refused by name:
+   2. the state import and the state reads (the changed types of doc 16 section 1.4); the state replay on the v2.65.1 corpus;
+   3. start-up and sign-in: `GetCurrentUser` with the new fields, the sign-in exchange without a refresh token, the new start-up operations
+      (answered as the reference answers them, or refused by name where that stops nothing - measured by the first boot); the first boot of the new
+      frontend shows the People table;
+   4. records and permissions as a caller: the record replay (v2.65.1 corpus), the store-call net on cases re-recorded or re-checked on v2.65.1, the
+      removed objects and the new fields; formula fields refused by name unless a recording settles them;
+   5. group-by: the new `__typename`, the changes stage 1 finds, the live twin and a new baseline;
+   6. view writes: the v2.65.1 view types (no soft delete; `isPrivate`, `presetFilter`, `listPinnedFieldMetadataId`, `relationScope`,
+      `relationTargetFieldMetadataId`), the twin;
+   7. the browser run on the new frontend, every oracle on the merged sync branch, the council; then the merge into `eck`, the demonstration on
+      v2.65.1; the v2.59.3 reference kept until the first week on v2.65.1 is clean.
+5. **Recordings per release**: an oracle that compares with frozen answers gets them recorded again on v2.65.1 by its own observation tool (the tools
+   take the reference and the release since stage 0a), reads only where the tool allows it; writes only on the v2.65.1 clone, cleaned up as before.
+   The v2.59.3 recordings stay in `contract/v2.59.3/` as history.
+6. **The zone data**: the v2.65.1 clone runs the same `postgres:16` image (tzdata 2026f); `IANA_TIME_ZONES` gained three names in v2.65.1: re-extracted.
