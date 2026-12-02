@@ -39,6 +39,24 @@ for (const r of table.rows) {
   }
 }
 
+// A root asked in parts (WP-066): the full selection is over the server's limit of 2000 fields, so the importer asks the parts the frontend
+// selects (the six view lists are the stored views) and the gateway composes the answer. A part is listed only if the table says it was
+// answered to the key and to a session, equal on every run.
+const COMPOSED = [{
+  field: 'currentWorkspace',
+  parts: ['scalars', 'workspaceUrls', 'featureFlags', 'iframeMediaPermissions', 'aiChatAssistantProfile', 'aiDataPolicy', 'defaultRole', 'workspaceCustomApplication', 'installedApplications', 'billingCustomer', 'billingSubscriptions', 'currentBillingSubscription', 'billingEntitlements'],
+  evidence: "WP-066: the workspace the signed-in caller belongs to (GetCurrentUser.currentWorkspace). Answered to the key and to a session alike in every part (document 11, section 3: 18 parts, equal); the full selection is over the server's limit of 2000 fields, so it is asked in parts - only those the frontend selects (the six view lists are the stored views). Composed by the gateway (startup.rs), not served as a bare state read: its workspaceUrls and workspaceMembersCount depend on the request and on the records",
+}];
+for (const c of COMPOSED) {
+  const row = table.rows.find((r) => r.field === c.field);
+  if (!row?.parts) throw new Error(`${c.field}: the table has no parts`);
+  for (const part of c.parts) {
+    const p = row.parts.find((x) => x.part === part);
+    if (!p || p.key !== 'answered' || p.session !== 'answered' || !p.key_equals_session) throw new Error(`${c.field}.${part}: not answered to both and equal in ${TABLE}`);
+  }
+  roots.push({ field: c.field, import: true, serve: true, composed: true, parts: c.parts, evidence: c.evidence });
+}
+
 const ID = 'corpus/tools/non-record-state.mjs, table IDS: the ids the recorded runs used, here every entity of the type the list answers hold';
 const ids = [
   ['getPageLayout', 'id', 'PageLayout'],
@@ -83,11 +101,16 @@ const out = {
   omit: [
     { type: 'ApplicationVariable', field: 'value', reason: 'the value of a variable that is flagged isSecret may be a secret of the workspace; the flag itself is not imported either (its name says secret)' },
     { type: 'Role', field: 'workspaceMembers', reason: 'the members of a role are workspaceMember records (served by the record path; they change with record writes and carry names and e-mail addresses): derived from records, never imported' },
+    { type: 'Workspace', field: 'databaseSchema', reason: "the name of the reference's Postgres schema for the workspace: nothing of this engine, and not something the frontend asks" },
   ],
   secret_words: ['secret', 'token', 'password', 'hash'],
   asked_by_the_frontend: [
     { type: 'MinimalMetadata', field: 'collectionHashes' },
     { type: 'CollectionHash', field: 'hash' },
+    { type: 'Workspace', field: 'inviteHash' },
+    { type: 'Workspace', field: 'hasValidEnterpriseValidityToken' },
+    { type: 'Workspace', field: 'isPasswordAuthEnabled' },
+    { type: 'Workspace', field: 'isPasswordAuthBypassEnabled' },
   ],
   derived: [
     {

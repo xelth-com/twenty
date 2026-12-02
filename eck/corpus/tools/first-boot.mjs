@@ -19,7 +19,7 @@ const WAIT = Number(opt('wait', '90')) * 1000;
 const EMAIL = opt('email', 'tim@apple.dev'); // the demo user; `--email phil.schiler@apple.dev` is Guest (WP-067)
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 
-const b = await openBrowser({ port: 9380 });
+const b = await openBrowser({ port: Number(opt('cdp-port', '9380')) });
 const requests = []; // { n, method, path, op, status, kind, why, ms }
 const console_ = [];
 const pending = new Map();

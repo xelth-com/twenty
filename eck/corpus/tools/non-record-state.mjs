@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMO_EMAIL, DEMO_PASSWORD, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
-import { keyOf, makeClient, signIn } from './ref-client.mjs';
+import { keyOf, makeClient, signIn, signOut } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -90,10 +90,12 @@ const read = (field, asker) => {
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
 };
 
+let SESSION = null; let SESSION_CLIENT = null; // the session is closed again also when the run stops half way
 const main = async () => {
   const KEY = keyOf(keyFile);
   const client = makeClient({ perMinute: Number(opt('per-minute', '30')) });
   const s = await signIn(client, DEMO_EMAIL, DEMO_PASSWORD);
+  SESSION = s; SESSION_CLIENT = client;
   if (!s.token) throw new Error(`the demo session cannot sign in: ${s.error}`);
   const askers = { key: KEY, session: s.token };
   fs.mkdirSync(outDir, { recursive: true });
@@ -140,4 +142,4 @@ const main = async () => {
 `);
   console.log(`done: ${runs.length} runs in ${runsFile}`);
 };
-await main();
+try { await main(); } finally { if (SESSION) console.log(`session signed out: ${await signOut(SESSION_CLIENT, SESSION)}`); }
