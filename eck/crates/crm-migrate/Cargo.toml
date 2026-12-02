@@ -1,0 +1,29 @@
+[package]
+name = "crm-migrate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Migrates a store of state format 2 to format 3: the reference-owned part from the import of the upgraded seed, the native part carried (WP-071 stage 2b-2)"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "crm-migrate"
+path = "src/main.rs"
+
+[dependencies]
+crm-store = { path = "../crm-store" }
+crm-state = { path = "../crm-state" }
+crm-views = { path = "../crm-views" }
+crm-import = { path = "../crm-import" }
+anyhow.workspace = true
+serde_json.workspace = true
+surrealdb.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

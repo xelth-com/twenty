@@ -1,0 +1,989 @@
+//! The migration on made-up stores: three directories on disk (the seed import, the upgraded seed's import and the live store, a
+//! copy of the seed that the workspace then wrote to), each carry rule, each refusal, and the copy-and-swap.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use crm_import::seed::{record_posthoc, SeedOptions};
+use crm_migrate::{migrate, Inputs, MigrateError, Options, NAMES};
+use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
+use crm_store::{
+    read_import_mark, read_seed_record, read_state, read_state_mark, Bindings, Change, ImportMark,
+    MarkedObject, Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, StateImport,
+    Store, WriteBatch, IMPORT_FORMAT,
+};
+use serde_json::{json, Value};
+use surrealdb::engine::local::SurrealKv;
+use surrealdb::types::SurrealValue;
+use surrealdb::Surreal;
+use uuid::Uuid;
+
+fn run<F>(body: F)
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_stack_size(10 * 1024 * 1024)
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        if let Err(e) = tokio::spawn(body).await {
+            std::panic::resume_unwind(e.into_panic());
+        }
+    });
+}
+
+const AT: &str = "2026-12-02T18:00:00.000000Z";
+const NOW: &str = "2026-12-10T09:00:00.000000Z";
+const WORKSPACE: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
+const APP: &str = "app-custom";
+const PERSON: u128 = 0x10;
+const TASK: u128 = 0x11;
+const GONE: u128 = 0x12;
+
+fn object_id(n: u128) -> String {
+    Uuid::from_u128(n).to_string()
+}
+
+fn key(object: u128, id: u128) -> RecordKey {
+    RecordKey {
+        workspace: WORKSPACE.parse().unwrap(),
+        object: Uuid::from_u128(object),
+        id: Uuid::from_u128(id),
+    }
+}
+
+fn map(value: Value) -> serde_json::Map<String, Value> {
+    match value {
+        Value::Object(map) => map,
+        _ => unreachable!(),
+    }
+}
+
+/// What one side of the world is.
+struct Side {
+    release: &'static str,
+    label: &'static str,
+    /// The state format the mark says.
+    format3: bool,
+    /// The objects it knows.
+    objects: Vec<u128>,
+    records: Vec<(u128, u128, Value)>,
+    view_rows: Vec<(&'static str, &'static str, u64, Value)>,
+    entities: Vec<(&'static str, &'static str, Value)>,
+    hashes: Vec<(&'static str, &'static str)>,
+    unreadable: Vec<&'static str>,
+}
+
+fn view2(id: &str, object: u128) -> Value {
+    json!({"id": id, "name": "All", "objectMetadataId": object_id(object), "type": "TABLE", "icon": "IconList",
+        "position": 1, "isCompact": false, "shouldHideEmptyGroups": false, "shouldDisplayGroupsAsTabs": false,
+        "groupLoadLimit": 10, "visibility": "WORKSPACE", "deletedAt": null, "applicationId": APP,
+        "updatedAt": "2026-01-01T00:00:00.000Z"})
+}
+
+fn view3(id: &str, object: u128) -> Value {
+    let mut row = map(view2(id, object));
+    row.remove("visibility");
+    row.remove("deletedAt");
+    row.insert("isPrivate".into(), json!(false));
+    row.insert("presetFilter".into(), Value::Null);
+    row.insert("listPinnedFieldMetadataId".into(), Value::Null);
+    Value::Object(row)
+}
+
+fn field2(id: &str, view: &str) -> Value {
+    json!({"id": id, "viewId": view, "fieldMetadataId": "fld-name", "isVisible": true, "isCanonical": false,
+        "position": 0, "size": 100, "deletedAt": null})
+}
+
+fn field3(id: &str, view: &str) -> Value {
+    let mut row = map(field2(id, view));
+    row.remove("deletedAt");
+    row.insert("label".into(), Value::Null);
+    row.insert("relationScope".into(), Value::Null);
+    Value::Object(row)
+}
+
+fn seed_side() -> Side {
+    Side {
+        release: "v2.59.3",
+        label: "the dump",
+        format3: false,
+        objects: vec![PERSON, TASK, GONE],
+        records: vec![
+            (PERSON, 1, json!({"name": "A"})),
+            (PERSON, 2, json!({"name": "B"})),
+            (TASK, 1, json!({"title": "T", "legacy": 1})),
+        ],
+        view_rows: vec![
+            ("view", "v1", 0, view2("v1", PERSON)),
+            ("view", "vg", 1, view2("vg", GONE)),
+            ("viewField", "f1", 2, field2("f1", "v1")),
+            ("viewField", "fg", 3, field2("fg", "vg")),
+        ],
+        entities: vec![
+            ("Object", "o-person", json!({"id": object_id(PERSON)})),
+            ("Object", "o-task", json!({"id": object_id(TASK)})),
+            ("Object", "o-gone", json!({"id": object_id(GONE)})),
+            ("ViewFieldGroup", "g1", json!({"id": "g1", "viewId": "v1"})),
+        ],
+        hashes: vec![
+            ("view", "s-view"),
+            ("viewField", "s-field"),
+            ("object", "s-object"),
+        ],
+        unreadable: vec![],
+    }
+}
+
+fn upgraded_side() -> Side {
+    Side {
+        release: "v2.65.1",
+        label: "the dump, upgraded",
+        format3: true,
+        objects: vec![PERSON, TASK],
+        records: vec![
+            (PERSON, 1, json!({"name": "A"})),
+            (PERSON, 2, json!({"name": "B"})),
+            (TASK, 1, json!({"title": "T"})),
+        ],
+        view_rows: vec![
+            ("view", "v1", 0, view3("v1", PERSON)),
+            ("viewField", "f1", 1, field3("f1", "v1")),
+            ("view", "vn", 2, view3("vn", TASK)),
+        ],
+        entities: vec![
+            ("Object", "o-person", json!({"id": object_id(PERSON)})),
+            ("Object", "o-task", json!({"id": object_id(TASK)})),
+            ("ViewFieldGroup", "g1", json!({"id": "g1", "viewId": "v1"})),
+        ],
+        hashes: vec![
+            ("view", "u-view"),
+            ("viewField", "u-field"),
+            ("object", "u-object"),
+        ],
+        unreadable: vec![],
+    }
+}
+
+async fn settle() {
+    tokio::time::sleep(Duration::from_millis(600)).await;
+}
+
+fn definitions(side: &Side, workspace: &str) -> Value {
+    let names = [(PERSON, "person"), (TASK, "task"), (GONE, "gone")];
+    let objects: Vec<Value> = side
+        .objects
+        .iter()
+        .map(|id| {
+            let name = names.iter().find(|(n, _)| n == id).unwrap().1;
+            json!({"id": object_id(*id), "nameSingular": name, "isActive": true})
+        })
+        .collect();
+    let mut fields = vec![json!({"id": "fld-name", "objectMetadataId": object_id(PERSON)})];
+    if side.objects.contains(&GONE) {
+        fields.push(json!({"id": "fld-gone", "objectMetadataId": object_id(GONE)}));
+    }
+    json!({"workspaceId": workspace, "objects": objects, "fields": fields})
+}
+
+/// Makes the store of a side in `dir`, the way an importer leaves it, and records its seed.
+async fn make(dir: &Path, side: &Side) {
+    std::fs::create_dir_all(dir).unwrap();
+    std::fs::write(
+        dir.join("definitions.json"),
+        definitions(side, WORKSPACE).to_string(),
+    )
+    .unwrap();
+    let store = StandaloneStore::open(&dir.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    for object in &side.objects {
+        store
+            .ensure_object(WORKSPACE.parse().unwrap(), Uuid::from_u128(*object))
+            .await
+            .unwrap();
+    }
+    store
+        .apply(WriteBatch {
+            at: AT.into(),
+            actor: json!({"source": "IMPORT"}),
+            changes: side
+                .records
+                .iter()
+                .map(|(object, id, data)| Change::Create {
+                    key: key(*object, *id),
+                    data: map(data.clone()),
+                })
+                .collect(),
+        })
+        .await
+        .unwrap();
+    let names = [(PERSON, "person"), (TASK, "task"), (GONE, "gone")];
+    let count = |object: u128| side.records.iter().filter(|r| r.0 == object).count() as u64;
+    store
+        .set_import_mark(&ImportMark {
+            workspace: WORKSPACE.parse().unwrap(),
+            source: "http://127.0.0.1:3431".into(),
+            at: AT.into(),
+            objects: side
+                .objects
+                .iter()
+                .map(|id| MarkedObject {
+                    id: Uuid::from_u128(*id),
+                    name: names.iter().find(|(n, _)| n == id).unwrap().1.into(),
+                    records: count(*id),
+                    withheld: vec![],
+                })
+                .collect(),
+            viewer_scoped: vec![],
+            format: IMPORT_FORMAT,
+        })
+        .await
+        .unwrap();
+    let next_ord = side.view_rows.iter().map(|r| r.2).max().unwrap() + 1;
+    store
+        .replace_state(StateImport {
+            format: STATE_FORMAT,
+            entities: side
+                .entities
+                .iter()
+                .map(|(t, id, doc)| ((*t).into(), (*id).into(), doc.to_string()))
+                .collect(),
+            roots: vec![("objects".into(), "{}".into(), r#"{"edges":[]}"#.into())],
+            view_rows: side
+                .view_rows
+                .iter()
+                .map(|(kind, id, ord, text)| StoredViewRow {
+                    kind: (*kind).into(),
+                    id: (*id).into(),
+                    ord: *ord,
+                    text: text.to_string(),
+                })
+                .collect(),
+            hashes: side
+                .hashes
+                .iter()
+                .map(|(c, t)| ((*c).into(), (*t).into()))
+                .collect(),
+            control: StoredControl {
+                revision: 0,
+                next_ord,
+                custom_application_id: Some(APP.into()),
+                field_group_order: vec![("v1".into(), vec!["g1".into()])],
+            },
+            reference: format!("Twenty {}", side.release),
+            source: "http://127.0.0.1:3431".into(),
+            at: AT.into(),
+            left_out: vec![],
+        })
+        .await
+        .unwrap();
+    let options = SeedOptions::checked(Some(side.label.into()), None).unwrap();
+    let mut record = record_posthoc(&store, dir, Some(side.release), &options, NOW)
+        .await
+        .unwrap();
+    if !side.unreadable.is_empty() {
+        record.coverage.unreadable = side.unreadable.iter().map(|s| (*s).to_owned()).collect();
+        store.set_seed_record(&record).await.unwrap();
+    }
+    let mut mark = read_state_mark(&store).await.unwrap().unwrap().to_data();
+    drop(store);
+    settle().await;
+    if !side.format3 {
+        mark.insert("format".into(), json!(2));
+        patch_mark(dir, mark).await;
+    }
+}
+
+async fn patch_mark(dir: &Path, mark: serde_json::Map<String, Value>) {
+    let db = Surreal::new::<SurrealKv>(dir.join("store")).await.unwrap();
+    db.use_ns("eck").use_db("crm").await.unwrap();
+    db.query("UPSERT crm_state_mark:current SET data = $data RETURN NONE")
+        .bind(("data", Value::Object(mark).into_value()))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    drop(db);
+    settle().await;
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap().flatten() {
+        let target = to.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else if entry.file_name() != "LOCK" {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+struct World {
+    _root: tempfile::TempDir,
+    seed: PathBuf,
+    upgraded: PathBuf,
+    live: PathBuf,
+    out: PathBuf,
+}
+
+impl World {
+    fn inputs(&self) -> Inputs {
+        Inputs {
+            live: self.live.clone(),
+            seed: self.seed.clone(),
+            upgraded_seed: self.upgraded.clone(),
+        }
+    }
+
+    async fn migrate(&self) -> Result<crm_migrate::Report, MigrateError> {
+        migrate(&self.inputs(), &self.out, NOW, &Options::default()).await
+    }
+
+    /// A native write to the live store.
+    async fn write(&self, actor: &str, changes: Vec<Change>) {
+        let store =
+            StandaloneStore::open_existing(&self.live.join("store"), StoreOptions::default())
+                .await
+                .unwrap();
+        store
+            .apply(WriteBatch {
+                at: "2026-12-05T10:00:00.000000Z".into(),
+                actor: json!({"source": actor}),
+                changes,
+            })
+            .await
+            .unwrap();
+        drop(store);
+        settle().await;
+    }
+
+    /// A native view write: the row's text and the place, in the live store's state.
+    async fn put_view_rows(&self, rows: Vec<(&str, &str, u64, Value)>, remove: Vec<(&str, &str)>) {
+        let store =
+            StandaloneStore::open_existing(&self.live.join("store"), StoreOptions::default())
+                .await
+                .unwrap();
+        let (mark, stored) = read_state(&store).await.unwrap();
+        let mut view_rows = stored.view_rows.clone();
+        view_rows.retain(|r| !remove.iter().any(|(k, i)| r.kind == *k && r.id == *i));
+        for (kind, id, ord, text) in rows {
+            view_rows.retain(|r| !(r.kind == kind && r.id == id));
+            view_rows.push(StoredViewRow {
+                kind: kind.into(),
+                id: id.into(),
+                ord,
+                text: text.to_string(),
+            });
+        }
+        let next_ord = view_rows.iter().map(|r| r.ord).max().unwrap_or(0) + 1;
+        // the state's own writer takes only format 3: write it as that and say format 2 again afterwards
+        store
+            .replace_state(StateImport {
+                format: STATE_FORMAT,
+                entities: stored.entities,
+                roots: stored.roots,
+                view_rows,
+                hashes: stored.hashes,
+                control: StoredControl {
+                    revision: mark.revision,
+                    next_ord,
+                    ..stored.control
+                },
+                reference: mark.reference.clone(),
+                source: mark.source.clone(),
+                at: "2026-12-05T10:00:00.000000Z".into(),
+                left_out: vec![],
+            })
+            .await
+            .unwrap();
+        let mut data = read_state_mark(&store).await.unwrap().unwrap().to_data();
+        drop(store);
+        settle().await;
+        data.insert("format".into(), json!(2));
+        patch_mark(&self.live, data).await;
+    }
+}
+
+async fn world_with(seed: Side, upgraded: Side) -> World {
+    let root = tempfile::tempdir().unwrap();
+    let base = root.path().to_path_buf();
+    let (seed_dir, upgraded_dir, live_dir) =
+        (base.join("seed"), base.join("upgraded"), base.join("live"));
+    make(&seed_dir, &seed).await;
+    make(&upgraded_dir, &upgraded).await;
+    copy_dir(&seed_dir, &live_dir);
+    World {
+        out: base.join("result"),
+        seed: seed_dir,
+        upgraded: upgraded_dir,
+        live: live_dir,
+        _root: root,
+    }
+}
+
+async fn world() -> World {
+    world_with(seed_side(), upgraded_side()).await
+}
+
+fn refusal(result: Result<crm_migrate::Report, MigrateError>) -> String {
+    match result {
+        Err(MigrateError::Refused(r)) => {
+            assert!(
+                NAMES.contains(&r.name),
+                "{} is not a name of the list",
+                r.name
+            );
+            format!("{}: {}", r.name, r.message)
+        }
+        Err(other) => panic!("expected a refusal, got a failure: {other:#}"),
+        Ok(_) => panic!("expected a refusal, the store was migrated"),
+    }
+}
+
+async fn rows(store: &StandaloneStore, object: u128) -> Vec<(String, u64, Value)> {
+    let mut bindings = Bindings::new();
+    bindings.insert(
+        "t".into(),
+        json!(crm_store::table_of(Uuid::from_u128(object))),
+    );
+    let answers = store
+        .read(
+            "SELECT record::id(id) AS id, rev, data FROM type::table($t) ORDER BY id",
+            bindings,
+        )
+        .await
+        .unwrap();
+    answers[0]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| {
+            (
+                r["id"].as_str().unwrap().to_owned(),
+                r["rev"].as_u64().unwrap(),
+                r["data"].clone(),
+            )
+        })
+        .collect()
+}
+
+async fn open_result(world: &World) -> StandaloneStore {
+    StandaloneStore::open_existing(&world.out.join("store"), StoreOptions::default())
+        .await
+        .unwrap()
+}
+
+fn id(n: u128) -> String {
+    Uuid::from_u128(n).to_string()
+}
+
+async fn an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a_seed_that_names_the_upgraded_seed(
+) {
+    let w = world().await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.touched_types, ["task"]);
+    assert_eq!(done.removed_types, ["gone"]);
+    assert_eq!(done.rows_written, 1);
+    assert_eq!(done.untouched_rows_carried, 2);
+    assert_eq!(done.record_events_kept, 3);
+    assert!(
+        !w.out.with_file_name("result.migrating").exists()
+            && !w.out.with_file_name("result.work").exists()
+    );
+    settle().await;
+    let store = open_result(&w).await;
+    // records: the touched type takes the upgraded seed's row, the untouched keeps the live rows, the removed type has no table
+    assert_eq!(
+        rows(&store, TASK).await,
+        [(id(1), 1, json!({"title": "T"}))]
+    );
+    assert_eq!(rows(&store, PERSON).await.len(), 2);
+    let tables = crm_migrate::input::tables(&store).await.unwrap();
+    assert!(
+        !tables.contains(&crm_store::table_of(Uuid::from_u128(GONE))),
+        "{tables:?}"
+    );
+    // the state: format 3, the upgraded seed's rows, the revision one past the live store's
+    let (mark, stored) = read_state(&store).await.unwrap();
+    assert_eq!((mark.format, mark.revision), (3, 1));
+    let kinds: Vec<(String, String, u64)> = stored
+        .view_rows
+        .iter()
+        .map(|r| (r.kind.clone(), r.id.clone(), r.ord))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("view".to_owned(), "v1".to_owned(), 0),
+            ("view".to_owned(), "vn".to_owned(), 2),
+            ("viewField".to_owned(), "f1".to_owned(), 1),
+        ]
+    );
+    assert_eq!(
+        stored.hashes,
+        [
+            ("view".into(), "u-view".into()),
+            ("viewField".into(), "u-field".into()),
+            ("object".into(), "u-object".into())
+        ]
+    );
+    // the import mark names the new store's objects with their rows
+    let import = read_import_mark(&store).await.unwrap().unwrap();
+    assert_eq!(
+        import
+            .objects
+            .iter()
+            .map(|o| (o.name.as_str(), o.records))
+            .collect::<Vec<_>>(),
+        [("person", 2), ("task", 1)]
+    );
+    // the seed record is the upgraded seed's, with the migration named
+    let record = read_seed_record(&store).await.unwrap().unwrap();
+    assert_eq!(record.release, "v2.65.1");
+    assert_eq!(record.label.as_deref(), Some("the dump, upgraded"));
+    assert_eq!(record.migrations.len(), 1);
+    assert_eq!(record.migrations[0].from_release, "v2.59.3");
+    assert_eq!(record.migrations[0].record_events, 0);
+    let upgraded_record = {
+        let seed_store =
+            StandaloneStore::open_existing(&w.upgraded.join("store"), StoreOptions::default())
+                .await
+                .unwrap();
+        read_seed_record(&seed_store).await.unwrap().unwrap()
+    };
+    assert!(record.same_seed(&upgraded_record).is_ok());
+    // the live directory is as it was
+    assert!(w.live.join("store").join("manifest").exists());
+}
+
+async fn a_native_row_an_update_and_a_destroy_of_an_untouched_type_are_carried_exactly() {
+    let w = world().await;
+    w.write(
+        "USER",
+        vec![
+            Change::Create {
+                key: key(PERSON, 3),
+                data: map(json!({"name": "native"})),
+            },
+            Change::Replace {
+                key: key(PERSON, 1),
+                data: map(json!({"name": "A2"})),
+                expect: 1,
+                kind: ReplaceKind::Updated,
+            },
+            Change::Remove {
+                key: key(PERSON, 2),
+                expect: 1,
+            },
+        ],
+    )
+    .await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.record_events_kept, 3 + 3);
+    settle().await;
+    let store = open_result(&w).await;
+    assert_eq!(
+        rows(&store, PERSON).await,
+        [
+            (id(1), 2, json!({"name": "A2"})),
+            (id(3), 1, json!({"name": "native"}))
+        ],
+        "the native row kept, the update kept with its revision, the destroyed seed row gone"
+    );
+    let import = read_import_mark(&store).await.unwrap().unwrap();
+    assert_eq!(import.object(Uuid::from_u128(PERSON)).unwrap().records, 2);
+    // the live journal is kept and its sequence goes on
+    let events = store.events_after(0, 100).await.unwrap();
+    assert_eq!(events.len(), 6);
+    assert_eq!(events.last().unwrap().seq, 6);
+}
+
+async fn a_native_change_on_a_touched_or_a_removed_type_refuses_the_store_naming_the_type() {
+    for (what, change, expect) in [
+        (
+            "a new row",
+            Change::Create {
+                key: key(TASK, 9),
+                data: map(json!({"title": "n"})),
+            },
+            "new",
+        ),
+        (
+            "a changed row",
+            Change::Replace {
+                key: key(TASK, 1),
+                data: map(json!({"title": "x", "legacy": 1})),
+                expect: 1,
+                kind: ReplaceKind::Updated,
+            },
+            "changed",
+        ),
+        (
+            "a destroyed row",
+            Change::Remove {
+                key: key(TASK, 1),
+                expect: 1,
+            },
+            "destroyed",
+        ),
+        (
+            "a row of a removed type",
+            Change::Create {
+                key: key(GONE, 9),
+                data: map(json!({"x": 1})),
+            },
+            "new",
+        ),
+    ] {
+        let w = world().await;
+        w.write("USER", vec![change]).await;
+        let message = refusal(w.migrate().await);
+        assert!(
+            message.starts_with("native-record-on-touched-type"),
+            "{what}: {message}"
+        );
+        let ty = if what.contains("removed") {
+            "gone"
+        } else {
+            "task"
+        };
+        assert!(
+            message.contains(ty) && message.contains(expect),
+            "{what}: {message}"
+        );
+        assert!(
+            !w.out.exists(),
+            "{what}: a refused run leaves nothing at the name"
+        );
+        assert!(
+            !w.out.with_file_name("result.migrating").exists()
+                && !w.out.with_file_name("result.work").exists()
+        );
+    }
+}
+
+async fn the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and_a_conflict_is_refused(
+) {
+    let w = world().await;
+    // the workspace renamed a view, made a view and a field of its own, and destroyed nothing
+    let mut renamed = view2("v1", PERSON);
+    renamed["name"] = json!("Mine");
+    w.put_view_rows(
+        vec![
+            ("view", "v1", 0, renamed),
+            ("view", "vnative", 4, view2("vnative", PERSON)),
+            ("viewField", "fnative", 5, field2("fnative", "vnative")),
+        ],
+        vec![],
+    )
+    .await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.view_rows.native, 2);
+    assert_eq!(done.view_rows.edited, 1);
+    assert_eq!(done.changed_view_row_kinds, ["view", "viewField"]);
+    settle().await;
+    let store = open_result(&w).await;
+    let (_, stored) = read_state(&store).await.unwrap();
+    let text = |kind: &str, id: &str| -> Value {
+        let row = stored
+            .view_rows
+            .iter()
+            .find(|r| r.kind == kind && r.id == id)
+            .unwrap();
+        serde_json::from_str(&row.text).unwrap()
+    };
+    assert_eq!(text("view", "v1")["name"], json!("Mine"));
+    assert_eq!(text("view", "v1")["isPrivate"], json!(false));
+    assert!(text("view", "v1").get("visibility").is_none());
+    let native = stored.view_rows.iter().find(|r| r.id == "vnative").unwrap();
+    assert!(
+        native.ord >= 3,
+        "after the upgraded seed's rows: {}",
+        native.ord
+    );
+    assert!(
+        native.text.contains("isPrivate"),
+        "reshaped: {}",
+        native.text
+    );
+    // the tokens of the collections whose rows changed are new, the others are the upgraded seed's
+    let token = |c: &str| {
+        stored
+            .hashes
+            .iter()
+            .find(|(n, _)| n == c)
+            .unwrap()
+            .1
+            .clone()
+    };
+    assert_ne!(token("view"), "u-view");
+    assert_ne!(token("viewField"), "u-field");
+    assert_eq!(token("object"), "u-object");
+    drop(store);
+    settle().await;
+
+    // a key both changed, to different values
+    let mut upgraded = upgraded_side();
+    upgraded.view_rows[0].3["updatedAt"] = json!("2026-12-02T07:47:49.000Z");
+    let w = world_with(seed_side(), upgraded).await;
+    let mut moved = view2("v1", PERSON);
+    moved["updatedAt"] = json!("2026-12-05T10:00:00.000Z");
+    w.put_view_rows(vec![("view", "v1", 0, moved)], vec![])
+        .await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("view-key-both-changed") && message.contains("updatedAt"),
+        "{message}"
+    );
+}
+
+async fn a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses() {
+    let w = world().await;
+    w.put_view_rows(vec![], vec![("viewField", "f1")]).await;
+    w.migrate().await.unwrap();
+    settle().await;
+    let store = open_result(&w).await;
+    let (_, stored) = read_state(&store).await.unwrap();
+    assert!(!stored.view_rows.iter().any(|r| r.id == "f1"));
+    drop(store);
+
+    let w = world().await;
+    w.put_view_rows(vec![("view", "vbad", 9, view2("vbad", GONE))], vec![])
+        .await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("view-row-on-removed-object-or-field"),
+        "{message}"
+    );
+
+    let w = world().await;
+    let mut edited = view2("vg", GONE);
+    edited["name"] = json!("edited");
+    w.put_view_rows(vec![("view", "vg", 1, edited)], vec![])
+        .await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("view-row-deleted-by-upgrade-and-edited"),
+        "{message}"
+    );
+}
+
+async fn each_refusal_before_the_gate_is_named() {
+    // a live store with no seed record: re-seed
+    let w = world().await;
+    let db = Surreal::new::<SurrealKv>(w.live.join("store"))
+        .await
+        .unwrap();
+    db.use_ns("eck").use_db("crm").await.unwrap();
+    db.query("DELETE crm_seed:current")
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    drop(db);
+    settle().await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("no-recorded-seed") && message.contains("re-seed"),
+        "{message}"
+    );
+
+    // another seed
+    let mut other = seed_side();
+    other.label = "another dump";
+    let w = world().await;
+    let other_dir = w.seed.with_file_name("other-seed");
+    make(&other_dir, &other).await;
+    let inputs = Inputs {
+        seed: other_dir,
+        ..w.inputs()
+    };
+    let message = refusal(migrate(&inputs, &w.out, NOW, &Options::default()).await);
+    assert!(
+        message.starts_with("seed-differs") && message.contains("label"),
+        "{message}"
+    );
+
+    // a stale state mark
+    let w = world().await;
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    live.mark_state_stale(AT, "a forwarded /metadata mutation: updateView")
+        .await
+        .unwrap();
+    drop(live);
+    settle().await;
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("stale-state-mark"), "{message}");
+
+    // the upgraded seed is not of format 3
+    let w = world().await;
+    let mut as_format2 = upgraded_side();
+    as_format2.format3 = false;
+    let dir = w.upgraded.with_file_name("upgraded-2");
+    make(&dir, &as_format2).await;
+    let inputs = Inputs {
+        upgraded_seed: dir,
+        ..w.inputs()
+    };
+    let message = refusal(migrate(&inputs, &w.out, NOW, &Options::default()).await);
+    assert!(message.starts_with("format-not-expected"), "{message}");
+
+    // a store of another workspace
+    let w = world().await;
+    std::fs::write(
+        w.upgraded.join("definitions.json"),
+        definitions(&upgraded_side(), "00000000-0000-4000-8000-000000000000").to_string(),
+    )
+    .unwrap();
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("workspace-differs"), "{message}");
+
+    // a coverage loss: the upgraded seed could not read an object the seed read
+    let mut lost = upgraded_side();
+    lost.unreadable = vec!["task"];
+    let w = world_with(seed_side(), lost).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("coverage-lost") && message.contains("task"),
+        "{message}"
+    );
+
+    // an object the release removed may be unreadable in the upgraded seed (it is not in its definitions)
+    let mut fine = upgraded_side();
+    fine.unreadable = vec!["gone"];
+    let w = world_with(seed_side(), fine).await;
+    assert!(w.migrate().await.is_ok());
+
+    // what the engine does not author: a root of the live state
+    let w = world().await;
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    let (mark, stored) = read_state(&live).await.unwrap();
+    let mut roots = stored.roots.clone();
+    roots[0].2 = r#"{"edges":[1]}"#.into();
+    live.replace_state(StateImport {
+        format: STATE_FORMAT,
+        entities: stored.entities,
+        roots,
+        view_rows: stored.view_rows,
+        hashes: stored.hashes,
+        control: stored.control,
+        reference: mark.reference,
+        source: mark.source,
+        at: AT.into(),
+        left_out: vec![],
+    })
+    .await
+    .unwrap();
+    let mut data = read_state_mark(&live).await.unwrap().unwrap().to_data();
+    drop(live);
+    settle().await;
+    data.insert("format".into(), json!(2));
+    patch_mark(&w.live, data).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("native-state-change") && message.contains("objects"),
+        "{message}"
+    );
+
+    // a table of an object no definitions name
+    let w = world().await;
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    live.ensure_object(WORKSPACE.parse().unwrap(), Uuid::from_u128(0x99))
+        .await
+        .unwrap();
+    drop(live);
+    settle().await;
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("unknown-object-table"), "{message}");
+
+    // the output name is taken, an earlier run left its files, an input is no store
+    let w = world().await;
+    std::fs::create_dir_all(&w.out).unwrap();
+    assert!(refusal(w.migrate().await).starts_with("output-exists"));
+    std::fs::remove_dir_all(&w.out).unwrap();
+    std::fs::create_dir_all(w.out.with_file_name("result.migrating")).unwrap();
+    assert!(refusal(w.migrate().await).starts_with("unfinished-output"));
+    std::fs::remove_dir_all(w.out.with_file_name("result.migrating")).unwrap();
+    let inputs = Inputs {
+        live: w.live.join("nothing"),
+        ..w.inputs()
+    };
+    assert!(
+        refusal(migrate(&inputs, &w.out, NOW, &Options::default()).await)
+            .starts_with("not-a-store")
+    );
+}
+
+async fn the_gateway_never_opens_a_partial_result_and_a_complete_one_opens() {
+    let w = world().await;
+    let error = migrate(
+        &w.inputs(),
+        &w.out,
+        NOW,
+        &Options {
+            stop_before_activation: true,
+        },
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(error, MigrateError::Failed(_)), "{error}");
+    // the finished and validated result was never given the name: the gateway's own open refuses the name, and nothing is there
+    assert!(!w.out.exists());
+    let opened =
+        StandaloneStore::open_existing(&w.out.join("store"), StoreOptions::default()).await;
+    assert!(
+        opened.is_err() && !w.out.exists(),
+        "opening the name creates nothing"
+    );
+    assert!(
+        !w.out.with_file_name("result.migrating").exists(),
+        "a failed run removes what it built"
+    );
+    // the same inputs, run again, give the store
+    w.migrate().await.unwrap();
+    settle().await;
+    let store = open_result(&w).await;
+    assert!(read_state(&store).await.is_ok());
+    drop(store);
+    settle().await;
+    // and the inputs were never opened by the run: the live store still holds format 2
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    assert_eq!(read_state_mark(&live).await.unwrap().unwrap().format, 2);
+}
+
+macro_rules! tests {
+    ($($name:ident),* $(,)?) => {
+        mod t {
+            $(
+                #[test]
+                fn $name() {
+                    super::run(super::$name());
+                }
+            )*
+        }
+    };
+}
+
+tests!(
+    an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a_seed_that_names_the_upgraded_seed,
+    a_native_row_an_update_and_a_destroy_of_an_untouched_type_are_carried_exactly,
+    a_native_change_on_a_touched_or_a_removed_type_refuses_the_store_naming_the_type,
+    the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and_a_conflict_is_refused,
+    a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses,
+    each_refusal_before_the_gate_is_named,
+    the_gateway_never_opens_a_partial_result_and_a_complete_one_opens,
+);
