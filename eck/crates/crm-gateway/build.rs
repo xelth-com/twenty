@@ -5,7 +5,14 @@ use std::path::Path;
 use std::process::exit;
 
 fn main() {
-    let eck = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    // read at run time: this program and its output are shared by every checkout that builds into the same target
+    // directory, so `release.rs` checks that the output it compiles with is this checkout's
+    let manifest = match std::env::var("CARGO_MANIFEST_DIR") {
+        Ok(dir) => dir,
+        Err(error) => fail(&format!("CARGO_MANIFEST_DIR: {error}")),
+    };
+    println!("cargo:rustc-env=ECK_BUILD_MANIFEST_DIR={manifest}");
+    let eck = Path::new(&manifest).join("../..");
     let file = eck.join("REFERENCE_VERSION");
     println!("cargo:rerun-if-changed={}", file.display());
     let text = match std::fs::read_to_string(&file) {
