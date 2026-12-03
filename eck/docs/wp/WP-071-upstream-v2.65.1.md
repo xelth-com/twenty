@@ -1,6 +1,6 @@
 # WP-071 - adopting upstream `twenty/v2.65.1`
 
-Status: **stage 0 done 2026-12-02**; framed 2026-12-02; stages 1a, 1b and 2a done 2026-12-02 (the state on v2.65.1: `eck/docs/notes/v2.65.1-state.md` on the sync branch); stage 2b in work.
+Status: **stage 0 done 2026-12-02**; framed 2026-12-02; stages 1a, 1b, 2a done 2026-12-02, 2b (the migration of a store: framed again, 2b-1, 2b-2a, 2b-2b) done 2026-12-03 (`eck/docs/notes/v2.65.1-state.md` and `eck/docs/upstream/18-v2.65.1-store-upgrade.md` on the sync branch); paused until the week of 2026-12-07; next stage 3.
 
 ## Objective
 
