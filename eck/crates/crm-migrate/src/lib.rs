@@ -26,8 +26,8 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{anyhow, Context};
-use crm_store::seed::Migration;
-use crm_store::{Bindings, ImportMark, MarkedObject, Store};
+use crm_store::seed::{Migration, MIGRATION_COMPLETE, MIGRATION_IN_PROGRESS};
+use crm_store::{read_seed_record, Bindings, ImportMark, MarkedObject, Store};
 use serde_json::{json, Value};
 
 use crate::build::{copy_store, sibling, validate, write_records, Expected};
@@ -53,6 +53,52 @@ pub struct Inputs {
 pub struct Options {
     /// For the tests: stop with a failure after the result is built and validated and before it takes the requested name.
     pub stop_before_activation: bool,
+    /// For the failure runs (`--stop-at`, `--crash-at`): end the run at a point.
+    pub stop: Option<Stop>,
+}
+
+/// Where a run is cut short: while the inputs are read, while the output is built, just before it is given its name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StopPoint {
+    Reading,
+    Building,
+    Activation,
+}
+
+impl StopPoint {
+    pub fn parse(text: &str) -> Option<StopPoint> {
+        match text {
+            "reading" => Some(StopPoint::Reading),
+            "building" => Some(StopPoint::Building),
+            "activation" => Some(StopPoint::Activation),
+            _ => None,
+        }
+    }
+}
+
+/// A failure at `point`: with `abrupt` the process ends there at once, as a kill would (nothing is cleaned up), otherwise the
+/// run fails and cleans up as it does for any failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Stop {
+    pub point: StopPoint,
+    pub abrupt: bool,
+}
+
+/// The exit code of an abrupt stop.
+pub const CRASH_EXIT_CODE: i32 = 86;
+
+fn stop_if_asked(options: &Options, point: StopPoint) -> Result<(), MigrateError> {
+    match options.stop {
+        Some(stop) if stop.point == point => {
+            if stop.abrupt {
+                std::process::exit(CRASH_EXIT_CODE);
+            }
+            Err(MigrateError::Failed(anyhow!(
+                "stopped at {point:?} (asked for)"
+            )))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// What a run did, in numbers and names; no row, no hash.
@@ -200,6 +246,7 @@ async fn run_migration(
     let live = open_input(&work.join("live"), "live store").await?;
     let seed = open_input(&work.join("seed"), "seed import").await?;
     let upgraded = open_input(&work.join("upgraded"), "upgraded seed's import").await?;
+    stop_if_asked(options, StopPoint::Reading)?;
 
     check_seeds(&live, &seed, &upgraded)?;
     let (live_definitions, seed_definitions, upgraded_definitions) = (
@@ -322,7 +369,35 @@ async fn run_migration(
 
     // From here on the output is being written, under a name nobody is given.
     rename_when_free(&work.join("live"), building).await?;
+    let to_release = seed_record.release.clone();
+    let migration_entry = |state: &str, state_events: (u64, u64)| Migration {
+        at: now.to_owned(),
+        from_release: live_record.release.clone(),
+        to_release: to_release.clone(),
+        from_seed: live_record
+            .label
+            .clone()
+            .unwrap_or_else(|| "unknown".into()),
+        state_events,
+        record_events: 0,
+        state: state.to_owned(),
+    };
+    {
+        // the output says at once that a migration is in progress: a gateway refuses such a store, whatever its name
+        let mut started = live_record.clone();
+        started
+            .migrations
+            .push(migration_entry(MIGRATION_IN_PROGRESS, (0, 0)));
+        let marked = open_store(building).await?;
+        marked
+            .set_seed_record(&started)
+            .await
+            .map_err(|e| anyhow!("writing the migration marker: {e}"))?;
+        drop(marked);
+        tokio::time::sleep(Duration::from_millis(800)).await;
+    }
     write_records(building, &records, auth_mark).await?;
+    stop_if_asked(options, StopPoint::Building)?;
     std::fs::copy(
         &upgraded_definitions_file,
         building.join("definitions.json"),
@@ -337,17 +412,10 @@ async fn run_migration(
         .set_import_mark(&import_mark)
         .await
         .map_err(|e| anyhow!("writing the import mark: {e}"))?;
-    seed_record.migrations.push(Migration {
-        at: now.to_owned(),
-        from_release: live_record.release.clone(),
-        to_release: seed_record.release.clone(),
-        from_seed: live_record
-            .label
-            .clone()
-            .unwrap_or_else(|| "unknown".into()),
-        state_events: (written.first_seq, written.last_seq),
-        record_events: 0,
-    });
+    seed_record.migrations.push(migration_entry(
+        MIGRATION_IN_PROGRESS,
+        (written.first_seq, written.last_seq),
+    ));
     store
         .set_seed_record(&seed_record)
         .await
@@ -367,6 +435,23 @@ async fn run_migration(
         },
     )
     .await?;
+    // the very last write: the migration is complete
+    let mut complete = seed_record.clone();
+    if let Some(last) = complete.migrations.last_mut() {
+        last.state = MIGRATION_COMPLETE.to_owned();
+    }
+    store
+        .set_seed_record(&complete)
+        .await
+        .map_err(|e| anyhow!("marking the migration complete: {e}"))?;
+    let read_back = read_seed_record(&store)
+        .await
+        .map_err(|e| anyhow!("reading the completed seed record: {e}"))?;
+    if read_back.as_ref() != Some(&complete) {
+        return Err(MigrateError::Failed(anyhow!(
+            "the completed seed record does not read back as written"
+        )));
+    }
     drop(store);
     tokio::time::sleep(Duration::from_millis(800)).await;
     if options.stop_before_activation {
@@ -374,6 +459,7 @@ async fn run_migration(
             "stopped before activation (asked for)"
         )));
     }
+    stop_if_asked(options, StopPoint::Activation)?;
     rename_when_free(building, out).await?;
     Ok(Report {
         out: out.to_path_buf(),
