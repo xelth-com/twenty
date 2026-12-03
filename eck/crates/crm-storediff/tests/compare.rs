@@ -1,8 +1,8 @@
 //! The comparison on made-up snapshots: one test per class of the report.
 
 use crm_storediff::{
-    compare, ContentKeys, Options, Snapshot, PART_DEFINITIONS, PART_IDENTITY, PART_RECORDS,
-    PART_ROOTS, PART_STATE_ENTITIES, PART_VIEW_ROWS,
+    check_rev_against_live, compare, ContentKeys, Options, Snapshot, PART_DEFINITIONS,
+    PART_IDENTITY, PART_RECORDS, PART_ROOTS, PART_STATE_ENTITIES, PART_VIEW_ROWS,
 };
 use serde_json::{json, Value};
 
@@ -439,5 +439,330 @@ fn view_rows_that_swapped_places_are_told() {
     assert_eq!(
         compare(&c, &d, &options()).parts[PART_VIEW_ROWS]["view"].common_order_kept,
         Some(true)
+    );
+}
+
+// ---- the id map (stage 2b-2b, F09-6) -----------------------------------------------------------------------------------
+
+const PARENT_A: &str = "aaaaaaaa-0000-4000-8000-000000000001";
+const PARENT_B: &str = "bbbbbbbb-0000-4000-8000-000000000001";
+const OTHER_PARENT_A: &str = "aaaaaaaa-0000-4000-8000-000000000002";
+const OTHER_PARENT_B: &str = "bbbbbbbb-0000-4000-8000-000000000002";
+
+/// Two parents with fresh ids on each side (told apart by `universalIdentifier`) and one child of each, which keeps its id.
+fn graph(parent: &str, other_parent: &str, child_of: &str) -> Snapshot {
+    let mut snapshot = Snapshot::new("S");
+    snapshot.put(
+        PART_VIEW_ROWS,
+        "view",
+        parent,
+        json!({"id": parent, "universalIdentifier": "u-1", "name": "People", "$ord": 1}),
+    );
+    snapshot.put(
+        PART_VIEW_ROWS,
+        "view",
+        other_parent,
+        json!({"id": other_parent, "universalIdentifier": "u-2", "name": "Companies", "$ord": 2}),
+    );
+    snapshot.put(
+        PART_VIEW_ROWS,
+        "viewField",
+        "child-1",
+        json!({"id": "child-1", "viewId": child_of, "position": 1, "$ord": 1}),
+    );
+    snapshot
+}
+
+#[test]
+fn an_equivalent_graph_with_other_fresh_ids_is_equal_and_the_children_follow_their_parent() {
+    let a = graph(PARENT_A, OTHER_PARENT_A, PARENT_A);
+    let b = graph(PARENT_B, OTHER_PARENT_B, PARENT_B);
+    let report = compare(&a, &b, &options());
+    assert_eq!(report.id_map.pairs, 2);
+    assert_eq!(report.id_map.conflicts, 0);
+    let views = &report.parts[PART_VIEW_ROWS]["view"];
+    assert_eq!(views.reidentified.by_universal_identifier, 2);
+    assert_eq!(views.reidentified.equal_but_for_id, 2);
+    assert_eq!(views.reidentified.changed, 0);
+    // the child keeps its id and its parent changed: equal once the parent's id is the map's
+    let child = &report.parts[PART_VIEW_ROWS]["viewField"];
+    assert_eq!((child.equal, child.changed), (1, 0));
+    assert!(report.equal_but_for_ids());
+}
+
+#[test]
+fn a_child_that_points_at_the_wrong_parent_is_a_difference() {
+    let a = graph(PARENT_A, OTHER_PARENT_A, PARENT_A);
+    // the same two parents, but the child of A's first parent hangs under the second one in B
+    let b = graph(PARENT_B, OTHER_PARENT_B, OTHER_PARENT_B);
+    let report = compare(&a, &b, &options());
+    let child = &report.parts[PART_VIEW_ROWS]["viewField"];
+    assert_eq!((child.equal, child.changed), (0, 1));
+    assert_eq!(child.changed_keys["viewId"], 1);
+    assert!(!report.equal_but_for_ids());
+}
+
+#[test]
+fn a_reference_to_a_parent_nobody_paired_is_not_mapped() {
+    let a = graph(
+        PARENT_A,
+        OTHER_PARENT_A,
+        "cccccccc-0000-4000-8000-000000000009",
+    );
+    let b = graph(
+        PARENT_B,
+        OTHER_PARENT_B,
+        "cccccccc-0000-4000-8000-000000000008",
+    );
+    let report = compare(&a, &b, &options());
+    assert_eq!(report.parts[PART_VIEW_ROWS]["viewField"].changed, 1);
+}
+
+#[test]
+fn lists_roots_and_nested_texts_are_put_through_the_map() {
+    let (mut a, mut b) = pair();
+    for (snapshot, parent, other) in [
+        (&mut a, PARENT_A, OTHER_PARENT_A),
+        (&mut b, PARENT_B, OTHER_PARENT_B),
+    ] {
+        entity(
+            snapshot,
+            "View",
+            parent,
+            json!({"id": parent, "universalIdentifier": "u-1", "name": "People"}),
+        );
+        entity(
+            snapshot,
+            "View",
+            other,
+            json!({"id": other, "universalIdentifier": "u-2", "name": "Companies"}),
+        );
+        // a list of ids, an object keyed by id, an id inside a longer text
+        entity(
+            snapshot,
+            "Workspace",
+            "w1",
+            json!({"id": "w1", "views": [parent, other], "order": {parent: 1}, "link": format!("/views/{parent}/edit")}),
+        );
+        // a root asked by the id of a re-identified view, and one that lists views
+        snapshot.put(
+            PART_ROOTS,
+            "findOneView",
+            &format!("{{\"id\":\"{parent}\"}}"),
+            json!({"$ref": "View", "id": parent}),
+        );
+        snapshot.put(
+            PART_ROOTS,
+            "getViews",
+            "",
+            json!([{"$ref": "View", "id": parent}, {"$ref": "View", "id": other}]),
+        );
+    }
+    let report = compare(&a, &b, &options());
+    let workspace = &report.parts[PART_STATE_ENTITIES]["Workspace"];
+    assert_eq!((workspace.equal, workspace.changed), (1, 0));
+    let one = &report.parts[PART_ROOTS]["findOneView"];
+    assert_eq!(one.reidentified.by_mapped_id, 1);
+    assert_eq!(one.reidentified.equal_but_for_id, 1);
+    assert_eq!(one.only_in_a + one.only_in_b, 0);
+    let list = &report.parts[PART_ROOTS]["getViews"];
+    assert_eq!((list.equal, list.changed), (1, 0));
+    assert!(report.equal_but_for_ids());
+}
+
+#[test]
+fn a_list_that_names_the_wrong_member_is_a_difference_under_the_map() {
+    let (mut a, mut b) = pair();
+    for (snapshot, parent, other, listed) in [
+        (&mut a, PARENT_A, OTHER_PARENT_A, PARENT_A),
+        (&mut b, PARENT_B, OTHER_PARENT_B, OTHER_PARENT_B),
+    ] {
+        entity(
+            snapshot,
+            "View",
+            parent,
+            json!({"id": parent, "universalIdentifier": "u-1"}),
+        );
+        entity(
+            snapshot,
+            "View",
+            other,
+            json!({"id": other, "universalIdentifier": "u-2"}),
+        );
+        snapshot.put(PART_ROOTS, "getViews", "", json!([listed]));
+    }
+    let report = compare(&a, &b, &options());
+    assert_eq!(report.parts[PART_ROOTS]["getViews"].changed, 1);
+}
+
+#[test]
+fn a_content_key_that_names_a_re_identified_parent_pairs_the_child() {
+    // a view field group is its name in its view; the view's id is fresh on each side
+    let (mut a, mut b) = pair();
+    for (snapshot, view, group) in [
+        (&mut a, PARENT_A, "aaaaaaaa-0000-4000-8000-0000000000f1"),
+        (&mut b, PARENT_B, "bbbbbbbb-0000-4000-8000-0000000000f1"),
+    ] {
+        entity(
+            snapshot,
+            "View",
+            view,
+            json!({"id": view, "universalIdentifier": "u-1"}),
+        );
+        entity(
+            snapshot,
+            "ViewFieldGroup",
+            group,
+            json!({"id": group, "viewId": view, "name": "General", "position": 0}),
+        );
+    }
+    let keys = ContentKeys::new().with(PART_STATE_ENTITIES, "ViewFieldGroup", &["viewId", "name"]);
+    let report = compare(
+        &a,
+        &b,
+        &Options {
+            content_keys: keys,
+            ..Options::default()
+        },
+    );
+    let groups = &report.parts[PART_STATE_ENTITIES]["ViewFieldGroup"];
+    assert_eq!(groups.reidentified.by_content_key, 1);
+    assert_eq!(groups.reidentified.equal_but_for_id, 1);
+    assert_eq!(report.id_map.pairs, 2);
+    assert!(report.equal_but_for_ids());
+}
+
+#[test]
+fn a_pair_that_would_make_the_map_many_to_one_is_a_conflict_and_is_left_out() {
+    let (mut a, mut b) = pair();
+    // A's one id has two partners: in two parts, by `universalIdentifier`
+    entity(
+        &mut a,
+        "View",
+        PARENT_A,
+        json!({"id": PARENT_A, "universalIdentifier": "u-1"}),
+    );
+    entity(
+        &mut b,
+        "View",
+        PARENT_B,
+        json!({"id": PARENT_B, "universalIdentifier": "u-1"}),
+    );
+    a.put(
+        PART_VIEW_ROWS,
+        "view",
+        PARENT_A,
+        json!({"id": PARENT_A, "universalIdentifier": "u-2"}),
+    );
+    b.put(
+        PART_VIEW_ROWS,
+        "view",
+        OTHER_PARENT_B,
+        json!({"id": OTHER_PARENT_B, "universalIdentifier": "u-2"}),
+    );
+    let report = compare(&a, &b, &options());
+    assert_eq!(report.id_map.pairs, 1);
+    assert!(report.id_map.conflicts >= 1);
+}
+
+#[test]
+fn the_marks_are_compared_with_the_map_put_in() {
+    let (mut a, mut b) = pair();
+    entity(
+        &mut a,
+        "View",
+        PARENT_A,
+        json!({"id": PARENT_A, "universalIdentifier": "u-1"}),
+    );
+    entity(
+        &mut b,
+        "View",
+        PARENT_B,
+        json!({"id": PARENT_B, "universalIdentifier": "u-1"}),
+    );
+    a.marks.insert(
+        "crm_state_control:current".into(),
+        json!({"field_group_order": {PARENT_A: 3}}),
+    );
+    b.marks.insert(
+        "crm_state_control:current".into(),
+        json!({"field_group_order": {PARENT_B: 3}}),
+    );
+    let report = compare(&a, &b, &options());
+    assert!(report.marks["crm_state_control:current"].equal);
+}
+
+// ---- `$rev` against the lineage (F07-1) ---------------------------------------------------------------------------------
+
+fn record(snapshot: &mut Snapshot, ty: &str, id: &str, rev: i64, city: &str) {
+    snapshot.put(
+        PART_RECORDS,
+        ty,
+        id,
+        json!({"id": id, "city": city, "$rev": rev, "$workspace": "w"}),
+    );
+}
+
+#[test]
+fn the_revision_is_left_out_of_the_comparison_and_checked_against_the_live_store() {
+    let (mut migrated, mut expected) = pair();
+    let mut live = Snapshot::new("live");
+    // r1 was edited natively (revision 3); r2 is as imported; r3 was destroyed natively; r4 belongs to a removed type
+    record(&mut migrated, "record:company", "r1", 3, "Paris");
+    record(&mut expected, "record:company", "r1", 1, "Paris");
+    record(&mut live, "record:company", "r1", 3, "Paris");
+    for snapshot in [&mut migrated, &mut expected, &mut live] {
+        record(snapshot, "record:company", "r2", 1, "Rome");
+    }
+    record(&mut expected, "record:company", "r3", 1, "Oslo");
+    record(&mut live, "record:workflowVersion", "r4", 1, "x");
+
+    let strict = compare(&migrated, &expected, &options());
+    assert_eq!(strict.parts[PART_RECORDS]["record:company"].changed, 1);
+    let lenient = compare(
+        &migrated,
+        &expected,
+        &Options {
+            ignore_record_rev: true,
+            ..options()
+        },
+    );
+    let company = &lenient.parts[PART_RECORDS]["record:company"];
+    assert_eq!(
+        (company.equal, company.changed, company.only_in_b),
+        (2, 0, 1)
+    );
+
+    let rev = check_rev_against_live(&migrated, &live, Some(&expected));
+    assert_eq!((rev.checked, rev.equal, rev.different), (2, 2, 0));
+    assert_eq!(
+        (rev.above_one, rev.only_in_migrated, rev.only_in_live),
+        (1, 0, 1)
+    );
+    assert_eq!(
+        (
+            rev.differs_from_expected,
+            rev.differs_from_expected_and_live
+        ),
+        (1, 0)
+    );
+}
+
+#[test]
+fn a_revision_the_live_store_did_not_have_is_named() {
+    let (mut migrated, mut expected) = pair();
+    let mut live = Snapshot::new("live");
+    record(&mut migrated, "record:company", "r1", 2, "Paris");
+    record(&mut expected, "record:company", "r1", 1, "Paris");
+    record(&mut live, "record:company", "r1", 1, "Paris");
+    let rev = check_rev_against_live(&migrated, &live, Some(&expected));
+    assert_eq!((rev.equal, rev.different), (0, 1));
+    assert_eq!(rev.different_rows, vec!["record:company/r1".to_string()]);
+    assert_eq!(
+        (
+            rev.differs_from_expected,
+            rev.differs_from_expected_and_live
+        ),
+        (1, 1)
     );
 }
