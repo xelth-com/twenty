@@ -40,7 +40,7 @@ if (command === 'open') {
   const r = await post('/graphql', { query: '{ currentWorkspaceMember: workspaceMembers(first: 1) { totalCount } }' }, { authorization: `Bearer ${token}` });
   const code = r.json?.errors?.[0]?.extensions?.code;
   const unauthenticated = r.status === 401 || /UNAUTHENTICATED|FORBIDDEN_UNAUTH|unauthor/i.test(String(code ?? '') + String(r.json?.errors?.[0]?.message ?? ''));
-  console.log(r.json?.data ? `served (status ${r.status})` : unauthenticated ? `unauthenticated (status ${r.status}, ${code ?? 'no code'})` : `refused: ${code ?? 'no code'} (status ${r.status})`);
+  console.log(r.json?.data ? `served (status ${r.status})` : unauthenticated ? `unauthenticated (status ${r.status}, ${code ?? 'no code'})` : `refused: ${code ?? 'no code'} (status ${r.status}): ${String(r.json?.errors?.[0]?.message ?? '').slice(0, 160)}`);
   if (rest.includes('--sign-out') && cookie) {
     const s = await post('/metadata', { query: 'mutation SignOut($refreshToken: String) { signOut(refreshToken: $refreshToken) }', variables: {} }, { cookie, 'x-twenty-session-cookie': '1' });
     console.log(`sign-out: ${s.json?.data?.signOut === true ? 'done' : `status ${s.status}`}`);

@@ -25,6 +25,9 @@ const RULES = [
   { name: 'the instant the upgrade updated a row (U4, U7-U9)', test: (c) => c.part === 'state_entities' && REFERENCE_OWNED_UPDATES.test(c.type) && /(^|\.)updatedAt$/.test(c.path) },
   { name: 'the instant of the compacted LIST view (U5)', test: (c) => c.part === 'view_rows' && c.type === 'view' && /(^|\.)updatedAt$/.test(c.path) },
   { name: 'STACK: the host the reference serves from (logoUrl, subdomainUrl)', test: (c) => /(^|\.)(logoUrl|subdomainUrl)$/.test(c.path) },
+  { name: 'the instant the upgrade made a row (createdAt, updatedAt of a re-identified row: two upgrade runs of one dump)', test: (c) => c.kind === 'reidentified-changed' && ['state_entities', 'view_rows'].includes(c.part) && /^(createdAt|updatedAt)$/.test(c.path) },
+  { name: 'CURSORS: the embedded `fields` / `indexMetadatas` connection of an Object that gained fields or indexes (U3), cursors of the new rows (doc 18 section 5: the `objects` cursors)', test: (c) => c.part === 'state_entities' && c.type === 'Object' && /^(fields|indexMetadatas)\./.test(c.path) },
+  { name: 'a count over the last 14 days moves with the day the import was made (agentRunSummaries.runCountLast14Days: new class, not in doc 18 section 5)', test: (c) => c.part === 'roots' && c.type === 'agentRunSummaries' && /runCountLast14Days/.test(c.path) },
   { name: 'K10: the metadata version counter', test: (c) => c.type === 'Workspace' && /(^|\.)metadataVersion$/.test(c.path) },
   { name: 'ORDER: the order of a list the reference makes by its heap (U15)', test: (c) => /\(order only\)|\(length and order\)/.test(c.path) },
   { name: 'ORDER: the place of a view row among the rows (`$ord`)', test: (c) => c.part === 'view_rows' && /\$ord/.test(c.path) },
@@ -49,6 +52,31 @@ const verdictOf = (c) => {
 };
 const controlType = (part, type) => control.parts?.[part]?.[type] ?? {};
 
+// K5 (doc 18 section 4.3): the views of an inbox channel, their filters and view fields are made by the upgrade from rows outside the
+// store (the channel); two upgrade runs of one dump make the same NUMBER of them with other ids and no key to pair them by. The class holds
+// only when the two sides hold as many (views, view fields, filters), and the rows that follow them (the content items of the application,
+// the `getViewFieldGroups` roots by view) are the same number again, beyond what the control already listed.
+const finalType = (part, type) => final.parts?.[part]?.[type] ?? {};
+const K5_ROWS = ['view', 'viewField', 'viewFilter'];
+const k5Balanced = () => K5_ROWS.every((type) => {
+  const t = finalType('view_rows', type);
+  const ctl = controlType('view_rows', type);
+  return (t.only_in_a ?? 0) === (t.only_in_b ?? 0) && (ctl.only_in_a ?? 0) === 0 && (ctl.only_in_b ?? 0) === 0;
+});
+const k5Class = (part, type, side, t, ctl) => {
+  const n = t[`only_in_${side}`];
+  const name = 'K5: the inbox channel views, their filters and view fields, made by the upgrade (new ids, no key to pair them by; as many on each side)';
+  if (part === 'view_rows' && K5_ROWS.includes(type) && k5Balanced()) return { cls: name, random: n, carried: 0 };
+  if (!k5Balanced()) return null;
+  const viewsAndFields = (finalType('view_rows', 'view').only_in_a ?? 0) + (finalType('view_rows', 'viewField').only_in_a ?? 0);
+  const views = finalType('view_rows', 'view').only_in_a ?? 0;
+  const [expected, tag] = type === 'ApplicationContentItem' && part === 'state_entities' ? [viewsAndFields, 'content items'] : type === 'getViewFieldGroups' && part === 'roots' ? [views, 'roots'] : [null, null];
+  if (expected === null) return null;
+  const beyond = n - (ctl[`only_in_${side}`] ?? 0);
+  if (beyond !== expected) return null;
+  return { cls: `K5: the ${tag} that follow the inbox channel views`, random: beyond, carried: ctl[`only_in_${side}`] ?? 0 };
+};
+
 for (const [part, types] of Object.entries(final.parts)) {
   for (const [type, t] of Object.entries(types)) {
     const ctl = controlType(part, type);
@@ -66,12 +94,15 @@ for (const [part, types] of Object.entries(final.parts)) {
     if (reidentified > 0) consider({ part, type, path: '(re-identified rows)', kind: 'reidentified', carried: false }, reidentified);
     for (const [path, n] of Object.entries(r.changed_keys ?? {})) {
       if (path === 'id') continue;
-      consider({ part, type, path, kind: 'reidentified-changed', carried: false }, n, r.examples?.[path]?.[0]?.id);
+      const carried = ctl.reidentified?.changed_digests?.[path] !== undefined && ctl.reidentified.changed_digests[path] === r.changed_digests?.[path];
+      consider({ part, type, path, kind: 'reidentified-changed', carried }, n, r.examples?.[path]?.[0]?.id);
     }
     if ((r.ambiguous ?? 0) > 0) findings.push({ part, type, kind: 'ambiguous keys', path: '', count: r.ambiguous });
     for (const side of ['a', 'b']) {
       const n = t[`only_in_${side}`] ?? 0;
       if (n === 0) continue;
+      const k5 = k5Class(part, type, side, t, ctl);
+      if (k5) { note(k5.cls, { part, type }, k5.random); if (k5.carried > 0) note('carried (the control lists the same rows)', { part, type }, k5.carried); continue; }
       const carried = ctl[`only_in_${side}_digest`] !== undefined && ctl[`only_in_${side}_digest`] === t[`only_in_${side}_digest`];
       consider({ part, type, path: `(only in ${side.toUpperCase()})`, kind: `only-${side}`, carried }, n, t[`only_in_${side}_ids`]?.[0]);
     }

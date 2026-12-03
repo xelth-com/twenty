@@ -1,0 +1,167 @@
+{
+  "control": "LIVE (eck engine, native edits) against twin stack imported before its upgrade",
+  "final": "MIGRATED (the live store migrated by crm-migrate) against EXPECTED (the twin stack upgraded by v2.65.1, imported)",
+  "classes": [
+    {
+      "class": "random: new ids of rows the upgrade made (RANDOM: re-identified by universalIdentifier or content key, equal but for the id)",
+      "count": 1088,
+      "where": [
+        "definitions/field",
+        "roots/commandMenuItem",
+        "roots/getViewFieldGroups",
+        "roots/navigationMenuItem",
+        "state_entities/ApplicationContentItem",
+        "state_entities/CommandMenuItem",
+        "state_entities/Field",
+        "state_entities/Index",
+        "state_entities/IndexField",
+        "state_entities/NavigationMenuItem",
+        "state_entities/PermissionFlag",
+        "view_rows/view",
+        "view_rows/viewFilter",
+        "view_rows/viewGroup"
+      ]
+    },
+    {
+      "class": "random: ORDER: the place of a view row among the rows (`$ord`)",
+      "count": 714,
+      "where": [
+        "view_rows/view",
+        "view_rows/viewField",
+        "view_rows/viewFilter"
+      ]
+    },
+    {
+      "class": "carried (the control lists the same rows)",
+      "count": 291,
+      "where": [
+        "identity/api_key",
+        "identity/user",
+        "records/record:company",
+        "records/record:note",
+        "records/record:noteTarget",
+        "records/record:person",
+        "records/record:task",
+        "records/record:taskTarget",
+        "records/record:timelineActivity",
+        "records/record:workflowRun",
+        "roots/getViewFieldGroups",
+        "state_entities/Application",
+        "state_entities/ApplicationContentItem",
+        "state_entities/Workspace",
+        "view_rows/view",
+        "view_rows/viewField",
+        "view_rows/viewFilter",
+        "view_rows/viewGroup",
+        "view_rows/viewSort"
+      ]
+    },
+    {
+      "class": "random: the instant the upgrade updated a row (U4, U7-U9)",
+      "count": 64,
+      "where": [
+        "state_entities/CommandMenuItem",
+        "state_entities/Field",
+        "state_entities/NavigationMenuItem",
+        "state_entities/PageLayoutWidget",
+        "state_entities/Workspace"
+      ]
+    },
+    {
+      "class": "K5: the inbox channel views, their filters and view fields, made by the upgrade (new ids, no key to pair them by; as many on each side)",
+      "count": 64,
+      "where": [
+        "view_rows/view",
+        "view_rows/viewField",
+        "view_rows/viewFilter"
+      ]
+    },
+    {
+      "class": "K5: the content items that follow the inbox channel views",
+      "count": 56,
+      "where": [
+        "state_entities/ApplicationContentItem"
+      ]
+    },
+    {
+      "class": "random: the instant the upgrade made a row (createdAt, updatedAt of a re-identified row: two upgrade runs of one dump)",
+      "count": 37,
+      "where": [
+        "state_entities/CommandMenuItem",
+        "state_entities/Field",
+        "state_entities/Index",
+        "state_entities/IndexField",
+        "state_entities/NavigationMenuItem",
+        "state_entities/PermissionFlag",
+        "view_rows/view",
+        "view_rows/viewFilter"
+      ]
+    },
+    {
+      "class": "random: STACK: the host the reference serves from (logoUrl, subdomainUrl)",
+      "count": 37,
+      "where": [
+        "state_entities/MarketplaceApp"
+      ]
+    },
+    {
+      "class": "carried (the control lists the same key)",
+      "count": 17,
+      "where": [
+        "marks/crm_auth_mark:current",
+        "marks/crm_import_mark:current",
+        "marks/crm_meta:store",
+        "marks/crm_state_control:current",
+        "marks/crm_state_mark:current"
+      ]
+    },
+    {
+      "class": "random: the instant of the compacted LIST view (U5)",
+      "count": 11,
+      "where": [
+        "view_rows/view"
+      ]
+    },
+    {
+      "class": "random: CURSORS: the embedded `fields` / `indexMetadatas` connection of an Object that gained fields or indexes (U3), cursors of the new rows (doc 18 section 5: the `objects` cursors)",
+      "count": 9,
+      "where": [
+        "state_entities/Object"
+      ]
+    },
+    {
+      "class": "K5: the roots that follow the inbox channel views",
+      "count": 8,
+      "where": [
+        "roots/getViewFieldGroups"
+      ]
+    },
+    {
+      "class": "carried (the control also shows the common rows in another order)",
+      "count": 4,
+      "where": [
+        "view_rows/view",
+        "view_rows/viewField",
+        "view_rows/viewFilter",
+        "view_rows/viewGroup"
+      ]
+    },
+    {
+      "class": "random: ORDER: the order of a list the reference makes by its heap (U15)",
+      "count": 3,
+      "where": [
+        "marks/crm_state_control:current",
+        "state_entities/Application"
+      ]
+    },
+    {
+      "class": "random: a count over the last 14 days moves with the day the import was made (agentRunSummaries.runCountLast14Days: new class, not in doc 18 section 5)",
+      "count": 1,
+      "where": [
+        "roots/agentRunSummaries"
+      ]
+    }
+  ],
+  "findings": [],
+  "pass": true
+}
