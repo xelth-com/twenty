@@ -624,6 +624,67 @@ fn start_up_on_a_store_of_the_current_import_format_is_served() {
 }
 
 #[test]
+fn start_up_refuses_by_name_a_store_whose_last_migration_did_not_finish_and_serves_one_that_did() {
+    use crm_store::seed::{
+        Migration, SeedCoverage, SeedParts, SeedRecord, Watermark, MIGRATION_COMPLETE,
+        MIGRATION_IN_PROGRESS, SEED_VERSION,
+    };
+    run(async {
+        for (state, served) in [
+            (MIGRATION_IN_PROGRESS, false),
+            ("anything else", false),
+            (MIGRATION_COMPLETE, true),
+        ] {
+            let current = mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]);
+            let (dir, config) = imported(WORKSPACE, Some(Some(current))).await;
+            let store = StandaloneStore::open_existing(&config.store, StoreOptions::default())
+                .await
+                .unwrap();
+            store
+                .set_seed_record(&SeedRecord {
+                    version: SEED_VERSION,
+                    label: None,
+                    dump_sha256: None,
+                    source: "http://127.0.0.1:3441".into(),
+                    release: "v2.65.1".into(),
+                    at: "2026-12-03T10:00:00.000000Z".into(),
+                    parts: SeedParts::default(),
+                    coverage: SeedCoverage::default(),
+                    watermark: Watermark::default(),
+                    steps: Vec::new(),
+                    recorded: None,
+                    migrations: vec![Migration {
+                        at: "2026-12-03T10:00:00.000000Z".into(),
+                        from_release: "v2.59.3".into(),
+                        to_release: "v2.65.1".into(),
+                        from_seed: "dump".into(),
+                        state_events: (1, 2),
+                        record_events: 0,
+                        state: state.into(),
+                    }],
+                })
+                .await
+                .unwrap();
+            drop(store);
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            let opened = Native::open(&config, LOOPBACK.parse().unwrap()).await;
+            if served {
+                opened
+                    .map(|_| ())
+                    .unwrap_or_else(|e| panic!("{state}: {e:#}"));
+            } else {
+                let text = format!("{:#}", opened.err().expect(state));
+                assert!(
+                    text.starts_with("migration-incomplete") && text.contains("did not finish"),
+                    "{state}: {text}"
+                );
+            }
+            drop(dir);
+        }
+    });
+}
+
+#[test]
 fn start_up_on_a_store_marked_for_another_workspace_is_refused() {
     run(async {
         let other: u128 = 0x7777;

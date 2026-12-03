@@ -124,6 +124,22 @@ impl Native {
                 config.store.display()
             )
         })?;
+        // a store whose last migration did not finish is not served (the rename that gives a migrated store its name is no safety)
+        if let Some(record) = crm_store::read_seed_record(&store)
+            .await
+            .with_context(|| format!("reading the seed record of {}", config.store.display()))?
+        {
+            if let Some(migration) = record.unfinished_migration() {
+                anyhow::bail!(
+                    "migration-incomplete: the store at {} holds a migration from {} to {} started at {} that did not finish                      (state {}): it is not served; run the migration again into a new directory",
+                    config.store.display(),
+                    migration.from_release,
+                    migration.to_release,
+                    migration.at,
+                    migration.state
+                );
+            }
+        }
         let mark = read_import_mark(&store)
             .await
             .with_context(|| format!("reading the import mark of {}", config.store.display()))?;
