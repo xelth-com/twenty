@@ -29,6 +29,16 @@ pub const STEP_STATE: &str = "state";
 pub const STEP_IDENTITY: &str = "identity";
 pub const STEP_SET_PASSWORD: &str = "set-password";
 
+/// A migration is written into the output first as `in_progress` and marked `complete` as the very last write before the
+/// output is given its name; a gateway refuses at start a store whose last migration is not complete. A record with no
+/// state (made before there was one) is complete.
+pub const MIGRATION_IN_PROGRESS: &str = "in_progress";
+pub const MIGRATION_COMPLETE: &str = "complete";
+
+fn complete_by_default() -> String {
+    MIGRATION_COMPLETE.to_owned()
+}
+
 /// Rows read per statement when a table is scanned.
 const SCAN_PAGE: u64 = 1000;
 
@@ -102,6 +112,9 @@ pub struct Migration {
     /// The record events the migration wrote: none, by decision (the migration changes the stored shape of the
     /// rows of the types the release touches, not the workspace's data).
     pub record_events: u64,
+    /// `in_progress` while the output is being built, `complete` once everything else is written.
+    #[serde(default = "complete_by_default")]
+    pub state: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -126,6 +139,13 @@ pub struct SeedRecord {
 }
 
 impl SeedRecord {
+    /// The last migration of the store when it did not finish: the store is not to be served.
+    pub fn unfinished_migration(&self) -> Option<&Migration> {
+        self.migrations
+            .last()
+            .filter(|migration| migration.state != MIGRATION_COMPLETE)
+    }
+
     /// The JSON form stored.
     pub fn to_data(&self) -> crate::Data {
         match serde_json::to_value(self) {
@@ -458,6 +478,42 @@ mod tests {
         assert!(SeedRecord::from_data(&data)
             .unwrap_err()
             .contains("version"));
+    }
+
+    #[test]
+    fn only_a_last_migration_that_is_not_complete_is_unfinished_and_an_old_entry_is_complete() {
+        let entry = |state: &str| Migration {
+            at: "2026-12-03T10:00:00.000000Z".into(),
+            from_release: "v2.59.3".into(),
+            to_release: "v2.65.1".into(),
+            from_seed: "dump".into(),
+            state_events: (1, 2),
+            record_events: 0,
+            state: state.into(),
+        };
+        let mut seed = record();
+        assert!(
+            seed.unfinished_migration().is_none(),
+            "a fresh import has no migration"
+        );
+        seed.migrations.push(entry(MIGRATION_IN_PROGRESS));
+        assert_eq!(
+            seed.unfinished_migration().map(|m| m.state.as_str()),
+            Some(MIGRATION_IN_PROGRESS)
+        );
+        seed.migrations.last_mut().unwrap().state = MIGRATION_COMPLETE.into();
+        assert!(seed.unfinished_migration().is_none());
+        // only the last one counts: an earlier unfinished entry was followed by a complete migration
+        seed.migrations.insert(0, entry(MIGRATION_IN_PROGRESS));
+        assert!(seed.unfinished_migration().is_none());
+        // an entry written before a migration had a state is complete
+        let mut data = record().to_data();
+        let mut old = serde_json::to_value(entry(MIGRATION_COMPLETE)).unwrap();
+        old.as_object_mut().unwrap().remove("state");
+        data.insert("migrations".into(), json!([old]));
+        let read = SeedRecord::from_data(&data).unwrap();
+        assert_eq!(read.migrations[0].state, MIGRATION_COMPLETE);
+        assert!(read.unfinished_migration().is_none());
     }
 
     #[test]
