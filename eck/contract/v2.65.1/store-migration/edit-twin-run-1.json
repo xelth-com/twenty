@@ -1,0 +1,778 @@
+{
+  "summary": {
+    "digest": "28a1f2afd7839e28f140f900e234763feba5098d21c371cc947e4a3e525d98d3",
+    "sent": 77,
+    "equal": 47,
+    "equalBothFailed": 0,
+    "refused": 0,
+    "different": 30,
+    "readbacks": 5,
+    "readbacksEqual": 0,
+    "readbacksDifferent": 5
+  },
+  "results": [
+    {
+      "n": 4,
+      "object": "company",
+      "kind": "updateOne",
+      "note": "update the created C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 5,
+      "object": "company",
+      "kind": "updateOne",
+      "note": "update a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 6,
+      "object": "company",
+      "kind": "deleteOne",
+      "note": "soft delete C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 7,
+      "object": "company",
+      "kind": "restoreOne",
+      "note": "restore C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 8,
+      "object": "company",
+      "kind": "deleteOne",
+      "note": "soft delete C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 9,
+      "object": "company",
+      "kind": "destroyOne",
+      "note": "destroy C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 10,
+      "object": "company",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 11,
+      "object": "company",
+      "kind": "restoreOne",
+      "note": "restore it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 12,
+      "object": "company",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record, left deleted",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 13,
+      "object": "company",
+      "kind": "deleteOne",
+      "note": "soft delete the seed record that fewest rows name",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 14,
+      "object": "company",
+      "kind": "destroyOne",
+      "note": "destroy it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 15,
+      "object": "company",
+      "kind": "updateOne",
+      "note": "update C3",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 16,
+      "object": "person",
+      "kind": "createOne",
+      "note": "create C1 with an explicit id",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 17,
+      "object": "person",
+      "kind": "createOne",
+      "note": "create C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 18,
+      "object": "person",
+      "kind": "createOne",
+      "note": "create C3, left alone",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 19,
+      "object": "person",
+      "kind": "updateOne",
+      "note": "update the created C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 20,
+      "object": "person",
+      "kind": "updateOne",
+      "note": "update a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 21,
+      "object": "person",
+      "kind": "deleteOne",
+      "note": "soft delete C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 22,
+      "object": "person",
+      "kind": "restoreOne",
+      "note": "restore C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 23,
+      "object": "person",
+      "kind": "deleteOne",
+      "note": "soft delete C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 24,
+      "object": "person",
+      "kind": "destroyOne",
+      "note": "destroy C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 25,
+      "object": "person",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 26,
+      "object": "person",
+      "kind": "restoreOne",
+      "note": "restore it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 27,
+      "object": "person",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record, left deleted",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 28,
+      "object": "person",
+      "kind": "deleteOne",
+      "note": "soft delete the seed record that fewest rows name",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 29,
+      "object": "person",
+      "kind": "destroyOne",
+      "note": "destroy it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 30,
+      "object": "person",
+      "kind": "updateOne",
+      "note": "update C3",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 31,
+      "object": "task",
+      "kind": "createOne",
+      "note": "create C1 with an explicit id",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 32,
+      "object": "task",
+      "kind": "createOne",
+      "note": "create C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 33,
+      "object": "task",
+      "kind": "createOne",
+      "note": "create C3, left alone",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 34,
+      "object": "task",
+      "kind": "updateOne",
+      "note": "update the created C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 35,
+      "object": "task",
+      "kind": "updateOne",
+      "note": "update a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 36,
+      "object": "task",
+      "kind": "deleteOne",
+      "note": "soft delete C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 37,
+      "object": "task",
+      "kind": "restoreOne",
+      "note": "restore C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 38,
+      "object": "task",
+      "kind": "deleteOne",
+      "note": "soft delete C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 39,
+      "object": "task",
+      "kind": "destroyOne",
+      "note": "destroy C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 40,
+      "object": "task",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 41,
+      "object": "task",
+      "kind": "restoreOne",
+      "note": "restore it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 42,
+      "object": "task",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record, left deleted",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 43,
+      "object": "task",
+      "kind": "deleteOne",
+      "note": "soft delete the seed record that fewest rows name",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 44,
+      "object": "task",
+      "kind": "destroyOne",
+      "note": "destroy it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 45,
+      "object": "task",
+      "kind": "updateOne",
+      "note": "update C3",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 46,
+      "object": "note",
+      "kind": "createOne",
+      "note": "create C1 with an explicit id",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 47,
+      "object": "note",
+      "kind": "createOne",
+      "note": "create C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 48,
+      "object": "note",
+      "kind": "createOne",
+      "note": "create C3, left alone",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 49,
+      "object": "note",
+      "kind": "updateOne",
+      "note": "update the created C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 50,
+      "object": "note",
+      "kind": "updateOne",
+      "note": "update a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 51,
+      "object": "note",
+      "kind": "deleteOne",
+      "note": "soft delete C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 52,
+      "object": "note",
+      "kind": "restoreOne",
+      "note": "restore C1",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 53,
+      "object": "note",
+      "kind": "deleteOne",
+      "note": "soft delete C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 54,
+      "object": "note",
+      "kind": "destroyOne",
+      "note": "destroy C2",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 55,
+      "object": "note",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 56,
+      "object": "note",
+      "kind": "restoreOne",
+      "note": "restore it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 57,
+      "object": "note",
+      "kind": "deleteOne",
+      "note": "soft delete a seed record, left deleted",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 58,
+      "object": "note",
+      "kind": "deleteOne",
+      "note": "soft delete the seed record that fewest rows name",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 59,
+      "object": "note",
+      "kind": "destroyOne",
+      "note": "destroy it",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:06:26.453Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 60,
+      "object": "note",
+      "kind": "updateOne",
+      "note": "update C3",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 61,
+      "object": "view",
+      "kind": "UpdateView",
+      "note": "rename the All People view of the seed",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-19T09:11:57.910Z\" is not an instant near now; updatedAt \"2026-11-19T10:20:59.623Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-19T10:21:03.112Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; createdAt \"2026-11-19T09:11:57.910Z\" is not an instant near now; updatedAt \"2026-11-19T10:20:59.623Z\" is not an instant near now; createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now; updatedAt \"2026-11-19T10:21:03.112Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 62,
+      "object": "view",
+      "kind": "UpdateView",
+      "note": "move the By Stage board of the seed",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; updatedAt \"2026-11-18T17:05:40.716Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; createdAt \"2026-11-19T10:27:56.758Z\" is not an instant near now; updatedAt \"2026-11-19T10:27:56.758Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 63,
+      "object": "view",
+      "kind": "UpdateViewField",
+      "note": "hide a field of All People",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 64,
+      "object": "view",
+      "kind": "UpdateViewField",
+      "note": "move a field of All People to the front",
+      "outcome": "different",
+      "diff": {
+        "path": "(instant or id)",
+        "a": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now",
+        "b": "createdAt \"2026-11-18T17:05:53.232Z\" is not an instant near now"
+      }
+    },
+    {
+      "n": 65,
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "note": "add a filter to All People",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 66,
+      "object": "view",
+      "kind": "CreateViewSort",
+      "note": "add a sort to All People",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 67,
+      "object": "view",
+      "kind": "CreateView",
+      "note": "make a custom table view on companies",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 68,
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "note": "give it three fields",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 69,
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "note": "a filter on it",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 70,
+      "object": "view",
+      "kind": "CreateViewSort",
+      "note": "a sort on it",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 71,
+      "object": "view",
+      "kind": "CreateView",
+      "note": "make a custom board on opportunities, grouped by stage",
+      "outcome": "different",
+      "diff": {
+        "path": "/body/data/createView/viewGroups/0/id",
+        "a": "\"08d02f56-1473-4eb6-8e58-893a8bdc9ec8\"",
+        "b": "\"52b3965d-36b4-48dc-853b-fbff169f524f\""
+      }
+    },
+    {
+      "n": 72,
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "note": "give it two fields",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 73,
+      "object": "view",
+      "kind": "CreateManyViewGroups",
+      "note": "its first three stages as groups",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 74,
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "note": "a filter on it",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 75,
+      "object": "view",
+      "kind": "CreateViewSort",
+      "note": "a sort on it",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 76,
+      "object": "view",
+      "kind": "UpdateView",
+      "note": "rename the board",
+      "outcome": "different",
+      "diff": {
+        "path": "/body/data/updateView/viewGroups/0/id",
+        "a": "\"08d02f56-1473-4eb6-8e58-893a8bdc9ec8\"",
+        "b": "\"52b3965d-36b4-48dc-853b-fbff169f524f\""
+      }
+    },
+    {
+      "n": 77,
+      "object": "view",
+      "kind": "CreateView",
+      "note": "make a view that is destroyed again",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 78,
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "note": "with a field",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 79,
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "note": "and a filter",
+      "outcome": "equal",
+      "bothFailed": false
+    },
+    {
+      "n": 80,
+      "object": "view",
+      "kind": "DestroyView",
+      "note": "destroy it",
+      "outcome": "equal",
+      "bothFailed": false
+    }
+  ],
+  "readbacks": [
+    {
+      "label": "company: 7 records touched, soft-deleted ones included",
+      "outcome": "different"
+    },
+    {
+      "label": "person: 7 records touched, soft-deleted ones included",
+      "outcome": "different"
+    },
+    {
+      "label": "task: 7 records touched, soft-deleted ones included",
+      "outcome": "different"
+    },
+    {
+      "label": "note: 7 records touched, soft-deleted ones included",
+      "outcome": "different"
+    },
+    {
+      "label": "views: 14 views touched (children as sets of rows)",
+      "outcome": "different",
+      "diff": {
+        "path": "/body/data/getViews/3/viewGroups/0/id",
+        "a": "\"08d02f56-1473-4eb6-8e58-893a8bdc9ec8\"",
+        "b": "\"52b3965d-36b4-48dc-853b-fbff169f524f\""
+      }
+    }
+  ]
+}
