@@ -814,11 +814,13 @@ fn note_changes(
         if !seen.insert(path.clone()) {
             continue;
         }
-        *counts.entry(path.clone()).or_insert(0) += 1;
-        ids.entry(path.clone())
+        *tally.counts.entry(path.clone()).or_insert(0) += 1;
+        tally
+            .ids
+            .entry(path.clone())
             .or_default()
             .push(row_id.to_string());
-        let shown = examples.entry(path.clone()).or_default();
+        let shown = tally.examples.entry(path.clone()).or_default();
         if shown.len() < options.examples {
             shown.push(Example {
                 id: label.to_string(),
