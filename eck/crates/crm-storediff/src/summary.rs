@@ -5,6 +5,12 @@ use crate::compare::Report;
 pub fn summary(report: &Report, only_differences: bool) -> String {
     let mut out = String::new();
     out.push_str(&format!("A: {}\nB: {}\n", report.a, report.b));
+    out.push_str(&format!(
+        "id map: {} pairs ({}), {} conflicts\n",
+        report.id_map.pairs,
+        counts(&report.id_map.by_part),
+        report.id_map.conflicts
+    ));
     for (part, types) in &report.parts {
         let differing = types.values().filter(|t| t.differs()).count();
         out.push_str(&format!(
@@ -16,14 +22,17 @@ pub fn summary(report: &Report, only_differences: bool) -> String {
                 continue;
             }
             out.push_str(&format!(
-                "  {ty}: A {} B {} | equal {} changed {} | re-identified {} (uid {}, content {}; equal but for id {}, changed {}) | only A {} only B {}\n",
+                "  {ty}: A {} B {} | equal {} changed {} | re-identified {} (uid {}, content {}, mapped id {}; equal but for id {}, changed {}) | only A {} only B {}\n",
                 t.rows_a,
                 t.rows_b,
                 t.equal,
                 t.changed,
-                t.reidentified.by_universal_identifier + t.reidentified.by_content_key,
+                t.reidentified.by_universal_identifier
+                    + t.reidentified.by_content_key
+                    + t.reidentified.by_mapped_id,
                 t.reidentified.by_universal_identifier,
                 t.reidentified.by_content_key,
+                t.reidentified.by_mapped_id,
                 t.reidentified.equal_but_for_id,
                 t.reidentified.changed,
                 t.only_in_a,
@@ -51,6 +60,19 @@ pub fn summary(report: &Report, only_differences: bool) -> String {
                 ));
             }
         }
+    }
+    if let Some(rev) = &report.rev_against_live {
+        out.push_str(&format!(
+            "\n`$rev` against the live store: checked {} equal {} different {} (only in A {}, only in live {}); revision above 1 in A: {}; differs from B's: {} of which not the live store's either: {}\n",
+            rev.checked,
+            rev.equal,
+            rev.different,
+            rev.only_in_migrated,
+            rev.only_in_live,
+            rev.above_one,
+            rev.differs_from_expected,
+            rev.differs_from_expected_and_live,
+        ));
     }
     out.push_str("\nmarks:\n");
     for (name, mark) in &report.marks {
