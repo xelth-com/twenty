@@ -1,0 +1,109 @@
+// WP-071 stage 2b-2b: the verdict on a migrated store. Two reports of `crm-storediff` are read:
+//
+//   --control  the pre-upgrade control: the LIVE store (A) against the import of the twin stack before its upgrade (B): what the
+//              engine's native edits differ in from the reference's own (instants, ids the reference makes, its side effects);
+//   --final    the migrated store (A) against the import of the upgraded twin stack = the expected store (B).
+//
+//   node eck/corpus/tools/store-migration-verdict.mjs --control control.json --final final.json [--out verdict.json]
+//
+// A difference of the final report passes when it is (1) CARRIED: the control listed it and names the same rows (the digests of the
+// ids equal), or (2) a RANDOM class of doc 18 section 5 (rules below, each with its reason): what two upgrade runs of one dump
+// make differently. Anything else is a finding with its type, key and one id. Only counts and ids are read; the reports hold no value
+// of a record.
+import fs from 'node:fs';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
+const control = JSON.parse(fs.readFileSync(opt('control', ''), 'utf8'));
+const final = JSON.parse(fs.readFileSync(opt('final', ''), 'utf8'));
+
+// The RANDOM classes of doc 18 section 5 (the proof stage 2b-2 should use), as rules over (part, type, path). A rule that is not in
+// that table is not here.
+const REFERENCE_OWNED_UPDATES = /^(Field|NavigationMenuItem|CommandMenuItem|PageLayoutWidget|Role|Agent|Application|ApplicationContentItem|Workspace|MarketplaceApp|FrontComponent)$/;
+const RULES = [
+  { name: 'new ids of rows the upgrade made (RANDOM: re-identified by universalIdentifier or content key, equal but for the id)', test: (c) => c.kind === 'reidentified' && c.part !== 'records' },
+  { name: 'the instant the upgrade updated a row (U4, U7-U9)', test: (c) => c.part === 'state_entities' && REFERENCE_OWNED_UPDATES.test(c.type) && /(^|\.)updatedAt$/.test(c.path) },
+  { name: 'the instant of the compacted LIST view (U5)', test: (c) => c.part === 'view_rows' && c.type === 'view' && /(^|\.)updatedAt$/.test(c.path) },
+  { name: 'STACK: the host the reference serves from (logoUrl, subdomainUrl)', test: (c) => /(^|\.)(logoUrl|subdomainUrl)$/.test(c.path) },
+  { name: 'K10: the metadata version counter', test: (c) => c.type === 'Workspace' && /(^|\.)metadataVersion$/.test(c.path) },
+  { name: 'ORDER: the order of a list the reference makes by its heap (U15)', test: (c) => /\(order only\)|\(length and order\)/.test(c.path) },
+  { name: 'ORDER: the place of a view row among the rows (`$ord`)', test: (c) => c.part === 'view_rows' && /\$ord/.test(c.path) },
+  { name: 'the cursors of `objects` and the roots of random ids (RANDOM)', test: (c) => c.part === 'roots' && /^(objects|findManyObjects)/.test(c.type) },
+  { name: 'marks: the migration\'s own instant, generation and revision (doc 18 section 5)', test: (c) => c.part === 'marks' && /^(crm_state_mark:|crm_import_mark:)/.test(c.type) && /(^|\.)(at|generation|revision)$/.test(c.path) },
+  { name: 'marks: the tokens, `next_ord` and the field group order of the control record (RANDOM tokens: every collection differs)', test: (c) => c.part === 'marks' && /^crm_state_control:/.test(c.type) },
+  { name: 'marks: the store origin (its journal goes on)', test: (c) => c.part === 'marks' && /^crm_meta:/.test(c.type) && /(^|\.)origin$/.test(c.path) },
+];
+
+const findings = [];
+const classes = new Map(); // class -> { count, where: Set }
+const note = (cls, c, n = 1) => {
+  const entry = classes.get(cls) ?? { count: 0, where: new Set() };
+  entry.count += n;
+  entry.where.add(`${c.part}/${c.type}`);
+  classes.set(cls, entry);
+};
+const verdictOf = (c) => {
+  if (c.carried) return 'carried (the control lists the same rows)';
+  const rule = RULES.find((r) => r.test(c));
+  return rule ? `random: ${rule.name}` : null;
+};
+const controlType = (part, type) => control.parts?.[part]?.[type] ?? {};
+
+for (const [part, types] of Object.entries(final.parts)) {
+  for (const [type, t] of Object.entries(types)) {
+    const ctl = controlType(part, type);
+    const consider = (c, n, example) => {
+      const cls = verdictOf(c);
+      if (cls) note(cls, c, n);
+      else findings.push({ part, type, kind: c.kind, path: c.path, count: n, example });
+    };
+    for (const [path, n] of Object.entries(t.changed_keys ?? {})) {
+      const carried = ctl.changed_digests?.[path] !== undefined && ctl.changed_digests[path] === t.changed_digests?.[path];
+      consider({ part, type, path, kind: 'changed', carried }, n, t.examples?.[path]?.[0]?.id);
+    }
+    const r = t.reidentified ?? {};
+    const reidentified = (r.by_universal_identifier ?? 0) + (r.by_content_key ?? 0) + (r.by_mapped_id ?? 0);
+    if (reidentified > 0) consider({ part, type, path: '(re-identified rows)', kind: 'reidentified', carried: false }, reidentified);
+    for (const [path, n] of Object.entries(r.changed_keys ?? {})) {
+      if (path === 'id') continue;
+      consider({ part, type, path, kind: 'reidentified-changed', carried: false }, n, r.examples?.[path]?.[0]?.id);
+    }
+    if ((r.ambiguous ?? 0) > 0) findings.push({ part, type, kind: 'ambiguous keys', path: '', count: r.ambiguous });
+    for (const side of ['a', 'b']) {
+      const n = t[`only_in_${side}`] ?? 0;
+      if (n === 0) continue;
+      const carried = ctl[`only_in_${side}_digest`] !== undefined && ctl[`only_in_${side}_digest`] === t[`only_in_${side}_digest`];
+      consider({ part, type, path: `(only in ${side.toUpperCase()})`, kind: `only-${side}`, carried }, n, t[`only_in_${side}_ids`]?.[0]);
+    }
+    if (t.common_order_kept === false) {
+      // the reference moves a row it updates to the end of its listing and the engine updates it in place: the control shows it too
+      if (ctl.common_order_kept === false) note('carried (the control also shows the common rows in another order)', { part, type }, 1);
+      else findings.push({ part, type, kind: 'order', path: 'the rows both hold are not in the same order', count: 1 });
+    }
+  }
+}
+for (const [name, m] of Object.entries(final.marks ?? {})) {
+  if (m.equal || (!m.in_a && !m.in_b)) continue;
+  if (!m.in_a || !m.in_b) { findings.push({ part: 'marks', type: name, kind: m.in_a ? 'only in A' : 'only in B', path: '', count: 1 }); continue; }
+  const ctlMark = control.marks?.[name];
+  const ctlKeys = new Set((ctlMark?.changes ?? []).map((x) => x.key));
+  for (const change of m.changes) {
+    const cls = ctlKeys.has(change.key) ? 'carried (the control lists the same key)' : verdictOf({ part: 'marks', type: name, path: change.key, kind: 'mark', carried: false });
+    if (cls) note(cls, { part: 'marks', type: name }, 1);
+    else findings.push({ part: 'marks', type: name, kind: 'mark', path: change.key, count: 1 });
+  }
+}
+
+const out = {
+  control: control.a + ' against ' + control.b,
+  final: final.a + ' against ' + final.b,
+  classes: [...classes].map(([name, v]) => ({ class: name, count: v.count, where: [...v.where].sort() })).sort((x, y) => y.count - x.count),
+  findings,
+  pass: findings.length === 0,
+};
+const outFile = opt('out', '');
+if (outFile) fs.writeFileSync(outFile, `${JSON.stringify(out, null, 2)}\n`);
+for (const c of out.classes) console.log(`${String(c.count).padStart(7)}  ${c.class}  [${c.where.slice(0, 6).join(', ')}${c.where.length > 6 ? ', ...' : ''}]`);
+console.log(out.pass ? 'PASS: every difference is carried or a RANDOM class' : `${findings.length} FINDINGS`);
+for (const f of findings.slice(0, 60)) console.log(`  FINDING ${f.part}/${f.type}: ${f.kind} ${f.path} x${f.count}${f.example ? ` (e.g. ${f.example})` : ''}`);
+process.exit(out.pass ? 0 : 1);
