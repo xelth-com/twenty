@@ -622,9 +622,11 @@ fn compare_type(
                 &plain_b,
                 options,
                 show_values,
-                &mut report.changed_keys,
-                &mut report.examples,
-                &mut changed_ids,
+                Tally {
+                    counts: &mut report.changed_keys,
+                    examples: &mut report.examples,
+                    ids: &mut changed_ids,
+                },
             );
         }
     }
@@ -650,9 +652,11 @@ fn compare_type(
             &plain_b,
             options,
             show_values,
-            &mut report.reidentified.changed_keys,
-            &mut report.reidentified.examples,
-            &mut pair_ids,
+            Tally {
+                counts: &mut report.reidentified.changed_keys,
+                examples: &mut report.reidentified.examples,
+                ids: &mut pair_ids,
+            },
         );
         if paths.iter().all(|path| path == "id") {
             report.reidentified.equal_but_for_id += 1;
@@ -785,6 +789,13 @@ fn match_by<'a>(
     (matched, ambiguous, rest_a, rest_b)
 }
 
+/// Where `note_changes` counts: per path, the rows that changed there, a few examples, and the ids of all of them.
+struct Tally<'a> {
+    counts: &'a mut BTreeMap<String, usize>,
+    examples: &'a mut BTreeMap<String, Vec<Example>>,
+    ids: &'a mut BTreeMap<String, Vec<String>>,
+}
+
 /// The paths at which two rows differ: counted once per row, a few examples kept. Returns the paths.
 fn note_changes(
     label: &str,
@@ -793,9 +804,7 @@ fn note_changes(
     row_b: &Value,
     options: &Options,
     show_values: bool,
-    counts: &mut BTreeMap<String, usize>,
-    examples: &mut BTreeMap<String, Vec<Example>>,
-    ids: &mut BTreeMap<String, Vec<String>>,
+    tally: Tally<'_>,
 ) -> Vec<String> {
     let mut found: Vec<(String, Option<Value>, Option<Value>)> = Vec::new();
     diff_paths(row_a, row_b, "", options.depth, &mut found);
