@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use crm_auth::{MembershipId, StoredMembership, Timestamp, UserId, WorkspaceId};
 use crm_import::seed::{record_posthoc, SeedOptions};
-use crm_migrate::{migrate, Inputs, MigrateError, Options, NAMES};
+use crm_migrate::{migrate, Inputs, MigrateError, Options, Stop, StopPoint, NAMES};
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
     read_import_mark, read_seed_record, read_state, read_state_mark, AuthStore, Bindings, Change,
@@ -1099,6 +1099,7 @@ async fn the_gateway_never_opens_a_partial_result_and_a_complete_one_opens() {
         NOW,
         &Options {
             stop_before_activation: true,
+            ..Options::default()
         },
     )
     .await
@@ -1130,6 +1131,70 @@ async fn the_gateway_never_opens_a_partial_result_and_a_complete_one_opens() {
     assert_eq!(read_state_mark(&live).await.unwrap().unwrap().format, 2);
 }
 
+async fn a_finished_migration_is_marked_complete_in_the_seed_record_and_the_live_record_is_not_changed(
+) {
+    let w = world().await;
+    w.migrate().await.unwrap();
+    settle().await;
+    let store = open_result(&w).await;
+    let record = read_seed_record(&store).await.unwrap().unwrap();
+    assert_eq!(record.migrations.len(), 1);
+    assert_eq!(record.migrations[0].state, "complete");
+    assert!(record.unfinished_migration().is_none());
+    drop(store);
+    settle().await;
+    let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+        .await
+        .unwrap();
+    assert!(read_seed_record(&live)
+        .await
+        .unwrap()
+        .unwrap()
+        .migrations
+        .is_empty());
+}
+
+async fn a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothing_and_the_same_inputs_then_migrate(
+) {
+    let w = world().await;
+    for point in [
+        StopPoint::Reading,
+        StopPoint::Building,
+        StopPoint::Activation,
+    ] {
+        let options = Options {
+            stop: Some(Stop {
+                point,
+                abrupt: false,
+            }),
+            ..Options::default()
+        };
+        let error = migrate(&w.inputs(), &w.out, NOW, &options)
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(error, MigrateError::Failed(_)),
+            "{point:?}: {error}"
+        );
+        assert!(!w.out.exists(), "{point:?}: nothing is at the name");
+        for suffix in ["work", "migrating"] {
+            assert!(
+                !w.out.with_file_name(format!("result.{suffix}")).exists(),
+                "{point:?}: a failed run removes what it made ({suffix})"
+            );
+        }
+        // the live store was not opened by any run: it still holds format 2
+        let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
+            .await
+            .unwrap();
+        assert_eq!(read_state_mark(&live).await.unwrap().unwrap().format, 2);
+        drop(live);
+        settle().await;
+    }
+    w.migrate().await.unwrap();
+    assert!(w.out.exists());
+}
+
 macro_rules! tests {
     ($($name:ident),* $(,)?) => {
         mod t {
@@ -1154,4 +1219,6 @@ tests!(
     the_custom_application_and_the_view_field_groups_must_be_the_seeds,
     a_field_withheld_from_the_upgraded_seeds_key_or_a_changed_viewer_scope_refuses_the_store,
     the_gateway_never_opens_a_partial_result_and_a_complete_one_opens,
+    a_finished_migration_is_marked_complete_in_the_seed_record_and_the_live_record_is_not_changed,
+    a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothing_and_the_same_inputs_then_migrate,
 );

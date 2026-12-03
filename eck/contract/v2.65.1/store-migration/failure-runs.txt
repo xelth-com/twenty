@@ -1,0 +1,26 @@
+== stop-reading (--stop-at reading): exit 2; crm-migrate: stopped at Reading (asked for)
+crm-migrate: stopped at Reading (asked for)
+   out exists: no; beside it: 
+LIVE digests unchanged
+== stop-building (--stop-at building): exit 2; crm-migrate: stopped at Building (asked for)
+crm-migrate: stopped at Building (asked for)
+   out exists: no; beside it: 
+LIVE digests unchanged
+== stop-activation (--stop-at activation): exit 2; crm-migrate: stopped at Activation (asked for)
+crm-migrate: stopped at Activation (asked for)
+   out exists: no; beside it: 
+LIVE digests unchanged
+== crash-reading (--crash-at reading): exit 86; 
+   out exists: no; beside it: wp071h-scratch/fail/crash-reading-out.work 
+LIVE digests unchanged
+== crash-building (--crash-at building): exit 86; 
+   out exists: no; beside it: wp071h-scratch/fail/crash-building-out.migrating wp071h-scratch/fail/crash-building-out.work 
+LIVE digests unchanged
+-- the crashed run's leftovers: wp071h-scratch/fail/crash-building-out.migrating wp071h-scratch/fail/crash-building-out.work 
+-- a rerun over the leftovers:
+exit 3 crm-migrate: refused: unfinished-output - C:/Users/Dmytro/twenty-crm-wt/wp071h-scratch/fail\crash-building-out.work is left by a run that did not end: delete it and run again
+FAILURES-PART1-DONE
+== the sync gateway pointed at the directory a crashed run left (crash-at building)
+Error: migration-incomplete: the store at C:/Users/Dmytro/twenty-crm-wt/wp071h-scratch/fail/crash-building-out.migrating/store holds a migration from v2.59.3 to v2.65.1 started at 2026-12-03T04:52:12.661321Z that did not finish                      (state in_progress): it is not served; run the migration again into a new directory
+gateway exit 1
+== the second run on the same inputs: exit 0 (fail/rerun-out); compared with the first: repeat-run-summary.txt

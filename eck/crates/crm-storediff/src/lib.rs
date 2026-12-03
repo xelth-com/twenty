@@ -6,16 +6,26 @@
 //! key stated per type ([`ContentKeys`]); the report says per type how many rows are equal, changed (and which keys),
 //! matched only after that, only in A, only in B.
 //!
+//! [`continuity`] compares two stores of one lineage (sessions, hashes, journals) without showing a value.
+//!
 //! [`load`] reads a store into a [`Snapshot`], [`compare`] compares two snapshots (pure: the tests build snapshots
 //! by hand), [`summary`] writes the short text. Open copies only: the engine may write to a directory it opens.
 
 mod compare;
+mod continuity;
 mod keys;
 mod load;
 mod snapshot;
 mod summary;
 
-pub use compare::{compare, ContentKeys, MarkReport, Options, Reidentified, Report, TypeReport};
+pub use compare::{
+    check_rev_against_live, compare, ContentKeys, IdMapReport, MarkReport, Options, Reidentified,
+    Report, RevReport, TypeReport,
+};
+pub use continuity::{
+    check_continuity, continuity_summary, load_continuity_dir, load_continuity_from_db, Continuity,
+    ContinuityReport, TableContinuity, TableDigests, CONTINUITY_TABLES,
+};
 pub use keys::default_content_keys;
 pub use load::{load_dir, load_from_db};
 pub use snapshot::{Snapshot, PART_DEFINITIONS, PART_IDENTITY, PART_RECORDS, PART_ROOTS};

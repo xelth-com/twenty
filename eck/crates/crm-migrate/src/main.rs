@@ -6,10 +6,11 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use crm_migrate::{migrate, Inputs, MigrateError, Options};
+use crm_migrate::{migrate, Inputs, MigrateError, Options, Stop, StopPoint};
 
 const USAGE: &str = "usage: crm-migrate --live <store dir> --seed <seed import dir> --upgraded-seed <upgraded seed import dir> --out <new dir> [--report <file>]
-  each dir holds `store/` and `definitions.json` as crm-import leaves them; they are copied before they are opened, and --out must not exist";
+  each dir holds `store/` and `definitions.json` as crm-import leaves them; they are copied before they are opened, and --out must not exist
+  for the failure runs: --stop-at <reading|building|activation> fails the run at that point (and cleans up as for any failure); --crash-at <point> ends the process there at once, as a kill would (exit 86, nothing cleaned up)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -18,6 +19,7 @@ fn main() -> ExitCode {
     let mut upgraded = None;
     let mut out = None;
     let mut report = None;
+    let mut stop = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -31,6 +33,15 @@ fn main() -> ExitCode {
             "--upgraded-seed" => value("--upgraded-seed").map(|v| upgraded = Some(v)),
             "--out" => value("--out").map(|v| out = Some(v)),
             "--report" => value("--report").map(|v| report = Some(v)),
+            "--stop-at" | "--crash-at" => value(arg).and_then(|v| {
+                let point = StopPoint::parse(&v.to_string_lossy())
+                    .ok_or_else(|| format!("{arg} takes reading, building or activation"))?;
+                stop = Some(Stop {
+                    point,
+                    abrupt: arg == "--crash-at",
+                });
+                Ok(())
+            }),
             other => Err(format!("unknown argument {other}")),
         };
         if let Err(message) = taken {
@@ -62,8 +73,14 @@ fn main() -> ExitCode {
     };
     let now = crm_import::import::now();
     let result = runtime.block_on(async move {
-        match tokio::spawn(async move { migrate(&inputs, &out, &now, &Options::default()).await })
-            .await
+        match tokio::spawn(async move {
+            let options = Options {
+                stop,
+                ..Options::default()
+            };
+            migrate(&inputs, &out, &now, &options).await
+        })
+        .await
         {
             Ok(result) => result,
             Err(e) => Err(MigrateError::Failed(anyhow::anyhow!(

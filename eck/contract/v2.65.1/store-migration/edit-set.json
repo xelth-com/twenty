@@ -1,0 +1,1506 @@
+{
+  "release": "v2.59.3",
+  "note": "derived by eck/corpus/tools/edit-set.mjs: do not edit, run it again",
+  "digest": "28a1f2afd7839e28f140f900e234763feba5098d21c371cc947e4a3e525d98d3",
+  "picks": {
+    "company": {
+      "seedUpdate": "20202020-a000-4485-94de-70c2a98daef2",
+      "seedDelete": "20202020-a018-492d-89de-f9cd4ee80437",
+      "seedRestore": "20202020-a023-4180-9da1-6b417beacf0e",
+      "seedDestroy": "20202020-a952-41ca-a3f5-94520f4ff7e5",
+      "seedRowsAlive": 599,
+      "seedDestroyNamedByRows": 9,
+      "created": [
+        "e0d17000-0000-4000-8000-000000000001",
+        "e0d17000-0000-4000-8000-000000000002",
+        "e0d17000-0000-4000-8000-000000000003"
+      ]
+    },
+    "person": {
+      "seedUpdate": "20202020-b000-4485-94de-70c2a98daef2",
+      "seedDelete": "20202020-b003-415a-9051-133248495f7f",
+      "seedRestore": "20202020-b00e-4bc1-87c8-00aeb49c10f8",
+      "seedDestroy": "20202020-b018-492d-89de-f9cd4ee80437",
+      "seedRowsAlive": 1200,
+      "seedDestroyNamedByRows": 7,
+      "created": [
+        "e0d17000-0000-4000-8000-000000000004",
+        "e0d17000-0000-4000-8000-000000000005",
+        "e0d17000-0000-4000-8000-000000000006"
+      ]
+    },
+    "task": {
+      "seedUpdate": "20202020-0001-4e7c-8001-123456789def",
+      "seedDelete": "20202020-0002-4e7c-8001-123456789def",
+      "seedRestore": "20202020-0003-4e7c-8001-123456789def",
+      "seedDestroy": "20202020-0708-4e7c-9001-123456789def",
+      "seedRowsAlive": 1800,
+      "seedDestroyNamedByRows": 4,
+      "created": [
+        "e0d17000-0000-4000-8000-000000000007",
+        "e0d17000-0000-4000-8000-000000000008",
+        "e0d17000-0000-4000-8000-000000000009"
+      ]
+    },
+    "note": {
+      "seedUpdate": "20202020-0001-4e7c-8001-123456789abc",
+      "seedDelete": "20202020-0002-4e7c-8001-123456789abc",
+      "seedRestore": "20202020-0003-4e7c-8001-123456789abc",
+      "seedDestroy": "20202020-0708-4e7c-9001-123456789abc",
+      "seedRowsAlive": 1800,
+      "seedDestroyNamedByRows": 4,
+      "created": [
+        "e0d17000-0000-4000-8000-000000000010",
+        "e0d17000-0000-4000-8000-000000000011",
+        "e0d17000-0000-4000-8000-000000000012"
+      ]
+    },
+    "views": {
+      "standardPerson": "1958193d-ff2e-4b10-941d-8b47e6791189",
+      "standardBoard": "0b3e87fd-9cf5-4526-926d-48bade0bd848",
+      "hidden": "b09400de-501a-4ad5-9091-f4629537bc98",
+      "moved": "dbeecbaf-93c9-407b-b3c6-3410f4896444"
+    }
+  },
+  "steps": [
+    {
+      "n": 1,
+      "caller": "key",
+      "object": "company",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: CompanyCreateInput!, $upsert: Boolean) { createCompany(data: $data, upsert: $upsert) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000001",
+          "name": "twin-w037 company",
+          "employees": 3.5,
+          "address": {
+            "addressStreet1": "Unter den Linden 1",
+            "addressCity": "Berlin",
+            "addressCountry": "Germany",
+            "addressLat": 52.517,
+            "addressLng": 13.3889
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "introVideo": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "annualRevenue": {
+            "amountMicros": 1234560000,
+            "currencyCode": "EUR"
+          },
+          "tagline": "twin text A",
+          "domainName": {
+            "primaryLinkLabel": "Home ed2b1",
+            "primaryLinkUrl": "https://ed2b1.example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://ed2b1.example.com/docs"
+              }
+            ]
+          }
+        }
+      },
+      "note": "create C1 with an explicit id"
+    },
+    {
+      "n": 2,
+      "caller": "key",
+      "object": "company",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: CompanyCreateInput!, $upsert: Boolean) { createCompany(data: $data, upsert: $upsert) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000002",
+          "name": "twin-w037 company",
+          "employees": 3.5,
+          "address": {
+            "addressStreet1": "Unter den Linden 1",
+            "addressCity": "Berlin",
+            "addressCountry": "Germany",
+            "addressLat": 52.517,
+            "addressLng": 13.3889
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "introVideo": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "annualRevenue": {
+            "amountMicros": 1234560000,
+            "currencyCode": "EUR"
+          },
+          "tagline": "twin text A",
+          "domainName": {
+            "primaryLinkLabel": "Home ed2b2",
+            "primaryLinkUrl": "https://ed2b2.example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://ed2b2.example.com/docs"
+              }
+            ]
+          }
+        }
+      },
+      "note": "create C2"
+    },
+    {
+      "n": 3,
+      "caller": "key",
+      "object": "company",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: CompanyCreateInput!, $upsert: Boolean) { createCompany(data: $data, upsert: $upsert) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000003",
+          "name": "twin-w037 company",
+          "employees": 3.5,
+          "address": {
+            "addressStreet1": "Unter den Linden 1",
+            "addressCity": "Berlin",
+            "addressCountry": "Germany",
+            "addressLat": 52.517,
+            "addressLng": 13.3889
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "introVideo": {
+            "primaryLinkLabel": "Home",
+            "primaryLinkUrl": "https://example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://example.com/docs"
+              }
+            ]
+          },
+          "annualRevenue": {
+            "amountMicros": 1234560000,
+            "currencyCode": "EUR"
+          },
+          "tagline": "twin text A",
+          "domainName": {
+            "primaryLinkLabel": "Home ed2b3",
+            "primaryLinkUrl": "https://ed2b3.example.com",
+            "secondaryLinks": [
+              {
+                "label": "Docs",
+                "url": "https://ed2b3.example.com/docs"
+              }
+            ]
+          }
+        }
+      },
+      "note": "create C3, left alone"
+    },
+    {
+      "n": 4,
+      "caller": "key",
+      "object": "company",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: CompanyUpdateInput!) { updateCompany(id: $id, data: $data) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000001",
+        "data": {
+          "employees": 7
+        }
+      },
+      "note": "update the created C1"
+    },
+    {
+      "n": 5,
+      "caller": "key",
+      "object": "company",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: CompanyUpdateInput!) { updateCompany(id: $id, data: $data) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a000-4485-94de-70c2a98daef2",
+        "data": {
+          "employees": 7
+        }
+      },
+      "note": "update a seed record"
+    },
+    {
+      "n": 6,
+      "caller": "key",
+      "object": "company",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000001"
+      },
+      "note": "soft delete C1"
+    },
+    {
+      "n": 7,
+      "caller": "key",
+      "object": "company",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000001"
+      },
+      "note": "restore C1"
+    },
+    {
+      "n": 8,
+      "caller": "key",
+      "object": "company",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000002"
+      },
+      "note": "soft delete C2"
+    },
+    {
+      "n": 9,
+      "caller": "key",
+      "object": "company",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000002"
+      },
+      "note": "destroy C2"
+    },
+    {
+      "n": 10,
+      "caller": "key",
+      "object": "company",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a023-4180-9da1-6b417beacf0e"
+      },
+      "note": "soft delete a seed record"
+    },
+    {
+      "n": 11,
+      "caller": "key",
+      "object": "company",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a023-4180-9da1-6b417beacf0e"
+      },
+      "note": "restore it"
+    },
+    {
+      "n": 12,
+      "caller": "key",
+      "object": "company",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a018-492d-89de-f9cd4ee80437"
+      },
+      "note": "soft delete a seed record, left deleted"
+    },
+    {
+      "n": 13,
+      "caller": "key",
+      "object": "company",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a952-41ca-a3f5-94520f4ff7e5"
+      },
+      "note": "soft delete the seed record that fewest rows name"
+    },
+    {
+      "n": 14,
+      "caller": "key",
+      "object": "company",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyCompany(id: $id) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "20202020-a952-41ca-a3f5-94520f4ff7e5"
+      },
+      "note": "destroy it"
+    },
+    {
+      "n": 15,
+      "caller": "key",
+      "object": "company",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: CompanyUpdateInput!) { updateCompany(id: $id, data: $data) { accountOwnerId id employees name address { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } deletedAt linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } updatedAt introVideo { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } annualRevenue { amountMicros currencyCode } tagline createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } position domainName { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } workPolicy createdAt visaSponsorship } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000003",
+        "data": {
+          "employees": 7
+        }
+      },
+      "note": "update C3"
+    },
+    {
+      "n": 16,
+      "caller": "key",
+      "object": "person",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: PersonCreateInput!, $upsert: Boolean) { createPerson(data: $data, upsert: $upsert) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000004",
+          "name": {
+            "firstName": "twin-w037",
+            "lastName": "twin"
+          },
+          "emails": {
+            "primaryEmail": "twin.a.ed2b1@example.com",
+            "additionalEmails": [
+              "twin.b.ed2b1@example.com"
+            ]
+          },
+          "intro": "twin text A",
+          "whatsapp": {
+            "primaryPhoneNumber": "301234567",
+            "primaryPhoneCountryCode": "DE",
+            "primaryPhoneCallingCode": "+49"
+          },
+          "jobTitle": "twin text A",
+          "performanceRating": "RATING_1",
+          "avatarUrl": "twin text A",
+          "workPreference": [
+            "ON_SITE"
+          ]
+        }
+      },
+      "note": "create C1 with an explicit id"
+    },
+    {
+      "n": 17,
+      "caller": "key",
+      "object": "person",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: PersonCreateInput!, $upsert: Boolean) { createPerson(data: $data, upsert: $upsert) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000005",
+          "name": {
+            "firstName": "twin-w037",
+            "lastName": "twin"
+          },
+          "emails": {
+            "primaryEmail": "twin.a.ed2b2@example.com",
+            "additionalEmails": [
+              "twin.b.ed2b2@example.com"
+            ]
+          },
+          "intro": "twin text A",
+          "whatsapp": {
+            "primaryPhoneNumber": "301234567",
+            "primaryPhoneCountryCode": "DE",
+            "primaryPhoneCallingCode": "+49"
+          },
+          "jobTitle": "twin text A",
+          "performanceRating": "RATING_1",
+          "avatarUrl": "twin text A",
+          "workPreference": [
+            "ON_SITE"
+          ]
+        }
+      },
+      "note": "create C2"
+    },
+    {
+      "n": 18,
+      "caller": "key",
+      "object": "person",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: PersonCreateInput!, $upsert: Boolean) { createPerson(data: $data, upsert: $upsert) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000006",
+          "name": {
+            "firstName": "twin-w037",
+            "lastName": "twin"
+          },
+          "emails": {
+            "primaryEmail": "twin.a.ed2b3@example.com",
+            "additionalEmails": [
+              "twin.b.ed2b3@example.com"
+            ]
+          },
+          "intro": "twin text A",
+          "whatsapp": {
+            "primaryPhoneNumber": "301234567",
+            "primaryPhoneCountryCode": "DE",
+            "primaryPhoneCallingCode": "+49"
+          },
+          "jobTitle": "twin text A",
+          "performanceRating": "RATING_1",
+          "avatarUrl": "twin text A",
+          "workPreference": [
+            "ON_SITE"
+          ]
+        }
+      },
+      "note": "create C3, left alone"
+    },
+    {
+      "n": 19,
+      "caller": "key",
+      "object": "person",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000004",
+        "data": {
+          "emails": {
+            "primaryEmail": "twin.z.ed2b9@example.com"
+          }
+        }
+      },
+      "note": "update the created C1"
+    },
+    {
+      "n": 20,
+      "caller": "key",
+      "object": "person",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b000-4485-94de-70c2a98daef2",
+        "data": {
+          "intro": "twin text B"
+        }
+      },
+      "note": "update a seed record"
+    },
+    {
+      "n": 21,
+      "caller": "key",
+      "object": "person",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deletePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000004"
+      },
+      "note": "soft delete C1"
+    },
+    {
+      "n": 22,
+      "caller": "key",
+      "object": "person",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restorePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000004"
+      },
+      "note": "restore C1"
+    },
+    {
+      "n": 23,
+      "caller": "key",
+      "object": "person",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deletePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000005"
+      },
+      "note": "soft delete C2"
+    },
+    {
+      "n": 24,
+      "caller": "key",
+      "object": "person",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyPerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000005"
+      },
+      "note": "destroy C2"
+    },
+    {
+      "n": 25,
+      "caller": "key",
+      "object": "person",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deletePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b00e-4bc1-87c8-00aeb49c10f8"
+      },
+      "note": "soft delete a seed record"
+    },
+    {
+      "n": 26,
+      "caller": "key",
+      "object": "person",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restorePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b00e-4bc1-87c8-00aeb49c10f8"
+      },
+      "note": "restore it"
+    },
+    {
+      "n": 27,
+      "caller": "key",
+      "object": "person",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deletePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b003-415a-9051-133248495f7f"
+      },
+      "note": "soft delete a seed record, left deleted"
+    },
+    {
+      "n": 28,
+      "caller": "key",
+      "object": "person",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deletePerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b018-492d-89de-f9cd4ee80437"
+      },
+      "note": "soft delete the seed record that fewest rows name"
+    },
+    {
+      "n": 29,
+      "caller": "key",
+      "object": "person",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyPerson(id: $id) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "20202020-b018-492d-89de-f9cd4ee80437"
+      },
+      "note": "destroy it"
+    },
+    {
+      "n": 30,
+      "caller": "key",
+      "object": "person",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id deletedAt emails { primaryEmail additionalEmails } position createdBy { source workspaceMemberId name context { provider applicationId workflowId } } companyId avatarFile { fileId label extension } updatedAt intro whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } name { firstName lastName } jobTitle performanceRating avatarUrl createdAt workPreference updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } linkedinLink { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones { number callingCode countryCode } } } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000006",
+        "data": {
+          "emails": {
+            "primaryEmail": "twin.z.ed2b7@example.com"
+          }
+        }
+      },
+      "note": "update C3"
+    },
+    {
+      "n": 31,
+      "caller": "key",
+      "object": "task",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: TaskCreateInput!, $upsert: Boolean) { createTask(data: $data, upsert: $upsert) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000007",
+          "title": "twin-w037 task",
+          "dueAt": "2024-05-01T12:00:00.123Z",
+          "status": "TODO"
+        }
+      },
+      "note": "create C1 with an explicit id"
+    },
+    {
+      "n": 32,
+      "caller": "key",
+      "object": "task",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: TaskCreateInput!, $upsert: Boolean) { createTask(data: $data, upsert: $upsert) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000008",
+          "title": "twin-w037 task",
+          "dueAt": "2024-05-01T12:00:00.123Z",
+          "status": "TODO"
+        }
+      },
+      "note": "create C2"
+    },
+    {
+      "n": 33,
+      "caller": "key",
+      "object": "task",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: TaskCreateInput!, $upsert: Boolean) { createTask(data: $data, upsert: $upsert) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000009",
+          "title": "twin-w037 task",
+          "dueAt": "2024-05-01T12:00:00.123Z",
+          "status": "TODO"
+        }
+      },
+      "note": "create C3, left alone"
+    },
+    {
+      "n": 34,
+      "caller": "key",
+      "object": "task",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: TaskUpdateInput!) { updateTask(id: $id, data: $data) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000007",
+        "data": {
+          "dueAt": "2025-06-02T08:30:00Z"
+        }
+      },
+      "note": "update the created C1"
+    },
+    {
+      "n": 35,
+      "caller": "key",
+      "object": "task",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: TaskUpdateInput!) { updateTask(id: $id, data: $data) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0001-4e7c-8001-123456789def",
+        "data": {
+          "dueAt": "2025-06-02T08:30:00Z"
+        }
+      },
+      "note": "update a seed record"
+    },
+    {
+      "n": 36,
+      "caller": "key",
+      "object": "task",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000007"
+      },
+      "note": "soft delete C1"
+    },
+    {
+      "n": 37,
+      "caller": "key",
+      "object": "task",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000007"
+      },
+      "note": "restore C1"
+    },
+    {
+      "n": 38,
+      "caller": "key",
+      "object": "task",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000008"
+      },
+      "note": "soft delete C2"
+    },
+    {
+      "n": 39,
+      "caller": "key",
+      "object": "task",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000008"
+      },
+      "note": "destroy C2"
+    },
+    {
+      "n": 40,
+      "caller": "key",
+      "object": "task",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0003-4e7c-8001-123456789def"
+      },
+      "note": "soft delete a seed record"
+    },
+    {
+      "n": 41,
+      "caller": "key",
+      "object": "task",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0003-4e7c-8001-123456789def"
+      },
+      "note": "restore it"
+    },
+    {
+      "n": 42,
+      "caller": "key",
+      "object": "task",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0002-4e7c-8001-123456789def"
+      },
+      "note": "soft delete a seed record, left deleted"
+    },
+    {
+      "n": 43,
+      "caller": "key",
+      "object": "task",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0708-4e7c-9001-123456789def"
+      },
+      "note": "soft delete the seed record that fewest rows name"
+    },
+    {
+      "n": 44,
+      "caller": "key",
+      "object": "task",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyTask(id: $id) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "20202020-0708-4e7c-9001-123456789def"
+      },
+      "note": "destroy it"
+    },
+    {
+      "n": 45,
+      "caller": "key",
+      "object": "task",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: TaskUpdateInput!) { updateTask(id: $id, data: $data) { bodyV2 { markdown tiptap } createdBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } title updatedAt position createdAt id deletedAt dueAt assigneeId status } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000009",
+        "data": {
+          "dueAt": "2025-06-02T08:30:00Z"
+        }
+      },
+      "note": "update C3"
+    },
+    {
+      "n": 46,
+      "caller": "key",
+      "object": "note",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: NoteCreateInput!, $upsert: Boolean) { createNote(data: $data, upsert: $upsert) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000010",
+          "title": "twin-w037 note"
+        }
+      },
+      "note": "create C1 with an explicit id"
+    },
+    {
+      "n": 47,
+      "caller": "key",
+      "object": "note",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: NoteCreateInput!, $upsert: Boolean) { createNote(data: $data, upsert: $upsert) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000011",
+          "title": "twin-w037 note"
+        }
+      },
+      "note": "create C2"
+    },
+    {
+      "n": 48,
+      "caller": "key",
+      "object": "note",
+      "kind": "createOne",
+      "route": "/graphql",
+      "query": "mutation($data: NoteCreateInput!, $upsert: Boolean) { createNote(data: $data, upsert: $upsert) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "data": {
+          "id": "e0d17000-0000-4000-8000-000000000012",
+          "title": "twin-w037 note"
+        }
+      },
+      "note": "create C3, left alone"
+    },
+    {
+      "n": 49,
+      "caller": "key",
+      "object": "note",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: NoteUpdateInput!) { updateNote(id: $id, data: $data) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000010",
+        "data": {}
+      },
+      "note": "update the created C1"
+    },
+    {
+      "n": 50,
+      "caller": "key",
+      "object": "note",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: NoteUpdateInput!) { updateNote(id: $id, data: $data) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0001-4e7c-8001-123456789abc",
+        "data": {}
+      },
+      "note": "update a seed record"
+    },
+    {
+      "n": 51,
+      "caller": "key",
+      "object": "note",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000010"
+      },
+      "note": "soft delete C1"
+    },
+    {
+      "n": 52,
+      "caller": "key",
+      "object": "note",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000010"
+      },
+      "note": "restore C1"
+    },
+    {
+      "n": 53,
+      "caller": "key",
+      "object": "note",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000011"
+      },
+      "note": "soft delete C2"
+    },
+    {
+      "n": 54,
+      "caller": "key",
+      "object": "note",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000011"
+      },
+      "note": "destroy C2"
+    },
+    {
+      "n": 55,
+      "caller": "key",
+      "object": "note",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0003-4e7c-8001-123456789abc"
+      },
+      "note": "soft delete a seed record"
+    },
+    {
+      "n": 56,
+      "caller": "key",
+      "object": "note",
+      "kind": "restoreOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { restoreNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0003-4e7c-8001-123456789abc"
+      },
+      "note": "restore it"
+    },
+    {
+      "n": 57,
+      "caller": "key",
+      "object": "note",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0002-4e7c-8001-123456789abc"
+      },
+      "note": "soft delete a seed record, left deleted"
+    },
+    {
+      "n": 58,
+      "caller": "key",
+      "object": "note",
+      "kind": "deleteOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { deleteNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0708-4e7c-9001-123456789abc"
+      },
+      "note": "soft delete the seed record that fewest rows name"
+    },
+    {
+      "n": 59,
+      "caller": "key",
+      "object": "note",
+      "kind": "destroyOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!) { destroyNote(id: $id) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "20202020-0708-4e7c-9001-123456789abc"
+      },
+      "note": "destroy it"
+    },
+    {
+      "n": 60,
+      "caller": "key",
+      "object": "note",
+      "kind": "updateOne",
+      "route": "/graphql",
+      "query": "mutation($id: UUID!, $data: NoteUpdateInput!) { updateNote(id: $id, data: $data) { position createdAt id createdBy { source workspaceMemberId name context { provider applicationId workflowId } } bodyV2 { markdown tiptap } updatedBy { source workspaceMemberId name context { provider applicationId workflowId } } updatedAt deletedAt title } }",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000012",
+        "data": {}
+      },
+      "note": "update C3"
+    },
+    {
+      "n": 61,
+      "caller": "key",
+      "object": "view",
+      "kind": "UpdateView",
+      "route": "/metadata",
+      "operationName": "UpdateView",
+      "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) {\n  updateView(id: $id, input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "id": "1958193d-ff2e-4b10-941d-8b47e6791189",
+        "input": {
+          "name": "All People (edited)"
+        }
+      },
+      "note": "rename the All People view of the seed"
+    },
+    {
+      "n": 62,
+      "caller": "key",
+      "object": "view",
+      "kind": "UpdateView",
+      "route": "/metadata",
+      "operationName": "UpdateView",
+      "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) {\n  updateView(id: $id, input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "id": "0b3e87fd-9cf5-4526-926d-48bade0bd848",
+        "input": {
+          "position": 11
+        }
+      },
+      "note": "move the By Stage board of the seed"
+    },
+    {
+      "n": 63,
+      "caller": "key",
+      "object": "view",
+      "kind": "UpdateViewField",
+      "route": "/metadata",
+      "operationName": "UpdateViewField",
+      "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "b09400de-501a-4ad5-9091-f4629537bc98",
+          "update": {
+            "aggregateOperation": null,
+            "isVisible": false,
+            "position": 2,
+            "size": 150
+          }
+        }
+      },
+      "note": "hide a field of All People"
+    },
+    {
+      "n": 64,
+      "caller": "key",
+      "object": "view",
+      "kind": "UpdateViewField",
+      "route": "/metadata",
+      "operationName": "UpdateViewField",
+      "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "dbeecbaf-93c9-407b-b3c6-3410f4896444",
+          "update": {
+            "aggregateOperation": null,
+            "isVisible": true,
+            "position": -0.5,
+            "size": 150
+          }
+        }
+      },
+      "note": "move a field of All People to the front"
+    },
+    {
+      "n": 65,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "route": "/metadata",
+      "operationName": "CreateViewFilter",
+      "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000013",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "1958193d-ff2e-4b10-941d-8b47e6791189",
+          "value": "engineer",
+          "operand": "CONTAINS",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      },
+      "note": "add a filter to All People"
+    },
+    {
+      "n": 66,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewSort",
+      "route": "/metadata",
+      "operationName": "CreateViewSort",
+      "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000014",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "1958193d-ff2e-4b10-941d-8b47e6791189",
+          "direction": "ASC",
+          "subFieldName": null
+        }
+      },
+      "note": "add a sort to All People"
+    },
+    {
+      "n": 67,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateView",
+      "route": "/metadata",
+      "operationName": "CreateView",
+      "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000015",
+          "name": "ed2b table",
+          "icon": "IconTable",
+          "key": null,
+          "type": "TABLE",
+          "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+          "visibility": "WORKSPACE"
+        }
+      },
+      "note": "make a custom table view on companies"
+    },
+    {
+      "n": 68,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "route": "/metadata",
+      "operationName": "CreateManyViewFields",
+      "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "inputs": [
+          {
+            "id": "e0d17000-0000-4000-8000-000000000016",
+            "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+            "position": 0,
+            "isVisible": true,
+            "isCanonical": true,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000015"
+          },
+          {
+            "id": "e0d17000-0000-4000-8000-000000000017",
+            "fieldMetadataId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+            "position": 1,
+            "isVisible": true,
+            "isCanonical": false,
+            "size": 180,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000015"
+          },
+          {
+            "id": "e0d17000-0000-4000-8000-000000000018",
+            "fieldMetadataId": "c8fc4395-7bb9-4e1e-affd-6a6d7747379d",
+            "position": 2,
+            "isVisible": true,
+            "isCanonical": false,
+            "size": 210,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000015"
+          }
+        ]
+      },
+      "note": "give it three fields"
+    },
+    {
+      "n": 69,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "route": "/metadata",
+      "operationName": "CreateViewFilter",
+      "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000019",
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "viewId": "e0d17000-0000-4000-8000-000000000015",
+          "value": "a",
+          "operand": "CONTAINS",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      },
+      "note": "a filter on it"
+    },
+    {
+      "n": 70,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewSort",
+      "route": "/metadata",
+      "operationName": "CreateViewSort",
+      "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000020",
+          "fieldMetadataId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+          "viewId": "e0d17000-0000-4000-8000-000000000015",
+          "direction": "DESC",
+          "subFieldName": null
+        }
+      },
+      "note": "a sort on it"
+    },
+    {
+      "n": 71,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateView",
+      "route": "/metadata",
+      "operationName": "CreateView",
+      "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000021",
+          "name": "ed2b board",
+          "icon": "IconLayoutKanban",
+          "key": null,
+          "type": "KANBAN",
+          "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+          "visibility": "WORKSPACE",
+          "mainGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+        }
+      },
+      "note": "make a custom board on opportunities, grouped by stage"
+    },
+    {
+      "n": 72,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "route": "/metadata",
+      "operationName": "CreateManyViewFields",
+      "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "inputs": [
+          {
+            "id": "e0d17000-0000-4000-8000-000000000022",
+            "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+            "position": 0,
+            "isVisible": true,
+            "isCanonical": true,
+            "size": 180,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000021"
+          },
+          {
+            "id": "e0d17000-0000-4000-8000-000000000023",
+            "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+            "position": 1,
+            "isVisible": true,
+            "isCanonical": false,
+            "size": 180,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000021"
+          }
+        ]
+      },
+      "note": "give it two fields"
+    },
+    {
+      "n": 73,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateManyViewGroups",
+      "route": "/metadata",
+      "operationName": "CreateManyViewGroups",
+      "query": "mutation CreateManyViewGroups($inputs: [CreateViewGroupInput!]!) {\n  createManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "inputs": [
+          {
+            "id": "e0d17000-0000-4000-8000-000000000024",
+            "fieldValue": "NEW",
+            "isVisible": true,
+            "position": 0,
+            "viewId": "e0d17000-0000-4000-8000-000000000021"
+          },
+          {
+            "id": "e0d17000-0000-4000-8000-000000000025",
+            "fieldValue": "SCREENING",
+            "isVisible": true,
+            "position": 1,
+            "viewId": "e0d17000-0000-4000-8000-000000000021"
+          },
+          {
+            "id": "e0d17000-0000-4000-8000-000000000026",
+            "fieldValue": "MEETING",
+            "isVisible": true,
+            "position": 2,
+            "viewId": "e0d17000-0000-4000-8000-000000000021"
+          }
+        ]
+      },
+      "note": "its first three stages as groups"
+    },
+    {
+      "n": 74,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "route": "/metadata",
+      "operationName": "CreateViewFilter",
+      "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000027",
+          "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+          "viewId": "e0d17000-0000-4000-8000-000000000021",
+          "value": "deal",
+          "operand": "CONTAINS",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      },
+      "note": "a filter on it"
+    },
+    {
+      "n": 75,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewSort",
+      "route": "/metadata",
+      "operationName": "CreateViewSort",
+      "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000028",
+          "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+          "viewId": "e0d17000-0000-4000-8000-000000000021",
+          "direction": "ASC",
+          "subFieldName": null
+        }
+      },
+      "note": "a sort on it"
+    },
+    {
+      "n": 76,
+      "caller": "key",
+      "object": "view",
+      "kind": "UpdateView",
+      "route": "/metadata",
+      "operationName": "UpdateView",
+      "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) {\n  updateView(id: $id, input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000021",
+        "input": {
+          "name": "ed2b board (renamed)"
+        }
+      },
+      "note": "rename the board"
+    },
+    {
+      "n": 77,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateView",
+      "route": "/metadata",
+      "operationName": "CreateView",
+      "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  viewId\n  createdAt\n  deletedAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  calendarLayout\n  visibility\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000029",
+          "name": "ed2b gone",
+          "icon": "IconTable",
+          "key": null,
+          "type": "TABLE",
+          "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+          "visibility": "WORKSPACE"
+        }
+      },
+      "note": "make a view that is destroyed again"
+    },
+    {
+      "n": 78,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateManyViewFields",
+      "route": "/metadata",
+      "operationName": "CreateManyViewFields",
+      "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  isActive\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "inputs": [
+          {
+            "id": "e0d17000-0000-4000-8000-000000000030",
+            "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+            "position": 0,
+            "isVisible": true,
+            "isCanonical": true,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "viewId": "e0d17000-0000-4000-8000-000000000029"
+          }
+        ]
+      },
+      "note": "with a field"
+    },
+    {
+      "n": 79,
+      "caller": "key",
+      "object": "view",
+      "kind": "CreateViewFilter",
+      "route": "/metadata",
+      "operationName": "CreateViewFilter",
+      "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  deletedAt\n  __typename\n}",
+      "variables": {
+        "input": {
+          "id": "e0d17000-0000-4000-8000-000000000031",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "e0d17000-0000-4000-8000-000000000029",
+          "value": "x",
+          "operand": "CONTAINS",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      },
+      "note": "and a filter"
+    },
+    {
+      "n": 80,
+      "caller": "key",
+      "object": "view",
+      "kind": "DestroyView",
+      "route": "/metadata",
+      "operationName": "DestroyView",
+      "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+      "variables": {
+        "id": "e0d17000-0000-4000-8000-000000000029"
+      },
+      "note": "destroy it"
+    }
+  ]
+}
