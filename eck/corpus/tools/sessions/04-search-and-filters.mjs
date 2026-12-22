@@ -1,5 +1,5 @@
 import { sleep } from '../lib.mjs';
-import { nav, settled, resetView, openFilterMenu, filterText, DROP, DY } from '../ui.mjs';
+import { SEARCH, nav, settled, resetView, openFilterMenu, filterText, DROP, DY } from '../ui.mjs';
 
 export const title = 'Search and filters: global search (three terms); People filters - text, date, relation, combined';
 
@@ -14,9 +14,10 @@ const yesterday = () => {
 export default async ({ b, step }) => {
   await b.settle({ quiet: 1500 });
 
-  step('Open the search (magnifier icon at the top of the left navigation)');
-  await b.clickAt(174, 24);
+  step('Open the search (at the top of the left navigation)');
+  await b.clickAt(...SEARCH);
   await sleep(1000); await b.settle({ quiet: 1200 });
+  if ((await b.evaluate('document.activeElement.tagName')) !== 'INPUT') throw new Error('the search panel did not open');
   for (const term of SEARCH_TERMS) {
     step(`Global search: type "${term}", wait for the results, clear the field`);
     await b.typeSlowly(term, 90);

@@ -9,10 +9,11 @@ const LAYOUTS = {
   'v2.59.3': { toolbar: { minY: 90, maxY: 130, minX: 1300 }, chips: { minY: 130, maxY: 160 }, tabBar: { minY: 90, maxY: 130, minX: 570 }, back: [1307, 145], dy: 0 },
   'v2.65.1': { toolbar: { minY: 40, maxY: 100, minX: 1300 }, chips: { minY: 90, maxY: 125 }, tabBar: { minY: 40, maxY: 100, minX: 570 }, back: [1307, 105], dy: -45 },
 };
-// v2.74.0 moved Home, the chats and the settings gear below the navigation
-LAYOUTS['v2.74.0'] = { ...LAYOUTS['v2.65.1'], home: [24, 926], inbox: [58, 926], gear: [92, 926] };
+// v2.74.0 moved Home, the chats and the settings gear below the navigation; the search is a field above it
+LAYOUTS['v2.74.0'] = { ...LAYOUTS['v2.65.1'], search: [80, 68], home: [24, 926], inbox: [58, 926], gear: [92, 926] };
 const LAYOUT = LAYOUTS[CONTRACT_VERSION] ?? LAYOUTS['v2.59.3'];
 export const HOME = LAYOUT.home; // undefined: the button is found by its label
+export const SEARCH = LAYOUT.search ?? [174, 24];
 export const INBOX = LAYOUT.inbox ?? [93, 68];
 export const GEAR = LAYOUT.gear ?? [123, 68];
 export const DY = LAYOUT.dy; // 0 for v2.59.3
