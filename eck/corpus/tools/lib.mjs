@@ -88,7 +88,7 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
         const entry = { method: params.request.method, path: url.pathname, op, status: null, type: '', t: Math.round(params.wallTime * 1000) };
         // a body with no operation name (an anonymous query, a subscription): keep its head, to see what it is
         if (!op && params.request.postData) entry.bodyHead = params.request.postData.slice(0, 160);
-        if (url.host !== 'localhost:3410') entry.host = url.host; // not the gateway's address: a third party, never seen by the gateway
+        if (url.host !== new URL(GATEWAY_URL).host) entry.host = url.host; // not the gateway's address: a third party, never seen by the gateway
         netIndex.set(params.requestId, entry);
         netlog.push(entry);
         if (/\/(graphql|metadata|rest)/.test(url.pathname)) inflight.set(params.requestId, url.pathname);

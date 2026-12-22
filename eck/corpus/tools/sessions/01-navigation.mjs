@@ -1,5 +1,5 @@
 import { sleep } from '../lib.mjs';
-import { nav } from '../ui.mjs';
+import { GEAR, HOME, INBOX, nav } from '../ui.mjs';
 
 export const title = 'Navigation: sign in, every item of the left navigation once, the settings home';
 
@@ -24,16 +24,16 @@ export default async ({ b, step }) => {
     await sleep(800);
   }
 
-  step('Home (the button above the navigation)');
-  await b.click('Home', { maxX: 220, maxY: 90 });
+  step(`Home (the button ${HOME ? 'below' : 'above'} the navigation)`);
+  if (HOME) await b.clickAt(...HOME); else await b.click('Home', { maxX: 220, maxY: 90 });
   await sleep(800); await b.settle({ quiet: 1500 });
 
   step('The inbox icon next to Home');
-  await b.clickAt(93, 68);
+  await b.clickAt(...INBOX);
   await sleep(800); await b.settle({ quiet: 1500 });
 
   step('The settings gear next to Home: the settings home');
-  await b.clickAt(123, 68);
+  await b.clickAt(...GEAR);
   await sleep(1500); await b.settle({ quiet: 1500 });
   const path = await b.path();
   if (!path.startsWith('/settings')) throw new Error(`expected the settings, got ${path}`);

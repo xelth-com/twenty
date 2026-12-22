@@ -56,7 +56,7 @@ const runSession = async (name) => {
   fs.rmSync(tmpRec, { recursive: true, force: true });
   let gateway = null;
   let relay = null;
-  if (MODE === 'proxy') gateway = await startGateway({ recordDir: tmpRec, logFile: path.join(REC_DIR, `${name}.gateway.log`) });
+  if (MODE === 'proxy') gateway = await startGateway({ recordDir: tmpRec, listen: `127.0.0.1:${new URL(GATEWAY_URL).port}`, logFile: path.join(REC_DIR, `${name}.gateway.log`) });
   else relay = await startRelay(3410, REFERENCE_PORT);
   const b = await openBrowser();
   const steps = [];
