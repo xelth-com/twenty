@@ -484,7 +484,7 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
                 .await
                 .unwrap(),
         );
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&path).await.unwrap();
         {
             let db = surrealdb::Surreal::new::<surrealdb::engine::local::SurrealKv>(path.clone())
                 .await
@@ -501,7 +501,7 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
             .check()
             .unwrap();
         }
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&path).await.unwrap();
         let store = Arc::new(
             StandaloneStore::open_existing(&path, StoreOptions::default())
                 .await

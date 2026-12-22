@@ -973,7 +973,7 @@ async fn enabling_authentication() {
             .unwrap();
         db.signin(creds("first")).await.unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let db = Surreal::new::<SurrealKv>((path, with("second")))
         .await
         .unwrap();

@@ -2,7 +2,6 @@
 //! copy of the seed that the workspace then wrote to), each carry rule, each refusal, and the copy-and-swap.
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use crm_auth::{MembershipId, StoredMembership, Timestamp, UserId, WorkspaceId};
 use crm_import::seed::{record_posthoc, SeedOptions};
@@ -186,8 +185,10 @@ fn upgraded_side() -> Side {
     }
 }
 
-async fn settle() {
-    tokio::time::sleep(Duration::from_millis(600)).await;
+async fn settle(dir: &Path) {
+    crm_store::wait_until_closed(&dir.join("store"))
+        .await
+        .unwrap();
 }
 
 fn definitions(side: &Side, workspace: &str) -> Value {
@@ -320,7 +321,7 @@ async fn make(dir: &Path, side: &Side) {
     }
     let mut mark = read_state_mark(&store).await.unwrap().unwrap().to_data();
     drop(store);
-    settle().await;
+    settle(dir).await;
     if !side.format3 {
         mark.insert("format".into(), json!(2));
         patch_mark(dir, mark).await;
@@ -381,7 +382,7 @@ async fn patch_mark(dir: &Path, mark: serde_json::Map<String, Value>) {
         .check()
         .unwrap();
     drop(db);
-    settle().await;
+    settle(dir).await;
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -432,7 +433,7 @@ impl World {
             .await
             .unwrap();
         drop(store);
-        settle().await;
+        settle(&self.live).await;
     }
 
     /// A native view write: the row's text and the place, in the live store's state.
@@ -486,7 +487,7 @@ impl World {
             .unwrap();
         let mut data = read_state_mark(&store).await.unwrap().unwrap().to_data();
         drop(store);
-        settle().await;
+        settle(&self.live).await;
         data.insert("format".into(), json!(2));
         patch_mark(&self.live, data).await;
     }
@@ -578,7 +579,7 @@ async fn an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a
         !w.out.with_file_name("result.migrating").exists()
             && !w.out.with_file_name("result.work").exists()
     );
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     // records: the touched type takes the upgraded seed's row, the untouched keeps the live rows, the removed type has no table
     assert_eq!(
@@ -668,7 +669,7 @@ async fn a_native_row_an_update_and_a_destroy_of_an_untouched_type_are_carried_e
     .await;
     let done = w.migrate().await.unwrap();
     assert_eq!(done.record_events_kept, 3 + 3);
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     assert_eq!(
         rows(&store, PERSON).await,
@@ -769,7 +770,7 @@ async fn the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and
     assert_eq!(done.view_rows.native, 2);
     assert_eq!(done.view_rows.edited, 1);
     assert_eq!(done.changed_view_row_kinds, ["view", "viewField"]);
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     let (_, stored) = read_state(&store).await.unwrap();
     let text = |kind: &str, id: &str| -> Value {
@@ -808,7 +809,7 @@ async fn the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and
     assert_ne!(token("viewField"), "u-field");
     assert_eq!(token("object"), "u-object");
     drop(store);
-    settle().await;
+    settle(&w.out).await;
 
     // a key both changed, to different values
     let mut upgraded = upgraded_side();
@@ -829,7 +830,7 @@ async fn a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_re
     let w = world().await;
     w.put_view_rows(vec![], vec![("viewField", "f1")]).await;
     w.migrate().await.unwrap();
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     let (_, stored) = read_state(&store).await.unwrap();
     assert!(!stored.view_rows.iter().any(|r| r.id == "f1"));
@@ -869,7 +870,7 @@ async fn each_refusal_before_the_gate_is_named() {
         .check()
         .unwrap();
     drop(db);
-    settle().await;
+    settle(&w.live).await;
     let message = refusal(w.migrate().await);
     assert!(
         message.starts_with("no-recorded-seed") && message.contains("re-seed"),
@@ -901,7 +902,7 @@ async fn each_refusal_before_the_gate_is_named() {
         .await
         .unwrap();
     drop(live);
-    settle().await;
+    settle(&w.live).await;
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("stale-state-mark"), "{message}");
 
@@ -968,7 +969,7 @@ async fn each_refusal_before_the_gate_is_named() {
     .unwrap();
     let mut data = read_state_mark(&live).await.unwrap().unwrap().to_data();
     drop(live);
-    settle().await;
+    settle(&w.live).await;
     data.insert("format".into(), json!(2));
     patch_mark(&w.live, data).await;
     let message = refusal(w.migrate().await);
@@ -986,7 +987,7 @@ async fn each_refusal_before_the_gate_is_named() {
         .await
         .unwrap();
     drop(live);
-    settle().await;
+    settle(&w.live).await;
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("unknown-object-table"), "{message}");
 
@@ -1033,7 +1034,7 @@ async fn the_seeds_identity_must_be_the_upgraded_seeds_and_the_live_store_may_ho
         .unwrap();
     import_users(&live, &["ann", "bob"]).await;
     drop(live);
-    settle().await;
+    settle(&w.live).await;
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("native-identity"), "{message}");
 
@@ -1119,11 +1120,11 @@ async fn the_gateway_never_opens_a_partial_result_and_a_complete_one_opens() {
     );
     // the same inputs, run again, give the store
     w.migrate().await.unwrap();
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     assert!(read_state(&store).await.is_ok());
     drop(store);
-    settle().await;
+    settle(&w.out).await;
     // and the inputs were never opened by the run: the live store still holds format 2
     let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
         .await
@@ -1135,14 +1136,14 @@ async fn a_finished_migration_is_marked_complete_in_the_seed_record_and_the_live
 ) {
     let w = world().await;
     w.migrate().await.unwrap();
-    settle().await;
+    settle(&w.out).await;
     let store = open_result(&w).await;
     let record = read_seed_record(&store).await.unwrap().unwrap();
     assert_eq!(record.migrations.len(), 1);
     assert_eq!(record.migrations[0].state, "complete");
     assert!(record.unfinished_migration().is_none());
     drop(store);
-    settle().await;
+    settle(&w.out).await;
     let live = StandaloneStore::open_existing(&w.live.join("store"), StoreOptions::default())
         .await
         .unwrap();
@@ -1189,7 +1190,7 @@ async fn a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothin
             .unwrap();
         assert_eq!(read_state_mark(&live).await.unwrap().unwrap().format, 2);
         drop(live);
-        settle().await;
+        settle(&w.live).await;
     }
     w.migrate().await.unwrap();
     assert!(w.out.exists());

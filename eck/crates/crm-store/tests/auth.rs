@@ -963,8 +963,7 @@ async fn the_tables_survive_a_reopen() {
         assert!(s.apply_exchange(&e.consumption, &e.session).await.unwrap());
         hash = e.session.token_hash.clone();
     }
-    // let the dropped engine finish shutting down before the directory is opened again
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let s = StandaloneStore::open_existing(&path, Options::default())
         .await
         .unwrap();

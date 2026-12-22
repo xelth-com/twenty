@@ -30,6 +30,34 @@ use crate::{
 
 const EVENT_TABLE: &str = "crm_event";
 
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// Waits until the engine of a dropped store has let go of its directory.
+/// Dropping only starts the shutdown; the engine releases its `LOCK` file as
+/// the last step of it, after the last write.
+pub async fn wait_until_closed(path: &Path) -> Result<(), StoreError> {
+    let lock = path.join("LOCK");
+    let started = std::time::Instant::now();
+    loop {
+        match std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&lock)
+        {
+            Ok(file) if file.try_lock().is_ok() => return Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            _ if started.elapsed() > CLOSE_TIMEOUT => {
+                return Err(StoreError::Unavailable(format!(
+                    "the store at {} is still held {} s after it was dropped",
+                    path.display(),
+                    CLOSE_TIMEOUT.as_secs()
+                )))
+            }
+            _ => tokio::time::sleep(Duration::from_millis(20)).await,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     /// A read that runs longer is `StoreError::Timeout`. Default 30 s.

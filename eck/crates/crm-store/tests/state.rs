@@ -3,8 +3,6 @@
 //! `crm_state::norm::State::from_stored` takes them, and replaced row by row with an event for each change. A store of
 //! format 1 (a mark of version 1, no view rows) is read as format 1, and `from_stored` refuses it by name.
 
-use std::time::Duration;
-
 use crm_state::norm::State;
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
@@ -31,10 +29,6 @@ where
             std::panic::resume_unwind(e.into_panic());
         }
     });
-}
-
-async fn settle() {
-    tokio::time::sleep(Duration::from_millis(300)).await;
 }
 
 fn view_row(kind: &str, id: &str, ord: u64, text: &str) -> StoredViewRow {
@@ -225,7 +219,7 @@ async fn a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state() {
             .await
             .unwrap(),
     );
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     {
         // what the code of WP-062 wrote: a mark of version 1, entities and roots, no view rows, no control
         let db = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
@@ -240,7 +234,7 @@ async fn a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state() {
         .check()
         .unwrap();
     }
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let store = StandaloneStore::open_existing(&path, Options::default())
         .await
         .unwrap();

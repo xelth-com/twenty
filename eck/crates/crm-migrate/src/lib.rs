@@ -197,6 +197,14 @@ pub async fn migrate(
     result
 }
 
+/// Waits until the engine of a dropped store has finished: outside Windows a rename succeeds under a running engine, whose
+/// last writes would then go to the old name.
+async fn closed(dir: &Path) -> anyhow::Result<()> {
+    crm_store::wait_until_closed(&input::store_dir(dir))
+        .await
+        .map_err(|e| anyhow!("{e}"))
+}
+
 /// A rename of a directory the engine may still hold for a moment after it was dropped.
 async fn rename_when_free(from: &Path, to: &Path) -> anyhow::Result<()> {
     let mut last = None;
@@ -365,7 +373,9 @@ async fn run_migration(
     };
     let upgraded_definitions_file = work.join("upgraded").join("definitions.json");
     drop((live.store, seed.store, upgraded.store));
-    tokio::time::sleep(Duration::from_millis(800)).await;
+    for name in ["live", "seed", "upgraded"] {
+        closed(&work.join(name)).await?;
+    }
 
     // From here on the output is being written, under a name nobody is given.
     rename_when_free(&work.join("live"), building).await?;
@@ -394,7 +404,7 @@ async fn run_migration(
             .await
             .map_err(|e| anyhow!("writing the migration marker: {e}"))?;
         drop(marked);
-        tokio::time::sleep(Duration::from_millis(800)).await;
+        closed(building).await?;
     }
     write_records(building, &records, auth_mark).await?;
     stop_if_asked(options, StopPoint::Building)?;
@@ -453,7 +463,7 @@ async fn run_migration(
         )));
     }
     drop(store);
-    tokio::time::sleep(Duration::from_millis(800)).await;
+    closed(building).await?;
     if options.stop_before_activation {
         return Err(MigrateError::Failed(anyhow!(
             "stopped before activation (asked for)"

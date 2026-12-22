@@ -9,7 +9,6 @@
 //! `<dir>` holds `store/` and `definitions.json`, as `crm-import` leaves them; the store must not be open anywhere.
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use anyhow::{anyhow, bail, Context, Result};
 use crm_store::{
@@ -59,8 +58,10 @@ async fn open(dir: &Path) -> Result<StandaloneStore> {
         .map_err(|e| anyhow!("opening the store: {e}"))
 }
 
-async fn settle() {
-    tokio::time::sleep(Duration::from_millis(800)).await;
+async fn settle(dir: &Path) -> Result<()> {
+    crm_store::wait_until_closed(&dir.join("store"))
+        .await
+        .map_err(|e| anyhow!("{e}"))
 }
 
 async fn workflow_run_change(dir: &Path) -> Result<()> {
@@ -119,7 +120,7 @@ async fn workflow_run_change(dir: &Path) -> Result<()> {
         .await
         .map_err(|e| anyhow!("the change was refused: {e}"))?;
     drop(store);
-    settle().await;
+    settle(dir).await?;
     println!(
         "one workflowRun row changed (revision {rev} -> {})",
         rev + 1
@@ -132,7 +133,7 @@ async fn drop_seed_record(dir: &Path) -> Result<()> {
     db.use_ns("eck").use_db("crm").await?;
     db.query("DELETE crm_seed:current").await?.check()?;
     drop(db);
-    settle().await;
+    settle(dir).await?;
     println!("the seed record is gone");
     Ok(())
 }
@@ -158,7 +159,7 @@ async fn make_view_list(dir: &Path, view: Option<&str>) -> Result<()> {
         .await?
         .check()?;
     drop(db);
-    settle().await;
+    settle(dir).await?;
     println!("the view {view} is of type LIST");
     Ok(())
 }
@@ -170,7 +171,7 @@ async fn stale_state_mark(dir: &Path) -> Result<()> {
         .await
         .map_err(|e| anyhow!("marking the state stale: {e}"))?;
     drop(store);
-    settle().await;
+    settle(dir).await?;
     println!("the state mark is stale");
     Ok(())
 }

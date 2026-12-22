@@ -180,7 +180,7 @@ pub async fn write_records(dir: &Path, plan: &RecordsPlan, auth_mark: Option<Val
         .await?;
     }
     drop(db);
-    tokio::time::sleep(Duration::from_millis(500)).await;
+    crm_store::wait_until_closed(&store_dir(dir)).await?;
     Ok(())
 }
 

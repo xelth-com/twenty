@@ -429,8 +429,9 @@ async fn imported(
             s.set_import_mark(&mark).await.unwrap();
         }
     }
-    // let the dropped engine finish shutting down
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&dir.path().join("store"))
+        .await
+        .unwrap();
     let config = NativeConfig {
         store: dir.path().join("store"),
         definitions: dir.path().join("definitions.json"),
@@ -666,7 +667,9 @@ fn start_up_refuses_by_name_a_store_whose_last_migration_did_not_finish_and_serv
                 .await
                 .unwrap();
             drop(store);
-            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            crm_store::wait_until_closed(&dir.path().join("store"))
+                .await
+                .unwrap();
             let opened = Native::open(&config, LOOPBACK.parse().unwrap()).await;
             if served {
                 opened
