@@ -1,0 +1,86 @@
+{
+  "case": "dims.eckProbe.fCurrency.amountMicros",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fCurrency.amountMicros",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fCurrency.amountMicros",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[8]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fCurrency:{amountMicros:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "-5"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "5"
+            ]
+          },
+          {
+            "totalCount": 209,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "123456789012345680000000000000"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "1.5"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "1000000000000000000000"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "9007199254740992"
+            ]
+          },
+          {
+            "totalCount": 107,
+            "groupByDimensionValues": [
+              "1234560000"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

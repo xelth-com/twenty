@@ -1,0 +1,45 @@
+{
+  "case": "validate.view.notuuid",
+  "caller": "admin (Admin)",
+  "title": "viewId not a UUID",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "View not-a-uuid not found for opportunity",
+    "userMessage": "This view was not found.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], viewId:\"not-a-uuid\") { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "View not-a-uuid not found for opportunity",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This view was not found.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

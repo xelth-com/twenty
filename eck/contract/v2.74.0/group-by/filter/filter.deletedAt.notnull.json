@@ -1,0 +1,35 @@
+{
+  "case": "filter.deletedAt.notnull",
+  "caller": "admin (Admin)",
+  "title": "filter deletedAt is NOT_NULL (soft-deleted records: are there any, are they grouped)",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{deletedAt:{is:NOT_NULL}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": []
+      }
+    }
+  }
+}

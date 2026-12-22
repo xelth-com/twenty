@@ -1,0 +1,78 @@
+{
+  "case": "dims.eckProbe.fArray",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fArray",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fArray",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fArray:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              [
+                "a",
+                "b",
+                "c"
+              ]
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              [
+                ""
+              ]
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              [
+                "x"
+              ]
+            ]
+          },
+          {
+            "totalCount": 212,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              [
+                "a"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

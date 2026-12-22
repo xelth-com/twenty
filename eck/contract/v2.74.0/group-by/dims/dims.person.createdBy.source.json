@@ -1,0 +1,86 @@
+{
+  "case": "dims.person.createdBy.source",
+  "caller": "admin (Admin)",
+  "title": "group person by createdBy.source",
+  "tags": {
+    "part": "dims",
+    "object": "person",
+    "field": "createdBy.source",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[8]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{createdBy:{source:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "totalCount": 311,
+            "groupByDimensionValues": [
+              "EMAIL"
+            ]
+          },
+          {
+            "totalCount": 135,
+            "groupByDimensionValues": [
+              "CALENDAR"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "MANUAL"
+            ]
+          },
+          {
+            "totalCount": 161,
+            "groupByDimensionValues": [
+              "API"
+            ]
+          },
+          {
+            "totalCount": 117,
+            "groupByDimensionValues": [
+              "WEBHOOK"
+            ]
+          },
+          {
+            "totalCount": 66,
+            "groupByDimensionValues": [
+              "SYSTEM"
+            ]
+          },
+          {
+            "totalCount": 123,
+            "groupByDimensionValues": [
+              "WORKFLOW"
+            ]
+          },
+          {
+            "totalCount": 212,
+            "groupByDimensionValues": [
+              "IMPORT"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "case": "aggs.company.employees.minmax",
+  "caller": "admin (Admin)",
+  "title": "company by createdBy.source: min/max/avg/sum of employees (NUMERIC? null column)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate",
+    "object": "company"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[8]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], limit:20) { groupByDimensionValues minEmployees maxEmployees avgEmployees sumEmployees countEmptyEmployees percentageEmptyEmployees } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "WORKFLOW"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 53,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "API"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 55,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "WEBHOOK"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 44,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "MANUAL"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 148,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "CALENDAR"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 64,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "SYSTEM"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 38,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "IMPORT"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 83,
+            "percentageEmptyEmployees": 1
+          },
+          {
+            "groupByDimensionValues": [
+              "EMAIL"
+            ],
+            "minEmployees": null,
+            "maxEmployees": null,
+            "avgEmployees": null,
+            "sumEmployees": null,
+            "countEmptyEmployees": 114,
+            "percentageEmptyEmployees": 1
+          }
+        ]
+      }
+    }
+  }
+}

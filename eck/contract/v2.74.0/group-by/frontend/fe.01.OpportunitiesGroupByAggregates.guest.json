@@ -1,0 +1,94 @@
+{
+  "case": "fe.01.OpportunitiesGroupByAggregates.guest",
+  "caller": "guest (Guest)",
+  "title": "the corpus's OpportunitiesGroupByAggregates (01-navigation.jsonl #114), replayed",
+  "note": "variables as the frontend sent them: {\"filter\":{\"stage\":{\"in\":[\"NEW\",\"SCREENING\",\"MEETING\",\"PROPOSAL\",\"CUSTOMER\"]}},\"groupBy\":{\"stage\":true},\"limit\":5}",
+  "tags": {
+    "part": "frontend",
+    "object": "Opportunities",
+    "kind": "frontend-replay"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "corpusComparison": {
+    "equal": true,
+    "differsAt": []
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "operationName": "OpportunitiesGroupByAggregates",
+    "query": "query OpportunitiesGroupByAggregates($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $viewId: UUID, $limit: Int) {\n  opportunitiesGroupBy(\n    groupBy: $groupBy\n    filter: $filter\n    orderBy: $orderBy\n    viewId: $viewId\n    limit: $limit\n  ) {\n    groupByDimensionValues\n    sumAmountAmountMicros\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {
+        "stage": {
+          "in": [
+            "NEW",
+            "SCREENING",
+            "MEETING",
+            "PROPOSAL",
+            "CUSTOMER"
+          ]
+        }
+      },
+      "groupBy": {
+        "stage": true
+      },
+      "limit": 5
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "sumAmountAmountMicros": 31125000000000,
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "sumAmountAmountMicros": 37800000000000,
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "sumAmountAmountMicros": 16410000000000,
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "sumAmountAmountMicros": 7725000000000,
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "sumAmountAmountMicros": 13110000000000,
+            "__typename": "OpportunityGroupByConnection"
+          }
+        ]
+      }
+    }
+  }
+}

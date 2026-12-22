@@ -1,0 +1,45 @@
+{
+  "case": "records.view.filtered.0",
+  "caller": "admin (Admin)",
+  "title": "viewId of a view with 1 filter(s): Open (LIST)",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "View 01a29e1a-0706-725a-a74d-533ab95c91d8 not found for opportunity",
+    "userMessage": "This view was not found.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], viewId:\"01a29e1a-0706-725a-a74d-533ab95c91d8\", limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "View 01a29e1a-0706-725a-a74d-533ab95c91d8 not found for opportunity",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This view was not found.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

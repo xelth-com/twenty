@@ -1,0 +1,4272 @@
+{
+  "source": "contract/v2.74.0/schema/graphql.graphql (the reference's own declaration; no request sent)",
+  "objects": 48,
+  "fields": [
+    {
+      "field": "agentTurnsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[AgentTurnGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "AgentTurnFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[AgentTurnOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[AgentTurnOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "AgentTurnGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [AgentTurnEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 104,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 17,
+        "countEmpty": 17,
+        "countNotEmpty": 17,
+        "percentageEmpty": 17,
+        "percentageNotEmpty": 17,
+        "min": 7,
+        "max": 7,
+        "avg": 2,
+        "sum": 2
+      },
+      "groupByInput": "AgentTurnGroupByInput",
+      "groupByInputFields": [
+        "createdBy: ActorGroupByInput",
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "thread: InboxThreadGroupByInput"
+      ],
+      "orderByInput": "AgentTurnOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: AgentTurnOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "agentId: OrderByDirection",
+        "status: OrderByDirection",
+        "error: OrderByDirection",
+        "startedAt: OrderByDateGranularityInput",
+        "endedAt: OrderByDateGranularityInput",
+        "modelId: OrderByDirection",
+        "inputTokens: OrderByDirection",
+        "outputTokens: OrderByDirection",
+        "cacheReadTokens: OrderByDirection",
+        "cacheCreationTokens: OrderByDirection",
+        "inputCredits: OrderByDirection",
+        "outputCredits: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "threadId: OrderByDirection",
+        "thread: InboxThreadOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "campaignDeliveriesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CampaignDeliveryGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CampaignDeliveryFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CampaignDeliveryOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CampaignDeliveryOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CampaignDeliveryGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CampaignDeliveryEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 116,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 19,
+        "countEmpty": 19,
+        "countNotEmpty": 19,
+        "percentageEmpty": 19,
+        "percentageNotEmpty": 19,
+        "min": 10,
+        "max": 10
+      },
+      "groupByInput": "CampaignDeliveryGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput"
+      ],
+      "orderByInput": "CampaignDeliveryOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CampaignDeliveryOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "campaignId: OrderByDirection",
+        "personId: OrderByDirection",
+        "recipientEmail: OrderByDirection",
+        "state: OrderByDirection",
+        "skipReason: OrderByDirection",
+        "failureReason: OrderByDirection",
+        "claimToken: OrderByDirection",
+        "claimExpiresAt: OrderByDateGranularityInput",
+        "providerMessageId: OrderByDirection",
+        "sentAt: OrderByDateGranularityInput",
+        "deliveredAt: OrderByDateGranularityInput",
+        "bouncedAt: OrderByDateGranularityInput",
+        "complainedAt: OrderByDateGranularityInput",
+        "rejectedAt: OrderByDateGranularityInput",
+        "renderingFailedAt: OrderByDateGranularityInput",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput"
+      ]
+    },
+    {
+      "field": "messageSuppressionsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageSuppressionGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageSuppressionFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageSuppressionOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageSuppressionOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageSuppressionGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageSuppressionEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 52,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 9,
+        "countEmpty": 9,
+        "countNotEmpty": 9,
+        "percentageEmpty": 9,
+        "percentageNotEmpty": 9,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageSuppressionGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput"
+      ],
+      "orderByInput": "MessageSuppressionOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageSuppressionOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "emailAddress: OrderByDirection",
+        "reason: OrderByDirection",
+        "source: OrderByDirection",
+        "providerEventId: OrderByDirection",
+        "unsubscribeTopicId: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput"
+      ]
+    },
+    {
+      "field": "attachmentsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[AttachmentGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "AttachmentFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[AttachmentOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[AttachmentOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "AttachmentGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [AttachmentEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 147,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 28,
+        "countEmpty": 28,
+        "countNotEmpty": 28,
+        "percentageEmpty": 28,
+        "percentageNotEmpty": 28,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "AttachmentGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "name: Boolean",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "targetTask: TaskGroupByInput",
+        "targetNote: NoteGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput",
+        "targetDashboard: DashboardGroupByInput",
+        "targetMessage: MessageGroupByInput",
+        "targetRocket: RocketGroupByInput",
+        "targetPet: PetGroupByInput",
+        "targetSurveyResult: SurveyResultGroupByInput",
+        "targetEmploymentHistory: EmploymentHistoryGroupByInput",
+        "targetPetCareAgreement: PetCareAgreementGroupByInput",
+        "targetEckProbe: EckProbeGroupByInput",
+        "targetDevice: DeviceGroupByInput",
+        "targetEckProbeReq: EckProbeReqGroupByInput",
+        "targetInboxThread: InboxThreadGroupByInput"
+      ],
+      "orderByInput": "AttachmentOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: AttachmentOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "name: OrderByDirection",
+        "file: OrderByDirection",
+        "fullPath: OrderByDirection",
+        "fileCategory: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "targetTaskId: OrderByDirection",
+        "targetTask: TaskOrderByWithGroupByInput",
+        "targetNoteId: OrderByDirection",
+        "targetNote: NoteOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput",
+        "targetDashboardId: OrderByDirection",
+        "targetDashboard: DashboardOrderByWithGroupByInput",
+        "targetMessageId: OrderByDirection",
+        "targetMessage: MessageOrderByWithGroupByInput",
+        "targetRocketId: OrderByDirection",
+        "targetRocket: RocketOrderByWithGroupByInput",
+        "targetPetId: OrderByDirection",
+        "targetPet: PetOrderByWithGroupByInput",
+        "targetSurveyResultId: OrderByDirection",
+        "targetSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "targetEmploymentHistoryId: OrderByDirection",
+        "targetEmploymentHistory: EmploymentHistoryOrderByWithGroupByInput",
+        "targetPetCareAgreementId: OrderByDirection",
+        "targetPetCareAgreement: PetCareAgreementOrderByWithGroupByInput",
+        "targetEckProbeId: OrderByDirection",
+        "targetEckProbe: EckProbeOrderByWithGroupByInput",
+        "targetDeviceId: OrderByDirection",
+        "targetDevice: DeviceOrderByWithGroupByInput",
+        "targetEckProbeReqId: OrderByDirection",
+        "targetEckProbeReq: EckProbeReqOrderByWithGroupByInput",
+        "targetInboxThreadId: OrderByDirection",
+        "targetInboxThread: InboxThreadOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "blocklistsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[BlocklistGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "BlocklistFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[BlocklistOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[BlocklistOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "BlocklistGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [BlocklistEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 57,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 10,
+        "countEmpty": 10,
+        "countNotEmpty": 10,
+        "percentageEmpty": 10,
+        "percentageNotEmpty": 10,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "BlocklistGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "handle: Boolean",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "BlocklistOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: BlocklistOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "handle: OrderByDirection",
+        "scope: OrderByDirection",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "calendarChannelEventAssociationsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CalendarChannelEventAssociationGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CalendarChannelEventAssociationFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CalendarChannelEventAssociationOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CalendarChannelEventAssociationOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CalendarChannelEventAssociationGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CalendarChannelEventAssociationEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 67,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 12,
+        "countEmpty": 12,
+        "countNotEmpty": 12,
+        "percentageEmpty": 12,
+        "percentageNotEmpty": 12,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "CalendarChannelEventAssociationGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "eventExternalId: Boolean",
+        "recurringEventExternalId: Boolean",
+        "calendarChannelId: Boolean",
+        "calendarEvent: CalendarEventGroupByInput",
+        "handle: Boolean",
+        "accountOwner: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "CalendarChannelEventAssociationOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CalendarChannelEventAssociationOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "eventExternalId: OrderByDirection",
+        "recurringEventExternalId: OrderByDirection",
+        "calendarChannelId: OrderByDirection",
+        "calendarEventId: OrderByDirection",
+        "calendarEvent: CalendarEventOrderByWithGroupByInput",
+        "handle: OrderByDirection",
+        "accountOwnerId: OrderByDirection",
+        "accountOwner: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "calendarEventParticipantsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CalendarEventParticipantGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CalendarEventParticipantFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CalendarEventParticipantOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CalendarEventParticipantOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CalendarEventParticipantGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CalendarEventParticipantEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 69,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 12,
+        "countEmpty": 12,
+        "countNotEmpty": 12,
+        "percentageEmpty": 12,
+        "percentageNotEmpty": 12,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "CalendarEventParticipantGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "handle: Boolean",
+        "displayName: Boolean",
+        "isOrganizer: Boolean",
+        "responseStatus: Boolean",
+        "calendarEvent: CalendarEventGroupByInput",
+        "person: PersonGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "CalendarEventParticipantOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CalendarEventParticipantOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "handle: OrderByDirection",
+        "displayName: OrderByDirection",
+        "isOrganizer: OrderByDirection",
+        "responseStatus: OrderByDirection",
+        "calendarEventId: OrderByDirection",
+        "calendarEvent: CalendarEventOrderByWithGroupByInput",
+        "personId: OrderByDirection",
+        "person: PersonOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "calendarEventsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CalendarEventGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CalendarEventFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CalendarEventOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CalendarEventOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CalendarEventGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CalendarEventEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 119,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 20,
+        "countEmpty": 20,
+        "countNotEmpty": 20,
+        "percentageEmpty": 20,
+        "percentageNotEmpty": 20,
+        "min": 7,
+        "max": 7
+      },
+      "groupByInput": "CalendarEventGroupByInput",
+      "groupByInputFields": [
+        "endsAt: GroupByDateGranularityInput",
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "title: Boolean",
+        "isCanceled: Boolean",
+        "isFullDay: Boolean",
+        "startsAt: GroupByDateGranularityInput",
+        "externalCreatedAt: GroupByDateGranularityInput",
+        "externalUpdatedAt: GroupByDateGranularityInput",
+        "description: Boolean",
+        "location: Boolean",
+        "iCalUid: Boolean",
+        "conferenceSolution: Boolean",
+        "conferenceLink: LinksGroupByInput"
+      ],
+      "orderByInput": "CalendarEventOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CalendarEventOrderByWithGroupByAggregateInput",
+        "endsAt: OrderByDateGranularityInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "title: OrderByDirection",
+        "isCanceled: OrderByDirection",
+        "isFullDay: OrderByDirection",
+        "startsAt: OrderByDateGranularityInput",
+        "externalCreatedAt: OrderByDateGranularityInput",
+        "externalUpdatedAt: OrderByDateGranularityInput",
+        "description: OrderByDirection",
+        "location: OrderByDirection",
+        "iCalUid: OrderByDirection",
+        "conferenceSolution: OrderByDirection",
+        "conferenceLink: LinksOrderByInput"
+      ]
+    },
+    {
+      "field": "calendarEventTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CalendarEventTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CalendarEventTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CalendarEventTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CalendarEventTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CalendarEventTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CalendarEventTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 76,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 13,
+        "countEmpty": 13,
+        "countNotEmpty": 13,
+        "percentageEmpty": 13,
+        "percentageNotEmpty": 13,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "CalendarEventTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "calendarEvent: CalendarEventGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput"
+      ],
+      "orderByInput": "CalendarEventTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CalendarEventTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "isAutomaticallyAssigned: OrderByDirection",
+        "isManuallyAssigned: OrderByDirection",
+        "calendarEventId: OrderByDirection",
+        "calendarEvent: CalendarEventOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "callRecordingsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CallRecordingGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CallRecordingFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CallRecordingOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CallRecordingOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CallRecordingGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CallRecordingEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 111,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 20,
+        "countEmpty": 20,
+        "countNotEmpty": 20,
+        "percentageEmpty": 20,
+        "percentageNotEmpty": 20,
+        "min": 5,
+        "max": 5
+      },
+      "groupByInput": "CallRecordingGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "title: Boolean",
+        "status: Boolean",
+        "recordingRequestStatus: Boolean",
+        "applicationId: Boolean",
+        "externalBotId: Boolean",
+        "externalRecordingId: Boolean",
+        "startedAt: GroupByDateGranularityInput",
+        "endedAt: GroupByDateGranularityInput",
+        "summary: RichTextGroupByInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "calendarEvent: CalendarEventGroupByInput",
+        "call: CallGroupByInput"
+      ],
+      "orderByInput": "CallRecordingOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CallRecordingOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "title: OrderByDirection",
+        "status: OrderByDirection",
+        "recordingRequestStatus: OrderByDirection",
+        "applicationId: OrderByDirection",
+        "externalBotId: OrderByDirection",
+        "externalRecordingId: OrderByDirection",
+        "startedAt: OrderByDateGranularityInput",
+        "endedAt: OrderByDateGranularityInput",
+        "video: OrderByDirection",
+        "audio: OrderByDirection",
+        "transcript: OrderByDirection",
+        "summary: RichTextOrderByInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "calendarEventId: OrderByDirection",
+        "calendarEvent: CalendarEventOrderByWithGroupByInput",
+        "callId: OrderByDirection",
+        "call: CallOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "companiesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CompanyGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CompanyFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CompanyOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CompanyOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CompanyGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CompanyEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 107,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 18,
+        "countEmpty": 18,
+        "countNotEmpty": 18,
+        "percentageEmpty": 18,
+        "percentageNotEmpty": 18,
+        "min": 5,
+        "max": 5,
+        "sum": 2,
+        "avg": 2
+      },
+      "groupByInput": "CompanyGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "name: Boolean",
+        "domainName: LinksGroupByInput",
+        "address: AddressGroupByInput",
+        "linkedinLink: LinksGroupByInput",
+        "annualRevenue: CurrencyGroupByInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "accountOwner: WorkspaceMemberGroupByInput",
+        "employees: Boolean",
+        "tagline: Boolean",
+        "introVideo: LinksGroupByInput",
+        "workPolicy: Boolean",
+        "visaSponsorship: Boolean"
+      ],
+      "orderByInput": "CompanyOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CompanyOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "name: OrderByDirection",
+        "domainName: LinksOrderByInput",
+        "address: AddressOrderByInput",
+        "linkedinLink: LinksOrderByInput",
+        "annualRevenue: CurrencyOrderByInput",
+        "position: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "accountOwnerId: OrderByDirection",
+        "accountOwner: WorkspaceMemberOrderByWithGroupByInput",
+        "employees: OrderByDirection",
+        "tagline: OrderByDirection",
+        "introVideo: LinksOrderByInput",
+        "workPolicy: OrderByDirection",
+        "visaSponsorship: OrderByDirection"
+      ]
+    },
+    {
+      "field": "dashboardsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[DashboardGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "DashboardFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[DashboardOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[DashboardOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "DashboardGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [DashboardEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 57,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 10,
+        "countEmpty": 10,
+        "countNotEmpty": 10,
+        "percentageEmpty": 10,
+        "percentageNotEmpty": 10,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "DashboardGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "title: Boolean",
+        "pageLayoutId: Boolean",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput"
+      ],
+      "orderByInput": "DashboardOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: DashboardOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "title: OrderByDirection",
+        "position: OrderByDirection",
+        "pageLayoutId: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection"
+      ]
+    },
+    {
+      "field": "messageCampaignsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageCampaignGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageCampaignFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageCampaignOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageCampaignOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageCampaignGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageCampaignEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 181,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 26,
+        "countEmpty": 26,
+        "countNotEmpty": 26,
+        "percentageEmpty": 26,
+        "percentageNotEmpty": 26,
+        "min": 15,
+        "max": 15,
+        "avg": 10,
+        "sum": 10
+      },
+      "groupByInput": "MessageCampaignGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "name: Boolean",
+        "subject: Boolean",
+        "bodyTemplate: Boolean",
+        "fromAddress: EmailsGroupByInput",
+        "status: Boolean",
+        "scheduledAt: GroupByDateGranularityInput",
+        "sentAt: GroupByDateGranularityInput",
+        "sentCount: Boolean",
+        "deliveredCount: Boolean",
+        "failedCount: Boolean",
+        "bouncedCount: Boolean",
+        "complainedCount: Boolean",
+        "skippedCount: Boolean",
+        "uniqueClickCount: Boolean",
+        "clickRate: Boolean",
+        "uniqueOpenCount: Boolean",
+        "openRate: Boolean",
+        "unsubscribeTopicId: Boolean",
+        "list: MessageListGroupByInput"
+      ],
+      "orderByInput": "MessageCampaignOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageCampaignOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "name: OrderByDirection",
+        "subject: OrderByDirection",
+        "bodyTemplate: OrderByDirection",
+        "fromAddress: EmailsOrderByInput",
+        "status: OrderByDirection",
+        "scheduledAt: OrderByDateGranularityInput",
+        "sentAt: OrderByDateGranularityInput",
+        "sentCount: OrderByDirection",
+        "deliveredCount: OrderByDirection",
+        "failedCount: OrderByDirection",
+        "bouncedCount: OrderByDirection",
+        "complainedCount: OrderByDirection",
+        "skippedCount: OrderByDirection",
+        "uniqueClickCount: OrderByDirection",
+        "clickRate: OrderByDirection",
+        "uniqueOpenCount: OrderByDirection",
+        "openRate: OrderByDirection",
+        "unsubscribeTopicId: OrderByDirection",
+        "listId: OrderByDirection",
+        "list: MessageListOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messageListsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageListGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageListFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageListOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageListOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageListGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageListEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 57,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 10,
+        "countEmpty": 10,
+        "countNotEmpty": 10,
+        "percentageEmpty": 10,
+        "percentageNotEmpty": 10,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageListGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "name: Boolean",
+        "description: Boolean"
+      ],
+      "orderByInput": "MessageListOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageListOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "name: OrderByDirection",
+        "description: OrderByDirection",
+        "searchVector: OrderByDirection"
+      ]
+    },
+    {
+      "field": "messageListMembersGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageListMemberGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageListMemberFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageListMemberOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageListMemberOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageListMemberGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageListMemberEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 47,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 8,
+        "countEmpty": 8,
+        "countNotEmpty": 8,
+        "percentageEmpty": 8,
+        "percentageNotEmpty": 8,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageListMemberGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "list: MessageListGroupByInput",
+        "person: PersonGroupByInput"
+      ],
+      "orderByInput": "MessageListMemberOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageListMemberOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "listId: OrderByDirection",
+        "list: MessageListOrderByWithGroupByInput",
+        "personId: OrderByDirection",
+        "person: PersonOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messageChannelMessageAssociationsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageChannelMessageAssociationGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageChannelMessageAssociationFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageChannelMessageAssociationOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageChannelMessageAssociationOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageChannelMessageAssociationGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageChannelMessageAssociationEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 72,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 13,
+        "countEmpty": 13,
+        "countNotEmpty": 13,
+        "percentageEmpty": 13,
+        "percentageNotEmpty": 13,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageChannelMessageAssociationGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "messageExternalId: Boolean",
+        "messageThreadExternalId: Boolean",
+        "direction: Boolean",
+        "messageChannelId: Boolean",
+        "message: MessageGroupByInput",
+        "messageThread: MessageThreadGroupByInput",
+        "handle: Boolean",
+        "accountOwner: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "MessageChannelMessageAssociationOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageChannelMessageAssociationOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "messageExternalId: OrderByDirection",
+        "messageThreadExternalId: OrderByDirection",
+        "direction: OrderByDirection",
+        "messageChannelId: OrderByDirection",
+        "messageId: OrderByDirection",
+        "message: MessageOrderByWithGroupByInput",
+        "messageThreadId: OrderByDirection",
+        "messageThread: MessageThreadOrderByWithGroupByInput",
+        "handle: OrderByDirection",
+        "accountOwnerId: OrderByDirection",
+        "accountOwner: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "inboxThreadTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxThreadTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxThreadTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxThreadTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxThreadTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxThreadTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxThreadTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 82,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 15,
+        "countEmpty": 15,
+        "countNotEmpty": 15,
+        "percentageEmpty": 15,
+        "percentageNotEmpty": 15,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "InboxThreadTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "thread: InboxThreadGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput",
+        "targetRocket: RocketGroupByInput",
+        "targetPet: PetGroupByInput",
+        "targetSurveyResult: SurveyResultGroupByInput",
+        "targetEmploymentHistory: EmploymentHistoryGroupByInput",
+        "targetPetCareAgreement: PetCareAgreementGroupByInput",
+        "targetEckProbe: EckProbeGroupByInput",
+        "targetDevice: DeviceGroupByInput",
+        "targetEckProbeReq: EckProbeReqGroupByInput"
+      ],
+      "orderByInput": "InboxThreadTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxThreadTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "threadId: OrderByDirection",
+        "thread: InboxThreadOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput",
+        "targetRocketId: OrderByDirection",
+        "targetRocket: RocketOrderByWithGroupByInput",
+        "targetPetId: OrderByDirection",
+        "targetPet: PetOrderByWithGroupByInput",
+        "targetSurveyResultId: OrderByDirection",
+        "targetSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "targetEmploymentHistoryId: OrderByDirection",
+        "targetEmploymentHistory: EmploymentHistoryOrderByWithGroupByInput",
+        "targetPetCareAgreementId: OrderByDirection",
+        "targetPetCareAgreement: PetCareAgreementOrderByWithGroupByInput",
+        "targetEckProbeId: OrderByDirection",
+        "targetEckProbe: EckProbeOrderByWithGroupByInput",
+        "targetDeviceId: OrderByDirection",
+        "targetDevice: DeviceOrderByWithGroupByInput",
+        "targetEckProbeReqId: OrderByDirection",
+        "targetEckProbeReq: EckProbeReqOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messageChannelMessageAssociationMessageFoldersGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageChannelMessageAssociationMessageFolderGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageChannelMessageAssociationMessageFolderFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageChannelMessageAssociationMessageFolderOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageChannelMessageAssociationMessageFolderOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageChannelMessageAssociationMessageFolderGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageChannelMessageAssociationMessageFolderEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 52,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 9,
+        "countEmpty": 9,
+        "countNotEmpty": 9,
+        "percentageEmpty": 9,
+        "percentageNotEmpty": 9,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageChannelMessageAssociationMessageFolderGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "messageFolderId: Boolean",
+        "messageChannelMessageAssociation: MessageChannelMessageAssociationGroupByInput"
+      ],
+      "orderByInput": "MessageChannelMessageAssociationMessageFolderOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageChannelMessageAssociationMessageFolderOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "messageFolderId: OrderByDirection",
+        "messageChannelMessageAssociationId: OrderByDirection",
+        "messageChannelMessageAssociation: MessageChannelMessageAssociationOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messageParticipantsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageParticipantGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageParticipantFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageParticipantOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageParticipantOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageParticipantGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageParticipantEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 62,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 11,
+        "countEmpty": 11,
+        "countNotEmpty": 11,
+        "percentageEmpty": 11,
+        "percentageNotEmpty": 11,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageParticipantGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "role: Boolean",
+        "handle: Boolean",
+        "displayName: Boolean",
+        "messageCampaign: MessageCampaignGroupByInput",
+        "message: MessageGroupByInput",
+        "person: PersonGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "MessageParticipantOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageParticipantOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "role: OrderByDirection",
+        "handle: OrderByDirection",
+        "displayName: OrderByDirection",
+        "messageCampaignId: OrderByDirection",
+        "messageCampaign: MessageCampaignOrderByWithGroupByInput",
+        "messageId: OrderByDirection",
+        "message: MessageOrderByWithGroupByInput",
+        "personId: OrderByDirection",
+        "person: PersonOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messageThreadsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageThreadGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageThreadFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageThreadOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageThreadOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageThreadGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageThreadEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 52,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 9,
+        "countEmpty": 9,
+        "countNotEmpty": 9,
+        "percentageEmpty": 9,
+        "percentageNotEmpty": 9,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageThreadGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "subject: Boolean"
+      ],
+      "orderByInput": "MessageThreadOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageThreadOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "subject: OrderByDirection"
+      ]
+    },
+    {
+      "field": "messageThreadTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageThreadTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageThreadTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageThreadTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageThreadTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageThreadTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageThreadTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 76,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 13,
+        "countEmpty": 13,
+        "countNotEmpty": 13,
+        "percentageEmpty": 13,
+        "percentageNotEmpty": 13,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "MessageThreadTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "messageThread: MessageThreadGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput"
+      ],
+      "orderByInput": "MessageThreadTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageThreadTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "isAutomaticallyAssigned: OrderByDirection",
+        "isManuallyAssigned: OrderByDirection",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "messageThreadId: OrderByDirection",
+        "messageThread: MessageThreadOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "messagesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[MessageGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "MessageFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[MessageOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[MessageOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "MessageGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [MessageEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 83,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 14,
+        "countEmpty": 14,
+        "countNotEmpty": 14,
+        "percentageEmpty": 14,
+        "percentageNotEmpty": 14,
+        "min": 4,
+        "max": 4
+      },
+      "groupByInput": "MessageGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "headerMessageId: Boolean",
+        "subject: Boolean",
+        "text: Boolean",
+        "receivedAt: GroupByDateGranularityInput",
+        "isDraft: Boolean",
+        "messageCampaign: MessageCampaignGroupByInput",
+        "messageThread: MessageThreadGroupByInput",
+        "isEdited: Boolean"
+      ],
+      "orderByInput": "MessageOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: MessageOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "headerMessageId: OrderByDirection",
+        "subject: OrderByDirection",
+        "text: OrderByDirection",
+        "receivedAt: OrderByDateGranularityInput",
+        "isDraft: OrderByDirection",
+        "messageCampaignId: OrderByDirection",
+        "messageCampaign: MessageCampaignOrderByWithGroupByInput",
+        "messageThreadId: OrderByDirection",
+        "messageThread: MessageThreadOrderByWithGroupByInput",
+        "isEdited: OrderByDirection"
+      ]
+    },
+    {
+      "field": "notesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[NoteGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "NoteFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[NoteOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[NoteOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "NoteGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [NoteEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 57,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 10,
+        "countEmpty": 10,
+        "countNotEmpty": 10,
+        "percentageEmpty": 10,
+        "percentageNotEmpty": 10,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "NoteGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "title: Boolean",
+        "bodyV2: RichTextGroupByInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput"
+      ],
+      "orderByInput": "NoteOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: NoteOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "title: OrderByDirection",
+        "bodyV2: RichTextOrderByInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection"
+      ]
+    },
+    {
+      "field": "noteTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[NoteTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "NoteTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[NoteTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[NoteTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "NoteTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [NoteTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 102,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 19,
+        "countEmpty": 19,
+        "countNotEmpty": 19,
+        "percentageEmpty": 19,
+        "percentageNotEmpty": 19,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "NoteTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "note: NoteGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput",
+        "targetRocket: RocketGroupByInput",
+        "targetPet: PetGroupByInput",
+        "targetSurveyResult: SurveyResultGroupByInput",
+        "targetEmploymentHistory: EmploymentHistoryGroupByInput",
+        "targetPetCareAgreement: PetCareAgreementGroupByInput",
+        "targetEckProbe: EckProbeGroupByInput",
+        "targetDevice: DeviceGroupByInput",
+        "targetEckProbeReq: EckProbeReqGroupByInput"
+      ],
+      "orderByInput": "NoteTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: NoteTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "noteId: OrderByDirection",
+        "note: NoteOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput",
+        "targetRocketId: OrderByDirection",
+        "targetRocket: RocketOrderByWithGroupByInput",
+        "targetPetId: OrderByDirection",
+        "targetPet: PetOrderByWithGroupByInput",
+        "targetSurveyResultId: OrderByDirection",
+        "targetSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "targetEmploymentHistoryId: OrderByDirection",
+        "targetEmploymentHistory: EmploymentHistoryOrderByWithGroupByInput",
+        "targetPetCareAgreementId: OrderByDirection",
+        "targetPetCareAgreement: PetCareAgreementOrderByWithGroupByInput",
+        "targetEckProbeId: OrderByDirection",
+        "targetEckProbe: EckProbeOrderByWithGroupByInput",
+        "targetDeviceId: OrderByDirection",
+        "targetDevice: DeviceOrderByWithGroupByInput",
+        "targetEckProbeReqId: OrderByDirection",
+        "targetEckProbeReq: EckProbeReqOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "opportunitiesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[OpportunityGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "OpportunityFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[OpportunityOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[OpportunityOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "OpportunityGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [OpportunityEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 73,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 12,
+        "countEmpty": 12,
+        "countNotEmpty": 12,
+        "percentageEmpty": 12,
+        "percentageNotEmpty": 12,
+        "min": 5,
+        "max": 5,
+        "sum": 1,
+        "avg": 1
+      },
+      "groupByInput": "OpportunityGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "name: Boolean",
+        "amount: CurrencyGroupByInput",
+        "closeDate: GroupByDateGranularityInput",
+        "stage: Boolean",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "company: CompanyGroupByInput",
+        "pointOfContact: PersonGroupByInput",
+        "owner: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "OpportunityOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: OpportunityOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "name: OrderByDirection",
+        "amount: CurrencyOrderByInput",
+        "closeDate: OrderByDateGranularityInput",
+        "stage: OrderByDirection",
+        "position: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "companyId: OrderByDirection",
+        "company: CompanyOrderByWithGroupByInput",
+        "pointOfContactId: OrderByDirection",
+        "pointOfContact: PersonOrderByWithGroupByInput",
+        "ownerId: OrderByDirection",
+        "owner: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "peopleGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[PersonGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "PersonFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[PersonOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[PersonOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "PersonGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [PersonEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 105,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 19,
+        "countEmpty": 19,
+        "countNotEmpty": 19,
+        "percentageEmpty": 19,
+        "percentageNotEmpty": 19,
+        "min": 4,
+        "max": 4,
+        "avg": 1
+      },
+      "groupByInput": "PersonGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "name: FullNameGroupByInput",
+        "emails: EmailsGroupByInput",
+        "linkedinLink: LinksGroupByInput",
+        "jobTitle: Boolean",
+        "phones: PhonesGroupByInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "company: CompanyGroupByInput",
+        "intro: Boolean",
+        "whatsapp: PhonesGroupByInput",
+        "workPreference: Boolean",
+        "performanceRating: Boolean"
+      ],
+      "orderByInput": "PersonOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: PersonOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "name: FullNameOrderByInput",
+        "emails: EmailsOrderByInput",
+        "linkedinLink: LinksOrderByInput",
+        "jobTitle: OrderByDirection",
+        "phones: PhonesOrderByInput",
+        "avatarUrl: OrderByDirection",
+        "avatarFile: OrderByDirection",
+        "position: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "companyId: OrderByDirection",
+        "company: CompanyOrderByWithGroupByInput",
+        "intro: OrderByDirection",
+        "whatsapp: PhonesOrderByInput",
+        "workPreference: OrderByDirection",
+        "performanceRating: OrderByDirection"
+      ]
+    },
+    {
+      "field": "shortLinksGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[ShortLinkGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "ShortLinkFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[ShortLinkOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[ShortLinkOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "ShortLinkGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [ShortLinkEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 62,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 11,
+        "countEmpty": 11,
+        "countNotEmpty": 11,
+        "percentageEmpty": 11,
+        "percentageNotEmpty": 11,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "ShortLinkGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput"
+      ],
+      "orderByInput": "ShortLinkOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: ShortLinkOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "authoredTemplateUrl: OrderByDirection",
+        "resolvedDestinationUrl: OrderByDirection",
+        "templateAndResolvedUrlHash: OrderByDirection"
+      ]
+    },
+    {
+      "field": "tasksGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[TaskGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "TaskFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[TaskOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[TaskOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "TaskGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [TaskEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 69,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 12,
+        "countEmpty": 12,
+        "countNotEmpty": 12,
+        "percentageEmpty": 12,
+        "percentageNotEmpty": 12,
+        "min": 4,
+        "max": 4
+      },
+      "groupByInput": "TaskGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "title: Boolean",
+        "bodyV2: RichTextGroupByInput",
+        "dueAt: GroupByDateGranularityInput",
+        "status: Boolean",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "assignee: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "TaskOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: TaskOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "title: OrderByDirection",
+        "bodyV2: RichTextOrderByInput",
+        "dueAt: OrderByDateGranularityInput",
+        "status: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "assigneeId: OrderByDirection",
+        "assignee: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "taskTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[TaskTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "TaskTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[TaskTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[TaskTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "TaskTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [TaskTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 102,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 19,
+        "countEmpty": 19,
+        "countNotEmpty": 19,
+        "percentageEmpty": 19,
+        "percentageNotEmpty": 19,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "TaskTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "task: TaskGroupByInput",
+        "targetRocket: RocketGroupByInput",
+        "targetPet: PetGroupByInput",
+        "targetSurveyResult: SurveyResultGroupByInput",
+        "targetEmploymentHistory: EmploymentHistoryGroupByInput",
+        "targetPetCareAgreement: PetCareAgreementGroupByInput",
+        "targetEckProbe: EckProbeGroupByInput",
+        "targetDevice: DeviceGroupByInput",
+        "targetEckProbeReq: EckProbeReqGroupByInput"
+      ],
+      "orderByInput": "TaskTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: TaskTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "taskId: OrderByDirection",
+        "task: TaskOrderByWithGroupByInput",
+        "targetRocketId: OrderByDirection",
+        "targetRocket: RocketOrderByWithGroupByInput",
+        "targetPetId: OrderByDirection",
+        "targetPet: PetOrderByWithGroupByInput",
+        "targetSurveyResultId: OrderByDirection",
+        "targetSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "targetEmploymentHistoryId: OrderByDirection",
+        "targetEmploymentHistory: EmploymentHistoryOrderByWithGroupByInput",
+        "targetPetCareAgreementId: OrderByDirection",
+        "targetPetCareAgreement: PetCareAgreementOrderByWithGroupByInput",
+        "targetEckProbeId: OrderByDirection",
+        "targetEckProbe: EckProbeOrderByWithGroupByInput",
+        "targetDeviceId: OrderByDirection",
+        "targetDevice: DeviceOrderByWithGroupByInput",
+        "targetEckProbeReqId: OrderByDirection",
+        "targetEckProbeReq: EckProbeReqOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "timelineActivitiesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[TimelineActivityGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "TimelineActivityFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[TimelineActivityOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[TimelineActivityOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "TimelineActivityGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [TimelineActivityEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 169,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 32,
+        "countEmpty": 32,
+        "countNotEmpty": 32,
+        "percentageEmpty": 32,
+        "percentageNotEmpty": 32,
+        "min": 4,
+        "max": 4
+      },
+      "groupByInput": "TimelineActivityGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "happensAt: GroupByDateGranularityInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetDashboard: DashboardGroupByInput",
+        "targetMessageCampaign: MessageCampaignGroupByInput",
+        "targetMessageList: MessageListGroupByInput",
+        "targetNote: NoteGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetTask: TaskGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput",
+        "targetWorkflowRun: WorkflowRunGroupByInput",
+        "targetRocket: RocketGroupByInput",
+        "targetPet: PetGroupByInput",
+        "targetSurveyResult: SurveyResultGroupByInput",
+        "targetEmploymentHistory: EmploymentHistoryGroupByInput",
+        "targetPetCareAgreement: PetCareAgreementGroupByInput",
+        "targetEckProbe: EckProbeGroupByInput",
+        "targetDevice: DeviceGroupByInput",
+        "targetEckProbeReq: EckProbeReqGroupByInput"
+      ],
+      "orderByInput": "TimelineActivityOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: TimelineActivityOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "happensAt: OrderByDateGranularityInput",
+        "timelineActivityTypeId: OrderByDirection",
+        "timelineActivityTypeSnapshot: OrderByDirection",
+        "properties: OrderByDirection",
+        "linkedRecordCachedName: OrderByDirection",
+        "linkedRecordId: OrderByDirection",
+        "linkedObjectMetadataId: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetDashboardId: OrderByDirection",
+        "targetDashboard: DashboardOrderByWithGroupByInput",
+        "targetMessageCampaignId: OrderByDirection",
+        "targetMessageCampaign: MessageCampaignOrderByWithGroupByInput",
+        "targetMessageListId: OrderByDirection",
+        "targetMessageList: MessageListOrderByWithGroupByInput",
+        "targetNoteId: OrderByDirection",
+        "targetNote: NoteOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetTaskId: OrderByDirection",
+        "targetTask: TaskOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput",
+        "targetWorkflowRunId: OrderByDirection",
+        "targetWorkflowRun: WorkflowRunOrderByWithGroupByInput",
+        "targetRocketId: OrderByDirection",
+        "targetRocket: RocketOrderByWithGroupByInput",
+        "targetPetId: OrderByDirection",
+        "targetPet: PetOrderByWithGroupByInput",
+        "targetSurveyResultId: OrderByDirection",
+        "targetSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "targetEmploymentHistoryId: OrderByDirection",
+        "targetEmploymentHistory: EmploymentHistoryOrderByWithGroupByInput",
+        "targetPetCareAgreementId: OrderByDirection",
+        "targetPetCareAgreement: PetCareAgreementOrderByWithGroupByInput",
+        "targetEckProbeId: OrderByDirection",
+        "targetEckProbe: EckProbeOrderByWithGroupByInput",
+        "targetDeviceId: OrderByDirection",
+        "targetDevice: DeviceOrderByWithGroupByInput",
+        "targetEckProbeReqId: OrderByDirection",
+        "targetEckProbeReq: EckProbeReqOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "workflowRunsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[WorkflowRunGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "WorkflowRunFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[WorkflowRunOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[WorkflowRunOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "WorkflowRunGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [WorkflowRunEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 98,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 17,
+        "countEmpty": 17,
+        "countNotEmpty": 17,
+        "percentageEmpty": 17,
+        "percentageNotEmpty": 17,
+        "min": 6,
+        "max": 6
+      },
+      "groupByInput": "WorkflowRunGroupByInput",
+      "groupByInputFields": [
+        "updatedAt: GroupByDateGranularityInput",
+        "createdAt: GroupByDateGranularityInput",
+        "name: Boolean",
+        "enqueuedAt: GroupByDateGranularityInput",
+        "startedAt: GroupByDateGranularityInput",
+        "endedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "coreWorkflowId: Boolean",
+        "status: Boolean"
+      ],
+      "orderByInput": "WorkflowRunOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: WorkflowRunOrderByWithGroupByAggregateInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "name: OrderByDirection",
+        "enqueuedAt: OrderByDateGranularityInput",
+        "startedAt: OrderByDateGranularityInput",
+        "endedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "state: OrderByDirection",
+        "stepLogs: OrderByDirection",
+        "coreWorkflowId: OrderByDirection",
+        "coreWorkflowVersionId: OrderByDirection",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "status: OrderByDirection"
+      ]
+    },
+    {
+      "field": "workspaceMembersGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[WorkspaceMemberGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "WorkspaceMemberFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[WorkspaceMemberOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[WorkspaceMemberOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "WorkspaceMemberGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [WorkspaceMemberEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 121,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 22,
+        "countEmpty": 22,
+        "countNotEmpty": 22,
+        "percentageEmpty": 22,
+        "percentageNotEmpty": 22,
+        "min": 4,
+        "max": 4,
+        "avg": 1,
+        "sum": 1
+      },
+      "groupByInput": "WorkspaceMemberGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "name: FullNameGroupByInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput"
+      ],
+      "orderByInput": "WorkspaceMemberOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: WorkspaceMemberOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "name: FullNameOrderByInput",
+        "colorScheme: OrderByDirection",
+        "uiScale: OrderByDirection",
+        "openRecordIn: OrderByDirection",
+        "locale: OrderByDirection",
+        "avatarUrl: OrderByDirection",
+        "userEmail: OrderByDirection",
+        "jobTitle: OrderByDirection",
+        "calendarStartDay: OrderByDirection",
+        "userId: OrderByDirection",
+        "timeZone: OrderByDirection",
+        "dateFormat: OrderByDirection",
+        "timeFormat: OrderByDirection",
+        "numberFormat: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput"
+      ]
+    },
+    {
+      "field": "rocketsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[RocketGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "RocketFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[RocketOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[RocketOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "RocketGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [RocketEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 52,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 9,
+        "countEmpty": 9,
+        "countNotEmpty": 9,
+        "percentageEmpty": 9,
+        "percentageNotEmpty": 9,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "RocketGroupByInput",
+      "groupByInputFields": [
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "helpedPets: PetGroupByInput"
+      ],
+      "orderByInput": "RocketOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: RocketOrderByWithGroupByAggregateInput",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "helpedPetsId: OrderByDirection",
+        "helpedPets: PetOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "petsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[PetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "PetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[PetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[PetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "PetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [PetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 167,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 29,
+        "countEmpty": 29,
+        "countNotEmpty": 29,
+        "percentageEmpty": 29,
+        "percentageNotEmpty": 29,
+        "min": 7,
+        "max": 7,
+        "avg": 3,
+        "sum": 2
+      },
+      "groupByInput": "PetGroupByInput",
+      "groupByInputFields": [
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "species: Boolean",
+        "traits: Boolean",
+        "comments: Boolean",
+        "age: Boolean",
+        "location: AddressGroupByInput",
+        "vetPhone: PhonesGroupByInput",
+        "vetEmail: EmailsGroupByInput",
+        "birthday: GroupByDateGranularityInput",
+        "isGoodWithKids: Boolean",
+        "pictures: LinksGroupByInput",
+        "averageCostOfKibblePerMonth: CurrencyGroupByInput",
+        "makesOwnerThinkOf: FullNameGroupByInput",
+        "soundSwag: Boolean",
+        "bio: Boolean",
+        "interestingFacts: Boolean",
+        "polymorphicOwnerSurveyResult: SurveyResultGroupByInput",
+        "polymorphicOwnerRocket: RocketGroupByInput"
+      ],
+      "orderByInput": "PetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: PetOrderByWithGroupByAggregateInput",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "species: OrderByDirection",
+        "traits: OrderByDirection",
+        "comments: OrderByDirection",
+        "age: OrderByDirection",
+        "location: AddressOrderByInput",
+        "vetPhone: PhonesOrderByInput",
+        "vetEmail: EmailsOrderByInput",
+        "birthday: OrderByDateGranularityInput",
+        "isGoodWithKids: OrderByDirection",
+        "pictures: LinksOrderByInput",
+        "averageCostOfKibblePerMonth: CurrencyOrderByInput",
+        "makesOwnerThinkOf: FullNameOrderByInput",
+        "soundSwag: OrderByDirection",
+        "bio: OrderByDirection",
+        "interestingFacts: OrderByDirection",
+        "extraData: OrderByDirection",
+        "polymorphicOwnerSurveyResultId: OrderByDirection",
+        "polymorphicOwnerSurveyResult: SurveyResultOrderByWithGroupByInput",
+        "polymorphicOwnerRocketId: OrderByDirection",
+        "polymorphicOwnerRocket: RocketOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "surveyResultsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[SurveyResultGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "SurveyResultFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[SurveyResultOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[SurveyResultOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "SurveyResultGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [SurveyResultEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 103,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 16,
+        "countEmpty": 16,
+        "countNotEmpty": 16,
+        "percentageEmpty": 16,
+        "percentageNotEmpty": 16,
+        "min": 7,
+        "max": 7,
+        "avg": 4,
+        "sum": 4
+      },
+      "groupByInput": "SurveyResultGroupByInput",
+      "groupByInputFields": [
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "score: Boolean",
+        "percentageOfCompletion: Boolean",
+        "participants: Boolean",
+        "averageEstimatedNumberOfAtomsInTheUniverse: Boolean",
+        "comments: Boolean",
+        "shortNotes: Boolean",
+        "helpedPets: PetGroupByInput"
+      ],
+      "orderByInput": "SurveyResultOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: SurveyResultOrderByWithGroupByAggregateInput",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "score: OrderByDirection",
+        "percentageOfCompletion: OrderByDirection",
+        "participants: OrderByDirection",
+        "averageEstimatedNumberOfAtomsInTheUniverse: OrderByDirection",
+        "comments: OrderByDirection",
+        "shortNotes: OrderByDirection",
+        "files: OrderByDirection",
+        "helpedPetsId: OrderByDirection",
+        "helpedPets: PetOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "employmentHistoriesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[EmploymentHistoryGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "EmploymentHistoryFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[EmploymentHistoryOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[EmploymentHistoryOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "EmploymentHistoryGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [EmploymentHistoryEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 47,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 8,
+        "countEmpty": 8,
+        "countNotEmpty": 8,
+        "percentageEmpty": 8,
+        "percentageNotEmpty": 8,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "EmploymentHistoryGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "person: PersonGroupByInput",
+        "company: CompanyGroupByInput"
+      ],
+      "orderByInput": "EmploymentHistoryOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: EmploymentHistoryOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "personId: OrderByDirection",
+        "person: PersonOrderByWithGroupByInput",
+        "companyId: OrderByDirection",
+        "company: CompanyOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "petCareAgreementsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[PetCareAgreementGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "PetCareAgreementFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[PetCareAgreementOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[PetCareAgreementOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "PetCareAgreementGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [PetCareAgreementEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 57,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 10,
+        "countEmpty": 10,
+        "countNotEmpty": 10,
+        "percentageEmpty": 10,
+        "percentageNotEmpty": 10,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "PetCareAgreementGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "caretakerPerson: PersonGroupByInput",
+        "caretakerCompany: CompanyGroupByInput",
+        "pet: PetGroupByInput"
+      ],
+      "orderByInput": "PetCareAgreementOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: PetCareAgreementOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "caretakerPersonId: OrderByDirection",
+        "caretakerPerson: PersonOrderByWithGroupByInput",
+        "caretakerCompanyId: OrderByDirection",
+        "caretakerCompany: CompanyOrderByWithGroupByInput",
+        "petId: OrderByDirection",
+        "pet: PetOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "eckProbesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[EckProbeGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "EckProbeFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[EckProbeOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[EckProbeOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "EckProbeGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [EckProbeEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 212,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 36,
+        "countEmpty": 36,
+        "countNotEmpty": 36,
+        "percentageEmpty": 36,
+        "percentageNotEmpty": 36,
+        "min": 10,
+        "max": 10,
+        "avg": 5,
+        "sum": 4
+      },
+      "groupByInput": "EckProbeGroupByInput",
+      "groupByInputFields": [
+        "fNumber: Boolean",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "fText: Boolean",
+        "fBoolean: Boolean",
+        "fRating: Boolean",
+        "fEmails: EmailsGroupByInput",
+        "fPhones: PhonesGroupByInput",
+        "fLinks: LinksGroupByInput",
+        "fArray: Boolean",
+        "fUuid: Boolean",
+        "fActor: ActorGroupByInput",
+        "fDate: GroupByDateGranularityInput",
+        "fSelect: Boolean",
+        "fMorphRelationCompany: CompanyGroupByInput",
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "fMultiSelect: Boolean",
+        "fCurrency: CurrencyGroupByInput",
+        "fAddress: AddressGroupByInput",
+        "fRichText: RichTextGroupByInput",
+        "fRelation: CompanyGroupByInput",
+        "fDateTime: GroupByDateGranularityInput",
+        "fFullName: FullNameGroupByInput",
+        "fOrdSelect: Boolean",
+        "fDefText: Boolean",
+        "fDefNumber: Boolean",
+        "fDefSelect: Boolean",
+        "fReqDefText: Boolean",
+        "fReqDefNumber: Boolean"
+      ],
+      "orderByInput": "EckProbeOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: EckProbeOrderByWithGroupByAggregateInput",
+        "fNumber: OrderByDirection",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "fText: OrderByDirection",
+        "fBoolean: OrderByDirection",
+        "fRating: OrderByDirection",
+        "fEmails: EmailsOrderByInput",
+        "fPhones: PhonesOrderByInput",
+        "fLinks: LinksOrderByInput",
+        "fArray: OrderByDirection",
+        "fUuid: OrderByDirection",
+        "fActor: ActorOrderByInput",
+        "fDate: OrderByDateGranularityInput",
+        "fSelect: OrderByDirection",
+        "fMorphRelationCompanyId: OrderByDirection",
+        "fMorphRelationCompany: CompanyOrderByWithGroupByInput",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "fMultiSelect: OrderByDirection",
+        "fCurrency: CurrencyOrderByInput",
+        "fAddress: AddressOrderByInput",
+        "fRichText: RichTextOrderByInput",
+        "fFiles: OrderByDirection",
+        "fRelationId: OrderByDirection",
+        "fRelation: CompanyOrderByWithGroupByInput",
+        "fDateTime: OrderByDateGranularityInput",
+        "fFullName: FullNameOrderByInput",
+        "fRawJson: OrderByDirection",
+        "fOrdSelect: OrderByDirection",
+        "fDefText: OrderByDirection",
+        "fDefNumber: OrderByDirection",
+        "fDefSelect: OrderByDirection",
+        "fReqDefText: OrderByDirection",
+        "fReqDefNumber: OrderByDirection"
+      ]
+    },
+    {
+      "field": "devicesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[DeviceGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "DeviceFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[DeviceOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[DeviceOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "DeviceGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [DeviceEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 67,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 12,
+        "countEmpty": 12,
+        "countNotEmpty": 12,
+        "percentageEmpty": 12,
+        "percentageNotEmpty": 12,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "DeviceGroupByInput",
+      "groupByInputFields": [
+        "serialNumber: Boolean",
+        "model: Boolean",
+        "status: Boolean",
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "company: CompanyGroupByInput"
+      ],
+      "orderByInput": "DeviceOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: DeviceOrderByWithGroupByAggregateInput",
+        "serialNumber: OrderByDirection",
+        "model: OrderByDirection",
+        "status: OrderByDirection",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "companyId: OrderByDirection",
+        "company: CompanyOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "eckProbeReqsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[EckProbeReqGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "EckProbeReqFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[EckProbeReqOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[EckProbeReqOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "EckProbeReqGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [EckProbeReqEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 88,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 15,
+        "countEmpty": 15,
+        "countNotEmpty": 15,
+        "percentageEmpty": 15,
+        "percentageNotEmpty": 15,
+        "min": 4,
+        "max": 4,
+        "avg": 1,
+        "sum": 1
+      },
+      "groupByInput": "EckProbeReqGroupByInput",
+      "groupByInputFields": [
+        "fReqText: Boolean",
+        "name: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "updatedBy: ActorGroupByInput",
+        "fReqNumber: Boolean",
+        "fReqSelect: Boolean",
+        "fReqBoolean: Boolean",
+        "fReqFullName: FullNameGroupByInput",
+        "fReqDefText: Boolean"
+      ],
+      "orderByInput": "EckProbeReqOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: EckProbeReqOrderByWithGroupByAggregateInput",
+        "fReqText: OrderByDirection",
+        "name: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "position: OrderByDirection",
+        "updatedAt: OrderByDateGranularityInput",
+        "updatedBy: ActorOrderByInput",
+        "searchVector: OrderByDirection",
+        "fReqNumber: OrderByDirection",
+        "fReqSelect: OrderByDirection",
+        "fReqBoolean: OrderByDirection",
+        "fReqFullName: FullNameOrderByInput",
+        "fReqDefText: OrderByDirection"
+      ]
+    },
+    {
+      "field": "inboxThreadsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxThreadGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxThreadFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxThreadOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxThreadOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxThreadGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxThreadEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 168,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 27,
+        "countEmpty": 27,
+        "countNotEmpty": 27,
+        "percentageEmpty": 27,
+        "percentageNotEmpty": 27,
+        "min": 11,
+        "max": 11,
+        "avg": 4,
+        "sum": 4
+      },
+      "groupByInput": "InboxThreadGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "workspaceMember: WorkspaceMemberGroupByInput",
+        "assignee: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "InboxThreadOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxThreadOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "title: OrderByDirection",
+        "conversationType: OrderByDirection",
+        "directMessageFirstWorkspaceMemberId: OrderByDirection",
+        "directMessageSecondWorkspaceMemberId: OrderByDirection",
+        "isAssistantParticipant: OrderByDirection",
+        "totalInputTokens: OrderByDirection",
+        "totalOutputTokens: OrderByDirection",
+        "contextWindowTokens: OrderByDirection",
+        "conversationSize: OrderByDirection",
+        "totalInputCredits: OrderByDirection",
+        "totalOutputCredits: OrderByDirection",
+        "totalCacheReadTokens: OrderByDirection",
+        "totalCacheCreationTokens: OrderByDirection",
+        "activeStreamId: OrderByDirection",
+        "pendingQuestionMessageId: OrderByDirection",
+        "deletedAt: OrderByDateGranularityInput",
+        "archivedAt: OrderByDateGranularityInput",
+        "lastActivityAt: OrderByDateGranularityInput",
+        "lastMessageText: OrderByDirection",
+        "lastMessageSenderWorkspaceMemberId: OrderByDirection",
+        "writerWorkspaceMemberIds: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "channelId: OrderByDirection",
+        "channelArchivedAt: OrderByDateGranularityInput",
+        "channelSnoozedUntil: OrderByDateGranularityInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput",
+        "assigneeId: OrderByDirection",
+        "assignee: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "inboxThreadParticipantsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxThreadParticipantGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxThreadParticipantFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxThreadParticipantOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxThreadParticipantOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxThreadParticipantGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxThreadParticipantEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 78,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 11,
+        "countEmpty": 11,
+        "countNotEmpty": 11,
+        "percentageEmpty": 11,
+        "percentageNotEmpty": 11,
+        "min": 9,
+        "max": 9,
+        "avg": 1,
+        "sum": 1
+      },
+      "groupByInput": "InboxThreadParticipantGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "thread: InboxThreadGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "InboxThreadParticipantOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxThreadParticipantOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "lastReadAt: OrderByDateGranularityInput",
+        "archivedAt: OrderByDateGranularityInput",
+        "snoozedUntil: OrderByDateGranularityInput",
+        "isSubscribed: OrderByDirection",
+        "lastMentionedAt: OrderByDateGranularityInput",
+        "mentionsResolvedAt: OrderByDateGranularityInput",
+        "threadId: OrderByDirection",
+        "thread: InboxThreadOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput",
+        "unreadMessageCount: OrderByDirection"
+      ]
+    },
+    {
+      "field": "inboxMessagesGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxMessageGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxMessageFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxMessageOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxMessageOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxMessageGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxMessageEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 54,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 9,
+        "countEmpty": 9,
+        "countNotEmpty": 9,
+        "percentageEmpty": 9,
+        "percentageNotEmpty": 9,
+        "min": 4,
+        "max": 4
+      },
+      "groupByInput": "InboxMessageGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "senderWorkspaceMember: WorkspaceMemberGroupByInput",
+        "thread: InboxThreadGroupByInput",
+        "turn: AgentTurnGroupByInput"
+      ],
+      "orderByInput": "InboxMessageOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxMessageOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "agentId: OrderByDirection",
+        "senderApplicationId: OrderByDirection",
+        "role: OrderByDirection",
+        "status: OrderByDirection",
+        "processedAt: OrderByDateGranularityInput",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "senderWorkspaceMemberId: OrderByDirection",
+        "senderWorkspaceMember: WorkspaceMemberOrderByWithGroupByInput",
+        "threadId: OrderByDirection",
+        "thread: InboxThreadOrderByWithGroupByInput",
+        "turnId: OrderByDirection",
+        "turn: AgentTurnOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "inboxMessagePartsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxMessagePartGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxMessagePartFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxMessagePartOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxMessagePartOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxMessagePartGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxMessagePartEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 143,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 26,
+        "countEmpty": 26,
+        "countNotEmpty": 26,
+        "percentageEmpty": 26,
+        "percentageNotEmpty": 26,
+        "min": 4,
+        "max": 4,
+        "avg": 1,
+        "sum": 1
+      },
+      "groupByInput": "InboxMessagePartGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "message: InboxMessageGroupByInput"
+      ],
+      "orderByInput": "InboxMessagePartOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxMessagePartOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "orderIndex: OrderByDirection",
+        "type: OrderByDirection",
+        "textContent: OrderByDirection",
+        "reasoningContent: OrderByDirection",
+        "toolName: OrderByDirection",
+        "toolCallId: OrderByDirection",
+        "toolInput: OrderByDirection",
+        "toolOutput: OrderByDirection",
+        "state: OrderByDirection",
+        "providerExecuted: OrderByDirection",
+        "errorMessage: OrderByDirection",
+        "errorDetails: OrderByDirection",
+        "sourceUrlSourceId: OrderByDirection",
+        "sourceUrlUrl: OrderByDirection",
+        "sourceUrlTitle: OrderByDirection",
+        "sourceDocumentSourceId: OrderByDirection",
+        "sourceDocumentMediaType: OrderByDirection",
+        "sourceDocumentTitle: OrderByDirection",
+        "sourceDocumentFilename: OrderByDirection",
+        "fileFilename: OrderByDirection",
+        "fileId: OrderByDirection",
+        "providerMetadata: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "messageId: OrderByDirection",
+        "message: InboxMessageOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "inboxMessageReactionsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[InboxMessageReactionGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "InboxMessageReactionFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[InboxMessageReactionOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[InboxMessageReactionOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "InboxMessageReactionGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [InboxMessageReactionEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 37,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 6,
+        "countEmpty": 6,
+        "countNotEmpty": 6,
+        "percentageEmpty": 6,
+        "percentageNotEmpty": 6,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "InboxMessageReactionGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "message: InboxMessageGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "InboxMessageReactionOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: InboxMessageReactionOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "agentId: OrderByDirection",
+        "emoji: OrderByDirection",
+        "messageId: OrderByDirection",
+        "message: InboxMessageOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "callsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CallGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CallFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CallOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CallOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CallGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CallEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 98,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 17,
+        "countEmpty": 17,
+        "countNotEmpty": 17,
+        "percentageEmpty": 17,
+        "percentageNotEmpty": 17,
+        "min": 6,
+        "max": 6
+      },
+      "groupByInput": "CallGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "title: Boolean",
+        "direction: Boolean",
+        "status: Boolean",
+        "outcome: Boolean",
+        "startedAt: GroupByDateGranularityInput",
+        "answeredAt: GroupByDateGranularityInput",
+        "endedAt: GroupByDateGranularityInput",
+        "externalId: Boolean",
+        "applicationId: Boolean",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput"
+      ],
+      "orderByInput": "CallOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CallOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "title: OrderByDirection",
+        "direction: OrderByDirection",
+        "status: OrderByDirection",
+        "outcome: OrderByDirection",
+        "startedAt: OrderByDateGranularityInput",
+        "answeredAt: OrderByDateGranularityInput",
+        "endedAt: OrderByDateGranularityInput",
+        "externalId: OrderByDirection",
+        "applicationId: OrderByDirection",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection"
+      ]
+    },
+    {
+      "field": "callParticipantsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CallParticipantGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CallParticipantFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CallParticipantOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CallParticipantOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CallParticipantGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CallParticipantEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 62,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 11,
+        "countEmpty": 11,
+        "countNotEmpty": 11,
+        "percentageEmpty": 11,
+        "percentageNotEmpty": 11,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "CallParticipantGroupByInput",
+      "groupByInputFields": [
+        "handle: Boolean",
+        "displayName: Boolean",
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "role: Boolean",
+        "call: CallGroupByInput",
+        "person: PersonGroupByInput",
+        "workspaceMember: WorkspaceMemberGroupByInput"
+      ],
+      "orderByInput": "CallParticipantOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CallParticipantOrderByWithGroupByAggregateInput",
+        "handle: OrderByDirection",
+        "displayName: OrderByDirection",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "role: OrderByDirection",
+        "callId: OrderByDirection",
+        "call: CallOrderByWithGroupByInput",
+        "personId: OrderByDirection",
+        "person: PersonOrderByWithGroupByInput",
+        "workspaceMemberId: OrderByDirection",
+        "workspaceMember: WorkspaceMemberOrderByWithGroupByInput"
+      ]
+    },
+    {
+      "field": "callTargetsGroupBy",
+      "args": [
+        {
+          "name": "groupBy",
+          "type": "[CallTargetGroupByInput!]!"
+        },
+        {
+          "name": "filter",
+          "type": "CallTargetFilterInput"
+        },
+        {
+          "name": "orderBy",
+          "type": "[CallTargetOrderByWithGroupByInput]"
+        },
+        {
+          "name": "orderByForRecords",
+          "type": "[CallTargetOrderByInput]"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "offsetForRecords",
+          "type": "Int"
+        }
+      ],
+      "answer": "CallTargetGroupByConnection",
+      "answerNonAggregateFields": [
+        "edges: [CallTargetEdge!]!",
+        "pageInfo: PageInfo!",
+        "groupByDimensionValues: JSON!"
+      ],
+      "aggregateFieldCount": 76,
+      "aggregateFieldsByKind": {
+        "totalCount": 1,
+        "countUniqueValues": 13,
+        "countEmpty": 13,
+        "countNotEmpty": 13,
+        "percentageEmpty": 13,
+        "percentageNotEmpty": 13,
+        "min": 3,
+        "max": 3
+      },
+      "groupByInput": "CallTargetGroupByInput",
+      "groupByInputFields": [
+        "createdAt: GroupByDateGranularityInput",
+        "updatedAt: GroupByDateGranularityInput",
+        "createdBy: ActorGroupByInput",
+        "updatedBy: ActorGroupByInput",
+        "call: CallGroupByInput",
+        "targetPerson: PersonGroupByInput",
+        "targetCompany: CompanyGroupByInput",
+        "targetOpportunity: OpportunityGroupByInput"
+      ],
+      "orderByInput": "CallTargetOrderByWithGroupByInput",
+      "orderByInputFields": [
+        "aggregate: CallTargetOrderByWithGroupByAggregateInput",
+        "id: OrderByDirection",
+        "createdAt: OrderByDateGranularityInput",
+        "updatedAt: OrderByDateGranularityInput",
+        "deletedAt: OrderByDateGranularityInput",
+        "createdBy: ActorOrderByInput",
+        "updatedBy: ActorOrderByInput",
+        "position: OrderByDirection",
+        "searchVector: OrderByDirection",
+        "isAutomaticallyAssigned: OrderByDirection",
+        "isManuallyAssigned: OrderByDirection",
+        "callId: OrderByDirection",
+        "call: CallOrderByWithGroupByInput",
+        "targetPersonId: OrderByDirection",
+        "targetPerson: PersonOrderByWithGroupByInput",
+        "targetCompanyId: OrderByDirection",
+        "targetCompany: CompanyOrderByWithGroupByInput",
+        "targetOpportunityId: OrderByDirection",
+        "targetOpportunity: OpportunityOrderByWithGroupByInput"
+      ]
+    }
+  ],
+  "supportTypes": {
+    "GroupByDateGranularityInput": [
+      "granularity: DateGranularityEnum",
+      "weekStartDay: FirstDayOfTheWeek",
+      "timeZone: String"
+    ],
+    "DateGranularityEnum": [
+      "DAY",
+      "MONTH",
+      "QUARTER",
+      "YEAR",
+      "WEEK",
+      "DAY_OF_THE_WEEK",
+      "MONTH_OF_THE_YEAR",
+      "QUARTER_OF_THE_YEAR",
+      "NONE"
+    ],
+    "FirstDayOfTheWeek": [
+      "MONDAY",
+      "SUNDAY",
+      "SATURDAY"
+    ],
+    "OrderByDateGranularityInput": [
+      "orderBy: OrderByDirection",
+      "granularity: DateGranularityEnum"
+    ],
+    "OrderByDirection": [
+      "AscNullsFirst",
+      "AscNullsLast",
+      "DescNullsFirst",
+      "DescNullsLast"
+    ],
+    "PageInfo": [
+      "startCursor: ConnectionCursor",
+      "endCursor: ConnectionCursor",
+      "hasNextPage: Boolean!",
+      "hasPreviousPage: Boolean!"
+    ],
+    "CurrencyGroupByInput": [
+      "amountMicros: Boolean",
+      "currencyCode: Boolean"
+    ],
+    "ActorGroupByInput": [
+      "source: Boolean",
+      "workspaceMemberId: Boolean",
+      "name: Boolean"
+    ],
+    "AddressGroupByInput": [
+      "addressStreet1: Boolean",
+      "addressStreet2: Boolean",
+      "addressCity: Boolean",
+      "addressPostcode: Boolean",
+      "addressState: Boolean",
+      "addressCountry: Boolean",
+      "addressLat: Boolean",
+      "addressLng: Boolean"
+    ],
+    "FullNameGroupByInput": [
+      "firstName: Boolean",
+      "lastName: Boolean"
+    ],
+    "EmailsGroupByInput": [
+      "primaryEmail: Boolean"
+    ],
+    "PhonesGroupByInput": [
+      "primaryPhoneNumber: Boolean",
+      "primaryPhoneCountryCode: Boolean",
+      "primaryPhoneCallingCode: Boolean",
+      "primaryPhoneCategory: Boolean"
+    ],
+    "LinksGroupByInput": [
+      "primaryLinkLabel: Boolean",
+      "primaryLinkUrl: Boolean"
+    ],
+    "CurrencyOrderByInput": [
+      "amountMicros: OrderByDirection",
+      "currencyCode: OrderByDirection"
+    ],
+    "ActorOrderByInput": [
+      "source: OrderByDirection",
+      "workspaceMemberId: OrderByDirection",
+      "name: OrderByDirection",
+      "context: OrderByDirection"
+    ]
+  }
+}

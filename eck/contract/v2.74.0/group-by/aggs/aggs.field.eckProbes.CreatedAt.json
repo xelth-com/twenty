@@ -1,0 +1,62 @@
+{
+  "case": "aggs.field.eckProbes.CreatedAt",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"CreatedAt\" (7)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "CreatedAt"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesCreatedAt countEmptyCreatedAt countNotEmptyCreatedAt percentageEmptyCreatedAt percentageNotEmptyCreatedAt minCreatedAt maxCreatedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesCreatedAt": 109,
+            "countEmptyCreatedAt": 0,
+            "countNotEmptyCreatedAt": 109,
+            "percentageEmptyCreatedAt": 0,
+            "percentageNotEmptyCreatedAt": 1,
+            "minCreatedAt": "2024-05-01T12:00:00.000Z",
+            "maxCreatedAt": "2026-11-18T23:15:44.839Z"
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesCreatedAt": 215,
+            "countEmptyCreatedAt": 0,
+            "countNotEmptyCreatedAt": 216,
+            "percentageEmptyCreatedAt": 0,
+            "percentageNotEmptyCreatedAt": 1,
+            "minCreatedAt": "2024-05-01T12:00:00.123Z",
+            "maxCreatedAt": "2026-11-18T23:17:57.173Z"
+          }
+        ]
+      }
+    }
+  }
+}

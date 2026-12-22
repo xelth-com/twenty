@@ -1,0 +1,63 @@
+{
+  "case": "dates.tz.04.closeDate.MONTH",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by MONTH, time zone \"Pacific/Kiritimati\"",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "time-zone",
+    "tz": "Pacific/Kiritimati"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"Pacific/Kiritimati\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 48,
+            "groupByDimensionValues": [
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 35,
+            "groupByDimensionValues": [
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 22,
+            "groupByDimensionValues": [
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 45,
+            "groupByDimensionValues": [
+              "2026-12-01"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case": "validate.null",
+  "caller": "admin (Admin)",
+  "title": "groupBy null",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Missing required argument: \"groupBy\" must be an array.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:null) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Missing required argument: \"groupBy\" must be an array.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

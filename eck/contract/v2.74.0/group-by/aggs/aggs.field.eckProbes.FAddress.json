@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FAddress",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FAddress\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FAddress"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFAddress countEmptyFAddress countNotEmptyFAddress percentageEmptyFAddress percentageNotEmptyFAddress } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFAddress": 5,
+            "countEmptyFAddress": 0,
+            "countNotEmptyFAddress": 109,
+            "percentageEmptyFAddress": 0,
+            "percentageNotEmptyFAddress": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFAddress": 4,
+            "countEmptyFAddress": 209,
+            "countNotEmptyFAddress": 7,
+            "percentageEmptyFAddress": 0.9675925925925926,
+            "percentageNotEmptyFAddress": 0.032407407407407406
+          }
+        ]
+      }
+    }
+  }
+}

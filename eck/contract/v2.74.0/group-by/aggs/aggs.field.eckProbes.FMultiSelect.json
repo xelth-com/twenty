@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FMultiSelect",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FMultiSelect\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FMultiSelect"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFMultiSelect countEmptyFMultiSelect countNotEmptyFMultiSelect percentageEmptyFMultiSelect percentageNotEmptyFMultiSelect } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFMultiSelect": 1,
+            "countEmptyFMultiSelect": 0,
+            "countNotEmptyFMultiSelect": 109,
+            "percentageEmptyFMultiSelect": 0,
+            "percentageNotEmptyFMultiSelect": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFMultiSelect": 2,
+            "countEmptyFMultiSelect": 214,
+            "countNotEmptyFMultiSelect": 2,
+            "percentageEmptyFMultiSelect": 0.9907407407407407,
+            "percentageNotEmptyFMultiSelect": 0.009259259259259259
+          }
+        ]
+      }
+    }
+  }
+}

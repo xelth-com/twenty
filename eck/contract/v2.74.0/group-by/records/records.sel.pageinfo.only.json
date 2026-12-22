@@ -1,0 +1,52 @@
+{
+  "case": "records.sel.pageinfo.only",
+  "caller": "admin (Admin)",
+  "title": "only pageInfo",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{position:AscNullsFirst}], limit:2) { pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          },
+          {
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

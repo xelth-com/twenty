@@ -1,0 +1,48 @@
+{
+  "case": "order.probe.fOrdSelect.AscNullsFirst",
+  "caller": "admin (Admin)",
+  "title": "eckProbe fOrdSelect (options ZETA ALPHA MID) ordered AscNullsFirst",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fOrdSelect:true}], orderBy:[{fOrdSelect:AscNullsFirst}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 324,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "ALPHA"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "case": "two.probe.fSelect.options",
+  "caller": "admin (Admin)",
+  "title": "eckProbe by fSelect (options ONE, TWO, THREE; which groups come back)",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:10) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 216,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "TWO"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

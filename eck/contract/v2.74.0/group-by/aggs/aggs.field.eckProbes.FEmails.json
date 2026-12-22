@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FEmails",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FEmails\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FEmails"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFEmails countEmptyFEmails countNotEmptyFEmails percentageEmptyFEmails percentageNotEmptyFEmails } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFEmails": 2,
+            "countEmptyFEmails": 5,
+            "countNotEmptyFEmails": 104,
+            "percentageEmptyFEmails": 0.045871559633027525,
+            "percentageNotEmptyFEmails": 0.9541284403669725
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFEmails": 4,
+            "countEmptyFEmails": 212,
+            "countNotEmptyFEmails": 4,
+            "percentageEmptyFEmails": 0.9814814814814815,
+            "percentageNotEmptyFEmails": 0.018518518518518517
+          }
+        ]
+      }
+    }
+  }
+}

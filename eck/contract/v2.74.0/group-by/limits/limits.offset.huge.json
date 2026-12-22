@@ -1,0 +1,66 @@
+{
+  "case": "limits.offset.huge",
+  "caller": "admin (Admin)",
+  "title": "offsetForRecords 2147483647",
+  "tags": {
+    "part": "limits",
+    "kind": "limit"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5, offsetForRecords:2147483647) { groupByDimensionValues edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "edges": []
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "edges": []
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "edges": []
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "edges": []
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "edges": []
+          }
+        ]
+      }
+    }
+  }
+}

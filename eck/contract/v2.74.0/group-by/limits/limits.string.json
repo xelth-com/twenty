@@ -1,0 +1,45 @@
+{
+  "case": "limits.string",
+  "caller": "admin (Admin)",
+  "title": "limit \"3\" (a string)",
+  "tags": {
+    "part": "limits",
+    "kind": "limit"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Invalid argument: \"limit\" must be a number",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{name:true}], limit:\"3\") { groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid argument: \"limit\" must be a number",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "aggs.opp.stage.sum.on-text",
+  "caller": "admin (Admin)",
+  "title": "an aggregate that does not exist for a text field (sumName)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}]) { groupByDimensionValues sumName } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "sumName": null
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "sumName": null
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "sumName": null
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "sumName": null
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "sumName": null
+          }
+        ]
+      }
+    }
+  }
+}

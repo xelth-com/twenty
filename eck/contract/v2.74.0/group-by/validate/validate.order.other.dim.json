@@ -1,0 +1,43 @@
+{
+  "case": "validate.order.other.dim",
+  "caller": "admin (Admin)",
+  "title": "orderBy a grouped field of a different dimension (grouped by stage, ordered by createdBy.name)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: name",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{createdBy:{name:AscNullsFirst}}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: name",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

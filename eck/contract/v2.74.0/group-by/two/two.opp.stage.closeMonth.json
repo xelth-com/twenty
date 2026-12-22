@@ -1,0 +1,176 @@
+{
+  "case": "two.opp.stage.closeMonth",
+  "caller": "admin (Admin)",
+  "title": "opportunity by stage and closeDate MONTH",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[20]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true},{closeDate:{granularity:MONTH,timeZone:\"UTC\"}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 7,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 7,
+            "groupByDimensionValues": [
+              "MEETING",
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 9,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "NEW",
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 11,
+            "groupByDimensionValues": [
+              "MEETING",
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 10,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 8,
+            "groupByDimensionValues": [
+              "NEW",
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 7,
+            "groupByDimensionValues": [
+              "MEETING",
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 12,
+            "groupByDimensionValues": [
+              "NEW",
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 11,
+            "groupByDimensionValues": [
+              "MEETING",
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 7,
+            "groupByDimensionValues": [
+              "NEW",
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 8,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 16,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 5,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "2026-12-01"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "dates.args.weekstart-on-day",
+  "caller": "admin (Admin)",
+  "title": "closeDate DAY with weekStartDay SUNDAY",
+  "tags": {
+    "part": "dates",
+    "kind": "date-args"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:DAY,timeZone:\"UTC\",weekStartDay:SUNDAY}}], limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "2027-02-06"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "2027-01-31"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-24"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "2026-11-23"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "2027-01-27"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "dates.boolean-on-date",
+  "caller": "admin (Admin)",
+  "title": "createdAt: true (a boolean where a date input is declared)",
+  "tags": {
+    "part": "dates",
+    "kind": "date-args"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdAt:true}], limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-11-18T23:12:43.441Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-11-18T23:06:43.162Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-11-18T23:07:43.488Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-11-18T22:56:35.907Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-11-18T23:10:39.965Z"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

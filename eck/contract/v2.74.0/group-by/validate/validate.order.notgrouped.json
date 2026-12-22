@@ -1,0 +1,43 @@
+{
+  "case": "validate.order.notgrouped",
+  "caller": "admin (Admin)",
+  "title": "orderBy names a field that is not grouped",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot order by a field that is not an aggregate nor in groupBy criteria: name.",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{name:AscNullsFirst}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot order by a field that is not an aggregate nor in groupBy criteria: name.",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

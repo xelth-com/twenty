@@ -1,0 +1,54 @@
+{
+  "case": "who.view.tasks.control.guest",
+  "caller": "guest (Guest)",
+  "title": "the same without a viewId (the control)",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{status:true}], limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              "DONE"
+            ]
+          },
+          {
+            "totalCount": 1050,
+            "groupByDimensionValues": [
+              "TODO"
+            ]
+          },
+          {
+            "totalCount": 525,
+            "groupByDimensionValues": [
+              "IN_PROGRESS"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

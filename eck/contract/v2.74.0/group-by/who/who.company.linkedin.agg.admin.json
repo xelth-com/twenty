@@ -1,0 +1,48 @@
+{
+  "case": "who.company.linkedin.agg.admin",
+  "caller": "admin (Admin)",
+  "title": "company grouped by createdBy.source: an aggregate ON the unreadable field (countNotEmptyLinkedinLink)",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], limit:2) { groupByDimensionValues countNotEmptyLinkedinLink } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "WORKFLOW"
+            ],
+            "countNotEmptyLinkedinLink": 53
+          },
+          {
+            "groupByDimensionValues": [
+              "API"
+            ],
+            "countNotEmptyLinkedinLink": 55
+          }
+        ]
+      }
+    }
+  }
+}

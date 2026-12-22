@@ -1,0 +1,66 @@
+{
+  "case": "order.opp.stage.DescNullsFirst",
+  "caller": "admin (Admin)",
+  "title": "stage ordered DescNullsFirst",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderBy:[{stage:DescNullsFirst}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

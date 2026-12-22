@@ -1,0 +1,66 @@
+{
+  "case": "filter.empty.object",
+  "caller": "admin (Admin)",
+  "title": "filter {}",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

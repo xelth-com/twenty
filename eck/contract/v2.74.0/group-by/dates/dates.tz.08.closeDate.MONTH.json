@@ -1,0 +1,48 @@
+{
+  "case": "dates.tz.08.closeDate.MONTH",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by MONTH, time zone \"Mars/Phobos\"",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "time-zone",
+    "tz": "Mars/Phobos"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_TIMEZONE",
+    "message": "Invalid timezone: Mars/Phobos",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"Mars/Phobos\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid timezone: Mars/Phobos",
+          "extensions": {
+            "subCode": "INVALID_TIMEZONE",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

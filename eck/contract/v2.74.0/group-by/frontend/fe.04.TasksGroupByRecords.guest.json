@@ -1,0 +1,852 @@
+{
+  "case": "fe.04.TasksGroupByRecords.guest",
+  "caller": "guest (Guest)",
+  "title": "the corpus's TasksGroupByRecords (01-navigation.jsonl #129), replayed",
+  "note": "variables as the frontend sent them: {\"filter\":{\"status\":{\"in\":[\"TODO\",\"IN_PROGRESS\",\"DONE\"]}},\"groupBy\":{\"status\":true},\"orderByForRecords\":[{\"position\":\"AscNullsFirst\"}],\"limit\":3}",
+  "tags": {
+    "part": "frontend",
+    "object": "Tasks",
+    "kind": "frontend-replay"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "cursorsDecoded": 3,
+  "corpusComparison": {
+    "equal": true,
+    "differsAt": []
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "operationName": "TasksGroupByRecords",
+    "query": "query TasksGroupByRecords($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderByForRecords: [TaskOrderByInput!], $limit: Int, $offsetForRecords: Int) {\n  tasksGroupBy(\n    groupBy: $groupBy\n    filter: $filter\n    orderByForRecords: $orderByForRecords\n    limit: $limit\n    offsetForRecords: $offsetForRecords\n  ) {\n    groupByDimensionValues\n    edges {\n      node {\n        __typename\n        assignee {\n          __typename\n          avatarUrl\n          id\n          name {\n            firstName\n            lastName\n            __typename\n          }\n        }\n        assigneeId\n        createdAt\n        deletedAt\n        dueAt\n        id\n        position\n        status\n        title\n        updatedAt\n      }\n      __typename\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {
+        "status": {
+          "in": [
+            "TODO",
+            "IN_PROGRESS",
+            "DONE"
+          ]
+        }
+      },
+      "groupBy": {
+        "status": true
+      },
+      "orderByForRecords": [
+        {
+          "position": "AscNullsFirst"
+        }
+      ],
+      "limit": 3
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "DONE"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-0005-4e7c-8001-123456789def",
+                  "position": 5,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-000d-4e7c-8001-123456789def",
+                  "position": 13,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-0015-4e7c-8001-123456789def",
+                  "position": 21,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-001d-4e7c-8001-123456789def",
+                  "position": 29,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-0025-4e7c-8001-123456789def",
+                  "position": 37,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-002d-4e7c-8001-123456789def",
+                  "position": 45,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-0035-4e7c-8001-123456789def",
+                  "position": 53,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-003d-4e7c-8001-123456789def",
+                  "position": 61,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-0045-4e7c-8001-123456789def",
+                  "position": 69,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": null,
+                  "id": "20202020-004d-4e7c-8001-123456789def",
+                  "position": 77,
+                  "status": "DONE",
+                  "title": "Update contact information",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              }
+            ],
+            "pageInfo": {
+              "endCursor": "cursor:{\"position\":77,\"id\":\"20202020-004d-4e7c-8001-123456789def\"}",
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "TaskGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "TODO"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-21T17:05:34.278Z",
+                  "id": "20202020-0001-4e7c-8001-123456789def",
+                  "position": 1,
+                  "status": "TODO",
+                  "title": "Schedule follow-up call",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-25T17:05:34.278Z",
+                  "id": "20202020-0003-4e7c-8001-123456789def",
+                  "position": 3,
+                  "status": "TODO",
+                  "title": "Review contract terms",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-20T17:05:34.278Z",
+                  "id": "20202020-0004-4e7c-8001-123456789def",
+                  "position": 4,
+                  "status": "TODO",
+                  "title": "Prepare meeting agenda",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-24T17:05:34.278Z",
+                  "id": "20202020-0007-4e7c-8001-123456789def",
+                  "position": 7,
+                  "status": "TODO",
+                  "title": "Share portfolio samples",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-26T17:05:34.278Z",
+                  "id": "20202020-0008-4e7c-8001-123456789def",
+                  "position": 8,
+                  "status": "TODO",
+                  "title": "Set up onboarding process",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-21T17:05:34.278Z",
+                  "id": "20202020-0009-4e7c-8001-123456789def",
+                  "position": 9,
+                  "status": "TODO",
+                  "title": "Schedule follow-up call",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-25T17:05:34.278Z",
+                  "id": "20202020-000b-4e7c-8001-123456789def",
+                  "position": 11,
+                  "status": "TODO",
+                  "title": "Review contract terms",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-20T17:05:34.278Z",
+                  "id": "20202020-000c-4e7c-8001-123456789def",
+                  "position": 12,
+                  "status": "TODO",
+                  "title": "Prepare meeting agenda",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-24T17:05:34.278Z",
+                  "id": "20202020-000f-4e7c-8001-123456789def",
+                  "position": 15,
+                  "status": "TODO",
+                  "title": "Share portfolio samples",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-26T17:05:34.278Z",
+                  "id": "20202020-0010-4e7c-8001-123456789def",
+                  "position": 16,
+                  "status": "TODO",
+                  "title": "Set up onboarding process",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              }
+            ],
+            "pageInfo": {
+              "endCursor": "cursor:{\"position\":16,\"id\":\"20202020-0010-4e7c-8001-123456789def\"}",
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "TaskGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "IN_PROGRESS"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-23T17:05:34.278Z",
+                  "id": "20202020-0002-4e7c-8001-123456789def",
+                  "position": 2,
+                  "status": "IN_PROGRESS",
+                  "title": "Send project proposal",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-22T17:05:34.278Z",
+                  "id": "20202020-0006-4e7c-8001-123456789def",
+                  "position": 6,
+                  "status": "IN_PROGRESS",
+                  "title": "Conduct reference check",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-23T17:05:34.278Z",
+                  "id": "20202020-000a-4e7c-8001-123456789def",
+                  "position": 10,
+                  "status": "IN_PROGRESS",
+                  "title": "Send project proposal",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-22T17:05:34.278Z",
+                  "id": "20202020-000e-4e7c-8001-123456789def",
+                  "position": 14,
+                  "status": "IN_PROGRESS",
+                  "title": "Conduct reference check",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-23T17:05:34.278Z",
+                  "id": "20202020-0012-4e7c-8001-123456789def",
+                  "position": 18,
+                  "status": "IN_PROGRESS",
+                  "title": "Send project proposal",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": {
+                      "firstName": "Jony",
+                      "lastName": "Ive",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-22T17:05:34.278Z",
+                  "id": "20202020-0016-4e7c-8001-123456789def",
+                  "position": 22,
+                  "status": "IN_PROGRESS",
+                  "title": "Conduct reference check",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-23T17:05:34.278Z",
+                  "id": "20202020-001a-4e7c-8001-123456789def",
+                  "position": 26,
+                  "status": "IN_PROGRESS",
+                  "title": "Send project proposal",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-22T17:05:34.278Z",
+                  "id": "20202020-001e-4e7c-8001-123456789def",
+                  "position": 30,
+                  "status": "IN_PROGRESS",
+                  "title": "Conduct reference check",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": {
+                      "firstName": "Tim",
+                      "lastName": "Apple",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-23T17:05:34.278Z",
+                  "id": "20202020-0022-4e7c-8001-123456789def",
+                  "position": 34,
+                  "status": "IN_PROGRESS",
+                  "title": "Send project proposal",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Task",
+                  "assignee": {
+                    "__typename": "WorkspaceMember",
+                    "avatarUrl": "",
+                    "id": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": {
+                      "firstName": "Phil",
+                      "lastName": "Schiler",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "assigneeId": "20202020-1553-45c6-a028-5a9064cce07f",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "deletedAt": null,
+                  "dueAt": "2026-11-22T17:05:34.278Z",
+                  "id": "20202020-0026-4e7c-8001-123456789def",
+                  "position": 38,
+                  "status": "IN_PROGRESS",
+                  "title": "Conduct reference check",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "TaskEdge"
+              }
+            ],
+            "pageInfo": {
+              "endCursor": "cursor:{\"position\":38,\"id\":\"20202020-0026-4e7c-8001-123456789def\"}",
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "TaskGroupByConnection"
+          }
+        ]
+      }
+    }
+  }
+}

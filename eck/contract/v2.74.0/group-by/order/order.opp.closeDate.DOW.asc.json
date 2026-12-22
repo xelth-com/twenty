@@ -1,0 +1,78 @@
+{
+  "case": "order.opp.closeDate.DOW.asc",
+  "caller": "admin (Admin)",
+  "title": "closeDate by DAY_OF_THE_WEEK ordered Asc (names or weekday numbers)",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[7]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:DAY_OF_THE_WEEK,timeZone:\"UTC\"}}], orderBy:[{closeDate:{orderBy:AscNullsFirst,granularity:DAY_OF_THE_WEEK}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 29,
+            "groupByDimensionValues": [
+              "Monday"
+            ]
+          },
+          {
+            "totalCount": 18,
+            "groupByDimensionValues": [
+              "Tuesday"
+            ]
+          },
+          {
+            "totalCount": 16,
+            "groupByDimensionValues": [
+              "Wednesday"
+            ]
+          },
+          {
+            "totalCount": 19,
+            "groupByDimensionValues": [
+              "Thursday"
+            ]
+          },
+          {
+            "totalCount": 25,
+            "groupByDimensionValues": [
+              "Friday"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "Saturday"
+            ]
+          },
+          {
+            "totalCount": 19,
+            "groupByDimensionValues": [
+              "Sunday"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

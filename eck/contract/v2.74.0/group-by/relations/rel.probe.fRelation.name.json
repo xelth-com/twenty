@@ -1,0 +1,48 @@
+{
+  "case": "rel.probe.fRelation.name",
+  "caller": "admin (Admin)",
+  "title": "eckProbe grouped by fRelation.name",
+  "tags": {
+    "part": "relations",
+    "kind": "relation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fRelation:{name:true}}], limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 213,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 112,
+            "groupByDimensionValues": [
+              "Housecall Pro"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

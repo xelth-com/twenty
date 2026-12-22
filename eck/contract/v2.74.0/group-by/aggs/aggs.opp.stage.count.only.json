@@ -1,0 +1,67 @@
+{
+  "case": "aggs.opp.stage.count.only",
+  "caller": "admin (Admin)",
+  "title": "what the tabs ask: groupByDimensionValues totalCount",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate",
+    "object": "opportunity"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5) { groupByDimensionValues totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "totalCount": 39
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "totalCount": 36
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "totalCount": 30
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "totalCount": 21
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "totalCount": 24
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "case": "aggs.field.eckProbes.FCurrencyAmountMicros",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FCurrencyAmountMicros\" (4)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FCurrencyAmountMicros"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues minFCurrencyAmountMicros maxFCurrencyAmountMicros sumFCurrencyAmountMicros avgFCurrencyAmountMicros } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "minFCurrencyAmountMicros": -5,
+            "maxFCurrencyAmountMicros": 1.2345678901234568e+29,
+            "sumFCurrencyAmountMicros": 1.2345679001235469e+29,
+            "avgFCurrencyAmountMicros": 1.5432098751544336e+28
+          },
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "minFCurrencyAmountMicros": 5,
+            "maxFCurrencyAmountMicros": 1234560000,
+            "sumFCurrencyAmountMicros": 132097920005,
+            "avgFCurrencyAmountMicros": 1223128888.9351852
+          }
+        ]
+      }
+    }
+  }
+}

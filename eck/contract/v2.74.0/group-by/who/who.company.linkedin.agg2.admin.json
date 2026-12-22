@@ -1,0 +1,50 @@
+{
+  "case": "who.company.linkedin.agg2.admin",
+  "caller": "admin (Admin)",
+  "title": "company: more aggregates ON the unreadable field",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], limit:2) { groupByDimensionValues countUniqueValuesLinkedinLink percentageEmptyLinkedinLink } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "EMAIL"
+            ],
+            "countUniqueValuesLinkedinLink": 114,
+            "percentageEmptyLinkedinLink": 0
+          },
+          {
+            "groupByDimensionValues": [
+              "CALENDAR"
+            ],
+            "countUniqueValuesLinkedinLink": 64,
+            "percentageEmptyLinkedinLink": 0
+          }
+        ]
+      }
+    }
+  }
+}

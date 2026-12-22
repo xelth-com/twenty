@@ -1,0 +1,45 @@
+{
+  "case": "validate.syntax",
+  "caller": "admin (Admin)",
+  "title": "a document that does not parse",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "GRAPHQL_PARSE_FAILED",
+    "sub": null,
+    "message": "Syntax Error: Expected Name, found \"{\".",
+    "userMessage": null,
+    "data": "absent",
+    "errors": 1
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}] { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Syntax Error: Expected Name, found \"{\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 47
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_PARSE_FAILED"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "case": "two.probe.select.bool.rating",
+  "caller": "admin (Admin)",
+  "title": "eckProbe by fSelect, fBoolean, fRating",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true},{fBoolean:true},{fRating:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 215,
+            "groupByDimensionValues": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "TWO",
+              true,
+              "RATING_4"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              null,
+              true,
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

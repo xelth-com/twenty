@@ -1,0 +1,48 @@
+{
+  "case": "who.opp.company.linkedin.admin",
+  "caller": "admin (Admin)",
+  "title": "opportunity grouped by company.linkedinLink.primaryLinkUrl",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{company:{linkedinLink:{primaryLinkUrl:true}}}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "https://linkedin.com/company/yardi"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "https://linkedin.com/company/veeva-systems"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

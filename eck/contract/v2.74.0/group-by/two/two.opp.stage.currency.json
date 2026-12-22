@@ -1,0 +1,71 @@
+{
+  "case": "two.opp.stage.currency",
+  "caller": "admin (Admin)",
+  "title": "opportunity by stage and amount.currencyCode",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true},{amount:{currencyCode:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "USD"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING",
+              "USD"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "USD"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW",
+              "USD"
+            ]
+          },
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "USD"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case": "dates.fDateTime.NONE",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.fDateTime by NONE (raw instants, fractional seconds)",
+  "tags": {
+    "part": "dates",
+    "kind": "date-none"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fDateTime:{granularity:NONE,timeZone:\"UTC\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 112,
+            "groupByDimensionValues": [
+              "2024-05-01T12:00:00.000Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2024-05-01T12:00:00.123Z"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2024-05-01T00:00:00.000Z"
+            ]
+          },
+          {
+            "totalCount": 210,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2024-05-01T12:00:00.123Z"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

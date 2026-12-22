@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FLinks",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FLinks\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FLinks"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFLinks countEmptyFLinks countNotEmptyFLinks percentageEmptyFLinks percentageNotEmptyFLinks } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFLinks": 4,
+            "countEmptyFLinks": 6,
+            "countNotEmptyFLinks": 103,
+            "percentageEmptyFLinks": 0.05504587155963303,
+            "percentageNotEmptyFLinks": 0.944954128440367
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFLinks": 6,
+            "countEmptyFLinks": 207,
+            "countNotEmptyFLinks": 9,
+            "percentageEmptyFLinks": 0.9583333333333334,
+            "percentageNotEmptyFLinks": 0.041666666666666664
+          }
+        ]
+      }
+    }
+  }
+}

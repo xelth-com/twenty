@@ -1,0 +1,62 @@
+{
+  "case": "dims.opportunity.createdBy.name",
+  "caller": "admin (Admin)",
+  "title": "group opportunity by createdBy.name",
+  "tags": {
+    "part": "dims",
+    "object": "opportunity",
+    "field": "createdBy.name",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{createdBy:{name:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 38,
+            "groupByDimensionValues": [
+              "Jony Ive"
+            ]
+          },
+          {
+            "totalCount": 37,
+            "groupByDimensionValues": [
+              "Jane Austen"
+            ]
+          },
+          {
+            "totalCount": 37,
+            "groupByDimensionValues": [
+              "Tim Apple"
+            ]
+          },
+          {
+            "totalCount": 38,
+            "groupByDimensionValues": [
+              "Phil Schiler"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

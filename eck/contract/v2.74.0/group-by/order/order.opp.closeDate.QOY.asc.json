@@ -1,0 +1,48 @@
+{
+  "case": "order.opp.closeDate.QOY.asc",
+  "caller": "admin (Admin)",
+  "title": "closeDate by QUARTER_OF_THE_YEAR ordered Asc",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:QUARTER_OF_THE_YEAR,timeZone:\"UTC\"}}], orderBy:[{closeDate:{orderBy:AscNullsFirst,granularity:QUARTER_OF_THE_YEAR}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 81,
+            "groupByDimensionValues": [
+              "Q1"
+            ]
+          },
+          {
+            "totalCount": 69,
+            "groupByDimensionValues": [
+              "Q4"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

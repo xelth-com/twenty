@@ -1,0 +1,45 @@
+{
+  "case": "rel.probe.fMorph",
+  "caller": "admin (Admin)",
+  "title": "eckProbe grouped by {fMorphRelation:true}",
+  "tags": {
+    "part": "relations",
+    "kind": "relation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Unidentified field in groupBy: fMorphRelation",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fMorphRelation:true}], limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Unidentified field in groupBy: fMorphRelation",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

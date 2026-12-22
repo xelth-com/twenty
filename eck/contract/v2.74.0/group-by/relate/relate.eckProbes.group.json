@@ -1,0 +1,1312 @@
+{
+  "case": "relate.eckProbes.group",
+  "caller": "admin (Admin)",
+  "title": "eckProbes: the same selection inside the group",
+  "tags": {
+    "part": "relate",
+    "kind": "list-vs-group",
+    "object": "eckProbes"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "cursorsDecoded": 12,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], filter:{fSelect:{eq:TWO}}, orderByForRecords:[{position:AscNullsFirst}], limit:5) { groupByDimensionValues totalCount edges { cursor node { fNumber deletedAt position updatedAt updatedBy { name source workspaceMemberId context { provider applicationId } } fText fBoolean fRating fEmails { primaryEmail additionalEmails } fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } fLinks { primaryLinkLabel primaryLinkUrl secondaryLinks { label url } } fArray fUuid fActor { name source workspaceMemberId context { provider applicationId } } fDate fSelect name id createdAt createdBy { name source workspaceMemberId context { provider applicationId } } fMultiSelect fCurrency { amountMicros currencyCode } fAddress { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng } fRichText { blocknote markdown } fRelationId fDateTime fFullName { firstName lastName } fRawJson fOrdSelect fDefText fDefNumber fDefSelect fReqDefText fReqDefNumber } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "totalCount": 109,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":-303,\"id\":\"be839151-277d-497e-bfc2-54048bdb12ba\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -303,
+                  "updatedAt": "2026-11-18T23:15:45.027Z",
+                  "updatedBy": {
+                    "name": "Tim Apple",
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "again by member",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C9-member-record",
+                  "id": "be839151-277d-497e-bfc2-54048bdb12ba",
+                  "createdAt": "2026-11-18T23:15:44.839Z",
+                  "createdBy": {
+                    "name": "Tim Apple",
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-302,\"id\":\"3d46ee82-a69d-4eda-87a0-c04f0208dd8b\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -302,
+                  "updatedAt": "2026-11-18T23:15:45.245Z",
+                  "updatedBy": {
+                    "name": "Tim Apple",
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "changed by api key",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C9-api-key-record",
+                  "id": "3d46ee82-a69d-4eda-87a0-c04f0208dd8b",
+                  "createdAt": "2026-11-18T23:15:41.973Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-301,\"id\":\"fa5a28a9-7ccb-443d-a03f-46b0e17fc922\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -301,
+                  "updatedAt": "2026-11-18T23:15:40.244Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order2-fNumber-then-zzz-base",
+                  "id": "fa5a28a9-7ccb-443d-a03f-46b0e17fc922",
+                  "createdAt": "2026-11-18T23:15:40.244Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-300,\"id\":\"619f191c-af5a-45a2-8d45-ed739b91f844\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -300,
+                  "updatedAt": "2026-11-18T23:15:39.595Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order1-zzz-then-fNumber-base",
+                  "id": "619f191c-af5a-45a2-8d45-ed739b91f844",
+                  "createdAt": "2026-11-18T23:15:39.595Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-299,\"id\":\"85e6e00c-3de8-4e9b-b6ed-7645067c867b\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -299,
+                  "updatedAt": "2026-11-18T23:15:38.965Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order2-phone-999-then-currency-ZZZ-base",
+                  "id": "85e6e00c-3de8-4e9b-b6ed-7645067c867b",
+                  "createdAt": "2026-11-18T23:15:38.965Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-298,\"id\":\"5d8a0b80-cd80-4cee-8a92-59f8207d9c0b\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -298,
+                  "updatedAt": "2026-11-18T23:15:38.397Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order1-currency-ZZZ-then-phone-999-base",
+                  "id": "5d8a0b80-cd80-4cee-8a92-59f8207d9c0b",
+                  "createdAt": "2026-11-18T23:15:38.397Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-297,\"id\":\"a23b6d70-e69c-4292-8f57-cb1003a2a91f\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -297,
+                  "updatedAt": "2026-11-18T23:14:45.750Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order2-fSelect-fDate-base",
+                  "id": "a23b6d70-e69c-4292-8f57-cb1003a2a91f",
+                  "createdAt": "2026-11-18T23:14:45.750Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-296,\"id\":\"1522acc0-4991-479f-9e6c-31de07d349a4\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -296,
+                  "updatedAt": "2026-11-18T23:14:45.504Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order1-fSelect-fDate-base",
+                  "id": "1522acc0-4991-479f-9e6c-31de07d349a4",
+                  "createdAt": "2026-11-18T23:14:45.504Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-295,\"id\":\"8b53d534-33b1-43e9-9143-b167cf52ae71\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -295,
+                  "updatedAt": "2026-11-18T23:14:45.324Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order2-fUuid-fBoolean-base",
+                  "id": "8b53d534-33b1-43e9-9143-b167cf52ae71",
+                  "createdAt": "2026-11-18T23:14:45.324Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":-294,\"id\":\"39c4e64d-6a13-4026-9677-1355dd39d776\"}",
+                "node": {
+                  "fNumber": 42.5,
+                  "deletedAt": null,
+                  "position": -294,
+                  "updatedAt": "2026-11-18T23:14:44.833Z",
+                  "updatedBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fText": "hello",
+                  "fBoolean": true,
+                  "fRating": "RATING_4",
+                  "fEmails": {
+                    "primaryEmail": "ada@example.com",
+                    "additionalEmails": [
+                      "b@example.com",
+                      "c@example.com"
+                    ]
+                  },
+                  "fPhones": {
+                    "primaryPhoneNumber": "301234567",
+                    "primaryPhoneCountryCode": "DE",
+                    "primaryPhoneCallingCode": "+49",
+                    "additionalPhones": [
+                      {
+                        "number": "1234567",
+                        "callingCode": "+49",
+                        "countryCode": "DE"
+                      }
+                    ]
+                  },
+                  "fLinks": {
+                    "primaryLinkLabel": "Home",
+                    "primaryLinkUrl": "https://example.com",
+                    "secondaryLinks": [
+                      {
+                        "label": "Docs",
+                        "url": "https://example.com/docs"
+                      },
+                      {
+                        "label": "Blog",
+                        "url": "https://example.com/blog"
+                      }
+                    ]
+                  },
+                  "fArray": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "fUuid": "22222222-2222-4222-8222-222222222222",
+                  "fActor": {
+                    "name": "System",
+                    "source": "IMPORT",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": "probe",
+                      "applicationId": null
+                    }
+                  },
+                  "fDate": "2024-05-01",
+                  "fSelect": "TWO",
+                  "name": "w2-C-order-order1-fUuid-fBoolean-base",
+                  "id": "39c4e64d-6a13-4026-9677-1355dd39d776",
+                  "createdAt": "2026-11-18T23:14:44.833Z",
+                  "createdBy": {
+                    "name": "eck-r1-test",
+                    "source": "API",
+                    "workspaceMemberId": null,
+                    "context": {
+                      "provider": null,
+                      "applicationId": null
+                    }
+                  },
+                  "fMultiSelect": [
+                    "ONE",
+                    "THREE"
+                  ],
+                  "fCurrency": {
+                    "amountMicros": 1234560000,
+                    "currencyCode": "EUR"
+                  },
+                  "fAddress": {
+                    "addressStreet1": "Unter den Linden 1",
+                    "addressStreet2": "Hinterhof",
+                    "addressCity": "Berlin",
+                    "addressState": "BE",
+                    "addressCountry": "DE",
+                    "addressPostcode": "10117",
+                    "addressLat": 52.517,
+                    "addressLng": 13.3889
+                  },
+                  "fRichText": {
+                    "blocknote": null,
+                    "markdown": "# Title"
+                  },
+                  "fRelationId": "20202020-a000-4485-94de-70c2a98daef2",
+                  "fDateTime": "2024-05-01T12:00:00.000Z",
+                  "fFullName": {
+                    "firstName": "Ada",
+                    "lastName": "Lovelace"
+                  },
+                  "fRawJson": {
+                    "a": 1,
+                    "b": {
+                      "c": [
+                        1,
+                        2
+                      ]
+                    }
+                  },
+                  "fOrdSelect": null,
+                  "fDefText": "dflt",
+                  "fDefNumber": 7,
+                  "fDefSelect": "TWO",
+                  "fReqDefText": "rd",
+                  "fReqDefNumber": 7
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":-303,\"id\":\"be839151-277d-497e-bfc2-54048bdb12ba\"}",
+              "endCursor": "cursor:{\"position\":-294,\"id\":\"39c4e64d-6a13-4026-9677-1355dd39d776\"}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

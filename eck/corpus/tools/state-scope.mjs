@@ -118,6 +118,10 @@ const out = {
       evidence: 'corpus FindAllViews, FindTableWidgetViews, FindFieldsWidgetViews: getViews(viewTypes: [...]) is the items of getViews() whose type is in the list, in the same order (proved by crates/crm-state/tests/corpus.rs and, live, by the replay)',
     },
     {
+      field: 'getViews', arg: 'objectMetadataId', item_field: 'objectMetadataId', op: 'eq',
+      evidence: 'corpus v2.74.0 FindManyViews (26 answers, 17 objects): getViews(objectMetadataId: O) is the items of getViews() whose object is O, by (position, id) (proved by crates/crm-state/tests/corpus.rs and, live, by the replay)',
+    },
+    {
       field: 'getPageLayouts', arg: 'pageLayoutType', item_field: 'type', op: 'eq',
       evidence: 'corpus FindAllRecordPageLayouts (RECORD_PAGE), FindAllRecordFormPageLayouts (RECORD_FORM): getPageLayouts(pageLayoutType: T) is the items of getPageLayouts() whose type is T, in the same order (proved by crates/crm-state/tests/corpus.rs and, live, by the replay)',
     },

@@ -1,0 +1,43 @@
+{
+  "case": "validate.order.date.nogran",
+  "caller": "admin (Admin)",
+  "title": "a date orderBy while the group is by a different granularity",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot order by a date granularity that is not in groupBy criteria: YEAR",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"UTC\"}}], orderBy:[{closeDate:{orderBy:AscNullsFirst,granularity:YEAR}}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot order by a date granularity that is not in groupBy criteria: YEAR",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

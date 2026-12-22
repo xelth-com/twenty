@@ -1,0 +1,43 @@
+{
+  "case": "who.company.linkedin.notgrouped.admin",
+  "caller": "admin (Admin)",
+  "title": "company: the unreadable field named only in an order that groups by it nowhere",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: primaryLinkUrl",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{name:true}], orderBy:[{linkedinLink:{primaryLinkUrl:AscNullsFirst}}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: primaryLinkUrl",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

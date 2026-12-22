@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fSelect",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fSelect",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fSelect",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 216,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "TWO"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

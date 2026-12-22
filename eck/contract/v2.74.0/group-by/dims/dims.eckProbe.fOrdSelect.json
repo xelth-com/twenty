@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.fOrdSelect",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fOrdSelect",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fOrdSelect",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fOrdSelect:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "ALPHA"
+            ]
+          },
+          {
+            "totalCount": 324,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "case": "records.sel.nodim",
+  "caller": "admin (Admin)",
+  "title": "no groupByDimensionValues in the selection",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{position:AscNullsFirst}], limit:2) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0001-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0005-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0009-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-000d-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0011-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0015-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-001a-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-001d-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0021-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0026-4e7c-8001-123456789abc"
+                }
+              }
+            ]
+          },
+          {
+            "totalCount": 36,
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0002-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0006-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-000a-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-000e-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0013-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0017-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-001b-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0020-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0023-4e7c-8001-123456789abc"
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0027-4e7c-8001-123456789abc"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

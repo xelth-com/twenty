@@ -1,0 +1,43 @@
+{
+  "case": "order.opp.closeDate.MONTH.nogran",
+  "caller": "admin (Admin)",
+  "title": "closeDate by MONTH ordered with no granularity in the order",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: orderBy",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"UTC\"}}], orderBy:[{closeDate:{orderBy:AscNullsFirst}}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot order by a field that is not in groupBy or that is not an aggregate field: orderBy",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
 // A case: { id, caller?, title, doc | rest, vars?, tags, note? }. The ids are stable: a re-run overwrites the recording of the same id.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK, CORPUS_DIR } from './lib.mjs';
+import { ECK, CONTRACT_DIR, CORPUS_DIR } from './lib.mjs';
 import { Enum as E, gbDoc, gqlLit, parseSdl, groupByRoots } from './groupby-lib.mjs';
 
 const ASC = new E('AscNullsFirst');
@@ -12,16 +12,20 @@ const q = (id, title, doc, tags = {}, more = {}) => ({ id, title, doc, tags, ...
 const roots = groupByRoots();
 export const rootOf = (plural) => roots.find((r) => r.plural === plural);
 
-// the viewId of the Opportunities board of the seed, from the corpus (FindAllViews); a view with filters, if the seed has one
+const viewOf = (v) => ({ id: v.id, name: v.name, objectMetadataId: v.objectMetadataId, type: v.type, filters: v.viewFilters?.length ?? 0, group: v.mainGroupByFieldMetadataId });
+
+// the viewId of the Opportunities board of the seed, from the corpus (FindAllViews); a view with filters, if the seed has one.
+// The frontend of v2.74.0 has no such operation: the views are then those of the recorded state.
 const viewIds = () => {
   const lines = fs.readFileSync(path.join(CORPUS_DIR, '01-navigation.jsonl'), 'utf8').split('\n').filter(Boolean);
   for (const l of lines) {
     const j = JSON.parse(l);
     if (j.request.body?.operationName !== 'FindAllViews') continue;
     const views = j.response.body.data.getViews;
-    return views.map((v) => ({ id: v.id, name: v.name, objectMetadataId: v.objectMetadataId, type: v.type, filters: v.viewFilters?.length ?? 0, group: v.mainGroupByFieldMetadataId }));
+    return views.map(viewOf);
   }
-  return [];
+  const state = path.join(CONTRACT_DIR, 'non-record-state', 'getViews.key.json');
+  return fs.existsSync(state) ? JSON.parse(fs.readFileSync(state, 'utf8')).data.getViews.map(viewOf) : [];
 };
 
 // ---- dates ---------------------------------------------------------------------------------------------------------------------
@@ -187,6 +191,13 @@ export const recordsCases = () => {
   rec('noorder.2', 'no orderByForRecords (2nd)', 'opportunities', { groupBy: [{ stage: true }], limit: 10 }, 'groupByDimensionValues edges { node { id position } }');
   rec('order.desc', 'orderByForRecords amount.amountMicros DescNullsLast', 'opportunities', { ...base, orderByForRecords: [{ amount: { amountMicros: new E('DescNullsLast') } }] }, 'groupByDimensionValues edges { node { id name amount { amountMicros } } }');
   rec('order.two', 'orderByForRecords [createdBy.name Asc, position Desc]', 'opportunities', { ...base, orderByForRecords: [{ createdBy: { name: ASC } }, { position: new E('DescNullsLast') }] }, 'groupByDimensionValues edges { node { id createdBy { name } position } }');
+  // since v2.74.0 a select field sorts by the place of its option (docs/upstream/20, E6)
+  for (const d of ['AscNullsFirst', 'DescNullsLast']) {
+    rec(`order.stage.${d}`, `orderByForRecords stage ${d}, grouped by createdBy.source`, 'opportunities', { groupBy: [{ createdBy: { source: true } }], orderByForRecords: [{ stage: new E(d) }, { position: ASC }], limit: 5 }, 'groupByDimensionValues edges { node { id stage position } }');
+    for (const field of ['fSelect', 'fMultiSelect', 'fRating']) {
+      rec(`order.${field}.${d}`, `eckProbe: orderByForRecords ${field} ${d}, grouped by fBoolean`, 'eckProbes', { groupBy: [{ fBoolean: true }], orderByForRecords: [{ [field]: new E(d) }, { position: ASC }], limit: 5 }, `groupByDimensionValues edges { node { id ${field} position } }`);
+    }
+  }
   rec('order.empty', 'orderByForRecords []', 'opportunities', { ...base, orderByForRecords: [] }, 'groupByDimensionValues edges { node { id position } }');
   rec('order.name.ties', 'orderByForRecords name Asc (ties on name)', 'opportunities', { ...base, orderByForRecords: [{ name: ASC }] }, 'groupByDimensionValues edges { node { id name } }');
   rec('sel.edges.only', 'only edges{node{id}}', 'opportunities', { ...base, limit: 2 }, 'edges { node { id } }');

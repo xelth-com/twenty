@@ -1,0 +1,56 @@
+{
+  "case": "validate.sel.unknown",
+  "caller": "admin (Admin)",
+  "title": "a field the answer type does not have",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}]) { totalCount nope } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "nope": null
+          },
+          {
+            "totalCount": 36,
+            "nope": null
+          },
+          {
+            "totalCount": 30,
+            "nope": null
+          },
+          {
+            "totalCount": 21,
+            "nope": null
+          },
+          {
+            "totalCount": 24,
+            "nope": null
+          }
+        ]
+      }
+    }
+  }
+}

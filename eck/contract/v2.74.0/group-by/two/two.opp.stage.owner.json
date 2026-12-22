@@ -1,0 +1,71 @@
+{
+  "case": "two.opp.stage.owner",
+  "caller": "admin (Admin)",
+  "title": "opportunity by stage and ownerId",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true},{ownerId:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING",
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          },
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW",
+              "20202020-0687-4c41-b707-ed1bfca972a7"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

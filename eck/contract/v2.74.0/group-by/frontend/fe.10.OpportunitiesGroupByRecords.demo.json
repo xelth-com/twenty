@@ -1,0 +1,61 @@
+{
+  "case": "fe.10.OpportunitiesGroupByRecords.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the corpus's OpportunitiesGroupByRecords (05-kanban-and-groups.jsonl #68), replayed",
+  "note": "variables as the frontend sent them: {\"filter\":{\"or\":[{\"ownerId\":{\"is\":\"NULL\"}}]},\"groupBy\":{\"ownerId\":true},\"orderByForRecords\":[{\"position\":\"AscNullsFirst\"}],\"limit\":1}",
+  "tags": {
+    "part": "frontend",
+    "object": "Opportunities",
+    "kind": "frontend-replay"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[]",
+  "corpusComparison": {
+    "equal": true,
+    "differsAt": []
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "operationName": "OpportunitiesGroupByRecords",
+    "query": "query OpportunitiesGroupByRecords($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderByForRecords: [OpportunityOrderByInput!], $limit: Int, $offsetForRecords: Int) {\n  opportunitiesGroupBy(\n    groupBy: $groupBy\n    filter: $filter\n    orderByForRecords: $orderByForRecords\n    limit: $limit\n    offsetForRecords: $offsetForRecords\n  ) {\n    groupByDimensionValues\n    edges {\n      node {\n        __typename\n        amount {\n          amountMicros\n          currencyCode\n          __typename\n        }\n        closeDate\n        company {\n          __typename\n          domainName {\n            primaryLinkUrl\n            primaryLinkLabel\n            secondaryLinks {\n              label\n              url\n              __typename\n            }\n            __typename\n          }\n          id\n          name\n        }\n        companyId\n        createdAt\n        createdBy {\n          source\n          workspaceMemberId\n          name\n          context {\n            provider\n            applicationId\n            __typename\n          }\n          __typename\n        }\n        deletedAt\n        id\n        name\n        owner {\n          __typename\n          avatarUrl\n          id\n          name {\n            firstName\n            lastName\n            __typename\n          }\n        }\n        ownerId\n        pointOfContact {\n          __typename\n          avatarFile {\n            fileId\n            label\n            extension\n            url\n            __typename\n          }\n          id\n          name {\n            firstName\n            lastName\n            __typename\n          }\n        }\n        pointOfContactId\n        position\n        updatedAt\n      }\n      __typename\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {
+        "or": [
+          {
+            "ownerId": {
+              "is": "NULL"
+            }
+          }
+        ]
+      },
+      "groupBy": {
+        "ownerId": true
+      },
+      "orderByForRecords": [
+        {
+          "position": "AscNullsFirst"
+        }
+      ],
+      "limit": 1
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": []
+      }
+    }
+  }
+}

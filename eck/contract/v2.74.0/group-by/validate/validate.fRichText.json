@@ -1,0 +1,198 @@
+{
+  "case": "validate.fRichText",
+  "caller": "admin (Admin)",
+  "title": "groupBy fRichText (RICH_TEXT)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[27]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fRichText:{markdown:true}}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "<b>html</b>"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "x"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "> quote"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "1. one\n2. two"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a\n\n\n\nb"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "# H1\n## H2\n### H3"
+            ]
+          },
+          {
+            "totalCount": 193,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "[link](https://example.com)"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "X"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "- [ ] todo\n- [x] done"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "- a\n  - b\n- c"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a  \nb"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "**bold** and _italic_"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "| a | b |\n|---|---|\n| 1 | 2 |"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "```js\nlet a = 1;\n```"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "- a\n- b"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a\n"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "![img](https://example.com/a.png)"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "line1\nline2"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "`code`"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "# Title\n\nbody"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "ünï 日本 😀"
+            ]
+          },
+          {
+            "totalCount": 102,
+            "groupByDimensionValues": [
+              "# Title"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "~~strike~~"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "---"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "  "
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "from tiptap"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "case": "aggs.field.eckProbes.FRating",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FRating\" (8)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FRating"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFRating countEmptyFRating countNotEmptyFRating percentageEmptyFRating percentageNotEmptyFRating minFRating maxFRating avgFRating } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFRating": 1,
+            "countEmptyFRating": 0,
+            "countNotEmptyFRating": 109,
+            "percentageEmptyFRating": 0,
+            "percentageNotEmptyFRating": 1,
+            "minFRating": 4,
+            "maxFRating": 4,
+            "avgFRating": 4
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFRating": 0,
+            "countEmptyFRating": 216,
+            "countNotEmptyFRating": 0,
+            "percentageEmptyFRating": 1,
+            "percentageNotEmptyFRating": 0,
+            "minFRating": null,
+            "maxFRating": null,
+            "avgFRating": null
+          }
+        ]
+      }
+    }
+  }
+}

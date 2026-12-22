@@ -1,0 +1,67 @@
+{
+  "case": "aggs.opp.stage.sum.only",
+  "caller": "admin (Admin)",
+  "title": "what the board asks: groupByDimensionValues sumAmountAmountMicros",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate",
+    "object": "opportunity"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "sumAmountAmountMicros": 31125000000000
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "sumAmountAmountMicros": 37800000000000
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "sumAmountAmountMicros": 16410000000000
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "sumAmountAmountMicros": 7725000000000
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "sumAmountAmountMicros": 13110000000000
+          }
+        ]
+      }
+    }
+  }
+}

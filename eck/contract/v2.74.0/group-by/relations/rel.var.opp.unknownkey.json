@@ -1,0 +1,50 @@
+{
+  "case": "rel.var.opp.unknownkey",
+  "caller": "admin (Admin)",
+  "title": "an unknown key as a variable",
+  "tags": {
+    "part": "relations",
+    "kind": "relation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Unidentified field in groupBy: nopeNotAField",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "operationName": "X",
+    "query": "query X($groupBy: [OpportunityGroupByInput!]!) { opportunitiesGroupBy(groupBy: $groupBy) { groupByDimensionValues totalCount } }",
+    "variables": {
+      "groupBy": {
+        "nopeNotAField": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Unidentified field in groupBy: nopeNotAField",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

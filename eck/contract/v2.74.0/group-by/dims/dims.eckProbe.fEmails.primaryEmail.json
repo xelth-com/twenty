@@ -1,0 +1,80 @@
+{
+  "case": "dims.eckProbe.fEmails.primaryEmail",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fEmails.primaryEmail",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fEmails.primaryEmail",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[7]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fEmails:{primaryEmail:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 217,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "n@example.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a@b.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "first.last+tag@mail.example.co.uk"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "d@example.com"
+            ]
+          },
+          {
+            "totalCount": 102,
+            "groupByDimensionValues": [
+              "ada@example.com"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "a@b"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

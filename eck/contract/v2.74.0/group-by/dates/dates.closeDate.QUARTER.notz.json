@@ -1,0 +1,48 @@
+{
+  "case": "dates.closeDate.QUARTER.notz",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by QUARTER, no time zone",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "date-granularity-notz",
+    "granularity": "QUARTER"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+    "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:QUARTER}}], limit:120) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+          "extensions": {
+            "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FBoolean",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FBoolean\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FBoolean"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFBoolean countEmptyFBoolean countNotEmptyFBoolean percentageEmptyFBoolean percentageNotEmptyFBoolean } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFBoolean": 1,
+            "countEmptyFBoolean": 0,
+            "countNotEmptyFBoolean": 109,
+            "percentageEmptyFBoolean": 0,
+            "percentageNotEmptyFBoolean": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFBoolean": 1,
+            "countEmptyFBoolean": 215,
+            "countNotEmptyFBoolean": 1,
+            "percentageEmptyFBoolean": 0.9953703703703703,
+            "percentageNotEmptyFBoolean": 0.004629629629629629
+          }
+        ]
+      }
+    }
+  }
+}

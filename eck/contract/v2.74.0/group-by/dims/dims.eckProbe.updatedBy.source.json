@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.updatedBy.source",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by updatedBy.source",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "updatedBy.source",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{updatedBy:{source:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "MANUAL"
+            ]
+          },
+          {
+            "totalCount": 323,
+            "groupByDimensionValues": [
+              "API"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

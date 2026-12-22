@@ -1,0 +1,48 @@
+{
+  "case": "who.company.linkedin.filter.admin",
+  "caller": "admin (Admin)",
+  "title": "company grouped by createdBy.source with a filter on the unreadable field",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companiesGroupBy(groupBy:[{createdBy:{source:true}}], filter:{linkedinLink:{primaryLinkUrl:{like:\"%a%\"}}}, limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companiesGroupBy": [
+          {
+            "totalCount": 53,
+            "groupByDimensionValues": [
+              "WORKFLOW"
+            ]
+          },
+          {
+            "totalCount": 55,
+            "groupByDimensionValues": [
+              "API"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

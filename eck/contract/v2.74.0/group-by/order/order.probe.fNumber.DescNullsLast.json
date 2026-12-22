@@ -1,0 +1,90 @@
+{
+  "case": "order.probe.fNumber.DescNullsLast",
+  "caller": "admin (Admin)",
+  "title": "eckProbe fNumber ordered DescNullsLast",
+  "tags": {
+    "part": "order",
+    "kind": "group-order"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[9]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fNumber:true}], orderBy:[{fNumber:DescNullsLast}], limit:100) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              1e+21
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              9007199254740992
+            ]
+          },
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              42.5
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              5
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              2.5
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              1
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              1.5e-7
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              0
+            ]
+          },
+          {
+            "totalCount": 207,
+            "groupByDimensionValues": [
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

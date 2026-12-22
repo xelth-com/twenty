@@ -1,0 +1,192 @@
+{
+  "case": "filter.date.range",
+  "caller": "admin (Admin)",
+  "title": "filter closeDate gte/lt as the calendar sends it",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[26]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:DAY,timeZone:\"Europe/Berlin\"}}], filter:{and:[{closeDate:{gte:\"2026-12-01T00:00:00.000Z\"}},{closeDate:{lt:\"2027-01-01T00:00:00.000Z\"}}]}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-20"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-18"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-24"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "2026-12-08"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-12"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-14"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-30"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-19"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-06"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-23"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-07"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-15"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-05"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "2026-12-16"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-31"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-02"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-27"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-03"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-11"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "2026-12-10"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-01"
+            ]
+          },
+          {
+            "totalCount": 4,
+            "groupByDimensionValues": [
+              "2026-12-28"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-04"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "2026-12-26"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-09"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "2026-12-21"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

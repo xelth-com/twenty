@@ -1,0 +1,62 @@
+{
+  "case": "dims.eckProbe.fMultiSelect",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fMultiSelect",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fMultiSelect",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fMultiSelect:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "{ONE,THREE}"
+            ]
+          },
+          {
+            "totalCount": 214,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "{ONE}"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "{ONE,ONE}"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

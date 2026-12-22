@@ -1,0 +1,45 @@
+{
+  "case": "rel.opp.company.accountOwner",
+  "caller": "admin (Admin)",
+  "title": "opportunity grouped by company.accountOwner.name.firstName (a relation of a relation)",
+  "tags": {
+    "part": "relations",
+    "kind": "relation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Cannot group by a relation field of the relation field: \"accountOwner\" is a relation field of \"company\"",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{company:{accountOwner:{name:{firstName:true}}}}], limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Cannot group by a relation field of the relation field: \"accountOwner\" is a relation field of \"company\"",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

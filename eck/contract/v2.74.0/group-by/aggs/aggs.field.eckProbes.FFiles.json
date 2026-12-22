@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FFiles",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FFiles\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FFiles"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFFiles countEmptyFFiles countNotEmptyFFiles percentageEmptyFFiles percentageNotEmptyFFiles } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFFiles": 4,
+            "countEmptyFFiles": 105,
+            "countNotEmptyFFiles": 4,
+            "percentageEmptyFFiles": 0.963302752293578,
+            "percentageNotEmptyFFiles": 0.03669724770642202
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFFiles": 4,
+            "countEmptyFFiles": 212,
+            "countNotEmptyFFiles": 4,
+            "percentageEmptyFFiles": 0.9814814814814815,
+            "percentageNotEmptyFFiles": 0.018518518518518517
+          }
+        ]
+      }
+    }
+  }
+}

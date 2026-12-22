@@ -1,0 +1,148 @@
+{
+  "case": "two.opp.createdBy.stage",
+  "caller": "admin (Admin)",
+  "title": "opportunity by createdBy.name and stage (the other order)",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[16]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{createdBy:{name:true}},{stage:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "Phil Schiler",
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 11,
+            "groupByDimensionValues": [
+              "Tim Apple",
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 13,
+            "groupByDimensionValues": [
+              "Tim Apple",
+              "SCREENING"
+            ]
+          },
+          {
+            "totalCount": 15,
+            "groupByDimensionValues": [
+              "Jane Austen",
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 10,
+            "groupByDimensionValues": [
+              "Phil Schiler",
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "Tim Apple",
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "Tim Apple",
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "Jony Ive",
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 12,
+            "groupByDimensionValues": [
+              "Jane Austen",
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 20,
+            "groupByDimensionValues": [
+              "Jony Ive",
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 12,
+            "groupByDimensionValues": [
+              "Jony Ive",
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 10,
+            "groupByDimensionValues": [
+              "Phil Schiler",
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 8,
+            "groupByDimensionValues": [
+              "Tim Apple",
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 10,
+            "groupByDimensionValues": [
+              "Jane Austen",
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 11,
+            "groupByDimensionValues": [
+              "Phil Schiler",
+              "SCREENING"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Phil Schiler",
+              "NEW"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

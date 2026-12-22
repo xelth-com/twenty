@@ -1,0 +1,120 @@
+{
+  "case": "records.probe.fSelect.null.off",
+  "caller": "admin (Admin)",
+  "title": "the same with offsetForRecords 205 (the NULL group has 216)",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "cursorsDecoded": 1,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], orderByForRecords:[{position:AscNullsFirst}], limit:5, offsetForRecords:205) { groupByDimensionValues totalCount edges { node { id position } } pageInfo { hasNextPage endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "totalCount": 216,
+            "edges": [
+              {
+                "node": {
+                  "id": "68496f4b-8339-49c1-9f1b-5639fb30647a",
+                  "position": -8
+                }
+              },
+              {
+                "node": {
+                  "id": "db63dd07-76c5-4d7a-bbb4-45dc671be417",
+                  "position": -7
+                }
+              },
+              {
+                "node": {
+                  "id": "24f6534c-2dbc-4d7f-a4b0-1e563d7fbc3a",
+                  "position": -6
+                }
+              },
+              {
+                "node": {
+                  "id": "5e0197c0-b9e7-4a03-b8eb-88ebbb23ffc6",
+                  "position": -5
+                }
+              },
+              {
+                "node": {
+                  "id": "3247b7fb-eb73-46cf-a53e-e01514980d67",
+                  "position": -4
+                }
+              },
+              {
+                "node": {
+                  "id": "add133b7-9340-48a6-974e-3f10ffd728f8",
+                  "position": -3
+                }
+              },
+              {
+                "node": {
+                  "id": "04531a23-47fd-49a1-8773-24e2d1059d57",
+                  "position": -2
+                }
+              },
+              {
+                "node": {
+                  "id": "c52be402-87df-4836-a10d-fc05602fce28",
+                  "position": -1
+                }
+              },
+              {
+                "node": {
+                  "id": "544da755-477d-4c57-9967-caa95257bbb2",
+                  "position": 0
+                }
+              },
+              {
+                "node": {
+                  "id": "16a476f2-c620-4fae-af7c-26f49d44cc50",
+                  "position": 3.25
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": "cursor:{\"position\":3.25,\"id\":\"16a476f2-c620-4fae-af7c-26f49d44cc50\"}"
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "totalCount": 109,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

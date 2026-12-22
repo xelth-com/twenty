@@ -1,0 +1,45 @@
+{
+  "case": "who.opp.company.node.linkedin.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "opportunity records selecting company { linkedinLink }",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:1) { groupByDimensionValues edges { node { id company { id linkedinLink { primaryLinkUrl } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

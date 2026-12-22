@@ -1,0 +1,40 @@
+{
+  "case": "validate.dup.root",
+  "caller": "admin (Admin)",
+  "title": "the same root field twice with different arguments (aliases)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Duplicate root resolver: \"opportunitiesGroupBy\"",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ a: opportunitiesGroupBy(groupBy:[{stage:true}], limit:1) { totalCount } b: opportunitiesGroupBy(groupBy:[{name:true}], limit:1) { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {},
+      "errors": [
+        {
+          "message": "Duplicate root resolver: \"opportunitiesGroupBy\"",
+          "extensions": {
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

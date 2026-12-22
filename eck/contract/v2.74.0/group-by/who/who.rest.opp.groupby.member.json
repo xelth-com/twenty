@@ -1,0 +1,44 @@
+{
+  "case": "who.rest.opp.groupby.member",
+  "caller": "member (Member)",
+  "title": "REST group-by of opportunities",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "request": {
+    "method": "GET",
+    "route": "/rest/opportunities/groupBy?group_by=%5B%7B%22stage%22%3Atrue%7D%5D&limit=3"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": [
+      {
+        "groupByDimensionValues": [
+          "PROPOSAL"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "MEETING"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "NEW"
+        ]
+      }
+    ]
+  }
+}

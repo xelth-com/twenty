@@ -1,0 +1,51 @@
+{
+  "case": "dates.fDate.MONTH_OF_THE_YEAR.utc",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.fDate (DATE) by MONTH_OF_THE_YEAR, UTC",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "fDate",
+    "kind": "date-granularity-DATE",
+    "granularity": "MONTH_OF_THE_YEAR"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fDate:{granularity:MONTH_OF_THE_YEAR,timeZone:\"UTC\"}}], limit:120) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 212,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 113,
+            "groupByDimensionValues": [
+              "May"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

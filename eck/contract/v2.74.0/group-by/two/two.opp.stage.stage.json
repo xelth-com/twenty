@@ -1,0 +1,71 @@
+{
+  "case": "two.opp.stage.stage",
+  "caller": "admin (Admin)",
+  "title": "opportunity by stage twice",
+  "tags": {
+    "part": "two",
+    "kind": "two-dimensions"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true},{stage:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL",
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING",
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW",
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 21,
+            "groupByDimensionValues": [
+              "CUSTOMER",
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 24,
+            "groupByDimensionValues": [
+              "SCREENING",
+              "SCREENING"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

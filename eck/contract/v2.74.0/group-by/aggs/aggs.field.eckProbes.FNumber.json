@@ -1,0 +1,66 @@
+{
+  "case": "aggs.field.eckProbes.FNumber",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FNumber\" (9)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FNumber"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFNumber countEmptyFNumber countNotEmptyFNumber percentageEmptyFNumber percentageNotEmptyFNumber minFNumber maxFNumber avgFNumber sumFNumber } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFNumber": 1,
+            "countEmptyFNumber": 0,
+            "countNotEmptyFNumber": 109,
+            "percentageEmptyFNumber": 0,
+            "percentageNotEmptyFNumber": 1,
+            "minFNumber": 42.5,
+            "maxFNumber": 42.5,
+            "avgFNumber": 42.5,
+            "sumFNumber": 4632.5
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFNumber": 7,
+            "countEmptyFNumber": 207,
+            "countNotEmptyFNumber": 9,
+            "percentageEmptyFNumber": 0.9583333333333334,
+            "percentageNotEmptyFNumber": 0.041666666666666664,
+            "minFNumber": 0,
+            "maxFNumber": 1e+21,
+            "avgFNumber": 111113112710945500000,
+            "sumFNumber": 1.0000180143985095e+21
+          }
+        ]
+      }
+    }
+  }
+}

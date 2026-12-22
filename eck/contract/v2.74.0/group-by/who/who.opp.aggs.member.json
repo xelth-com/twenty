@@ -1,0 +1,71 @@
+{
+  "case": "who.opp.aggs.member",
+  "caller": "member (Member)",
+  "title": "opportunities: the figure on top of a column",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5) { groupByDimensionValues sumAmountAmountMicros totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "sumAmountAmountMicros": 31125000000000,
+            "totalCount": 39
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "sumAmountAmountMicros": 37800000000000,
+            "totalCount": 36
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "sumAmountAmountMicros": 16410000000000,
+            "totalCount": 30
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "sumAmountAmountMicros": 7725000000000,
+            "totalCount": 21
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "sumAmountAmountMicros": 13110000000000,
+            "totalCount": 24
+          }
+        ]
+      }
+    }
+  }
+}

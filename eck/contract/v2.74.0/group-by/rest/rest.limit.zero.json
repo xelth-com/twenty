@@ -1,0 +1,54 @@
+{
+  "case": "rest.limit.zero",
+  "caller": "admin (Admin)",
+  "title": "REST: limit 0",
+  "tags": {
+    "part": "rest",
+    "kind": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "request": {
+    "method": "GET",
+    "route": "/rest/opportunities/groupBy?group_by=%5B%7B%22stage%22%3Atrue%7D%5D&limit=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": [
+      {
+        "groupByDimensionValues": [
+          "PROPOSAL"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "MEETING"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "NEW"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "CUSTOMER"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "SCREENING"
+        ]
+      }
+    ]
+  }
+}

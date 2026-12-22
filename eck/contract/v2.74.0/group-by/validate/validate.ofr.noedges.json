@@ -1,0 +1,48 @@
+{
+  "case": "validate.ofr.noedges",
+  "caller": "admin (Admin)",
+  "title": "orderByForRecords given, no edges selected (is the order still validated?)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{nope:AscNullsFirst}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 36,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

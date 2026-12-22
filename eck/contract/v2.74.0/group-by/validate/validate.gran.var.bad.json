@@ -1,0 +1,54 @@
+{
+  "case": "validate.gran.var.bad",
+  "caller": "admin (Admin)",
+  "title": "granularity HOUR as a variable",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Field \"closeDate\" does not support nested subfields in groupBy",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "query V($g: [OpportunityGroupByInput!]!) { opportunitiesGroupBy(groupBy: $g) { totalCount groupByDimensionValues } }",
+    "variables": {
+      "g": [
+        {
+          "closeDate": {
+            "granularity": "HOUR",
+            "timeZone": "UTC"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Field \"closeDate\" does not support nested subfields in groupBy",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

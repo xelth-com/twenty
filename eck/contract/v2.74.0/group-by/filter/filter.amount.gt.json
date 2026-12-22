@@ -1,0 +1,66 @@
+{
+  "case": "filter.amount.gt",
+  "caller": "admin (Admin)",
+  "title": "filter amount.amountMicros gt 500e9 (another field: it empties some groups)",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{amount:{amountMicros:{gt:500000000000}}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 18,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 27,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 9,
+            "groupByDimensionValues": [
+              "NEW"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ]
+          },
+          {
+            "totalCount": 6,
+            "groupByDimensionValues": [
+              "SCREENING"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

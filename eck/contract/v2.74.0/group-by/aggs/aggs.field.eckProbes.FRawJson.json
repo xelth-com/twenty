@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FRawJson",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FRawJson\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FRawJson"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFRawJson countEmptyFRawJson countNotEmptyFRawJson percentageEmptyFRawJson percentageNotEmptyFRawJson } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFRawJson": 1,
+            "countEmptyFRawJson": 0,
+            "countNotEmptyFRawJson": 109,
+            "percentageEmptyFRawJson": 0,
+            "percentageNotEmptyFRawJson": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFRawJson": 2,
+            "countEmptyFRawJson": 214,
+            "countNotEmptyFRawJson": 2,
+            "percentageEmptyFRawJson": 0.9907407407407407,
+            "percentageNotEmptyFRawJson": 0.009259259259259259
+          }
+        ]
+      }
+    }
+  }
+}

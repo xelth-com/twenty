@@ -1,0 +1,68 @@
+{
+  "case": "dims.eckProbe.fPhones.primaryPhoneNumber",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by fPhones.primaryPhoneNumber",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "fPhones.primaryPhoneNumber",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fPhones:{primaryPhoneNumber:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "301234569"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "301234999"
+            ]
+          },
+          {
+            "totalCount": 112,
+            "groupByDimensionValues": [
+              "301234567"
+            ]
+          },
+          {
+            "totalCount": 209,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "301234568"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

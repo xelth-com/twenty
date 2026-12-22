@@ -1,0 +1,45 @@
+{
+  "case": "filter.unknown.field",
+  "caller": "admin (Admin)",
+  "title": "filter on a field the object does not have",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_FILTER",
+    "message": "Object opportunity doesn't have any \"nope\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+    "userMessage": "Invalid filter : opportunity object doesn't have any \"nope\" field.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{nope:{eq:\"x\"}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Object opportunity doesn't have any \"nope\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_FILTER",
+            "userFriendlyMessage": "Invalid filter : opportunity object doesn't have any \"nope\" field.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "case": "dates.tz.07.createdAt.DAY",
+  "caller": "admin (Admin)",
+  "title": "eckProbe.createdAt by DAY, time zone \"europe/berlin\"",
+  "tags": {
+    "part": "dates",
+    "object": "eckProbe",
+    "field": "createdAt",
+    "kind": "time-zone",
+    "tz": "europe/berlin"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_TIMEZONE",
+    "message": "Invalid timezone: europe/berlin",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdAt:{granularity:DAY,timeZone:\"europe/berlin\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid timezone: europe/berlin",
+          "extensions": {
+            "subCode": "INVALID_TIMEZONE",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

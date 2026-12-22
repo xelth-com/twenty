@@ -1,0 +1,48 @@
+{
+  "case": "aggs.field.pets.CreatedBy",
+  "caller": "admin (Admin)",
+  "title": "pets by species: every aggregate of the field \"CreatedBy\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "pets",
+    "field": "CreatedBy"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{species:true}], limit:5) { groupByDimensionValues countUniqueValuesCreatedBy countEmptyCreatedBy countNotEmptyCreatedBy percentageEmptyCreatedBy percentageNotEmptyCreatedBy } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "DOG"
+            ],
+            "countUniqueValuesCreatedBy": 1,
+            "countEmptyCreatedBy": 0,
+            "countNotEmptyCreatedBy": 1,
+            "percentageEmptyCreatedBy": 0,
+            "percentageNotEmptyCreatedBy": 1
+          }
+        ]
+      }
+    }
+  }
+}

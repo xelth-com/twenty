@@ -1,0 +1,44 @@
+{
+  "case": "dims.pet.averageCostOfKibblePerMonth.currencyCode",
+  "caller": "admin (Admin)",
+  "title": "group pet by averageCostOfKibblePerMonth.currencyCode",
+  "tags": {
+    "part": "dims",
+    "object": "pet",
+    "field": "averageCostOfKibblePerMonth.currencyCode",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ petsGroupBy(groupBy:[{averageCostOfKibblePerMonth:{currencyCode:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "petsGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "USD"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case": "filter.wrong.type",
+  "caller": "admin (Admin)",
+  "title": "filter stage eq with a number",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.opportunity_stage_enum: \"5\"",
+    "userMessage": "Invalid input provided.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{stage:{eq:5}}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.opportunity_stage_enum: \"5\"",
+          "extensions": {
+            "userFriendlyMessage": "Invalid input provided.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

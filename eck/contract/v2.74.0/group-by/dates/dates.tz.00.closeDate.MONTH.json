@@ -1,0 +1,63 @@
+{
+  "case": "dates.tz.00.closeDate.MONTH",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by MONTH, time zone \"UTC\"",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "time-zone",
+    "tz": "UTC"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[4]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"UTC\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 49,
+            "groupByDimensionValues": [
+              "2027-01-01"
+            ]
+          },
+          {
+            "totalCount": 32,
+            "groupByDimensionValues": [
+              "2027-02-01"
+            ]
+          },
+          {
+            "totalCount": 23,
+            "groupByDimensionValues": [
+              "2026-11-01"
+            ]
+          },
+          {
+            "totalCount": 46,
+            "groupByDimensionValues": [
+              "2026-12-01"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

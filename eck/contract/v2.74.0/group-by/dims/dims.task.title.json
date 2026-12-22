@@ -1,0 +1,134 @@
+{
+  "case": "dims.task.title",
+  "caller": "admin (Admin)",
+  "title": "group task by title",
+  "tags": {
+    "part": "dims",
+    "object": "task",
+    "field": "title",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[16]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{title:true}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Negotiate contract terms"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Prepare meeting agenda"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Plan integration strategy"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Set up onboarding process"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Update contact information"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Update compliance documentation"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Review contract terms"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Share portfolio samples"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Conduct reference check"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Review financial statements"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Conduct vendor evaluation"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Schedule follow-up call"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Analyze market research"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Prepare RFP response"
+            ]
+          },
+          {
+            "totalCount": 150,
+            "groupByDimensionValues": [
+              "Send project proposal"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "Schedule demo presentation"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

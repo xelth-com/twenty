@@ -1,0 +1,67 @@
+{
+  "case": "dates.dueAt.WEEK.utc",
+  "caller": "admin (Admin)",
+  "title": "task.dueAt by WEEK",
+  "tags": {
+    "part": "dates",
+    "object": "task",
+    "kind": "date-granularity"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{dueAt:{granularity:WEEK,timeZone:\"UTC\"}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              null
+            ]
+          },
+          {
+            "totalCount": 825,
+            "groupByDimensionValues": [
+              "2026-11-23"
+            ]
+          },
+          {
+            "totalCount": 225,
+            "groupByDimensionValues": [
+              "2026-11-30"
+            ]
+          },
+          {
+            "totalCount": 450,
+            "groupByDimensionValues": [
+              "2026-11-16"
+            ]
+          },
+          {
+            "totalCount": 75,
+            "groupByDimensionValues": [
+              "2026-12-07"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

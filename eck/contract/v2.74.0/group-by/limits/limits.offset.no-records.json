@@ -1,0 +1,51 @@
+{
+  "case": "limits.offset.no-records",
+  "caller": "admin (Admin)",
+  "title": "offsetForRecords given and no edges selected",
+  "tags": {
+    "part": "limits",
+    "kind": "limit"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5, offsetForRecords:10) { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 39
+          },
+          {
+            "totalCount": 36
+          },
+          {
+            "totalCount": 30
+          },
+          {
+            "totalCount": 21
+          },
+          {
+            "totalCount": 24
+          }
+        ]
+      }
+    }
+  }
+}

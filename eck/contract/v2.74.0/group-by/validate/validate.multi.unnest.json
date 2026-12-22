@@ -1,0 +1,95 @@
+{
+  "case": "validate.multi.unnest",
+  "caller": "admin (Admin)",
+  "title": "two groupings that each unnest (fMultiSelect and fArray) - repeats two.probe.multi.array",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[7]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fMultiSelect:true},{fArray:true}]) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              null,
+              [
+                "x"
+              ]
+            ]
+          },
+          {
+            "totalCount": 210,
+            "groupByDimensionValues": [
+              null,
+              null
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              null,
+              [
+                "a"
+              ]
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "{ONE,ONE}",
+              null
+            ]
+          },
+          {
+            "totalCount": 109,
+            "groupByDimensionValues": [
+              "{ONE,THREE}",
+              [
+                "a",
+                "b",
+                "c"
+              ]
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              null,
+              [
+                ""
+              ]
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "{ONE}",
+              null
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

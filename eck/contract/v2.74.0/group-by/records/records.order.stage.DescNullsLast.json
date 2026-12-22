@@ -1,0 +1,113 @@
+{
+  "case": "records.order.stage.DescNullsLast",
+  "caller": "admin (Admin)",
+  "title": "orderByForRecords stage DescNullsLast, grouped by createdBy.source",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{createdBy:{source:true}}], orderByForRecords:[{stage:DescNullsLast},{position:AscNullsFirst}], limit:5) { groupByDimensionValues edges { node { id stage position } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "MANUAL"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0008-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 8
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0010-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 16
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0016-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 22
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-001c-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 28
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0022-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 34
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0028-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 40
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-002e-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 46
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-003a-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 58
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0042-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 66
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0048-4e7c-8001-123456789abc",
+                  "stage": "CUSTOMER",
+                  "position": 72
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

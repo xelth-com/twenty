@@ -1,0 +1,54 @@
+{
+  "case": "filter.and.or.not",
+  "caller": "admin (Admin)",
+  "title": "filter and/or/not nest",
+  "tags": {
+    "part": "filter",
+    "kind": "filter"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], filter:{and:[{stage:{in:[NEW,MEETING,PROPOSAL]}},{not:{name:{like:\"%Mac%\"}}},{or:[{amount:{currencyCode:{eq:\"USD\"}}},{name:{is:NULL}}]}]}, limit:30) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ]
+          },
+          {
+            "totalCount": 18,
+            "groupByDimensionValues": [
+              "MEETING"
+            ]
+          },
+          {
+            "totalCount": 30,
+            "groupByDimensionValues": [
+              "NEW"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

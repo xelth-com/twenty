@@ -1,0 +1,42 @@
+{
+  "case": "who.view.tasks.assigned.filter.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "tasks with the viewId and an explicit filter (are they combined?)",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[1]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ tasksGroupBy(groupBy:[{status:true}], viewId:\"53334291-200b-4a02-ba63-cf2fe33eebaa\", filter:{status:{eq:TODO}}, limit:5) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "tasksGroupBy": [
+          {
+            "totalCount": 341,
+            "groupByDimensionValues": [
+              "TODO"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

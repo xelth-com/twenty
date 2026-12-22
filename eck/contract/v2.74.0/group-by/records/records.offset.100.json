@@ -1,0 +1,101 @@
+{
+  "case": "records.offset.100",
+  "caller": "admin (Admin)",
+  "title": "offsetForRecords 100",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{position:AscNullsFirst}], limit:10, offsetForRecords:100) { groupByDimensionValues totalCount edges { cursor node { id name stage position amount { amountMicros currencyCode } closeDate } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "totalCount": 39,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "totalCount": 36,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "totalCount": 30,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "totalCount": 21,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "totalCount": 24,
+            "edges": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": null,
+              "endCursor": null
+            }
+          }
+        ]
+      }
+    }
+  }
+}

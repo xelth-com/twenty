@@ -1,0 +1,48 @@
+{
+  "case": "who.opp.company.name.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "opportunity grouped by company.name (the allowed field of the same related object)",
+  "tags": {
+    "part": "who",
+    "kind": "who"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{company:{name:true}}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "PTC"
+            ]
+          },
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "Microsoft"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

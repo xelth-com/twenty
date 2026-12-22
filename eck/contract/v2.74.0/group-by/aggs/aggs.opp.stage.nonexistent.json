@@ -1,0 +1,66 @@
+{
+  "case": "aggs.opp.stage.nonexistent",
+  "caller": "admin (Admin)",
+  "title": "an aggregate the object does not have",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}]) { groupByDimensionValues sumNope } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "sumNope": null
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "sumNope": null
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "sumNope": null
+          },
+          {
+            "groupByDimensionValues": [
+              "CUSTOMER"
+            ],
+            "sumNope": null
+          },
+          {
+            "groupByDimensionValues": [
+              "SCREENING"
+            ],
+            "sumNope": null
+          }
+        ]
+      }
+    }
+  }
+}

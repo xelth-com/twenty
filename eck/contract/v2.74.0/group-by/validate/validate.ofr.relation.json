@@ -1,0 +1,210 @@
+{
+  "case": "validate.ofr.relation",
+  "caller": "admin (Admin)",
+  "title": "orderByForRecords on a relation sub-field (company.name)",
+  "tags": {
+    "part": "validate",
+    "kind": "validation"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{company:{name:AscNullsFirst}}], limit:2) { groupByDimensionValues edges { node { id company { name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0043-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Akamai Technologies"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-006d-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Ansys"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0029-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Autodesk"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-002d-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Bosch USA"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-003b-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Cadence Design Systems"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0009-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Cisco"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0075-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "CSG"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0071-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Databricks"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0096-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Epicor"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0001-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Google"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "id": "50505050-0090-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Allscripts"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-006e-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Ansys"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0027-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Broadcom Software"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-003c-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Cadence Design Systems"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-008b-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Café"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0049-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Ceridian"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-000a-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Cisco"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-007b-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Citrix"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-002f-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Cloud Software Group"
+                  }
+                }
+              },
+              {
+                "node": {
+                  "id": "50505050-0072-4e7c-8001-123456789abc",
+                  "company": {
+                    "name": "Databricks"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

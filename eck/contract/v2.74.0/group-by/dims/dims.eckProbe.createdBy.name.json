@@ -1,0 +1,50 @@
+{
+  "case": "dims.eckProbe.createdBy.name",
+  "caller": "admin (Admin)",
+  "title": "group eckProbe by createdBy.name",
+  "tags": {
+    "part": "dims",
+    "object": "eckProbe",
+    "field": "createdBy.name",
+    "kind": "dimension"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{createdBy:{name:true}}], limit:60) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "totalCount": 324,
+            "groupByDimensionValues": [
+              "eck-r1-test"
+            ]
+          },
+          {
+            "totalCount": 1,
+            "groupByDimensionValues": [
+              "Tim Apple"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

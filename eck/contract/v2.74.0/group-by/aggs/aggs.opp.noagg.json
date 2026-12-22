@@ -1,0 +1,51 @@
+{
+  "case": "aggs.opp.noagg",
+  "caller": "admin (Admin)",
+  "title": "no aggregate and no dimension selected",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[5]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], limit:5) { __typename } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "__typename": "OpportunityGroupByConnection"
+          }
+        ]
+      }
+    }
+  }
+}

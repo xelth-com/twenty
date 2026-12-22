@@ -1,0 +1,58 @@
+{
+  "case": "aggs.field.eckProbes.FPhones",
+  "caller": "admin (Admin)",
+  "title": "eckProbes by fSelect: every aggregate of the field \"FPhones\" (5)",
+  "tags": {
+    "part": "aggs",
+    "kind": "aggregate-by-field",
+    "object": "eckProbes",
+    "field": "FPhones"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ eckProbesGroupBy(groupBy:[{fSelect:true}], limit:5) { groupByDimensionValues countUniqueValuesFPhones countEmptyFPhones countNotEmptyFPhones percentageEmptyFPhones percentageNotEmptyFPhones } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckProbesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "TWO"
+            ],
+            "countUniqueValuesFPhones": 9,
+            "countEmptyFPhones": 0,
+            "countNotEmptyFPhones": 109,
+            "percentageEmptyFPhones": 0,
+            "percentageNotEmptyFPhones": 1
+          },
+          {
+            "groupByDimensionValues": [
+              null
+            ],
+            "countUniqueValuesFPhones": 4,
+            "countEmptyFPhones": 205,
+            "countNotEmptyFPhones": 11,
+            "percentageEmptyFPhones": 0.9490740740740741,
+            "percentageNotEmptyFPhones": 0.05092592592592592
+          }
+        ]
+      }
+    }
+  }
+}

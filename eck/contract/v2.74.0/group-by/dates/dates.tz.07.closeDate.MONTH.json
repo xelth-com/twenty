@@ -1,0 +1,48 @@
+{
+  "case": "dates.tz.07.closeDate.MONTH",
+  "caller": "admin (Admin)",
+  "title": "opportunity.closeDate by MONTH, time zone \"europe/berlin\"",
+  "tags": {
+    "part": "dates",
+    "object": "opportunity",
+    "field": "closeDate",
+    "kind": "time-zone",
+    "tz": "europe/berlin"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_TIMEZONE",
+    "message": "Invalid timezone: europe/berlin",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{closeDate:{granularity:MONTH,timeZone:\"europe/berlin\"}}], limit:20) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": null
+      },
+      "errors": [
+        {
+          "message": "Invalid timezone: europe/berlin",
+          "extensions": {
+            "subCode": "INVALID_TIMEZONE",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

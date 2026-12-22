@@ -1,0 +1,837 @@
+{
+  "case": "fe.08.OpportunitiesGroupByRecords.member",
+  "caller": "member (Member)",
+  "title": "the corpus's OpportunitiesGroupByRecords (05-kanban-and-groups.jsonl #63), replayed",
+  "note": "variables as the frontend sent them: {\"filter\":{\"stage\":{\"in\":[\"NEW\",\"MEETING\",\"PROPOSAL\"]}},\"groupBy\":{\"stage\":true},\"orderByForRecords\":[{\"position\":\"AscNullsFirst\"}],\"limit\":5,\"offsetForRecords\":30}",
+  "tags": {
+    "part": "frontend",
+    "object": "Opportunities",
+    "kind": "frontend-replay"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[3]",
+  "cursorsDecoded": 2,
+  "corpusComparison": {
+    "equal": true,
+    "differsAt": []
+  },
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "operationName": "OpportunitiesGroupByRecords",
+    "query": "query OpportunitiesGroupByRecords($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderByForRecords: [OpportunityOrderByInput!], $limit: Int, $offsetForRecords: Int) {\n  opportunitiesGroupBy(\n    groupBy: $groupBy\n    filter: $filter\n    orderByForRecords: $orderByForRecords\n    limit: $limit\n    offsetForRecords: $offsetForRecords\n  ) {\n    groupByDimensionValues\n    edges {\n      node {\n        __typename\n        amount {\n          amountMicros\n          currencyCode\n          __typename\n        }\n        closeDate\n        company {\n          __typename\n          domainName {\n            primaryLinkUrl\n            primaryLinkLabel\n            secondaryLinks {\n              label\n              url\n              __typename\n            }\n            __typename\n          }\n          id\n          name\n        }\n        companyId\n        createdAt\n        createdBy {\n          source\n          workspaceMemberId\n          name\n          context {\n            provider\n            applicationId\n            __typename\n          }\n          __typename\n        }\n        deletedAt\n        id\n        name\n        pointOfContact {\n          __typename\n          avatarFile {\n            fileId\n            label\n            extension\n            url\n            __typename\n          }\n          id\n          name {\n            firstName\n            lastName\n            __typename\n          }\n        }\n        pointOfContactId\n        position\n        stage\n        updatedAt\n      }\n      __typename\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {
+        "stage": {
+          "in": [
+            "NEW",
+            "MEETING",
+            "PROPOSAL"
+          ]
+        }
+      },
+      "groupBy": {
+        "stage": true
+      },
+      "orderByForRecords": [
+        {
+          "position": "AscNullsFirst"
+        }
+      ],
+      "limit": 5,
+      "offsetForRecords": 30
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 430000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-11-28T17:05:34.240Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "csgi.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a659-4a9e-a307-110daf1ee522",
+                    "name": "CSG"
+                  },
+                  "companyId": "20202020-a659-4a9e-a307-110daf1ee522",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0075-4e7c-8001-123456789abc",
+                  "name": "Mac mini Server Infrastructure",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bb1f-4628-8ef8-847e9f2afef0",
+                    "name": {
+                      "firstName": "Anna",
+                      "lastName": "Davis",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bb1f-4628-8ef8-847e9f2afef0",
+                  "position": 117,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 380000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-01-15T17:05:34.240Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "veritas.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a11e-43a0-8dc1-72225d6ac3a0",
+                    "name": "Veritas Technologies LLC"
+                  },
+                  "companyId": "20202020-a11e-43a0-8dc1-72225d6ac3a0",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0079-4e7c-8001-123456789abc",
+                  "name": "iPad Mini Field Operations",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bd82-4264-a88e-5fd9491c39e1",
+                    "name": {
+                      "firstName": "Christopher",
+                      "lastName": "Jones",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bd82-4264-a88e-5fd9491c39e1",
+                  "position": 121,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 155000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-12-18T17:05:34.240Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "tylertech.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-ac73-4cd0-950f-5ef82ce58002",
+                    "name": "Tyler Technologies"
+                  },
+                  "companyId": "20202020-ac73-4cd0-950f-5ef82ce58002",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-007e-4e7c-8001-123456789abc",
+                  "name": "Apple Store Corporate Training",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b4f3-4e8e-8667-f36775649a10",
+                    "name": {
+                      "firstName": "Joseph",
+                      "lastName": "Willis",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b4f3-4e8e-8667-f36775649a10",
+                  "position": 126,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 1350000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-02-11T17:05:34.240Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "paycom.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a6cd-44fe-a510-fdbab6364297",
+                    "name": "Paycom"
+                  },
+                  "companyId": "20202020-a6cd-44fe-a510-fdbab6364297",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0081-4e7c-8001-123456789abc",
+                  "name": "Mac Studio Animation Pipeline",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b896-4b36-8e12-41e881df9afe",
+                    "name": {
+                      "firstName": "Steven",
+                      "lastName": "Martin",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b896-4b36-8e12-41e881df9afe",
+                  "position": 129,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 490000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-12-10T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "zendesk.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-ac06-4fce-bd59-920549a97c23",
+                    "name": "Zendesk"
+                  },
+                  "companyId": "20202020-ac06-4fce-bd59-920549a97c23",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0085-4e7c-8001-123456789abc",
+                  "name": "iPad Pro AR Development Kit",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bfda-4d53-8aa8-c02ececbf3c3",
+                    "name": {
+                      "firstName": "Bradley",
+                      "lastName": "Randall",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bfda-4d53-8aa8-c02ececbf3c3",
+                  "position": 133,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 340000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-12-24T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "informatica.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-afea-4a51-81be-d46de6a93db7",
+                    "name": "Informatica"
+                  },
+                  "companyId": "20202020-afea-4a51-81be-d46de6a93db7",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-008a-4e7c-8001-123456789abc",
+                  "name": "Apple TV Digital Signage Solution",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b801-4d4d-b0fa-eb6ffe5936fe",
+                    "name": {
+                      "firstName": "Ryan",
+                      "lastName": "Holmes",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b801-4d4d-b0fa-eb6ffe5936fe",
+                  "position": 138,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 580000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-02-12T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "mavenir.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a219-4d0a-ae4b-b4f6fb1b4744",
+                    "name": "Mavenir"
+                  },
+                  "companyId": "20202020-a219-4d0a-ae4b-b4f6fb1b4744",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-008d-4e7c-8001-123456789abc",
+                  "name": "iPad Point of Sale Integration",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-be68-47df-ae3c-8b7b7db28e3e",
+                    "name": {
+                      "firstName": "Christopher",
+                      "lastName": "Matthews",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-be68-47df-ae3c-8b7b7db28e3e",
+                  "position": 141,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 350000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-12-28T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "yardi.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-ab53-47eb-8dcd-afe5f7e317f2",
+                    "name": "Yardi"
+                  },
+                  "companyId": "20202020-ab53-47eb-8dcd-afe5f7e317f2",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+                    "name": "Jony Ive",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0091-4e7c-8001-123456789abc",
+                  "name": "iPad Inventory Management System",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b487-4991-95b3-b82c40e99e48",
+                    "name": {
+                      "firstName": "Katherine",
+                      "lastName": "Parker",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b487-4991-95b3-b82c40e99e48",
+                  "position": 145,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 1950000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2026-12-16T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "epicor.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-abbf-40c8-9fac-a40e245d5c87",
+                    "name": "Epicor"
+                  },
+                  "companyId": "20202020-abbf-40c8-9fac-a40e245d5c87",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+                    "name": "Phil Schiler",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0096-4e7c-8001-123456789abc",
+                  "name": "Apple Retail Partnership Program",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b700-46d8-97fa-5093cf00b8f4",
+                    "name": {
+                      "firstName": "Michael",
+                      "lastName": "Ayers",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b700-46d8-97fa-5093cf00b8f4",
+                  "position": 150,
+                  "stage": "PROPOSAL",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              }
+            ],
+            "pageInfo": {
+              "endCursor": "cursor:{\"position\":150,\"id\":\"50505050-0096-4e7c-8001-123456789abc\"}",
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "edges": [
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 290000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-01-25T17:05:34.240Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "esri.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-ae08-4da3-b436-1d2560108def",
+                    "name": "Esri"
+                  },
+                  "companyId": "20202020-ae08-4da3-b436-1d2560108def",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-007f-4e7c-8001-123456789abc",
+                  "name": "iPad Kiosk Solution Deployment",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bfc1-4458-8627-d48bf9e55828",
+                    "name": {
+                      "firstName": "Charles",
+                      "lastName": "Stanton",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bfc1-4458-8627-d48bf9e55828",
+                  "position": 127,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 180000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-02-15T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "roblox.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a5a1-41de-987f-6a8ff51b0f5b",
+                    "name": "Roblox"
+                  },
+                  "companyId": "20202020-a5a1-41de-987f-6a8ff51b0f5b",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": "Tim Apple",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0084-4e7c-8001-123456789abc",
+                  "name": "Apple Business Manager License",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bead-48ee-be7c-c33f674f3985",
+                    "name": {
+                      "firstName": "Gregory",
+                      "lastName": "Martinez",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bead-48ee-be7c-c33f674f3985",
+                  "position": 132,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 750000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-02-07T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "newfold.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a307-4430-aa81-a9cc6e1f2b10",
+                    "name": "Newfold Digital"
+                  },
+                  "companyId": "20202020-a307-4430-aa81-a9cc6e1f2b10",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0087-4e7c-8001-123456789abc",
+                  "name": "MacBook Air Student Program",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b200-450c-b9ed-05d147ae4132",
+                    "name": {
+                      "firstName": "Ann",
+                      "lastName": "Mercer",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b200-450c-b9ed-05d147ae4132",
+                  "position": 135,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 2800000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-02-08T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "at.cafe",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-afa7-4546-a865-18a9cd06de4c",
+                    "name": "Café"
+                  },
+                  "companyId": "20202020-afa7-4546-a865-18a9cd06de4c",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-008b-4e7c-8001-123456789abc",
+                  "name": "Mac Pro Rendering Farm Setup",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-bd39-402d-9c61-b54b009d308e",
+                    "name": {
+                      "firstName": "Larry",
+                      "lastName": "Castro",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-bd39-402d-9c61-b54b009d308e",
+                  "position": 139,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 420000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-01-27T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "allscripts.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-a7a0-4d36-8914-735396c68fa5",
+                    "name": "Allscripts"
+                  },
+                  "companyId": "20202020-a7a0-4d36-8914-735396c68fa5",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+                    "name": "Tim Apple",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0090-4e7c-8001-123456789abc",
+                  "name": "Apple Silicon Migration Consulting",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b994-4bcb-bea6-8075b15b5685",
+                    "name": {
+                      "firstName": "Spencer",
+                      "lastName": "Lee",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b994-4bcb-bea6-8075b15b5685",
+                  "position": 144,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              },
+              {
+                "node": {
+                  "__typename": "Opportunity",
+                  "amount": {
+                    "amountMicros": 1100000000000,
+                    "currencyCode": "USD",
+                    "__typename": "Currency"
+                  },
+                  "closeDate": "2027-01-16T17:05:34.241Z",
+                  "company": {
+                    "__typename": "Company",
+                    "domainName": {
+                      "primaryLinkUrl": "datadoghq.com",
+                      "primaryLinkLabel": "",
+                      "secondaryLinks": [],
+                      "__typename": "Links"
+                    },
+                    "id": "20202020-af43-4ca5-9b56-59fe182568b1",
+                    "name": "Datadog"
+                  },
+                  "companyId": "20202020-af43-4ca5-9b56-59fe182568b1",
+                  "createdAt": "2026-11-18T17:06:26.453Z",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": null,
+                    "__typename": "Actor"
+                  },
+                  "deletedAt": null,
+                  "id": "50505050-0093-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro Creative Cloud Bundle",
+                  "pointOfContact": {
+                    "__typename": "Person",
+                    "avatarFile": null,
+                    "id": "20202020-b397-4de8-9767-e1445338c9e5",
+                    "name": {
+                      "firstName": "Kimberly",
+                      "lastName": "Lloyd",
+                      "__typename": "FullName"
+                    }
+                  },
+                  "pointOfContactId": "20202020-b397-4de8-9767-e1445338c9e5",
+                  "position": 147,
+                  "stage": "MEETING",
+                  "updatedAt": "2026-11-18T17:06:26.453Z"
+                },
+                "__typename": "OpportunityEdge"
+              }
+            ],
+            "pageInfo": {
+              "endCursor": "cursor:{\"position\":147,\"id\":\"50505050-0093-4e7c-8001-123456789abc\"}",
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "OpportunityGroupByConnection"
+          },
+          {
+            "groupByDimensionValues": [
+              "NEW"
+            ],
+            "edges": [],
+            "pageInfo": {
+              "endCursor": null,
+              "hasNextPage": false,
+              "__typename": "PageInfo"
+            },
+            "__typename": "OpportunityGroupByConnection"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,345 @@
+{
+  "case": "records.limit.2.offset.10",
+  "caller": "admin (Admin)",
+  "title": "limit 2 groups, offsetForRecords 10",
+  "tags": {
+    "part": "records",
+    "kind": "records"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "cursorsDecoded": 24,
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ opportunitiesGroupBy(groupBy:[{stage:true}], orderByForRecords:[{position:AscNullsFirst}], limit:2, offsetForRecords:10) { groupByDimensionValues totalCount edges { cursor node { id name stage position amount { amountMicros currencyCode } closeDate } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "opportunitiesGroupBy": [
+          {
+            "groupByDimensionValues": [
+              "PROPOSAL"
+            ],
+            "totalCount": 39,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":41,\"id\":\"50505050-0029-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0029-4e7c-8001-123456789abc",
+                  "name": "iPad Point of Sale Integration",
+                  "stage": "PROPOSAL",
+                  "position": 41,
+                  "amount": {
+                    "amountMicros": 580000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-21T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":45,\"id\":\"50505050-002d-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-002d-4e7c-8001-123456789abc",
+                  "name": "iPad Inventory Management System",
+                  "stage": "PROPOSAL",
+                  "position": 45,
+                  "amount": {
+                    "amountMicros": 350000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-02T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":50,\"id\":\"50505050-0032-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0032-4e7c-8001-123456789abc",
+                  "name": "Apple Retail Partnership Program",
+                  "stage": "PROPOSAL",
+                  "position": 50,
+                  "amount": {
+                    "amountMicros": 1950000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-01T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":51,\"id\":\"50505050-0033-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0033-4e7c-8001-123456789abc",
+                  "name": "Enterprise iPad Deployment",
+                  "stage": "PROPOSAL",
+                  "position": 51,
+                  "amount": {
+                    "amountMicros": 2500000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-31T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":55,\"id\":\"50505050-0037-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0037-4e7c-8001-123456789abc",
+                  "name": "Mac Studio Creative Suite",
+                  "stage": "PROPOSAL",
+                  "position": 55,
+                  "amount": {
+                    "amountMicros": 890000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-08T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":59,\"id\":\"50505050-003b-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-003b-4e7c-8001-123456789abc",
+                  "name": "Apple One Business Bundle",
+                  "stage": "PROPOSAL",
+                  "position": 59,
+                  "amount": {
+                    "amountMicros": 180000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-30T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":63,\"id\":\"50505050-003f-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-003f-4e7c-8001-123456789abc",
+                  "name": "iPhone SE Frontline Workers",
+                  "stage": "PROPOSAL",
+                  "position": 63,
+                  "amount": {
+                    "amountMicros": 780000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-01T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":67,\"id\":\"50505050-0043-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0043-4e7c-8001-123456789abc",
+                  "name": "Mac mini Server Infrastructure",
+                  "stage": "PROPOSAL",
+                  "position": 67,
+                  "amount": {
+                    "amountMicros": 430000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-28T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":71,\"id\":\"50505050-0047-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0047-4e7c-8001-123456789abc",
+                  "name": "iPad Mini Field Operations",
+                  "stage": "PROPOSAL",
+                  "position": 71,
+                  "amount": {
+                    "amountMicros": 380000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-13T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":76,\"id\":\"50505050-004c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-004c-4e7c-8001-123456789abc",
+                  "name": "Apple Store Corporate Training",
+                  "stage": "PROPOSAL",
+                  "position": 76,
+                  "amount": {
+                    "amountMicros": 155000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-31T17:05:34.240Z"
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":41,\"id\":\"50505050-0029-4e7c-8001-123456789abc\"}",
+              "endCursor": "cursor:{\"position\":76,\"id\":\"50505050-004c-4e7c-8001-123456789abc\"}"
+            }
+          },
+          {
+            "groupByDimensionValues": [
+              "MEETING"
+            ],
+            "totalCount": 36,
+            "edges": [
+              {
+                "cursor": "cursor:{\"position\":44,\"id\":\"50505050-002c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-002c-4e7c-8001-123456789abc",
+                  "name": "Apple Silicon Migration Consulting",
+                  "stage": "MEETING",
+                  "position": 44,
+                  "amount": {
+                    "amountMicros": 420000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-09T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":47,\"id\":\"50505050-002f-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-002f-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro Creative Cloud Bundle",
+                  "stage": "MEETING",
+                  "position": 47,
+                  "amount": {
+                    "amountMicros": 1100000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-31T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":52,\"id\":\"50505050-0034-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0034-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro Fleet Upgrade",
+                  "stage": "MEETING",
+                  "position": 52,
+                  "amount": {
+                    "amountMicros": 1800000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-06T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":56,\"id\":\"50505050-0038-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0038-4e7c-8001-123456789abc",
+                  "name": "iPad Pro Design Team Setup",
+                  "stage": "MEETING",
+                  "position": 56,
+                  "amount": {
+                    "amountMicros": 670000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-02-09T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":60,\"id\":\"50505050-003c-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-003c-4e7c-8001-123456789abc",
+                  "name": "MacBook Air Remote Work Package",
+                  "stage": "MEETING",
+                  "position": 60,
+                  "amount": {
+                    "amountMicros": 950000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-02T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":64,\"id\":\"50505050-0040-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0040-4e7c-8001-123456789abc",
+                  "name": "Apple CarPlay Integration",
+                  "stage": "MEETING",
+                  "position": 64,
+                  "amount": {
+                    "amountMicros": 1500000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-30T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":69,\"id\":\"50505050-0045-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0045-4e7c-8001-123456789abc",
+                  "name": "iPhone 15 Pro Executive Program",
+                  "stage": "MEETING",
+                  "position": 69,
+                  "amount": {
+                    "amountMicros": 540000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-11-20T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":73,\"id\":\"50505050-0049-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0049-4e7c-8001-123456789abc",
+                  "name": "MacBook Pro M3 Developer Team",
+                  "stage": "MEETING",
+                  "position": 73,
+                  "amount": {
+                    "amountMicros": 1600000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-08T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":77,\"id\":\"50505050-004d-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-004d-4e7c-8001-123456789abc",
+                  "name": "iPad Kiosk Solution Deployment",
+                  "stage": "MEETING",
+                  "position": 77,
+                  "amount": {
+                    "amountMicros": 290000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2027-01-17T17:05:34.240Z"
+                }
+              },
+              {
+                "cursor": "cursor:{\"position\":82,\"id\":\"50505050-0052-4e7c-8001-123456789abc\"}",
+                "node": {
+                  "id": "50505050-0052-4e7c-8001-123456789abc",
+                  "name": "Apple Business Manager License",
+                  "stage": "MEETING",
+                  "position": 82,
+                  "amount": {
+                    "amountMicros": 180000000000,
+                    "currencyCode": "USD"
+                  },
+                  "closeDate": "2026-12-20T17:05:34.240Z"
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "hasPreviousPage": false,
+              "startCursor": "cursor:{\"position\":44,\"id\":\"50505050-002c-4e7c-8001-123456789abc\"}",
+              "endCursor": "cursor:{\"position\":82,\"id\":\"50505050-0052-4e7c-8001-123456789abc\"}"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
