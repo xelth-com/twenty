@@ -95,6 +95,34 @@ Run from the repository root on a clean tree. `NEW` is the tag being adopted.
 10. Add the version to the capability manifest, merge `eck-sync/...` into
     `eck`, delete the sync branch.
 
+### What a deployment needs at a cut-over
+
+A populated store is not re-imported at a new release: it is migrated by
+`crm-migrate` (built with the release that needs it, WP-071 stage 2b), which
+takes what upstream's own upgrade does to the store's **seed** and carries
+over what the workspace wrote. A deployment therefore has to have:
+
+1. **Its seed, kept**: the quiescent dump it was imported from and the import
+   of that dump. `crm-import` records the seed in the store
+   (`--seed-label`, `--seed-dump-sha256`). A store without a seed record is
+   refused; `crm-import --record-seed` adds one afterwards only while nothing
+   but the import has written to the store.
+2. **A place to restore the dump and run the new release's image once,
+   offline.** This is the only moment a deployment needs Node, Postgres and
+   Redis; they serve nobody. Wait until every upgrade command is `completed`
+   and the worker's non-cron queues are empty, then stop the worker and import
+   the result: the **upgraded seed**.
+3. **A moment without writers**, from the copy of the live store until the
+   gateway is started on the new one: a later write to the old store is lost.
+4. **Room for a second store.** The migration writes a new directory and never
+   the live one. The old directory stays until the new release is accepted; it
+   is the way back.
+
+The migration refuses a store by name rather than guess, for instance when the
+workspace changed something the upgrade also touches. So it is rehearsed on a
+copy before the writers are stopped. After it, the upgraded dump and its import
+are the seed of the next release and are kept in place of the old ones.
+
 ### What adopting a release waits for
 
 A new release means a new frontend, and a frontend talks to our backend, not
