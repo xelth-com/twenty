@@ -1,5 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   BUILT_IN_SECTION_KEYS,
   type BuiltInSectionKey,
@@ -11,6 +13,7 @@ import {
   IsIn,
   IsInt,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -21,7 +24,7 @@ import {
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-max.constant';
 import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-min.constant';
-import { NavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-type.enum';
+import { NAVIGATION_MENU_ITEM_GRAPHQL_TYPE } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-graphql-type.enum';
 
 @InputType()
 export class CreateNavigationMenuItemInput {
@@ -50,9 +53,9 @@ export class CreateNavigationMenuItemInput {
   @Field(() => UUIDScalarType, { nullable: true })
   viewId?: string | null;
 
-  @IsEnum(NavigationMenuItemType)
-  @Field(() => NavigationMenuItemType)
-  type: NavigationMenuItemType;
+  @IsEnum(NAVIGATION_MENU_ITEM_GRAPHQL_TYPE)
+  @Field(() => NAVIGATION_MENU_ITEM_GRAPHQL_TYPE)
+  type: (typeof NAVIGATION_MENU_ITEM_GRAPHQL_TYPE)[keyof typeof NAVIGATION_MENU_ITEM_GRAPHQL_TYPE];
 
   @IsOptional()
   @IsString()
@@ -80,6 +83,11 @@ export class CreateNavigationMenuItemInput {
   @Max(NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX)
   @Field(() => Int, { nullable: true })
   visibleItemLimit?: number | null;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsOptional()
   @IsString()
@@ -109,6 +117,11 @@ export class CreateNavigationMenuItemInput {
   @IsOptional()
   @Field(() => UUIDScalarType, { nullable: true })
   pageLayoutId?: string | null;
+
+  @IsUUID()
+  @IsOptional()
+  @Field(() => UUIDScalarType, { nullable: true })
+  inboxChannelId?: string | null;
 
   @IsUUID()
   @IsOptional()

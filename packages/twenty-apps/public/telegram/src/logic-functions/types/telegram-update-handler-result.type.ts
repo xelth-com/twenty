@@ -1,13 +1,12 @@
 export type TelegramUpdateHandlerResult = {
   outcome:
     | 'SKIPPED'
-    | 'LINKED'
-    | 'LINK_EXPIRED'
-    | 'LINK_CONFLICT'
     | 'DISCONNECTED'
     | 'NOT_CONNECTED'
+    | 'RELINKED'
     | 'CONNECTED'
-    | 'TEXT_ONLY'
+    | 'UNSUPPORTED_MESSAGE'
+    | 'ATTACHMENT_REFUSED'
     | 'ANSWERED'
     | 'FEEDBACK_SAVED'
     | 'FEEDBACK_NOT_SAVED'

@@ -1,31 +1,40 @@
-# LinkedIn
+Bring your LinkedIn conversations into Twenty
 
-**Your LinkedIn conversations, on the people and companies they're about.**
+## Why teams use it
 
-## ✨ What you get
+- **One timeline per relationship.** LinkedIn messages sit next to emails, meetings and notes on each Person and Company.
+- **Reply from Twenty.** Answer any imported conversation, files included, without switching tabs.
+- **Contacts build themselves.** New people you talk to can be created as People automatically.
+- **Private by default.** You choose which conversations come in, and imported ones stay private unless you change their visibility.
 
-- **LinkedIn messages in Twenty**: every message you send or receive lands on the matching Person and Company, next to their emails
-- **Shared files included**: images, videos, voice notes and documents up to 25 MB are attached to their message
-- **Replies from Twenty**: answer a LinkedIn conversation from its thread in Twenty, sent from your own LinkedIn account
-- **Your own accounts**: each teammate connects their own LinkedIn accounts in a few clicks, a personal and a company one alike
+## Prospecting on autopilot
 
-## 💳 Billing
+Fifteen workflow actions let your workflows work LinkedIn for you:
 
-**$7 per month** per connected LinkedIn account. Billing follows the number of connected accounts, so disconnecting one stops its charge.
+- **Reach out**: send messages, InMails and connection requests
+- **Engage**: follow people and companies, visit profiles
+- **Enrich**: pull job, company and headcount details from profiles and company pages into your records
+- **Find**: search people and companies, save them to Sales Navigator lists
+- **Clean up**: unfollow, withdraw requests, remove connections
 
-## 🚀 Get started
+Three triggers start a workflow when a message is received, a message is read or a new connection is made. Follow up the moment a prospect reads your note, or log every new connection as a lead.
 
-1. Install **LinkedIn** from **Settings → Applications**.
-2. Each member opens **Settings → App preferences → LinkedIn**, clicks **Add connection** and signs in to LinkedIn. Click it again to connect another LinkedIn account.
+## Get started in two minutes
 
-## 📌 Heads up
+1. Install **LinkedIn** from **Settings → Apps**.
+2. Connect your account in [Apps preferences](/settings/app-preferences).
+3. Pick conversations in **Import → Selected chats**, or choose **All chats** or **Contacts only** to bring in your 50 most recent conversations.
 
-- **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files of up to 25 MB each once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
-- **Recent history is imported on its own.** Connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.
-- **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
-- **Contacts only and group chats start from names.** There, a participant's LinkedIn profile is first looked up only when a Person has the same first and last name, so a contact saved under another name is not recognized until their LinkedIn URL is known. Once a contact is found and contact auto-creation applies, the other participants are looked up too, so they can be created.
-- **A group conversation shows on every member.** Each message of a group is linked to all its members, so the conversation appears on the record of each of them. Members of groups imported earlier are linked the next time the history is imported.
-- **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
-- **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → App preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
+New messages follow as they arrive.
 
-Self-hosting or developing the app? See [SETUP.md](./SETUP.md).
+## Pricing
+
+**$7 per month per connected LinkedIn account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge.
+
+## Privacy
+
+Accounts are linked through [Unipile](https://www.unipile.com), which holds the LinkedIn session and relays messages and files between LinkedIn and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile.
+
+## Learn more
+
+Import rules, LinkedIn limits, every trigger and action, and self-hosting are covered in the [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/linkedin/SETUP.md). Questions? Write to contact@twenty.com.

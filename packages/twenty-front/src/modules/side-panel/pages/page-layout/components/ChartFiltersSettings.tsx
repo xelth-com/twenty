@@ -1,6 +1,7 @@
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { useDashboardFilterAdvancedFilterProps } from '@/side-panel/pages/page-layout/hooks/useDashboardFilterAdvancedFilterProps';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { type ChartWidget } from '@/side-panel/pages/page-layout/types/ChartWidget';
 import { type ChartWidgetConfiguration } from '@/side-panel/pages/page-layout/types/ChartWidgetConfiguration';
@@ -16,11 +17,13 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { mapRecordFiltersToPersistedRecordFilters } from '@/object-record/record-filter/utils/mapRecordFiltersToPersistedRecordFilters';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { useMemo } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const StyledChartFiltersPageContainer = styled.div`
   display: flex;
@@ -63,6 +66,18 @@ export const ChartFiltersSettings = ({
 
   const store = useStore();
   const chartWidgetConfiguration = widget.configuration;
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
+
+  const {
+    shouldOfferRecordEntryForEveryRelation,
+    RootRecordFilterColumn,
+    leadingFilterRules,
+  } = useDashboardFilterAdvancedFilterProps({
+    fieldMetadataItems: objectMetadataItem.fields,
+    isEnabled: isDashboardFiltersEnabled,
+  });
 
   const validFieldMetadataIds = useMemo(
     () =>
@@ -119,6 +134,11 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              shouldOfferRecordEntryForEveryRelation={
+                shouldOfferRecordEntryForEveryRelation
+              }
+              RootRecordFilterColumn={RootRecordFilterColumn}
+              leadingFilterRules={leadingFilterRules}
             />
             <ChartFiltersSettingsInitializeStateEffect
               initialChartFilters={chartWidgetConfiguration.filter}

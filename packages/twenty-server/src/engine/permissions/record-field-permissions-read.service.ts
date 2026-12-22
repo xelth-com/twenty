@@ -10,7 +10,7 @@ import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMaps } from
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { RESTRICTED_PLACEHOLDER_FIELD_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/constants/restricted-placeholder-field-universal-identifiers.constant';
+import { RESTRICTED_PLACEHOLDER_FIELD_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/constants/restricted-placeholder-field-universal-identifiers.constant';
 import { buildFieldsUnreadableByEveryMatchingRuleSQLConditions } from 'src/engine/permissions/internal/field-access/utils/build-fields-unreadable-by-every-matching-rule-sql-conditions.util';
 import { findRlsRuleInaccessibleFields } from 'src/engine/permissions/internal/field-access/utils/find-rls-rule-inaccessible-fields.util';
 import { findRelatedRecordPathUnreadableNestedFields } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-path-unreadable-nested-fields.util';
@@ -21,9 +21,10 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
+import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
-import { type ObjectQuestion } from 'src/engine/permissions/types/record-permissions-question.type';
+import { type ObjectQuestion } from 'src/engine/permissions/internal/types/record-permissions-question.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 
 type UnreadableFieldsSQLCondition = {
@@ -36,7 +37,69 @@ export class RecordFieldPermissionsReadService {
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordRuleReadRepository: RecordRuleReadRepository,
   ) {}
+
+  async findRecordUnreadableFieldMetadataIdsByRecordId({
+    principals,
+    objectMetadataId,
+    recordIds,
+  }: ObjectQuestion & { recordIds: string[] }): Promise<
+    Map<string, Set<string>>
+  > {
+    const unreadableFieldMetadataIdsByRecordId = new Map(
+      recordIds.map((recordId) => [recordId, new Set<string>()]),
+    );
+
+    if (!isDefined(principals) || !isNonEmptyArray(recordIds)) {
+      return unreadableFieldMetadataIdsByRecordId;
+    }
+
+    const { flatObjectMetadata } = await this.findObjectMetadataOrThrow({
+      principals,
+      objectMetadataId,
+    });
+    const unreadableFieldsSQLConditions =
+      await this.buildUnreadableFieldsSQLConditions({
+        principals,
+        objectMetadataId,
+        tableAlias: flatObjectMetadata.nameSingular,
+      });
+
+    if (!isNonEmptyArray(unreadableFieldsSQLConditions)) {
+      return unreadableFieldMetadataIdsByRecordId;
+    }
+
+    const matchingRecordIdsByCondition =
+      await this.recordRuleReadRepository.findRecordIdsMatchingSQLConditions({
+        workspaceId: principals.workspaceId,
+        flatObjectMetadata,
+        recordIds,
+        sqlConditions: unreadableFieldsSQLConditions.map(
+          ({ sqlCondition }) => sqlCondition,
+        ),
+      });
+
+    unreadableFieldsSQLConditions.forEach(({ fieldMetadataIds }, index) => {
+      for (const recordId of matchingRecordIdsByCondition[index]) {
+        const unreadableFieldMetadataIds =
+          unreadableFieldMetadataIdsByRecordId.get(recordId);
+
+        if (!isDefined(unreadableFieldMetadataIds)) {
+          throw new PermissionsException(
+            `Record ${recordId} matched a field restriction but was not requested`,
+            PermissionsExceptionCode.RECORD_PERMISSION_QUERY_INVALID,
+          );
+        }
+
+        for (const fieldMetadataId of fieldMetadataIds) {
+          unreadableFieldMetadataIds.add(fieldMetadataId);
+        }
+      }
+    });
+
+    return unreadableFieldMetadataIdsByRecordId;
+  }
 
   findUnreadableFields(question: ObjectQuestion): Promise<Set<string>> {
     return this.findObjectInaccessibleFieldMetadataIds({
@@ -113,10 +176,10 @@ export class RecordFieldPermissionsReadService {
     tableAlias: string;
   }): Promise<UnreadableFieldsSQLCondition[]> {
     const rlsRuleInaccessibleFields = findRlsRuleInaccessibleFields({
-      principals,
-      metadataMaps: await this.permissionsMetadataMapsService.loadForPrincipals(
-        { principals },
-      ),
+      computedRecordPermissions:
+        await this.permissionsMetadataMapsService.loadRecordsPermissionsForPrincipals(
+          { principals },
+        ),
       objectMetadataId,
       inaccessibleFieldsKey: 'unreadableFields',
     });

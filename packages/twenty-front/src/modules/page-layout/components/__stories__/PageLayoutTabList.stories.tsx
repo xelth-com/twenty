@@ -33,7 +33,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 
 const StyledContainer = styled.div<{ containerWidth: number }>`
@@ -256,6 +256,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
       {
         ...draft,
         applicationId: '',
+        width: PageLayoutWidth.WIDE,
         universalIdentifier: 'instance-id',
         isSystemSideEffect: false,
         createdAt: '2026-08-01T00:00:00.000Z',
@@ -664,7 +665,8 @@ export const OverflowClosesOnSwipeFromVisibleTab: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByRole('button', { name: /More/ }));
-    expect(await body.findByRole('dialog', { name: /More/ })).toBeVisible();
+    const overflowDialog = await body.findByRole('dialog', { name: /More/ });
+    await waitFor(() => expect(overflowDialog).toBeVisible());
 
     swipeFromElement(canvas.getByRole('tab', { name: 'Overview' }));
 
@@ -693,7 +695,7 @@ export const OverflowTabSettings: Story = {
       name: 'Edit tab icon',
     });
     expect(editTabIcon).toHaveAttribute('tabindex', '-1');
-    expect(editTabIcon).toBeVisible();
+    await waitFor(() => expect(editTabIcon).toBeVisible());
     const user = userEvent.setup();
     const editIconBounds = editTabIcon.getBoundingClientRect();
     await user.pointer({

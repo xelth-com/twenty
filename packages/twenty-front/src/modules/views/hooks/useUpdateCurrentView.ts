@@ -4,6 +4,7 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
@@ -15,7 +16,7 @@ import { type ViewType } from '@/views/types/ViewType';
 import { convertUpdateViewInputToGql } from '@/views/utils/convertUpdateViewInputToGql';
 import { useCallback, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { useMutation } from '@apollo/client/react';
 import { UpdateViewDocument } from '~/generated-metadata/graphql';
 
@@ -28,6 +29,9 @@ export const useUpdateCurrentView = () => {
   const { loadRecordIndexStates } = useLoadRecordIndexStates();
   const setRecordIndexViewType = useSetAtomComponentState(
     recordIndexViewTypeState,
+  );
+  const setRecordIndexIsCompact = useSetAtomComponentState(
+    recordIndexIsCompactComponentState,
   );
 
   const store = useStore();
@@ -62,7 +66,7 @@ export const useUpdateCurrentView = () => {
               ?.options?.map(
                 (option: { value: string }, index: number) =>
                   ({
-                    id: v4(),
+                    id: v7(),
                     fieldValue: option.value,
                     isVisible: true,
                     position: index,
@@ -76,7 +80,7 @@ export const useUpdateCurrentView = () => {
             )?.isNullable === true
           ) {
             viewGroupsToCreate.push({
-              id: v4(),
+              id: v7(),
               fieldValue: '',
               position: viewGroupsToCreate.length,
               isVisible: true,
@@ -110,7 +114,7 @@ export const useUpdateCurrentView = () => {
       if (isDefined(currentViewId)) {
         const input = convertUpdateViewInputToGql(view);
 
-        await updateOneView({
+        const { data } = await updateOneView({
           variables: {
             id: currentViewId,
             input,
@@ -140,6 +144,12 @@ export const useUpdateCurrentView = () => {
         if (isDefined(view.type)) {
           setRecordIndexViewType(view.type);
         }
+
+        const updatedView = data?.updateView;
+
+        if (isDefined(updatedView)) {
+          setRecordIndexIsCompact(updatedView.isCompact);
+        }
       }
     },
     [
@@ -149,6 +159,7 @@ export const useUpdateCurrentView = () => {
       loadRecordIndexStates,
       objectMetadataItem,
       setRecordIndexViewType,
+      setRecordIndexIsCompact,
       store,
       updateOneView,
     ],

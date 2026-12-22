@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -26,12 +26,6 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateFieldMetadataOptionAction>): Promise<FlatCreateFieldMetadataOptionAction> {
-    const { fieldMetadataId } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
-    });
-
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
         metadataName: 'fieldMetadataOption',
@@ -39,14 +33,28 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
 
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        fieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { fieldMetadataId } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          return {
+            ...universalFlatEntity,
+            fieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v7(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -54,11 +62,11 @@ export class CreateFieldMetadataOptionActionHandlerService extends WorkspaceMigr
     context: WorkspaceMigrationActionRunnerContext<FlatCreateFieldMetadataOptionAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

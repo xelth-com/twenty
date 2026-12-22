@@ -4,16 +4,18 @@ import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
 import { useUpdateAgentRole } from '@/settings/roles/hooks/useUpdateAgentRole';
 import { useUpdateApiKeyRole } from '@/settings/roles/hooks/useUpdateApiKeyRole';
 import { useUpdateWorkspaceMemberRole } from '@/settings/roles/hooks/useUpdateWorkspaceMemberRole';
+import { filterFieldPermissionsOfPredicateGroups } from '@/settings/roles/role/utils/filterFieldPermissionsOfPredicateGroups';
 import { getFieldPermissionsToUpsert } from '@/settings/roles/role/utils/getFieldPermissionsToUpsert';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { getOperationName } from '~/utils/getOperationName';
+import { toLegacyInboxChannelPermission } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import {
-  type Role,
+  type FieldPermission,
   CreateOneRoleDocument,
   GetRolesDocument,
   UpdateOneRoleDocument,
@@ -21,24 +23,9 @@ import {
   UpsertObjectPermissionsDocument,
   UpsertPermissionFlagsDocument,
 } from '~/generated-metadata/graphql';
+import { type RoleValueOutsideTheForm } from '@/settings/roles/role/types/SettingsRoleForm';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
-
-const ROLE_BASIC_KEYS: Array<keyof Role> = [
-  'label',
-  'description',
-  'icon',
-  'canUpdateAllSettings',
-  'canAccessAllTools',
-  'canAccessAllAgentChatChannels',
-  'canReadAllObjectRecords',
-  'canUpdateAllObjectRecords',
-  'canSoftDeleteAllObjectRecords',
-  'canDestroyAllObjectRecords',
-  'canBeAssignedToUsers',
-  'canBeAssignedToAgents',
-  'canBeAssignedToApiKeys',
-];
 
 export const useSaveDraftRoleToDB = ({
   roleId,
@@ -98,27 +85,71 @@ export const useSaveDraftRoleToDB = ({
     persistedFieldPermissions: settingsPersistedRole?.fieldPermissions ?? [],
   });
 
+  const ruleFieldPermissionsToUpsert = filterFieldPermissionsOfPredicateGroups({
+    fieldPermissions: getFieldPermissionsToUpsert({
+      dirtyFieldPermissions:
+        dirtyFields.rowLevelPermissionFieldPermissions ?? [],
+      persistedFieldPermissions:
+        settingsPersistedRole?.rowLevelPermissionFieldPermissions ?? [],
+    }),
+    predicateGroups: draftRole.rowLevelPermissionPredicateGroups ?? [],
+  });
+
+  const upsertFieldPermissionsForRole = async ({
+    targetRoleId,
+    fieldPermissions,
+  }: {
+    targetRoleId: string;
+    fieldPermissions: FieldPermission[];
+  }) => {
+    if (!isNonEmptyArray(fieldPermissions)) {
+      return;
+    }
+
+    await upsertFieldPermissions({
+      variables: {
+        upsertFieldPermissionsInput: {
+          roleId: targetRoleId,
+          fieldPermissions: fieldPermissions.map((fieldPermission) => ({
+            objectMetadataId: fieldPermission.objectMetadataId,
+            fieldMetadataId: fieldPermission.fieldMetadataId,
+            rowLevelPermissionPredicateGroupId:
+              fieldPermission.rowLevelPermissionPredicateGroupId,
+            canReadFieldValue: fieldPermission.canReadFieldValue,
+            canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
+          })),
+        },
+      },
+      refetchQueries: [getOperationName(GET_ROLES) ?? ''],
+    });
+  };
+
+  const roleValues: Omit<
+    RoleWithPartialMembers,
+    RoleValueOutsideTheForm | 'permissionFlags'
+  > = {
+    label: draftRole.label,
+    description: draftRole.description,
+    icon: draftRole.icon,
+    canUpdateAllSettings: draftRole.canUpdateAllSettings,
+    canAccessAllTools: draftRole.canAccessAllTools,
+    canAccessAllInboxChannels: draftRole.canAccessAllInboxChannels,
+    canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
+    canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
+    canSoftDeleteAllObjectRecords: draftRole.canSoftDeleteAllObjectRecords,
+    canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
+    canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
+    canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
+    canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
+  };
+
   const createNewRole = async () => {
     const { data } = await createRole({
       variables: {
         createRoleInput: {
           id: roleId,
-          label: draftRole.label,
-          description: draftRole.description,
-          icon: draftRole.icon,
-          canUpdateAllSettings: draftRole.canUpdateAllSettings,
-          canAccessAllTools: draftRole.canAccessAllTools,
-          canAccessAllAgentChatChannels:
-            draftRole.canAccessAllAgentChatChannels,
-          canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
-          canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
-          canSoftDeleteAllObjectRecords:
-            draftRole.canSoftDeleteAllObjectRecords,
-          canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
-          canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
-          canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
-          canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
-        } satisfies Partial<Role>,
+          ...toLegacyInboxChannelPermission(roleValues),
+        },
       },
       refetchQueries: [getOperationName(GET_ROLES) ?? ''],
     });
@@ -181,28 +212,12 @@ export const useSaveDraftRoleToDB = ({
       });
     }
 
-    if (ROLE_BASIC_KEYS.some((key) => key in dirtyFields)) {
+    if (Object.keys(roleValues).some((key) => key in dirtyFields)) {
       await updateRole({
         variables: {
           updateRoleInput: {
             id: roleId,
-            update: {
-              label: draftRole.label,
-              description: draftRole.description,
-              icon: draftRole.icon,
-              canUpdateAllSettings: draftRole.canUpdateAllSettings,
-              canAccessAllTools: draftRole.canAccessAllTools,
-              canAccessAllAgentChatChannels:
-                draftRole.canAccessAllAgentChatChannels,
-              canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
-              canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
-              canSoftDeleteAllObjectRecords:
-                draftRole.canSoftDeleteAllObjectRecords,
-              canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
-              canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
-              canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
-              canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
-            },
+            update: toLegacyInboxChannelPermission(roleValues),
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -213,27 +228,19 @@ export const useSaveDraftRoleToDB = ({
       await upsertObjectPermissionsForRole(roleId);
     }
 
-    if (isNonEmptyArray(fieldPermissionsToUpsert) === true) {
-      await upsertFieldPermissions({
-        variables: {
-          upsertFieldPermissionsInput: {
-            roleId: roleId,
-            fieldPermissions:
-              fieldPermissionsToUpsert.map((fieldPermission) => ({
-                objectMetadataId: fieldPermission.objectMetadataId,
-                fieldMetadataId: fieldPermission.fieldMetadataId,
-                canReadFieldValue: fieldPermission.canReadFieldValue,
-                canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
-              })) ?? [],
-          },
-        },
-        refetchQueries: [getOperationName(GET_ROLES) ?? ''],
-      });
-    }
+    await upsertFieldPermissionsForRole({
+      targetRoleId: roleId,
+      fieldPermissions: fieldPermissionsToUpsert,
+    });
 
     if (shouldUpsertRowLevelPermissionRules) {
       await upsertRowLevelPermissionRulesForRole(roleId);
     }
+
+    await upsertFieldPermissionsForRole({
+      targetRoleId: roleId,
+      fieldPermissions: ruleFieldPermissionsToUpsert,
+    });
 
     return roleId;
   };
@@ -292,27 +299,19 @@ export const useSaveDraftRoleToDB = ({
       await upsertObjectPermissionsForRole(targetRoleId);
     }
 
-    if (isNonEmptyArray(fieldPermissionsToUpsert) === true) {
-      await upsertFieldPermissions({
-        variables: {
-          upsertFieldPermissionsInput: {
-            roleId: targetRoleId,
-            fieldPermissions:
-              fieldPermissionsToUpsert.map((fieldPermission) => ({
-                objectMetadataId: fieldPermission.objectMetadataId,
-                fieldMetadataId: fieldPermission.fieldMetadataId,
-                canReadFieldValue: fieldPermission.canReadFieldValue,
-                canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
-              })) ?? [],
-          },
-        },
-        refetchQueries: [getOperationName(GET_ROLES) ?? ''],
-      });
-    }
+    await upsertFieldPermissionsForRole({
+      targetRoleId: targetRoleId,
+      fieldPermissions: fieldPermissionsToUpsert,
+    });
 
     if (shouldUpsertRowLevelPermissionRules) {
       await upsertRowLevelPermissionRulesForRole(targetRoleId);
     }
+
+    await upsertFieldPermissionsForRole({
+      targetRoleId: targetRoleId,
+      fieldPermissions: ruleFieldPermissionsToUpsert,
+    });
   };
 
   const assignEntitiesToRole = async (targetRoleId: string) => {

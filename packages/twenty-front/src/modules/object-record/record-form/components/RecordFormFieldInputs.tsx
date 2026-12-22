@@ -5,6 +5,7 @@ import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFie
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { RecordFormFieldInput } from '@/object-record/record-form/components/RecordFormFieldInput';
 import { RecordFormFieldInputsEffect } from '@/object-record/record-form/components/RecordFormFieldInputsEffect';
+import { getRecordFormAddressFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormAddressFieldDefaultValue';
 import { getRecordFormBooleanFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormBooleanFieldDefaultValue';
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { getRecordFormFieldPlaceholders } from '@/object-record/record-form/utils/getRecordFormFieldPlaceholders';
@@ -33,6 +34,7 @@ type RecordFormFieldInputsProps = {
   onFieldValueChange: (gqlFieldName: string, value: JsonValue) => void;
   onFieldValueClear: (gqlFieldName: string) => void;
   formInstanceId: string;
+  canCreateRelationTargetRecords?: boolean;
 };
 
 export const RecordFormFieldInputs = ({
@@ -43,6 +45,7 @@ export const RecordFormFieldInputs = ({
   onFieldValueChange,
   onFieldValueClear,
   formInstanceId,
+  canCreateRelationTargetRecords,
 }: RecordFormFieldInputsProps) => {
   return (
     <>
@@ -83,12 +86,18 @@ export const RecordFormFieldInputs = ({
                         ) ??
                         getRecordFormBooleanFieldDefaultValue(
                           fieldMetadataItem,
+                        ) ??
+                        getRecordFormAddressFieldDefaultValue(
+                          fieldMetadataItem,
                         ))
                   }
                   onChange={(value) => onFieldValueChange(gqlFieldName, value)}
                   onClear={() => onFieldValueClear(gqlFieldName)}
                   placeholder={placeholder}
                   subFieldPlaceholders={subFieldPlaceholders}
+                  canCreateRelationTargetRecords={
+                    canCreateRelationTargetRecords
+                  }
                 />
                 {(
                   validationRuleViolationsByFieldMetadataId[

@@ -3,8 +3,12 @@ import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
+import { SETTINGS_PROFILE_SECTION_IDS } from '@/settings/profile/constants/SettingsProfileSectionIds';
+import { SETTINGS_PROFILE_TAB_ID } from '@/settings/profile/constants/SettingsProfileTabId';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useMutation } from '@apollo/client/react';
 import { styled } from '@linaria/react';
@@ -13,6 +17,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { Button } from 'twenty-ui/primitives/input';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
   DeleteUserAccountDocument,
@@ -21,6 +26,11 @@ import {
 
 const DELETE_ACCOUNT_MODAL_ID = 'delete-account-modal';
 const LEAVE_WORKSPACE_MODAL_ID = 'leave-workspace-modal';
+
+const DANGER_ZONE_SECTION =
+  SETTINGS_PROFILE_PAGE.tabs[SETTINGS_PROFILE_TAB_ID].sections[
+    SETTINGS_PROFILE_SECTION_IDS.DANGER_ZONE
+  ];
 
 const StyledDangerActions = styled.div`
   display: flex;
@@ -37,6 +47,7 @@ export const DeleteAccount = () => {
   const [deleteUserFromWorkspace] = useMutation(DeleteUserWorkspaceDocument);
   const currentUser = useAtomStateValue(currentUserState);
   const userEmail = currentUser?.email;
+  const canDeleteUser = currentUser?.canDeleteUser === true;
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMemberId = currentWorkspaceMember?.id;
   const { signOut } = useAuth();
@@ -71,7 +82,7 @@ export const DeleteAccount = () => {
   return (
     <>
       <Section.Header
-        title={t`Danger zone`}
+        title={t(DANGER_ZONE_SECTION.label)}
         description={
           userHasMultipleWorkspaces
             ? t`Delete account and all the associated data or leave workspace`
@@ -86,11 +97,21 @@ export const DeleteAccount = () => {
             color="danger"
           >{t`Leave workspace`}</Button>
         )}
-        <Button
-          onClick={() => openDialog(DELETE_ACCOUNT_MODAL_ID)}
-          variant="outline"
-          color="danger"
-        >{t`Delete account`}</Button>
+        <Tooltip
+          content={t`Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account.`}
+          delay={TooltipDelay.noDelay}
+          side="top"
+          disabled={canDeleteUser}
+        >
+          <div>
+            <Button
+              onClick={() => openDialog(DELETE_ACCOUNT_MODAL_ID)}
+              variant="outline"
+              color="danger"
+              disabled={!canDeleteUser}
+            >{t`Delete account`}</Button>
+          </div>
+        </Tooltip>
       </StyledDangerActions>
       {userHasMultipleWorkspaces && (
         <ConfirmationDialog

@@ -24,7 +24,7 @@
       "options": {
         "cwd": "packages/twenty-server",
         "commands": [
-          "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration-secure.config.ts --logHeapUsage"
+          "TS_NODE_TRANSPILE_ONLY=true NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration-secure.config.ts --logHeapUsage"
         ]
       },
       "parallel": false
@@ -34,7 +34,7 @@
       "options": {
         "cwd": "packages/twenty-server",
         "commands": [
-          "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
+          "TS_NODE_TRANSPILE_ONLY=true NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
         ]
       },
       "parallel": false,
@@ -42,7 +42,7 @@
         "with-db-reset": {
           "cwd": "packages/twenty-server",
           "commands": [
-            "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=12288 --import tsx/esm\" nx database:reset > reset-logs.log && NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
+            "NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=12288 --import tsx/esm\" nx database:reset > reset-logs.log && TS_NODE_TRANSPILE_ONLY=true NODE_ENV=test NODE_OPTIONS=\"--max-old-space-size=6144\" nx jest --config ./jest-integration.config.ts --logHeapUsage"
           ]
         }
       }
@@ -241,7 +241,7 @@
         "cwd": "packages/twenty-server",
         "commands": [
           "node dist/database/scripts/setup-db.js",
-          "nx database:migrate -- --include-slow"
+          "nx database:migrate --excludeTaskDependencies -- --include-slow"
         ],
         "parallel": false
       }
@@ -274,7 +274,7 @@
           "commands": [
             "node dist/database/scripts/truncate-clickhouse.js",
             "node dist/database/scripts/truncate-db.js",
-            "nx database:init",
+            "nx database:init --excludeTaskDependencies",
             "nx command-no-deps -- cache:flush"
           ],
           "parallel": false
@@ -284,7 +284,7 @@
           "commands": [
             "node dist/database/scripts/truncate-clickhouse.js",
             "node dist/database/scripts/truncate-db.js",
-            "nx database:init",
+            "nx database:init --excludeTaskDependencies",
             "nx command-no-deps -- cache:flush",
             "nx command-no-deps -- workspace:seed:dev"
           ],

@@ -4,7 +4,7 @@ import {
   isDefined,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type CreateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/create-agent.input';
@@ -15,7 +15,6 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 
 export type FromCreateAgentInputToFlatAgentArgs = {
   createAgentInput: CreateAgentInput;
-  isSystem: boolean;
   workspaceId: string;
   userWorkspaceId: string | undefined;
   flatApplication: FlatApplication;
@@ -24,7 +23,6 @@ export type FromCreateAgentInputToFlatAgentArgs = {
 
 export const fromCreateAgentInputToFlatAgent = ({
   createAgentInput: rawCreateAgentInput,
-  isSystem,
   workspaceId,
   userWorkspaceId,
   flatApplication,
@@ -42,7 +40,7 @@ export const fromCreateAgentInputToFlatAgent = ({
   const isPrivate = createAgentInput.isPrivate ?? false;
 
   const createdAt = new Date().toISOString();
-  const agentId = v4();
+  const agentId = v7();
 
   const flatAgentToCreate: FlatAgent = {
     id: agentId,
@@ -53,12 +51,13 @@ export const fromCreateAgentInputToFlatAgent = ({
     icon: createAgentInput.icon ?? null,
     avatarColor: createAgentInput.avatarColor ?? null,
     avatarShape: createAgentInput.avatarShape ?? null,
+    avatarFace: createAgentInput.avatarFace ?? null,
     description: createAgentInput.description ?? null,
     prompt: createAgentInput.prompt,
     modelId: createAgentInput.modelId,
     responseFormat: createAgentInput.responseFormat ?? { type: 'text' },
     workspaceId,
-    isSystem,
+    isSystem: false,
     isActive: true,
     overrides: null,
     universalIdentifier: v4(),
@@ -86,7 +85,7 @@ export const fromCreateAgentInputToFlatAgent = ({
       });
 
     flatRoleTargetToCreate = {
-      id: v4(),
+      id: v7(),
       roleId,
       roleUniversalIdentifier,
       isSystemSideEffect: false,

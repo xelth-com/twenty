@@ -6,11 +6,14 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
   ValidateNested,
 } from 'class-validator';
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { AggregateOperations } from 'twenty-shared/types';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -36,7 +39,7 @@ class UpdateViewFieldInputUpdates {
   @IsOptional()
   @IsEnum(AggregateOperations)
   @Field(() => AggregateOperations, { nullable: true })
-  aggregateOperation?: AggregateOperations;
+  aggregateOperation?: AggregateOperations | null;
 
   @IsOptional()
   @IsUUID()
@@ -58,6 +61,11 @@ class UpdateViewFieldInputUpdates {
   @IsString()
   @Field(() => String, { nullable: true })
   label?: string | null;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  @IsObject()
+  @IsOptional()
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 }
 
 @InputType()

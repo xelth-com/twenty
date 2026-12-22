@@ -10,6 +10,7 @@ import { useResetRoleInboxChannelAccess } from '@/settings/roles/role-permission
 import { useSaveRoleInboxChannelAccess } from '@/settings/roles/role-permissions/inbox-channels/hooks/useSaveRoleInboxChannelAccess';
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
 import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/SettingsRoleSettings';
+import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRoleFormAi';
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
@@ -23,6 +24,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
 import { useRefreshInboxChannels } from '@/inbox/hooks/useRefreshInboxChannels';
+import { SETTINGS_MEMBERS_PAGE } from '@/settings/members/constants/SettingsMembersPage';
 import { useState } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
@@ -165,7 +167,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       }
       if (isRoleInboxChannelAccessDirty) {
         await saveRoleInboxChannelAccess();
-      } else if (isDefined(dirtyFields.canAccessAllAgentChatChannels)) {
+      } else if (isDefined(dirtyFields.canAccessAllInboxChannels)) {
         await refreshInboxChannels();
       }
     } catch (error) {
@@ -192,7 +194,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Members`,
+          children: t(SETTINGS_MEMBERS_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceMembersPage),
         },
         {
@@ -212,6 +214,15 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
             isLoading={isSaving}
           />
         )
+      }
+      floatingContent={
+        isRoleEditable ? (
+          <SettingsRoleFormAi
+            key={roleId}
+            roleId={roleId}
+            isCreateMode={isCreateMode}
+          />
+        ) : undefined
       }
     >
       <SettingsPageContainer>

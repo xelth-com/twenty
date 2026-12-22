@@ -1,3 +1,4 @@
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -35,6 +36,7 @@ const buildMessage = (
     headerMessageId: 'app:application-id:channel-id:external-id',
     messageThreadId: 'thread-id',
     isDraft: false,
+    isEdited: false,
     messageParticipants: [],
     sender: undefined,
     ...overrides,
@@ -128,6 +130,67 @@ describe('ChatThreadMessageGroup', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('marks an edited message next to its time', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              id: 'edited-message-id',
+              text: 'See you on Thursday',
+              receivedAt: '2026-11-07T10:07:00.000Z',
+              isEdited: true,
+            }),
+            buildMessage({
+              id: 'unedited-message-id',
+              text: 'Bring the contract',
+              receivedAt: '2026-11-07T10:12:00.000Z',
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getAllByText('Edited')).toHaveLength(1);
+    expect(
+      within(screen.getByText('See you on Thursday').closest('div')!).getByText(
+        'Edited',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the edited mark on a message whose time is shown on the next one', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: true,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              id: 'edited-message-id',
+              text: 'On my way',
+              receivedAt: '2026-11-07T10:07:00.000Z',
+              isEdited: true,
+            }),
+            buildMessage({
+              id: 'next-message-id',
+              text: 'Five minutes',
+              receivedAt: '2026-11-07T10:07:30.000Z',
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Edited')).toBeInTheDocument();
+    expect(screen.getAllByRole('time')).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'Sent' })).toHaveLength(1);
+  });
+
   it('shows the time of a message that only holds files', () => {
     renderWithProviders(
       <ChatThreadMessageGroup
@@ -157,7 +220,70 @@ describe('ChatThreadMessageGroup', () => {
     expect(screen.getByText(/10:07/)).toBeInTheDocument();
   });
 
-  it('renders image, video and audio attachments as media', () => {
+  it('keeps the inline player for videos the preview cannot play', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              text: '',
+              attachments: asAttachments([
+                {
+                  fileId: 'video-file-id',
+                  label: 'clip.webm',
+                  extension: '.webm',
+                  url: 'https://files.test/clip.webm',
+                },
+              ]),
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByLabelText('clip.webm')).toHaveAttribute(
+      'src',
+      'https://files.test/clip.webm',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'clip.webm' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows a single image at full size', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              text: '',
+              attachments: asAttachments([
+                {
+                  fileId: 'image-file-id',
+                  label: 'photo.png',
+                  extension: '.png',
+                  url: 'https://files.test/photo.png',
+                },
+              ]),
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('img', { name: 'photo.png' })).toHaveAttribute(
+      'src',
+      'https://files.test/photo.png',
+    );
+  });
+
+  it('renders images and videos as tiles and keeps the audio player', () => {
     renderWithProviders(
       <ChatThreadMessageGroup
         group={{
@@ -193,14 +319,12 @@ describe('ChatThreadMessageGroup', () => {
       />,
     );
 
-    expect(screen.getByRole('img', { name: 'photo.png' })).toHaveAttribute(
-      'src',
-      'https://files.test/photo.png',
-    );
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
-      'src',
-      'https://files.test/clip.mp4',
-    );
+    expect(
+      screen.getByRole('button', { name: 'photo.png' }).querySelector('img'),
+    ).toHaveAttribute('src', 'https://files.test/photo.png');
+    expect(
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video'),
+    ).toHaveAttribute('src', 'https://files.test/clip.mp4#t=0.1');
     expect(screen.getByLabelText('voice-note.m4a')).toHaveAttribute(
       'src',
       'https://files.test/voice-note.m4a',
@@ -348,12 +472,18 @@ describe('ChatThreadMessageGroup', () => {
       renderVideo('https://files.test/expired.mp4'),
     );
 
-    fireEvent.error(screen.getByLabelText('clip.mp4'));
+    const getVideo = () =>
+      screen.getByRole('button', { name: 'clip.mp4' }).querySelector('video');
+
+    const expiredVideo = getVideo();
+
+    assertIsDefinedOrThrow(expiredVideo);
+    fireEvent.error(expiredVideo);
     rerender(renderVideo('https://files.test/refreshed.mp4'));
 
-    expect(screen.getByLabelText('clip.mp4')).toHaveAttribute(
+    expect(getVideo()).toHaveAttribute(
       'src',
-      'https://files.test/refreshed.mp4',
+      'https://files.test/refreshed.mp4#t=0.1',
     );
   });
 

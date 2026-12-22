@@ -52,8 +52,8 @@ const SALES_CHANNEL = {
 const CHAT_OBJECT_METADATA_ITEM = {
   ...getMockObjectMetadataItemOrThrow('note'),
   id: 'chat-object',
-  nameSingular: 'agentChatThread',
-  namePlural: 'agentChatThreads',
+  nameSingular: 'inboxThread',
+  namePlural: 'inboxThreads',
   fields: [],
   readableFields: [],
   updatableFields: [],
@@ -105,7 +105,7 @@ const renderThread = async ({
   onDetach?: () => void;
 } = {}) => {
   const thread: AiChatThreadRecord = {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     title: THREAD_TITLE,
     createdAt: THREAD_ACTIVITY_AT,
@@ -134,6 +134,7 @@ const renderThread = async ({
       store.set(currentWorkspaceState.atom, {
         ...mockCurrentWorkspace,
         featureFlags: [
+          ...mockCurrentWorkspace.featureFlags,
           {
             key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
             value: isInboxEnabled,

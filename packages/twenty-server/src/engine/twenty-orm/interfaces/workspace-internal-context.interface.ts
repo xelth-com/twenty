@@ -30,6 +30,7 @@ export interface WorkspaceInternalContext {
   recordPermissions: Pick<
     RecordPermissionsReadService,
     | 'isReadDisabled'
+    | 'canAccessSomeRecords'
     | 'assertCanRunOperationOrThrow'
     | 'buildReadRecordsAccessSQLCondition'
     | 'buildWriteRecordsAccessSQLCondition'
@@ -38,16 +39,16 @@ export interface WorkspaceInternalContext {
   >;
   recordFieldPermissions: Pick<
     RecordFieldPermissionsReadService,
-    'buildUnreadableFieldsSQLConditions'
+    'buildUnreadableFieldsSQLConditions' | 'findUnreadableFields'
   >;
   recordAccessGroupWrite: Pick<
     RecordAccessGroupWriteService,
     | 'isWriteTransactionRequired'
     | 'isRecordsBeforeWriteRequired'
-    | 'findRelatedRecordsBeforeDelete'
+    | 'buildPlanBeforeRecordDeleted'
     | 'recomputeAfterWrite'
+    | 'persistPlan'
   >;
-  recordAccessGroupQueue: Pick<RecordAccessGroupWriteService, 'queueRecompute'>;
   recordStock: Pick<
     WorkspaceRecordStockService,
     'assertRecordStockAvailable' | 'acquireRecordStock' | 'releaseRecordStock'

@@ -1,30 +1,23 @@
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
 import {
   type ObjectRecordCreateEvent,
   type ObjectRecordUpdateEvent,
 } from 'twenty-shared/database-events';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
-import { removeAgentChatSnoozeEndJobs } from 'test/integration/utils/remove-agent-chat-snooze-end-jobs.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
+import { removeInboxSnoozeEndJobs } from 'test/integration/utils/remove-inbox-snooze-end-jobs.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { runWithReadOnlyChatPermission } from 'test/integration/ai/utils/run-with-read-only-chat-permission.util';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 export const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
@@ -65,7 +58,7 @@ export const readAssigneeId = async (
 ): Promise<string | null> => {
   const [{ assigneeId }]: { assigneeId: string | null }[] =
     await global.testDataSource.query(
-      `SELECT "assigneeId" FROM ${SCHEMA}."agentChatThread" WHERE id = $1`,
+      `SELECT "assigneeId" FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
       [threadId],
     );
 
@@ -81,17 +74,17 @@ export const addParticipants = ({
   workspaceMemberIds: string[];
   workspaceMemberId?: string;
 }) =>
-  getAppProviderByClassName<AgentChatInboxDeliveryService>(
-    'AgentChatInboxDeliveryService',
+  getAppProviderByClassName<InboxDeliveryService>(
+    'InboxDeliveryService',
   ).deliverThreadToMemberInboxes({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     workspaceMemberId,
     threadId,
     workspaceMemberIds,
-    reason: AgentChatInboxDeliveryReason.MENTION,
+    reason: InboxDeliveryReason.MENTION,
   });
 
-const ADD_PARTICIPANTS = parse(
+export const ADD_PARTICIPANTS = parse(
   `mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }`,
 );
 
@@ -121,32 +114,7 @@ type Participant = {
   isSubscribed: boolean;
   lastMentionedAt: string | null;
   mentionsResolvedAt: string | null;
-};
-
-const OPEN_THREADS_SUMMARY = parse(
-  `query OpenThreadsSummary { agentChatOpenThreadsSummary { openThreadCount unreadOpenThreadCount needsInputThreadCount hasUnreadOpenThread hasUnreadMentionThread hasUnreadAssignedThread } }`,
-);
-
-type OpenThreadsSummary = {
-  openThreadCount: number;
-  unreadOpenThreadCount: number;
-  needsInputThreadCount: number;
-  hasUnreadOpenThread: boolean;
-  hasUnreadMentionThread: boolean;
-  hasUnreadAssignedThread: boolean;
-};
-
-export const findOpenThreadsSummary = async (
-  token: string = APPLE_JONY_MEMBER_ACCESS_TOKEN,
-): Promise<OpenThreadsSummary> => {
-  const response = await makeMetadataApiRequest(
-    { query: OPEN_THREADS_SUMMARY },
-    token,
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return response.body.data.agentChatOpenThreadsSummary;
+  updatedAt: string;
 };
 
 export const runInboxAction = (
@@ -172,8 +140,8 @@ export const findThreadParticipants = async (
 ): Promise<(Participant & { workspaceMemberId: string })[] | undefined> => {
   const response = await makeGraphqlApiRequest(
     findManyOperationFactory({
-      objectMetadataSingularName: 'agentChatThread',
-      objectMetadataPluralName: 'agentChatThreads',
+      objectMetadataSingularName: 'inboxThread',
+      objectMetadataPluralName: 'inboxThreads',
       gqlFields: `id participants { edges { node { ${PARTICIPANT_FIELDS} workspaceMemberId } } }`,
       filter: { id: { eq: threadId } },
     }),
@@ -182,7 +150,7 @@ export const findThreadParticipants = async (
 
   expect(response.body.errors).toBeUndefined();
 
-  const [thread] = response.body.data.agentChatThreads.edges;
+  const [thread] = response.body.data.inboxThreads.edges;
 
   return thread?.node.participants.edges.map(
     ({ node }: { node: Participant & { workspaceMemberId: string } }) => node,
@@ -211,7 +179,7 @@ export const readThreadActivity = async (threadId: string) => {
     writerWorkspaceMemberIds: string[] | null;
   }[] = await global.testDataSource.query(
     `SELECT "lastActivityAt", "lastMessageText", "lastMessageSenderWorkspaceMemberId", "writerWorkspaceMemberIds"
-     FROM ${SCHEMA}."agentChatThread" WHERE id = $1`,
+     FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
     [threadId],
   );
 
@@ -224,8 +192,8 @@ export const readLastActivityAt = async (threadId: string): Promise<Date> =>
 const createThread = async (): Promise<string> => {
   const threadId = randomUUID();
 
-  await getAppProviderByClassName<AgentChatThreadService>(
-    'AgentChatThreadService',
+  await getAppProviderByClassName<InboxThreadService>(
+    'InboxThreadService',
   ).createThread({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
     workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -250,7 +218,7 @@ export const findParticipantEvents = (
     .map(([batchEvent]) => batchEvent)
     .filter(
       (batchEvent) =>
-        batchEvent?.objectMetadataNameSingular === 'agentChatThreadParticipant',
+        batchEvent?.objectMetadataNameSingular === 'inboxThreadParticipant',
     )
     .flatMap((batchEvent) =>
       (
@@ -272,8 +240,8 @@ export const listParticipantRecordIds = async (
 ): Promise<string[]> => {
   const response = await makeGraphqlApiRequest(
     findManyOperationFactory({
-      objectMetadataSingularName: 'agentChatThreadParticipant',
-      objectMetadataPluralName: 'agentChatThreadParticipants',
+      objectMetadataSingularName: 'inboxThreadParticipant',
+      objectMetadataPluralName: 'inboxThreadParticipants',
       gqlFields: 'id',
       first: 200,
     }),
@@ -282,78 +250,19 @@ export const listParticipantRecordIds = async (
 
   expect(response.body.errors).toBeUndefined();
 
-  return response.body.data.agentChatThreadParticipants.edges.map(
+  return response.body.data.inboxThreadParticipants.edges.map(
     ({ node }: { node: { id: string } }) => node.id,
   );
 };
 
-type ManualShare = {
-  threadId: string;
-  workspaceMemberId: string;
-  accessLevel: RecordShareAccessLevel;
-};
-
-// Destroying a chat keeps its grants, so every grant a test enables is
-// disabled again after it
-const enabledManualShares: ManualShare[] = [];
-
-export const setShareWithMember = async ({
-  threadId,
-  workspaceMemberId,
-  accessLevel,
-  enabled,
-}: {
-  threadId: string;
-  workspaceMemberId: string;
-  accessLevel: RecordShareAccessLevel;
-  enabled: boolean;
-}) => {
-  if (enabled) {
-    enabledManualShares.push({ threadId, workspaceMemberId, accessLevel });
-  }
-
-  const { flatObjectMetadataMaps } =
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectMetadataMaps']);
-
-  await setManualRecordShare({
+export const runWithJonyReadingEveryChat = (work: () => Promise<void>) =>
+  runWithReadOnlyChatPermission({
     workspaceId: SEED_APPLE_WORKSPACE_ID,
-    share: {
-      objectMetadataId:
-        flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
-        ]!.id,
-      recordId: threadId,
-      principalId: workspaceMemberId,
-      principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-      accessLevel,
-      sourceId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    },
-    enabled,
-  });
-};
-
-export const setShareWithJony = (threadId: string, enabled: boolean) =>
-  setShareWithMember({
-    threadId,
-    workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-    accessLevel: RecordShareAccessLevel.READ,
-    enabled,
-  });
-
-const setRecordSharingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-    value,
-    expectToFail: false,
+    userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+    work,
   });
 
 export const setUpChatThreadParticipantTests = () => {
-  beforeAll(() => setRecordSharingEnabled(true));
-
-  afterAll(() => setRecordSharingEnabled(false));
-
   const createdThreadIds: string[] = [];
 
   const createTestThread = async () => {
@@ -366,15 +275,10 @@ export const setUpChatThreadParticipantTests = () => {
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    await removeAgentChatSnoozeEndJobs({ threadIds: createdThreadIds });
+    await removeInboxSnoozeEndJobs({ threadIds: createdThreadIds });
 
-    for (const manualShare of enabledManualShares.splice(0)) {
-      await setShareWithMember({ ...manualShare, enabled: false });
-    }
-    // Mentions share chats with Jony from the code under test
     for (const threadId of createdThreadIds.splice(0)) {
-      await setShareWithJony(threadId, false);
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
   });
 

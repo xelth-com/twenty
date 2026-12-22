@@ -78,30 +78,21 @@ describe('filterAndSortNavigationMenuItems', () => {
     ).toEqual([]);
   });
 
-  it('hides chat record items, which the chat menu lists', () => {
+  it('lists chat favorites alongside other record favorites', () => {
     const chatObjectMetadataItem = {
       id: 'chat-metadata-id',
-      nameSingular: 'agentChatThread',
+      nameSingular: 'inboxThread',
       isActive: true,
     } as EnrichedObjectMetadataItem;
     const chatRecordItem = {
       ...workflowRecordItem,
       id: 'chat-favorite-id',
+      position: 1,
       targetRecordId: 'chat-record-id',
       targetObjectMetadataId: 'chat-metadata-id',
       targetRecordIdentifier: { id: 'chat-record-id', labelIdentifier: 'Chat' },
     } as NavigationMenuItem;
 
-    expect(
-      filterAndSortNavigationMenuItems(
-        [chatRecordItem],
-        [],
-        [chatObjectMetadataItem],
-      ),
-    ).toEqual([]);
-  });
-
-  it('keeps other objects record items', () => {
     const personRecordItem: NavigationMenuItem = {
       id: 'person-favorite-id',
       type: NavigationMenuItemType.RECORD,
@@ -119,11 +110,11 @@ describe('filterAndSortNavigationMenuItems', () => {
 
     expect(
       filterAndSortNavigationMenuItems(
-        [personRecordItem],
+        [chatRecordItem, personRecordItem],
         [],
-        [mockObjectMetadataItem],
+        [chatObjectMetadataItem, mockObjectMetadataItem],
       ),
-    ).toEqual([personRecordItem]);
+    ).toEqual([personRecordItem, chatRecordItem]);
   });
 
   it('should return empty array when navigationMenuItems is empty', () => {

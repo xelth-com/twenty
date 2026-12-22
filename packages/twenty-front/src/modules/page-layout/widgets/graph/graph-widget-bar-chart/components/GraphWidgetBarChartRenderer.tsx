@@ -1,3 +1,5 @@
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutDraggingWidgetIdComponentState } from '@/page-layout/states/pageLayoutDraggingWidgetIdComponentState';
 import { pageLayoutResizingWidgetIdComponentState } from '@/page-layout/states/pageLayoutResizingWidgetIdComponentState';
@@ -5,7 +7,6 @@ import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/P
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { GraphWidgetChartHasTooManyGroupsEffect } from '@/page-layout/widgets/graph/components/GraphWidgetChartHasTooManyGroupsEffect';
 import { useGraphBarChartWidgetData } from '@/page-layout/widgets/graph/graph-widget-bar-chart/hooks/useGraphBarChartWidgetData';
-import { type BarChartSlice } from '@/page-layout/widgets/graph/graph-widget-bar-chart/types/BarChartSlice';
 import { assertBarChartWidgetOrThrow } from '@/page-layout/widgets/graph/utils/assertBarChartWidget';
 import { buildChartDrilldownQueryParams } from '@/page-layout/widgets/graph/utils/buildChartDrilldownQueryParams';
 import { generateChartAggregateFilterKey } from '@/page-layout/widgets/graph/utils/generateChartAggregateFilterKey';
@@ -15,6 +16,7 @@ import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
 import { lazy, Suspense } from 'react';
@@ -37,6 +39,9 @@ export const GraphWidgetBarChartRenderer = () => {
   assertBarChartWidgetOrThrow(widget);
 
   const { userTimezone } = useUserTimezone();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
   const { userFirstDayOfTheWeek } = useUserFirstDayOfTheWeek();
 
   const {
@@ -57,8 +62,14 @@ export const GraphWidgetBarChartRenderer = () => {
     colorMode,
     objectMetadataItem,
   } = useGraphBarChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
+  });
+
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
+    widgetId: widget.id,
+    fieldMetadataItems: objectMetadataItem.fields,
   });
 
   const navigate = useNavigate();
@@ -109,13 +120,14 @@ export const GraphWidgetBarChartRenderer = () => {
   const canRedirectToFilteredView =
     isFilteredViewRedirectionSupported(primaryGroupByField);
 
-  const handleSliceClick = (slice: BarChartSlice) => {
-    const displayValue = slice.indexValue;
-    const rawValue = formattedToRawLookup.get(displayValue) ?? null;
+  const handleCategoryClick = (category: string) => {
+    const rawValue = formattedToRawLookup.get(category) ?? null;
 
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
+      fieldMetadataItemByIdMap,
       configuration,
+      dashboardRecordFilters,
       clickedData: {
         primaryBucketRawValue: rawValue,
       },
@@ -172,10 +184,10 @@ export const GraphWidgetBarChartRenderer = () => {
         rangeMin={configuration.rangeMin ?? undefined}
         rangeMax={configuration.rangeMax ?? undefined}
         omitNullValues={configuration.omitNullValues ?? false}
-        onSliceClick={
+        onCategoryClick={
           isPageLayoutInEditMode || !canRedirectToFilteredView
             ? undefined
-            : handleSliceClick
+            : handleCategoryClick
         }
       />
     </Suspense>

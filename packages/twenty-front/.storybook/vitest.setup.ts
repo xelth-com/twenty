@@ -1,7 +1,5 @@
 import { Globals } from '@react-spring/web';
-import { setProjectAnnotations } from '@storybook/react-vite';
 import { MotionGlobalConfig } from 'framer-motion';
-import * as projectAnnotations from './preview';
 import { waitForServiceWorkerToControlPage } from './waitForServiceWorkerToControlPage';
 
 MotionGlobalConfig.skipAnimations = true;
@@ -34,7 +32,5 @@ await Promise.all([
   import('@/activities/components/ActivityRichTextEditor'),
   import('@/object-record/record-field/ui/meta-types/input/components/RichTextFieldEditor'),
   import('@/navigation-menu-item/display/sections/favorites/components/FavoritesSectionDispatcher'),
-  import('@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionDispatcher'),
+  import('@/navigation-menu-item/display/containers/components/NavigationMenuTabContent'),
 ]);
-
-setProjectAnnotations([projectAnnotations]);

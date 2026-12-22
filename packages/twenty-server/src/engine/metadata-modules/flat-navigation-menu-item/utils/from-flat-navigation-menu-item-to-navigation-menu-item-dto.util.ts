@@ -27,6 +27,8 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemDto = (
     icon: effectiveFlatNavigationMenuItem.icon ?? undefined,
     color: effectiveFlatNavigationMenuItem.color ?? undefined,
     pageLayoutId: effectiveFlatNavigationMenuItem.pageLayoutId ?? undefined,
+    inboxChannelId:
+      effectiveFlatNavigationMenuItem.agentChatChannelId ?? undefined,
     agentChatChannelId:
       effectiveFlatNavigationMenuItem.agentChatChannelId ?? undefined,
     nativePageKey: effectiveFlatNavigationMenuItem.nativePageKey ?? undefined,
@@ -34,6 +36,8 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemDto = (
       effectiveFlatNavigationMenuItem.builtInSectionKey ?? undefined,
     visibleItemLimit:
       effectiveFlatNavigationMenuItem.visibleItemLimit ?? undefined,
+    conditionalAvailability:
+      effectiveFlatNavigationMenuItem.conditionalAvailability,
     workflowId: effectiveFlatNavigationMenuItem.workflowId ?? undefined,
     agentId: effectiveFlatNavigationMenuItem.agentId ?? undefined,
     position: effectiveFlatNavigationMenuItem.position,

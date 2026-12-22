@@ -9,11 +9,17 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { ERROR_CAUSES_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/error-causes-file-path.constant';
+import { OUTBOUND_HOST_GUARD_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/outbound-host-guard-file-path.constant';
 import { LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-timeout-error-type.constant';
 import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
 import { buildLocalChildProcessNodeFlags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-node-flags.util';
 import { getLocalDepsLayerPath } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/get-local-deps-layer-path.util';
 import { getLocalSdkLayerPath } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/get-local-sdk-layer-path.util';
+import {
+  type ConcurrencyLimiter,
+  createConcurrencyLimiter,
+} from 'src/utils/create-concurrency-limiter.util';
 import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
 
 const childProcessResultSchema = z.object({
@@ -24,7 +30,34 @@ const childProcessResultSchema = z.object({
   stack: z.string().optional(),
 });
 
+type RunChildOptions = {
+  runnerPath: string;
+  executionDirectory: string;
+  env: NodeJS.ProcessEnv;
+  nodeFlags?: string[];
+  payload: unknown;
+  context?: LogicFunctionExecutionContext;
+  timeoutMs: number;
+  maxOutputLength?: number;
+};
+
 export class LocalChildProcessRunnerService {
+  private readonly runWithConcurrencyLimit: ConcurrencyLimiter;
+  private readonly maxOldSpaceSizeMb: number;
+
+  constructor({
+    maxConcurrentExecutions,
+    maxOldSpaceSizeMb,
+  }: {
+    maxConcurrentExecutions: number;
+    maxOldSpaceSizeMb: number;
+  }) {
+    this.runWithConcurrencyLimit = createConcurrencyLimiter(
+      maxConcurrentExecutions,
+    );
+    this.maxOldSpaceSizeMb = maxOldSpaceSizeMb;
+  }
+
   // twenty-client-sdk comes from the SDK layer (workspace-specific generated client), not the deps layer.
   async assembleNodeModules({
     sourceTemporaryDir,
@@ -80,13 +113,32 @@ export class LocalChildProcessRunnerService {
     }
 
     const runnerPath = join(dir, '__runner.cjs');
+    // The child may only read its own directory, so the guard travels with the runner.
+    const outboundHostGuardPath = join(dir, '__outbound-host-guard.mjs');
+    const errorCausesPath = join(dir, '__error-causes.mjs');
+
+    await fs.copyFile(OUTBOUND_HOST_GUARD_FILE_PATH, outboundHostGuardPath);
+    await fs.copyFile(ERROR_CAUSES_FILE_PATH, errorCausesPath);
     const handlerAccessor = `mod?.${handlerName.split('.').join('?.')}`;
     const code = `
       // Auto-generated. Do not edit.
       const { pathToFileURL } = require('node:url');
 
       (async () => {
+        const { appendCausesToErrorMessage } = await import(
+          pathToFileURL(${JSON.stringify(errorCausesPath)}).href
+        );
+
         try {
+          if (process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
+            const { claimOutboundHostGuardOrThrow } = await import(
+              pathToFileURL(${JSON.stringify(outboundHostGuardPath)}).href
+            );
+            claimOutboundHostGuardOrThrow().restrict(
+              JSON.parse(process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
+            );
+          }
+
           const builtUrl = pathToFileURL(${JSON.stringify(builtFileAbsPath)});
           const mod = await import(builtUrl.href);
           const handlerFn = ${handlerAccessor};
@@ -108,6 +160,7 @@ export class LocalChildProcessRunnerService {
                   process.exit(0);
                 }
               } catch (error) {
+                appendCausesToErrorMessage(error);
                 if (process.send) {
                   process.send({
                     ok: false,
@@ -130,6 +183,7 @@ export class LocalChildProcessRunnerService {
             process.stdout.write(JSON.stringify({ ok: true, result: out }), () => process.exit(0));
           }
         } catch (error) {
+          appendCausesToErrorMessage(error);
           const errorMessage = String(error);
           if (process.send) {
             process.send({
@@ -182,6 +236,7 @@ export class LocalChildProcessRunnerService {
       // Node 25+ denies network access under --permission unless --allow-net is passed.
       shouldAllowNetwork:
         process.allowedNodeEnvironmentFlags.has('--allow-net'),
+      maxOldSpaceSizeMb: this.maxOldSpaceSizeMb,
     });
 
     const childEnv = buildLocalChildProcessEnv({
@@ -201,7 +256,11 @@ export class LocalChildProcessRunnerService {
     });
   }
 
-  async runChild({
+  async runChild(options: RunChildOptions) {
+    return this.runWithConcurrencyLimit(() => this.spawnChild(options));
+  }
+
+  private async spawnChild({
     runnerPath,
     executionDirectory,
     env,
@@ -210,16 +269,8 @@ export class LocalChildProcessRunnerService {
     context,
     timeoutMs,
     maxOutputLength,
-  }: {
-    runnerPath: string;
-    executionDirectory: string;
-    env: NodeJS.ProcessEnv;
-    nodeFlags?: string[];
-    payload: unknown;
-    context?: LogicFunctionExecutionContext;
-    timeoutMs: number;
-    maxOutputLength?: number;
-  }) {
+  }: RunChildOptions) {
+    const startTime = Date.now();
     const child = spawn(process.execPath, [...nodeFlags, runnerPath], {
       cwd: executionDirectory,
       env,
@@ -294,7 +345,7 @@ export class LocalChildProcessRunnerService {
       this.killChildProcess(child);
       await closed;
     }
-    return { ...result, stdout, stderr };
+    return { ...result, stdout, stderr, durationMs: Date.now() - startTime };
   }
 
   private killChildProcess(child: ChildProcess) {

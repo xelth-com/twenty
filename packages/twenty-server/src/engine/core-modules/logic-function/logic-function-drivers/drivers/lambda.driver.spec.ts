@@ -5,14 +5,23 @@ import {
   type State,
   waitUntilFunctionActiveV2,
 } from '@aws-sdk/client-lambda';
+import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import {
+  LambdaDriver,
+  type LambdaDriverOptions,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
+import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
+import { EGRESS_PROXY_URL_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { verifyEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
-import { LogicFunctionRuntime } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -70,6 +79,13 @@ const RESULT = {
   error: 'Build diagnostic',
 };
 
+const buildLambdaNetworkService = (
+  configVariables: Record<string, string> = {},
+) =>
+  new LambdaNetworkService({
+    get: (key: string) => configVariables[key],
+  } as unknown as TwentyConfigService);
+
 describe('LambdaDriver', () => {
   let state: State;
   let updateError: Error | undefined;
@@ -77,6 +93,7 @@ describe('LambdaDriver', () => {
   let payloads: unknown[];
   let functionNames: unknown[];
   let driver: LambdaDriver;
+  let driverOptions: LambdaDriverOptions;
   let client: Lambda;
   let egressInvokeOutput: { Payload?: unknown; FunctionError?: string };
   let egressInvokeErrors: Error[];
@@ -187,7 +204,7 @@ describe('LambdaDriver', () => {
           { FunctionName: functionName },
         );
       });
-    driver = new LambdaDriver({
+    driverOptions = {
       region: 'eu-west-1',
       layerBucket: 'fixture',
       layerBucketRegion: 'eu-west-1',
@@ -217,7 +234,9 @@ describe('LambdaDriver', () => {
       ).ApplicationDependencyFilesService.prototype,
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
-    });
+      lambdaNetworkService: buildLambdaNetworkService(),
+    };
+    driver = new LambdaDriver(driverOptions);
   });
 
   afterEach(() => {
@@ -225,24 +244,21 @@ describe('LambdaDriver', () => {
     client.destroy();
   });
 
-  it.each([LogicFunctionRuntime.NODE18, LogicFunctionRuntime.NODE22])(
-    'selects the Node builder for %s and the browser builder on the same driver',
-    async (targetRuntime) => {
-      const request = {
-        targetRuntime,
-        sourceCode: 'export const handler = () => 1;',
-        sourceFileName: 'handler.ts',
-        builtFileName: 'handler.mjs',
-      };
-      await expect(driver.transpile(request)).resolves.toEqual({
-        builtCode: 'export const handler = () => 1;',
-      });
-      await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
-      expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
-      expect(functionNames[0]).not.toBe('workspace-builder');
-      expect(functionNames[1]).toBe('workspace-builder');
-    },
-  );
+  it('selects the Node builder and the browser builder on the same driver', async () => {
+    const request: LogicFunctionTranspileParams = {
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
+      sourceCode: 'export const handler = () => 1;',
+      sourceFileName: 'handler.ts',
+      builtFileName: 'handler.mjs',
+    };
+    await expect(driver.transpile(request)).resolves.toEqual({
+      builtCode: 'export const handler = () => 1;',
+    });
+    await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
+    expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
+    expect(functionNames[0]).not.toBe('workspace-builder');
+    expect(functionNames[1]).toBe('workspace-builder');
+  });
 
   it('deletes an application code step executor under its prefixed name', async () => {
     jest
@@ -265,14 +281,98 @@ describe('LambdaDriver', () => {
     state = 'Active';
 
     await driver.warmUp({
-      flatLogicFunction: { id: 'logic-function-id' },
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
       env: { MY_VARIABLE: 'value' },
+      secretValues: [],
     });
 
     expect(functionNames).toEqual(['logic-function-id']);
     expect(payloads).toEqual([
       { isWarmUp: true, env: { MY_VARIABLE: 'value' } },
     ]);
+  });
+
+  it('warms up a function whose runs go through the egress proxy with the same token', async () => {
+    state = 'Active';
+    const { privateKey, publicKey } = await crypto.subtle.generateKey(
+      'Ed25519',
+      true,
+      ['sign', 'verify'],
+    );
+    const proxiedDriver = new LambdaDriver({
+      ...driverOptions,
+      lambdaNetworkService: buildLambdaNetworkService({
+        LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128',
+        LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
+          await crypto.subtle.exportKey('pkcs8', privateKey),
+        ).toString('base64'),
+      }),
+    });
+
+    await proxiedDriver.warmUp({
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
+      env: { MY_VARIABLE: 'value' },
+      secretValues: [],
+      proxiedOutboundHosts: ['api.example.com'],
+    });
+
+    const [{ env }] = payloads as {
+      env: Record<string, string>;
+    }[];
+    const egressProxyUrl = new URL(env[EGRESS_PROXY_URL_ENV_VARIABLE_NAME]);
+
+    expect(env.MY_VARIABLE).toBe('value');
+    expect(egressProxyUrl.host).toBe('egress-proxy:3128');
+    expect(
+      await verifyEgressProxyToken({
+        token: decodeURIComponent(egressProxyUrl.password),
+        publicKeys: [publicKey],
+        nowInSeconds: Math.floor(Date.now() / 1_000),
+      }),
+    ).toMatchObject({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+      allowedOutboundHosts: ['api.example.com'],
+    });
+  });
+
+  it('redacts secret values from a failed warm-up in the logs', async () => {
+    state = 'Active';
+    client.middlewareStack.add(
+      () => async () => ({
+        response: {},
+        output: {
+          FunctionError: 'Unhandled',
+          Payload: buildInvokePayload(
+            '{"errorMessage":"Invalid key sk_live_secret_value"}',
+          ),
+          $metadata: {},
+        },
+      }),
+      { step: 'initialize', priority: 'high' },
+    );
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    await driver.warmUp({
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
+      env: { API_KEY: 'sk_live_secret_value' },
+      secretValues: ['sk_live_secret_value'],
+    });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('Invalid key [REDACTED]');
+    expect(warn.mock.calls[0][0]).not.toContain('sk_live_secret_value');
   });
 
   it('rejects oversized browser requests before provisioning or invoking Lambda', async () => {

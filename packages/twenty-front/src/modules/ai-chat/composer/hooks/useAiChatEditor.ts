@@ -1,6 +1,6 @@
 import { type AiChatRestoreEditorContentEventDetail } from '@/ai-chat/composer/types/AiChatRestoreEditorContentEventDetail';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
-import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TOUCH_DEVICE_MEDIA_QUERY } from 'twenty-ui/utilities';
 
@@ -10,7 +10,9 @@ import { serializeAiChatEditorDraft } from '@/ai-chat/composer/utils/serializeAi
 import { AI_CHAT_EDITOR_PROFILE } from '@/ai-chat/composer/constants/AiChatEditorProfile';
 import { AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatRestoreEditorContentEventName';
 import { AI_CHAT_INPUT_ID } from '@/ai-chat/composer/constants/AiChatInputId';
+import { useAiChatComposerPlaceholder } from '@/ai-chat/composer/hooks/useAiChatComposerPlaceholder';
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
+import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
 import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -35,7 +37,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
 type UseAiChatEditorParams = {
-  onSend: (composerContent: { element: HTMLElement; text: string }) => void;
+  onSend: () => void;
 };
 
 export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
@@ -61,24 +63,35 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
   const { removeFocusItemFromFocusStackById } =
     useRemoveFocusItemFromFocusStackById();
 
+  const { hasApprovalComposer } = useAiChatApprovalComposer();
+  const placeholder = useAiChatComposerPlaceholder({ hasApprovalComposer });
+  // oxlint-disable-next-line twenty/no-state-useref -- Read by the editor's placeholder plugin, not by render.
+  const placeholderRef = useRef(placeholder);
+  const getPlaceholder = useCallback(() => placeholderRef.current, []);
+
   const initialDraft = aiChatComposerDrafts[threadId] ?? '';
   const editor = useAdvancedTextEditor({
     profile: AI_CHAT_EDITOR_PROFILE,
-    placeholder: isDirectMessage
-      ? t`Write a message...`
-      : t`Ask, search or make anything...`,
+    placeholder: getPlaceholder,
     readonly: false,
     defaultValue: initialDraft,
     editorProps: {
       handleKeyDown: (view, event) => {
-        if (event.key === 'Enter' && !event.shiftKey) {
+        if (
+          event.key === 'Escape' ||
+          (event.key === 'Enter' && !event.shiftKey)
+        ) {
           const isSuggestionMenuOpen = [
             MENTION_SUGGESTION_PLUGIN_KEY,
             SKILL_SUGGESTION_PLUGIN_KEY,
           ].some(
             (pluginKey) => pluginKey.getState(view.state)?.active === true,
           );
-          if (isSuggestionMenuOpen) {
+          if (isSuggestionMenuOpen && event.key === 'Escape') {
+            event.stopPropagation();
+          }
+
+          if (isSuggestionMenuOpen || event.key === 'Escape') {
             return false;
           }
 
@@ -94,10 +107,7 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
           }
 
           event.preventDefault();
-          onSend({
-            element: view.dom,
-            text: view.state.doc.textContent,
-          });
+          onSend();
           return true;
         }
         return false;
@@ -142,8 +152,17 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
         },
       });
     },
-    onBlur: () => {
+    onBlur: (currentEditor) => {
       removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
+
+      // A whitespace-only document is an empty draft that still hides the
+      // placeholder, which would leave the collapsed composer blank.
+      if (
+        !currentEditor.isEmpty &&
+        serializeAiChatEditorDraft(currentEditor) === ''
+      ) {
+        currentEditor.commands.clearContent();
+      }
     },
   });
 
@@ -221,6 +240,19 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
     editor.commands.focus('end');
     setAiChatComposerShouldFocus(false);
   }, [aiChatComposerShouldFocus, editor, setAiChatComposerShouldFocus]);
+
+  useEffect(() => {
+    if (
+      !isDefined(editor) ||
+      editor.isDestroyed ||
+      placeholderRef.current === placeholder
+    ) {
+      return;
+    }
+
+    placeholderRef.current = placeholder;
+    editor.view.dispatch(editor.state.tr.setSelection(editor.state.selection));
+  }, [editor, placeholder]);
 
   const draft = aiChatComposerDrafts[threadId] ?? '';
 

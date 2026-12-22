@@ -16,7 +16,6 @@ import { createDefaultFieldsWidget } from '@/page-layout/utils/createDefaultFiel
 import { isVerticalListPosition } from '@/page-layout/utils/isVerticalListPosition';
 import { removeWidgetFromTab } from '@/page-layout/utils/removeWidgetFromTab';
 import { useFieldWidgetEligibleFields } from '@/page-layout/widgets/field/hooks/useFieldWidgetEligibleFields';
-import { getFieldWidgetDefaultDisplayMode } from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
 import { type RecordTableWidgetLayoutViewType } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -34,6 +33,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import {
+  getFieldWidgetDisplayModeConfig,
   isDefined,
   isFrontComponentAvailableInWidgetPicker,
   isNonEmptyArray,
@@ -44,7 +44,7 @@ import {
   IconListSearch,
   IconNotes,
 } from 'twenty-ui/icon';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   type FrontComponent,
   PageLayoutTabLayoutMode,
@@ -178,7 +178,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
   const handleCreateFieldsWidget = useCallback(() => {
     const replacePositionIndex = getExistingWidgetPositionIndex();
 
-    const viewId = uuidv4();
+    const viewId = v7();
 
     removeExistingWidgetIfReplacing();
 
@@ -186,7 +186,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
     const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
     const positionIndex =
       replacePositionIndex ?? activeTab?.widgets.length ?? 0;
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const newWidget = createDefaultFieldsWidget({
       id: widgetId,
@@ -229,7 +229,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
     const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
     const existingWidgets = activeTab?.widgets ?? [];
     const positionIndex = replacePositionIndex ?? existingWidgets.length;
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const usedFieldMetadataIds = new Set(
       existingWidgets
@@ -261,7 +261,8 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
       title,
       fieldMetadataId,
       fieldDisplayMode: isDefined(selectedField)
-        ? getFieldWidgetDefaultDisplayMode(selectedField.type)
+        ? getFieldWidgetDisplayModeConfig({ fieldType: selectedField.type })
+            .defaultDisplayMode
         : undefined,
       objectMetadataId: objectMetadataItem.id,
       positionIndex,
@@ -345,7 +346,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
       const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
       const positionIndex =
         replacePositionIndex ?? activeTab?.widgets.length ?? 0;
-      const widgetId = uuidv4();
+      const widgetId = v7();
 
       const newWidget: PageLayoutWidget = {
         __typename: 'PageLayoutWidget',

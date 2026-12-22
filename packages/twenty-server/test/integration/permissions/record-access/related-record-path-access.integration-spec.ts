@@ -35,6 +35,8 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { findRoleAccessGroupCompactIds } from 'test/integration/permissions/utils/find-role-access-group-compact-ids.util';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
+import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -43,7 +45,6 @@ import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfa
 
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
@@ -341,20 +342,9 @@ describe('Record access through related record paths', () => {
     });
 
     await createRoleWithProjectRule();
-    await upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: (await findOneRoleByLabel({ label: 'Member' })).id,
-        objectPermissions: [
-          {
-            objectMetadataId: taskObjectMetadataId,
-            canReadObjectRecords: false,
-            canUpdateObjectRecords: false,
-            canSoftDeleteObjectRecords: false,
-            canDestroyObjectRecords: false,
-          },
-        ],
-      },
+    await revokeObjectRecordsPermissions({
+      roleId: (await findOneRoleByLabel({ label: 'Member' })).id,
+      objectMetadataId: taskObjectMetadataId,
     });
 
     projectFieldNameOnTask = `${projectTasksField.relation.targetFieldMetadata.name}Id`;
@@ -386,7 +376,10 @@ describe('Record access through related record paths', () => {
       await deleteObject(projectObjectMetadataId);
       await deleteObject(taskObjectMetadataId);
     } finally {
-      await global.testDataSource.query(`DELETE FROM ${SCHEMA}."accessGroup"`);
+      await restoreWorkspaceAccessGroups({
+        workspaceId,
+        recomputedObjectNamesSingular: [],
+      });
     }
   });
 
@@ -423,9 +416,7 @@ describe('Record access through related record paths', () => {
       projectObjectMetadataId,
       taskObjectMetadataId,
     ]) {
-      await getAppProviderByClassName<RecordAccessGroupComputationService>(
-        'RecordAccessGroupComputationService',
-      ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+      await recomputeRecordAccessGroupIdsOfAllObjectRecords({
         workspaceId,
         objectMetadataId,
       });

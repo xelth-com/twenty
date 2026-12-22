@@ -2,7 +2,6 @@ import { PageLayoutComponentInstanceContext } from '@/page-layout/states/context
 import { pageLayoutCurrentLayoutsComponentState } from '@/page-layout/states/pageLayoutCurrentLayoutsComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
-import { getDefaultTabLayoutMode } from '@/page-layout/utils/getDefaultTabLayoutMode';
 import { getEmptyTabLayout } from '@/page-layout/utils/getEmptyTabLayout';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
@@ -11,7 +10,8 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { getDefaultTabLayoutMode } from 'twenty-shared/utils';
+import { v7 } from 'uuid';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 export const useCreatePageLayoutTab = ({
@@ -47,7 +47,7 @@ export const useCreatePageLayoutTab = ({
     (title?: string): string => {
       const pageLayoutDraft = store.get(pageLayoutDraftState);
 
-      const newTabId = uuidv4();
+      const newTabId = v7();
       const tabsLength = pageLayoutDraft.tabs.length;
       const maxPosition =
         tabsLength > 0

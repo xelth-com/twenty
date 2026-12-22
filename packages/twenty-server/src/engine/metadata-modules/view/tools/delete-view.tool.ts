@@ -9,7 +9,7 @@ import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modu
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
-const deleteViewInputSchema = z.object({
+const deleteViewInputSchema = z.strictObject({
   id: z.string().uuid().describe('View ID to delete'),
 });
 
@@ -32,16 +32,17 @@ export class DeleteViewTool extends BaseTool<typeof deleteViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const view = await this.viewService.deleteOne({
       deleteViewInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

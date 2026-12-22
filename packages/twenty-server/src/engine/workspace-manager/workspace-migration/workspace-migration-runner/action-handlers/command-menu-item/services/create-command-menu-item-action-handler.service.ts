@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -32,44 +32,53 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateCommandMenuItemAction>): Promise<FlatCreateCommandMenuItemAction> {
-    const {
-      availabilityObjectMetadataId,
-      frontComponentId,
-      pageLayoutId,
-      navigationTargetObjectMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: action.flatEntity,
-    });
-
-    const overrides = isDefined(action.flatEntity.universalOverrides)
-      ? fromUniversalOverridesToCommandMenuItemOverrides({
-          universalOverrides: action.flatEntity.universalOverrides,
-          flatObjectMetadataMaps: allFlatEntityMaps.flatObjectMetadataMaps,
-          flatPageLayoutMaps: allFlatEntityMaps.flatPageLayoutMaps,
-        })
-      : null;
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'commandMenuItem',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        availabilityObjectMetadataId,
-        frontComponentId,
-        pageLayoutId,
-        navigationTargetObjectMetadataId,
-        overrides,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            availabilityObjectMetadataId,
+            frontComponentId,
+            pageLayoutId,
+            navigationTargetObjectMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const overrides = isDefined(universalFlatEntity.universalOverrides)
+            ? fromUniversalOverridesToCommandMenuItemOverrides({
+                universalOverrides: universalFlatEntity.universalOverrides,
+                flatObjectMetadataMaps:
+                  allFlatEntityMaps.flatObjectMetadataMaps,
+                flatPageLayoutMaps: allFlatEntityMaps.flatPageLayoutMaps,
+              })
+            : null;
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'commandMenuItem',
+            });
+
+          return {
+            ...universalFlatEntity,
+            availabilityObjectMetadataId,
+            frontComponentId,
+            pageLayoutId,
+            navigationTargetObjectMetadataId,
+            overrides,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v7(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -77,11 +86,11 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
     context: WorkspaceMigrationActionRunnerContext<FlatCreateCommandMenuItemAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

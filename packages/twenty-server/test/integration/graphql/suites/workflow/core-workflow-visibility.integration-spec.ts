@@ -5,7 +5,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
-import { listChatThreadIds } from 'test/integration/utils/list-chat-thread-ids.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
@@ -33,6 +33,7 @@ import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { type InboxRoleWideAccessService } from 'src/engine/permissions/inbox-thread-access/services/inbox-role-wide-access.service';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -274,6 +275,10 @@ describe('core workflow visibility (e2e)', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       },
     });
+
+    await getAppProviderByClassName<InboxRoleWideAccessService>(
+      'InboxRoleWideAccessService',
+    ).revokeOrThrow({ workspaceId: SEED_APPLE_WORKSPACE_ID, isDryRun: false });
 
     ({ coreWorkflowId, coreWorkflowVersionId, workspaceWorkflowId } =
       await createWorkflowWithLegacyIds('Private Workflow Access'));
@@ -701,7 +706,7 @@ describe('core workflow visibility (e2e)', () => {
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
             coreWorkflowVersionId: draftWorkflow.coreWorkflowVersionId,
           }),
-        ).resolves.toBe(true);
+        ).resolves.toEqual([]);
       });
 
       it('refuses to activate its draft for another member', async () => {
@@ -1167,12 +1172,12 @@ describe('core workflow visibility (e2e)', () => {
     });
 
     it("files it under done in the workflow creator's chats", async () => {
-      expect(await listChatThreadIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toContain(
+      expect(await listInboxThreadIds(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toContain(
         threadId,
       );
 
       const [{ archivedAt }] = await global.testDataSource.query(
-        `SELECT "archivedAt" FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."agentChatThreadParticipant" WHERE "threadId" = $1`,
+        `SELECT "archivedAt" FROM "${getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)}"."inboxThreadParticipant" WHERE "threadId" = $1`,
         [threadId],
       );
 

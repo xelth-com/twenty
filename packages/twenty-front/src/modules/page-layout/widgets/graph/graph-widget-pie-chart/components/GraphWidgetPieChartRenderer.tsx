@@ -1,9 +1,10 @@
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
 import { GraphWidgetChartHasTooManyGroupsEffect } from '@/page-layout/widgets/graph/components/GraphWidgetChartHasTooManyGroupsEffect';
 import { useGraphPieChartWidgetData } from '@/page-layout/widgets/graph/graph-widget-pie-chart/hooks/useGraphPieChartWidgetData';
-import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
 import { assertPieChartWidgetOrThrow } from '@/page-layout/widgets/graph/utils/assertPieChartWidget';
 import { buildChartDrilldownQueryParams } from '@/page-layout/widgets/graph/utils/buildChartDrilldownQueryParams';
 import { getChartValueFormatOptions } from '@/page-layout/widgets/graph/utils/getChartValueFormatOptions';
@@ -11,6 +12,7 @@ import { isFilteredViewRedirectionSupported } from '@/page-layout/widgets/graph/
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
 import { lazy, Suspense } from 'react';
@@ -32,6 +34,9 @@ export const GraphWidgetPieChartRenderer = () => {
   assertPieChartWidgetOrThrow(widget);
 
   const { userTimezone } = useUserTimezone();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   const {
     data,
@@ -41,12 +46,19 @@ export const GraphWidgetPieChartRenderer = () => {
     objectMetadataItem,
     showLegend,
     showDataLabels,
+    showCategoryLabels,
     showCenterMetric,
     formattedToRawLookup,
     colorMode,
   } = useGraphPieChartWidgetData({
+    widgetId: widget.id,
     objectMetadataItemId: widget.objectMetadataId,
     configuration: widget.configuration,
+  });
+
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
+    widgetId: widget.id,
+    fieldMetadataItems: objectMetadataItem.fields,
   });
 
   const navigate = useNavigate();
@@ -72,12 +84,14 @@ export const GraphWidgetPieChartRenderer = () => {
   const canRedirectToFilteredView =
     isFilteredViewRedirectionSupported(groupByField);
 
-  const handleSliceClick = (datum: PieChartDataItemWithColor) => {
-    const rawValue = formattedToRawLookup.get(datum.key) ?? null;
+  const handleCategoryClick = (category: string) => {
+    const rawValue = formattedToRawLookup.get(category) ?? null;
 
     const drilldownQueryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
+      fieldMetadataItemByIdMap,
       configuration: widget.configuration,
+      dashboardRecordFilters,
       clickedData: {
         primaryBucketRawValue: rawValue,
       },
@@ -121,13 +135,15 @@ export const GraphWidgetPieChartRenderer = () => {
         decimals={chartValueFormatOptions.decimals}
         displayType={chartValueFormatOptions.displayType}
         tooltipDisplayType="number"
-        onSliceClick={
+        onCategoryClick={
           isPageLayoutInEditMode || !canRedirectToFilteredView
             ? undefined
-            : handleSliceClick
+            : handleCategoryClick
         }
         showDataLabels={showDataLabels}
+        showCategoryLabels={showCategoryLabels}
         showCenterMetric={showCenterMetric}
+        dashboardRecordFilters={dashboardRecordFilters}
       />
     </Suspense>
   );

@@ -1,46 +1,55 @@
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { type RecordAccess } from '@/marketplace/types/RecordAccess';
 import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { getInboxChannelPermission } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
-import { IconAddressBook, IconSettings, IconTool } from 'twenty-ui/icon';
+import {
+  IconAddressBook,
+  IconHash,
+  IconSettings,
+  IconTool,
+} from 'twenty-ui/icon';
 
-export type { PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-
-export type BuildPermissionSummaryOptions = {
+type BuildPermissionSummaryOptions = {
+  defaultRole: PermissionSummaryRole;
   objectLabelsByUniversalIdentifier?: Record<string, string>;
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
 
-const getRoleAccess = (
-  defaultRole: LegacyCompliantRoleManifest,
-): RecordAccess => ({
-  canRead: defaultRole.canReadAllObjectRecords ?? false,
-  canWrite: defaultRole.canUpdateAllObjectRecords ?? false,
+const getRoleAccess = ({
+  recordsPermissions,
+}: PermissionSummaryRole): RecordAccess => ({
+  canRead: recordsPermissions.canReadAllRecords ?? false,
+  canWrite:
+    (recordsPermissions.canUpdateAllRecords ?? false) ||
+    (recordsPermissions.canCreateAllRecords ?? false),
   canDelete:
-    (defaultRole.canSoftDeleteAllObjectRecords ?? false) ||
-    (defaultRole.canDestroyAllObjectRecords ?? false),
+    (recordsPermissions.canSoftDeleteAllRecords ?? false) ||
+    (recordsPermissions.canDestroyAllRecords ?? false),
 });
 
-export const buildPermissionSummaryFromRoleManifest = (
-  defaultRole: LegacyCompliantRoleManifest,
-  {
-    objectLabelsByUniversalIdentifier = {},
-    appObjectUniversalIdentifiers = new Set(),
-  }: BuildPermissionSummaryOptions = {},
-): PermissionSummaryItem[] => {
+export const buildPermissionSummaryFromRoleManifest = ({
+  defaultRole,
+  objectLabelsByUniversalIdentifier = {},
+  appObjectUniversalIdentifiers = new Set(),
+}: BuildPermissionSummaryOptions): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
+  const canAccessAllInboxChannels = getInboxChannelPermission(defaultRole);
 
-  const roleWithoutAppObjectPermissions: LegacyCompliantRoleManifest = {
+  const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,
-    objectPermissions: (defaultRole.objectPermissions ?? []).filter(
-      ({ objectUniversalIdentifier }) =>
-        !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
-    ),
+    recordsPermissions: {
+      ...defaultRole.recordsPermissions,
+      objects: (defaultRole.recordsPermissions.objects ?? []).filter(
+        ({ objectUniversalIdentifier }) =>
+          !appObjectUniversalIdentifiers.has(objectUniversalIdentifier),
+      ),
+    },
   };
 
   const allRecordsLabel = getRecordAccessLabel({
@@ -57,7 +66,6 @@ export const buildPermissionSummaryFromRoleManifest = (
       : []),
     ...buildObjectRecordsPermissionSummary({
       defaultRole: roleWithoutAppObjectPermissions,
-      roleAccess,
       objectLabelsByUniversalIdentifier,
     }),
     ...buildPermissionFlagSummary(
@@ -70,6 +78,9 @@ export const buildPermissionSummaryFromRoleManifest = (
       : []),
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
+      : []),
+    ...(canAccessAllInboxChannels
+      ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
     ...buildPermissionFlagSummary(
       permissionFlagUniversalIdentifiers.filter(

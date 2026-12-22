@@ -8,16 +8,14 @@ import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
-import {
-  buildPermissionSummaryFromRoleManifest,
-  type PermissionSummaryItem,
-} from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -35,7 +33,7 @@ type SettingsApplicationInstallPermissionValidationModalProps = {
   modalInstanceId: string;
   appDisplayName: string;
   appLogoUrl?: string;
-  defaultRole?: LegacyCompliantRoleManifest;
+  defaultRole?: RoleManifest;
   appObjects?: MarketplaceAppObject[];
   requestedCapabilities?: string[];
   requestedIframeMediaPermissions?: readonly IframeMediaPermission[];
@@ -115,7 +113,7 @@ const StyledPermissionRow = styled.div`
 `;
 
 const StyledPermissionIcon = styled.div`
-  color: ${themeCssVariables.color.blue9};
+  color: ${themeCssVariables.accent.accent9};
   display: flex;
 `;
 
@@ -124,7 +122,7 @@ const StyledPermissionLabel = styled.span`
   cursor: default;
 
   &:focus-visible {
-    outline: 1px solid ${themeCssVariables.color.blue9};
+    outline: 1px solid ${themeCssVariables.accent.accent9};
   }
 `;
 
@@ -202,7 +200,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
 
   const permissionItems: PermissionSummaryItem[] = useMemo(() => {
     const rolePermissionItems = defaultRole
-      ? buildPermissionSummaryFromRoleManifest(defaultRole, {
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole,
           objectLabelsByUniversalIdentifier,
           appObjectUniversalIdentifiers,
         })

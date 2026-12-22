@@ -6,6 +6,7 @@ import { NODE_ESM_CJS_BANNER } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
+import { getYarnInstallEnvironment } from 'src/engine/core-modules/application/application-package/constants/yarn-engine/install-yarn-dependencies.cjs';
 import {
   BUILDER_LAMBDA_TIMEOUT_SECONDS,
   YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
@@ -18,9 +19,9 @@ import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
   type LogicFunctionExecuteResult,
-  type LogicFunctionInstallPrebuiltBundleParams,
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
+  type LogicFunctionEnsureExecutorUpToDateParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
   type BrowserTranspileParams,
@@ -45,12 +46,12 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 import { executeHttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/utils/execute-http-egress-request.util';
 import { type SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
+import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 
 export { type LocalDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/types/local-driver.type';
 
@@ -70,7 +71,10 @@ export class LocalDriver implements LogicFunctionDriver {
       options.sdkClientArchiveService,
       options.workspaceCacheService,
     );
-    this.childProcessRunner = new LocalChildProcessRunnerService();
+    this.childProcessRunner = new LocalChildProcessRunnerService({
+      maxConcurrentExecutions: options.maxConcurrentExecutions,
+      maxOldSpaceSizeMb: options.maxOldSpaceSizeMb,
+    });
     this.prebuiltBundle = new LocalPrebuiltBundleService(
       options.cacheLockService,
       options.logicFunctionResourceService,
@@ -177,16 +181,13 @@ export class LocalDriver implements LogicFunctionDriver {
         builtFileAbsPath: join(directory, 'index.mjs'),
         handlerName: 'handler',
       });
-      const { NODE_OPTIONS: _nodeOptions, ...environment } = process.env;
       const result = await this.childProcessRunner.runChild({
         runnerPath,
         executionDirectory: directory,
-        env: {
-          ...environment,
-          TMPDIR: directory,
-          TMP: directory,
-          TEMP: directory,
-        },
+        env: getYarnInstallEnvironment({
+          directory,
+          env: { TMPDIR: directory, TMP: directory, TEMP: directory },
+        }),
         payload: input,
         timeoutMs:
           (input.action === 'buildDependencies'
@@ -210,19 +211,24 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async deleteApplicationResources(): Promise<void> {}
 
-  async installPrebuiltBundle(
-    params: LogicFunctionInstallPrebuiltBundleParams,
-  ): Promise<void> {
-    await this.prebuiltBundle.installPrebuiltBundle(params);
-  }
-
-  async getInstalledBundleChecksum(
-    flatLogicFunction: FlatLogicFunction,
-  ): Promise<string | null> {
-    return this.prebuiltBundle.getInstalledBundleChecksum(flatLogicFunction);
-  }
-
   async warmUp(): Promise<void> {}
+
+  async ensureExecutorUpToDate({
+    flatLogicFunction,
+    flatApplication,
+  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    if (
+      flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT
+    ) {
+      return;
+    }
+
+    await this.prebuiltBundle
+      .installPrebuiltBundle({ flatLogicFunction, flatApplication })
+      .catch((error) => {
+        throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
+      });
+  }
 
   async execute({
     flatLogicFunction,
@@ -231,9 +237,8 @@ export class LocalDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
-    forceExecutionMode,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
-    const executionMode = forceExecutionMode ?? flatLogicFunction.executionMode;
+    const { executionMode } = flatLogicFunction;
 
     if (
       executionMode === LogicFunctionExecutionMode.PREBUILT &&
@@ -245,10 +250,11 @@ export class LocalDriver implements LogicFunctionDriver {
       );
     }
 
+    await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+
     await this.layerManager.ensureDepsLayer(flatApplication);
     await this.layerManager.ensureSdkLayer(flatApplication);
 
-    const startTime = Date.now();
     const temporaryDirManager = new TemporaryDirManager();
 
     try {
@@ -281,16 +287,24 @@ export class LocalDriver implements LogicFunctionDriver {
         handlerName: flatLogicFunction.handlerName,
       });
 
-      const { ok, result, errorType, error, stack, stdout, stderr } =
-        await this.childProcessRunner.runChildWithEnv({
-          runnerPath,
-          executionDirectory: sourceTemporaryDir,
-          flatApplication,
-          env: env ?? {},
-          payload,
-          context,
-          timeoutMs,
-        });
+      const {
+        ok,
+        result,
+        errorType,
+        error,
+        stack,
+        stdout,
+        stderr,
+        durationMs: duration,
+      } = await this.childProcessRunner.runChildWithEnv({
+        runnerPath,
+        executionDirectory: sourceTemporaryDir,
+        flatApplication,
+        env: env ?? {},
+        payload,
+        context,
+        timeoutMs,
+      });
 
       if (stdout) {
         logs +=
@@ -308,8 +322,6 @@ export class LocalDriver implements LogicFunctionDriver {
             .map((l) => `${new Date().toISOString()} ERROR ${l}`)
             .join('\n') + '\n';
       }
-
-      const duration = Date.now() - startTime;
 
       if (ok) {
         return {

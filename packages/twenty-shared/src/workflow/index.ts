@@ -40,6 +40,7 @@ export { workflowAiAgentActionSchema } from './schemas/ai-agent-action-schema';
 export { workflowAiAgentActionSettingsSchema } from './schemas/ai-agent-action-settings-schema';
 export { workflowAiAgentConversationConfigSchema } from './schemas/ai-agent-conversation-config-schema';
 export { workflowAiAgentInlineConfigSchema } from './schemas/ai-agent-inline-config-schema';
+export { workflowAppEventTriggerSchema } from './schemas/app-event-trigger-schema';
 export { baseTriggerSchema } from './schemas/base-trigger-schema';
 export { baseWorkflowActionSchema } from './schemas/base-workflow-action-schema';
 export { baseWorkflowActionSettingsSchema } from './schemas/base-workflow-action-settings-schema';
@@ -142,6 +143,7 @@ export type { EmailRecipients } from './types/EmailRecipients';
 export type { FunctionInput } from './types/FunctionInput';
 export type {
   RecordSchemaType,
+  FilesSchemaType,
   InputSchemaPropertyType,
   InputSchemaProperty,
   InputSchema,
@@ -169,10 +171,12 @@ export type {
   AiAgentStepLogDetails,
 } from './types/WorkflowRunStepLog';
 export type { WorkflowStepWait } from './types/WorkflowStepWait';
+export { addInputSchemaPropertyPositions } from './utils/addInputSchemaPropertyPositions';
 export { canObjectBeManagedByAutomation } from './utils/canObjectBeManagedByAutomation';
 export { extractRawVariableNamePart } from './utils/extractRawVariableNameParts';
 export { getDefaultMcpToolInputFromJsonSchema } from './utils/getDefaultMcpToolInputFromJsonSchema';
 export { getFunctionInputFromInputSchema } from './utils/getFunctionInputFromInputSchema';
+export { getStepFilterOperands } from './utils/getStepFilterOperands';
 export { getWorkflowAiAgentStepConfigIssues } from './utils/getWorkflowAiAgentStepConfigIssues';
 export { getWorkflowRunContext } from './utils/getWorkflowRunContext';
 export { hasWorkflowAiAgentConfig } from './utils/hasWorkflowAiAgentConfig';
@@ -187,8 +191,7 @@ export {
   joinVariablePath,
   parseVariablePath,
 } from './utils/variable-path.util';
-export { MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES } from './validation/constants/malformed-workflow-validation-issue-codes.constant';
-export { NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES } from './validation/constants/non-activable-workflow-validation-issue-codes.constant';
+export { WORKFLOW_VALIDATION_ISSUE_BLOCKING_LEVEL_BY_CODE } from './validation/constants/workflow-validation-issue-blocking-level-by-code.constant';
 export { isIfElseStepInput } from './validation/guards/isIfElseStepInput';
 export { isIteratorStepInput } from './validation/guards/isIteratorStepInput';
 export type {
@@ -202,6 +205,7 @@ export type {
   ValidatableWorkflowTrigger,
   ValidatableWorkflow,
 } from './validation/types/WorkflowValidation';
+export type { WorkflowValidationIssueBlockingLevel } from './validation/types/WorkflowValidationIssueBlockingLevel';
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { extractVariablesFromInput } from './validation/utils/extract-variables-from-input.util';
@@ -211,6 +215,8 @@ export {
   getStepOutgoingStepIds,
 } from './validation/utils/get-step-outgoing-step-ids.util';
 export { getVariablePathSuggestions } from './validation/utils/get-variable-path-suggestions.util';
+export { isWorkflowValidationIssueBlockingActivation } from './validation/utils/is-workflow-validation-issue-blocking-activation.util';
+export { isWorkflowValidationIssueBlockingSave } from './validation/utils/is-workflow-validation-issue-blocking-save.util';
 export { validateWorkflowExecutionPaths } from './validation/utils/validate-workflow-execution-paths.util';
 export { validateWorkflowGraph } from './validation/utils/validate-workflow-graph.util';
 export { validateWorkflowStepParams } from './validation/utils/validate-workflow-step-params.util';
@@ -242,6 +248,7 @@ export type {
   OutputSchemaV2,
   VariableSearchResult,
 } from './workflow-schema/types/OutputSchema';
+export { buildAppEventTriggerOutputSchema } from './workflow-schema/utils/build-app-event-trigger-output-schema';
 export { buildManualTriggerMetadataNode } from './workflow-schema/utils/build-manual-trigger-metadata-node';
 export { collectOutputSchemaPaths } from './workflow-schema/utils/collect-output-schema-paths';
 export type { OutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';

@@ -17,7 +17,7 @@ A Twenty app depends on two SDK packages:
 | `twenty-sdk`        | Define app entities and access front component runtime APIs | Entity definitions (`twenty-sdk/define`), front component hooks and host APIs (`twenty-sdk/front-component`) |
 | `twenty-client-sdk` | Access workspace data from front components                 | Core object queries (`twenty-client-sdk/core`), metadata queries (`twenty-client-sdk/metadata`)              |
 
-`twenty-sdk/define` provides the registration functions: `defineApplication`, `defineObject`, `defineField`, `defineValidationRule`, `defineView`, `definePageLayout`, `defineFrontComponent`, `defineSettingsMenuItem`, `defineNavigationMenuItem`, `defineLogicFunction`, `defineRole`, and others. Every app entity is declared through one of these functions.
+`twenty-sdk/define` provides the registration functions: `defineApplication`, `defineObject`, `defineField`, `defineValidationRule`, `defineView`, `definePageLayout`, `defineFrontComponent`, `defineSettingsMenuItem`, `defineNavigationMenuItem`, `defineInboxChannel`, `defineLogicFunction`, `defineRole`, and others. Every app entity is declared through one of these functions.
 
 `twenty-sdk/front-component` provides runtime APIs available inside front components: `navigate`, `enqueueSnackbar`, `openSidePanelPage`, `useSelectedRecordIds`, `getApplicationVariable`, and others.
 
@@ -31,11 +31,17 @@ A Twenty instance is a running Twenty server — either self-hosted or managed c
 
 A "remote" is the local CLI's connection to a Twenty instance. The standalone CLI stores its server URL and credentials locally. You can configure multiple remotes (e.g. `local`, `staging`, `production`) and switch between them.
 
-The API key authenticates the developer against the target workspace. It determines which workspace the app syncs to, deploys to, and reads data from during development.
+### Browser Sign-In
+
+For interactive development, use `twenty auth login --url <twenty-instance-url> --name dev`. The user authorizes access to their workspace in the browser via OAuth. No API key is required.
+
+Run login outside CI in an interactive terminal (TTY). Set `tty: true` on the shell tool if supported. Leave stdin attached and use human-readable output. Omit `--no-input` and `--json`. Keep the command running during browser approval and wait for login to succeed before syncing.
+
+If the tool cannot allocate a TTY, ask the user to run the login command in their own terminal on the same machine and OS account. Check the workspace with `twenty auth status --remote dev` before continuing. Replace `dev` in both commands if the remote has a different name.
+
+In CI, pipe a configured API key to `twenty auth login --with-token --url <twenty-instance-url> --name ci`. Never ask the user to paste a key into chat.
 
 ## Local Development Environment
-
-Connect to an existing Twenty workspace with `twenty auth login --url <twenty-instance-url> --name dev`. This opens browser authentication and saves a remote.
 
 For local development, run `twenty local start` to create or start the full Twenty environment, then authenticate against `http://localhost:2020`. Docker must be installed and running. Use `--test` for a separate instance on port `2021`. The repository's development environment remains an alternative.
 
@@ -100,6 +106,7 @@ my-app/
     settings-menu-items/                      # defineSettingsMenuItem
     page-layouts/                       # definePageLayout
     navigation-menu-items/              # defineNavigationMenuItem
+    inbox-channels/                     # defineInboxChannel
     logic-functions/                    # defineLogicFunction
   public/                               # Static assets (logos, screenshots, images)
   .github/workflows/                    # CI/CD automation (optional)

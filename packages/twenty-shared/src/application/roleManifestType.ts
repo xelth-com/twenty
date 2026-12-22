@@ -32,12 +32,18 @@ export type RowLevelPermissionRulePredicateManifest = SyncableEntityOptions & {
   subFieldName?: string | null;
   workspaceMemberFieldUniversalIdentifier?: string | null;
   workspaceMemberSubFieldName?: string | null;
+  workspaceMemberRelationFieldUniversalIdentifier?: string | null;
+  workspaceMemberRelationFilterFieldUniversalIdentifier?: string | null;
+  workspaceMemberRelationFilterValues?: string[] | null;
   position?: number | null;
 };
 
 export type LegacyRowLevelPermissionPredicateManifest = Omit<
   RowLevelPermissionRulePredicateManifest,
-  'relationFieldUniversalIdentifier'
+  | 'relationFieldUniversalIdentifier'
+  | 'workspaceMemberRelationFieldUniversalIdentifier'
+  | 'workspaceMemberRelationFilterFieldUniversalIdentifier'
+  | 'workspaceMemberRelationFilterValues'
 > & {
   objectUniversalIdentifier: string;
   predicateGroupUniversalIdentifier?: string | null;
@@ -129,6 +135,7 @@ type RoleManifestBase = SyncableEntityOptions &
     RolePermissionGrants,
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
+    | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
     | 'permissionFlagUniversalIdentifiers'
   > & {

@@ -3,11 +3,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationModule } from 'src/engine/core-modules/application/application-authorization/application-authorization.module';
-import { ApplicationInstallModule } from 'src/engine/core-modules/application/application-install/application-install.module';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationModule as ApplicationCoreModule } from 'src/engine/core-modules/application/application.module';
 import { ApplicationOAuthResolver } from 'src/engine/core-modules/application/application-oauth/application-oauth.resolver';
+import { OAuthAuthorizeController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-authorize.controller';
 import { OAuthDiscoveryController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-discovery.controller';
 import { OAuthRegistrationController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-registration.controller';
 import { OAuthTokenController } from 'src/engine/core-modules/application/application-oauth/controllers/oauth-token.controller';
@@ -32,13 +32,13 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     OAuthClientRegistrationModule,
     ApplicationAuthorizationModule,
     ApplicationCoreModule,
-    ApplicationInstallModule,
     TokenModule,
     DomainServerConfigModule,
     ThrottlerModule,
   ],
   controllers: [
     OAuthTokenController,
+    OAuthAuthorizeController,
     OAuthDiscoveryController,
     OAuthRegistrationController,
   ],

@@ -2,7 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import { getAgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import { getInboxThreadStatus } from 'twenty-shared/ai';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
@@ -17,12 +17,9 @@ import {
   aiChatThreadViewVisitFamilyState,
 } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
-import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
-import { isAiChatThreadSettledForMember } from '@/ai-chat/threads/utils/isAiChatThreadSettledForMember';
 import { useProcessWorkspaceSetupCompletion } from '@/ai-chat/workspace-setup/hooks/useProcessWorkspaceSetupCompletion';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -95,31 +92,6 @@ export const AiChatInstanceEffect = () => {
         }),
         null,
       );
-
-      const thread = store.get(
-        aiChatThreadRecordFamilySelector.selectorFamily(persistedThreadId),
-      );
-      const workspaceMemberId = store.get(currentWorkspaceMemberState.atom)?.id;
-      const reopenedThreadActivity = store.get(
-        aiChatReopenedThreadActivityState.atom,
-      );
-
-      if (
-        isDefined(thread) &&
-        isDefined(workspaceMemberId) &&
-        thread.lastActivityAt !== reopenedThreadActivity[persistedThreadId] &&
-        isAiChatThreadSettledForMember({
-          thread,
-          participant: store.get(aiChatThreadParticipantsState.atom)
-            .rowsByThreadId[persistedThreadId],
-          workspaceMemberId,
-        })
-      ) {
-        void updateAiChatThreadInboxState({
-          threadIds: [persistedThreadId],
-          action: AgentChatInboxAction.ARCHIVE,
-        });
-      }
     };
 
     return () => {
@@ -129,7 +101,7 @@ export const AiChatInstanceEffect = () => {
         queueMicrotask(leaveIfNoViewLeft);
       }
     };
-  }, [store, persistedThreadId, updateAiChatThreadInboxState]);
+  }, [store, persistedThreadId]);
 
   useEffect(() => {
     if (
@@ -143,7 +115,7 @@ export const AiChatInstanceEffect = () => {
 
     const participant =
       aiChatThreadParticipants.rowsByThreadId[persistedThreadId];
-    const { isUnread } = getAgentChatThreadInboxStatus({
+    const { isUnread } = getInboxThreadStatus({
       lastActivityAt,
       participant,
     });

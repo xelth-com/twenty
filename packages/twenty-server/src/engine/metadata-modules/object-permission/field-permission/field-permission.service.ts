@@ -102,7 +102,7 @@ export class FieldPermissionService {
         ),
         this.workspaceCacheService.getOrRecompute(workspaceId, [
           'flatFieldPermissionMaps',
-        ] as unknown as Parameters<WorkspaceCacheService['getOrRecompute']>[1]),
+        ]),
       ]);
     const flatRoleMaps = flatMapsForRoleObjectField.flatRoleMaps;
     const flatObjectMetadataMaps =
@@ -111,11 +111,8 @@ export class FieldPermissionService {
       flatMapsForRoleObjectField.flatFieldMetadataMaps;
     const flatRowLevelPermissionPredicateGroupMaps =
       flatMapsForRoleObjectField.flatRowLevelPermissionPredicateGroupMaps;
-    const flatFieldPermissionMapsResolved: FlatFieldPermissionMaps = (
-      flatFieldPermissionMapsResult as unknown as {
-        flatFieldPermissionMaps: FlatFieldPermissionMaps;
-      }
-    ).flatFieldPermissionMaps;
+    const flatFieldPermissionMapsResolved: FlatFieldPermissionMaps =
+      flatFieldPermissionMapsResult.flatFieldPermissionMaps;
 
     const { rolesPermissions } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -332,13 +329,10 @@ export class FieldPermissionService {
       'rolesPermissions',
     ]);
 
-    const freshFlatFieldPermissionMaps: FlatFieldPermissionMaps = (
-      (await this.workspaceCacheService.getOrRecompute(workspaceId, [
+    const { flatFieldPermissionMaps: freshFlatFieldPermissionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatFieldPermissionMaps',
-      ] as unknown as Parameters<
-        WorkspaceCacheService['getOrRecompute']
-      >[1])) as unknown as { flatFieldPermissionMaps: FlatFieldPermissionMaps }
-    ).flatFieldPermissionMaps;
+      ]);
 
     const resultFieldPermissions = Object.values(
       freshFlatFieldPermissionMaps.byUniversalIdentifier,
@@ -410,22 +404,15 @@ export class FieldPermissionService {
       );
     }
 
-    if (flatObjectMetadata.isSystem === true) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.CANNOT_ADD_FIELD_PERMISSION_ON_SYSTEM_OBJECT,
-        PermissionsExceptionCode.CANNOT_ADD_FIELD_PERMISSION_ON_SYSTEM_OBJECT,
-        {
-          userFriendlyMessage: msg`You cannot set field permissions on system objects as they are managed by the platform.`,
-        },
-      );
-    }
-
     const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: fieldPermission.fieldMetadataId,
       flatEntityMaps: flatFieldMetadataMaps,
     });
 
-    if (!isDefined(flatFieldMetadata)) {
+    if (
+      !isDefined(flatFieldMetadata) ||
+      flatFieldMetadata.objectMetadataId !== fieldPermission.objectMetadataId
+    ) {
       throw new PermissionsException(
         PermissionsExceptionMessage.FIELD_METADATA_NOT_FOUND,
         PermissionsExceptionCode.FIELD_METADATA_NOT_FOUND,

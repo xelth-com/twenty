@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import isEqual from 'lodash.isequal';
 import { DataSource } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import {
   WorkflowVersionEntity,
@@ -19,9 +19,8 @@ import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/serv
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ensureWorkflowStepsTipTapSchemaVersion } from 'src/engine/core-modules/workflow/utils/ensure-workflow-steps-tiptap-schema-version.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import {
@@ -43,15 +42,6 @@ export type ValidatedDraftCoreWorkflowVersion = CoreWorkflowVersionContent & {
   coreWorkflowVersion: WorkflowVersionEntity;
 };
 
-export class CoreWorkflowVersionPostCommitError extends Error {
-  constructor(readonly cause: unknown) {
-    super(
-      'Workflow version content was committed, but cache invalidation failed',
-    );
-    this.name = 'CoreWorkflowVersionPostCommitError';
-  }
-}
-
 @Injectable()
 export class CoreWorkflowVersionWriteService {
   constructor(
@@ -59,10 +49,9 @@ export class CoreWorkflowVersionWriteService {
     private readonly coreDataSource: DataSource,
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
-    private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
@@ -152,7 +141,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId,
       trigger,
       steps: versionedSteps,
     });
@@ -195,9 +183,12 @@ export class CoreWorkflowVersionWriteService {
           );
         }
 
+        // The migration also validates the draft against its parent workflow.
         const { flatWorkflowVersionMaps } =
-          await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-            { workspaceId, flatMapsKeys: ['flatWorkflowVersionMaps'] },
+          await this.workspaceCacheService.getOrRecompute(
+            workspaceId,
+            ['flatWorkflowMaps', 'flatWorkflowVersionMaps'],
+            { checkFreshness: true },
           );
 
         const flatWorkflowVersion = findFlatEntityByIdInFlatEntityMapsOrThrow({
@@ -230,21 +221,12 @@ export class CoreWorkflowVersionWriteService {
             [workspaceId, flatWorkflowVersion.coreWorkflowId],
           );
 
-          await this.flatEntityMapsCacheService.invalidateFlatEntityMaps({
-            workspaceId,
-            flatMapsKeys: ['flatWorkflowMaps'],
-          });
+          await this.workspaceCacheService.flush(workspaceId, [
+            'flatWorkflowMaps',
+          ]);
         }
       },
     );
-
-    try {
-      await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-        workspaceId,
-      );
-    } catch (error) {
-      throw new CoreWorkflowVersionPostCommitError(error);
-    }
 
     return { trigger, steps };
   }
@@ -288,7 +270,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId: 'new draft',
       trigger,
       steps: versionedSteps,
     });
@@ -300,7 +281,7 @@ export class CoreWorkflowVersionWriteService {
         workspaceId,
       });
 
-    const coreWorkflowVersionId = uuidv4();
+    const coreWorkflowVersionId = v7();
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -320,7 +301,7 @@ export class CoreWorkflowVersionWriteService {
           flatEntityToCreate: [
             {
               id: coreWorkflowVersionId,
-              universalIdentifier: uuidv4(),
+              universalIdentifier: v4(),
               workflowId: workspaceWorkflowId,
               coreWorkflowUniversalIdentifier,
               triggers: isDefined(trigger) ? [trigger] : null,
@@ -339,21 +320,15 @@ export class CoreWorkflowVersionWriteService {
       },
     });
 
-    await this.coreWorkflowTriggerService.invalidateAutomatedTriggerMaps(
-      workspaceId,
-    );
-
     return { coreWorkflowVersionId };
   }
 
   private async assertContentIsNotMalformed({
     workspaceId,
-    coreWorkflowVersionId,
     trigger,
     steps,
   }: {
     workspaceId: string;
-    coreWorkflowVersionId: string;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[] | null;
   }): Promise<void> {
@@ -363,22 +338,12 @@ export class CoreWorkflowVersionWriteService {
       objectIdByNameSingular,
     } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
 
-    try {
-      assertWorkflowVersionIsNotMalformedOrThrow({
-        trigger,
-        steps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      });
-    } catch (error) {
-      throw new WorkflowQueryValidationException(
-        `Refusing malformed content write on core workflow version '${coreWorkflowVersionId}': ${error instanceof Error ? error.message : String(error)}`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This change would corrupt the workflow, it was not saved`,
-        },
-      );
-    }
+    assertWorkflowVersionIsNotMalformedOrThrow({
+      trigger,
+      steps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular,
+    });
   }
 }

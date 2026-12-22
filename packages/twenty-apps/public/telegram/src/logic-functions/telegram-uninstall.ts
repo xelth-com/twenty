@@ -1,19 +1,22 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineUninstallLogicFunction } from 'twenty-sdk/define';
+import { listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
 import { TELEGRAM_UNINSTALL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
-import { findWorkspaceMemberIds } from 'src/logic-functions/data/find-workspace-member-ids';
-import { deletePendingTelegramLinkToken } from 'src/logic-functions/utils/delete-pending-telegram-link-token';
+import { isLegacyTelegramLoginConnection } from 'src/logic-functions/utils/is-legacy-telegram-login-connection.util';
 import { releaseTelegramUserClaim } from 'src/logic-functions/utils/release-telegram-user-claim';
+import { removeTelegramConnectionResources } from 'src/logic-functions/utils/remove-telegram-connection-resources.util';
 
 export const telegramUninstallHandler = async (): Promise<{
+  removedConnectionCount: number;
   releasedClaimCount: number;
-  deletedPendingLinkTokenCount: number;
 }> => {
-  const client = new CoreApiClient({ runAs: 'application' });
-  const links = await findTelegramUserLinks({ client });
+  const links = await findTelegramUserLinks({
+    client: new CoreApiClient({ runAs: 'application' }),
+  });
   const claimedTelegramUserIds = links
     .map((link) => link.telegramUserId)
     .filter(isDefined);
@@ -22,20 +25,39 @@ export const telegramUninstallHandler = async (): Promise<{
     await releaseTelegramUserClaim(telegramUserId);
   }
 
-  const workspaceMemberIds = await findWorkspaceMemberIds({ client });
-  const pendingLinkTokenDeletions: boolean[] = [];
+  const connections = await listConnections({
+    providerName: TELEGRAM_PROVIDER_NAME,
+  });
+  const failedConnectionIds: string[] = [];
 
-  for (const workspaceMemberId of workspaceMemberIds) {
-    pendingLinkTokenDeletions.push(
-      await deletePendingTelegramLinkToken(workspaceMemberId),
+  for (const connection of connections) {
+    try {
+      await removeTelegramConnectionResources({
+        connectedAccountId: connection.id,
+        unipileAccountId: isLegacyTelegramLoginConnection(
+          connection.externalAccountId,
+        )
+          ? null
+          : connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
+      });
+    } catch (error) {
+      console.error(
+        `[telegram] cleanup failed for connection ${connection.id} (Unipile account ${connection.externalAccountId}): ${error instanceof Error ? error.message : String(error)}`,
+      );
+      failedConnectionIds.push(connection.id);
+    }
+  }
+
+  if (failedConnectionIds.length > 0) {
+    throw new Error(
+      `Telegram cleanup failed for connections ${failedConnectionIds.join(', ')}`,
     );
   }
 
   return {
+    removedConnectionCount: connections.length,
     releasedClaimCount: claimedTelegramUserIds.length,
-    deletedPendingLinkTokenCount: pendingLinkTokenDeletions.filter(
-      (isDeleted) => isDeleted,
-    ).length,
   };
 };
 
@@ -43,7 +65,7 @@ export default defineUninstallLogicFunction({
   universalIdentifier: TELEGRAM_UNINSTALL_UNIVERSAL_IDENTIFIER,
   name: 'telegram-uninstall',
   description:
-    'Runs when the app is uninstalled, before its metadata is deleted. Releases the server-scoped telegram-user claim of every connected account, so those accounts can be connected from another workspace, and the claim of every connection link still pending.',
+    'Runs when the app is uninstalled, before its metadata is deleted. Releases the server-scoped claim of every Telegram account linked to the bot, so it can be connected from another workspace, and removes the message channel, Unipile account and webhook routing of every Telegram connection.',
   timeoutSeconds: 60,
   handler: telegramUninstallHandler,
 });

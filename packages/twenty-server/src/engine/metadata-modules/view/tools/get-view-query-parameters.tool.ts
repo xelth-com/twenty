@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-read-access-policy.constant';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 
-const getViewQueryParamsInputSchema = z.object({
+const getViewQueryParamsInputSchema = z.strictObject({
   viewId: z
     .string()
     .uuid()
@@ -21,7 +21,7 @@ const getViewQueryParamsInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
-    'Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.',
+    'Get the filter and sort of a view, to query the records it shows: pass objectNameSingular as objectName, with filter and orderBy, to find_records (or find_many_<objects>).',
 })
 export class GetViewQueryParametersTool extends BaseTool<
   typeof getViewQueryParamsInputSchema

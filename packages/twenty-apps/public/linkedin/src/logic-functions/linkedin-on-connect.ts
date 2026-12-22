@@ -5,6 +5,7 @@ import {
   getConnection,
   kv,
   listMessageChannels,
+  updateMessageChannel,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -14,16 +15,20 @@ import {
   LINKEDIN_ON_CONNECT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { type LinkedinConnectionHookPayload } from 'src/logic-functions/types/linkedin-connection-hook-payload.type';
+import { getLinkedinUnipileAccountLinkedAt } from 'src/logic-functions/utils/linkedin-unipile-account-linked-at-kv.util';
 import { bindLinkedinMessagingProvider } from 'src/logic-functions/utils/bind-linkedin-messaging-provider.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 import { restartLinkedinHistoryImport } from 'src/logic-functions/utils/restart-linkedin-history-import.util';
+import { storeLinkedinDefaultImportPolicy } from 'src/logic-functions/utils/store-linkedin-default-import-policy.util';
 import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account-claim-key.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
 export const linkedinOnConnectHandler = async ({
   connectedAccountId,
-}: LinkedinConnectionHookPayload): Promise<{ messageChannelId: string }> => {
+}: LinkedinConnectionHookPayload): Promise<{
+  messageChannelId: string | null;
+}> => {
   const connection = await getConnection(connectedAccountId);
   const unipileAccountId = connection.externalAccountId;
 
@@ -31,6 +36,13 @@ export const linkedinOnConnectHandler = async ({
     throw new Error(
       `LinkedIn connection ${connectedAccountId} has no Unipile account`,
     );
+  }
+
+  // A disconnect clears this record, so a retry queued before it does not resume the archived connection
+  const linkedAt = await getLinkedinUnipileAccountLinkedAt(unipileAccountId);
+
+  if (!isNonEmptyString(linkedAt)) {
+    return { messageChannelId: null };
   }
 
   const [existingChannel] = await listMessageChannels({ connectedAccountId });
@@ -59,6 +71,15 @@ export const linkedinOnConnectHandler = async ({
         },
       });
     })());
+
+  if (!isDefined(existingChannel)) {
+    await storeLinkedinDefaultImportPolicy(connectedAccountId);
+  }
+
+  // Disconnecting keeps the channel with sync disabled, so connecting the account again turns it back on
+  if (isDefined(existingChannel) && !existingChannel.isSyncEnabled) {
+    await updateMessageChannel({ id: existingChannel.id, isSyncEnabled: true });
+  }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {
     scope: 'SERVER',

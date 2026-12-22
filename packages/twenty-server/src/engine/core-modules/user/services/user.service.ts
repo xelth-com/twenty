@@ -1,9 +1,11 @@
+import { BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import assert from 'assert';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
@@ -19,7 +21,10 @@ import {
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
+import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { VERIFICATION_EMAIL_SENDING_THROTTLE } from 'src/engine/core-modules/email-verification/constants/verification-email-sending-throttle.constant';
 import { EmailVerificationTrigger } from 'src/engine/core-modules/email-verification/email-verification.constants';
 import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
@@ -41,17 +46,19 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserExceptionCode } from 'src/engine/core-modules/user/user.exception';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   PermissionsException,
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
-import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
-import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
+import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -62,6 +69,8 @@ export class UserService {
   constructor(
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
+    @InjectRepository(UserWorkspaceEntity)
+    private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     private readonly userWorkspaceSuccessorTransferService: UserWorkspaceSuccessorTransferService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly emailVerificationService: EmailVerificationService,
@@ -76,8 +85,11 @@ export class UserService {
     private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    private readonly eventLogEmitterService: EventLogEmitterService,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly inboxThreadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
 
   async refreshWorkspaceIfPendingOrOngoingCreation<
@@ -256,7 +268,38 @@ export class UserService {
     }, authContext);
   }
 
-  async deleteUser(userId: string) {
+  // A workspace identity provider vouches for that workspace only, not for the user's other workspaces
+  async canDeleteUserWithAuthProvider({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }): Promise<boolean> {
+    if (authProvider !== AuthProviderEnum.SSO) {
+      return true;
+    }
+
+    return (await this.userWorkspaceService.countUserWorkspaces(userId)) <= 1;
+  }
+
+  async deleteUser({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }) {
+    if (!(await this.canDeleteUserWithAuthProvider({ userId, authProvider }))) {
+      throw new AuthException(
+        'User deletion through SSO is available only for users with a single workspace',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.`,
+        },
+      );
+    }
+
     const user = await this.userRepository.findOne({
       where: {
         id: userId,
@@ -285,6 +328,69 @@ export class UserService {
       },
       withDeleted: true,
     });
+  }
+
+  async removeWorkspaceMember({
+    workspaceId,
+    workspaceMemberId,
+    actingUserId,
+    actingUserWorkspaceId,
+    authContext,
+    selfRemoval,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+    actingUserId: string | undefined;
+    actingUserWorkspaceId: string | undefined;
+    authContext: WorkspaceAuthContext | undefined;
+    selfRemoval: { isAllowed: true } | { isAllowed: false; refusal: Error };
+  }): Promise<{
+    workspaceMember: WorkspaceMemberWorkspaceEntity;
+    removedUserWorkspace: UserWorkspaceEntity;
+  }> {
+    const workspaceMember = await this.userWorkspaceService.getWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    if (!isDefined(workspaceMember)) {
+      throw new BadRequestException(
+        'Workspace member to delete not found in workspace',
+      );
+    }
+
+    const isSelfRemoval =
+      isDefined(actingUserId) && workspaceMember.userId === actingUserId;
+
+    if (isSelfRemoval && !selfRemoval.isAllowed) {
+      throw selfRemoval.refusal;
+    }
+
+    const canRemoveWorkspaceMember =
+      isSelfRemoval ||
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
+      }));
+
+    if (!canRemoveWorkspaceMember) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access.`,
+        },
+      );
+    }
+
+    const removedUserWorkspace =
+      await this.deleteUserWorkspaceAndPotentiallyDeleteUser({
+        userId: workspaceMember.userId,
+        workspaceId,
+        actingUserWorkspaceId,
+      });
+
+    return { workspaceMember, removedUserWorkspace };
   }
 
   async deleteUserWorkspaceAndPotentiallyDeleteUser({
@@ -398,14 +504,7 @@ export class UserService {
       actingUserWorkspaceId,
     });
 
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldMetadataMaps',
-      ]);
-
-    await detachAgentChatChannelThreadsFromWorkspaceMember({
-      threadRepository: this.agentChatThreadRepository,
-      flatFieldMetadataMaps,
+    await this.inboxChannelThreadDetachService.detachFromWorkspaceMember({
       workspaceId,
       workspaceMemberId: workspaceMember.id,
     });
@@ -431,7 +530,7 @@ export class UserService {
     ]);
 
     // After the membership is gone, so a failed removal keeps the history and threads created meanwhile are cleaned.
-    await this.agentChatThreadRepository.delete(workspaceId, {
+    await this.inboxThreadRepository.delete(workspaceId, {
       workspaceMemberId: workspaceMember.id,
     });
   }
@@ -497,6 +596,15 @@ export class UserService {
     return user;
   }
 
+  async clearPasswordAndMarkEmailAsVerified(userId: string): Promise<void> {
+    await this.userRepository.update(userId, {
+      passwordHash: () => 'NULL',
+      isEmailVerified: true,
+    });
+
+    await this.coreEntityCacheService.invalidate('user', userId);
+  }
+
   async markEmailAsVerified(userId: string, queryRunner?: QueryRunner) {
     const user = await this.findUserByIdOrThrow(userId);
 
@@ -513,8 +621,20 @@ export class UserService {
     return savedUser;
   }
 
-  async updateEmailFromVerificationToken(userId: string, email: string) {
+  async updateEmailFromVerificationToken({
+    userId,
+    email,
+  }: {
+    userId: string;
+    email: string;
+  }) {
     const user = await this.findUserByIdOrThrow(userId);
+    const previousEmail = user.email;
+
+    const userWorkspaces = await this.userWorkspaceRepository.find({
+      where: { userId: user.id },
+      select: { workspaceId: true },
+    });
 
     user.email = email;
 
@@ -526,6 +646,15 @@ export class UserService {
       userId: user.id,
       email,
     });
+
+    for (const { workspaceId } of userWorkspaces) {
+      void this.eventLogEmitterService
+        .createContext({ workspaceId, userId: user.id })
+        .insertWorkspaceEvent(USER_EMAIL_CHANGED_EVENT, {
+          previousEmail,
+          newEmail: email,
+        });
+    }
 
     return updatedUser;
   }
@@ -579,7 +708,10 @@ export class UserService {
     }
 
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
-      await this.updateEmailFromVerificationToken(user.id, normalizedEmail);
+      await this.updateEmailFromVerificationToken({
+        userId: user.id,
+        email: normalizedEmail,
+      });
 
       return;
     }

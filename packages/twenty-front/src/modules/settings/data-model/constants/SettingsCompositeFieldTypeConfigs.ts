@@ -121,6 +121,17 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
       },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.EMAILS]
+            .categories,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
+            .categories,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
     ],
     exampleValues: doNotTranslate([
       {
@@ -245,6 +256,17 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
             .additionalPhones,
         isImportable: true,
         isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.PHONES]
+            .primaryPhoneCategory,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
+            .primaryPhoneCategory,
+        isImportable: false,
+        isFilterable: false,
         isIncludedInUniqueConstraint: false,
       },
     ],
@@ -540,6 +562,17 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.RICH_TEXT]
             .markdown,
         isImportable: true,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.RICH_TEXT]
+            .files,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.RICH_TEXT]
+            .files,
+        isImportable: false,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
       },

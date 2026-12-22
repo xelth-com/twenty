@@ -31,6 +31,7 @@ type MockedUser = Pick<
   | 'lastName'
   | 'canAccessFullAdminPanel'
   | 'canImpersonate'
+  | 'canDeleteUser'
   | '__typename'
   | 'supportUserHash'
   | 'onboardingStatus'
@@ -68,6 +69,8 @@ export const mockCurrentWorkspace = {
   displayName: 'Twenty',
   inviteHash: 'twenty.com-invite-hash',
   logo: workspaceLogoUrl,
+  accentColor: 'blue',
+  uiScale: 'Normal',
   isPublicInviteLinkEnabled: true,
   isCampaignClickTrackingEnabled: false,
   isCampaignOpenTrackingEnabled: false,
@@ -222,6 +225,7 @@ export const mockedUserData: MockedUser = {
   lastName: 'Test',
   canAccessFullAdminPanel: false,
   canImpersonate: false,
+  canDeleteUser: true,
   hasPassword: true,
   supportUserHash:
     'a95afad9ff6f0b364e2a3fd3e246a1a852c22b6e55a3ca33745a86c201f9c10d',
@@ -295,6 +299,7 @@ export const mockedOnboardingUserData = (
     hasPassword: false,
     canAccessFullAdminPanel: false,
     canImpersonate: false,
+    canDeleteUser: true,
     supportUserHash:
       '4fb61d34ed3a4aeda2476d4b308b5162db9e1809b2b8277e6fdc6efc4a609254',
     workspaceMember: null,

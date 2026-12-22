@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
@@ -59,19 +59,23 @@ export class ConnectionProviderConnectedAccountService {
     userWorkspaceId: string;
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
-    await this.assertReconnectTargetUsableByCallerOrThrow({
-      connectionProviderId,
-      workspaceId,
-      userWorkspaceId,
-      reconnectingConnectedAccountId,
-    });
+  }): Promise<ConnectedAccountEntity | null> {
+    const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
+      {
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+        reconnectingConnectedAccountId,
+      },
+    );
 
     await this.appConnectionAccessService.validateCallerCanManageConnection({
       isWorkspaceShared: scope === 'WORKSPACE',
       workspaceId,
       userWorkspaceId,
     });
+
+    return reconnectTarget;
   }
 
   async resolveHandle({
@@ -204,11 +208,9 @@ export class ConnectionProviderConnectedAccountService {
       return connectedAccount;
     }
 
-    const existingCount = await this.connectedAccountRepository.count({
-      where: { connectionProviderId: provider.id, workspaceId },
-    });
-
-    const name = `${provider.displayName} #${existingCount + 1}`;
+    const name =
+      identifiedAccount?.name ??
+      (await this.buildDefaultConnectedAccountName({ provider, workspaceId }));
 
     const created = this.connectedAccountRepository.create({
       ...sharedFields,
@@ -231,6 +233,20 @@ export class ConnectionProviderConnectedAccountService {
     this.emitConnectionChanged(connectedAccount);
 
     return connectedAccount;
+  }
+
+  private async buildDefaultConnectedAccountName({
+    provider,
+    workspaceId,
+  }: {
+    provider: Pick<ConnectionProviderEntity, 'id' | 'displayName'>;
+    workspaceId: string;
+  }): Promise<string> {
+    const existingCount = await this.connectedAccountRepository.count({
+      where: { connectionProviderId: provider.id, workspaceId },
+    });
+
+    return `${provider.displayName} #${existingCount + 1}`;
   }
 
   private async chargeThenPersist({
@@ -356,7 +372,42 @@ export class ConnectionProviderConnectedAccountService {
     });
   }
 
-  private async assertReconnectTargetUsableByCallerOrThrow({
+  // A member can forge the callback that names the external account
+  async assertAccountNotConnectedByAnotherMemberOrThrow({
+    provider,
+    workspaceId,
+    userWorkspaceId,
+    externalAccountId,
+    connectedAccountId,
+  }: {
+    provider: Pick<ConnectionProviderEntity, 'id'>;
+    workspaceId: string;
+    userWorkspaceId: string;
+    externalAccountId: string;
+    connectedAccountId: string | null;
+  }): Promise<void> {
+    const isConnectedByAnotherMember =
+      await this.connectedAccountRepository.exists({
+        where: {
+          workspaceId,
+          connectionProviderId: provider.id,
+          externalAccountId,
+          userWorkspaceId: Not(userWorkspaceId),
+          ...(isDefined(connectedAccountId) && {
+            id: Not(connectedAccountId),
+          }),
+        },
+      });
+
+    if (isConnectedByAnotherMember) {
+      throw new ConnectionProviderException(
+        'This account is already connected by another member of this workspace.',
+        ConnectionProviderExceptionCode.ACCOUNT_CONNECTED_BY_ANOTHER_MEMBER,
+      );
+    }
+  }
+
+  private async findReconnectTargetUsableByCallerOrThrow({
     connectionProviderId,
     workspaceId,
     userWorkspaceId,
@@ -366,9 +417,9 @@ export class ConnectionProviderConnectedAccountService {
     workspaceId: string;
     userWorkspaceId: string;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
+  }): Promise<ConnectedAccountEntity | null> {
     if (!isDefined(reconnectingConnectedAccountId)) {
-      return;
+      return null;
     }
 
     const reconnectTarget = await this.connectedAccountRepository.findOne({
@@ -388,5 +439,7 @@ export class ConnectionProviderConnectedAccountService {
         ConnectionProviderExceptionCode.FORBIDDEN,
       );
     }
+
+    return reconnectTarget;
   }
 }

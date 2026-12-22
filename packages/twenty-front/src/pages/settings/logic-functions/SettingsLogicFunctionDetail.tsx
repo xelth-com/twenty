@@ -1,3 +1,4 @@
+import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useLogicFunctionForm } from '@/logic-functions/hooks/useLogicFunctionForm';
@@ -24,7 +25,9 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { SettingsLogicFunctionCodeEditorTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab';
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
+import { REACT_APP_SERVER_BASE_URL } from '~/config';
 
 const LOGIC_FUNCTION_DETAIL_ID = 'logic-function-detail';
 
@@ -71,6 +74,18 @@ export const SettingsLogicFunctionDetail = () => {
   const { executeLogicFunction, isExecuting } = useExecuteLogicFunction({
     logicFunctionId,
   });
+
+  const applicationRegistrationId =
+    data?.findOneApplication?.applicationRegistrationId;
+
+  const logicFunctionUniversalIdentifier = logicFunction?.universalIdentifier;
+
+  const serverRouteUrl =
+    isDefined(logicFunction?.serverRouteTriggerSettings) &&
+    isDefined(applicationRegistrationId) &&
+    isDefined(logicFunctionUniversalIdentifier)
+      ? `${REACT_APP_SERVER_BASE_URL}/webhooks/server/${applicationRegistrationId}/${logicFunctionUniversalIdentifier}`
+      : undefined;
 
   const canTestFunction = logicFunction?.canRunOnDemand ?? false;
 
@@ -134,7 +149,7 @@ export const SettingsLogicFunctionDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`AI`,
+          children: t(SETTINGS_AI_PAGE.label),
           href: getSettingsPath(SettingsPath.AI),
         },
         { children: t`Logic functions` },
@@ -149,62 +164,64 @@ export const SettingsLogicFunctionDetail = () => {
     },
   ];
 
+  if (loading || applicationLoading) {
+    return <SettingsSkeletonLoader />;
+  }
+
   return (
-    !loading &&
-    !applicationLoading && (
-      <SettingsPageLayout
-        pageTitle={formValues.name}
-        title={
-          <SettingsLogicFunctionLabelContainer
-            value={formValues.name}
-            onChange={onChange('name')}
+    <SettingsPageLayout
+      pageTitle={formValues.name}
+      title={
+        <SettingsLogicFunctionLabelContainer
+          value={formValues.name}
+          onChange={onChange('name')}
+          readonly={isReadonly}
+        />
+      }
+      links={breadcrumbLinks}
+      secondaryBar={
+        <SettingsTabBar
+          aria-label={t`Function details`}
+          tabs={tabs}
+          componentInstanceId={instanceId}
+        />
+      }
+    >
+      <SettingsPageContainer>
+        {isEditorTab && (
+          <SettingsLogicFunctionCodeEditorTab
+            files={files}
+            handleExecute={handleTestFunction}
+            onChange={onChange('sourceHandlerCode')}
+            isTesting={isExecuting}
+            applicationVariableKeys={applicationVariableKeys}
+          />
+        )}
+        {isTriggersTab && (
+          <SettingsLogicFunctionTriggersTab
+            formValues={formValues}
+            onChange={onChange}
+            readonly={isReadonly}
+            applicationName={applicationName}
+            serverRouteUrl={serverRouteUrl}
+          />
+        )}
+        {isSettingsTab && (
+          <SettingsLogicFunctionSettingsTab
+            formValues={formValues}
+            onChange={onChange}
             readonly={isReadonly}
           />
-        }
-        links={breadcrumbLinks}
-        secondaryBar={
-          <SettingsTabBar
-            aria-label={t`Function details`}
-            tabs={tabs}
-            componentInstanceId={instanceId}
+        )}
+        {isTestTab && (
+          <SettingsLogicFunctionTestTab
+            handleExecute={executeLogicFunction}
+            logicFunctionId={logicFunctionId}
+            formValues={formValues}
+            isTesting={isExecuting}
           />
-        }
-      >
-        <SettingsPageContainer>
-          {isEditorTab && (
-            <SettingsLogicFunctionCodeEditorTab
-              files={files}
-              handleExecute={handleTestFunction}
-              onChange={onChange('sourceHandlerCode')}
-              isTesting={isExecuting}
-              applicationVariableKeys={applicationVariableKeys}
-            />
-          )}
-          {isTriggersTab && (
-            <SettingsLogicFunctionTriggersTab
-              formValues={formValues}
-              onChange={onChange}
-              readonly={isReadonly}
-              applicationName={applicationName}
-            />
-          )}
-          {isSettingsTab && (
-            <SettingsLogicFunctionSettingsTab
-              formValues={formValues}
-              onChange={onChange}
-              readonly={isReadonly}
-            />
-          )}
-          {isTestTab && (
-            <SettingsLogicFunctionTestTab
-              handleExecute={executeLogicFunction}
-              logicFunctionId={logicFunctionId}
-              formValues={formValues}
-              isTesting={isExecuting}
-            />
-          )}
-        </SettingsPageContainer>
-      </SettingsPageLayout>
-    )
+        )}
+      </SettingsPageContainer>
+    </SettingsPageLayout>
   );
 };

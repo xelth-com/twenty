@@ -76,7 +76,7 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     pageLayout: {
       foreignKey: 'pageLayoutId',
     },
-    agentChatChannel: {
+    inboxChannel: {
       foreignKey: 'agentChatChannelId',
     },
     workflow: {
@@ -265,6 +265,35 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     application: null,
   },
+  pageLayoutFilter: {
+    workspace: null,
+    pageLayout: {
+      foreignKey: 'pageLayoutId',
+    },
+    fieldMetadata: {
+      foreignKey: 'fieldMetadataId',
+    },
+    targetObjectMetadata: {
+      foreignKey: 'targetObjectMetadataId',
+    },
+    application: null,
+  },
+  pageLayoutFilterBinding: {
+    workspace: null,
+    pageLayoutFilter: {
+      foreignKey: 'pageLayoutFilterId',
+    },
+    pageLayoutWidget: {
+      foreignKey: 'pageLayoutWidgetId',
+    },
+    fieldMetadata: {
+      foreignKey: 'fieldMetadataId',
+    },
+    relationTargetFieldMetadata: {
+      foreignKey: 'relationTargetFieldMetadataId',
+    },
+    application: null,
+  },
   pageLayoutWidget: {
     workspace: null,
     pageLayoutTab: {
@@ -379,6 +408,10 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     application: null,
   },
   messagingProvider: {
+    workspace: null,
+    application: null,
+  },
+  eventMetadata: {
     workspace: null,
     application: null,
   },

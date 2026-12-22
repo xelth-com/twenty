@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   createMessageChannel: vi.fn(),
+  updateMessageChannel: vi.fn(),
   kvSet: vi.fn(),
   kvGet: vi.fn(),
   enqueueJobs: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   getConnection: mocks.getConnection,
   listMessageChannels: mocks.listMessageChannels,
   createMessageChannel: mocks.createMessageChannel,
+  updateMessageChannel: mocks.updateMessageChannel,
   enqueueJobs: mocks.enqueueJobs,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
 }));
@@ -34,11 +36,22 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
 const { whatsappOnConnectHandler } =
   await import('src/logic-functions/whatsapp-on-connect');
 
+const LINKED_ACCOUNT_KV: Record<string, string> = {
+  'whatsapp-unipile-account-linked-at:acc_1': '2026-12-01T09:00:00.000Z',
+};
+
 const PAYLOAD = {
   connectionProviderId: 'provider-id',
   connectionProviderName: 'whatsapp',
   connectedAccountId: 'connected-account-id',
 };
+
+const setContactsOnlySettings = () =>
+  mocks.kvGet.mockImplementation(async (key: string) =>
+    key === 'whatsapp-settings:connected-account-id'
+      ? { importPolicy: 'CONTACTS_ONLY' }
+      : (LINKED_ACCOUNT_KV[key] ?? null),
+  );
 
 describe('whatsappOnConnectHandler', () => {
   beforeEach(() => {
@@ -51,7 +64,9 @@ describe('whatsappOnConnectHandler', () => {
       name: 'Ada Lovelace',
     });
     mocks.createMessageChannel.mockResolvedValue({ id: 'channel-id' });
-    mocks.kvGet.mockResolvedValue(null);
+    mocks.kvGet.mockImplementation(
+      async (key: string) => LINKED_ACCOUNT_KV[key] ?? null,
+    );
   });
 
   it('keeps a flat copy of the person Phones field id, since deployed functions stub nested SDK constants', () => {
@@ -61,7 +76,7 @@ describe('whatsappOnConnectHandler', () => {
     );
   });
 
-  it('creates a private channel on the member phone number that replies go through, claims the account and imports its most recent conversations once WhatsApp handed them over', async () => {
+  it('creates a private channel on the member phone number that replies go through, claims the account and imports nothing until conversations are selected', async () => {
     await expect(whatsappOnConnectHandler(PAYLOAD)).resolves.toEqual({
       messageChannelId: 'channel-id',
     });
@@ -82,6 +97,18 @@ describe('whatsappOnConnectHandler', () => {
       undefined,
       { scope: 'SERVER' },
     );
+    expect(mocks.kvSet).toHaveBeenCalledWith(
+      'whatsapp-settings:connected-account-id',
+      { importPolicy: 'SELECTED' },
+    );
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('imports the most recent conversations of a connection on Contacts only once WhatsApp handed them over', async () => {
+    setContactsOnlySettings();
+
+    await whatsappOnConnectHandler(PAYLOAD);
+
     expect(mocks.kvSet).toHaveBeenCalledWith(
       'whatsapp-history-import:connected-account-id',
       expect.objectContaining({
@@ -153,8 +180,9 @@ describe('whatsappOnConnectHandler', () => {
   });
 
   it('reuses the channel of a reconnected account and imports its conversations again', async () => {
+    setContactsOnlySettings();
     mocks.listMessageChannels.mockResolvedValue([
-      { id: 'existing-channel-id' },
+      { id: 'existing-channel-id', isSyncEnabled: true },
     ]);
 
     await expect(whatsappOnConnectHandler(PAYLOAD)).resolves.toEqual({
@@ -162,6 +190,40 @@ describe('whatsappOnConnectHandler', () => {
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
     expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalledWith(
+      'whatsapp-settings:connected-account-id',
+      expect.anything(),
+    );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a connection disconnected since this attempt was queued as it is', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(whatsappOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: null,
+    });
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('turns sync back on for the channel a disconnect kept', async () => {
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(whatsappOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: 'existing-channel-id',
+    });
+    expect(mocks.updateMessageChannel).toHaveBeenCalledExactlyOnceWith({
+      id: 'existing-channel-id',
+      isSyncEnabled: true,
+    });
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
   });
 });

@@ -10,13 +10,21 @@ import ms from 'ms';
 import { PasswordUpdateNotifyEmail, renderEmail } from 'twenty-emails';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { AppPath, ConnectedAccountProvider } from 'twenty-shared/types';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  isDefined,
+  isLoopbackHostname,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import { IsNull, Repository } from 'typeorm';
 
 import {
   AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { isRedirectUriListedInClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/is-redirect-uri-listed-in-client-id-metadata-document.util';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { toOAuthClientAuthorizationSettings } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/utils/to-oauth-client-authorization-settings.util';
@@ -51,14 +59,13 @@ import {
   type SignInUpBaseParams,
   type SignInUpNewUserPayload,
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
-import { assertIssuerIsPublishedOrThrow } from 'src/engine/core-modules/auth/utils/assert-issuer-is-published.util';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
+import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
 import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-resource-served-by-origins.util';
-import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { WorkspaceDomainConfig } from 'src/engine/core-modules/domain/workspace-domains/types/workspace-domain-config.type';
+import { EmailVerificationService } from 'src/engine/core-modules/email-verification/services/email-verification.service';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { IMPERSONATION_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/impersonation/impersonation';
@@ -103,6 +110,7 @@ export class AuthService {
     private readonly userRepository: Repository<UserEntity>,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly emailService: EmailService,
+    private readonly emailVerificationService: EmailVerificationService,
     @InjectRepository(AppTokenEntity)
     private readonly appTokenRepository: Repository<AppTokenEntity>,
     private readonly i18nService: I18nService,
@@ -111,6 +119,7 @@ export class AuthService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
+    private readonly applicationService: ApplicationService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -179,19 +188,33 @@ export class AuthService {
     return castAppTokenToWorkspaceInvitationUtil(invitation);
   }
 
-  private async validatePasswordCredentialsOrThrow(
-    user: UserEntity,
-    password: string,
-  ) {
-    await assertUserPasswordIsValidOrThrow({ user, password });
+  private async resendVerificationEmailIfEmailIsNotVerified({
+    user,
+    workspace,
+  }: {
+    user: UserEntity;
+    workspace?: WorkspaceEntity;
+  }) {
+    if (
+      !this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') ||
+      user.isEmailVerified
+    ) {
+      return;
+    }
 
-    await this.checkIsEmailVerified(user.isEmailVerified);
+    await this.emailVerificationService.resendEmailVerificationTokenUnlessRateLimited(
+      { email: user.email, workspace, locale: user.locale },
+    );
   }
 
   async validateLoginWithPassword(input: UserCredentialsInput) {
     const user = await this.findUserByEmailOrThrow(input.email);
 
-    await this.validatePasswordCredentialsOrThrow(user, input.password);
+    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+
+    await this.resendVerificationEmailIfEmailIsNotVerified({ user });
+
+    await this.checkIsEmailVerified(user.isEmailVerified);
 
     return user;
   }
@@ -211,26 +234,33 @@ export class AuthService {
         workspace.id,
       );
 
-    if (isWorkspaceMember) {
-      await this.validatePasswordCredentialsOrThrow(user, input.password);
-
-      return user;
-    }
-
-    const workspaceInvitation = await this.getValidWorkspaceInvitationOrThrow(
-      workspace,
-      user,
-    );
+    const workspaceInvitation = isWorkspaceMember
+      ? undefined
+      : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
 
     await assertUserPasswordIsValidOrThrow({ user, password: input.password });
 
+    await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
+
     await this.checkIsEmailVerified(user.isEmailVerified);
 
-    await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
-      user,
-      workspace,
-      workspaceInvitation.roleId,
-    );
+    if (isDefined(workspaceInvitation)) {
+      if (!user.isEmailVerified) {
+        throw new AuthException(
+          'Accept the invitation from the email link to join this workspace.',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+          {
+            userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
+          },
+        );
+      }
+
+      await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
+        user,
+        workspace,
+        workspaceInvitation.roleId,
+      );
+    }
 
     return user;
   }
@@ -645,19 +675,31 @@ export class AuthService {
     }
 
     const { resource } = authorizeAppInput;
+    const servedOrigins = this.getServedOrigins({ workspace, requestBaseUrl });
 
     if (
       isDefined(resource) &&
-      !isOAuthResourceServedByOrigins({
-        resource,
-        origins: this.getServedOrigins({ workspace, requestBaseUrl }),
-      })
+      !isOAuthResourceServedByOrigins({ resource, origins: servedOrigins })
     ) {
       throw new AuthException(
         `Unknown resource '${resource}'`,
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
       );
     }
+
+    const issuer = authorizeAppInput.issuer ?? requestBaseUrl;
+
+    if (!isOAuthIssuerServedByOrigins({ issuer, origins: servedOrigins })) {
+      throw new AuthException(
+        `Unknown issuer '${issuer}'`,
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    await this.assertApplicationIsInstalledOrThrow({
+      applicationRegistration: resolvedClient.registration,
+      workspaceId: workspace.id,
+    });
 
     if (resolvedClient.kind === 'clientIdMetadataDocument') {
       await this.oAuthClientRegistrationResolverService.registerClientIdMetadataDocumentClient(
@@ -694,14 +736,6 @@ export class AuthService {
 
     redirectUriValidation.parsed.searchParams.set('code', authorizationCode);
 
-    const issuer = authorizeAppInput.issuer ?? requestBaseUrl;
-
-    assertIssuerIsPublishedOrThrow({
-      issuer,
-      requestBaseUrl,
-      serverUrl: this.twentyConfigService.get('SERVER_URL'),
-    });
-
     redirectUriValidation.parsed.searchParams.set('iss', issuer);
 
     if (authorizeAppInput.state) {
@@ -712,6 +746,39 @@ export class AuthService {
     }
 
     return { redirectUrl: redirectUriValidation.parsed.toString() };
+  }
+
+  private async assertApplicationIsInstalledOrThrow({
+    applicationRegistration,
+    workspaceId,
+  }: {
+    applicationRegistration: ApplicationRegistrationEntity | null;
+    workspaceId: string;
+  }): Promise<void> {
+    if (
+      !isDefined(applicationRegistration) ||
+      isOAuthOnlyApplication(applicationRegistration)
+    ) {
+      return;
+    }
+
+    const installedApplication =
+      await this.applicationService.findOneApplication({
+        universalIdentifier: applicationRegistration.universalIdentifier,
+        workspaceId,
+      });
+
+    if (isDefined(installedApplication)) {
+      return;
+    }
+
+    throw new AuthException(
+      `Application '${applicationRegistration.name}' is not installed in this workspace`,
+      AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      {
+        userFriendlyMessage: msg`This application is not installed in this workspace. Ask an admin to install it first.`,
+      },
+    );
   }
 
   private getServedOrigins({
@@ -727,6 +794,7 @@ export class AuthService {
     return [
       requestBaseUrl,
       this.twentyConfigService.get('SERVER_URL'),
+      this.domainServerConfigService.getFrontUrl().toString(),
       this.domainServerConfigService.getBaseUrl().toString(),
       subdomainUrl,
       customUrl,
@@ -964,6 +1032,58 @@ export class AuthService {
     };
   }
 
+  async isInvitedByEmailOnly({
+    email,
+    invitation,
+    workspaceInviteHash,
+    workspace,
+  }: {
+    email: string;
+    invitation?: AppTokenEntity;
+    workspaceInviteHash?: string;
+    workspace: WorkspaceEntity;
+  }): Promise<boolean> {
+    if (
+      isDefined(invitation) ||
+      isNonEmptyString(workspaceInviteHash) ||
+      !this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')
+    ) {
+      return false;
+    }
+
+    const pendingInvitation =
+      await this.workspaceInvitationService.getOneWorkspaceInvitation(
+        workspace.id,
+        email,
+      );
+
+    return isDefined(pendingInvitation);
+  }
+
+  async signUpWithoutJoiningWorkspace({
+    newUserPayload,
+    workspace,
+    authParams,
+  }: {
+    newUserPayload: SignInUpNewUserPayload;
+    workspace: WorkspaceEntity;
+  } & AuthProviderWithPasswordType) {
+    await this.isAuthProviderEnabledOrThrow(
+      { type: 'newUser', newUserPayload },
+      authParams,
+      workspace,
+    );
+
+    return await this.signInUpService.signUpWithoutJoiningWorkspace({
+      workspace,
+      newUserWithPicture:
+        await this.signInUpService.computePartialUserFromUserPayload(
+          newUserPayload,
+          authParams,
+        ),
+    });
+  }
+
   async checkAccessForSignIn({
     userData,
     invitation,
@@ -1038,6 +1158,23 @@ export class AuthService {
     }
   }
 
+  private async reclaimUnverifiedPasswordAccount<
+    TUser extends Pick<UserEntity, 'id' | 'isEmailVerified' | 'passwordHash'>,
+  >(user: TUser): Promise<TUser> {
+    if (user.isEmailVerified || !isNonEmptyString(user.passwordHash)) {
+      return user;
+    }
+
+    await this.userService.clearPasswordAndMarkEmailAsVerified(user.id);
+
+    await this.userSessionService.revokeAllSessionsForUser({
+      userId: user.id,
+      reason: UserSessionRevokedReason.EmailVerified,
+    });
+
+    return { ...user, passwordHash: undefined, isEmailVerified: true };
+  }
+
   async signInUpWithSocialSso(
     {
       firstName,
@@ -1049,13 +1186,17 @@ export class AuthService {
       billingCheckoutSessionState,
       locale,
       returnToPath,
+      action,
     }: MicrosoftRequest['user'] | GoogleRequest['user'],
     authProvider: AuthProviderEnum.Google | AuthProviderEnum.Microsoft,
   ): Promise<string> {
     const email = rawEmail.toLowerCase();
 
-    const existingUser =
+    const foundUser =
       await this.userService.findUserByEmailWithWorkspaces(email);
+    const existingUser = isDefined(foundUser)
+      ? await this.reclaimUnverifiedPasswordAccount(foundUser)
+      : foundUser;
 
     if (!workspaceId && !workspaceInviteHash) {
       const user =
@@ -1087,6 +1228,7 @@ export class AuthService {
           ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
             ? { returnToPath }
             : {}),
+          ...(action === 'create-new-workspace' ? { action } : {}),
         },
         hash: `ssoExchangeToken=${ssoExchangeToken.token}`,
       });

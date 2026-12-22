@@ -4,10 +4,12 @@ import { type ReactNode } from 'react';
 
 import { useAiChatThreadsForRecord } from '@/ai-chat/threads/hooks/useAiChatThreadsForRecord';
 import { type AiChatThreadTargetRecord } from '@/ai-chat/threads/types/AiChatThreadTargetRecord';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { dispatchObjectRecordOperationBrowserEvent } from '@/browser-event/utils/dispatchObjectRecordOperationBrowserEvent';
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { isFetchingMoreRecordsFamilyState } from '@/object-record/states/isFetchingMoreRecordsFamilyState';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const COMPANY_ID = '20202020-0000-4000-8000-000000000002';
@@ -24,9 +26,9 @@ const companyTargetField = getMockFieldMetadataItemOrThrow({
 });
 const threadObjectMetadataItem = {
   ...personObjectMetadataItem,
-  id: 'agent-chat-thread-metadata-id',
-  nameSingular: 'agentChatThread',
-  namePlural: 'agentChatThreads',
+  id: 'inbox-thread-metadata-id',
+  nameSingular: 'inboxThread',
+  namePlural: 'inboxThreads',
   fields: [
     ...personObjectMetadataItem.fields,
     { ...companyTargetField, name: 'lastActivityAt' },
@@ -34,9 +36,9 @@ const threadObjectMetadataItem = {
 };
 const threadTargetObjectMetadataItem = {
   ...personObjectMetadataItem,
-  id: 'agent-chat-thread-target-metadata-id',
-  nameSingular: 'agentChatThreadTarget',
-  namePlural: 'agentChatThreadTargets',
+  id: 'inbox-thread-target-metadata-id',
+  nameSingular: 'inboxThreadTarget',
+  namePlural: 'inboxThreadTargets',
   fields: [companyTargetField],
 };
 
@@ -49,11 +51,11 @@ const buildLink = ({
   threadId: string;
   title: string;
 }): AiChatThreadTargetRecord => ({
-  __typename: 'AgentChatThreadTarget',
+  __typename: 'InboxThreadTarget',
   id,
   threadId,
   thread: {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: threadId,
     title,
     deletedAt: null,
@@ -92,7 +94,7 @@ const buildLinksPage = ({
   endCursor?: string;
 }) => ({
   data: {
-    agentChatThreadTargets: {
+    inboxThreadTargets: {
       edges: linkIds.map((id) => ({ node: { id } })),
       pageInfo: { hasNextPage, endCursor },
     },
@@ -165,9 +167,17 @@ jest.mock(
   }),
 );
 
+const buildStore = () => {
+  const store = createStore();
+
+  store.set(currentWorkspaceState.atom, mockCurrentWorkspace);
+
+  return store;
+};
+
 const renderChatThreadsForRecord = ({
   targetObjectNameSingular = 'company',
-  store = createStore(),
+  store = buildStore(),
 } = {}) =>
   renderHook(
     () =>
@@ -210,7 +220,7 @@ describe('useAiChatThreadsForRecord', () => {
 
     expect(useFindManyRecords).toHaveBeenCalledWith(
       expect.objectContaining({
-        objectNameSingular: 'agentChatThreadTarget',
+        objectNameSingular: 'inboxThreadTarget',
         skip: false,
         filter: LINKS_FILTER,
         orderBy: [{ thread: { lastActivityAt: 'DescNullsLast' } }],
@@ -225,7 +235,7 @@ describe('useAiChatThreadsForRecord', () => {
     expect(useListenToEventsForQuery).toHaveBeenCalledWith(
       expect.objectContaining({
         operationSignature: {
-          objectNameSingular: 'agentChatThreadTarget',
+          objectNameSingular: 'inboxThreadTarget',
           variables: { filter: LINKS_FILTER },
         },
         skip: false,
@@ -261,7 +271,7 @@ describe('useAiChatThreadsForRecord', () => {
     ).resolves.toEqual(['link-1', 'link-3', 'link-4']);
 
     expect(useFindManyRecordsQuery).toHaveBeenCalledWith({
-      objectNameSingular: 'agentChatThreadTarget',
+      objectNameSingular: 'inboxThreadTarget',
       recordGqlFields: { id: true, threadId: true },
     });
     const filter = {
@@ -372,7 +382,7 @@ describe('useAiChatThreadsForRecord', () => {
   );
 
   it('does not overlap a page request already pending for this query', () => {
-    const store = createStore();
+    const store = buildStore();
     store.set(
       isFetchingMoreRecordsFamilyState.atomFamily(QUERY_IDENTIFIER),
       true,

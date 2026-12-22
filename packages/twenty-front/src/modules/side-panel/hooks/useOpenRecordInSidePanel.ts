@@ -1,11 +1,15 @@
+import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
-import { useOpenNewRecordTitleCell } from '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
+import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPageTabListInstanceId';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
+import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { useRunWorkflowRunOpeningInSidePanelEffects } from '@/workflow/hooks/useRunWorkflowRunOpeningInSidePanelEffects';
@@ -24,7 +28,6 @@ export const useOpenRecordInSidePanel = () => {
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { runWorkflowRunOpeningInSidePanelEffects } =
     useRunWorkflowRunOpeningInSidePanelEffects();
-  const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 
   const isMobile = useIsMobile();
   const navigate = useNavigateApp();
@@ -36,12 +39,14 @@ export const useOpenRecordInSidePanel = () => {
       tab,
       isNewRecord = false,
       resetNavigationStack = false,
+      onDestinationPageInitialization,
     }: {
       recordId: string;
       objectNameSingular: string;
       tab?: string;
       isNewRecord?: boolean;
       resetNavigationStack?: boolean;
+      onDestinationPageInitialization?: OnDestinationPageInitialization;
     }) => {
       if (isMobile) {
         // Mobile escapes the panel router and cannot hand its hash to the main navigator, so seed the main tab
@@ -82,10 +87,10 @@ export const useOpenRecordInSidePanel = () => {
             objectRecordId: recordId,
           },
           undefined,
-          { surface: 'main' },
+          { surface: 'main', onDestinationPageInitialization },
         );
 
-        return null;
+        return;
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
@@ -113,7 +118,9 @@ export const useOpenRecordInSidePanel = () => {
           });
         }
 
-        return currentNavigationStackItem.pageId;
+        onDestinationPageInitialization?.(currentNavigationStackItem.pageId);
+
+        return;
       }
 
       const objectMetadataItem = store.get(
@@ -131,6 +138,30 @@ export const useOpenRecordInSidePanel = () => {
         );
       }
 
+      const currentRecord = isDefined(currentRoutedLocation)
+        ? getRecordShowParamsFromPath(currentRoutedLocation.pathname)
+        : null;
+
+      const currentTabListInstanceId =
+        store.get(isSidePanelOpenedState.atom) &&
+        isDefined(currentNavigationStackItem) &&
+        currentRecord?.objectNameSingular === objectNameSingular
+          ? getRecordPageTabListInstanceId({
+              recordId: currentRecord.objectRecordId,
+              objectNameSingular,
+              sidePanelPageInstanceId: currentNavigationStackItem.pageId,
+              store,
+            })
+          : undefined;
+
+      const currentTabId = isDefined(currentTabListInstanceId)
+        ? store.get(
+            activeTabIdComponentState.atomFamily({
+              instanceId: currentTabListInstanceId,
+            }),
+          )
+        : null;
+
       const pageComponentInstanceId = openRoutedPageInSidePanel({
         path: recordPathWithTab,
         pageTitle: isNewRecord
@@ -140,7 +171,17 @@ export const useOpenRecordInSidePanel = () => {
       });
 
       if (!isDefined(pageComponentInstanceId)) {
-        return null;
+        return;
+      }
+
+      if (!isDefined(tab) && isDefined(currentTabId)) {
+        setRecordPageActiveTabId({
+          recordId,
+          objectNameSingular,
+          tabId: currentTabId,
+          sidePanelPageInstanceId: pageComponentInstanceId,
+          store,
+        });
       }
 
       if (objectNameSingular === StandardObjectNameSingular.WorkflowRun) {
@@ -155,21 +196,19 @@ export const useOpenRecordInSidePanel = () => {
           getLabelIdentifierFieldMetadataItem(objectMetadataItem);
 
         if (isDefined(labelIdentifierField)) {
-          openNewRecordTitleCell({
+          store.set(newRecordTitleCellToOpenState.atom, {
             recordId,
             fieldName: labelIdentifierField.name,
           });
         }
       }
 
-      // Callers seeding state for the record need the panel page's own context store instance
-      return pageComponentInstanceId;
+      onDestinationPageInitialization?.(pageComponentInstanceId);
     },
     [
       closeSidePanelMenu,
       isMobile,
       navigate,
-      openNewRecordTitleCell,
       openRoutedPageInSidePanel,
       runWorkflowRunOpeningInSidePanelEffects,
       store,

@@ -1,60 +1,32 @@
 import { type getDefaultStore } from 'jotai';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
-import { recordPageLayoutByObjectMetadataIdFamilySelector } from '@/page-layout/states/selectors/recordPageLayoutByObjectMetadataIdFamilySelector';
-import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPageTabListInstanceId';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
-import { PageLayoutType } from '~/generated-metadata/graphql';
 
 export const setRecordPageActiveTabId = ({
   recordId,
   objectNameSingular,
   tabId,
+  sidePanelPageInstanceId,
   store,
 }: {
   recordId: string;
   objectNameSingular: string;
-  tabId: string;
+  tabId: string | null;
+  sidePanelPageInstanceId?: string;
   store: ReturnType<typeof getDefaultStore>;
 }) => {
-  // Dashboards resolve their page layout from record data, not object metadata
-  if (objectNameSingular === StandardObjectNameSingular.Dashboard) {
-    return;
-  }
-
-  const objectMetadataItem = store.get(
-    objectMetadataItemFamilySelector.selectorFamily({
-      objectName: objectNameSingular,
-      objectNameType: 'singular',
-    }),
-  );
-
-  if (!isDefined(objectMetadataItem)) {
-    return;
-  }
-
-  const recordPageLayout = store.get(
-    recordPageLayoutByObjectMetadataIdFamilySelector.selectorFamily({
-      objectMetadataId: objectMetadataItem.id,
-    }),
-  );
-
-  if (!isDefined(recordPageLayout)) {
-    return;
-  }
-
-  const pageLayoutId = recordPageLayout.id;
-
-  const tabListInstanceId = getTabListInstanceIdFromPageLayoutAndRecord({
-    pageLayoutId,
-    layoutType: PageLayoutType.RECORD_PAGE,
-    targetRecordIdentifier: {
-      id: recordId,
-      targetObjectNameSingular: objectNameSingular,
-    },
+  const tabListInstanceId = getRecordPageTabListInstanceId({
+    recordId,
+    objectNameSingular,
+    sidePanelPageInstanceId,
+    store,
   });
+
+  if (!isDefined(tabListInstanceId)) {
+    return;
+  }
 
   store.set(
     activeTabIdComponentState.atomFamily({ instanceId: tabListInstanceId }),

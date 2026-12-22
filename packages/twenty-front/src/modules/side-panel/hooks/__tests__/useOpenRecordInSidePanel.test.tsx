@@ -10,6 +10,7 @@ import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelNavigationMorphItemsByPageState } from '@/side-panel/states/sidePanelNavigationMorphItemsByPageState';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -37,16 +38,6 @@ jest.mock('@/side-panel/hooks/useNavigateSidePanel', () => ({
 jest.mock('@/app/routing/utils/isWorkspaceLocationAvailableOnSurface', () => ({
   isWorkspaceLocationAvailableOnSurface: () => true,
 }));
-
-const mockOpenNewRecordTitleCell = jest.fn();
-jest.mock(
-  '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell',
-  () => ({
-    useOpenNewRecordTitleCell: () => ({
-      openNewRecordTitleCell: mockOpenNewRecordTitleCell,
-    }),
-  }),
-);
 
 const mockNavigateApp = jest.fn();
 jest.mock('~/hooks/useNavigateApp', () => ({
@@ -189,7 +180,7 @@ describe('useOpenRecordInSidePanel', () => {
     });
   });
 
-  it('should open title cell in edit mode when isNewRecord is true', () => {
+  it('should ask the record page to open its title when isNewRecord is true', () => {
     const { result } = renderHooks();
 
     act(() => {
@@ -200,7 +191,7 @@ describe('useOpenRecordInSidePanel', () => {
       });
     });
 
-    expect(mockOpenNewRecordTitleCell).toHaveBeenCalledWith({
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toEqual({
       recordId: 'new-record-123',
       fieldName: getLabelIdentifierFieldMetadataItem(
         personMockObjectMetadataItem,
@@ -262,17 +253,20 @@ describe('useOpenRecordInSidePanel', () => {
       },
     ]);
 
-    let openedPageId: string | null = null;
+    const onDestinationPageInitialization = jest.fn();
 
     act(() => {
-      openedPageId = result.current.openRecordInSidePanel({
+      result.current.openRecordInSidePanel({
         recordId,
         objectNameSingular,
         tab: 'tab-emails',
+        onDestinationPageInitialization,
       });
     });
 
-    expect(openedPageId).toBe(existingPageId);
+    expect(onDestinationPageInitialization).toHaveBeenCalledWith(
+      existingPageId,
+    );
     expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     expect(jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)).toEqual(
       expect.objectContaining({
@@ -283,6 +277,79 @@ describe('useOpenRecordInSidePanel', () => {
         }),
       }),
     );
+  });
+
+  describe('when another record of the same object is shown', () => {
+    const objectNameSingular = 'person';
+    const existingPageId = 'existing-side-panel-page';
+
+    const getSidePanelTabAtom = (recordId: string, pageId: string) =>
+      activeTabIdComponentState.atomFamily({
+        instanceId: `${getTabListInstanceIdFromPageLayoutAndRecord({
+          pageLayoutId: personRecordPageLayout.id,
+          layoutType: PageLayoutType.RECORD_PAGE,
+          targetRecordIdentifier: {
+            id: recordId,
+            targetObjectNameSingular: objectNameSingular,
+          },
+        })}-${pageId}`,
+      });
+
+    beforeEach(() => {
+      jotaiStore.set(sidePanelNavigationStackState.atom, [
+        {
+          page: SidePanelPages.RoutedPage,
+          pageTitle: 'Person',
+          pageIcon: IconDotsVertical,
+          pageId: existingPageId,
+          routedLocation: {
+            pathname: getAppPath(AppPath.RecordShowPage, {
+              objectNameSingular,
+              objectRecordId: 'previous-record',
+            }),
+            search: '',
+            hash: '',
+            state: null,
+            key: 'existing-location',
+          },
+        },
+      ]);
+      jotaiStore.set(
+        getSidePanelTabAtom('previous-record', existingPageId),
+        'tab-emails',
+      );
+      jotaiStore.set(getSidePanelTabAtom('next-record', 'mocked-uuid'), null);
+    });
+
+    afterEach(() => {
+      jotaiStore.set(isSidePanelOpenedState.atom, false);
+    });
+
+    const openNextRecord = () => {
+      const { result } = renderHooks();
+
+      act(() => {
+        result.current.openRecordInSidePanel({
+          recordId: 'next-record',
+          objectNameSingular,
+          resetNavigationStack: true,
+        });
+      });
+
+      return jotaiStore.get(getSidePanelTabAtom('next-record', 'mocked-uuid'));
+    };
+
+    it('keeps the active tab while the panel is open', () => {
+      jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+      expect(openNextRecord()).toBe('tab-emails');
+    });
+
+    it('does not inherit the tab of a panel that is closing', () => {
+      jotaiStore.set(isSidePanelOpenedState.atom, false);
+
+      expect(openNextRecord()).toBeNull();
+    });
   });
 
   it('pushes a route when the record ID matches but the object does not', () => {
@@ -338,7 +405,7 @@ describe('useOpenRecordInSidePanel', () => {
       });
     });
 
-    expect(mockOpenNewRecordTitleCell).not.toHaveBeenCalled();
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
   });
 
   it('should navigate to the record page instead of the side panel on mobile', () => {
@@ -392,7 +459,6 @@ describe('useOpenRecordInSidePanel', () => {
         personMockObjectMetadataItem,
       )?.name,
     });
-    expect(mockOpenNewRecordTitleCell).not.toHaveBeenCalled();
   });
 
   it('should preset the record page active tab on mobile', () => {

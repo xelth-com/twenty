@@ -1,54 +1,58 @@
 import { Injectable } from '@nestjs/common';
 
 import {
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES,
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES,
+  isWorkflowValidationIssueBlockingActivation,
   validateWorkflowStructure,
   WorkflowActionType,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
+import { isDefined } from 'twenty-shared/utils';
 
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
+import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
 import { getWorkflowRecordStepMetadataIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-record-step-metadata-issues.util';
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
 import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
 import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-conversation-step.util';
-import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
+import { isWorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/guards/is-workflow-code-action.guard';
+import {
+  type WorkflowAction,
+  type WorkflowCodeAction,
+} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
-const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code) ||
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code);
+type WorkflowVersionValidationArgs = {
+  workspaceId: string;
+  applicationId: string;
+  trigger: WorkflowTrigger | null | undefined;
+  steps: WorkflowAction[] | null | undefined;
+};
 
 @Injectable()
 export class WorkflowVersionValidationWorkspaceService {
   constructor(
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly codeStepRunnerService: CodeStepRunnerService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
   // non-activable issues are refused
-  async assertWorkflowVersionIsActivableOrThrow({
-    workspaceId,
-    trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    trigger: WorkflowTrigger | null | undefined;
-    steps: WorkflowAction[] | null | undefined;
-  }): Promise<void> {
-    const issues = await this.collectIssues({
-      workspaceId,
-      trigger: trigger ?? null,
-      steps: steps ?? [],
-    });
+  async assertWorkflowVersionIsActivableOrThrow(
+    args: WorkflowVersionValidationArgs,
+  ): Promise<void> {
+    const issues = await this.validate(args);
 
-    const blockingIssues = issues.filter(isBlockingActivation);
+    const blockingIssues = issues.filter(
+      isWorkflowValidationIssueBlockingActivation,
+    );
 
     if (blockingIssues.length === 0) {
       return;
@@ -60,15 +64,13 @@ export class WorkflowVersionValidationWorkspaceService {
     );
   }
 
-  private async collectIssues({
+  async validate({
     workspaceId,
+    applicationId,
     trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    trigger: WorkflowTrigger | null;
-    steps: WorkflowAction[];
-  }): Promise<WorkflowValidationIssue[]> {
+    steps: nullableSteps,
+  }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
+    const steps = nullableSteps ?? [];
     const structureResult = validateWorkflowStructure({ trigger, steps });
 
     const stepTypeIssues = steps.flatMap((step) => {
@@ -90,6 +92,12 @@ export class WorkflowVersionValidationWorkspaceService {
       return [];
     });
 
+    const codeStepIssues = await this.getCodeStepIssues({
+      workspaceId,
+      applicationId,
+      codeSteps: steps.filter(isWorkflowCodeAction),
+    });
+
     const metadataIssues = await this.validateWorkspaceMetadata({
       workspaceId,
       steps,
@@ -99,8 +107,48 @@ export class WorkflowVersionValidationWorkspaceService {
       ...structureResult.errors,
       ...structureResult.warnings,
       ...stepTypeIssues,
+      ...codeStepIssues,
       ...metadataIssues,
     ];
+  }
+
+  // Builds through the run's cache, so a version that passes is already built for its first run
+  private async getCodeStepIssues({
+    workspaceId,
+    applicationId,
+    codeSteps,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    codeSteps: WorkflowCodeAction[];
+  }): Promise<WorkflowValidationIssue[]> {
+    if (codeSteps.length === 0) {
+      return [];
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const flatApplication = flatApplicationMaps.byId[applicationId];
+
+    // builds are stored per application, so there is nothing to build against without one
+    if (!isDefined(flatApplication)) {
+      return [];
+    }
+
+    const issues = await Promise.all(
+      codeSteps.map((step) =>
+        getCodeStepCompilationIssues({
+          step,
+          build: (code) =>
+            this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
+        }),
+      ),
+    );
+
+    return issues.flat();
   }
 
   private async validateWorkspaceMetadata({

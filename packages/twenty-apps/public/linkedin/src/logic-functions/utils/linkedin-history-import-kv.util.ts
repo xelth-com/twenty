@@ -1,22 +1,12 @@
 import { kv } from 'twenty-sdk/logic-function';
 
+import { type LinkedinHistoryImportChatProgress } from 'src/logic-functions/types/linkedin-history-import-chat-progress.type';
 import { type LinkedinHistoryImportPlanning } from 'src/logic-functions/types/linkedin-history-import-planning.type';
-import { type LinkedinHistoryImportProgress } from 'src/logic-functions/types/linkedin-history-import-progress.type';
-import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
+import { type LinkedinLegacyHistoryImportPlanning } from 'src/logic-functions/types/linkedin-legacy-history-import-planning.type';
 
 type LinkedinHistoryImportRun = { connectedAccountId: string; runId: string };
 
-const EMPTY_PROGRESS: LinkedinHistoryImportProgress = {
-  completedChunkCount: 0,
-  completedConversationCount: 0,
-  importedConversationCount: 0,
-  currentChunkProcessedCount: 0,
-};
-
-const EMPTY_PLANNING: LinkedinHistoryImportPlanning = {
-  plannedChunkCount: 0,
-  plannedConversationCount: 0,
-};
+type LinkedinHistoryImportChat = LinkedinHistoryImportRun & { chatId: string };
 
 const getPlanningKey = ({
   connectedAccountId,
@@ -24,11 +14,23 @@ const getPlanningKey = ({
 }: LinkedinHistoryImportRun): string =>
   `linkedin-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: LinkedinHistoryImportRun): string =>
+  `linkedin-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
+const getChatProgressKey = ({
+  connectedAccountId,
+  runId,
+  chatId,
+}: LinkedinHistoryImportChat): string =>
+  `linkedin-history-import-chat:${connectedAccountId}:${runId}:${chatId}`;
+
 export const getLinkedinHistoryImportPlanning = async (
   run: LinkedinHistoryImportRun,
 ): Promise<LinkedinHistoryImportPlanning> =>
-  (await kv.get<LinkedinHistoryImportPlanning>(getPlanningKey(run))) ??
-  EMPTY_PLANNING;
+  (await kv.get<LinkedinHistoryImportPlanning>(getPlanningKey(run))) ?? {};
 
 export const saveLinkedinHistoryImportPlanning = ({
   planning,
@@ -37,56 +39,70 @@ export const saveLinkedinHistoryImportPlanning = ({
   planning: LinkedinHistoryImportPlanning;
 }): Promise<void> => kv.set(getPlanningKey(run), planning);
 
-const getChunkChatsKey = ({
-  connectedAccountId,
-  runId,
-  chunkIndex,
-}: LinkedinHistoryImportRun & { chunkIndex: number }): string =>
-  `linkedin-history-import-chats:${connectedAccountId}:${runId}:${chunkIndex}`;
+export const getLinkedinHistoryImportChatProgress = (
+  chat: LinkedinHistoryImportChat,
+): Promise<LinkedinHistoryImportChatProgress | null> =>
+  kv.get<LinkedinHistoryImportChatProgress>(getChatProgressKey(chat));
 
-const getProgressKey = ({
-  connectedAccountId,
-  runId,
-}: LinkedinHistoryImportRun): string =>
-  `linkedin-history-import-progress:${connectedAccountId}:${runId}`;
-
-export const getLinkedinHistoryImportChunkChats = (
-  chunk: LinkedinHistoryImportRun & { chunkIndex: number },
-): Promise<UnipileChat[] | null> =>
-  kv.get<UnipileChat[]>(getChunkChatsKey(chunk));
-
-export const saveLinkedinHistoryImportChunkChats = ({
-  chats,
-  ...chunk
-}: LinkedinHistoryImportRun & {
-  chunkIndex: number;
-  chats: UnipileChat[];
-}): Promise<void> => kv.set(getChunkChatsKey(chunk), chats);
-
-export const getLinkedinHistoryImportProgress = async (
-  run: LinkedinHistoryImportRun,
-): Promise<LinkedinHistoryImportProgress> =>
-  (await kv.get<LinkedinHistoryImportProgress>(getProgressKey(run))) ??
-  EMPTY_PROGRESS;
-
-export const saveLinkedinHistoryImportProgress = ({
+export const saveLinkedinHistoryImportChatProgress = ({
   progress,
+  ...chat
+}: LinkedinHistoryImportChat & {
+  progress: LinkedinHistoryImportChatProgress;
+}): Promise<void> => kv.set(getChatProgressKey(chat), progress);
+
+// Runs started before 0.9 stored their progress and listed chats in chunk keys
+const getLegacyKeys = ({
+  run,
+  planning: { chunkCount, plannedChunkCount },
+}: {
+  run: LinkedinHistoryImportRun;
+  planning: LinkedinLegacyHistoryImportPlanning;
+}): string[] => [
+  `linkedin-history-import-progress:${run.connectedAccountId}:${run.runId}`,
+  ...Array.from(
+    { length: chunkCount ?? plannedChunkCount ?? 0 },
+    (_, chunkIndex) =>
+      `linkedin-history-import-chats:${run.connectedAccountId}:${run.runId}:${chunkIndex}`,
+  ),
+];
+
+export const getLinkedinHistoryImportFinishedChatProgresses = async (
+  run: LinkedinHistoryImportRun,
+): Promise<Record<string, LinkedinHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, LinkedinHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveLinkedinHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
   ...run
 }: LinkedinHistoryImportRun & {
-  progress: LinkedinHistoryImportProgress;
-}): Promise<void> => kv.set(getProgressKey(run), progress);
+  finishedChatProgresses: Record<string, LinkedinHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
+export const deleteLinkedinHistoryImportFinishedChatProgresses = async (
+  run: LinkedinHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
 
 export const deleteLinkedinHistoryImportData = async (
   run: LinkedinHistoryImportRun,
 ): Promise<void> => {
-  const planning = await getLinkedinHistoryImportPlanning(run);
-  const chunkCount = planning.chunkCount ?? planning.plannedChunkCount;
+  const planning =
+    (await kv.get<
+      LinkedinHistoryImportPlanning & LinkedinLegacyHistoryImportPlanning
+    >(getPlanningKey(run))) ?? {};
+  const { chatIds = [] } = planning;
 
   await Promise.all([
-    kv.delete(getProgressKey(run)),
-    kv.delete(getPlanningKey(run)),
-    ...Array.from({ length: chunkCount }, (_, chunkIndex) =>
-      kv.delete(getChunkChatsKey({ ...run, chunkIndex })),
+    ...chatIds.map((chatId) =>
+      kv.delete(getChatProgressKey({ ...run, chatId })),
     ),
+    ...getLegacyKeys({ run, planning }).map((key) => kv.delete(key)),
   ]);
+  await kv.delete(getFinishedChatProgressesKey(run));
+  await kv.delete(getPlanningKey(run));
 };

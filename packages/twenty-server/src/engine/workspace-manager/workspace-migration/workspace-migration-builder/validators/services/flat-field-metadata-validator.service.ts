@@ -2,10 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  isFieldMetadataTypeWithDefaultValue,
-} from 'twenty-shared/types';
+import { isFieldMetadataTypeWithDefaultValue } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
@@ -15,6 +12,7 @@ import { FLAT_FIELD_METADATA_RELATION_PROPERTIES_TO_COMPARE } from 'src/engine/m
 import { FlatFieldMetadataTypeValidatorService } from 'src/engine/metadata-modules/flat-field-metadata/services/flat-field-metadata-type-validator.service';
 import { FlatFieldMetadataRelationPropertiesToCompare } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-relation-properties-to-compare.type';
 import { isFlatFieldMetadataNameSyncedWithLabel } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-name-synced-with-label.util';
+import { isFlatFieldMetadataRequiredOnCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-required-on-create.util';
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { validateFlatFieldMetadataDisabledFieldPermissionActions } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util';
 import { validateFlatFieldMetadataFormula } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util';
@@ -23,10 +21,13 @@ import { validateFlatFieldMetadataNameAvailability } from 'src/engine/metadata-m
 import { validateFlatFieldMetadataNameReadByFormulas } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-name-read-by-formulas.util';
 import { validateFlatFieldMetadataName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-name.util';
 import { validateSearchableFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util';
+import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
+import { isCallerTwentyStandardApp } from 'src/engine/metadata-modules/utils/is-caller-twenty-standard-app.util';
 import { UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
+import { FlatEntityCreationValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-creation-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { readAuthoredOverrideEntry } from 'src/engine/metadata-modules/overrides/utils/read-authored-override-entry.util';
@@ -40,6 +41,7 @@ export class FlatFieldMetadataValidatorService {
   validateFlatFieldMetadataUpdate({
     universalIdentifier,
     flatEntityUpdate,
+    finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
       flatObjectMetadataMaps,
@@ -249,10 +251,17 @@ export class FlatFieldMetadataValidatorService {
       });
     }
 
+    const canRemoveStandardFieldDefault =
+      buildOptions.isSystemBuild &&
+      isCallerTwentyStandardApp(buildOptions) &&
+      belongsToTwentyStandardApp(existingFlatFieldMetadataToUpdate) &&
+      existingFlatFieldMetadataToUpdate.isNullable === false;
+
     if (
       isFieldMetadataTypeWithDefaultValue(flatFieldMetadataToValidate.type) &&
-      flatFieldMetadataToValidate.isNullable === false &&
-      flatFieldMetadataToValidate.defaultValue === null
+      isFlatFieldMetadataRequiredOnCreate(flatFieldMetadataToValidate) &&
+      !isFlatFieldMetadataRequiredOnCreate(existingFlatFieldMetadataToUpdate) &&
+      !canRemoveStandardFieldDefault
     ) {
       validationResult.errors.push({
         code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
@@ -268,12 +277,9 @@ export class FlatFieldMetadataValidatorService {
       ...validateFlatFieldMetadataFormula({
         flatFieldMetadataToValidate,
         universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-        universalFlatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
+        // Read in their target state, so a formula and one it reads can be fixed in the same build
+        universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         existingFormula: existingFlatFieldMetadataToUpdate.formula,
-        isFormulaFieldEnabled:
-          additionalCacheDataMaps.featureFlagsMap[
-            FeatureFlagKey.IS_FORMULA_FIELD_ENABLED
-          ] ?? false,
       }),
     );
 
@@ -409,6 +415,7 @@ export class FlatFieldMetadataValidatorService {
 
   validateFlatFieldMetadataCreation({
     flatEntityToValidate: flatFieldMetadataToValidate,
+    finalFlatEntityMaps,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
       flatObjectMetadataMaps,
@@ -417,7 +424,7 @@ export class FlatFieldMetadataValidatorService {
     buildOptions,
     remainingFlatEntityMapsToValidate,
     additionalCacheDataMaps,
-  }: UniversalFlatEntityValidationArgs<
+  }: FlatEntityCreationValidationArgs<
     typeof ALL_METADATA_NAME.fieldMetadata
   >): FailedFlatEntityValidation<'fieldMetadata', 'create'> {
     const validationResult = getEmptyFlatEntityValidationError({
@@ -527,13 +534,9 @@ export class FlatFieldMetadataValidatorService {
       ...validateFlatFieldMetadataFormula({
         flatFieldMetadataToValidate,
         universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
-        universalFlatFieldMetadataMaps: optimisticFlatFieldMetadataMaps,
+        universalFlatFieldMetadataMaps: finalFlatEntityMaps,
         pendingUniversalFlatFieldMetadataMaps:
           remainingFlatEntityMapsToValidate,
-        isFormulaFieldEnabled:
-          additionalCacheDataMaps.featureFlagsMap[
-            FeatureFlagKey.IS_FORMULA_FIELD_ENABLED
-          ] ?? false,
       }),
     );
 

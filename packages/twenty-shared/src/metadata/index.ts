@@ -24,6 +24,7 @@ export type { StandardObjectWithUniversalIdentifierName } from './constants/stan
 export { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from './constants/standard-object-universal-identifiers.constant';
 export { STANDARD_OBJECTS } from './constants/standard-object.constant';
 export { STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS } from './constants/standard-page-layout-universal-identifiers.constant';
+export { fieldMetadataCategoryOptionsSchema } from './schemas/field-metadata-category-options-schema';
 export type { AllMetadataName } from './types/AllMetadataName';
 export type {
   FailedMetadataValidationError,
@@ -31,6 +32,7 @@ export type {
   MetadataValidationErrorResponse,
 } from './types/MetadataValidationError';
 export { WorkspaceMigrationV2ExceptionCode } from './types/MetadataValidationError';
+export type { StandardObjectDefinition } from './types/StandardObjectDefinition';
 export type { SyncAction } from './types/SyncAction';
 export { addCustomSuffixIfIsReserved } from './utils/add-custom-suffix-if-reserved.util';
 export { computeMetadataNameFromLabel } from './utils/compute-metadata-name-from-label.util';

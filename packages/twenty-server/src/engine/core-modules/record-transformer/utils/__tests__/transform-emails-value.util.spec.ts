@@ -21,7 +21,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.primaryEmail).toBe('test@example.com');
+    expect(result).toMatchObject({ primaryEmail: 'test@example.com' });
   });
 
   it('should return null for primaryEmail when it is empty string', () => {
@@ -32,7 +32,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.primaryEmail).toBeNull();
+    expect(result).toMatchObject({ primaryEmail: null });
   });
 
   it('should return null for primaryEmail when it is null', () => {
@@ -43,7 +43,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.primaryEmail).toBeNull();
+    expect(result).toMatchObject({ primaryEmail: null });
   });
 
   it('should return null for primaryEmail when it is undefined', () => {
@@ -53,7 +53,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.primaryEmail).toBeNull();
+    expect(result).toMatchObject({ primaryEmail: null });
   });
 
   it('should convert additionalEmails array to lowercase JSON string', () => {
@@ -64,9 +64,9 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.additionalEmails).toBe(
-      '["user1@example.com","user2@example.com"]',
-    );
+    expect(result).toMatchObject({
+      additionalEmails: '["user1@example.com","user2@example.com"]',
+    });
   });
 
   it('should parse and convert additionalEmails JSON string to lowercase', () => {
@@ -77,9 +77,9 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.additionalEmails).toBe(
-      '["user1@example.com","user2@example.com"]',
-    );
+    expect(result).toMatchObject({
+      additionalEmails: '["user1@example.com","user2@example.com"]',
+    });
   });
 
   it('should return null for additionalEmails when it is an empty array', () => {
@@ -90,7 +90,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.additionalEmails).toBeNull();
+    expect(result).toMatchObject({ additionalEmails: null });
   });
 
   it('should return null for additionalEmails when it is null', () => {
@@ -101,7 +101,7 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.additionalEmails).toBeNull();
+    expect(result).toMatchObject({ additionalEmails: null });
   });
 
   it('should handle mixed case emails in additionalEmails array', () => {
@@ -112,9 +112,9 @@ describe('transformEmailsValue', () => {
 
     const result = transformEmailsValue(value);
 
-    expect(result.additionalEmails).toBe(
-      '["test1@example.com","test2@example.com"]',
-    );
+    expect(result).toMatchObject({
+      additionalEmails: '["test1@example.com","test2@example.com"]',
+    });
   });
 
   it('should transform both primaryEmail and additionalEmails correctly', () => {
@@ -167,6 +167,37 @@ describe('transformEmailsValue', () => {
     expect(result).toEqual({
       primaryEmail: null,
       additionalEmails: undefined,
+    });
+  });
+
+  it('should keep categories and lowercase their email keys', () => {
+    const result = transformEmailsValue({
+      primaryEmail: 'USER@EXAMPLE.COM',
+      additionalEmails: ['Other@Example.com', 'third@example.com'],
+      categories: {
+        'USER@EXAMPLE.COM': 'WORK',
+        'Other@Example.com': 'PERSONAL',
+        'third@example.com': '',
+      },
+    });
+
+    expect(result).toEqual({
+      primaryEmail: 'user@example.com',
+      additionalEmails: '["other@example.com","third@example.com"]',
+      categories: '{"user@example.com":"WORK","other@example.com":"PERSONAL"}',
+    });
+  });
+
+  it('should clear categories when explicitly set to an empty map', () => {
+    const result = transformEmailsValue({
+      primaryEmail: 'user@example.com',
+      categories: {},
+    });
+
+    expect(result).toEqual({
+      primaryEmail: 'user@example.com',
+      additionalEmails: undefined,
+      categories: null,
     });
   });
 });

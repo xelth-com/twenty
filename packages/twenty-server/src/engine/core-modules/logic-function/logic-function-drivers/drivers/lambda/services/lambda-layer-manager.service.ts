@@ -28,6 +28,7 @@ import {
   LAMBDA_SDK_CLIENT_CHECKSUM_TAG,
   SDK_LAYER_PREFIX_IN_ZIP,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { DEPENDENCY_CHECKSUMS_SEEDED_BEFORE_2_54 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/legacy-deps-layer/dependency-checksums-seeded-before-2-54.constant';
 import { type LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
@@ -40,7 +41,6 @@ import { reprefixLambdaZipEntries } from 'src/engine/core-modules/logic-function
 import { sanitizeApplicationPackageJson } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/sanitize-application-package-json.util';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { LogicFunctionRuntime } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -124,7 +124,11 @@ export class LambdaLayerManagerService {
       );
     }
 
-    return this.buildDepsLayer({ layerName, dependencies });
+    return this.buildDepsLayer({
+      layerName,
+      dependencies,
+      workspaceId: flatApplication.workspaceId,
+    });
   }
 
   private async ensureApplicationDepsLayer(
@@ -143,6 +147,7 @@ export class LambdaLayerManagerService {
     return this.buildDepsLayer({
       layerName,
       dependencies: await this.getVerifiedDependencies(flatApplication),
+      workspaceId: flatApplication.workspaceId,
     });
   }
 
@@ -251,6 +256,7 @@ export class LambdaLayerManagerService {
       await this.workspaceCacheService.getOrRecompute(
         flatApplication.workspaceId,
         ['flatApplicationMaps'],
+        { checkFreshness: true },
       );
 
     return flatApplicationMaps.byId[flatApplication.id] ?? flatApplication;
@@ -353,12 +359,15 @@ export class LambdaLayerManagerService {
     });
   }
 
+  // Layers are shared by name, so the proxy token names the workspace that first needs one.
   private async buildDepsLayer({
     layerName,
     dependencies,
+    workspaceId,
   }: {
     layerName: string;
     dependencies: DepsLayerDependencies;
+    workspaceId: string;
   }): Promise<string> {
     return this.cacheLockService.withLock(
       async () => {
@@ -369,7 +378,11 @@ export class LambdaLayerManagerService {
           return arnCreatedWhileWaiting;
         }
 
-        await this.createDepsLayer({ layerName, ...dependencies });
+        await this.createDepsLayer({
+          layerName,
+          workspaceId,
+          ...dependencies,
+        });
 
         const newArn = await this.awsClient.getExistingLayerArn(layerName);
 
@@ -388,10 +401,12 @@ export class LambdaLayerManagerService {
 
   private async createDepsLayer({
     layerName,
+    workspaceId,
     packageJson,
     yarnLock,
   }: {
     layerName: string;
+    workspaceId: string;
   } & DepsLayerDependencies): Promise<void> {
     const existingArn = await this.awsClient.getExistingLayerArn(layerName);
 
@@ -405,6 +420,7 @@ export class LambdaLayerManagerService {
 
     await this.toolFunctions.runYarnInstallCreateLayer({
       tenantId: layerName,
+      workspaceId,
       packageJson,
       yarnLock: yarnLock ?? EMPTY_YARN_LOCK_CONTENT,
       presignedUploadUrl,
@@ -422,10 +438,7 @@ export class LambdaLayerManagerService {
             S3Bucket: this.options.layerBucket,
             S3Key: s3Key,
           },
-          CompatibleRuntimes: [
-            LogicFunctionRuntime.NODE18,
-            LogicFunctionRuntime.NODE22,
-          ],
+          CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
         }),
       );
     } catch (error) {
@@ -480,10 +493,7 @@ export class LambdaLayerManagerService {
       new PublishLayerVersionCommand({
         LayerName: layerName,
         Content: { ZipFile: zipBuffer },
-        CompatibleRuntimes: [
-          LogicFunctionRuntime.NODE18,
-          LogicFunctionRuntime.NODE22,
-        ],
+        CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
       }),
     );
 

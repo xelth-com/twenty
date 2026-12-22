@@ -5,6 +5,7 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { DataSource, In } from 'typeorm';
 
+import { MetadataShareEntity } from 'src/engine/core-modules/metadata-share/metadata-share.entity';
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
@@ -65,14 +66,12 @@ export class PrivateMetadataSuccessorTransferService {
     }
 
     const successorUserWorkspace =
-      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspace({
-        removedUserWorkspace,
-        actingUserWorkspaceId,
-      });
-
-    if (!isDefined(successorUserWorkspace)) {
-      return;
-    }
+      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspaceOrThrow(
+        {
+          removedUserWorkspace,
+          actingUserWorkspaceId,
+        },
+      );
 
     await this.coreDataSource.transaction(async (transactionManager) => {
       for (const {
@@ -91,6 +90,14 @@ export class PrivateMetadataSuccessorTransferService {
           },
           { createdByUserWorkspaceId: successorUserWorkspace.id },
         );
+
+        await new WorkspaceScopedRepository(
+          transactionManager.getRepository(MetadataShareEntity),
+        ).delete(workspaceId, {
+          metadataName,
+          metadataId: In(privateEntityIds),
+          sharedWithUserWorkspaceId: successorUserWorkspace.id,
+        });
       }
     });
 

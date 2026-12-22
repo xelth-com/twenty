@@ -17,7 +17,7 @@ import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
-import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
@@ -25,7 +25,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -46,19 +46,14 @@ describe('Relation filters through an object reached only by shares', () => {
   let memberRoleId: string;
 
   const setMemberObjectAccess = (canAccessObject: boolean) =>
-    upsertObjectPermissions({
-      expectToFail: false,
-      input: {
-        roleId: memberRoleId,
-        objectPermissions: [
-          {
-            objectMetadataId,
-            canReadObjectRecords: canAccessObject,
-            canUpdateObjectRecords: canAccessObject,
-            canSoftDeleteObjectRecords: canAccessObject,
-            canDestroyObjectRecords: canAccessObject,
-          },
-        ],
+    setObjectRecordsPermissions({
+      roleId: memberRoleId,
+      objectPermission: {
+        objectMetadataId,
+        canReadObjectRecords: canAccessObject,
+        canUpdateObjectRecords: canAccessObject,
+        canSoftDeleteObjectRecords: canAccessObject,
+        canDestroyObjectRecords: canAccessObject,
       },
     });
 
@@ -178,12 +173,14 @@ describe('Relation filters through an object reached only by shares', () => {
       expectToFail: false,
     });
     await setMemberObjectAccess(true);
-    await getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
-    ).deleteByRecordIds({
+    await getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
+    ).deleteRecordShares({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      objectMetadataId,
-      recordIds: [SHARED_PROJECT_ID, UNSHARED_PROJECT_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [SHARED_PROJECT_ID, UNSHARED_PROJECT_ID],
+      },
     });
     await makeGraphqlApiRequest(
       destroyManyOperationFactory({

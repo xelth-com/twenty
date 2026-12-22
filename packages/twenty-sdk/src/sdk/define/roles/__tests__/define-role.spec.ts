@@ -1,6 +1,10 @@
 import { SystemPermissionFlag as SharedSystemPermissionFlag } from 'twenty-shared/constants';
 
-import { SystemPermissionFlag, defineRole } from '@/sdk/define';
+import {
+  RowLevelPermissionPredicateOperand,
+  SystemPermissionFlag,
+  defineRole,
+} from '@/sdk/define';
 
 describe('defineRole', () => {
   const validConfig = {
@@ -15,6 +19,19 @@ describe('defineRole', () => {
     expect(result.success).toBe(true);
     expect(result.config).toEqual(validConfig);
     expect(result.errors).toEqual([]);
+  });
+
+  it('writes an inbox grant under the key older servers understand', () => {
+    const role = defineRole({
+      ...validConfig,
+      canAccessAllInboxChannels: true,
+    });
+
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
   });
 
   it('should pass through all optional fields', () => {
@@ -191,6 +208,43 @@ describe('defineRole', () => {
     };
 
     const result = defineRole(config as any);
+
+    expect(result.success).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
+
+  it('should accept a predicate reading member values through a filtered relation of the workspace member', () => {
+    const result = defineRole({
+      ...validConfig,
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier: '38339ab2-f00b-416c-8ee0-806b48caca18',
+            rowLevelRecordsPermissions: [
+              {
+                universalIdentifier: '33333333-0000-4000-8000-000000000000',
+                canReadRecords: true,
+                predicates: [
+                  {
+                    universalIdentifier: '22222222-0000-4000-8000-000000000000',
+                    fieldUniversalIdentifier:
+                      'dd14cab4-0829-4475-a794-d0d4959161e6',
+                    operand: RowLevelPermissionPredicateOperand.IS,
+                    workspaceMemberFieldUniversalIdentifier:
+                      'b1c2d3e4-0829-4475-a794-d0d4959161e6',
+                    workspaceMemberRelationFieldUniversalIdentifier:
+                      'c2d3e4f5-0829-4475-a794-d0d4959161e6',
+                    workspaceMemberRelationFilterFieldUniversalIdentifier:
+                      'd3e4f5a6-0829-4475-a794-d0d4959161e6',
+                    workspaceMemberRelationFilterValues: ['CONFIRMED'],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
 
     expect(result.success).toBe(true);
     expect(result.errors).toEqual([]);
