@@ -2,6 +2,26 @@
 
 Status: **stage 0 done 2026-12-02**; framed 2026-12-02; stages 1a, 1b, 2a done 2026-12-02, 2b (the migration of a store: framed again, 2b-1, 2b-2a, 2b-2b) done 2026-12-03 (`eck/docs/notes/v2.65.1-state.md` and `eck/docs/upstream/18-v2.65.1-store-upgrade.md` on the sync branch); resumed 2026-12-22, stage 3 in work (the caller permissions of stage 4 come before its browser runs).
 
+## Amendment 2026-12-22 - the target is v2.74.0 (the owner)
+
+Upstream published v2.74.0 on 2026-12-18, nine minor releases after v2.65.1. The owner decided to take it now, before stage 4 records on the
+reference, instead of finishing v2.65.1 first. It replaces "the target is v2.65.1" of decision 1 below; everything else binding stays (one release
+per engine, preserved served cases, a pinned pair, a store migrated in place, `eck` on v2.59.3 until everything passes).
+
+- **The branch**: `eck-sync/v2.74.0`, made from `eck-sync/v2.65.1` by merging the tag; everything outside `eck/` is the release's tree.
+  `eck-sync/v2.65.1` stays as it is, as the record of what was measured on that release; no work goes into it.
+- **The pinned pair**: `stack-2593p` (v2.59.3, 3430) and the new `stack-2740p` (v2.74.0, 3460), whose database is a dump of `stack-2593p`
+  upgraded in one step by the v2.74.0 image, its worker run once until every non-cron queue is empty. `stack-2651p` stays for three-way questions.
+- **Nothing is deployed on v2.65.1**, so the store has one hop, v2.59.3 to v2.74.0; `crm-migrate`'s hop is measured again, not chained.
+
+What is done again, in this order: the contract snapshot and its diff (stage 0, items 2 and 7); the changed answers (1b); the release's data files,
+the view rows and the state import (2a); the hop of the migration and its proof (2b); then stage 3's remainder and stages 4 to 7 as written.
+
+Known from the release's own schema files, before any measurement: `/metadata` +10 / -1 queries and +11 / -1 mutations, 74 types changed; the
+sign-in types and the row-level permission types unchanged; `View` unchanged, `ViewField` + `conditionalAvailability`, `ViewFieldGroup` +
+`isCollapsedByDefault`, the view type `INBOX` gone, a filter operand `IS_BETWEEN`; `GetCurrentUser` + `canDeleteUser`, `accentColor`, `uiScale`,
+`inboxAttentionPreferences`; six `agent*` objects renamed `inbox*`, three call objects new; the permission flags the same 27.
+
 ## Objective
 
 The fork moves from the reference v2.59.3 (source base `twenty/v2.60.0`) to the newest release, `twenty/v2.65.1` (tag and
