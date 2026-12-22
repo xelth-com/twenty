@@ -1,0 +1,52 @@
+# query field: getUsageAnalytics
+# arguments: input: UsageAnalyticsInput
+# returns: UsageAnalytics!
+# needs an argument: no
+# selected leaves: 29; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetUsageAnalytics {
+  getUsageAnalytics {
+    usageByUser {
+      key
+      label
+      creditsUsed
+      userCreditsUsed
+      workspaceCreditsUsed
+    }
+    usageByOperationType {
+      key
+      label
+      creditsUsed
+      userCreditsUsed
+      workspaceCreditsUsed
+    }
+    usageByApplication {
+      key
+      label
+      creditsUsed
+      userCreditsUsed
+      workspaceCreditsUsed
+    }
+    usageByModel {
+      key
+      label
+      creditsUsed
+      userCreditsUsed
+      workspaceCreditsUsed
+    }
+    timeSeries {
+      date
+      creditsUsed
+      workspaceCreditsUsed
+    }
+    periodStart
+    periodEnd
+    userDailyUsage {
+      userWorkspaceId
+      dailyUsage {
+        date
+        creditsUsed
+        workspaceCreditsUsed
+      }
+    }
+  }
+}

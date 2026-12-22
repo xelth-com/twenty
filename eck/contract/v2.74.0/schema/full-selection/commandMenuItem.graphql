@@ -1,0 +1,83 @@
+# query field: commandMenuItem
+# arguments: id: UUID!
+# returns: CommandMenuItem
+# needs an argument: yes (id)
+# selected leaves: 56; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCommandMenuItem($id: UUID!) {
+  commandMenuItem(id: $id) {
+    id
+    workflowVersionId
+    coreWorkflowVersionId
+    frontComponentId
+    frontComponent {
+      id
+      name
+      description
+      sourceComponentPath
+      builtComponentPath
+      componentName
+      builtComponentChecksum
+      universalIdentifier
+      applicationId
+      createdAt
+      updatedAt
+      isHeadless
+      widgetAvailability {
+        pageLayoutType
+        objectMetadataId
+      }
+      usesSdkClient
+      applicationTokenPair {
+        applicationAccessToken {
+          token
+          expiresAt
+        }
+        applicationRefreshToken {
+          token
+          expiresAt
+        }
+      }
+      applicationVariables
+      frontComponentSharedDependenciesChecksum
+      applicationFunctionsBaseUrl
+      applicationName
+      applicationGrantedCapabilities
+      applicationGrantedIframeMediaPermissions {
+        origin
+        microphone
+        camera
+      }
+    }
+    engineComponentKey
+    label
+    icon
+    shortLabel
+    position
+    isPinned
+    availabilityType
+    payload {
+      __typename
+      ... on PathCommandMenuItemPayload {
+        path
+      }
+      ... on ObjectMetadataCommandMenuItemPayload {
+        objectMetadataItemId
+      }
+    }
+    hotKeys
+    conditionalAvailabilityExpression
+    conditionalPinnedExpression
+    conditionalAvailability
+    conditionalPinned
+    availabilityObjectMetadataId
+    availabilityNativePageKey
+    availabilityCoreObjectName
+    navigationTargetObjectMetadataId
+    pageLayoutId
+    universalIdentifier
+    applicationId
+    isActive
+    createdAt
+    updatedAt
+  }
+}

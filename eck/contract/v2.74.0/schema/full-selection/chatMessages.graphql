@@ -1,0 +1,54 @@
+# query field: chatMessages
+# arguments: threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String
+# returns: [AgentMessage!]!
+# needs an argument: no
+# selected leaves: 41; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullChatMessages {
+  chatMessages {
+    id
+    threadId
+    turnId
+    agentId
+    isBuiltInAssistant
+    senderApplicationId
+    senderWorkspaceMemberId
+    role
+    status
+    parts {
+      id
+      messageId
+      orderIndex
+      type
+      textContent
+      reasoningContent
+      toolName
+      toolCallId
+      toolInput
+      toolOutput
+      state
+      providerExecuted
+      errorMessage
+      sourceUrlSourceId
+      sourceUrlUrl
+      sourceUrlTitle
+      sourceDocumentSourceId
+      sourceDocumentMediaType
+      sourceDocumentTitle
+      sourceDocumentFilename
+      fileMediaType
+      fileFilename
+      fileId
+      fileUrl
+      providerMetadata
+      createdAt
+    }
+    reactions {
+      emoji
+      workspaceMemberIds
+      agentIds
+      hasAssistantReacted
+    }
+    processedAt
+    createdAt
+  }
+}

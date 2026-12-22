@@ -1,0 +1,21 @@
+# query field: applicationConnectionProviders
+# arguments: applicationId: UUID!
+# returns: [ApplicationConnectionProvider!]!
+# needs an argument: yes (applicationId)
+# selected leaves: 10; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullApplicationConnectionProviders($applicationId: UUID!) {
+  applicationConnectionProviders(applicationId: $applicationId) {
+    id
+    applicationId
+    type
+    name
+    displayName
+    scope
+    hasConnectionCheck
+    oauth {
+      scopes
+      isClientCredentialsConfigured
+    }
+    logoUrl
+  }
+}

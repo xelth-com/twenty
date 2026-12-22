@@ -1,0 +1,19 @@
+# query field: connectionChecks
+# arguments: connectionProviderId: UUID!
+# returns: [ConnectionCheckResult!]!
+# needs an argument: yes (connectionProviderId)
+# selected leaves: 6; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullConnectionChecks($connectionProviderId: UUID!) {
+  connectionChecks(connectionProviderId: $connectionProviderId) {
+    connectedAccountId
+    result {
+      status
+      title
+      description
+      action {
+        label
+        location
+      }
+    }
+  }
+}

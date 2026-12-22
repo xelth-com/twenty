@@ -1,0 +1,27 @@
+# query field: gettingStartedProgress
+# arguments: (none)
+# returns: GettingStartedProgress!
+# needs an argument: no
+# selected leaves: 16; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGettingStartedProgress {
+  gettingStartedProgress {
+    steps {
+      actionKey
+      kind
+      title
+      doneTitle
+      description
+      doneDescription
+      icon
+      iconColor
+      promptLabel
+      prompt
+      doneChatThreadId
+      doneWorkflowId
+    }
+    completedStepActionKeys
+    selectedStepActionKey
+    snoozedUntil
+    isHidden
+  }
+}

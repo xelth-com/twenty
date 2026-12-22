@@ -1,0 +1,12 @@
+# query field: findApplicationFiles
+# arguments: applicationUniversalIdentifier: String!
+# returns: [ApplicationFile!]!
+# needs an argument: yes (applicationUniversalIdentifier)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindApplicationFiles($applicationUniversalIdentifier: String!) {
+  findApplicationFiles(applicationUniversalIdentifier: $applicationUniversalIdentifier) {
+    fileFolder
+    path
+    sha256
+  }
+}

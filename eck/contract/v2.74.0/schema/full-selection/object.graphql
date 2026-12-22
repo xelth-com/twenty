@@ -1,0 +1,176 @@
+# query field: object
+# arguments: id: UUID!
+# returns: Object!
+# needs an argument: yes (id)
+# selected leaves: 133; nested fields left out for a required argument: 0; left out as a type already entered on the path: 18
+query FullObject($id: UUID!) {
+  object(id: $id) {
+    id
+    universalIdentifier
+    nameSingular
+    namePlural
+    labelSingular
+    labelPlural
+    description
+    icon
+    shortcut
+    color
+    isRemote
+    isActive
+    isSystem
+    isAuditLogged
+    isUIEditable
+    isUICreatable
+    isUIReadOnly
+    isSearchable
+    openRecordIn
+    disabledObjectPermissionActions
+    applicationId
+    createdAt
+    updatedAt
+    labelIdentifierFieldMetadataId
+    imageIdentifierFieldMetadataId
+    isLabelSyncedWithName
+    duplicateCriteria
+    fields {
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      edges {
+        node {
+          id
+          universalIdentifier
+          type
+          name
+          label
+          description
+          icon
+          isActive
+          isSystem
+          isUIEditable
+          isSystemSideEffect
+          disabledFieldPermissionActions
+          isUIReadOnly
+          isNullable
+          isUnique
+          isSearchable
+          isAuditLogged
+          defaultValue
+          options
+          settings
+          formula
+          objectMetadataId
+          isLabelSyncedWithName
+          morphId
+          createdAt
+          updatedAt
+          applicationId
+          relation {
+            type
+          }
+          morphRelations {
+            type
+          }
+        }
+        cursor
+      }
+    }
+    indexMetadatas {
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      edges {
+        node {
+          id
+          name
+          isUnique
+          applicationId
+          isSystemSideEffect
+          indexWhereClause
+          indexType
+          createdAt
+          updatedAt
+          isCustom
+          indexFieldMetadataList {
+            id
+            fieldMetadataId
+            order
+            subFieldName
+            createdAt
+            updatedAt
+          }
+        }
+        cursor
+      }
+    }
+    fieldsList {
+      id
+      universalIdentifier
+      type
+      name
+      label
+      description
+      icon
+      isActive
+      isSystem
+      isUIEditable
+      isSystemSideEffect
+      disabledFieldPermissionActions
+      isUIReadOnly
+      isNullable
+      isUnique
+      isSearchable
+      isAuditLogged
+      defaultValue
+      options
+      settings
+      formula
+      objectMetadataId
+      isLabelSyncedWithName
+      morphId
+      createdAt
+      updatedAt
+      applicationId
+      relation {
+        type
+      }
+      morphRelations {
+        type
+      }
+    }
+    indexMetadataList {
+      id
+      name
+      isUnique
+      applicationId
+      isSystemSideEffect
+      indexWhereClause
+      indexType
+      createdAt
+      updatedAt
+      isCustom
+      indexFieldMetadataList {
+        id
+        fieldMetadataId
+        order
+        subFieldName
+        createdAt
+        updatedAt
+      }
+    }
+    searchFieldMetadataList {
+      id
+      fieldMetadataId
+      tsVectorFieldMetadataId
+      position
+      createdAt
+      updatedAt
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# query field: inboxAttention
+# arguments: (none)
+# returns: InboxAttention!
+# needs an argument: no
+# selected leaves: 15; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullInboxAttention {
+  inboxAttention {
+    total {
+      count
+      level
+    }
+    triage {
+      count
+      level
+    }
+    channels {
+      channelId
+      count
+      level
+    }
+    directMessages {
+      threadId
+      level
+    }
+    triageCounts {
+      openCount
+      needsInputCount
+      mentionedCount
+      assignedToMeCount
+      assignedCount
+      unassignedCount
+    }
+  }
+}

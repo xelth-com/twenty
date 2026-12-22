@@ -1,0 +1,10 @@
+# query field: checkWorkspaceInviteHashIsValid
+# arguments: inviteHash: String!
+# returns: WorkspaceInviteHashValid!
+# needs an argument: yes (inviteHash)
+# selected leaves: 1; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCheckWorkspaceInviteHashIsValid($inviteHash: String!) {
+  checkWorkspaceInviteHashIsValid(inviteHash: $inviteHash) {
+    isValid
+  }
+}

@@ -1,0 +1,193 @@
+# query field: webhooks
+# arguments: (none)
+# returns: [Webhook!]!
+# needs an argument: no
+# selected leaves: 156; nested fields left out for a required argument: 0; left out as a type already entered on the path: 1
+query FullWebhooks {
+  webhooks {
+    id
+    targetUrl
+    operations
+    description
+    secret
+    applicationId
+    createdAt
+    updatedAt
+    deletedAt
+    role {
+      id
+      universalIdentifier
+      applicationId
+      label
+      description
+      icon
+      isEditable
+      canBeAssignedToUsers
+      canBeAssignedToAgents
+      canBeAssignedToApiKeys
+      workspaceMembers {
+        id
+        name {
+          firstName
+          lastName
+        }
+        userEmail
+        colorScheme
+        uiScale
+        openRecordIn
+        avatarUrl
+        locale
+        calendarStartDay
+        timeZone
+        dateFormat
+        timeFormat
+        userId
+        userWorkspaceId
+        numberFormat
+      }
+      agents {
+        id
+        universalIdentifier
+        name
+        label
+        icon
+        avatarColor
+        avatarShape
+        avatarFace
+        description
+        prompt
+        modelId
+        responseFormat
+        roleId
+        isSystem
+        isActive
+        isPrivate
+        applicationId
+        createdAt
+        updatedAt
+        modelConfiguration
+        triggers
+        isCustom
+      }
+      apiKeys {
+        id
+        name
+        expiresAt
+        revokedAt
+      }
+      canUpdateAllSettings
+      canAccessAllTools
+      canAccessAllAgentChatChannels
+      canReadAllObjectRecords
+      canUpdateAllObjectRecords
+      canSoftDeleteAllObjectRecords
+      canDestroyAllObjectRecords
+      permissionFlags {
+        id
+        roleId
+        flag
+      }
+      objectPermissions {
+        objectMetadataId
+        canReadObjectRecords
+        canUpdateObjectRecords
+        canSoftDeleteObjectRecords
+        canDestroyObjectRecords
+        restrictedFields
+        unreadableFields
+        uneditableFields
+        rowLevelPermissionPredicates {
+          id
+          fieldMetadataId
+          relationFieldMetadataId
+          objectMetadataId
+          operand
+          subFieldName
+          workspaceMemberFieldMetadataId
+          workspaceMemberSubFieldName
+          workspaceMemberRelationFieldMetadataId
+          workspaceMemberRelationFilterFieldMetadataId
+          workspaceMemberRelationFilterValues
+          rowLevelPermissionPredicateGroupId
+          positionInRowLevelPermissionPredicateGroup
+          roleId
+          value
+          rowLevelPermissionRuleId
+        }
+        rowLevelPermissionPredicateGroups {
+          id
+          parentRowLevelPermissionPredicateGroupId
+          logicalOperator
+          positionInRowLevelPermissionPredicateGroup
+          canReadRecords
+          canUpdateRecords
+          canSoftDeleteRecords
+          canDestroyRecords
+          roleId
+          objectMetadataId
+          rowLevelPermissionRuleId
+        }
+      }
+      fieldPermissions {
+        id
+        objectMetadataId
+        fieldMetadataId
+        roleId
+        rowLevelPermissionPredicateGroupId
+        canReadFieldValue
+        canUpdateFieldValue
+      }
+      rowLevelPermissionFieldPermissions {
+        id
+        objectMetadataId
+        fieldMetadataId
+        roleId
+        rowLevelPermissionPredicateGroupId
+        canReadFieldValue
+        canUpdateFieldValue
+      }
+      rowLevelPermissionPredicates {
+        id
+        fieldMetadataId
+        relationFieldMetadataId
+        objectMetadataId
+        operand
+        subFieldName
+        workspaceMemberFieldMetadataId
+        workspaceMemberSubFieldName
+        workspaceMemberRelationFieldMetadataId
+        workspaceMemberRelationFilterFieldMetadataId
+        workspaceMemberRelationFilterValues
+        rowLevelPermissionPredicateGroupId
+        positionInRowLevelPermissionPredicateGroup
+        roleId
+        value
+        rowLevelPermissionRuleId
+      }
+      rowLevelPermissionPredicateGroups {
+        id
+        parentRowLevelPermissionPredicateGroupId
+        logicalOperator
+        positionInRowLevelPermissionPredicateGroup
+        canReadRecords
+        canUpdateRecords
+        canSoftDeleteRecords
+        canDestroyRecords
+        roleId
+        objectMetadataId
+        rowLevelPermissionRuleId
+      }
+      rowLevelPermissionRules {
+        id
+        objectMetadataId
+        canCreateRecords
+        canReadRecords
+        canUpdateRecords
+        canSoftDeleteRecords
+        canDestroyRecords
+      }
+      canAccessAllInboxChannels
+      areRecordPermissionsEditable
+    }
+  }
+}

@@ -1,0 +1,7361 @@
+schema { query: Query mutation: Mutation subscription: Subscription }
+
+"""Marks an element of a GraphQL schema as no longer supported."""
+directive @deprecated(reason: String = "No longer supported") on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE | DIRECTIVE_DEFINITION
+
+"""Directs the executor to include this field or fragment only when the `if` argument is true."""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+"""Indicates exactly one field must be supplied and this field must not be `null`."""
+directive @oneOf on INPUT_OBJECT
+
+"""Directs the executor to skip this field or fragment when the `if` argument is true."""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+"""Exposes a URL that specifies the behavior of this scalar."""
+directive @specifiedBy(url: String!) on SCALAR
+
+type AccessGroupPropagationProgress {
+  totalRecordCount: Int!
+  remainingRecordCount: Int!
+  isInProgress: Boolean!
+}
+
+input ActivateWorkspaceInput {
+  """Deprecated: the workspace name is set at creation (signUpInNewWorkspace) and this field is ignored during activation. Kept for backward compatibility."""
+  displayName: String
+}
+
+input AddAgentChatThreadParticipantsInput {
+  threadId: UUID!
+  workspaceMemberIds: [UUID!]!
+}
+
+input AddQuerySubscriptionInput {
+  eventStreamId: String!
+  queryId: String!
+  operationSignature: JSON!
+}
+
+type Agent {
+  id: UUID!
+  universalIdentifier: UUID!
+  name: String!
+  label: String!
+  icon: String
+  avatarColor: String
+  avatarShape: String
+  avatarFace: String
+  description: String
+  prompt: String!
+  modelId: String!
+  responseFormat: JSON
+  roleId: UUID
+  isSystem: Boolean!
+  isActive: Boolean!
+  isPrivate: Boolean!
+  applicationId: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  modelConfiguration: JSON
+  triggers: [JSON!]!
+  isCustom: Boolean! @deprecated
+}
+
+type AgentChatChannel {
+  id: UUID!
+  name: String!
+  icon: String
+  color: String
+  position: Float!
+  roleIds: [UUID!]!
+  applicationId: UUID!
+  isAccessible: Boolean
+  isCustom: Boolean! @deprecated
+}
+
+enum AgentChatChannelAssignmentFilter {
+  ANY
+  ASSIGNED
+  UNASSIGNED
+  ASSIGNED_TO_ME
+}
+
+type AgentChatChannelRole {
+  id: UUID!
+  label: String!
+  icon: String
+  canAccessAllInboxChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated
+}
+
+type AgentChatChannelSummary {
+  channelId: UUID!
+  openCount: Int!
+  needsInputCount: Int!
+  mentionedCount: Int!
+  assignedToMeCount: Int!
+  assignedCount: Int!
+  unassignedCount: Int!
+  snoozedCount: Int!
+  doneCount: Int!
+}
+
+enum AgentChatChannelThreadFilter {
+  ANY
+  NEEDS_INPUT
+  MENTIONED
+}
+
+type AgentChatChannelThreadIds {
+  threadIds: [UUID!]!
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+enum AgentChatChannelThreadStatus {
+  OPEN
+  SNOOZED
+  DONE
+}
+
+type AgentChatEvent {
+  threadId: String
+  event: JSON!
+}
+
+enum AgentChatInboxAction {
+  READ
+  UNREAD
+  ARCHIVE
+  SNOOZE
+  MOVE_TO_INBOX
+  SUBSCRIBE
+  UNSUBSCRIBE
+}
+
+type AgentChatThread {
+  id: ID!
+  title: String
+  isAssistantParticipant: Boolean!
+  totalCacheReadTokens: Int!
+  totalInputTokens: Int!
+  totalOutputTokens: Int!
+  contextWindowTokens: Int
+  conversationSize: Int!
+  totalInputCredits: Float!
+  totalOutputCredits: Float!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  deletedAt: DateTime
+}
+
+type AgentChatThreadParticipant {
+  id: UUID!
+  threadId: UUID!
+  lastReadAt: DateTime
+  archivedAt: DateTime
+  snoozedUntil: DateTime
+  isSubscribed: Boolean!
+  lastMentionedAt: DateTime
+  mentionsResolvedAt: DateTime
+  updatedAt: DateTime!
+}
+
+type AgentDailyRunCount {
+  """Day in the requested time zone, as YYYY-MM-DD"""
+  day: String!
+  completedRunCount: Int!
+  failedRunCount: Int!
+  """Runs neither completed nor failed, such as running or cancelled"""
+  otherRunCount: Int!
+  credits: Float!
+}
+
+input AgentIdInput {
+  """The id of the agent."""
+  id: UUID!
+}
+
+type AgentMessage {
+  id: UUID!
+  threadId: UUID!
+  turnId: UUID
+  agentId: UUID
+  isBuiltInAssistant: Boolean!
+  senderApplicationId: UUID
+  senderWorkspaceMemberId: UUID
+  role: String!
+  status: String!
+  parts: [AgentMessagePart!]!
+  reactions: [AgentMessageReactionSummary!]!
+  processedAt: DateTime
+  createdAt: DateTime!
+}
+
+type AgentMessagePart {
+  id: UUID!
+  messageId: UUID!
+  orderIndex: Int!
+  type: String!
+  textContent: String
+  reasoningContent: String
+  toolName: String
+  toolCallId: String
+  toolInput: JSON
+  toolOutput: JSON
+  state: String
+  providerExecuted: Boolean
+  errorMessage: String
+  sourceUrlSourceId: String
+  sourceUrlUrl: String
+  sourceUrlTitle: String
+  sourceDocumentSourceId: String
+  sourceDocumentMediaType: String
+  sourceDocumentTitle: String
+  sourceDocumentFilename: String
+  fileMediaType: String
+  fileFilename: String
+  fileId: UUID
+  fileUrl: String
+  providerMetadata: JSON
+  createdAt: DateTime!
+}
+
+type AgentMessageReactionSummary {
+  emoji: String!
+  workspaceMemberIds: [UUID!]!
+  agentIds: [UUID!]!
+  hasAssistantReacted: Boolean!
+}
+
+type AgentRecentRun {
+  id: UUID!
+  status: AgentTurnStatus!
+  createdAt: DateTime!
+}
+
+type AgentRun {
+  id: UUID!
+  threadId: UUID
+  threadTitle: String
+  canReadThread: Boolean!
+  status: AgentTurnStatus!
+  errorMessage: String
+  createdAt: DateTime!
+  startedAt: DateTime
+  endedAt: DateTime
+  modelId: String
+  inputTokens: Int
+  outputTokens: Int
+  credits: Float
+  creatorSource: String!
+  creatorName: String!
+  input: String
+  reply: String
+  toolNames: [String!]!
+}
+
+type AgentRunInsights {
+  agentId: UUID!
+  """Runs over the last 14 days, the same window as the agents list run count"""
+  runCount: Int!
+  """Input and output tokens used over the same 14 days"""
+  tokenCount: Float!
+  """Credits spent over the same 14 days"""
+  credits: Float!
+  """Average duration of completed runs over the same 14 days"""
+  averageDurationInMs: Float
+  """One entry per calendar day of the last 14 days in the requested time zone, oldest first"""
+  dailyRunCounts: [AgentDailyRunCount!]!
+}
+
+type AgentRunSummary {
+  agentId: UUID!
+  runCountLast14Days: Int!
+  """Most recent runs first"""
+  recentRuns: [AgentRecentRun!]!
+}
+
+enum AgentTurnStatus {
+  RUNNING
+  WAITING_FOR_INPUT
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+type AggregateChartConfiguration {
+  configurationType: WidgetConfigurationType!
+  aggregateFieldMetadataId: UUID!
+  aggregateOperation: AggregateOperations!
+  label: String
+  displayDataLabel: Boolean
+  numberFormat: ChartNumberFormat
+  description: String
+  filter: JSON
+  timezone: String
+  firstDayOfTheWeek: Int
+  prefix: String
+  suffix: String
+  ratioAggregateConfig: RatioAggregateConfig
+}
+
+enum AggregateOperations {
+  MIN
+  MAX
+  AVG
+  SUM
+  COUNT
+  COUNT_UNIQUE_VALUES
+  COUNT_EMPTY
+  COUNT_NOT_EMPTY
+  COUNT_TRUE
+  COUNT_FALSE
+  PERCENTAGE_EMPTY
+  PERCENTAGE_NOT_EMPTY
+}
+
+enum AiChatAssistantMode {
+  NEVER
+  MENTION_ONLY
+  AUTOMATIC
+}
+
+type AiChatAssistantProfile {
+  displayName: String!
+  avatarShape: String!
+  avatarColor: String!
+  avatarFace: String!
+  isAvatarAnimated: Boolean!
+}
+
+input AiChatAssistantProfileInput {
+  displayName: String
+  avatarShape: String
+  avatarColor: String
+  avatarFace: String
+  isAvatarAnimated: Boolean
+}
+
+type AiChatUsage {
+  limitValue: BigInt!
+  consumedValue: BigInt
+  periodEnd: DateTime
+  kind: String!
+}
+
+type AiChatUserCreditsUsage {
+  limitValue: BigInt!
+  consumedValue: BigInt
+  periodEnd: DateTime!
+}
+
+type AiDataPolicy {
+  requiredDataResidencyRegion: String
+  isZeroDataRetentionRequired: Boolean!
+  isProductImprovementDataSharingEnabled: Boolean!
+}
+
+input AiDataPolicyInput {
+  requiredDataResidencyRegion: String
+  isZeroDataRetentionRequired: Boolean!
+  isProductImprovementDataSharingEnabled: Boolean
+}
+
+enum AiModelTier {
+  extraFast
+  fast
+  balanced
+  smart
+  extraSmart
+}
+
+type AiRunUsage {
+  inputTokens: Int!
+  outputTokens: Int!
+}
+
+type AiSystemPromptPreview {
+  sections: [AiSystemPromptSection!]!
+  estimatedTokenCount: Int!
+}
+
+type AiSystemPromptSection {
+  title: String!
+  content: String!
+  estimatedTokenCount: Int!
+}
+
+enum AllMetadataName {
+  fieldMetadata
+  fieldMetadataOption
+  objectMetadata
+  view
+  viewField
+  viewFieldGroup
+  viewGroup
+  viewSort
+  rowLevelPermissionPredicate
+  rowLevelPermissionPredicateGroup
+  rowLevelPermissionRule
+  viewFilterGroup
+  index
+  logicFunction
+  viewFilter
+  role
+  roleTarget
+  agent
+  skill
+  pageLayout
+  pageLayoutWidget
+  pageLayoutTab
+  pageLayoutFilter
+  pageLayoutFilterBinding
+  commandMenuItem
+  navigationMenuItem
+  rolePermissionFlag
+  permissionFlag
+  objectPermission
+  fieldPermission
+  frontComponent
+  webhook
+  applicationVariable
+  connectionProvider
+  messagingProvider
+  mcpServer
+  eventMetadata
+  searchFieldMetadata
+  timelineActivityType
+  settingsMenuItem
+  relatedRecordPath
+  validationRule
+  workflow
+  workflowVersion
+  agentChatChannel
+  agentChatChannelRole
+}
+
+type Analytics {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+}
+
+enum AnalyticsType {
+  PAGEVIEW
+  TRACK
+}
+
+type ApiConfig {
+  mutationMaximumAffectedRecords: Float!
+}
+
+type ApiKey {
+  id: UUID!
+  name: String!
+  expiresAt: DateTime!
+  revokedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  role: Role!
+}
+
+type ApiKeyForRole {
+  id: UUID!
+  name: String!
+  expiresAt: DateTime!
+  revokedAt: DateTime
+}
+
+type ApiKeyToken {
+  token: String!
+}
+
+type AppConnection {
+  id: ID!
+  providerName: String!
+  name: String!
+  handle: String!
+  externalAccountId: String
+  logoUrl: String
+  scope: ConnectedAccountScope!
+  visibility: String! @deprecated
+  userWorkspaceId: String!
+  workspaceMemberId: String
+  providerType: String!
+  accessToken: String
+  scopes: [String!]!
+  authFailedAt: String
+  authFailedReason: String
+}
+
+type AppKeyValue {
+  key: String!
+  value: JSON
+  scope: AppKeyValueScope!
+}
+
+"""WORKSPACE entries are private to one workspace install of the application. SERVER entries are shared across every install: the value is always the claiming workspaceId and only that workspace can overwrite or delete the key."""
+enum AppKeyValueScope {
+  WORKSPACE
+  SERVER
+}
+
+type Application {
+  id: UUID!
+  name: String!
+  description: String
+  logoFileId: UUID
+  version: String
+  universalIdentifier: String!
+  packageJsonChecksum: String
+  packageJsonFileId: UUID
+  yarnLockChecksum: String
+  yarnLockFileId: UUID
+  availablePackages: JSON!
+  applicationRegistrationId: UUID
+  primaryPublicDomainId: UUID
+  canBeUninstalled: Boolean!
+  autoUpgrade: Boolean!
+  createdAt: DateTime!
+  requestedRoleId: UUID
+  settingsCustomTabFrontComponentId: UUID
+  healthCheckLogicFunctionId: UUID
+  runHealthCheckOnUserPreferences: Boolean!
+  defaultLogicFunctionRole: Role
+  agents: [Agent!]!
+  frontComponents: [FrontComponent!]!
+  commandMenuItems: [CommandMenuItem!]!
+  settingsMenuItems: [SettingsMenuItem!]
+  logicFunctions: [LogicFunction!]!
+  objects: [Object!]!
+  applicationVariables: [ApplicationVariable!]!
+  content: ApplicationContent
+  applicationRegistration: ApplicationRegistrationSummary
+  requestedIframeMediaPermissions: [IframeMediaPermission!]!
+  grantedIframeMediaPermissions: [IframeMediaPermission!]!
+  functionsBaseUrl: String
+  logoUrl: String
+  grantRoleId: UUID
+  defaultRoleId: String @deprecated
+  isUninstallBlockedByOtherWorkspaceInstallations: Boolean!
+  pendingPermissions: ApplicationPendingPermissions
+}
+
+type ApplicationAuthorization {
+  id: UUID!
+  applicationId: UUID!
+  workspaceId: UUID!
+  userId: UUID!
+  applicationName: String!
+  applicationLogoUrl: String
+  applicationUniversalIdentifier: String
+  marketplaceAppUniversalIdentifier: String
+  scopes: [String!]
+  lastAuthorizedAt: DateTime
+  lastUsedAt: DateTime!
+  createdAt: DateTime!
+}
+
+type ApplicationBillingPrice {
+  universalIdentifier: String!
+  label: String!
+  type: ApplicationBillingPriceType!
+  billingPeriod: ApplicationBillingPricePeriod!
+  amountCents: Int!
+  currency: ApplicationBillingPriceCurrency!
+  per: ApplicationBillingPriceUnit
+}
+
+enum ApplicationBillingPriceCurrency {
+  USD
+}
+
+enum ApplicationBillingPricePeriod {
+  MONTHLY
+}
+
+enum ApplicationBillingPriceType {
+  RECURRING
+}
+
+enum ApplicationBillingPriceUnit {
+  WORKSPACE_MEMBER
+  CONNECTED_ACCOUNT
+}
+
+type ApplicationCapabilityGrant {
+  id: UUID!
+  grantedCapabilities: [String!]!
+}
+
+type ApplicationConnectedAccountDTO {
+  id: UUID!
+  handle: String!
+  provider: String!
+  lastCredentialsRefreshedAt: DateTime
+  authFailedAt: DateTime
+  authFailedReason: String
+  archivedAt: DateTime
+  handleAliases: [String!]
+  scopes: [String!]
+  lastSignedInAt: DateTime
+  userWorkspaceId: UUID!
+  connectionProviderId: UUID
+  applicationId: UUID
+  name: String
+  scope: ConnectedAccountScope!
+  visibility: String! @deprecated
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  connectionParameters: PublicImapSmtpCaldavConnectionParameters
+  isOwnedByCurrentUser: Boolean! @deprecated
+}
+
+type ApplicationConnectedMemberCount {
+  applicationId: UUID!
+  connectedMemberCount: Int!
+}
+
+type ApplicationConnectionProvider {
+  id: UUID!
+  applicationId: String!
+  type: String!
+  name: String!
+  displayName: String!
+  scope: ConnectionProviderScope!
+  hasConnectionCheck: Boolean!
+  oauth: ApplicationConnectionProviderOAuthConfig
+  logoUrl: String
+}
+
+type ApplicationConnectionProviderOAuthConfig {
+  scopes: [String!]!
+  isClientCredentialsConfigured: Boolean!
+}
+
+type ApplicationContent {
+  objects: [ApplicationContentItem!]!
+  fields: [ApplicationContentItem!]!
+  indexes: [ApplicationContentItem!]!
+  views: [ApplicationContentItem!]!
+  viewFields: [ApplicationContentItem!]!
+  pageLayouts: [ApplicationContentItem!]!
+  pageLayoutTabs: [ApplicationContentItem!]!
+  navigationMenuItems: [ApplicationContentItem!]!
+  commandMenuItems: [ApplicationContentItem!]!
+  frontComponents: [ApplicationContentItem!]!
+  workflows: [ApplicationContentItem!]!
+  logicFunctions: [ApplicationContentItem!]!
+  agents: [ApplicationContentItem!]!
+  skills: [ApplicationContentItem!]!
+  roles: [ApplicationContentItem!]!
+  permissionFlags: [ApplicationContentItem!]!
+  connectionProviders: [ApplicationContentItem!]!
+  mcpServers: [ApplicationContentItem!]!
+  publicAssets: [ApplicationContentItem!]!
+  translations: [ApplicationContentItem!]!
+}
+
+type ApplicationContentItem {
+  universalIdentifier: String!
+  id: String
+  label: String!
+  icon: String
+  color: String
+  description: String
+  objectUniversalIdentifier: String
+  parentLabel: String
+  parentUniversalIdentifier: String
+  fieldUniversalIdentifier: String
+  tag: String
+  count: Int
+  position: Float
+  timeoutSeconds: Int
+}
+
+type ApplicationExport {
+  application: ApplicationExportApplication!
+  manifest: JSON!
+  coverage: [ApplicationExportCoverageEntry!]!
+  files: [ApplicationExportFile!]!
+}
+
+type ApplicationExportApplication {
+  universalIdentifier: String!
+  displayName: String!
+  sourceType: ApplicationRegistrationSourceType!
+}
+
+type ApplicationExportCoverageEntry {
+  metadataName: String!
+  universalIdentifier: String!
+  status: ApplicationExportCoverageStatus!
+  reason: String
+}
+
+enum ApplicationExportCoverageStatus {
+  EXPORTED
+  ENGINE_DERIVED
+  EXCLUDED
+  UNSUPPORTED
+  FOREIGN_OWNED
+}
+
+type ApplicationExportFile {
+  folder: String!
+  path: String!
+  """Base64 for public-asset files or when encoding is base64, otherwise UTF-8 text."""
+  content: String!
+  encoding: String
+}
+
+type ApplicationFile {
+  fileFolder: FileFolder!
+  path: String!
+  sha256: String
+}
+
+type ApplicationFileCompletionError {
+  fileId: UUID!
+  message: String!
+}
+
+type ApplicationFileUploadError {
+  fileFolder: FileFolder!
+  filePath: String!
+  message: String!
+}
+
+input ApplicationFileUploadRequestInput {
+  fileFolder: FileFolder!
+  filePath: String!
+  size: Int!
+}
+
+type ApplicationFileUploadTarget {
+  fileId: UUID!
+  fileFolder: FileFolder!
+  filePath: String!
+  uploadUrl: String!
+  contentType: String!
+  expiresAt: DateTime!
+}
+
+type ApplicationHealthCheckAction {
+  label: String!
+  location: String
+}
+
+type ApplicationHealthCheckResult {
+  status: ApplicationHealthStatus!
+  title: String
+  description: String
+  action: ApplicationHealthCheckAction
+}
+
+enum ApplicationHealthStatus {
+  OK
+  SUCCESS
+  INFO
+  WARNING
+  ERROR
+  NEUTRAL
+  UNKNOWN
+}
+
+type ApplicationMonitoring {
+  periodStart: DateTime!
+  periodEnd: DateTime!
+  bucketSizeInSeconds: Int!
+  lookbackInHours: Int!
+  runCount: Int!
+  failedRunCount: Int!
+  lifecycleFailureCount: Int!
+  rateLimitEventCount: Int!
+  creditsUsed: Float
+  activity: [ApplicationMonitoringActivityBucket!]!
+  lifecycle: [ApplicationMonitoringLifecycleBucket!]!
+  creditUsage: [ApplicationMonitoringCreditBucket!]
+  subscriptions: ApplicationMonitoringSubscriptions
+  issues: [ApplicationMonitoringIssue!]!
+  versions: [ApplicationMonitoringVersion!]!
+  functions: [ApplicationMonitoringFunction!]!
+}
+
+type ApplicationMonitoringActivityBucket {
+  bucketStart: DateTime!
+  errorCount: Int!
+  rateLimitedRequestCount: Int!
+  rateLimitedJobCount: Int!
+}
+
+type ApplicationMonitoringCreditBucket {
+  bucketStart: DateTime!
+  operationType: String!
+  operationLabel: String
+  creditsUsed: Float!
+}
+
+type ApplicationMonitoringFunction {
+  logicFunctionName: String!
+  runCount: Int!
+  failedRunCount: Int!
+  p95DurationMs: Float!
+}
+
+type ApplicationMonitoringIssue {
+  level: String!
+  source: String!
+  errorCode: String!
+  logicFunctionName: String!
+  versions: [String!]!
+  eventCount: Int!
+  affectedInstallCount: Int!
+  lastSeenAt: DateTime!
+}
+
+type ApplicationMonitoringLifecycleBucket {
+  bucketStart: DateTime!
+  installCount: Int!
+  upgradeCount: Int!
+  uninstallCount: Int!
+  failedCount: Int!
+}
+
+type ApplicationMonitoringSubscriptionPrice {
+  priceUniversalIdentifier: String!
+  label: String!
+  amountCents: Int!
+  per: ApplicationBillingPriceUnit
+  activeSubscriptionCount: Int!
+  trialingSubscriptionCount: Int!
+  billedQuantity: Int!
+  monthlyRecurringRevenueCents: Int!
+}
+
+type ApplicationMonitoringSubscriptions {
+  activeSubscriptionCount: Int!
+  trialingSubscriptionCount: Int!
+  monthlyRecurringRevenueCents: Int!
+  prices: [ApplicationMonitoringSubscriptionPrice!]!
+}
+
+type ApplicationMonitoringVersion {
+  version: String!
+  runCount: Int!
+  failedRunCount: Int!
+  activeInstallCount: Int!
+}
+
+type ApplicationPendingObjectRecordsPermissions {
+  canReadAllRecords: Boolean!
+  canCreateAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  objectMetadataId: UUID!
+  objectUniversalIdentifier: String!
+}
+
+type ApplicationPendingPermissions {
+  recordsPermissions: ApplicationPendingRecordsPermissions!
+  canUpdateAllSettings: Boolean!
+  canAccessAllTools: Boolean!
+  canAccessAllInboxChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated
+  permissionFlagUniversalIdentifiers: [String!]!
+}
+
+type ApplicationPendingRecordsPermissions {
+  canReadAllRecords: Boolean!
+  canCreateAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  objects: [ApplicationPendingObjectRecordsPermissions!]!
+}
+
+type ApplicationPreferences {
+  applicationId: UUID!
+  settingsMenuItems: [SettingsMenuItem!]!
+  variables: [UserApplicationVariableValue!]!
+  connectionProviders: [ApplicationConnectionProvider!]!
+}
+
+type ApplicationRegistration {
+  id: UUID!
+  universalIdentifier: String!
+  name: String!
+  oAuthClientId: String!
+  oAuthRedirectUris: [String!]!
+  oAuthScopes: [String!]!
+  ownerWorkspaceId: UUID
+  sourceType: ApplicationRegistrationSourceType!
+  sourcePackage: String
+  latestAvailableVersion: String
+  isListed: Boolean!
+  isPreInstalled: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isConfigured: Boolean!
+  logoUrl: String
+  galleryImagesUrls: [String!]!
+}
+
+enum ApplicationRegistrationSourceType {
+  NPM
+  TARBALL
+  LOCAL
+  OAUTH_ONLY
+  BUNDLED
+}
+
+type ApplicationRegistrationStats {
+  totalCreditsUsed: Float
+  creditsUsedBreakdown: [CreditUsedItem!]
+  activeInstalls: Int!
+  autoUpdateEnabled: Int!
+  suspendedInstalls: Int!
+  mostInstalledVersion: String
+  versionDistribution: [VersionDistributionEntry!]!
+}
+
+type ApplicationRegistrationSummary {
+  id: UUID!
+  latestAvailableVersion: String
+  sourceType: ApplicationRegistrationSourceType!
+  logoUrl: String
+}
+
+type ApplicationRegistrationVariable {
+  id: UUID!
+  key: String!
+  value: String
+  description: String!
+  isSecret: Boolean!
+  isRequired: Boolean!
+  isDeprecated: Boolean!
+  isFilled: Boolean!
+  type: String!
+  options: JSON
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ApplicationTokenPair {
+  applicationAccessToken: AuthToken!
+  applicationRefreshToken: AuthToken!
+}
+
+type ApplicationVariable {
+  id: UUID!
+  key: String!
+  value: String!
+  description: String!
+  label: String!
+  isSecret: Boolean!
+  isDeprecated: Boolean!
+  isRequired: Boolean!
+  type: String!
+  options: JSON
+  scope: ApplicationVariableScope!
+}
+
+enum ApplicationVariableScope {
+  WORKSPACE
+  USER
+}
+
+input AppMessageAttachmentInput {
+  fileId: UUID!
+  label: String!
+}
+
+input AppMessageFolderInput {
+  externalId: String!
+  name: String!
+  isSynced: Boolean
+}
+
+input AppMessageInput {
+  externalId: String!
+  threadExternalId: String!
+  subject: String
+  text: String!
+  receivedAt: DateTime!
+  isEdited: Boolean
+  participants: [AppMessageParticipantInput!]!
+  folderExternalIds: [String!]
+  attachments: [AppMessageAttachmentInput!]
+}
+
+input AppMessageParticipantInput {
+  role: MessageParticipantRole!
+  handle: String!
+  displayName: String
+  personId: UUID
+  workspaceMemberId: UUID
+}
+
+type ApprovedAccessDomain {
+  id: UUID!
+  domain: String!
+  isValidated: Boolean!
+  createdAt: DateTime!
+}
+
+input ArchiveInboxThreadInput {
+  threadId: UUID!
+  workspaceMemberIds: [UUID!]
+}
+
+type AuthBypassProviders {
+  google: Boolean!
+  password: Boolean!
+  microsoft: Boolean!
+}
+
+type AuthorizeApp {
+  redirectUrl: String!
+}
+
+type AuthProviders {
+  sso: [SSOIdentityProvider!]!
+  google: Boolean!
+  magicLink: Boolean!
+  password: Boolean!
+  microsoft: Boolean!
+}
+
+type AuthToken {
+  token: String!
+  expiresAt: DateTime!
+}
+
+type AuthTokenPair {
+  accessOrWorkspaceAgnosticToken: AuthToken!
+  refreshToken: AuthToken @deprecated
+}
+
+type AuthTokens {
+  tokens: AuthTokenPair!
+}
+
+type AutocompleteResult {
+  text: String!
+  placeId: String!
+}
+
+type AvailableWorkspace {
+  id: UUID!
+  displayName: String
+  loginToken: String
+  personalInviteToken: String
+  inviteHash: String @deprecated
+  workspaceUrls: WorkspaceUrls!
+  logo: String
+  sso: [SSOConnection!]!
+}
+
+type AvailableWorkspaces {
+  availableWorkspacesForSignIn: [AvailableWorkspace!]!
+  availableWorkspacesForSignUp: [AvailableWorkspace!]!
+}
+
+type AvailableWorkspacesAndAccessTokens {
+  tokens: AuthTokenPair!
+  availableWorkspaces: AvailableWorkspaces!
+}
+
+"""Which axes should display labels"""
+enum AxisNameDisplay {
+  NONE
+  X
+  Y
+  BOTH
+}
+
+type BarChartConfiguration {
+  configurationType: WidgetConfigurationType!
+  aggregateFieldMetadataId: UUID!
+  aggregateOperation: AggregateOperations!
+  primaryAxisGroupByFieldMetadataId: UUID!
+  primaryAxisGroupBySubFieldName: String
+  primaryAxisDateGranularity: ObjectRecordGroupByDateGranularity
+  primaryAxisOrderBy: GraphOrderBy
+  primaryAxisManualSortOrder: [String!]
+  secondaryAxisGroupByFieldMetadataId: UUID
+  secondaryAxisGroupBySubFieldName: String
+  secondaryAxisGroupByDateGranularity: ObjectRecordGroupByDateGranularity
+  secondaryAxisOrderBy: GraphOrderBy
+  secondaryAxisManualSortOrder: [String!]
+  omitNullValues: Boolean
+  splitMultiValueFields: Boolean
+  axisNameDisplay: AxisNameDisplay
+  displayDataLabel: Boolean
+  displayLegend: Boolean
+  numberFormat: ChartNumberFormat
+  rangeMin: Float
+  rangeMax: Float
+  description: String
+  color: String
+  filter: JSON
+  groupMode: BarChartGroupMode
+  layout: BarChartLayout!
+  isCumulative: Boolean
+  timezone: String
+  firstDayOfTheWeek: Int
+}
+
+type BarChartData {
+  data: [JSON!]!
+  indexBy: String!
+  keys: [String!]!
+  series: [BarChartSeries!]!
+  xAxisLabel: String!
+  yAxisLabel: String!
+  showLegend: Boolean!
+  showDataLabels: Boolean!
+  layout: BarChartLayout!
+  groupMode: BarChartGroupMode!
+  hasTooManyGroups: Boolean!
+  formattedToRawLookup: JSON!
+}
+
+input BarChartDataInput {
+  objectMetadataId: UUID!
+  widgetId: UUID
+  pageFilterValues: [PageFilterValueInput!]
+  configuration: JSON!
+}
+
+"""Display mode for bar charts with secondary grouping"""
+enum BarChartGroupMode {
+  STACKED
+  GROUPED
+}
+
+"""Layout orientation for bar charts"""
+enum BarChartLayout {
+  VERTICAL
+  HORIZONTAL
+}
+
+type BarChartSeries {
+  key: String!
+  label: String!
+}
+
+"""The `BigInt` scalar type represents non-fractional signed whole numeric values."""
+scalar BigInt
+
+type Billing {
+  isBillingEnabled: Boolean!
+  billingUrl: String
+  stripePublishableKey: String
+  trialPeriods: [BillingTrialPeriod!]!
+}
+
+type BillingApplicationConnectedAccountOwner {
+  billingSubscriptionItemId: UUID!
+  userWorkspaceId: UUID!
+  connectedAccountCount: Int!
+}
+
+type BillingCreditOneTimeTopUp {
+  status: BillingCreditOneTimeTopUpStatus!
+  """Stripe page where the customer completes a payment that needs their action"""
+  hostedInvoiceUrl: String
+}
+
+"""Where a one-time credit top-up stands"""
+enum BillingCreditOneTimeTopUpStatus {
+  PAID
+  PROCESSING
+  REQUIRES_ACTION
+}
+
+type BillingCustomer {
+  id: UUID!
+  hasPaymentMethod: Boolean
+  userCreditsFallback: UserCreditsFallback!
+  stripeCustomerEmail: String
+}
+
+type BillingEndTrialPeriod {
+  """Updated subscription status"""
+  status: SubscriptionStatus
+  """Boolean that confirms if a payment method was found"""
+  hasPaymentMethod: Boolean!
+  """Billing portal URL for payment method update (returned when no payment method exists)"""
+  billingPortalUrl: String
+  """Updated current billing subscription"""
+  currentBillingSubscription: BillingSubscription
+  """All billing subscriptions"""
+  billingSubscriptions: [BillingSubscription!]
+}
+
+type BillingEntitlement {
+  key: BillingEntitlementKey!
+  value: Boolean!
+}
+
+enum BillingEntitlementKey {
+  SSO
+  CUSTOM_DOMAIN
+  RLS
+  RECORD_SHARING
+  AUDIT_LOGS
+  USAGE_LIMIT
+  VALIDATION_RULES
+  CUSTOM_ROLES
+}
+
+type BillingLicensedProduct {
+  name: String!
+  description: String!
+  images: [String!]
+  metadata: BillingProductMetadata!
+  prices: [BillingPriceLicensed!]
+}
+
+type BillingPartnerCode {
+  partnerCode: String
+  isEditable: Boolean!
+}
+
+type BillingPaymentIntent {
+  clientSecret: String!
+  paymentIntentType: String!
+}
+
+type BillingPlan {
+  planKey: BillingPlanKey!
+  isSellable: Boolean!
+  isCheckoutDefault: Boolean!
+  upgradePlanKeys: [BillingPlanKey!]!
+  downgradePlanKeys: [BillingPlanKey!]!
+  baseProducts: [BillingLicensedProduct!]!
+  resourceCreditProducts: [BillingLicensedProduct!]!
+}
+
+"""The different billing plans available"""
+enum BillingPlanKey {
+  PRO
+  ENTERPRISE
+  PRO_V2
+  ORGANIZATION_V2
+}
+
+type BillingPriceLicensed {
+  recurringInterval: SubscriptionInterval!
+  unitAmount: Float!
+  stripePriceId: String!
+  creditAmount: Float
+  isSellable: Boolean!
+}
+
+type BillingProduct {
+  name: String!
+  description: String!
+  images: [String!]
+  metadata: BillingProductMetadata!
+}
+
+"""The different billing products available"""
+enum BillingProductKey {
+  BASE_PRODUCT
+  RESOURCE_CREDIT
+  APPLICATION
+}
+
+type BillingProductMetadata {
+  planKey: BillingPlanKey
+  productKey: BillingProductKey!
+  isLegacy: String
+}
+
+type BillingResourceCreditUsage {
+  productKey: BillingProductKey!
+  periodStart: DateTime!
+  periodEnd: DateTime!
+  workspaceCreditsUsed: Float!
+  userCreditsUsed: Float!
+  workspaceCreditsGranted: Float!
+  workspaceCreditsGrantedForSeats: Float!
+  workspaceCreditsSeats: Int!
+  workspaceCreditsExtraGranted: Float!
+  workspaceCreditsTotalGranted: Float!
+  unitPriceCents: Float!
+}
+
+type BillingSession {
+  url: String
+}
+
+type BillingSubscription {
+  id: UUID!
+  status: SubscriptionStatus!
+  interval: SubscriptionInterval
+  billingSubscriptionItems: [BillingSubscriptionItem!]
+  cancelAtPeriodEnd: Boolean
+  currency: String
+  currentPeriodEnd: DateTime
+  metadata: JSON!
+  phases: [BillingSubscriptionSchedulePhase!]!
+  cancelAt: DateTime
+  collectionMethod: BillingSubscriptionCollectionMethod
+  hasUserCredits: Boolean
+}
+
+enum BillingSubscriptionCollectionMethod {
+  CHARGE_AUTOMATICALLY
+  SEND_INVOICE
+}
+
+type BillingSubscriptionItem {
+  id: UUID!
+  hasReachedCurrentPeriodCap: Boolean!
+  quantity: Float
+  stripePriceId: String!
+  unitAmount: Float
+  creditAmount: Float
+  billingProduct: BillingProduct!
+  applicationName: String
+  applicationLogoUrl: String
+  applicationPricePer: ApplicationBillingPriceUnit
+}
+
+type BillingSubscriptionSchedulePhase {
+  start_date: Float!
+  end_date: Float!
+  items: [BillingSubscriptionSchedulePhaseItem!]!
+}
+
+type BillingSubscriptionSchedulePhaseItem {
+  price: String!
+  quantity: Float
+}
+
+type BillingTrialPeriod {
+  duration: Float!
+  isCreditCardRequired: Boolean!
+}
+
+type BillingUpdate {
+  """Current billing subscription"""
+  currentBillingSubscription: BillingSubscription!
+  """All billing subscriptions"""
+  billingSubscriptions: [BillingSubscription!]!
+}
+
+"""The `Boolean` scalar type represents `true` or `false`."""
+scalar Boolean
+
+input BooleanFieldComparison {
+  is: Boolean
+  isNot: Boolean
+}
+
+type CalendarChannel {
+  id: UUID!
+  handle: String!
+  syncStatus: CalendarChannelSyncStatus!
+  syncStage: CalendarChannelSyncStage!
+  visibility: CalendarChannelVisibility!
+  isContactAutoCreationEnabled: Boolean!
+  contactAutoCreationPolicy: CalendarChannelContactAutoCreationPolicy!
+  excludePrivateEvents: Boolean!
+  isSyncEnabled: Boolean!
+  syncedAt: DateTime
+  syncStageStartedAt: DateTime
+  throttleFailureCount: Float!
+  connectedAccountId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  connectedAccount: ConnectedAccountPublicDTO
+}
+
+enum CalendarChannelContactAutoCreationPolicy {
+  AS_PARTICIPANT_AND_ORGANIZER
+  AS_PARTICIPANT
+  AS_ORGANIZER
+  NONE
+}
+
+enum CalendarChannelSyncStage {
+  PENDING_CONFIGURATION
+  CALENDAR_EVENT_LIST_FETCH_PENDING
+  CALENDAR_EVENT_LIST_FETCH_SCHEDULED
+  CALENDAR_EVENT_LIST_FETCH_ONGOING
+  CALENDAR_EVENTS_IMPORT_PENDING
+  CALENDAR_EVENTS_IMPORT_SCHEDULED
+  CALENDAR_EVENTS_IMPORT_ONGOING
+  FAILED
+}
+
+enum CalendarChannelSyncStatus {
+  NOT_SYNCED
+  ONGOING
+  ACTIVE
+  FAILED_INSUFFICIENT_PERMISSIONS
+  FAILED_UNKNOWN
+}
+
+enum CalendarChannelVisibility {
+  NONE
+  METADATA
+  SHARE_EVERYTHING
+}
+
+type CalendarConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+enum CalendarEventRecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+input CalendarEventRecurrenceInput {
+  frequency: CalendarEventRecurrenceFrequency!
+  interval: Int
+  daysOfWeek: [CalendarEventRecurrenceWeekday!]
+  endDate: String
+  endOccurrenceCount: Int
+}
+
+enum CalendarEventRecurrenceWeekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+type CallRecordingSummaryConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type CallRecordingTranscriptConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type CampaignAudiencePreviewDTO {
+  totalMembers: Int!
+  withoutEmail: Int!
+  duplicateEmails: Int!
+  hardSuppressed: Int!
+  globallyUnsubscribed: Int!
+  topicUnsubscribed: Int!
+  trackingRefused: Int!
+  sendable: Int!
+}
+
+input CancelMessageCampaignInput {
+  campaignId: String!
+}
+
+type CancelMessageCampaignOutputDTO {
+  campaignId: String!
+  canceledMessageCount: Int!
+}
+
+type Captcha {
+  provider: CaptchaDriverType
+  siteKey: String
+}
+
+enum CaptchaDriverType {
+  GOOGLE_RECAPTCHA
+  TURNSTILE
+}
+
+type ChannelSyncSuccess {
+  success: Boolean!
+}
+
+type ChannelVisibilityBypassingRoles {
+  isAdminRoleIncluded: Boolean!
+  otherRoleCount: Int!
+}
+
+"""Format used to display the chart value"""
+enum ChartNumberFormat {
+  SHORT
+  FULL
+}
+
+type ChatConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type ChatStreamCatchupChunks {
+  chunks: [JSON!]!
+  maxSeq: Int!
+  error: ChatStreamError
+}
+
+type ChatStreamError {
+  code: String!
+  message: String!
+}
+
+type ChatThreadsConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type CheckUserExist {
+  exists: Boolean!
+  availableWorkspacesCount: Float!
+  isEmailVerified: Boolean!
+}
+
+type ClaimableApplicationRegistration {
+  id: String!
+  universalIdentifier: String!
+  name: String!
+  sourcePackage: String
+  logoUrl: String
+  description: String
+  author: String
+  isOwned: Boolean!
+}
+
+type ClientAiEvaluationModelConfig {
+  modelId: String!
+  label: String!
+  description: String
+  providerLabel: String
+  isAvailable: Boolean!
+  supportedQuestionTypes: [String!]!
+  maxCriteriaPerQuestion: Float
+  maxScoreLevels: Float
+  medianLatencyMs: Float
+  inputCostPerMillionTokens: Float
+  outputCostPerMillionTokens: Float
+  isDeprecated: Boolean
+  dataResidency: String
+  zeroDataRetention: Boolean
+}
+
+type ClientAiModelConfig {
+  modelId: String!
+  label: String!
+  modelFamily: ModelFamily
+  modelFamilyLabel: String
+  sdkPackage: String
+  inputCostPerMillionTokens: Float
+  outputCostPerMillionTokens: Float
+  nativeCapabilities: NativeModelCapabilities
+  isDeprecated: Boolean
+  providerName: String
+  providerLabel: String
+  contextWindowTokens: Float
+  maxOutputTokens: Float
+  dataResidency: String
+  zeroDataRetention: Boolean
+  intelligenceIndex: Float
+  outputTokensPerSecond: Float
+  costPerTask: Float
+  efforts: [String!]
+  effort: String
+  isBenchmarkInherited: Boolean
+}
+
+type ClientAiModelTierConfig {
+  tier: AiModelTier!
+  modelId: String!
+  requiredDataResidencyRegion: String
+  isZeroDataRetentionRequired: Boolean!
+}
+
+type ClientConfig {
+  appVersion: String
+  authProviders: AuthProviders!
+  billing: Billing!
+  aiModels: [ClientAiModelConfig!]!
+  aiEvaluationModels: [ClientAiEvaluationModelConfig!]!
+  aiModelTiers: [ClientAiModelTierConfig!]!
+  signInPrefilled: Boolean!
+  isMultiWorkspaceEnabled: Boolean!
+  isEmailVerificationRequired: Boolean!
+  defaultSubdomain: String
+  frontDomain: String!
+  serverUrl: String!
+  publicFunctionDomain: String
+  analyticsEnabled: Boolean!
+  support: Support!
+  isAttachmentPreviewEnabled: Boolean!
+  sentry: Sentry!
+  captcha: Captcha!
+  api: ApiConfig!
+  canManageFeatureFlags: Boolean!
+  publicFeatureFlags: [PublicFeatureFlag!]!
+  isCookieSessionEnabled: Boolean!
+  isMicrosoftMessagingEnabled: Boolean!
+  isMicrosoftCalendarEnabled: Boolean!
+  isGoogleMessagingEnabled: Boolean!
+  isGoogleCalendarEnabled: Boolean!
+  isConfigVariablesInDbEnabled: Boolean!
+  isImapSmtpCaldavEnabled: Boolean!
+  isEmailingDomainInDemoMode: Boolean!
+  allowRequestsToTwentyIcons: Boolean!
+  calendarBookingPageId: String
+  isCompanyEnrichmentEnabled: Boolean!
+  isCloudflareIntegrationEnabled: Boolean!
+  isClickHouseConfigured: Boolean!
+  isWorkspaceSchemaDDLLocked: Boolean!
+  isOnboardingAiChatEnabled: Boolean!
+  enterpriseInstanceType: String!
+  maintenance: ClientConfigMaintenanceMode
+  webPushVapidPublicKey: String!
+}
+
+type ClientConfigMaintenanceMode {
+  startAt: DateTime!
+  endAt: DateTime!
+  link: String
+}
+
+type CollectionHash {
+  collectionName: AllMetadataName!
+  hash: String!
+}
+
+type CommandMenuItem {
+  id: UUID!
+  workflowVersionId: UUID
+  coreWorkflowVersionId: UUID
+  frontComponentId: UUID
+  frontComponent: FrontComponent
+  engineComponentKey: EngineComponentKey!
+  label: String!
+  icon: String
+  shortLabel: String
+  position: Float!
+  isPinned: Boolean!
+  availabilityType: CommandMenuItemAvailabilityType!
+  payload: CommandMenuItemPayload
+  hotKeys: [String!]
+  conditionalAvailabilityExpression: String @deprecated
+  conditionalPinnedExpression: String @deprecated
+  conditionalAvailability: JSON
+  conditionalPinned: JSON
+  availabilityObjectMetadataId: UUID
+  availabilityNativePageKey: String
+  availabilityCoreObjectName: String @deprecated
+  navigationTargetObjectMetadataId: UUID
+  pageLayoutId: UUID
+  universalIdentifier: UUID
+  applicationId: UUID
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum CommandMenuItemAvailabilityType {
+  GLOBAL
+  GLOBAL_OBJECT_CONTEXT
+  RECORD_SELECTION
+  FALLBACK
+}
+
+union CommandMenuItemPayload = PathCommandMenuItemPayload | ObjectMetadataCommandMenuItemPayload
+
+type CompiledEmailDocumentHtml {
+  html: String!
+}
+
+type CompleteApplicationFileUploadsResult {
+  files: [File!]!
+  errors: [ApplicationFileCompletionError!]!
+}
+
+input ConnectApplicationWithApiKeyInput {
+  applicationId: UUID!
+  providerName: String!
+  apiKey: String!
+  reconnectingConnectedAccountId: UUID
+}
+
+type ConnectedAccountPublicDTO {
+  id: UUID!
+  handle: String!
+  provider: String!
+  lastCredentialsRefreshedAt: DateTime
+  authFailedAt: DateTime
+  authFailedReason: String
+  archivedAt: DateTime
+  handleAliases: [String!]
+  scopes: [String!]
+  lastSignedInAt: DateTime
+  userWorkspaceId: UUID!
+  connectionProviderId: UUID
+  applicationId: UUID
+  name: String
+  scope: ConnectedAccountScope!
+  visibility: String! @deprecated
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  connectionParameters: PublicImapSmtpCaldavConnectionParameters
+}
+
+enum ConnectedAccountScope {
+  USER
+  WORKSPACE
+}
+
+type ConnectedImapSmtpCaldavAccount {
+  id: UUID!
+  handle: String!
+  provider: String!
+  userWorkspaceId: UUID!
+  connectionParameters: ImapSmtpCaldavPublicConnectionParameters
+}
+
+type ConnectionCheckResult {
+  connectedAccountId: UUID!
+  result: ApplicationHealthCheckResult!
+}
+
+"""Cursor for paging through collections"""
+scalar ConnectionCursor
+
+input ConnectionParametersInput {
+  host: String!
+  port: Float!
+  username: String
+  password: String
+  connectionSecurity: EmailConnectionSecurity
+}
+
+enum ConnectionProviderScope {
+  WORKSPACE
+  USER
+}
+
+input CreateAgentChatChannelInput {
+  name: String!
+  icon: String
+  color: String
+  roleIds: [UUID!]! = []
+}
+
+input CreateAgentInput {
+  name: String
+  label: String!
+  icon: String
+  avatarColor: String
+  avatarShape: String
+  avatarFace: String
+  description: String
+  prompt: String!
+  modelId: String!
+  roleId: UUID
+  responseFormat: JSON
+  modelConfiguration: JSON
+  triggers: [JSON!]
+  isPrivate: Boolean
+}
+
+input CreateApiKeyInput {
+  name: String!
+  expiresAt: String!
+  revokedAt: String
+  roleId: UUID!
+}
+
+type CreateApplicationFileUploadsResult {
+  targets: [ApplicationFileUploadTarget!]!
+  errors: [ApplicationFileUploadError!]!
+}
+
+type CreateApplicationRegistration {
+  applicationRegistration: ApplicationRegistration!
+  clientSecret: String!
+}
+
+input CreateApplicationRegistrationInput {
+  name: String!
+  universalIdentifier: String
+  oAuthRedirectUris: [String!]
+  oAuthScopes: [String!]
+}
+
+input CreateAppMessageChannelInput {
+  connectedAccountId: UUID!
+  handle: String!
+  displayName: String
+  visibility: MessageChannelVisibility!
+  participantHandleFieldUniversalIdentifier: UUID
+  messagingProviderUniversalIdentifier: UUID
+}
+
+input CreateApprovedAccessDomainInput {
+  domain: String!
+  email: String!
+}
+
+input CreateCalendarEventInput {
+  connectedAccountId: String!
+  title: String!
+  description: String
+  location: String
+  startsAt: String!
+  endsAt: String!
+  isFullDay: Boolean
+  timeZone: String
+  attendees: String
+  sendInvitations: Boolean
+  addConferencing: Boolean
+  recurrence: CalendarEventRecurrenceInput
+}
+
+type CreateCalendarEventOutput {
+  success: Boolean!
+  iCalUid: String
+  calendarEventId: String
+  conferenceLink: String
+  error: String
+}
+
+input CreateCommandMenuItemInput {
+  workflowVersionId: UUID
+  coreWorkflowVersionId: UUID
+  frontComponentId: UUID
+  engineComponentKey: EngineComponentKey!
+  label: String!
+  icon: String
+  shortLabel: String
+  position: Float
+  isPinned: Boolean
+  availabilityType: CommandMenuItemAvailabilityType
+  hotKeys: [String!]
+  conditionalAvailabilityExpression: String
+  conditionalPinnedExpression: String
+  availabilityObjectMetadataId: UUID
+  availabilityNativePageKey: String
+  availabilityCoreObjectName: String @deprecated
+  payload: JSON
+  navigationTargetObjectMetadataId: UUID
+  pageLayoutId: UUID
+}
+
+input CreateEmailGroupChannelInput {
+  handle: String!
+  displayName: String
+}
+
+type CreateEmailGroupChannelOutput {
+  messageChannel: MessageChannel!
+  forwardingAddress: String!
+}
+
+input CreateEmailingDomainInput {
+  domain: String!
+}
+
+input CreateFieldInput {
+  type: FieldMetadataType!
+  name: String!
+  label: String!
+  description: String
+  icon: String
+  isActive: Boolean
+  isSystem: Boolean
+  isUIEditable: Boolean
+  isUIReadOnly: Boolean
+  isNullable: Boolean
+  isUnique: Boolean
+  isSearchable: Boolean
+  isAuditLogged: Boolean
+  defaultValue: JSON
+  options: JSON
+  settings: JSON
+  formula: JSON
+  objectMetadataId: UUID!
+  isLabelSyncedWithName: Boolean
+  isRemoteCreation: Boolean
+  relationCreationPayload: JSON
+  morphRelationsCreationPayload: [JSON!]
+}
+
+input CreateFrontComponentInput {
+  id: UUID
+  name: String!
+  description: String
+  sourceComponentPath: String!
+  builtComponentPath: String!
+  componentName: String!
+  builtComponentChecksum: String!
+}
+
+input CreateIndexFieldInput {
+  fieldMetadataId: UUID!
+  subFieldName: String
+}
+
+input CreateIndexInput {
+  objectMetadataId: UUID!
+  fields: [CreateIndexFieldInput!]!
+  indexType: IndexType! = BTREE
+}
+
+input CreateLogicFunctionFromSourceInput {
+  id: UUID
+  universalIdentifier: UUID
+  name: String!
+  description: String
+  timeoutSeconds: Float
+  source: JSON
+  cronTriggerSettings: JSON
+  databaseEventTriggerSettings: JSON
+  httpRouteTriggerSettings: JSON
+  serverRouteTriggerSettings: JSON
+  toolTriggerSettings: JSON
+  workflowActionTriggerSettings: JSON
+}
+
+input CreateMcpServerInput {
+  id: UUID
+  name: String!
+  label: String!
+  url: String!
+  connectionProviderId: UUID
+  isActive: Boolean
+  signInScope: ConnectionProviderScope
+}
+
+input CreateMessageSuppressionInput {
+  emailAddress: String!
+  unsubscribeTopicId: UUID
+}
+
+input CreateNavigationMenuItemInput {
+  id: UUID
+  userWorkspaceId: UUID
+  targetRecordId: UUID
+  targetObjectMetadataId: UUID
+  viewId: UUID
+  type: NavigationMenuItemType!
+  name: String
+  link: String
+  nativePageKey: String
+  builtInSectionKey: String
+  visibleItemLimit: Int
+  conditionalAvailability: JSON
+  icon: String
+  color: String
+  parentId: UUID
+  folderId: UUID @deprecated
+  pageLayoutId: UUID
+  inboxChannelId: UUID
+  agentChatChannelId: UUID
+  workflowId: UUID
+  agentId: UUID
+  position: Float
+}
+
+input CreateObjectInput {
+  nameSingular: String!
+  namePlural: String!
+  labelSingular: String!
+  labelPlural: String!
+  description: String
+  icon: String
+  shortcut: String
+  color: String
+  skipNameField: Boolean
+  isRemote: Boolean
+  primaryKeyColumnType: String
+  primaryKeyFieldMetadataSettings: JSON
+  isLabelSyncedWithName: Boolean
+}
+
+input CreateOneFieldMetadataInput {
+  """The record to create"""
+  field: CreateFieldInput!
+}
+
+input CreateOneIndexInput {
+  """The custom index to create"""
+  index: CreateIndexInput!
+}
+
+input CreateOneObjectInput {
+  """The object to create"""
+  object: CreateObjectInput!
+}
+
+input CreatePageLayoutInput {
+  name: String!
+  type: PageLayoutType = RECORD_PAGE
+  objectMetadataId: UUID
+}
+
+input CreatePageLayoutTabInput {
+  title: String!
+  position: Float
+  pageLayoutId: UUID!
+  layoutMode: PageLayoutTabLayoutMode = GRID
+  conditionalAvailability: JSON
+}
+
+input CreatePageLayoutWidgetInput {
+  pageLayoutTabId: UUID!
+  title: String!
+  type: WidgetType!
+  objectMetadataId: UUID
+  position: JSON
+  configuration: JSON!
+  conditionalAvailability: JSON
+}
+
+input CreateRecordExportInput {
+  objectMetadataId: UUID!
+  fieldMetadataIds: [UUID!]!
+  filter: JSON
+  orderBy: JSON
+}
+
+input CreateRelatedRecordPathInput {
+  objectMetadataId: UUID
+  firstFieldMetadataId: UUID
+  secondFieldMetadataId: UUID
+  thirdFieldMetadataId: UUID
+  isInherent: Boolean
+}
+
+input CreateRoleInput {
+  id: String
+  label: String!
+  description: String
+  icon: String
+  canUpdateAllSettings: Boolean
+  canAccessAllTools: Boolean
+  canAccessAllInboxChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated
+  canReadAllObjectRecords: Boolean
+  canUpdateAllObjectRecords: Boolean
+  canSoftDeleteAllObjectRecords: Boolean
+  canDestroyAllObjectRecords: Boolean
+  canBeAssignedToUsers: Boolean
+  canBeAssignedToAgents: Boolean
+  canBeAssignedToApiKeys: Boolean
+}
+
+input CreateSkillInput {
+  id: UUID
+  name: String!
+  label: String!
+  icon: String
+  description: String
+  content: String!
+}
+
+input CreateUnsubscribeTopicInput {
+  name: String!
+  description: String
+  visibility: UnsubscribeTopicVisibility
+}
+
+input CreateUsageLimitInput {
+  resourceType: UsageResourceType!
+  operationType: UsageOperationType!
+  spenderType: String!
+  spenderId: String
+  limitKind: String!
+  periodCount: Int!
+  periodUnit: String!
+  unit: UsageUnit!
+  limitValue: BigInt!
+  burstValue: BigInt
+}
+
+input CreateValidationRuleInput {
+  objectMetadataId: UUID!
+  errorFieldMetadataId: UUID
+  name: String!
+  description: String
+  icon: String
+  expression: String!
+  message: String!
+  isActive: Boolean
+}
+
+input CreateViewFieldGroupInput {
+  id: UUID
+  name: String!
+  viewId: UUID!
+  position: Float = 0
+  isVisible: Boolean = true
+  isCollapsedByDefault: Boolean = false
+}
+
+input CreateViewFieldInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  viewId: UUID!
+  isVisible: Boolean = true
+  isCanonical: Boolean = true
+  size: Float = 0
+  position: Float = 0
+  aggregateOperation: AggregateOperations
+  viewFieldGroupId: UUID
+  relationTargetFieldMetadataId: UUID
+  relationScope: ViewFieldRelationScopeInput
+  label: String
+  conditionalAvailability: JSON
+}
+
+input CreateViewFilterGroupInput {
+  id: UUID
+  parentViewFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator = AND
+  positionInViewFilterGroup: Float
+  viewId: UUID!
+}
+
+input CreateViewFilterInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  operand: ViewFilterOperand
+  value: JSON!
+  viewFilterGroupId: UUID
+  positionInViewFilterGroup: Float
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  viewId: UUID!
+}
+
+input CreateViewGroupInput {
+  id: UUID
+  isVisible: Boolean = true
+  fieldValue: String!
+  position: Float = 0
+  viewId: UUID!
+}
+
+input CreateViewInput {
+  id: UUID
+  name: String!
+  objectMetadataId: UUID!
+  type: ViewType = TABLE
+  key: ViewKey
+  icon: String!
+  position: Float = 0
+  isCompact: Boolean
+  shouldHideEmptyGroups: Boolean = false
+  shouldDisplayGroupsAsTabs: Boolean = false
+  kanbanColumnWidth: Int
+  groupLoadLimit: Int = 8
+  """Deprecated: Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."""
+  openRecordIn: ViewOpenRecordIn = SIDE_PANEL
+  kanbanAggregateOperation: AggregateOperations
+  kanbanAggregateOperationFieldMetadataId: UUID
+  anyFieldFilterValue: String
+  presetFilter: ViewPresetFilter
+  calendarLayout: ViewCalendarLayout
+  calendarFieldMetadataId: UUID
+  calendarEndFieldMetadataId: UUID
+  listPinnedFieldMetadataId: UUID
+  mainGroupByFieldMetadataId: UUID
+  isPrivate: Boolean
+}
+
+input CreateViewSortInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  direction: ViewSortDirection = ASC
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  viewId: UUID!
+}
+
+input CreateWebhookInput {
+  id: UUID
+  targetUrl: String!
+  operations: [String!]!
+  description: String
+  secret: String
+  roleId: UUID!
+}
+
+type CreditUsedItem {
+  resource: UsageResourceType
+  operation: UsageOperationType
+  label: String
+  icon: String
+  creditsUsed: Float!
+}
+
+input CursorPaging {
+  """Paginate before opaque cursor"""
+  before: ConnectionCursor
+  """Paginate after opaque cursor"""
+  after: ConnectionCursor
+  """Paginate first"""
+  first: Int
+  """Paginate last"""
+  last: Int
+}
+
+"""Database Event Action"""
+enum DatabaseEventAction {
+  CREATED
+  UPDATED
+  DELETED
+  DESTROYED
+  RESTORED
+  UPSERTED
+}
+
+"""A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format."""
+scalar DateTime
+
+input DeleteApprovedAccessDomainInput {
+  id: UUID!
+}
+
+type DeletedWorkspaceMember {
+  id: UUID!
+  name: FullName!
+  userEmail: String!
+  avatarUrl: String
+  userWorkspaceId: UUID
+}
+
+input DeleteOneFieldInput {
+  """The id of the field to delete."""
+  id: UUID!
+}
+
+input DeleteOneIndexInput {
+  """The id of the custom index to delete."""
+  id: UUID!
+}
+
+input DeleteOneObjectInput {
+  """The id of the record to delete."""
+  id: UUID!
+}
+
+type DeleteSso {
+  identityProviderId: UUID!
+}
+
+input DeleteSsoInput {
+  identityProviderId: UUID!
+}
+
+type DeleteTwoFactorAuthenticationMethod {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+}
+
+input DeleteViewFieldGroupInput {
+  """The id of the view field group to delete."""
+  id: UUID!
+}
+
+input DeleteViewFieldInput {
+  """The id of the view field to delete."""
+  id: UUID!
+}
+
+input DeleteViewFilterInput {
+  """The id of the view filter to delete."""
+  id: UUID!
+}
+
+input DeleteViewGroupInput {
+  """The id of the view group to delete."""
+  id: UUID!
+}
+
+input DeleteViewSortInput {
+  """The id of the view sort to delete."""
+  id: UUID!
+}
+
+input DestroyViewFieldGroupInput {
+  """The id of the view field group to destroy."""
+  id: UUID!
+}
+
+input DestroyViewFieldInput {
+  """The id of the view field to destroy."""
+  id: UUID!
+}
+
+input DestroyViewFilterInput {
+  """The id of the view filter to destroy."""
+  id: UUID!
+}
+
+input DestroyViewGroupInput {
+  """The id of the view group to destroy."""
+  id: UUID!
+}
+
+input DestroyViewSortInput {
+  """The id of the view sort to destroy."""
+  id: UUID!
+}
+
+type DevelopmentApplication {
+  id: String!
+  universalIdentifier: String!
+}
+
+type DomainRecord {
+  validationType: String!
+  type: String!
+  status: String!
+  key: String!
+  value: String!
+}
+
+type DomainValidRecords {
+  id: UUID!
+  domain: String!
+  records: [DomainRecord!]!
+  isCustomDomainEnabled: Boolean
+}
+
+type DuplicatedDashboard {
+  id: UUID!
+  title: String
+  pageLayoutId: UUID
+  position: Float!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type DuplicatedMessageList {
+  id: UUID!
+  name: String
+  description: String
+  position: Float!
+  memberCount: Float!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type EditSso {
+  id: UUID!
+  type: IdentityProviderType!
+  issuer: String!
+  name: String!
+  status: SSOIdentityProviderStatus!
+}
+
+input EditSsoInput {
+  id: UUID!
+  status: SSOIdentityProviderStatus!
+}
+
+input EmailAccountConnectionParameters {
+  name: String
+  IMAP: ConnectionParametersInput
+  SMTP: ConnectionParametersInput
+  CALDAV: ConnectionParametersInput
+}
+
+enum EmailConnectionSecurity {
+  NONE
+  STARTTLS
+  SSL_TLS
+}
+
+type EmailingDomain {
+  id: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  domain: String!
+  status: EmailingDomainStatus!
+  tenantStatus: EmailingDomainTenantStatus!
+  unsubscribeHostnameStatus: UnsubscribeHostnameStatus
+  verificationRecords: [VerificationRecord!]
+  verifiedAt: DateTime
+}
+
+enum EmailingDomainStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  TEMPORARY_FAILURE
+}
+
+enum EmailingDomainTenantStatus {
+  ACTIVE
+  PAUSED
+  SANDBOX
+}
+
+type EmailPasswordResetLink {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+}
+
+type EmailsConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type EmailThreadConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+input EmitAppEventInput {
+  event: String
+  eventUniversalIdentifier: String
+  id: String
+  properties: JSON
+}
+
+type EmitAppEventOutput {
+  id: String!
+  occurredAt: String!
+}
+
+enum EngineComponentKey {
+  NAVIGATE_TO_NEXT_RECORD
+  NAVIGATE_TO_PREVIOUS_RECORD
+  CREATE_NEW_RECORD
+  DELETE_RECORDS
+  RESTORE_RECORDS
+  DESTROY_RECORDS
+  ADD_TO_FAVORITES
+  REMOVE_FROM_FAVORITES
+  EXPORT_RECORDS
+  UPDATE_MULTIPLE_RECORDS
+  MERGE_MULTIPLE_RECORDS
+  MERGE_WITH_RECORD
+  IMPORT_RECORDS
+  EXPORT_VIEW
+  SEE_DELETED_RECORDS
+  CREATE_NEW_VIEW
+  HIDE_DELETED_RECORDS
+  EDIT_RECORD_PAGE_LAYOUT
+  EDIT_DASHBOARD_LAYOUT
+  SAVE_DASHBOARD_LAYOUT
+  CANCEL_DASHBOARD_LAYOUT
+  DUPLICATE_DASHBOARD
+  DUPLICATE_MESSAGE_LIST
+  ADD_TO_MESSAGE_LIST
+  ADD_VIEW_TO_MESSAGE_LIST
+  ACTIVATE_WORKFLOW
+  DEACTIVATE_WORKFLOW
+  DISCARD_DRAFT_WORKFLOW
+  TEST_WORKFLOW
+  SEE_ACTIVE_VERSION_WORKFLOW
+  SEE_RUNS_WORKFLOW
+  SEE_VERSIONS_WORKFLOW
+  ADD_NODE_WORKFLOW
+  TIDY_UP_WORKFLOW
+  DUPLICATE_WORKFLOW
+  TOGGLE_WORKFLOW_VISIBILITY
+  SEE_WORKFLOW_WORKFLOW_RUN
+  STOP_WORKFLOW_RUN
+  RETRY_WORKFLOW_RUN
+  SEE_RUNS_WORKFLOW_VERSION
+  SEE_WORKFLOW_WORKFLOW_VERSION
+  USE_AS_DRAFT_WORKFLOW_VERSION
+  SEE_VERSIONS_WORKFLOW_VERSION
+  SEARCH_RECORDS
+  SEARCH_RECORDS_FALLBACK
+  ASK_AI
+  VIEW_PREVIOUS_AI_CHATS
+  NEW_AI_CHAT
+  SHARE_RECORD
+  MARK_AI_CHAT_AS_READ
+  MARK_AI_CHAT_AS_UNREAD
+  MARK_AI_CHAT_AS_DONE
+  REOPEN_AI_CHAT
+  SNOOZE_AI_CHAT
+  SUBSCRIBE_TO_AI_CHAT
+  UNSUBSCRIBE_FROM_AI_CHAT
+  ASSIGN_AI_CHAT
+  MANAGE_AI_CHAT_PARTICIPANTS
+  MOVE_AI_CHAT_TO_CHANNEL
+  LINK_AI_CHAT_TO_RECORDS
+  NAVIGATION
+  TRIGGER_WORKFLOW_VERSION
+  FRONT_COMPONENT_RENDERER
+  REPLY_TO_EMAIL_THREAD
+  COMPOSE_EMAIL
+  COMPOSE_CAMPAIGN
+  SEND_MESSAGE_CAMPAIGN
+  SEND_MESSAGE_CAMPAIGN_TEST
+  CANCEL_MESSAGE_CAMPAIGN
+  DUPLICATE_MESSAGE_CAMPAIGN
+  EMAIL_BLOCK_SETTINGS
+  EMAIL_PAGE_STYLE
+  GO_TO_PEOPLE
+  GO_TO_COMPANIES
+  GO_TO_DASHBOARDS
+  GO_TO_OPPORTUNITIES
+  GO_TO_SETTINGS
+  GO_TO_TASKS
+  GO_TO_NOTES
+  GO_TO_WORKFLOWS
+  GO_TO_RUNS
+  DELETE_SINGLE_RECORD
+  DELETE_MULTIPLE_RECORDS
+  RESTORE_SINGLE_RECORD
+  RESTORE_MULTIPLE_RECORDS
+  DESTROY_SINGLE_RECORD
+  DESTROY_MULTIPLE_RECORDS
+}
+
+type EnqueuedJob {
+  jobId: String!
+  sizeBytes: Int!
+  scheduledAt: Float!
+}
+
+input EnqueueJobInput {
+  logicFunctionUniversalIdentifier: String!
+  payload: JSON
+  jobId: String
+  retryLimit: Int
+  delayMs: Int
+}
+
+input EnqueueJobItemInput {
+  payload: JSON
+  jobId: String
+}
+
+type EnqueueJobResult {
+  enqueued: Boolean!
+  logicFunctionUniversalIdentifier: String!
+  jobId: String!
+}
+
+input EnqueueJobsInput {
+  logicFunctionUniversalIdentifier: String!
+  payloads: [JSON!] @deprecated
+  jobs: [EnqueueJobItemInput!]
+  retryLimit: Int
+  delayMs: Int
+  limiter: EnqueueJobsLimiterInput
+}
+
+input EnqueueJobsLimiterInput {
+  max: Int!
+  durationMs: Int!
+}
+
+type EnqueueJobsResult {
+  enqueued: Boolean!
+  logicFunctionUniversalIdentifier: String!
+  enqueuedJobsCount: Int!
+  jobIds: [String!]!
+  jobs: [EnqueuedJob!]!
+  availableBytes: Float
+}
+
+type EnterpriseLicenseInfoDTO {
+  isValid: Boolean!
+  licensee: String
+  expiresAt: DateTime
+  subscriptionId: String
+}
+
+type EnterpriseSubscriptionStatusDTO {
+  status: String!
+  licensee: String
+  expiresAt: DateTime
+  cancelAt: DateTime
+  currentPeriodEnd: DateTime
+  isCancellationScheduled: Boolean!
+}
+
+input EventLogDateRangeInput {
+  start: DateTime
+  end: DateTime
+}
+
+input EventLogFieldFilterInput {
+  field: String!
+  operand: EventLogFilterOperand!
+  values: [String!]!
+}
+
+enum EventLogFilterOperand {
+  IS
+  IS_NOT
+}
+
+input EventLogFiltersInput {
+  eventType: String
+  userWorkspaceId: String
+  dateRange: EventLogDateRangeInput
+  recordId: String
+  objectMetadataId: String
+  fieldFilters: [EventLogFieldFilterInput!]
+}
+
+type EventLogPageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+input EventLogQueryInput {
+  table: EventLogTable!
+  filters: EventLogFiltersInput
+  first: Int = 100
+  after: String
+}
+
+type EventLogQueryResult {
+  records: [EventLogRecord!]!
+  totalCount: Int!
+  pageInfo: EventLogPageInfo!
+}
+
+type EventLogRecord {
+  event: String!
+  timestamp: DateTime!
+  userId: String
+  properties: JSON
+  recordId: String
+  objectMetadataId: String
+  isCustom: Boolean
+}
+
+enum EventLogTable {
+  WORKSPACE_EVENT
+  PAGEVIEW
+  OBJECT_EVENT
+  USAGE_EVENT
+  APPLICATION_LOG
+}
+
+type EventMetadata {
+  id: UUID!
+  universalIdentifier: UUID!
+  applicationId: UUID!
+  name: String!
+  label: String!
+  description: String
+  icon: String
+  schema: JSON!
+}
+
+type EventSubscription {
+  eventStreamId: String!
+  objectRecordEventsWithQueryIds: [ObjectRecordEventWithQueryIds!]!
+  metadataEvents: [MetadataEvent!]!
+  queueJobEvents: [JobStatus!]!
+}
+
+input ExecuteOneLogicFunctionInput {
+  """Id of the logic function to execute"""
+  id: UUID!
+  """Payload in JSON format"""
+  payload: JSON!
+}
+
+input ExportQueryResultsInput {
+  query: String!
+  variables: JSON
+}
+
+type FeatureFlag {
+  key: FeatureFlagKey!
+  value: Boolean!
+}
+
+enum FeatureFlagKey {
+  IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
+  IS_REST_METADATA_API_NEW_FORMAT_DIRECT
+  IS_RECORD_LEVEL_SHARING_ENABLED
+  IS_AI_CHAT_INBOX_ENABLED
+  IS_MCP_SERVERS_ENABLED
+  IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
+  IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
+  IS_AI_DATA_POLICY_ENABLED
+  IS_PRIVATE_RECORDS_ENABLED
+  IS_RECORD_GROUP_TABS_ENABLED
+  IS_INTERNAL_IMPORT_COLUMN_ENABLED
+  IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
+  IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
+  IS_DASHBOARD_FILTERS_ENABLED
+  IS_MCP_APPS_ENABLED
+  IS_SETTINGS_FORM_AI_ENABLED
+  IS_METADATA_SHARING_ENABLED
+}
+
+type Field {
+  id: UUID!
+  universalIdentifier: String!
+  type: FieldMetadataType!
+  name: String!
+  label: String!
+  description: String
+  icon: String
+  isActive: Boolean
+  isSystem: Boolean
+  isUIEditable: Boolean
+  isSystemSideEffect: Boolean
+  disabledFieldPermissionActions: [String!]
+  isUIReadOnly: Boolean @deprecated
+  isNullable: Boolean
+  isUnique: Boolean
+  isSearchable: Boolean
+  isAuditLogged: Boolean
+  defaultValue: JSON
+  options: JSON
+  settings: JSON
+  formula: JSON
+  objectMetadataId: UUID!
+  isLabelSyncedWithName: Boolean
+  morphId: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  applicationId: UUID!
+  object: Object
+  relation: Relation
+  morphRelations: [Relation!]
+}
+
+type FieldConfiguration {
+  configurationType: WidgetConfigurationType!
+  fieldMetadataId: String!
+  fieldDisplayMode: FieldDisplayMode!
+  viewId: String
+  nestedRelationFieldMetadataId: String
+  isUIEditable: Boolean
+}
+
+type FieldConnection {
+  """Paging information"""
+  pageInfo: PageInfo!
+  """Array of edges."""
+  edges: [FieldEdge!]!
+}
+
+"""Display mode for field configuration widgets"""
+enum FieldDisplayMode {
+  CARD
+  EDITOR
+  FIELD
+  VIEW
+  TABLE
+}
+
+type FieldEdge {
+  """The node containing the Field"""
+  node: Field!
+  """Cursor for this node."""
+  cursor: ConnectionCursor!
+}
+
+input FieldFilter {
+  and: [FieldFilter!]
+  or: [FieldFilter!]
+  id: UUIDFilterComparison
+  isActive: BooleanFieldComparison
+  isSystem: BooleanFieldComparison
+  isUIEditable: BooleanFieldComparison
+  isUIReadOnly: BooleanFieldComparison
+  objectMetadataId: UUIDFilterComparison
+}
+
+"""Type of the field"""
+enum FieldMetadataType {
+  ACTOR
+  ADDRESS
+  ARRAY
+  BOOLEAN
+  CURRENCY
+  DATE
+  DATE_TIME
+  EMAILS
+  FILES
+  FULL_NAME
+  LINKS
+  MORPH_RELATION
+  MULTI_SELECT
+  NUMBER
+  NUMERIC
+  PHONES
+  POSITION
+  RATING
+  RAW_JSON
+  RELATION
+  RICH_TEXT
+  SELECT
+  TEXT
+  TS_VECTOR
+  UUID
+}
+
+type FieldPermission {
+  id: UUID!
+  objectMetadataId: UUID!
+  fieldMetadataId: UUID!
+  roleId: UUID!
+  rowLevelPermissionPredicateGroupId: UUID
+  canReadFieldValue: Boolean
+  canUpdateFieldValue: Boolean
+}
+
+input FieldPermissionInput {
+  objectMetadataId: UUID!
+  fieldMetadataId: UUID!
+  rowLevelPermissionPredicateGroupId: UUID
+  canReadFieldValue: Boolean
+  canUpdateFieldValue: Boolean
+}
+
+type FieldRichTextConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type FieldsConfiguration {
+  configurationType: WidgetConfigurationType!
+  viewId: String
+  newFieldDefaultVisibility: Boolean
+  shouldAllowUserToSeeHiddenFields: Boolean
+}
+
+type File {
+  id: UUID!
+  path: String!
+  size: Float!
+  createdAt: DateTime!
+}
+
+input FileAttachmentInput {
+  id: UUID!
+  filename: String!
+}
+
+enum FileFolder {
+  RecordExport
+  CorePicture
+  AgentChat
+  BuiltLogicFunction
+  BuiltFrontComponent
+  PublicAsset
+  Source
+  FilesField
+  Dependencies
+  Workflow
+  EmailAttachment
+  EmailImage
+  AppTarball
+  GeneratedSdkClient
+  Dpa
+  WorkspaceDataExport
+}
+
+type FilesConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type FileUploadTarget {
+  fileId: UUID!
+  uploadUrl: String!
+  contentType: String!
+  expiresAt: DateTime!
+}
+
+type FileWithSignedUrl {
+  id: UUID!
+  path: String!
+  size: Float!
+  createdAt: DateTime!
+  url: String!
+}
+
+type FindAvailableSSOIDP {
+  type: IdentityProviderType!
+  id: UUID!
+  issuer: String!
+  name: String!
+  status: SSOIdentityProviderStatus!
+  workspace: WorkspaceNameAndId!
+}
+
+input FindMessageSuppressionsInput {
+  reason: MessageSuppressionReason
+  searchTerm: String
+  unsubscribeTopicId: UUID
+  limit: Int! = 30
+  offset: Int! = 0
+}
+
+"""The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](https://en.wikipedia.org/wiki/IEEE_floating_point)."""
+scalar Float
+
+type FormFieldConfiguration {
+  configurationType: WidgetConfigurationType!
+  fieldMetadataId: String!
+}
+
+type FrontComponent {
+  id: UUID!
+  name: String!
+  description: String
+  sourceComponentPath: String!
+  builtComponentPath: String!
+  componentName: String!
+  builtComponentChecksum: String!
+  universalIdentifier: UUID
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isHeadless: Boolean!
+  widgetAvailability: [FrontComponentWidgetAvailability!]!
+  usesSdkClient: Boolean!
+  applicationTokenPair: ApplicationTokenPair @deprecated
+  applicationVariables: JSON
+  frontComponentSharedDependenciesChecksum: String
+  applicationFunctionsBaseUrl: String
+  applicationName: String
+  applicationGrantedCapabilities: [String!]
+  applicationGrantedIframeMediaPermissions: [IframeMediaPermission!]
+}
+
+type FrontComponentConfiguration {
+  configurationType: WidgetConfigurationType!
+  frontComponentId: UUID!
+  headerCommandMenuItemUniversalIdentifiers: [UUID!]
+}
+
+type FrontComponentWidgetAvailability {
+  pageLayoutType: PageLayoutType!
+  objectMetadataId: UUID
+}
+
+type FullName {
+  firstName: String!
+  lastName: String!
+}
+
+input GenerateInput {
+  input: [RunAgentMessageInput!]!
+  instructions: String
+  modelId: String
+  responseFormat: JSON
+  scope: JSON
+  runId: UUID
+}
+
+type GenerateResult {
+  success: Boolean!
+  text: String
+  object: JSON
+  error: String
+  runId: UUID!
+  usage: AiRunUsage!
+}
+
+input GetApiKeyInput {
+  id: UUID!
+}
+
+type GetAuthorizationUrlForSSO {
+  authorizationURL: String!
+  type: String!
+  id: UUID!
+}
+
+input GetAuthorizationUrlForSSOInput {
+  identityProviderId: UUID!
+  workspaceInviteHash: String
+  workspacePersonalInviteToken: String
+}
+
+type GettingStartedProgress {
+  steps: [GettingStartedStepDefinition!]!
+  completedStepActionKeys: [GettingStartedStepActionKey!]!
+  selectedStepActionKey: GettingStartedStepActionKey
+  snoozedUntil: String
+  isHidden: Boolean!
+}
+
+enum GettingStartedStepActionKey {
+  CONNECT_MAILBOX
+  IMPORT_DATA
+  CUSTOMIZE_DATA_MODEL
+  INSTALL_APP
+  INVITE_TEAM
+  BOOK_CALL
+  HANDOVER_DEALS
+  FOLLOW_UP_DEALS
+}
+
+type GettingStartedStepDefinition {
+  actionKey: GettingStartedStepActionKey!
+  kind: GettingStartedStepKind!
+  title: String!
+  doneTitle: String!
+  description: String!
+  doneDescription: String!
+  icon: String!
+  iconColor: String!
+  promptLabel: String
+  prompt: String
+  doneChatThreadId: String
+  doneWorkflowId: String
+}
+
+enum GettingStartedStepKind {
+  CUSTOM
+  PROMPT
+  WORKFLOW
+}
+
+type GettingStartedWorkflow {
+  workflowId: String!
+  versionId: String!
+}
+
+type GettingStartedWorkflowPreview {
+  stepActionKey: GettingStartedStepActionKey!
+  trigger: GettingStartedWorkflowPreviewTrigger!
+  actions: [GettingStartedWorkflowPreviewAction!]!
+}
+
+type GettingStartedWorkflowPreviewAction {
+  type: WorkflowActionType!
+  title: String!
+}
+
+type GettingStartedWorkflowPreviewTrigger {
+  type: String!
+  databaseEventAction: String
+  title: String!
+}
+
+input GrantApplicationCapabilitiesInput {
+  applicationId: UUID!
+  capabilities: [String!]!
+}
+
+"""Order by options for graph widgets"""
+enum GraphOrderBy {
+  FIELD_ASC
+  FIELD_DESC
+  FIELD_POSITION_ASC
+  FIELD_POSITION_DESC
+  VALUE_ASC
+  VALUE_DESC
+  MANUAL
+}
+
+type GridPosition {
+  row: Float!
+  column: Float!
+  rowSpan: Float!
+  columnSpan: Float!
+}
+
+"""The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as `"4"`) or integer (such as `4`) input value will be accepted as an ID."""
+scalar ID
+
+enum IdentityProviderType {
+  OIDC
+  SAML
+}
+
+type IframeConfiguration {
+  configurationType: WidgetConfigurationType!
+  url: String
+}
+
+type IframeMediaPermission {
+  origin: String!
+  microphone: Boolean!
+  camera: Boolean!
+}
+
+input IframeMediaPermissionInput {
+  origin: String!
+  microphone: Boolean!
+  camera: Boolean!
+}
+
+type ImapSmtpCaldavConnectionSuccess {
+  success: Boolean!
+  connectedAccountId: String!
+}
+
+type ImapSmtpCaldavPublicConnectionParameters {
+  name: String
+  IMAP: ImapSmtpCaldavPublicConnectionParams
+  SMTP: ImapSmtpCaldavPublicConnectionParams
+  CALDAV: ImapSmtpCaldavPublicConnectionParams
+}
+
+type ImapSmtpCaldavPublicConnectionParams {
+  host: String!
+  port: Float!
+  username: String
+  connectionSecurity: EmailConnectionSecurity
+}
+
+type Impersonate {
+  loginToken: AuthToken!
+  workspace: WorkspaceUrlsAndId!
+}
+
+type InboxAttention {
+  total: InboxAttentionCount!
+  triage: InboxAttentionCount!
+  channels: [InboxChannelAttention!]!
+  directMessages: [InboxDirectMessageAttention!]!
+  triageCounts: InboxTriageCounts!
+}
+
+type InboxAttentionCount {
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
+enum InboxAttentionLevel {
+  NONE
+  GRAY
+  RED
+}
+
+type InboxAttentionPreferences {
+  member: [InboxPreference!]!
+}
+
+type InboxChannelAttention {
+  channelId: UUID!
+  count: Int!
+  level: InboxAttentionLevel!
+}
+
+type InboxDirectMessageAttention {
+  threadId: UUID!
+  level: InboxAttentionLevel!
+}
+
+type InboxPreference {
+  key: InboxPreferenceKey!
+  badge: InboxAttentionLevel
+  push: Boolean
+}
+
+input InboxPreferenceInput {
+  key: InboxPreferenceKey!
+  badge: InboxAttentionLevel
+  push: Boolean
+}
+
+enum InboxPreferenceKey {
+  DIRECT_MESSAGE
+  MENTION
+  ASSIGNED_INPUT
+  ASSIGNED
+  FOLLOWED
+}
+
+input InboxThreadRecordInput {
+  threadId: UUID!
+  objectNameSingular: String!
+  recordId: UUID!
+}
+
+type InboxTriageCounts {
+  openCount: Int!
+  needsInputCount: Int!
+  mentionedCount: Int!
+  assignedToMeCount: Int!
+  assignedCount: Int!
+  unassignedCount: Int!
+}
+
+type Index {
+  id: UUID!
+  name: String!
+  isUnique: Boolean!
+  applicationId: UUID!
+  isSystemSideEffect: Boolean!
+  indexWhereClause: String
+  indexType: IndexType!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isCustom: Boolean @deprecated
+  indexFieldMetadataList: [IndexField!]!
+}
+
+type IndexEdge {
+  """The node containing the Index"""
+  node: Index!
+  """Cursor for this node."""
+  cursor: ConnectionCursor!
+}
+
+type IndexField {
+  id: UUID!
+  fieldMetadataId: UUID!
+  order: Float!
+  subFieldName: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input IndexFilter {
+  and: [IndexFilter!]
+  or: [IndexFilter!]
+  id: UUIDFilterComparison
+  isCustom: BooleanFieldComparison @deprecated
+}
+
+"""Type of the index"""
+enum IndexType {
+  BTREE
+  GIN
+}
+
+input IngestAppMessagesInput {
+  messageChannelId: UUID!
+  messages: [AppMessageInput!]!
+}
+
+type IngestAppMessagesOutput {
+  messages: [IngestedAppMessage!]!
+}
+
+type IngestedAppMessage {
+  externalId: String!
+  messageId: UUID!
+  messageThreadId: UUID!
+  hasAttachments: Boolean!
+}
+
+type InitiateTwoFactorAuthenticationProvisioning {
+  uri: String!
+}
+
+"""The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1."""
+scalar Int
+
+type InvalidatePassword {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+}
+
+type InviteSuggestion {
+  email: String!
+  displayName: String
+}
+
+"""Job state in the queue"""
+enum JobState {
+  COMPLETED
+  FAILED
+  ACTIVE
+  WAITING
+  DELAYED
+  PRIORITIZED
+  WAITING_CHILDREN
+}
+
+type JobStatus {
+  jobId: String!
+  state: JobState!
+  attemptsMade: Int!
+  failedReason: String
+  progress: Int
+  enqueuedAt: Float!
+  scheduledAt: Float!
+  startedAt: Float
+  finishedAt: Float
+}
+
+"""The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf)."""
+scalar JSON
+
+"""The `JSONObject` scalar type represents JSON objects as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf)."""
+scalar JSONObject
+
+type LineChartConfiguration {
+  configurationType: WidgetConfigurationType!
+  aggregateFieldMetadataId: UUID!
+  aggregateOperation: AggregateOperations!
+  primaryAxisGroupByFieldMetadataId: UUID!
+  primaryAxisGroupBySubFieldName: String
+  primaryAxisDateGranularity: ObjectRecordGroupByDateGranularity
+  primaryAxisOrderBy: GraphOrderBy
+  primaryAxisManualSortOrder: [String!]
+  secondaryAxisGroupByFieldMetadataId: UUID
+  secondaryAxisGroupBySubFieldName: String
+  secondaryAxisGroupByDateGranularity: ObjectRecordGroupByDateGranularity
+  secondaryAxisOrderBy: GraphOrderBy
+  secondaryAxisManualSortOrder: [String!]
+  omitNullValues: Boolean
+  splitMultiValueFields: Boolean
+  axisNameDisplay: AxisNameDisplay
+  displayDataLabel: Boolean
+  displayLegend: Boolean
+  numberFormat: ChartNumberFormat
+  rangeMin: Float
+  rangeMax: Float
+  description: String
+  color: String
+  filter: JSON
+  isStacked: Boolean
+  isCumulative: Boolean
+  timezone: String
+  firstDayOfTheWeek: Int
+}
+
+type LineChartData {
+  series: [LineChartSeries!]!
+  xAxisLabel: String!
+  yAxisLabel: String!
+  showLegend: Boolean!
+  showDataLabels: Boolean!
+  hasTooManyGroups: Boolean!
+  formattedToRawLookup: JSON!
+}
+
+input LineChartDataInput {
+  objectMetadataId: UUID!
+  widgetId: UUID
+  pageFilterValues: [PageFilterValueInput!]
+  configuration: JSON!
+}
+
+type LineChartDataPoint {
+  x: String!
+  y: Float!
+}
+
+type LineChartSeries {
+  key: String!
+  label: String!
+  data: [LineChartDataPoint!]!
+}
+
+input ListAppConnectionsInput {
+  providerName: String
+  userWorkspaceId: String
+  scope: ConnectedAccountScope
+  visibility: String @deprecated
+}
+
+input ListAppMessageChannelsInput {
+  connectedAccountId: UUID
+}
+
+input ListAppMessageFoldersInput {
+  messageChannelId: UUID
+}
+
+type Location {
+  lat: Float
+  lng: Float
+}
+
+type LogicFunction {
+  id: UUID!
+  name: String!
+  description: String
+  runtime: String!
+  timeoutSeconds: Float!
+  executionMode: LogicFunctionExecutionMode!
+  sourceHandlerPath: String!
+  handlerName: String!
+  cronTriggerSettings: JSON
+  databaseEventTriggerSettings: JSON
+  httpRouteTriggerSettings: JSON
+  serverRouteTriggerSettings: JSON
+  toolTriggerSettings: JSON
+  workflowActionTriggerSettings: JSON
+  applicationId: UUID
+  universalIdentifier: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  canRunOnDemand: Boolean
+}
+
+enum LogicFunctionExecutionMode {
+  LIVE
+  PREBUILT
+}
+
+type LogicFunctionExecutionResult {
+  """Execution result in JSON format"""
+  data: JSON
+  """Execution Logs"""
+  logs: String!
+  """Execution duration in milliseconds"""
+  duration: Float!
+  """Execution status"""
+  status: LogicFunctionExecutionStatus!
+  """Execution error in JSON format"""
+  error: JSON
+}
+
+"""Status of the logic function execution"""
+enum LogicFunctionExecutionStatus {
+  IDLE
+  SUCCESS
+  ERROR
+}
+
+input LogicFunctionIdInput {
+  """The id of the function."""
+  id: ID!
+}
+
+type LogicFunctionLogs {
+  """Execution Logs"""
+  logs: String!
+  name: String
+  universalIdentifier: UUID
+}
+
+input LogicFunctionLogsInput {
+  applicationId: UUID
+  applicationUniversalIdentifier: UUID
+  name: String
+  id: UUID
+  universalIdentifier: UUID
+}
+
+type LoginToken {
+  loginToken: AuthToken!
+}
+
+input MarkAppChannelThreadAsReadInput {
+  messageChannelId: UUID!
+  messageThreadId: UUID!
+}
+
+type MarketplaceApp {
+  id: String!
+  name: String!
+  description: String!
+  author: String!
+  category: String!
+  logoUrl: String
+  sourcePackage: String
+  connectUrl: String
+  isListed: Boolean!
+  hasMcpServers: Boolean!
+}
+
+type MarketplaceAppDetail {
+  universalIdentifier: String!
+  id: String!
+  name: String!
+  sourceType: ApplicationRegistrationSourceType!
+  sourcePackage: String
+  latestAvailableVersion: String
+  isListed: Boolean!
+  description: String
+  author: String
+  category: String
+  logoUrl: String
+  websiteUrl: String
+  connectUrl: String
+  aboutDescription: String
+  pricingDescription: String
+  termsUrl: String
+  emailSupport: String
+  issueReportUrl: String
+  screenshots: [String!]! @deprecated
+  galleryImages: [String!]!
+  installCount: Int!
+  defaultRoleUniversalIdentifier: String
+  roles: [MarketplaceAppRole!]
+  objects: [MarketplaceAppObject!]
+  requestedCapabilities: [String!]!
+  requestedIframeMediaPermissions: [IframeMediaPermission!]!
+  billsCredits: Boolean!
+  billingPrices: [ApplicationBillingPrice!]!
+  content: ApplicationContent
+  manifest: JSON @deprecated
+}
+
+type MarketplaceAppObject {
+  universalIdentifier: String!
+  labelSingular: String!
+  labelPlural: String!
+}
+
+type MarketplaceAppRole {
+  universalIdentifier: String!
+  label: String!
+  description: String
+  icon: String
+  canUpdateAllSettings: Boolean
+  canAccessAllTools: Boolean
+  canAccessAllInboxChannels: Boolean
+  canReadAllObjectRecords: Boolean
+  canUpdateAllObjectRecords: Boolean
+  canSoftDeleteAllObjectRecords: Boolean
+  canDestroyAllObjectRecords: Boolean
+  permissionFlagUniversalIdentifiers: [String!]
+  objectPermissions: [MarketplaceAppRoleObjectPermission!]
+  fieldPermissions: [MarketplaceAppRoleFieldPermission!]
+}
+
+type MarketplaceAppRoleFieldPermission {
+  universalIdentifier: String!
+  objectUniversalIdentifier: String!
+  fieldUniversalIdentifier: String!
+  canReadFieldValue: Boolean
+  canUpdateFieldValue: Boolean
+}
+
+type MarketplaceAppRoleObjectPermission {
+  universalIdentifier: String!
+  objectUniversalIdentifier: String!
+  canReadObjectRecords: Boolean
+  canUpdateObjectRecords: Boolean
+  canSoftDeleteObjectRecords: Boolean
+  canDestroyObjectRecords: Boolean
+}
+
+type McpServer {
+  id: UUID!
+  name: String!
+  label: String!
+  url: String!
+  connectionProviderId: UUID
+  signInScope: ConnectionProviderScope
+  isActive: Boolean!
+  tools: [McpServerTool!]!
+  toolsSyncedAt: DateTime
+  toolsSyncError: String
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type McpServerTool {
+  name: String!
+  description: String
+  inputSchema: JSON!
+  annotations: JSON
+}
+
+type MessageCampaignBodyConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type MessageCampaignDetailsConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type MessageCampaignSendBlockerDTO {
+  code: String!
+  message: String!
+}
+
+type MessageChannel {
+  id: UUID!
+  visibility: MessageChannelVisibility!
+  handle: String!
+  displayName: String
+  type: MessageChannelType!
+  participantHandleFieldUniversalIdentifier: UUID
+  isContactAutoCreationEnabled: Boolean!
+  contactAutoCreationPolicy: MessageChannelContactAutoCreationPolicy!
+  messageFolderImportPolicy: MessageFolderImportPolicy!
+  excludeNonProfessionalEmails: Boolean!
+  excludeGroupEmails: Boolean!
+  pendingGroupEmailsAction: MessageChannelPendingGroupEmailsAction!
+  isSyncEnabled: Boolean!
+  syncedAt: DateTime
+  syncStatus: MessageChannelSyncStatus!
+  syncStage: MessageChannelSyncStage!
+  syncStageStartedAt: DateTime
+  throttleFailureCount: Float!
+  throttleRetryAfter: DateTime
+  connectedAccountId: UUID!
+  messagingProviderUniversalIdentifier: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  importProgress: Int
+  canStartConversation: Boolean!
+  connectedAccount: ConnectedAccountPublicDTO
+}
+
+enum MessageChannelContactAutoCreationPolicy {
+  SENT_AND_RECEIVED
+  SENT
+  NONE
+}
+
+enum MessageChannelPendingGroupEmailsAction {
+  GROUP_EMAILS_DELETION
+  GROUP_EMAILS_IMPORT
+  NONE
+}
+
+enum MessageChannelSyncStage {
+  PENDING_CONFIGURATION
+  MESSAGE_LIST_FETCH_PENDING
+  MESSAGE_LIST_FETCH_SCHEDULED
+  MESSAGE_LIST_FETCH_ONGOING
+  MESSAGES_IMPORT_PENDING
+  MESSAGES_IMPORT_SCHEDULED
+  MESSAGES_IMPORT_ONGOING
+  FAILED
+}
+
+enum MessageChannelSyncStatus {
+  NOT_SYNCED
+  ONGOING
+  ACTIVE
+  FAILED_INSUFFICIENT_PERMISSIONS
+  FAILED_UNKNOWN
+}
+
+enum MessageChannelType {
+  EMAIL
+  SMS
+  EMAIL_GROUP
+  APP
+}
+
+enum MessageChannelVisibility {
+  NONE
+  METADATA
+  SUBJECT
+  SHARE_EVERYTHING
+}
+
+type MessageFolder {
+  id: UUID!
+  name: String
+  isSentFolder: Boolean!
+  isSynced: Boolean!
+  parentFolderId: String
+  externalId: String
+  pendingSyncAction: MessageFolderPendingSyncAction!
+  messageChannelId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum MessageFolderImportPolicy {
+  ALL_FOLDERS
+  SELECTED_FOLDERS
+}
+
+enum MessageFolderPendingSyncAction {
+  FOLDER_DELETION
+  FOLDER_IMPORT
+  NONE
+}
+
+enum MessageParticipantRole {
+  FROM
+  TO
+  CC
+  BCC
+  REPLY_TO
+}
+
+type MessageSuppression {
+  id: UUID!
+  createdAt: DateTime!
+  emailAddress: String!
+  reason: MessageSuppressionReason!
+  source: MessageSuppressionSource!
+  unsubscribeTopicId: UUID
+}
+
+type MessageSuppressionList {
+  records: [MessageSuppression!]!
+  totalCount: Int!
+}
+
+enum MessageSuppressionReason {
+  BOUNCE
+  COMPLAINT
+  UNSUBSCRIBE
+  TRACKING
+}
+
+enum MessageSuppressionSource {
+  WEBHOOK
+  SYSTEM
+}
+
+type MetadataEvent {
+  type: MetadataEventAction!
+  metadataName: String!
+  recordId: String!
+  properties: ObjectRecordEventProperties!
+  updatedCollectionHash: String
+}
+
+"""Metadata Event Action"""
+enum MetadataEventAction {
+  CREATED
+  UPDATED
+  DELETED
+}
+
+type MetadataShareDTO {
+  id: UUID!
+  sharedWithUserWorkspaceId: UUID
+  sharedWithRoleId: UUID
+  createdAt: DateTime!
+}
+
+type MetadataSharingDTO {
+  shares: [MetadataShareDTO!]!
+}
+
+type MetadataTranslation {
+  metadataName: String!
+  recordId: UUID!
+  objectMetadataId: UUID
+  property: String!
+  locale: String!
+  sourceValue: String!
+  canonicalValue: String!
+  value: String!
+  provenance: MetadataTranslationProvenance!
+}
+
+input MetadataTranslationOverrideInput {
+  locale: String!
+  property: String!
+  value: String
+}
+
+"""Where a resolved metadata label comes from: a workspace-authored translation, a shipped application catalog, or inheritance from the canonical value"""
+enum MetadataTranslationProvenance {
+  WORKSPACE
+  SHIPPED
+  INHERITED
+}
+
+input MetadataTranslationsInput {
+  objectMetadataId: UUID
+  fieldMetadataId: UUID
+  locale: String
+}
+
+type MinimalMetadata {
+  objectMetadataItems: [MinimalObjectMetadata!]!
+  views: [MinimalView!]!
+  collectionHashes: [CollectionHash!]!
+}
+
+type MinimalObjectMetadata {
+  id: UUID!
+  nameSingular: String!
+  namePlural: String!
+  labelSingular: String!
+  labelPlural: String!
+  icon: String
+  color: String
+  isActive: Boolean!
+  isSystem: Boolean!
+  isRemote: Boolean!
+}
+
+type MinimalView {
+  id: UUID!
+  universalIdentifier: UUID!
+  name: String!
+  icon: String!
+  type: ViewType!
+  key: ViewKey
+  objectMetadataId: UUID!
+  position: Float!
+  isPrivate: Boolean!
+  isActive: Boolean!
+}
+
+enum ModelFamily {
+  GPT
+  CLAUDE
+  GEMINI
+  MISTRAL
+  GROK
+}
+
+type Mutation {
+  addQueryToEventStream(input: AddQuerySubscriptionInput!): Boolean!
+  removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
+  revokeApplicationAuthorization(applicationAuthorizationId: UUID!): Boolean!
+  revokeWorkspaceApplicationAuthorization(applicationAuthorizationId: UUID!): Boolean!
+  setBillingPartnerCode(partnerCode: String!): BillingPartnerCode!
+  checkoutSession(recurringInterval: SubscriptionInterval!, plan: BillingPlanKey!, requirePaymentMethod: Boolean! = true, successUrlPath: String): BillingSession!
+  createSubscriptionPaymentIntent(recurringInterval: SubscriptionInterval!, plan: BillingPlanKey!, requirePaymentMethod: Boolean! = true, successUrlPath: String, idempotencyKey: String!): BillingPaymentIntent!
+  createBillingPaymentMethodSetupIntent: BillingPaymentIntent!
+  switchSubscriptionInterval: BillingUpdate!
+  switchBillingPlan(plan: BillingPlanKey): BillingUpdate!
+  cancelSwitchBillingPlan: BillingUpdate!
+  cancelSwitchBillingInterval: BillingUpdate!
+  setResourceCreditSubscriptionPrice(priceId: String!): BillingUpdate!
+  updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
+  endSubscriptionTrialPeriod: BillingEndTrialPeriod!
+  cancelSwitchResourceCreditPrice: BillingUpdate!
+  purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
+  refreshEnterpriseValidityToken: Boolean!
+  releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
+  setEnterpriseKey(enterpriseKey: String!): EnterpriseLicenseInfoDTO!
+  skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
+  goBackToPreviousOnboardingStep: OnboardingStepNavigation!
+  connectApplicationWithApiKey(input: ConnectApplicationWithApiKeyInput!): UUID!
+  revokeUserSession(userSessionId: UUID!): Boolean!
+  revokeAllOtherUserSessions: Int!
+  createFileUpload(filename: String!, size: Float!, fileFolder: FileFolder!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String): FileUploadTarget!
+  completeFileUpload(fileId: String!): FileWithSignedUrl!
+  uploadWorkspaceLogo(file: Upload!): FileWithSignedUrl! @deprecated
+  uploadWorkspaceMemberProfilePicture(file: Upload!): FileWithSignedUrl! @deprecated
+  completeWorkspaceLogoUpload(fileId: String!): FileWithSignedUrl!
+  completeWorkspaceMemberProfilePictureUpload(fileId: String!): FileWithSignedUrl!
+  deleteWorkspaceInvitation(appTokenId: String!): String!
+  resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
+  sendInvitations(emails: [String!]!, roleId: UUID): SendInvitations!
+  updateGettingStarted(input: UpdateGettingStartedInput!): GettingStartedProgress!
+  syncMarketplaceCatalog: Boolean!
+  createApplicationRegistration(input: CreateApplicationRegistrationInput!): CreateApplicationRegistration!
+  updateApplicationRegistration(input: UpdateApplicationRegistrationInput!): ApplicationRegistration!
+  deleteApplicationRegistration(id: String!): Boolean!
+  rotateApplicationRegistrationClientSecret(id: String!): RotateClientSecret!
+  updateApplicationRegistrationVariable(input: UpdateApplicationRegistrationVariableInput!): ApplicationRegistrationVariable!
+  completeAppTarballUpload(fileId: UUID!): ApplicationRegistration!
+  uploadAppTarball(file: Upload!, universalIdentifier: String @deprecated): ApplicationRegistration! @deprecated
+  claimApplicationRegistrationOwnership(applicationRegistrationId: String!): ApplicationRegistration!
+  transferApplicationRegistrationOwnership(applicationRegistrationId: String!, targetWorkspaceSubdomain: String!): ApplicationRegistration!
+  deleteConnectedAccount(id: UUID!): ConnectedAccountPublicDTO!
+  disconnectConnectedAccount(id: UUID!): ConnectedAccountPublicDTO!
+  createApprovedAccessDomain(input: CreateApprovedAccessDomainInput!): ApprovedAccessDomain!
+  deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!): Boolean!
+  validateApprovedAccessDomain(input: ValidateApprovedAccessDomainInput!): ApprovedAccessDomain!
+  setRecordPrivate(target: RecordTargetInput!, isPrivate: Boolean!): RecordSharingDTO!
+  setRecordShare(target: RecordTargetInput!, principal: RecordSharePrincipalInput!, accessLevel: RecordShareAccessLevel!): RecordSharingDTO!
+  removeRecordShare(target: RecordTargetInput!, principal: RecordSharePrincipalInput!): RecordSharingDTO!
+  createManyNavigationMenuItems(inputs: [CreateNavigationMenuItemInput!]!): [NavigationMenuItem!]!
+  createNavigationMenuItem(input: CreateNavigationMenuItemInput!): NavigationMenuItem!
+  updateManyNavigationMenuItems(inputs: [UpdateOneNavigationMenuItemInput!]!): [NavigationMenuItem!]!
+  updateNavigationMenuItem(input: UpdateOneNavigationMenuItemInput!): NavigationMenuItem!
+  deleteManyNavigationMenuItems(ids: [UUID!]!): [NavigationMenuItem!]!
+  deleteNavigationMenuItem(id: UUID!): NavigationMenuItem!
+  resetNavigationMenuHomeToDefault: [NavigationMenuItem!]!
+  createUsageLimit(input: CreateUsageLimitInput!): UsageLimit!
+  updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
+  deleteUsageLimit(usageLimitId: UUID!): Boolean!
+  updateOneApplicationVariable(key: String!, value: String!, applicationId: UUID): Boolean!
+  updateMyUserApplicationVariable(applicationUniversalIdentifier: String!, key: String!, value: String!): Boolean!
+  updateMessageFolder(input: UpdateMessageFolderInput!): MessageFolder!
+  updateMessageFolders(input: UpdateMessageFoldersInput!): [MessageFolder!]!
+  updateMessageChannel(input: UpdateMessageChannelInput!): MessageChannel!
+  createEmailGroupChannel(input: CreateEmailGroupChannelInput!): CreateEmailGroupChannelOutput!
+  updateEmailGroupChannel(input: UpdateEmailGroupChannelInput!): MessageChannel!
+  deleteEmailGroupChannel(id: UUID!): MessageChannel!
+  createAppMessageChannel(input: CreateAppMessageChannelInput!): MessageChannel!
+  updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
+  deleteAppMessageChannel(id: UUID!): MessageChannel!
+  syncAppMessageFolders(input: SyncAppMessageFoldersInput!): [MessageFolder!]!
+  ingestAppMessages(input: IngestAppMessagesInput!): IngestAppMessagesOutput!
+  markAppChannelThreadAsRead(input: MarkAppChannelThreadAsReadInput!): Boolean!
+  sendAppChannelMessage(input: SendAppChannelMessageInput!): SendAppChannelMessageOutput!
+  startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
+  uploadFilesFieldFileByUniversalIdentifier(file: Upload!, fieldMetadataUniversalIdentifier: String!): FileWithSignedUrl! @deprecated
+  createEmailingDomain(input: CreateEmailingDomainInput!): EmailingDomain!
+  deleteEmailingDomain(id: String!): Boolean!
+  verifyEmailingDomain(id: String!): EmailingDomain!
+  updateCalendarChannel(input: UpdateCalendarChannelInput!): CalendarChannel!
+  createMcpServer(input: CreateMcpServerInput!): McpServer!
+  updateMcpServer(input: UpdateMcpServerInput!): McpServer!
+  syncMcpServerTools(id: UUID!): McpServer!
+  deleteMcpServer(id: UUID!): McpServer!
+  createWebhook(input: CreateWebhookInput!): Webhook!
+  updateWebhook(input: UpdateWebhookInput!): Webhook!
+  deleteWebhook(id: UUID!): Webhook!
+  updateWorkspaceMemberRole(workspaceMemberId: UUID!, roleId: UUID!): WorkspaceMember!
+  createOneRole(createRoleInput: CreateRoleInput!): Role!
+  updateOneRole(updateRoleInput: UpdateRoleInput!): Role!
+  deleteOneRole(roleId: UUID!): String!
+  upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!): [ObjectPermission!]!
+  upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!): [RolePermissionFlag!]!
+  upsertFieldPermissions(upsertFieldPermissionsInput: UpsertFieldPermissionsInput!): [FieldPermission!]!
+  upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!): UpsertRowLevelPermissionRulesResult!
+  assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
+  removeRoleFromAgent(agentId: UUID!): Boolean!
+  createApiKey(input: CreateApiKeyInput!): ApiKey!
+  updateApiKey(input: UpdateApiKeyInput!): ApiKey
+  revokeApiKey(input: RevokeApiKeyInput!): ApiKey
+  assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
+  createView(input: CreateViewInput!): View!
+  updateView(id: String!, input: UpdateViewInput!): View!
+  deleteView(id: String!): Boolean!
+  destroyView(id: String!): Boolean!
+  upsertViewWidget(input: UpsertViewWidgetInput!): View!
+  updateViewField(input: UpdateViewFieldInput!): ViewField!
+  createViewField(input: CreateViewFieldInput!): ViewField!
+  createManyViewFields(inputs: [CreateViewFieldInput!]!): [ViewField!]!
+  deleteViewField(input: DeleteViewFieldInput!): ViewField!
+  destroyViewField(input: DestroyViewFieldInput!): ViewField!
+  updateViewFieldGroup(input: UpdateViewFieldGroupInput!): ViewFieldGroup!
+  createViewFieldGroup(input: CreateViewFieldGroupInput!): ViewFieldGroup!
+  createManyViewFieldGroups(inputs: [CreateViewFieldGroupInput!]!): [ViewFieldGroup!]!
+  deleteViewFieldGroup(input: DeleteViewFieldGroupInput!): ViewFieldGroup!
+  destroyViewFieldGroup(input: DestroyViewFieldGroupInput!): ViewFieldGroup!
+  upsertFieldsWidget(input: UpsertFieldsWidgetInput!): View!
+  runMyApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  runApplicationHealthCheck(applicationId: UUID!): ApplicationHealthCheckResult
+  setAppKeyValue(input: SetAppKeyValueInput!): AppKeyValue!
+  deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
+  enqueueJob(input: EnqueueJobInput!): EnqueueJobResult! @deprecated
+  enqueueJobs(input: EnqueueJobsInput!): EnqueueJobsResult!
+  reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
+  sendMessageCampaign(input: SendMessageCampaignInput!): SendMessageCampaignOutputDTO!
+  cancelMessageCampaign(input: CancelMessageCampaignInput!): CancelMessageCampaignOutputDTO!
+  sendMessageCampaignTest(input: SendMessageCampaignTestInput!): SendEmailViaDomainOutput!
+  duplicateMessageList(id: UUID!): DuplicatedMessageList!
+  triggerAddPeopleToMessageListJob(input: TriggerAddPeopleToMessageListJobInput!): TriggerAddPeopleToMessageListJobResult!
+  createMessageSuppression(input: CreateMessageSuppressionInput!): MessageSuppression!
+  deleteMessageSuppression(id: UUID!): Boolean!
+  createUnsubscribeTopic(input: CreateUnsubscribeTopicInput!): UnsubscribeTopic!
+  updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
+  deleteUnsubscribeTopic(id: String!): Boolean!
+  createViewSort(input: CreateViewSortInput!): ViewSort!
+  updateViewSort(input: UpdateViewSortInput!): ViewSort!
+  deleteViewSort(input: DeleteViewSortInput!): Boolean!
+  destroyViewSort(input: DestroyViewSortInput!): Boolean!
+  createViewFilterGroup(input: CreateViewFilterGroupInput!): ViewFilterGroup!
+  updateViewFilterGroup(id: String!, input: UpdateViewFilterGroupInput!): ViewFilterGroup!
+  deleteViewFilterGroup(id: String!): Boolean!
+  destroyViewFilterGroup(id: String!): Boolean!
+  createViewFilter(input: CreateViewFilterInput!): ViewFilter!
+  updateViewFilter(input: UpdateViewFilterInput!): ViewFilter!
+  deleteViewFilter(input: DeleteViewFilterInput!): ViewFilter!
+  destroyViewFilter(input: DestroyViewFilterInput!): ViewFilter!
+  createPageLayoutWidget(input: CreatePageLayoutWidgetInput!): PageLayoutWidget!
+  updatePageLayoutWidget(id: String!, input: UpdatePageLayoutWidgetInput!): PageLayoutWidget!
+  destroyPageLayoutWidget(id: String!): Boolean!
+  createPageLayoutTab(input: CreatePageLayoutTabInput!): PageLayoutTab!
+  updatePageLayoutTab(id: String!, input: UpdatePageLayoutTabInput!): PageLayoutTab!
+  destroyPageLayoutTab(id: String!): Boolean!
+  createPageLayout(input: CreatePageLayoutInput!): PageLayout!
+  updatePageLayout(id: String!, input: UpdatePageLayoutInput!): PageLayout!
+  destroyPageLayout(id: String!): Boolean!
+  updatePageLayoutWithTabsAndWidgets(id: String!, input: UpdatePageLayoutWithTabsInput!): PageLayout!
+  resetPageLayoutToDefault(id: String!): PageLayout!
+  resetPageLayoutWidgetToDefault(id: String!): PageLayoutWidget!
+  resetPageLayoutTabToDefault(id: String!): PageLayoutTab!
+  duplicateDashboard(id: UUID!): DuplicatedDashboard!
+  getAuthorizationUrlForSSO(input: GetAuthorizationUrlForSSOInput!): GetAuthorizationUrlForSSO!
+  getLoginTokenFromCredentials(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, origin: String!): LoginToken!
+  signIn(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String): AvailableWorkspacesAndAccessTokens!
+  verifyEmailAndGetLoginToken(emailVerificationToken: String!, email: String!, captchaToken: String, origin: String!): VerifyEmailAndGetLoginToken!
+  verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken: String!, email: String!, captchaToken: String): AvailableWorkspacesAndAccessTokens!
+  getAuthTokensFromOTP(otp: String!, loginToken: String!, captchaToken: String, origin: String!): AuthTokens!
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: String!, loginToken: String!, captchaToken: String, origin: String!): TwoFactorAuthenticationRecoveryCodeRedemption!
+  signUp(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, affiliatePartnerName: String): AvailableWorkspacesAndAccessTokens!
+  signUpInWorkspace(email: String!, password: String!, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String, captchaToken: String, locale: String, verifyEmailRedirectPath: String): SignUp!
+  signUpInNewWorkspace(input: SignUpInNewWorkspaceInput): SignUp!
+  uploadNewWorkspaceLogo(workspaceId: String!, file: Upload!): FileWithSignedUrl! @deprecated
+  createNewWorkspaceLogoUpload(workspaceId: String!, filename: String!, size: Float!): FileUploadTarget!
+  completeNewWorkspaceLogoUpload(workspaceId: String!, fileId: String!): FileWithSignedUrl!
+  generateTransientToken: TransientToken!
+  getAuthTokensFromLoginToken(loginToken: String!, origin: String!): AuthTokens!
+  getAuthTokensFromSSOExchangeToken(ssoExchangeToken: String!): AuthTokens!
+  authorizeApp(clientId: String!, codeChallenge: String, redirectUrl: String!, state: String, scope: String, issuer: String, resource: String): AuthorizeApp!
+  renewToken(appToken: String!): AuthTokens! @deprecated
+  signOut(refreshToken: String @deprecated): Boolean!
+  generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!): ApiKeyToken!
+  generatePlaygroundToken: AuthToken!
+  emailPasswordResetLink(email: String!, workspaceId: UUID, captchaToken: String): EmailPasswordResetLink!
+  updatePasswordViaResetToken(passwordResetToken: String!, newPassword: String!): InvalidatePassword!
+  createOneAgent(input: CreateAgentInput!): Agent!
+  updateOneAgent(input: UpdateAgentInput!): Agent!
+  deleteOneAgent(input: AgentIdInput!): Agent!
+  initiateOTPProvisioning(loginToken: String!, origin: String!): InitiateTwoFactorAuthenticationProvisioning!
+  initiateOTPProvisioningForAuthenticatedUser: InitiateTwoFactorAuthenticationProvisioning!
+  deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!): DeleteTwoFactorAuthenticationMethod!
+  verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!): VerifyTwoFactorAuthenticationMethod!
+  generateTwoFactorAuthenticationBackupCodes(otp: String): TwoFactorAuthenticationBackupCodes!
+  generateTwoFactorAuthenticationRecoveryCode(userId: UUID!, otp: String): TwoFactorAuthenticationRecoveryCode!
+  revokeTwoFactorAuthenticationRecoveryCode(userId: UUID!): Boolean!
+  deleteUser: User!
+  deleteUserFromWorkspace(workspaceMemberIdToDelete: String!): UserWorkspace!
+  updateWorkspaceMemberSettings(input: UpdateWorkspaceMemberSettingsInput!): Boolean!
+  updateUserEmail(newEmail: String!, verifyEmailRedirectPath: String, otp: String): Boolean!
+  resendEmailVerificationToken(email: String!, affiliatePartnerName: String, origin: String!): ResendEmailVerificationToken!
+  activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
+  updateWorkspace(data: UpdateWorkspaceInput!): Workspace!
+  updateWorkspaceAllowedEmbeddingOrigins(data: UpdateWorkspaceAllowedEmbeddingOriginsInput!): Workspace!
+  updateWorkspaceIframeMediaPermissions(data: UpdateWorkspaceIframeMediaPermissionsInput!): Workspace!
+  deleteCurrentWorkspace: Workspace!
+  checkCustomDomainValidRecords: DomainValidRecords
+  resetAiChatAssistantProfile: AiChatAssistantProfile!
+  enrichWorkspaceCompany: WorkspaceCompanyEnrichmentResult!
+  approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
+  triggerUpgradeApplication(input: TriggerUpgradeApplicationInput!): TriggerUpgradeApplicationResult!
+  grantApplicationCapabilities(input: GrantApplicationCapabilitiesInput!): ApplicationCapabilityGrant!
+  approveApplicationIframeMediaPermissions(applicationId: UUID!, approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!): Application!
+  installMarketplaceApp(universalIdentifier: String!, version: String): Boolean! @deprecated
+  installApplication(universalIdentifier: String!, version: String): Application!
+  triggerInstallApplication(input: TriggerInstallApplicationInput!): TriggerInstallApplicationResult!
+  triggerUninstallApplication(input: TriggerUninstallApplicationInput!): TriggerUninstallApplicationResult!
+  triggerInstallApplicationJob(input: TriggerInstallApplicationJobInput!): TriggerInstallApplicationJobResult! @deprecated
+  triggerUninstallApplicationJob(input: TriggerUninstallApplicationJobInput!): TriggerUninstallApplicationJobResult! @deprecated
+  updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!
+  uninstallApplication(universalIdentifier: String!): Boolean!
+  createOneField(input: CreateOneFieldMetadataInput!): Field!
+  updateOneField(input: UpdateOneFieldMetadataInput!): Field!
+  deleteOneField(input: DeleteOneFieldInput!): Field!
+  createViewGroup(input: CreateViewGroupInput!): ViewGroup!
+  createManyViewGroups(inputs: [CreateViewGroupInput!]!): [ViewGroup!]!
+  updateViewGroup(input: UpdateViewGroupInput!): ViewGroup!
+  updateManyViewGroups(inputs: [UpdateViewGroupInput!]!): [ViewGroup!]!
+  deleteViewGroup(input: DeleteViewGroupInput!): ViewGroup!
+  destroyViewGroup(input: DestroyViewGroupInput!): ViewGroup!
+  createOneObject(input: CreateOneObjectInput!): Object!
+  deleteOneObject(input: DeleteOneObjectInput!): Object!
+  updateOneObject(input: UpdateOneObjectInput!): Object!
+  updateManyObjects(inputs: [UpdateOneObjectInput!]!): [Object!]!
+  createOneIndex(input: CreateOneIndexInput!): Index!
+  deleteOneIndex(input: DeleteOneIndexInput!): Index!
+  generateFrontComponentApplicationTokenPair(applicationId: UUID!): ApplicationTokenPair!
+  createFrontComponent(input: CreateFrontComponentInput!): FrontComponent!
+  updateFrontComponent(input: UpdateFrontComponentInput!): FrontComponent!
+  deleteFrontComponent(id: UUID!): FrontComponent!
+  createOIDCIdentityProvider(input: SetupOIDCSsoInput!): SetupSso!
+  createSAMLIdentityProvider(input: SetupSAMLSsoInput!): SetupSso!
+  deleteSSOIdentityProvider(input: DeleteSsoInput!): DeleteSso!
+  editSSOIdentityProvider(input: EditSsoInput!): EditSso!
+  createValidationRule(input: CreateValidationRuleInput!): ValidationRule!
+  updateValidationRule(input: UpdateValidationRuleInput!): ValidationRule!
+  deleteValidationRule(id: UUID!): ValidationRule!
+  createSkill(input: CreateSkillInput!): Skill!
+  updateSkill(input: UpdateSkillInput!): Skill!
+  deleteSkill(id: UUID!): Skill!
+  activateSkill(id: UUID!): Skill!
+  deactivateSkill(id: UUID!): Skill!
+  createRelatedRecordPath(input: CreateRelatedRecordPathInput!): RelatedRecordPath!
+  updateRelatedRecordPath(input: UpdateRelatedRecordPathInput!): RelatedRecordPath!
+  deleteRelatedRecordPath(id: UUID!): RelatedRecordPath!
+  runSettingsFormAi(input: RunSettingsFormAiInput!): SettingsFormAiResult!
+  runAgent(input: RunAgentInput!): RunAgentResult!
+  generate(input: GenerateInput!): GenerateResult!
+  stopGenerate(input: StopGenerateInput!): Boolean!
+  openDirectMessage(workspaceMemberId: UUID!): UUID!
+  createChatThread(channelId: UUID): AgentChatThread!
+  sendChatMessage(threadId: UUID!, text: String!, messageId: UUID!, browsingContext: JSON, modelId: String, fileAttachments: [FileAttachmentInput!], mentionedWorkspaceMemberIds: [UUID!], channelId: UUID, shouldAssistantReply: Boolean, isAssistantParticipant: Boolean, isAssistantMentioned: Boolean, recipientWorkspaceMemberIds: [UUID!], quotedMessageId: UUID): SendChatMessageResult!
+  retryChatMessage(threadId: UUID!, modelId: String): SendChatMessageResult!
+  stopAgentChatStream(threadId: UUID!): Boolean!
+  deleteQueuedChatMessage(messageId: UUID!): Boolean!
+  createAgentChatChannel(input: CreateAgentChatChannelInput!): AgentChatChannel!
+  updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel!
+  deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
+  moveAgentChatThreadToChannel(threadId: UUID!, channelId: UUID): Boolean!
+  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean! @deprecated
+  snoozeAgentChatThreadInChannel(threadId: UUID!, snoozedUntil: DateTime!): Boolean! @deprecated
+  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated
+  updateAgentChatThreadChannelInboxState(threadIds: [UUID!]!, action: AgentChatInboxAction!, snoozedUntil: DateTime): Boolean!
+  updateAgentChatThreadInboxState(threadIds: [UUID!]!, action: AgentChatInboxAction!, snoozedUntil: DateTime): [AgentChatThreadParticipant!]!
+  addAgentChatThreadParticipants(input: AddAgentChatThreadParticipantsInput!): [UUID!]!
+  addAgentChatMessageReaction(messageId: UUID!, emoji: String!): [AgentMessageReactionSummary!]!
+  removeAgentChatMessageReaction(messageId: UUID!, emoji: String!): [AgentMessageReactionSummary!]!
+  startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
+  sendInboxMessage(input: SendInboxMessageInput!): SendInboxMessageResult!
+  archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
+  assignAgentChatThread(threadId: UUID!, assigneeWorkspaceMemberId: UUID): Boolean!
+  attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
+  detachRecordFromInboxThread(input: InboxThreadRecordInput!): Boolean!
+  setInboxAttentionPreferences(input: SetInboxAttentionPreferencesInput!): UserWorkspace!
+  updateTabPresence(input: UpdateTabPresenceInput!): Boolean!
+  upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!): Boolean!
+  updateInboxNotificationSettings(input: UpdateInboxNotificationSettingsInput!): UserWorkspace!
+  updateTimelineActivityType(input: UpdateTimelineActivityTypeInput!): TimelineActivityType!
+  resetTimelineActivityType(id: UUID!): TimelineActivityType!
+  createCommandMenuItem(input: CreateCommandMenuItemInput!): CommandMenuItem!
+  updateCommandMenuItem(input: UpdateCommandMenuItemInput!): CommandMenuItem!
+  resetCommandMenuItem(id: UUID!): CommandMenuItem!
+  deleteCommandMenuItem(id: UUID!): CommandMenuItem!
+  emitAppEvent(input: EmitAppEventInput!): EmitAppEventOutput!
+  deleteOneLogicFunction(input: LogicFunctionIdInput!): LogicFunction!
+  createOneLogicFunction(input: CreateLogicFunctionFromSourceInput!): LogicFunction!
+  executeOneLogicFunction(input: ExecuteOneLogicFunctionInput!): LogicFunctionExecutionResult!
+  updateOneLogicFunction(input: UpdateLogicFunctionFromSourceInput!): Boolean!
+  createObjectEvent(event: String!, recordId: UUID!, objectMetadataId: UUID!, properties: JSON): Analytics!
+  trackAnalytics(type: AnalyticsType!, name: String, event: String, properties: JSON): Analytics!
+  impersonate(userId: UUID!, workspaceId: UUID!): Impersonate!
+  stopImpersonation: StopImpersonation!
+  saveImapSmtpCaldavAccount(handle: String!, connectionParameters: EmailAccountConnectionParameters!, id: UUID): ImapSmtpCaldavConnectionSuccess!
+  updateLabPublicFeatureFlag(input: UpdateLabPublicFeatureFlagInput!): FeatureFlag!
+  prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
+  createPublicDomain(domain: String!, applicationId: String!): PublicDomain!
+  setApplicationPrimaryPublicDomain(applicationId: String!, publicDomainId: String!): PublicDomain!
+  deletePublicDomain(domain: String!): Boolean!
+  checkPublicDomainValidRecords(domain: String!): DomainValidRecords
+  createDevelopmentApplication(universalIdentifier: String!, name: String!): DevelopmentApplication!
+  syncApplication(manifest: JSON!, dryRun: Boolean, inferDeletionFromMissingEntities: Boolean): WorkspaceMigration!
+  uploadApplicationFile(file: Upload!, applicationUniversalIdentifier: String!, fileFolder: FileFolder!, filePath: String!): File! @deprecated
+  createApplicationFileUploads(applicationUniversalIdentifier: String!, files: [ApplicationFileUploadRequestInput!]!): CreateApplicationFileUploadsResult!
+  completeApplicationFileUploads(applicationUniversalIdentifier: String!, fileIds: [UUID!]!): CompleteApplicationFileUploadsResult!
+  renewApplicationToken(applicationRefreshToken: String!): ApplicationTokenPair!
+  setMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID, sharedWithRoleId: UUID): MetadataSharingDTO!
+  removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithUserWorkspaceId: UUID, sharedWithRoleId: UUID): MetadataSharingDTO!
+  sendEmail(input: SendEmailInput!): SendEmailOutput!
+  createCalendarEvent(input: CreateCalendarEventInput!): CreateCalendarEventOutput!
+  startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
+}
+
+type NativeModelCapabilities {
+  webSearch: Boolean
+  twitterSearch: Boolean
+}
+
+type NavigationMenuItem {
+  id: UUID!
+  userWorkspaceId: UUID
+  targetRecordId: UUID
+  targetObjectMetadataId: UUID
+  viewId: UUID
+  type: NavigationMenuItemType!
+  name: String
+  link: String
+  nativePageKey: String
+  builtInSectionKey: String
+  visibleItemLimit: Int
+  conditionalAvailability: JSON
+  icon: String
+  color: String
+  parentId: UUID
+  folderId: UUID @deprecated
+  pageLayoutId: UUID
+  inboxChannelId: UUID
+  agentChatChannelId: UUID @deprecated
+  workflowId: UUID
+  agentId: UUID
+  position: Float!
+  applicationId: UUID
+  universalIdentifier: UUID
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  targetRecordIdentifier: RecordIdentifier
+}
+
+enum NavigationMenuItemType {
+  VIEW
+  FOLDER
+  LINK
+  OBJECT
+  RECORD
+  PAGE_LAYOUT
+  AGENT_CHAT_CHANNEL
+  NATIVE_PAGE
+  WORKFLOW
+  AGENT
+  TAB
+  SECTION
+  INBOX_CHANNEL
+}
+
+type NotesConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type Object {
+  id: UUID!
+  universalIdentifier: String!
+  nameSingular: String!
+  namePlural: String!
+  labelSingular: String!
+  labelPlural: String!
+  description: String
+  icon: String
+  shortcut: String
+  color: String
+  isRemote: Boolean!
+  isActive: Boolean!
+  isSystem: Boolean!
+  isAuditLogged: Boolean!
+  isUIEditable: Boolean!
+  isUICreatable: Boolean!
+  isUIReadOnly: Boolean! @deprecated
+  isSearchable: Boolean!
+  openRecordIn: ObjectOpenRecordIn!
+  disabledObjectPermissionActions: [String!]
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  labelIdentifierFieldMetadataId: UUID
+  imageIdentifierFieldMetadataId: UUID
+  isLabelSyncedWithName: Boolean!
+  duplicateCriteria: [[String!]!]
+  fields(paging: CursorPaging! = {first: 10}, filter: FieldFilter! = {}): ObjectFieldsConnection!
+  indexMetadatas(paging: CursorPaging! = {first: 10}, filter: IndexFilter! = {}): ObjectIndexMetadatasConnection!
+  fieldsList: [Field!]!
+  indexMetadataList: [Index!]!
+  searchFieldMetadataList: [SearchField!]!
+}
+
+type ObjectConnection {
+  """Paging information"""
+  pageInfo: PageInfo!
+  """Array of edges."""
+  edges: [ObjectEdge!]!
+}
+
+type ObjectEdge {
+  """The node containing the Object"""
+  node: Object!
+  """Cursor for this node."""
+  cursor: ConnectionCursor!
+}
+
+type ObjectFieldsConnection {
+  """Paging information"""
+  pageInfo: PageInfo!
+  """Array of edges."""
+  edges: [FieldEdge!]!
+}
+
+input ObjectFilter {
+  and: [ObjectFilter!]
+  or: [ObjectFilter!]
+  id: UUIDFilterComparison
+  universalIdentifier: UUIDFilterComparison
+  isActive: BooleanFieldComparison
+  isRemote: BooleanFieldComparison
+  isSearchable: BooleanFieldComparison
+  isSystem: BooleanFieldComparison
+  isUICreatable: BooleanFieldComparison
+  isUIEditable: BooleanFieldComparison
+  isUIReadOnly: BooleanFieldComparison
+}
+
+type ObjectIndexMetadatasConnection {
+  """Paging information"""
+  pageInfo: PageInfo!
+  """Array of edges."""
+  edges: [IndexEdge!]!
+}
+
+type ObjectMetadataCommandMenuItemPayload {
+  objectMetadataItemId: UUID! @deprecated
+}
+
+enum ObjectOpenRecordIn {
+  SIDE_PANEL
+  RECORD_PAGE
+  SPLIT_VIEW
+  USER_CHOICE
+}
+
+type ObjectPermission {
+  objectMetadataId: UUID!
+  canReadObjectRecords: Boolean
+  canUpdateObjectRecords: Boolean
+  canSoftDeleteObjectRecords: Boolean
+  canDestroyObjectRecords: Boolean
+  restrictedFields: JSON @deprecated
+  unreadableFields: [UUID!]
+  uneditableFields: [UUID!]
+  rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
+  rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
+}
+
+input ObjectPermissionInput {
+  objectMetadataId: UUID!
+  canReadObjectRecords: Boolean
+  canUpdateObjectRecords: Boolean
+  canSoftDeleteObjectRecords: Boolean
+  canDestroyObjectRecords: Boolean
+}
+
+type ObjectRecordCount {
+  objectNamePlural: String!
+  totalCount: Int!
+}
+
+type ObjectRecordEvent {
+  action: DatabaseEventAction!
+  objectNameSingular: String!
+  recordId: String!
+  userId: String
+  workspaceMemberId: String
+  properties: ObjectRecordEventProperties!
+}
+
+type ObjectRecordEventProperties {
+  updatedFields: [String!]
+  before: JSON
+  after: JSON
+  diff: JSON
+}
+
+type ObjectRecordEventWithQueryIds {
+  queryIds: [String!]!
+  objectRecordEvent: ObjectRecordEvent!
+}
+
+"""Date granularity options (e.g. DAY, MONTH, QUARTER, YEAR, WEEK, DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR, QUARTER_OF_THE_YEAR)"""
+enum ObjectRecordGroupByDateGranularity {
+  DAY
+  MONTH
+  QUARTER
+  YEAR
+  WEEK
+  DAY_OF_THE_WEEK
+  MONTH_OF_THE_YEAR
+  QUARTER_OF_THE_YEAR
+  NONE
+}
+
+type ObjectRecordsPermissions {
+  objectMetadataId: UUID!
+  canCreateAllRecords: Boolean!
+  canReadAllRecords: Boolean!
+  canUpdateAllRecords: Boolean!
+  canSoftDeleteAllRecords: Boolean!
+  canDestroyAllRecords: Boolean!
+  restrictedFields: JSON! @deprecated
+  unreadableFields: [UUID!]!
+  uneditableFields: [UUID!]!
+  rowLevelRecordsPermissions: [RowLevelRecordsPermissions!]
+  canReadSomeRecords: Boolean!
+}
+
+"""Onboarding status"""
+enum OnboardingStatus {
+  PLAN_REQUIRED
+  WORKSPACE_ACTIVATION
+  PROFILE_CREATION
+  SYNC_EMAIL
+  INVITE_TEAM
+  COMPLETED
+}
+
+type OnboardingStepNavigation {
+  """Onboarding status the user landed on"""
+  onboardingStatus: OnboardingStatus
+  """Step the user can go back to from there, if any"""
+  previousOnboardingStatus: OnboardingStatus
+}
+
+type OnboardingStepSuccess {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+}
+
+enum OpenRecordIn {
+  SIDE_PANEL
+  RECORD_PAGE
+  SPLIT_VIEW
+}
+
+input PageFilterValueInput {
+  pageLayoutFilterId: UUID!
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+type PageInfo {
+  """true if paging forward and there are more records."""
+  hasNextPage: Boolean
+  """true if paging backwards and there are more records."""
+  hasPreviousPage: Boolean
+  """The cursor of the first returned record."""
+  startCursor: ConnectionCursor
+  """The cursor of the last returned record."""
+  endCursor: ConnectionCursor
+}
+
+type PageLayout {
+  id: UUID!
+  name: String!
+  type: PageLayoutType!
+  objectMetadataId: UUID
+  tabs: [PageLayoutTab!]
+  filters: [PageLayoutFilter!]!
+  defaultTabToFocusOnMobileAndSidePanelId: UUID
+  universalIdentifier: UUID!
+  applicationId: UUID!
+  isSystemSideEffect: Boolean!
+  isFirstTabPinned: Boolean!
+  width: PageLayoutWidth!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  deletedAt: DateTime
+}
+
+type PageLayoutFilter {
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+  icon: String
+  fieldMetadataId: UUID
+  targetObjectMetadataId: UUID
+  defaultValue: PageLayoutFilterDefaultValue
+  bindings: [PageLayoutFilterBinding!]!
+}
+
+type PageLayoutFilterBinding {
+  id: UUID!
+  pageLayoutWidgetId: UUID!
+  fieldMetadataId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
+}
+
+type PageLayoutFilterDefaultValue {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+input PageLayoutFilterDefaultValueInput {
+  operand: ViewFilterOperand!
+  value: String!
+}
+
+enum PageLayoutFilterType {
+  DATE
+  SELECT
+  RELATION
+  NUMBER
+  TEXT
+  BOOLEAN
+}
+
+type PageLayoutTab {
+  id: UUID!
+  universalIdentifier: UUID!
+  isSystemSideEffect: Boolean!
+  applicationId: UUID!
+  title: String!
+  position: Float!
+  pageLayoutId: UUID!
+  widgets: [PageLayoutWidget!]
+  icon: String
+  layoutMode: PageLayoutTabLayoutMode
+  conditionalAvailability: JSON
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isActive: Boolean!
+  deletedAt: DateTime
+  isOverridden: Boolean @deprecated
+}
+
+enum PageLayoutTabLayoutMode {
+  GRID
+  VERTICAL_LIST
+  CANVAS @deprecated
+}
+
+enum PageLayoutType {
+  RECORD_INDEX
+  RECORD_PAGE
+  DASHBOARD
+  STANDALONE_PAGE
+  RECORD_FORM
+}
+
+type PageLayoutWidget {
+  id: UUID!
+  universalIdentifier: UUID!
+  isSystemSideEffect: Boolean!
+  applicationId: UUID!
+  pageLayoutTabId: UUID!
+  title: String!
+  type: WidgetType!
+  objectMetadataId: UUID
+  gridPosition: GridPosition @deprecated
+  position: PageLayoutWidgetPosition
+  configuration: WidgetConfiguration!
+  conditionalDisplay: JSON @deprecated
+  conditionalAvailabilityExpression: String @deprecated
+  conditionalAvailability: JSON
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isActive: Boolean!
+  deletedAt: DateTime
+  isOverridden: Boolean @deprecated
+  applicationName: String
+  applicationGrantedIframeMediaPermissions: [IframeMediaPermission!]
+}
+
+type PageLayoutWidgetCanvasPosition {
+  layoutMode: PageLayoutTabLayoutMode!
+}
+
+type PageLayoutWidgetGridPosition {
+  layoutMode: PageLayoutTabLayoutMode!
+  row: Int!
+  column: Int!
+  rowSpan: Int!
+  columnSpan: Int!
+}
+
+union PageLayoutWidgetPosition = PageLayoutWidgetGridPosition | PageLayoutWidgetVerticalListPosition | PageLayoutWidgetCanvasPosition
+
+enum PageLayoutWidgetVerticalListHeightBehavior {
+  FIT_CONTENT
+  TAB_VIEWPORT
+}
+
+type PageLayoutWidgetVerticalListPosition {
+  layoutMode: PageLayoutTabLayoutMode!
+  index: Int!
+  heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
+}
+
+enum PageLayoutWidth {
+  NARROW
+  WIDE
+  FULL
+}
+
+type PathCommandMenuItemPayload {
+  path: String!
+}
+
+type PermissionFlag {
+  id: UUID!
+  universalIdentifier: UUID!
+  key: String!
+  label: String!
+  description: String
+  icon: String
+  permissionType: String!
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum PermissionFlagType {
+  API_KEYS_AND_WEBHOOKS
+  WORKSPACE
+  WORKSPACE_MEMBERS
+  ROLES
+  DATA_MODEL
+  SECURITY
+  WORKFLOWS
+  IMPERSONATE
+  SSO_BYPASS
+  APPLICATIONS
+  MARKETPLACE_APPS
+  LAYOUTS
+  BILLING
+  AI_SETTINGS
+  AI
+  VIEWS
+  UPLOAD_FILE
+  DOWNLOAD_FILE
+  SEND_EMAIL_TOOL
+  CREATE_CALENDAR_EVENT_TOOL
+  HTTP_REQUEST_TOOL
+  CODE_INTERPRETER_TOOL
+  IMPORT_CSV
+  EXPORT_CSV
+  CONNECTED_ACCOUNTS
+  PROFILE_INFORMATION
+  READ_PRIVATE_CHANNELS
+}
+
+type PieChartConfiguration {
+  configurationType: WidgetConfigurationType!
+  aggregateFieldMetadataId: UUID!
+  aggregateOperation: AggregateOperations!
+  groupByFieldMetadataId: UUID!
+  groupBySubFieldName: String
+  dateGranularity: ObjectRecordGroupByDateGranularity
+  orderBy: GraphOrderBy
+  manualSortOrder: [String!]
+  displayDataLabel: Boolean
+  showCenterMetric: Boolean
+  displayLegend: Boolean
+  displayCategoryLabel: Boolean
+  hideEmptyCategory: Boolean
+  numberFormat: ChartNumberFormat
+  splitMultiValueFields: Boolean
+  description: String
+  color: String
+  filter: JSON
+  timezone: String
+  firstDayOfTheWeek: Int
+}
+
+type PieChartData {
+  data: [PieChartDataItem!]!
+  showLegend: Boolean!
+  showDataLabels: Boolean!
+  showCenterMetric: Boolean!
+  centerMetricRawValue: String
+  hasTooManyGroups: Boolean!
+  formattedToRawLookup: JSON!
+}
+
+input PieChartDataInput {
+  objectMetadataId: UUID!
+  widgetId: UUID
+  pageFilterValues: [PageFilterValueInput!]
+  configuration: JSON!
+}
+
+type PieChartDataItem {
+  key: String!
+  value: Float!
+}
+
+type PlaceDetailsResult {
+  street: String
+  state: String
+  postcode: String
+  city: String
+  country: String
+  location: Location
+}
+
+input PreviewMessageCampaignAudienceInput {
+  listId: String!
+  unsubscribeTopicId: String
+}
+
+input PreviewMessageCampaignSendInput {
+  campaignId: String!
+  scheduledAt: DateTime
+}
+
+type PreviewMessageCampaignSendOutputDTO {
+  audience: CampaignAudiencePreviewDTO
+  blockers: [MessageCampaignSendBlockerDTO!]!
+}
+
+type PublicApplicationRegistration {
+  id: UUID!
+  name: String!
+  logoUrl: String
+  websiteUrl: String
+  oAuthScopes: [String!]!
+  isVerified: Boolean!
+  isClaimingVerifiedClientName: Boolean!
+}
+
+type PublicCalendarChannel {
+  id: UUID!
+  handle: String!
+  visibility: CalendarChannelVisibility!
+  connectedAccountId: UUID!
+  connectedAccount: ConnectedAccountPublicDTO
+}
+
+type PublicConnectionParametersOutput {
+  host: String!
+  port: Float!
+  username: String
+  connectionSecurity: EmailConnectionSecurity
+}
+
+type PublicDomain {
+  id: UUID!
+  domain: String!
+  isValidated: Boolean!
+  applicationId: UUID
+  createdAt: DateTime!
+}
+
+type PublicFeatureFlag {
+  key: FeatureFlagKey!
+  metadata: PublicFeatureFlagMetadata!
+}
+
+type PublicFeatureFlagMetadata {
+  label: String!
+  description: String!
+  icon: String!
+  imagePath: String
+}
+
+type PublicImapSmtpCaldavConnectionParameters {
+  IMAP: PublicConnectionParametersOutput
+  SMTP: PublicConnectionParametersOutput
+  CALDAV: PublicConnectionParametersOutput
+}
+
+type PublicWorkspaceData {
+  id: UUID!
+  authProviders: AuthProviders!
+  authBypassProviders: AuthBypassProviders
+  logo: String
+  displayName: String
+  accentColor: String
+  uiScale: String
+  workspaceUrls: WorkspaceUrls!
+}
+
+type PublicWorkspaceDataSummary {
+  id: UUID!
+  logo: String
+  displayName: String
+}
+
+type Query {
+  currentUserApplicationAuthorizations: [ApplicationAuthorization!]!
+  workspaceApplicationAuthorizations(applicationId: UUID): [ApplicationAuthorization!]!
+  workspaceApplicationConnectedMemberCounts: [ApplicationConnectedMemberCount!]!
+  billingPortalSession(returnUrlPath: String, forPaymentMethodUpdate: Boolean): BillingSession!
+  billingPartnerCode: BillingPartnerCode!
+  billingPlans: [BillingPlan!]!
+  listPlans: [BillingPlan!]! @deprecated
+  billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
+  getResourceCreditUsage: [BillingResourceCreditUsage!]!
+  enterprisePortalSession(returnUrlPath: String): String
+  enterpriseCheckoutSession(billingInterval: String): String
+  enterpriseSubscriptionStatus: EnterpriseSubscriptionStatusDTO
+  getInviteSuggestions: [InviteSuggestion!]!
+  applicationConnectionProviders(applicationId: UUID!): [ApplicationConnectionProvider!]!
+  connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
+  currentUserSessions: [UserSession!]!
+  applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
+  isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
+  findWorkspaceInvitations: [WorkspaceInvitation!]!
+  gettingStartedProgress: GettingStartedProgress!
+  findManyMarketplaceApps(universalIdentifiers: [String!]): [MarketplaceApp!]!
+  findMarketplaceAppDetail(universalIdentifier: String!): MarketplaceAppDetail!
+  publicMarketplaceApps: [MarketplaceApp!]!
+  publicMarketplaceAppDetail(universalIdentifier: String!): MarketplaceAppDetail!
+  findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
+  findManyApplicationRegistrations: [ApplicationRegistration!]!
+  findOneApplicationRegistration(id: String!): ApplicationRegistration!
+  findApplicationRegistrationStats(id: String!, periodStart: DateTime, periodEnd: DateTime): ApplicationRegistrationStats!
+  findApplicationRegistrationVariables(applicationRegistrationId: String!): [ApplicationRegistrationVariable!]!
+  applicationRegistrationTarballUrl(id: String!): String
+  findClaimableApplicationRegistration(sourcePackage: String, universalIdentifier: String): ClaimableApplicationRegistration
+  githubClaimAuthorizationUrl(applicationRegistrationId: String!): String!
+  myConnectedAccounts: [ConnectedAccountPublicDTO!]!
+  applicationConnectedAccounts(applicationId: UUID!): [ApplicationConnectedAccountDTO!]!
+  rolesBypassingChannelVisibility: RolesBypassingChannelVisibility!
+  getApprovedAccessDomains: [ApprovedAccessDomain!]!
+  recordSharing(target: RecordTargetInput!): RecordSharingDTO!
+  navigationMenuItems: [NavigationMenuItem!]!
+  navigationMenuItem(id: UUID!): NavigationMenuItem
+  usageLimits: [UsageLimit!]!
+  usageQuotasWithConsumption: [UsageQuotaWithConsumption!]!
+  usageQuotaDefinitions: UsageQuotaDefinitions!
+  usageQuotaScopeConsumption(input: UsageQuotaScopeInput!): UsageQuotaScopeConsumption
+  getUsageAnalytics(input: UsageAnalyticsInput): UsageAnalytics!
+  myUserApplicationVariables: [WorkspaceMemberApplicationVariables!]!
+  myMessageFolders(messageChannelId: UUID): [MessageFolder!]!
+  myMessageChannels(connectedAccountId: UUID): [MessageChannel!]!
+  appMessageChannels(filter: ListAppMessageChannelsInput): [MessageChannel!]!
+  appMessageFolders(filter: ListAppMessageFoldersInput): [MessageFolder!]!
+  getEmailingDomains: [EmailingDomain!]!
+  myCalendarChannels(connectedAccountId: UUID): [CalendarChannel!]!
+  calendarChannels: [PublicCalendarChannel!]!
+  mcpServers: [McpServer!]!
+  mcpServer(id: UUID!): McpServer
+  webhooks: [Webhook!]!
+  webhook(id: UUID!): Webhook
+  getPermissionFlags: [PermissionFlag!]!
+  getRoles: [Role!]!
+  getRole(id: UUID!): Role!
+  accessGroupPropagationProgress: AccessGroupPropagationProgress!
+  apiKeys: [ApiKey!]!
+  getApiKeyRoles: [Role!]!
+  apiKey(input: GetApiKeyInput!): ApiKey
+  getViews(objectMetadataId: String, viewTypes: [ViewType!]): [View!]!
+  getView(id: String!): View
+  getViewFields(viewId: String!): [ViewField!]!
+  getViewField(id: String!): ViewField
+  getViewFieldGroups(viewId: String!): [ViewFieldGroup!]!
+  getViewFieldGroup(id: String!): ViewFieldGroup
+  minimalMetadata: MinimalMetadata!
+  myApplicationPreferences: [ApplicationPreferences!]!
+  appKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): AppKeyValue
+  getJobs(jobIds: [String!]!): [JobStatus!]!
+  appConnections(filter: ListAppConnectionsInput): [AppConnection!]!
+  appConnection(id: ID!): AppConnection!
+  findWorkspaceAiStats: WorkspaceAiStats!
+  getToolIndex: [ToolIndexEntry!]!
+  getToolInputSchema(toolName: String!): JSON
+  previewMessageCampaignAudience(input: PreviewMessageCampaignAudienceInput!): CampaignAudiencePreviewDTO!
+  previewMessageCampaignSend(input: PreviewMessageCampaignSendInput!): PreviewMessageCampaignSendOutputDTO!
+  messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!
+  unsubscribeTopics: [UnsubscribeTopic!]!
+  getViewSorts(viewId: String): [ViewSort!]!
+  getViewSort(id: String!): ViewSort
+  getViewFilterGroups(viewId: String): [ViewFilterGroup!]!
+  getViewFilterGroup(id: String!): ViewFilterGroup
+  getViewFilters(viewId: String): [ViewFilter!]!
+  getViewFilter(id: String!): ViewFilter
+  getPageLayoutWidgets(pageLayoutTabId: String!): [PageLayoutWidget!]!
+  getPageLayoutWidget(id: String!): PageLayoutWidget!
+  getPageLayoutTabs(pageLayoutId: String!): [PageLayoutTab!]!
+  getPageLayoutTab(id: String!): PageLayoutTab!
+  getPageLayouts(objectMetadataId: String, pageLayoutType: PageLayoutType): [PageLayout!]!
+  getPageLayout(id: String!): PageLayout
+  pieChartData(input: PieChartDataInput!): PieChartData!
+  lineChartData(input: LineChartDataInput!): LineChartData!
+  barChartData(input: BarChartDataInput!): BarChartData!
+  checkUserExists(email: String!, captchaToken: String): CheckUserExist!
+  checkWorkspaceInviteHashIsValid(inviteHash: String!): WorkspaceInviteHashValid!
+  findWorkspaceFromInviteHash(inviteHash: String!): WorkspaceFromInviteHash!
+  checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
+  getWorkspaceCreationDefaults: WorkspaceCreationDefaultsDTO!
+  validatePasswordResetToken(passwordResetToken: String!): ValidatePasswordResetToken!
+  findManyAgents: [Agent!]!
+  findOneAgent(input: AgentIdInput!): Agent!
+  findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
+  twoFactorAuthenticationBackupCodeStatus: TwoFactorAuthenticationBackupCodeStatus!
+  twoFactorAuthenticationRecoveryStatus(userId: UUID!): TwoFactorAuthenticationRecoveryStatus!
+  currentUser: User!
+  currentWorkspace: Workspace!
+  getPublicWorkspaceDataByDomain(origin: String): PublicWorkspaceData!
+  getPublicWorkspaceDataById(id: UUID!): PublicWorkspaceDataSummary!
+  findUpgradeApplicationJobStatus(universalIdentifier: String!, jobId: String): JobStatus
+  findManyApplications: [Application!]!
+  findOneApplication(id: UUID, universalIdentifier: UUID): Application!
+  findInstallApplicationJobStatus(universalIdentifier: String!, jobId: String): JobStatus
+  findUninstallApplicationJobStatus(universalIdentifier: String!, jobId: String): JobStatus
+  findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
+  fields(paging: CursorPaging! = {first: 10}, filter: FieldFilter! = {}): FieldConnection!
+  field(id: UUID!): Field!
+  getViewGroups(viewId: String): [ViewGroup!]!
+  getViewGroup(id: String!): ViewGroup
+  objects(paging: CursorPaging! = {first: 10}, filter: ObjectFilter! = {}): ObjectConnection!
+  object(id: UUID!): Object!
+  objectRecordCounts: [ObjectRecordCount!]!
+  mostlyEmptyFieldMetadataIds(objectMetadataId: UUID!): [UUID!]!
+  frontComponents: [FrontComponent!]!
+  frontComponent(id: UUID!): FrontComponent
+  getSSOIdentityProviders: [FindAvailableSSOIDP!]!
+  validationRules(objectMetadataId: UUID!): [ValidationRule!]!
+  validationRulesReadingField(fieldMetadataId: UUID!): [ValidationRule!]!
+  skills: [Skill!]!
+  skill(id: UUID!): Skill
+  relatedRecordPaths: [RelatedRecordPath!]!
+  aiChatUsage: AiChatUsage
+  aiChatUserCreditsUsage: AiChatUserCreditsUsage
+  chatThread(id: UUID!): AgentChatThread!
+  getAiSystemPromptPreview: AiSystemPromptPreview!
+  chatMessages(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String): [AgentMessage!]!
+  chatStreamCatchupChunks(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String): ChatStreamCatchupChunks!
+  agentChatChannelThreadIds(channelId: UUID!, status: AgentChatChannelThreadStatus, assignment: AgentChatChannelAssignmentFilter, filter: AgentChatChannelThreadFilter, first: Int, after: String): AgentChatChannelThreadIds!
+  agentChatChannelSummaries: [AgentChatChannelSummary!]!
+  agentChatChannels: [AgentChatChannel!]!
+  agentChatChannelRoles: [AgentChatChannelRole!]!
+  inboxAttention: InboxAttention!
+  onlineWorkspaceMemberIds: [UUID!]!
+  agentRuns(agentId: UUID!, limit: Int! = 100): [AgentRun!]!
+  agentRunSummaries: [AgentRunSummary!]!
+  agentRunInsights(agentId: UUID!, timeZone: String!): AgentRunInsights!
+  timelineActivityTypes: [TimelineActivityType!]!
+  metadataTranslations(input: MetadataTranslationsInput!): [MetadataTranslation!]!
+  commandMenuItems: [CommandMenuItem!]!
+  commandMenuItem(id: UUID!): CommandMenuItem
+  findManyEventMetadata: [EventMetadata!]!
+  findOneLogicFunction(input: LogicFunctionIdInput!): LogicFunction!
+  findManyLogicFunctions: [LogicFunction!]!
+  getAvailablePackages(input: LogicFunctionIdInput!): JSON!
+  getLogicFunctionSourceCode(input: LogicFunctionIdInput!): String
+  recordPermissions(targets: [RecordTargetInput!]!): [RecordPermissionsResult!]!
+  eventLogs(input: EventLogQueryInput!): EventLogQueryResult!
+  getConnectedImapSmtpCaldavAccount(id: UUID!): ConnectedImapSmtpCaldavAccount!
+  getAutoCompleteAddress(address: String!, token: String!, country: String, isFieldCity: Boolean): [AutocompleteResult!]!
+  getAddressDetails(placeId: String!, token: String!): PlaceDetailsResult!
+  gettingStartedWorkflowPreviews: [GettingStartedWorkflowPreview!]!
+  findManyPublicDomains: [PublicDomain!]!
+  findApplicationFiles(applicationUniversalIdentifier: String!): [ApplicationFile!]!
+  exportApplication(universalIdentifier: UUID!, shouldIncludeDependencies: Boolean = false, shouldIncludeSourceFiles: Boolean = false, shouldIncludeSourceDependencies: Boolean = false, shouldIncludeLogicFunctionSources: Boolean = false, shouldIncludePublicAssets: Boolean = false): ApplicationExport!
+  applicationCoreGraphqlSchema(applicationUniversalIdentifier: String!): String!
+  findApplicationRegistrationMonitoring(id: String!, periodStart: DateTime, periodEnd: DateTime): ApplicationMonitoring!
+  metadataSharing(metadata: ShareableMetadataInput!): MetadataSharingDTO!
+  compileEmailDocumentHtml(body: String!, shouldPrettify: Boolean = false): CompiledEmailDocumentHtml!
+  callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
+  callRecordingIdForCall(callId: UUID!): UUID
+}
+
+type RatioAggregateConfig {
+  fieldMetadataId: UUID!
+  optionValue: String!
+}
+
+type RecordExport {
+  id: UUID!
+  filename: String!
+  progress: Int!
+  errorMessage: String
+  downloadPath: String
+}
+
+type RecordIdentifier {
+  id: UUID!
+  labelIdentifier: String!
+  imageIdentifier: String
+}
+
+type RecordPermissionsDTO {
+  canRead: Boolean!
+  canUpdate: Boolean!
+  canDelete: Boolean!
+  canSoftDelete: Boolean!
+}
+
+type RecordPermissionsResult {
+  objectMetadataId: UUID!
+  recordId: UUID!
+  permissions: RecordPermissionsDTO!
+}
+
+enum RecordShareAccessLevel {
+  NONE
+  READ
+  READ_WRITE
+  FULL
+}
+
+input RecordSharePrincipalInput {
+  workspaceMemberId: UUID
+  roleId: UUID
+}
+
+enum RecordSharePrincipalType {
+  EVERYONE
+  WORKSPACE_MEMBER
+  ROLE
+}
+
+enum RecordShareRowCause {
+  OWNER
+  MANUAL
+  RULE
+  APPLICATION
+}
+
+type RecordSharingDTO {
+  isShareable: Boolean!
+  isPrivate: Boolean!
+  canManageSharing: Boolean!
+  permissions: RecordPermissionsDTO!
+  hasManagedGeneralAccess: Boolean!
+  roles: [RecordSharingRoleDTO!]!
+  shares: [RecordSharingGrantDTO!]!
+}
+
+type RecordSharingGrantDTO {
+  id: ID!
+  principalType: RecordSharePrincipalType!
+  principalId: UUID!
+  principalRoleId: UUID
+  accessLevel: RecordShareAccessLevel!
+  rowCause: RecordShareRowCause!
+}
+
+type RecordSharingRoleDTO {
+  id: UUID!
+  label: String!
+  canRead: Boolean
+  canUpdate: Boolean
+}
+
+type RecordTableConfiguration {
+  configurationType: WidgetConfigurationType!
+  viewId: String
+  recordLimit: Int
+  isUIEditable: Boolean
+}
+
+input RecordTargetInput {
+  objectMetadataId: UUID!
+  recordId: UUID!
+}
+
+type RelatedRecordPath {
+  id: UUID!
+  objectMetadataId: UUID!
+  firstFieldMetadataId: UUID!
+  secondFieldMetadataId: UUID
+  thirdFieldMetadataId: UUID
+  isInherent: Boolean!
+  isActive: Boolean!
+}
+
+type Relation {
+  type: RelationType!
+  sourceObjectMetadata: Object!
+  targetObjectMetadata: Object!
+  sourceFieldMetadata: Field!
+  targetFieldMetadata: Field!
+}
+
+"""Relation type"""
+enum RelationType {
+  ONE_TO_MANY
+  MANY_TO_ONE
+}
+
+input RemoveQueryFromEventStreamInput {
+  eventStreamId: String!
+  queryId: String!
+}
+
+input ReportAppConnectionAuthFailureInput {
+  id: ID!
+  reason: String
+}
+
+type ResendEmailVerificationToken {
+  success: Boolean!
+}
+
+input RevokeApiKeyInput {
+  id: UUID!
+}
+
+type RichTextBody {
+  blocknote: String @deprecated
+  markdown: String
+  tiptap: String
+}
+
+type Role {
+  id: UUID!
+  universalIdentifier: UUID
+  applicationId: UUID!
+  label: String!
+  description: String
+  icon: String
+  isEditable: Boolean!
+  canBeAssignedToUsers: Boolean!
+  canBeAssignedToAgents: Boolean!
+  canBeAssignedToApiKeys: Boolean!
+  workspaceMembers: [WorkspaceMember!]!
+  agents: [Agent!]!
+  apiKeys: [ApiKeyForRole!]!
+  canUpdateAllSettings: Boolean!
+  canAccessAllTools: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated
+  canReadAllObjectRecords: Boolean!
+  canUpdateAllObjectRecords: Boolean!
+  canSoftDeleteAllObjectRecords: Boolean!
+  canDestroyAllObjectRecords: Boolean!
+  permissionFlags: [RolePermissionFlag!]
+  objectPermissions: [ObjectPermission!]
+  fieldPermissions: [FieldPermission!]
+  rowLevelPermissionFieldPermissions: [FieldPermission!]
+  rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
+  rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
+  rowLevelPermissionRules: [RowLevelPermissionRule!]
+  canAccessAllInboxChannels: Boolean!
+  areRecordPermissionsEditable: Boolean!
+}
+
+type RolePermissionFlag {
+  id: UUID!
+  roleId: UUID!
+  flag: String!
+}
+
+type RolesBypassingChannelVisibility {
+  messages: ChannelVisibilityBypassingRoles!
+  calendarEvents: ChannelVisibilityBypassingRoles!
+}
+
+type RotateClientSecret {
+  clientSecret: String!
+}
+
+type RowLevelPermissionPredicate {
+  id: String!
+  fieldMetadataId: String!
+  relationFieldMetadataId: String
+  objectMetadataId: String!
+  operand: RowLevelPermissionPredicateOperand!
+  subFieldName: String
+  workspaceMemberFieldMetadataId: String
+  workspaceMemberSubFieldName: String
+  workspaceMemberRelationFieldMetadataId: String
+  workspaceMemberRelationFilterFieldMetadataId: String
+  workspaceMemberRelationFilterValues: [String!]
+  rowLevelPermissionPredicateGroupId: String
+  positionInRowLevelPermissionPredicateGroup: Float
+  roleId: String!
+  value: JSON
+  rowLevelPermissionRuleId: String
+}
+
+type RowLevelPermissionPredicateGroup {
+  id: String!
+  parentRowLevelPermissionPredicateGroupId: String
+  logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator!
+  positionInRowLevelPermissionPredicateGroup: Float
+  canReadRecords: Boolean!
+  canUpdateRecords: Boolean!
+  canSoftDeleteRecords: Boolean!
+  canDestroyRecords: Boolean!
+  roleId: String!
+  objectMetadataId: String!
+  rowLevelPermissionRuleId: String
+}
+
+enum RowLevelPermissionPredicateGroupLogicalOperator {
+  AND
+  OR
+}
+
+enum RowLevelPermissionPredicateOperand {
+  IS
+  IS_NOT_NULL
+  IS_NOT
+  LESS_THAN_OR_EQUAL
+  GREATER_THAN_OR_EQUAL
+  IS_BEFORE
+  IS_AFTER
+  IS_BETWEEN
+  CONTAINS
+  DOES_NOT_CONTAIN
+  IS_EMPTY
+  IS_NOT_EMPTY
+  IS_RELATIVE
+  IS_IN_PAST
+  IS_IN_FUTURE
+  IS_TODAY
+  VECTOR_SEARCH
+}
+
+type RowLevelPermissionRule {
+  id: UUID!
+  objectMetadataId: UUID!
+  canCreateRecords: Boolean!
+  canReadRecords: Boolean!
+  canUpdateRecords: Boolean!
+  canSoftDeleteRecords: Boolean!
+  canDestroyRecords: Boolean!
+}
+
+input RowLevelPermissionRuleInput {
+  id: UUID
+  canReadRecords: Boolean
+  canCreateRecords: Boolean
+  canUpdateRecords: Boolean
+  canSoftDeleteRecords: Boolean
+  canDestroyRecords: Boolean
+  predicates: [RowLevelPermissionRulePredicateInput!]
+  predicateGroups: [RowLevelPermissionRulePredicateGroupInput!]
+}
+
+input RowLevelPermissionRulePredicateGroupInput {
+  id: UUID
+  logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator!
+  position: Float
+  predicates: [RowLevelPermissionRulePredicateInput!]
+  predicateGroups: [RowLevelPermissionRulePredicateGroupInput!]
+}
+
+input RowLevelPermissionRulePredicateInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  relationFieldMetadataId: UUID
+  operand: RowLevelPermissionPredicateOperand!
+  value: JSON
+  subFieldName: String
+  workspaceMemberFieldMetadataId: String
+  workspaceMemberSubFieldName: String
+  workspaceMemberRelationFieldMetadataId: UUID
+  workspaceMemberRelationFilterFieldMetadataId: UUID
+  workspaceMemberRelationFilterValues: [String!]
+  position: Float
+}
+
+type RowLevelRecordsPermissions {
+  ruleId: UUID!
+  canCreateRecords: Boolean!
+  canReadRecords: Boolean!
+  canUpdateRecords: Boolean!
+  canSoftDeleteRecords: Boolean!
+  canDestroyRecords: Boolean!
+  predicates: [RowLevelPermissionPredicate!]!
+  predicateGroups: [RowLevelPermissionPredicateGroup!]!
+  unreadableFields: [UUID!]!
+  uneditableFields: [UUID!]!
+}
+
+input RunAgentInput {
+  agentUniversalIdentifier: String!
+  prompt: String @deprecated
+  runAsWorkspaceMemberId: UUID
+  messages: [RunAgentMessageInput!] @deprecated
+  input: [RunAgentMessageInput!]
+  additionalInstructions: String
+  responseFormat: JSON
+  thread: RunAgentThreadInput
+  waitForCompletion: Boolean
+}
+
+input RunAgentMessageAttachmentInput {
+  fileId: UUID!
+  filename: String
+}
+
+input RunAgentMessageInput {
+  role: RunAgentMessageRole!
+  content: String!
+  attachments: [RunAgentMessageAttachmentInput!]
+}
+
+enum RunAgentMessageRole {
+  user
+  assistant
+}
+
+type RunAgentResult {
+  threadId: UUID!
+  runId: UUID!
+  status: String!
+  result: JSON
+  error: String
+  success: Boolean!
+}
+
+input RunAgentThreadInput {
+  key: String!
+  title: String
+}
+
+input RunSettingsFormAiInput {
+  runId: UUID!
+  formType: SettingsFormAiFormType!
+  messages: [RunAgentMessageInput!]!
+  form: JSON!
+  modelId: String
+}
+
+type SdkClientChecksums {
+  core: String
+  metadata: String!
+}
+
+type SearchField {
+  id: UUID!
+  fieldMetadataId: UUID!
+  tsVectorFieldMetadataId: UUID!
+  position: Float!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input SendAppChannelMessageAttachmentInput {
+  id: UUID!
+  name: String!
+}
+
+input SendAppChannelMessageEmailInput {
+  to: String!
+  cc: String
+  bcc: String
+  subject: String!
+  body: String!
+  inReplyTo: String
+}
+
+input SendAppChannelMessageInput {
+  messageChannelId: UUID!
+  messageThreadId: UUID!
+  text: String
+  email: SendAppChannelMessageEmailInput
+  idempotencyKey: UUID!
+  attachments: [SendAppChannelMessageAttachmentInput!]
+}
+
+type SendAppChannelMessageOutput {
+  messageId: UUID!
+  messageThreadId: UUID!
+}
+
+type SendChatMessageResult {
+  messageId: String
+  queued: Boolean!
+  streamId: String
+  mentionedParticipantWorkspaceMemberIds: [UUID!]
+  recipientParticipantWorkspaceMemberIds: [UUID!]
+}
+
+input SendEmailAttachmentInput {
+  id: String!
+  name: String!
+}
+
+input SendEmailInput {
+  connectedAccountId: String!
+  fromHandle: String
+  to: String!
+  cc: String
+  bcc: String
+  subject: String!
+  body: String!
+  inReplyTo: String
+  draftMessageId: String
+  files: [SendEmailAttachmentInput!]
+  targetRecord: SendEmailTargetRecordInput
+}
+
+type SendEmailOutput {
+  success: Boolean!
+  error: String
+  messageThreadId: String
+}
+
+input SendEmailTargetRecordInput {
+  objectNameSingular: String!
+  recordId: UUID!
+}
+
+type SendEmailViaDomainOutput {
+  messageId: String!
+}
+
+input SendInboxMessageInput {
+  workspaceMemberIds: [UUID!]
+  inboxChannelUniversalIdentifier: UUID
+  assigneeWorkspaceMemberId: UUID
+  threadKey: String!
+  idempotencyKey: String!
+  title: String!
+  text: String!
+  toolCall: JSON @deprecated
+  toolCalls: [JSON!]
+}
+
+type SendInboxMessageResult {
+  threadId: UUID!
+}
+
+type SendInvitations {
+  """Boolean that confirms query was dispatched"""
+  success: Boolean!
+  errors: [String!]!
+  result: [WorkspaceInvitation!]!
+}
+
+input SendMessageCampaignInput {
+  campaignId: String!
+  scheduledAt: DateTime
+}
+
+type SendMessageCampaignOutputDTO {
+  campaignId: String!
+  queuedCount: Int!
+  audience: CampaignAudiencePreviewDTO!
+}
+
+input SendMessageCampaignTestInput {
+  toAddress: String!
+  unsubscribeTopicId: String
+  subject: String!
+  body: String!
+  fromAddress: String!
+}
+
+type Sentry {
+  environment: String
+  release: String
+  dsn: String
+  tracesSampleRate: Float
+}
+
+input SetAppKeyValueInput {
+  key: String!
+  value: JSON
+  scope: AppKeyValueScope = WORKSPACE
+}
+
+input SetInboxAttentionPreferencesInput {
+  preferences: [InboxPreferenceInput!]!
+}
+
+enum SettingsFormAiFormType {
+  VALIDATION_RULE
+  WEBHOOK
+  FIELD
+  INDEX
+  OBJECT
+  ROLE
+  SKILL
+}
+
+type SettingsFormAiResult {
+  success: Boolean!
+  text: String
+  object: JSON
+  error: String
+  runId: UUID!
+  usage: AiRunUsage!
+  formUpdate: JSON!
+}
+
+type SettingsMenuItem {
+  id: UUID!
+  frontComponentId: UUID!
+  title: String!
+  icon: String
+  position: Float!
+  scope: SettingsMenuItemScope!
+  slug: String
+  universalIdentifier: UUID!
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum SettingsMenuItemScope {
+  WORKSPACE
+  USER
+}
+
+input SetupOIDCSsoInput {
+  name: String!
+  issuer: String!
+  clientID: String!
+  clientSecret: String!
+}
+
+input SetupSAMLSsoInput {
+  name: String!
+  issuer: String!
+  id: UUID!
+  ssoURL: String!
+  certificate: String!
+  fingerprint: String
+}
+
+type SetupSso {
+  id: UUID!
+  type: IdentityProviderType!
+  issuer: String!
+  name: String!
+  status: SSOIdentityProviderStatus!
+}
+
+input ShareableMetadataInput {
+  metadataName: ShareableMetadataName!
+  metadataId: UUID!
+}
+
+enum ShareableMetadataName {
+  WORKFLOW
+}
+
+type SignUp {
+  loginToken: AuthToken!
+  isEmailVerified: Boolean!
+  workspace: WorkspaceUrlsAndId!
+}
+
+input SignUpInNewWorkspaceInput {
+  displayName: String
+  subdomain: String
+  affiliatePartnerName: String
+  captchaToken: String
+}
+
+type Skill {
+  id: UUID!
+  name: String!
+  label: String!
+  icon: String
+  description: String
+  content: String!
+  isSystem: Boolean!
+  isActive: Boolean!
+  applicationId: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isCustom: Boolean! @deprecated
+}
+
+type SSOConnection {
+  type: IdentityProviderType!
+  id: UUID!
+  issuer: String!
+  name: String!
+  status: SSOIdentityProviderStatus!
+}
+
+type SSOIdentityProvider {
+  id: UUID!
+  name: String!
+  type: IdentityProviderType!
+  status: SSOIdentityProviderStatus!
+  issuer: String!
+}
+
+enum SSOIdentityProviderStatus {
+  Active
+  Inactive
+  Error
+}
+
+type StandaloneRichTextConfiguration {
+  configurationType: WidgetConfigurationType!
+  body: RichTextBody!
+}
+
+input StartAppChannelConversationInput {
+  messageChannelId: UUID!
+  personId: UUID!
+  text: String!
+  idempotencyKey: UUID!
+}
+
+type StartWorkspaceSetupChatResult {
+  outcome: WorkspaceSetupChatOutcome!
+  thread: AgentChatThread
+}
+
+input StopGenerateInput {
+  runId: UUID!
+}
+
+type StopImpersonation {
+  canRestoreImpersonatorSession: Boolean!
+}
+
+"""The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text."""
+scalar String
+
+type SubdomainAvailabilityDTO {
+  isValid: Boolean!
+  available: Boolean!
+  suggestedSubdomain: String!
+  suggestedSubdomains: [String!]!
+}
+
+type Subscription {
+  onEventSubscription(eventStreamId: String!): EventSubscription
+  onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID): AgentChatEvent!
+  logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
+  eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]): [EventLogRecord!]
+  exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated
+  exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
+}
+
+enum SubscriptionInterval {
+  Month
+  Year
+}
+
+enum SubscriptionStatus {
+  Active
+  Canceled
+  Incomplete
+  IncompleteExpired
+  PastDue
+  Paused
+  Trialing
+  Unpaid
+}
+
+type Support {
+  supportDriver: SupportDriver!
+  supportFrontChatId: String
+}
+
+enum SupportDriver {
+  NONE
+  FRONT
+}
+
+input SyncAppMessageFoldersInput {
+  messageChannelId: UUID!
+  folders: [AppMessageFolderInput!]!
+}
+
+enum TabPresenceStatus {
+  FOCUSED
+  OPEN
+}
+
+type TasksConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type TimelineActivityType {
+  id: UUID!
+  universalIdentifier: UUID!
+  name: String!
+  label: String!
+  emit: TimelineActivityTypeEmit
+  action: String @deprecated
+  icon: String
+  frontComponentUniversalIdentifier: UUID
+  objectUniversalIdentifier: UUID @deprecated
+  replacesTimelineActivityTypeUniversalIdentifier: UUID
+  isActive: Boolean!
+  applicationId: UUID
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type TimelineActivityTypeEmit {
+  on: String!
+  objectUniversalIdentifier: UUID
+  through: TimelineActivityTypeEmitThrough
+}
+
+type TimelineActivityTypeEmitThrough {
+  relationFieldUniversalIdentifier: UUID!
+  triggerFieldUniversalIdentifiers: [UUID!]
+  happensAtFieldUniversalIdentifier: UUID
+}
+
+type TimelineConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type ToolIndexEntry {
+  name: String!
+  label: String!
+  description: String!
+  category: String!
+  objectName: String
+  operation: String
+  icon: String
+  widgetName: String @deprecated
+  frontComponentId: String
+  inputSchema: JSON @deprecated
+}
+
+type TransientToken {
+  transientToken: AuthToken!
+}
+
+input TriggerAddPeopleToMessageListJobInput {
+  messageListId: UUID!
+  personFilter: JSON!
+}
+
+type TriggerAddPeopleToMessageListJobResult {
+  jobId: String!
+}
+
+input TriggerInstallApplicationInput {
+  universalIdentifier: String!
+}
+
+input TriggerInstallApplicationJobInput {
+  universalIdentifier: String!
+}
+
+type TriggerInstallApplicationJobResult {
+  jobId: String!
+}
+
+type TriggerInstallApplicationResult {
+  jobId: String!
+}
+
+input TriggerUninstallApplicationInput {
+  universalIdentifier: String!
+}
+
+input TriggerUninstallApplicationJobInput {
+  universalIdentifier: String!
+}
+
+type TriggerUninstallApplicationJobResult {
+  jobId: String!
+}
+
+type TriggerUninstallApplicationResult {
+  jobId: String!
+}
+
+input TriggerUpgradeApplicationInput {
+  universalIdentifier: String!
+  targetVersion: String!
+}
+
+type TriggerUpgradeApplicationResult {
+  jobId: String!
+}
+
+type TwoFactorAuthenticationBackupCodes {
+  backupCodes: [String!]!
+}
+
+type TwoFactorAuthenticationBackupCodeStatus {
+  remainingBackupCodeCount: Int!
+}
+
+type TwoFactorAuthenticationMethodSummary {
+  twoFactorAuthenticationMethodId: UUID!
+  status: String!
+  strategy: String!
+}
+
+type TwoFactorAuthenticationRecoveryCode {
+  recoveryCode: String!
+  expiresAt: DateTime!
+}
+
+type TwoFactorAuthenticationRecoveryCodeRedemption {
+  tokens: AuthTokenPair
+  provisioningUri: String
+  isTwoFactorAuthenticationReset: Boolean!
+}
+
+type TwoFactorAuthenticationRecoveryStatus {
+  hasVerifiedTwoFactorAuthenticationMethod: Boolean!
+  isAwaitingRecoveryEnrollment: Boolean!
+  pendingRecoveryCodeExpiresAt: DateTime
+}
+
+enum UnsubscribeHostnameStatus {
+  PENDING
+  ACTIVE
+  FAILED
+}
+
+type UnsubscribeTopic {
+  id: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  name: String
+  description: String
+  visibility: UnsubscribeTopicVisibility!
+}
+
+enum UnsubscribeTopicVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+input UpdateAgentChatChannelInput {
+  name: String
+  icon: String
+  color: String
+  position: Float
+  roleIds: [UUID!]
+}
+
+input UpdateAgentInput {
+  id: UUID!
+  name: String
+  label: String
+  icon: String
+  avatarColor: String
+  avatarShape: String
+  avatarFace: String
+  description: String
+  prompt: String
+  modelId: String
+  roleId: UUID
+  responseFormat: JSON
+  modelConfiguration: JSON
+  isActive: Boolean
+  isPrivate: Boolean
+  triggers: [JSON!]
+}
+
+input UpdateApiKeyInput {
+  id: UUID!
+  name: String
+  expiresAt: String
+  revokedAt: String
+}
+
+input UpdateApplicationInput {
+  autoUpgrade: Boolean
+}
+
+input UpdateApplicationRegistrationInput {
+  id: String!
+  update: UpdateApplicationRegistrationPayload!
+}
+
+input UpdateApplicationRegistrationPayload {
+  name: String
+  oAuthRedirectUris: [String!]
+  oAuthScopes: [String!]
+}
+
+input UpdateApplicationRegistrationVariableInput {
+  id: String!
+  update: UpdateApplicationRegistrationVariablePayload!
+}
+
+input UpdateApplicationRegistrationVariablePayload {
+  value: String
+  resetValue: Boolean
+  description: String
+}
+
+input UpdateAppMessageChannelInput {
+  id: UUID!
+  displayName: String
+  visibility: MessageChannelVisibility
+  isSyncEnabled: Boolean
+  messagingProviderUniversalIdentifier: UUID
+}
+
+input UpdateCalendarChannelInput {
+  id: UUID!
+  update: UpdateCalendarChannelInputUpdates!
+}
+
+input UpdateCalendarChannelInputUpdates {
+  visibility: CalendarChannelVisibility
+  isContactAutoCreationEnabled: Boolean
+  contactAutoCreationPolicy: CalendarChannelContactAutoCreationPolicy
+  excludePrivateEvents: Boolean
+  isSyncEnabled: Boolean
+}
+
+input UpdateCommandMenuItemInput {
+  id: UUID!
+  label: String
+  icon: String
+  shortLabel: String
+  position: Float
+  isPinned: Boolean
+  availabilityType: CommandMenuItemAvailabilityType
+  availabilityObjectMetadataId: UUID
+  availabilityNativePageKey: String
+  availabilityCoreObjectName: String @deprecated
+  engineComponentKey: EngineComponentKey
+  hotKeys: [String!]
+  pageLayoutId: UUID
+}
+
+input UpdateEmailGroupChannelInput {
+  id: UUID!
+  displayName: String
+}
+
+input UpdateFieldInput {
+  universalIdentifier: String
+  name: String
+  label: String
+  description: String
+  icon: String
+  isActive: Boolean
+  isSystem: Boolean
+  isUIEditable: Boolean
+  isUIReadOnly: Boolean
+  isNullable: Boolean
+  isUnique: Boolean
+  isSearchable: Boolean
+  isAuditLogged: Boolean
+  defaultValue: JSON
+  options: JSON
+  settings: JSON
+  formula: JSON
+  objectMetadataId: UUID
+  isLabelSyncedWithName: Boolean
+  morphRelationsUpdatePayload: [JSON!]
+  translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateFrontComponentInput {
+  """The id of the front component to update"""
+  id: UUID!
+  """The front component fields to update"""
+  update: UpdateFrontComponentInputUpdates!
+}
+
+input UpdateFrontComponentInputUpdates {
+  name: String
+  description: String
+}
+
+input UpdateGettingStartedInput {
+  selectedStepActionKey: GettingStartedStepActionKey
+  snoozedUntil: String
+  isHidden: Boolean
+  completedStepActionKey: GettingStartedStepActionKey
+  completedStepChatThreadId: String
+}
+
+input UpdateInboxNotificationSettingsInput {
+  isInboxNotificationPreviewEnabled: Boolean!
+}
+
+input UpdateLabPublicFeatureFlagInput {
+  publicFeatureFlag: String!
+  value: Boolean!
+}
+
+input UpdateLogicFunctionFromSourceInput {
+  """Id of the logic function to update"""
+  id: UUID!
+  """The logic function updates"""
+  update: UpdateLogicFunctionFromSourceInputUpdates!
+}
+
+input UpdateLogicFunctionFromSourceInputUpdates {
+  name: String
+  description: String
+  timeoutSeconds: Float
+  sourceHandlerCode: String
+  handlerName: String
+  sourceHandlerPath: String
+  cronTriggerSettings: JSON
+  databaseEventTriggerSettings: JSON
+  httpRouteTriggerSettings: JSON
+  toolTriggerSettings: JSON
+  workflowActionTriggerSettings: JSON
+}
+
+input UpdateMcpServerInput {
+  id: UUID!
+  update: UpdateMcpServerInputUpdates!
+}
+
+input UpdateMcpServerInputUpdates {
+  name: String
+  label: String
+  url: String
+  connectionProviderId: UUID
+  isActive: Boolean
+  signInScope: ConnectionProviderScope
+}
+
+input UpdateMessageChannelInput {
+  id: UUID!
+  update: UpdateMessageChannelInputUpdates!
+}
+
+input UpdateMessageChannelInputUpdates {
+  visibility: MessageChannelVisibility
+  isContactAutoCreationEnabled: Boolean
+  contactAutoCreationPolicy: MessageChannelContactAutoCreationPolicy
+  messageFolderImportPolicy: MessageFolderImportPolicy
+  isSyncEnabled: Boolean
+  excludeNonProfessionalEmails: Boolean
+  excludeGroupEmails: Boolean
+}
+
+input UpdateMessageFolderInput {
+  id: UUID!
+  update: UpdateMessageFolderInputUpdates!
+}
+
+input UpdateMessageFolderInputUpdates {
+  isSynced: Boolean!
+}
+
+input UpdateMessageFoldersInput {
+  ids: [UUID!]!
+  update: UpdateMessageFolderInputUpdates!
+}
+
+input UpdateNavigationMenuItemInput {
+  parentId: UUID
+  folderId: UUID @deprecated
+  position: Float
+  name: String
+  link: String
+  icon: String
+  color: String
+  pageLayoutId: UUID
+  visibleItemLimit: Int
+  conditionalAvailability: JSON
+  isActive: Boolean
+}
+
+input UpdateObjectPayload {
+  labelSingular: String
+  labelPlural: String
+  nameSingular: String
+  namePlural: String
+  description: String
+  icon: String
+  shortcut: String
+  color: String
+  isActive: Boolean
+  labelIdentifierFieldMetadataId: UUID
+  imageIdentifierFieldMetadataId: UUID
+  isLabelSyncedWithName: Boolean
+  isSearchable: Boolean
+  openRecordIn: ObjectOpenRecordIn
+  translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateOneFieldMetadataInput {
+  """The id of the record to update"""
+  id: UUID!
+  """The record to update"""
+  update: UpdateFieldInput!
+}
+
+input UpdateOneNavigationMenuItemInput {
+  """The id of the record to update"""
+  id: UUID!
+  """The record to update"""
+  update: UpdateNavigationMenuItemInput!
+}
+
+input UpdateOneObjectInput {
+  update: UpdateObjectPayload!
+  """The id of the object to update"""
+  id: UUID!
+}
+
+input UpdatePageLayoutFilterBindingInput {
+  pageLayoutWidgetId: UUID!
+  fieldMetadataId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
+}
+
+input UpdatePageLayoutFilterInput {
+  id: UUID!
+  label: String!
+  position: Float!
+  type: PageLayoutFilterType!
+  icon: String
+  fieldMetadataId: UUID
+  targetObjectMetadataId: UUID
+  defaultValue: PageLayoutFilterDefaultValueInput
+  bindings: [UpdatePageLayoutFilterBindingInput!]
+}
+
+input UpdatePageLayoutInput {
+  name: String
+  type: PageLayoutType
+  objectMetadataId: UUID
+}
+
+input UpdatePageLayoutTabInput {
+  title: String
+  position: Float
+  icon: String
+  layoutMode: PageLayoutTabLayoutMode
+  conditionalAvailability: JSON
+}
+
+input UpdatePageLayoutTabWithWidgetsInput {
+  id: UUID!
+  title: String!
+  position: Float!
+  icon: String
+  layoutMode: PageLayoutTabLayoutMode = GRID
+  conditionalAvailability: JSON
+  widgets: [UpdatePageLayoutWidgetWithIdInput!]!
+}
+
+input UpdatePageLayoutWidgetInput {
+  pageLayoutTabId: UUID
+  title: String
+  type: WidgetType
+  objectMetadataId: UUID
+  position: JSON
+  configuration: JSON
+  conditionalAvailability: JSON
+  isActive: Boolean
+}
+
+input UpdatePageLayoutWidgetWithIdInput {
+  id: UUID!
+  pageLayoutTabId: UUID!
+  title: String!
+  type: WidgetType!
+  objectMetadataId: UUID
+  position: JSON
+  configuration: JSON
+  conditionalAvailability: JSON
+}
+
+input UpdatePageLayoutWithTabsInput {
+  name: String!
+  type: PageLayoutType!
+  objectMetadataId: UUID
+  isFirstTabPinned: Boolean
+  tabs: [UpdatePageLayoutTabWithWidgetsInput!]!
+  filters: [UpdatePageLayoutFilterInput!]
+}
+
+input UpdateRelatedRecordPathInput {
+  id: UUID!
+  isInherent: Boolean
+  isActive: Boolean
+}
+
+input UpdateRoleInput {
+  update: UpdateRolePayload!
+  """The id of the role to update"""
+  id: UUID!
+}
+
+input UpdateRolePayload {
+  label: String
+  description: String
+  icon: String
+  canUpdateAllSettings: Boolean
+  canAccessAllTools: Boolean
+  canAccessAllInboxChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated
+  canReadAllObjectRecords: Boolean
+  canUpdateAllObjectRecords: Boolean
+  canSoftDeleteAllObjectRecords: Boolean
+  canDestroyAllObjectRecords: Boolean
+  canBeAssignedToUsers: Boolean
+  canBeAssignedToAgents: Boolean
+  canBeAssignedToApiKeys: Boolean
+}
+
+input UpdateSkillInput {
+  id: UUID!
+  name: String
+  label: String
+  icon: String
+  description: String
+  content: String
+  isActive: Boolean
+}
+
+input UpdateTabPresenceInput {
+  tabId: String!
+  status: TabPresenceStatus!
+}
+
+input UpdateTimelineActivityTypeInput {
+  id: UUID!
+  label: String
+  icon: String
+  isActive: Boolean
+  translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateUnsubscribeTopicInput {
+  id: String!
+  name: String
+  description: String
+  visibility: UnsubscribeTopicVisibility
+}
+
+input UpdateUsageLimitInput {
+  id: UUID!
+  payload: CreateUsageLimitInput!
+}
+
+input UpdateValidationRuleInput {
+  id: UUID!
+  update: UpdateValidationRuleInputUpdates!
+}
+
+input UpdateValidationRuleInputUpdates {
+  errorFieldMetadataId: UUID
+  name: String
+  description: String
+  icon: String
+  expression: String
+  message: String
+  isActive: Boolean
+}
+
+input UpdateViewFieldGroupInput {
+  """The id of the view field group to update"""
+  id: UUID!
+  """The view field group to update"""
+  update: UpdateViewFieldGroupInputUpdates!
+}
+
+input UpdateViewFieldGroupInputUpdates {
+  name: String
+  position: Float
+  isVisible: Boolean
+  isCollapsedByDefault: Boolean
+}
+
+input UpdateViewFieldInput {
+  """The id of the view field to update"""
+  id: UUID!
+  """The view field to update"""
+  update: UpdateViewFieldInputUpdates!
+}
+
+input UpdateViewFieldInputUpdates {
+  isVisible: Boolean
+  size: Float
+  position: Float
+  aggregateOperation: AggregateOperations
+  viewFieldGroupId: UUID
+  relationTargetFieldMetadataId: UUID
+  relationScope: ViewFieldRelationScopeInput
+  label: String
+  conditionalAvailability: JSON
+}
+
+input UpdateViewFilterGroupInput {
+  id: UUID
+  parentViewFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator = AND
+  positionInViewFilterGroup: Float
+  viewId: UUID
+}
+
+input UpdateViewFilterInput {
+  """The id of the view filter to update"""
+  id: UUID!
+  """The view filter to update"""
+  update: UpdateViewFilterInputUpdates!
+}
+
+input UpdateViewFilterInputUpdates {
+  fieldMetadataId: UUID
+  operand: ViewFilterOperand
+  value: JSON
+  viewFilterGroupId: UUID
+  positionInViewFilterGroup: Float
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+}
+
+input UpdateViewGroupInput {
+  """The id of the view group to update"""
+  id: UUID!
+  """The view group to update"""
+  update: UpdateViewGroupInputUpdates!
+}
+
+input UpdateViewGroupInputUpdates {
+  fieldMetadataId: UUID
+  isVisible: Boolean
+  fieldValue: String
+  position: Float
+}
+
+input UpdateViewInput {
+  id: UUID
+  name: String
+  type: ViewType
+  icon: String
+  position: Float
+  isCompact: Boolean
+  """Deprecated: Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."""
+  openRecordIn: ViewOpenRecordIn
+  kanbanAggregateOperation: AggregateOperations
+  kanbanAggregateOperationFieldMetadataId: UUID
+  anyFieldFilterValue: String
+  calendarLayout: ViewCalendarLayout
+  calendarFieldMetadataId: UUID
+  calendarEndFieldMetadataId: UUID
+  listPinnedFieldMetadataId: UUID
+  isPrivate: Boolean
+  mainGroupByFieldMetadataId: UUID
+  shouldHideEmptyGroups: Boolean
+  shouldDisplayGroupsAsTabs: Boolean
+  kanbanColumnWidth: Int
+  groupLoadLimit: Int
+  translations: [MetadataTranslationOverrideInput!]
+}
+
+input UpdateViewSortInput {
+  """The id of the view sort to update"""
+  id: UUID!
+  """The view sort to update"""
+  update: UpdateViewSortInputUpdates!
+}
+
+input UpdateViewSortInputUpdates {
+  direction: ViewSortDirection
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+}
+
+input UpdateWebhookInput {
+  """The id of the webhook to update"""
+  id: UUID!
+  """The webhook fields to update"""
+  update: UpdateWebhookInputUpdates!
+}
+
+input UpdateWebhookInputUpdates {
+  targetUrl: String
+  operations: [String!]
+  description: String
+  secret: String
+  roleId: UUID
+}
+
+input UpdateWorkspaceAllowedEmbeddingOriginsInput {
+  operation: String!
+  origin: String!
+}
+
+input UpdateWorkspaceIframeMediaPermissionsInput {
+  origin: String!
+  microphone: Boolean!
+  camera: Boolean!
+}
+
+input UpdateWorkspaceInput {
+  subdomain: String
+  customDomain: String
+  displayName: String
+  logo: String
+  accentColor: String
+  uiScale: String
+  inviteHash: String
+  isPublicInviteLinkEnabled: Boolean
+  isCampaignClickTrackingEnabled: Boolean
+  isCampaignOpenTrackingEnabled: Boolean
+  workspaceDiscoverability: WorkspaceDiscoverability
+  allowImpersonation: Boolean
+  isGoogleAuthEnabled: Boolean
+  isMicrosoftAuthEnabled: Boolean
+  isPasswordAuthEnabled: Boolean
+  isGoogleAuthBypassEnabled: Boolean
+  isMicrosoftAuthBypassEnabled: Boolean
+  isPasswordAuthBypassEnabled: Boolean
+  defaultRoleId: UUID
+  isTwoFactorAuthenticationEnforced: Boolean
+  trashRetentionDays: Float
+  eventLogRetentionDays: Float
+  aiChatModelTier: AiModelTier
+  aiAgentModelTier: AiModelTier
+  isAutoModelSelectionEnabled: Boolean
+  aiModelIdByTier: JSON
+  aiEvaluationModelId: String
+  aiChatDirectMessageAssistantMode: AiChatAssistantMode
+  aiChatInboxAssistantMode: AiChatAssistantMode
+  aiChatAssistantProfile: AiChatAssistantProfileInput
+  aiAdditionalInstructions: String
+  aiDataPolicy: AiDataPolicyInput
+  editableProfileFields: [String!]
+  isInternalMessagesImportEnabled: Boolean
+  isInternalImportEnabled: Boolean
+}
+
+input UpdateWorkspaceMemberSettingsInput {
+  workspaceMemberId: UUID!
+  update: JSON!
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+input UpsertFieldPermissionsInput {
+  roleId: UUID!
+  fieldPermissions: [FieldPermissionInput!]!
+}
+
+input UpsertFieldsWidgetFieldInput {
+  """The id of the view field. Required if fieldMetadataId is not provided."""
+  viewFieldId: UUID
+  """The id of the field metadata. Used to create a new view field when viewFieldId is not provided."""
+  fieldMetadataId: UUID
+  isVisible: Boolean!
+  position: Float!
+  conditionalAvailability: JSON
+}
+
+input UpsertFieldsWidgetGroupInput {
+  id: UUID!
+  name: String!
+  position: Float!
+  isVisible: Boolean!
+  isCollapsedByDefault: Boolean
+  fields: [UpsertFieldsWidgetFieldInput!]!
+}
+
+input UpsertFieldsWidgetInput {
+  """The id of the fields widget whose groups and fields to upsert"""
+  widgetId: UUID!
+  """The groups (with nested fields) to upsert. Mutually exclusive with "fields"."""
+  groups: [UpsertFieldsWidgetGroupInput!]
+  """The ungrouped fields to upsert. When provided, all existing groups are deleted and fields are detached from groups. Mutually exclusive with "groups"."""
+  fields: [UpsertFieldsWidgetFieldInput!]
+}
+
+input UpsertObjectPermissionsInput {
+  roleId: UUID!
+  objectPermissions: [ObjectPermissionInput!]!
+}
+
+input UpsertPermissionFlagsInput {
+  roleId: UUID!
+  permissionFlagKeys: [String!]!
+}
+
+input UpsertRowLevelPermissionRulesInput {
+  roleId: UUID!
+  objectMetadataId: UUID!
+  rules: [RowLevelPermissionRuleInput!]!
+}
+
+type UpsertRowLevelPermissionRulesResult {
+  rules: [RowLevelPermissionRule!]!
+  predicates: [RowLevelPermissionPredicate!]!
+  predicateGroups: [RowLevelPermissionPredicateGroup!]!
+}
+
+input UpsertViewWidgetInput {
+  """The id of the view widget (page layout widget)."""
+  widgetId: UUID!
+  """View-level settings (layout type, group by, kanban and calendar settings) to apply to the widget view."""
+  view: UpsertViewWidgetViewSettingsInput
+  """The view fields to upsert."""
+  viewFields: [UpsertViewWidgetViewFieldInput!]
+  """The view filters to upsert."""
+  viewFilters: [UpsertViewWidgetViewFilterInput!]
+  """The view filter groups to upsert."""
+  viewFilterGroups: [UpsertViewWidgetViewFilterGroupInput!]
+  """The view sorts to upsert."""
+  viewSorts: [UpsertViewWidgetViewSortInput!]
+}
+
+input UpsertViewWidgetViewFieldInput {
+  """The id of an existing view field to update."""
+  viewFieldId: UUID
+  """The field metadata id. Used to create a new view field when viewFieldId is not provided."""
+  fieldMetadataId: UUID
+  isVisible: Boolean!
+  position: Float!
+  size: Float
+  aggregateOperation: AggregateOperations
+}
+
+input UpsertViewWidgetViewFilterGroupInput {
+  id: UUID
+  parentViewFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator = AND
+  positionInViewFilterGroup: Float
+}
+
+input UpsertViewWidgetViewFilterInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  operand: ViewFilterOperand
+  value: JSON!
+  viewFilterGroupId: UUID
+  positionInViewFilterGroup: Float
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+}
+
+input UpsertViewWidgetViewSettingsInput {
+  """The layout type of the widget view. Only widget view types (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) are allowed."""
+  type: ViewType
+  mainGroupByFieldMetadataId: UUID
+  shouldHideEmptyGroups: Boolean
+  """Deprecated: Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."""
+  openRecordIn: ViewOpenRecordIn
+  kanbanAggregateOperation: AggregateOperations
+  kanbanAggregateOperationFieldMetadataId: UUID
+  kanbanColumnWidth: Int
+  calendarLayout: ViewCalendarLayout
+  calendarFieldMetadataId: UUID
+  calendarEndFieldMetadataId: UUID
+}
+
+input UpsertViewWidgetViewSortInput {
+  id: UUID
+  fieldMetadataId: UUID!
+  direction: ViewSortDirection = ASC
+}
+
+input UpsertWebPushSubscriptionInput {
+  endpoint: String!
+  browserPublicKey: String!
+  browserAuthSecret: String!
+  vapidPublicKey: String!
+}
+
+type UsageAnalytics {
+  usageByUser: [UsageBreakdownItem!]!
+  usageByOperationType: [UsageBreakdownItem!]!
+  usageByApplication: [UsageBreakdownItem!]!
+  usageByModel: [UsageBreakdownItem!]!
+  timeSeries: [UsageTimeSeries!]!
+  periodStart: DateTime!
+  periodEnd: DateTime!
+  userDailyUsage: UsageUserDaily
+}
+
+input UsageAnalyticsInput {
+  periodStart: DateTime
+  periodEnd: DateTime
+  userWorkspaceId: String
+  operationTypes: [UsageOperationType!]
+}
+
+type UsageBreakdownItem {
+  key: String!
+  label: String
+  creditsUsed: Float!
+  userCreditsUsed: Float!
+  workspaceCreditsUsed: Float!
+}
+
+type UsageLimit {
+  id: UUID!
+  resourceType: UsageResourceType!
+  operationType: UsageOperationType!
+  spenderType: String!
+  spenderId: String
+  limitKind: String!
+  periodCount: Int!
+  periodUnit: String!
+  unit: UsageUnit!
+  limitValue: BigInt!
+  burstValue: BigInt
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type UsageLimitOperationDefinition {
+  operationType: UsageOperationType!
+  allowedUnits: [UsageUnit!]!
+}
+
+enum UsageOperationType {
+  ALL
+  AI_CHAT_TOKEN
+  AI_WORKFLOW_TOKEN
+  WORKFLOW_EXECUTION
+  CODE_EXECUTION
+  WEB_SEARCH
+  AI_WORKFLOW_WEB_SEARCH
+  CALL_RECORDING
+  EMAIL_SEND
+  MESSAGE_CAMPAIGN_SEND
+  MESSAGE_CAMPAIGN_TEST_SEND
+  APP_OPERATION
+  API_REQUEST
+  WEBHOOK_CALL
+  STORAGE_FILE
+  RECORD_WRITE
+  SUBSCRIPTION
+}
+
+type UsageQuotaDefinition {
+  resourceType: UsageResourceType!
+  limitKind: String!
+  allowedOperations: [UsageLimitOperationDefinition!]!
+  allowedSpenderTypes: [String!]!
+  operatorOnlyScopes: [UsageQuotaOperatorOnlyScope!]!
+}
+
+type UsageQuotaDefinitions {
+  definitions: [UsageQuotaDefinition!]!
+  isIntraWorkspaceLimitEntitled: Boolean!
+  hasAllowancePeriod: Boolean!
+}
+
+type UsageQuotaOperatorOnlyScope {
+  operationType: UsageOperationType!
+  spenderType: String!
+  unit: UsageUnit!
+  periodUnit: String!
+}
+
+type UsageQuotaScopeConsumption {
+  consumedValue: BigInt
+  periodStart: DateTime!
+  periodEnd: DateTime!
+}
+
+input UsageQuotaScopeInput {
+  resourceType: UsageResourceType!
+  operationType: UsageOperationType!
+  spenderType: String!
+  spenderId: String
+  periodUnit: String!
+  unit: UsageUnit!
+}
+
+type UsageQuotaWithConsumption {
+  id: UUID!
+  resourceType: UsageResourceType!
+  operationType: UsageOperationType!
+  spenderType: String!
+  spenderId: String
+  spenderLabel: String
+  periodUnit: String!
+  unit: UsageUnit!
+  limitValue: BigInt!
+  isEnforced: Boolean!
+  consumedValue: BigInt
+  remainingValue: BigInt
+  periodStart: DateTime
+  periodEnd: DateTime
+}
+
+enum UsageResourceType {
+  ALL
+  AI
+  WORKFLOW
+  APP
+  STORAGE
+  API
+  LOGIC_FUNCTION
+  EMAIL
+  WEBHOOK
+  RECORD
+}
+
+type UsageTimeSeries {
+  date: String!
+  creditsUsed: Float!
+  workspaceCreditsUsed: Float!
+}
+
+enum UsageUnit {
+  CREDIT
+  USER_CREDIT
+  TOKEN
+  INVOCATION
+  MINUTE
+  MILLISECOND
+  BYTE
+  FILE
+  REQUEST
+  SEAT
+  RECORD
+  COMPLEXITY
+}
+
+type UsageUserDaily {
+  userWorkspaceId: String!
+  dailyUsage: [UsageTimeSeries!]!
+}
+
+type User {
+  id: UUID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  isEmailVerified: Boolean!
+  disabled: Boolean
+  canImpersonate: Boolean!
+  canAccessFullAdminPanel: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  deletedAt: DateTime
+  locale: String!
+  workspaceMember: WorkspaceMember
+  userWorkspaces: [UserWorkspace!]!
+  onboardingStatus: OnboardingStatus
+  previousOnboardingStatus: OnboardingStatus
+  currentWorkspace: Workspace
+  currentUserWorkspace: UserWorkspace
+  userVars: JSONObject
+  workspaceMembers: [WorkspaceMember!]
+  deletedWorkspaceMembers: [DeletedWorkspaceMember!]
+  hasPassword: Boolean!
+  canDeleteUser: Boolean!
+  supportUserHash: String
+  isWorkspaceCreator: Boolean
+  workspaces: [UserWorkspace!]!
+  availableWorkspaces: AvailableWorkspaces!
+}
+
+type UserApplicationVariableValue {
+  key: String!
+  value: String!
+  description: String!
+  label: String!
+  isSecret: Boolean!
+  isDeprecated: Boolean!
+  isRequired: Boolean!
+  type: String!
+  options: JSON
+}
+
+enum UserCreditsFallback {
+  WORKSPACE_CREDITS
+  STOP
+}
+
+type UserSession {
+  id: UUID!
+  workspaceId: UUID
+  authProvider: String!
+  isImpersonating: Boolean!
+  userAgent: String
+  ipAddress: String
+  country: String
+  region: String
+  city: String
+  createdAt: DateTime!
+  lastActiveAt: DateTime!
+  expiresAt: DateTime!
+  isCurrent: Boolean!
+}
+
+type UserWorkspace {
+  id: UUID!
+  user: User!
+  userId: UUID!
+  locale: String!
+  inboxNotificationLevel: String @deprecated
+  isInboxNotificationPreviewEnabled: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  deletedAt: DateTime
+  permissionFlags: [PermissionFlagType!]
+  objectRecordsPermissions: [ObjectRecordsPermissions!]
+  twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
+  isImpersonating: Boolean
+  inboxAttentionPreferences: InboxAttentionPreferences!
+}
+
+"""A UUID scalar type"""
+scalar UUID
+
+input UUIDFilterComparison {
+  is: Boolean
+  isNot: Boolean
+  eq: UUID
+  neq: UUID
+  gt: UUID
+  gte: UUID
+  lt: UUID
+  lte: UUID
+  like: UUID
+  notLike: UUID
+  iLike: UUID
+  notILike: UUID
+  in: [UUID!]
+  notIn: [UUID!]
+}
+
+input ValidateApprovedAccessDomainInput {
+  validationToken: String!
+  approvedAccessDomainId: UUID!
+}
+
+type ValidatePasswordResetToken {
+  id: UUID!
+  email: String!
+  hasPassword: Boolean!
+}
+
+type ValidationRule {
+  id: UUID!
+  objectMetadataId: UUID!
+  errorFieldMetadataId: UUID
+  name: String!
+  description: String
+  icon: String
+  expression: String!
+  message: String!
+  isActive: Boolean!
+}
+
+type VerificationRecord {
+  type: String!
+  key: String!
+  value: String!
+  priority: Float
+  status: String
+}
+
+type VerifyEmailAndGetLoginToken {
+  loginToken: AuthToken!
+  workspaceUrls: WorkspaceUrls!
+}
+
+type VerifyTwoFactorAuthenticationMethod {
+  success: Boolean!
+  backupCodes: [String!]
+}
+
+type VersionDistributionEntry {
+  version: String!
+  count: Int!
+}
+
+type View {
+  id: UUID!
+  universalIdentifier: UUID!
+  applicationId: UUID!
+  isSystemSideEffect: Boolean!
+  name: String!
+  objectMetadataId: UUID!
+  type: ViewType!
+  key: ViewKey
+  icon: String!
+  position: Float!
+  isCompact: Boolean!
+  openRecordIn: ViewOpenRecordIn! @deprecated
+  kanbanAggregateOperation: AggregateOperations
+  kanbanAggregateOperationFieldMetadataId: UUID
+  mainGroupByFieldMetadataId: UUID
+  shouldHideEmptyGroups: Boolean!
+  shouldDisplayGroupsAsTabs: Boolean
+  kanbanColumnWidth: Int
+  groupLoadLimit: Int
+  calendarFieldMetadataId: UUID
+  calendarEndFieldMetadataId: UUID
+  listPinnedFieldMetadataId: UUID
+  workspaceId: UUID!
+  anyFieldFilterValue: String
+  presetFilter: ViewPresetFilter
+  calendarLayout: ViewCalendarLayout
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  viewFields: [ViewField!]!
+  viewFilters: [ViewFilter!]!
+  viewFilterGroups: [ViewFilterGroup!]!
+  viewSorts: [ViewSort!]!
+  viewGroups: [ViewGroup!]!
+  viewFieldGroups: [ViewFieldGroup!]!
+  isPrivate: Boolean!
+  createdByUserWorkspaceId: UUID
+  isActive: Boolean!
+  isCustom: Boolean! @deprecated
+}
+
+enum ViewCalendarLayout {
+  DAY
+  WEEK
+  MONTH
+}
+
+type ViewConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type ViewField {
+  id: UUID!
+  universalIdentifier: UUID!
+  applicationId: UUID!
+  isSystemSideEffect: Boolean!
+  isCanonical: Boolean!
+  fieldMetadataId: UUID!
+  isVisible: Boolean!
+  size: Float!
+  position: Float!
+  aggregateOperation: AggregateOperations
+  viewId: UUID!
+  viewFieldGroupId: UUID
+  relationTargetFieldMetadataId: UUID
+  relationScope: ViewFieldRelationScope
+  label: String
+  conditionalAvailability: JSON
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isActive: Boolean!
+  isOverridden: Boolean @deprecated
+}
+
+type ViewFieldGroup {
+  id: UUID!
+  name: String!
+  position: Float!
+  isVisible: Boolean!
+  isCollapsedByDefault: Boolean!
+  viewId: UUID!
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isActive: Boolean!
+  viewFields: [ViewField!]!
+  isOverridden: Boolean! @deprecated
+}
+
+type ViewFieldRelationScope {
+  filters: [ViewFieldRelationScopeFilter!]!
+  filterGroups: [ViewFieldRelationScopeFilterGroup!]!
+  sorts: [ViewFieldRelationScopeSort!]!
+  limit: Int
+  aggregateOperation: AggregateOperations
+}
+
+type ViewFieldRelationScopeFilter {
+  id: UUID!
+  fieldMetadataId: UUID!
+  operand: ViewFilterOperand!
+  value: JSON!
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  filterGroupId: UUID
+}
+
+type ViewFieldRelationScopeFilterGroup {
+  id: UUID!
+  parentFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator!
+}
+
+input ViewFieldRelationScopeFilterGroupInput {
+  id: UUID!
+  parentFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator!
+}
+
+input ViewFieldRelationScopeFilterInput {
+  id: UUID!
+  fieldMetadataId: UUID!
+  operand: ViewFilterOperand!
+  value: JSON!
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  filterGroupId: UUID
+}
+
+input ViewFieldRelationScopeInput {
+  filters: [ViewFieldRelationScopeFilterInput!]! = []
+  filterGroups: [ViewFieldRelationScopeFilterGroupInput!]! = []
+  sorts: [ViewFieldRelationScopeSortInput!]! = []
+  limit: Int
+  aggregateOperation: AggregateOperations
+}
+
+type ViewFieldRelationScopeSort {
+  fieldMetadataId: UUID!
+  direction: ViewSortDirection!
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+}
+
+input ViewFieldRelationScopeSortInput {
+  fieldMetadataId: UUID!
+  direction: ViewSortDirection!
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+}
+
+type ViewFilter {
+  id: UUID!
+  fieldMetadataId: UUID!
+  operand: ViewFilterOperand!
+  value: JSON!
+  viewFilterGroupId: UUID
+  positionInViewFilterGroup: Float
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  viewId: UUID!
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type ViewFilterGroup {
+  id: UUID!
+  parentViewFilterGroupId: UUID
+  logicalOperator: ViewFilterGroupLogicalOperator!
+  positionInViewFilterGroup: Float
+  viewId: UUID!
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum ViewFilterGroupLogicalOperator {
+  AND
+  OR
+  NOT
+}
+
+enum ViewFilterOperand {
+  IS
+  IS_NOT_NULL
+  IS_NOT
+  LESS_THAN_OR_EQUAL
+  GREATER_THAN_OR_EQUAL
+  IS_BEFORE
+  IS_AFTER
+  IS_BETWEEN
+  CONTAINS
+  DOES_NOT_CONTAIN
+  IS_EMPTY
+  IS_NOT_EMPTY
+  IS_RELATIVE
+  IS_IN_PAST
+  IS_IN_FUTURE
+  IS_TODAY
+  VECTOR_SEARCH
+}
+
+type ViewGroup {
+  id: UUID!
+  isVisible: Boolean!
+  fieldValue: String!
+  position: Float!
+  viewId: UUID!
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum ViewKey {
+  INDEX
+}
+
+enum ViewOpenRecordIn {
+  SIDE_PANEL
+  RECORD_PAGE
+}
+
+enum ViewPresetFilter {
+  INBOX_OPEN
+  INBOX_SNOOZED
+  INBOX_DONE
+  INBOX_MENTIONS
+  INBOX_CHANNEL_OPEN
+  INBOX_CHANNEL_SNOOZED
+  INBOX_CHANNEL_DONE
+}
+
+type ViewSort {
+  id: UUID!
+  fieldMetadataId: UUID!
+  direction: ViewSortDirection!
+  subFieldName: String
+  relationTargetFieldMetadataId: UUID
+  viewId: UUID!
+  workspaceId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum ViewSortDirection {
+  ASC
+  DESC
+}
+
+enum ViewType {
+  TABLE
+  KANBAN
+  CALENDAR
+  LIST
+  FIELDS_WIDGET
+  TABLE_WIDGET
+  KANBAN_WIDGET
+  LIST_WIDGET
+  CALENDAR_WIDGET
+}
+
+type Webhook {
+  id: UUID!
+  targetUrl: String!
+  operations: [String!]!
+  description: String
+  secret: String!
+  applicationId: UUID!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  deletedAt: DateTime
+  role: Role
+}
+
+union WidgetConfiguration = AggregateChartConfiguration | StandaloneRichTextConfiguration | PieChartConfiguration | LineChartConfiguration | IframeConfiguration | BarChartConfiguration | CalendarConfiguration | FrontComponentConfiguration | EmailsConfiguration | EmailThreadConfiguration | CallRecordingSummaryConfiguration | CallRecordingTranscriptConfiguration | ChatThreadsConfiguration | ChatConfiguration | MessageCampaignBodyConfiguration | MessageCampaignDetailsConfiguration | FieldConfiguration | FieldRichTextConfiguration | FieldsConfiguration | FormFieldConfiguration | FilesConfiguration | NotesConfiguration | TasksConfiguration | TimelineConfiguration | ViewConfiguration | RecordTableConfiguration | WorkflowConfiguration | WorkflowRunConfiguration | WorkflowVersionConfiguration
+
+enum WidgetConfigurationType {
+  AGGREGATE_CHART
+  PIE_CHART
+  BAR_CHART
+  LINE_CHART
+  IFRAME
+  STANDALONE_RICH_TEXT
+  VIEW
+  FIELD
+  FIELDS
+  TIMELINE
+  TASKS
+  NOTES
+  FILES
+  EMAILS
+  CALENDAR
+  FIELD_RICH_TEXT
+  WORKFLOW
+  WORKFLOW_VERSION
+  WORKFLOW_RUN
+  FRONT_COMPONENT
+  RECORD_TABLE
+  EMAIL_THREAD
+  CALL_RECORDING_SUMMARY
+  CALL_RECORDING_TRANSCRIPT
+  MESSAGE_CAMPAIGN_BODY
+  MESSAGE_CAMPAIGN_DETAILS
+  FORM_FIELD
+  CHAT_THREADS
+  CHAT
+}
+
+enum WidgetType {
+  VIEW
+  IFRAME
+  FIELD
+  FIELDS
+  GRAPH
+  STANDALONE_RICH_TEXT
+  TIMELINE
+  TASKS
+  NOTES
+  FILES
+  EMAILS
+  CALENDAR
+  FIELD_RICH_TEXT
+  WORKFLOW
+  WORKFLOW_VERSION
+  WORKFLOW_RUN
+  FRONT_COMPONENT
+  RECORD_TABLE
+  EMAIL_THREAD
+  CALL_RECORDING_SUMMARY
+  CALL_RECORDING_TRANSCRIPT
+  MESSAGE_CAMPAIGN_BODY
+  MESSAGE_CAMPAIGN_DETAILS
+  FORM_FIELD
+  CHAT_THREADS
+  CHAT
+}
+
+enum WorkflowActionType {
+  CODE
+  LOGIC_FUNCTION
+  MCP_TOOL
+  SEND_EMAIL
+  SEND_CHAT_MESSAGE
+  DRAFT_EMAIL
+  CREATE_CALENDAR_EVENT
+  CREATE_RECORD
+  UPDATE_RECORD
+  DELETE_RECORD
+  UPSERT_RECORD
+  FIND_RECORDS
+  PICK_RECORD
+  FORM
+  FILTER
+  IF_ELSE
+  HTTP_REQUEST
+  AI_AGENT
+  CLASSIFY
+  ITERATOR
+  EMPTY
+  DELAY
+  WAIT_FOR_EVENT
+}
+
+type WorkflowConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type WorkflowRunConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type WorkflowVersionConfiguration {
+  configurationType: WidgetConfigurationType!
+}
+
+type Workspace {
+  id: UUID!
+  displayName: String
+  logo: String
+  logoFileId: UUID
+  inviteHash: String
+  deletedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  allowImpersonation: Boolean!
+  isPublicInviteLinkEnabled: Boolean!
+  isCampaignClickTrackingEnabled: Boolean!
+  isCampaignOpenTrackingEnabled: Boolean!
+  workspaceDiscoverability: WorkspaceDiscoverability!
+  trashRetentionDays: Float!
+  eventLogRetentionDays: Float!
+  workspaceMembersCount: Float
+  activationStatus: WorkspaceActivationStatus!
+  views: [View!]
+  viewFields: [ViewField!]
+  viewFilters: [ViewFilter!]
+  viewFilterGroups: [ViewFilterGroup!]
+  viewGroups: [ViewGroup!]
+  viewSorts: [ViewSort!]
+  metadataVersion: Float! @deprecated
+  databaseSchema: String
+  subdomain: String!
+  customDomain: String
+  isGoogleAuthEnabled: Boolean!
+  isGoogleAuthBypassEnabled: Boolean!
+  isTwoFactorAuthenticationEnforced: Boolean!
+  isPasswordAuthEnabled: Boolean!
+  isPasswordAuthBypassEnabled: Boolean!
+  isMicrosoftAuthEnabled: Boolean!
+  isMicrosoftAuthBypassEnabled: Boolean!
+  isCustomDomainEnabled: Boolean!
+  isInternalMessagesImportEnabled: Boolean! @deprecated
+  allowedEmbeddingOrigins: [String!]
+  iframeMediaPermissions: [IframeMediaPermission!]
+  editableProfileFields: [String!]
+  defaultRole: Role
+  aiChatModelTier: AiModelTier!
+  aiAgentModelTier: AiModelTier!
+  isAutoModelSelectionEnabled: Boolean!
+  aiModelIdByTier: JSON!
+  aiEvaluationModelId: String
+  aiChatDirectMessageAssistantMode: AiChatAssistantMode!
+  aiChatInboxAssistantMode: AiChatAssistantMode!
+  aiChatAssistantProfile: AiChatAssistantProfile!
+  aiAdditionalInstructions: String
+  workspaceCustomApplication: Application
+  featureFlags: [FeatureFlag!]
+  isInternalImportEnabled: Boolean!
+  aiDataPolicy: AiDataPolicy
+  accentColor: String!
+  uiScale: String!
+  billingSubscriptions: [BillingSubscription!]!
+  installedApplications: [Application!]!
+  currentBillingSubscription: BillingSubscription
+  isTrialAvailable: Boolean!
+  billingCustomer: BillingCustomer
+  billingEntitlements: [BillingEntitlement!]!
+  hasValidSignedEnterpriseKey: Boolean!
+  hasValidEnterpriseValidityToken: Boolean!
+  workspaceUrls: WorkspaceUrls!
+  workspaceCustomApplicationId: String!
+}
+
+enum WorkspaceActivationStatus {
+  ONGOING_CREATION
+  PENDING_CREATION
+  CREATED
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PRE_CREATED
+}
+
+type WorkspaceAiStats {
+  conversationsCount: Int!
+  skillsCount: Int!
+  toolsCount: Int!
+}
+
+enum WorkspaceCompanyEnrichmentOutcome {
+  matched
+  unavailable
+  transientError
+}
+
+type WorkspaceCompanyEnrichmentResult {
+  outcome: WorkspaceCompanyEnrichmentOutcome!
+  enrichment: JSON
+  personOutcome: WorkspacePersonEnrichmentOutcome!
+  personEnrichment: JSON
+}
+
+type WorkspaceCreationDefaultsDTO {
+  displayName: String!
+  subdomain: String!
+}
+
+enum WorkspaceDiscoverability {
+  PUBLIC
+  MEMBERS_AND_INVITEES
+  HIDDEN
+}
+
+type WorkspaceFromInviteHash {
+  id: UUID!
+  displayName: String
+  logo: String
+  allowImpersonation: Boolean!
+}
+
+type WorkspaceInvitation {
+  id: UUID!
+  email: String!
+  roleId: UUID
+  expiresAt: DateTime!
+}
+
+type WorkspaceInviteHashValid {
+  isValid: Boolean!
+}
+
+type WorkspaceMember {
+  id: UUID!
+  name: FullName!
+  userEmail: String!
+  colorScheme: String!
+  uiScale: String!
+  openRecordIn: OpenRecordIn!
+  avatarUrl: String
+  locale: String
+  calendarStartDay: Int
+  timeZone: String
+  dateFormat: WorkspaceMemberDateFormatEnum
+  timeFormat: WorkspaceMemberTimeFormatEnum
+  roles: [Role!]
+  userId: UUID!
+  userWorkspaceId: UUID
+  numberFormat: WorkspaceMemberNumberFormatEnum
+}
+
+type WorkspaceMemberApplicationVariables {
+  userWorkspaceId: UUID!
+  workspaceMemberId: UUID!
+  variables: [UserApplicationVariableValue!]!
+}
+
+"""Date format as Month first, Day first, Year first or system as default"""
+enum WorkspaceMemberDateFormatEnum {
+  SYSTEM
+  MONTH_FIRST
+  DAY_FIRST
+  YEAR_FIRST
+}
+
+"""Number format for displaying numbers"""
+enum WorkspaceMemberNumberFormatEnum {
+  SYSTEM
+  COMMAS_AND_DOT
+  SPACES_AND_COMMA
+  DOTS_AND_COMMA
+  APOSTROPHE_AND_DOT
+}
+
+"""Time time as Military, Standard or system as default"""
+enum WorkspaceMemberTimeFormatEnum {
+  SYSTEM
+  HOUR_12
+  HOUR_24
+}
+
+type WorkspaceMigration {
+  applicationUniversalIdentifier: String!
+  actions: JSON!
+}
+
+type WorkspaceNameAndId {
+  displayName: String
+  id: UUID!
+}
+
+enum WorkspacePersonEnrichmentOutcome {
+  matched
+  unavailable
+  transientError
+}
+
+enum WorkspaceSetupChatOutcome {
+  STARTED
+  ALREADY_STARTED
+  UNAVAILABLE
+}
+
+type WorkspaceUrls {
+  customUrl: String
+  subdomainUrl: String!
+}
+
+type WorkspaceUrlsAndId {
+  workspaceUrls: WorkspaceUrls!
+  id: UUID!
+}

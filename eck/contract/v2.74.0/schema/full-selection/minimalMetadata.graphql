@@ -1,0 +1,37 @@
+# query field: minimalMetadata
+# arguments: (none)
+# returns: MinimalMetadata!
+# needs an argument: no
+# selected leaves: 22; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullMinimalMetadata {
+  minimalMetadata {
+    objectMetadataItems {
+      id
+      nameSingular
+      namePlural
+      labelSingular
+      labelPlural
+      icon
+      color
+      isActive
+      isSystem
+      isRemote
+    }
+    views {
+      id
+      universalIdentifier
+      name
+      icon
+      type
+      key
+      objectMetadataId
+      position
+      isPrivate
+      isActive
+    }
+    collectionHashes {
+      collectionName
+      hash
+    }
+  }
+}

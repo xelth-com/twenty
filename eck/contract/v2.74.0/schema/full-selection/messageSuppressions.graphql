@@ -1,0 +1,18 @@
+# query field: messageSuppressions
+# arguments: input: FindMessageSuppressionsInput!
+# returns: MessageSuppressionList!
+# needs an argument: yes (input)
+# selected leaves: 7; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullMessageSuppressions($input: FindMessageSuppressionsInput!) {
+  messageSuppressions(input: $input) {
+    records {
+      id
+      createdAt
+      emailAddress
+      reason
+      source
+      unsubscribeTopicId
+    }
+    totalCount
+  }
+}

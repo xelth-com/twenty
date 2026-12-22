@@ -1,0 +1,74 @@
+# query field: myMessageChannels
+# arguments: connectedAccountId: UUID
+# returns: [MessageChannel!]!
+# needs an argument: no
+# selected leaves: 55; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullMyMessageChannels {
+  myMessageChannels {
+    id
+    visibility
+    handle
+    displayName
+    type
+    participantHandleFieldUniversalIdentifier
+    isContactAutoCreationEnabled
+    contactAutoCreationPolicy
+    messageFolderImportPolicy
+    excludeNonProfessionalEmails
+    excludeGroupEmails
+    pendingGroupEmailsAction
+    isSyncEnabled
+    syncedAt
+    syncStatus
+    syncStage
+    syncStageStartedAt
+    throttleFailureCount
+    throttleRetryAfter
+    connectedAccountId
+    messagingProviderUniversalIdentifier
+    createdAt
+    updatedAt
+    importProgress
+    canStartConversation
+    connectedAccount {
+      id
+      handle
+      provider
+      lastCredentialsRefreshedAt
+      authFailedAt
+      authFailedReason
+      archivedAt
+      handleAliases
+      scopes
+      lastSignedInAt
+      userWorkspaceId
+      connectionProviderId
+      applicationId
+      name
+      scope
+      visibility
+      createdAt
+      updatedAt
+      connectionParameters {
+        IMAP {
+          host
+          port
+          username
+          connectionSecurity
+        }
+        SMTP {
+          host
+          port
+          username
+          connectionSecurity
+        }
+        CALDAV {
+          host
+          port
+          username
+          connectionSecurity
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# query field: findOneLogicFunction
+# arguments: input: LogicFunctionIdInput!
+# returns: LogicFunction!
+# needs an argument: yes (input)
+# selected leaves: 19; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindOneLogicFunction($input: LogicFunctionIdInput!) {
+  findOneLogicFunction(input: $input) {
+    id
+    name
+    description
+    runtime
+    timeoutSeconds
+    executionMode
+    sourceHandlerPath
+    handlerName
+    cronTriggerSettings
+    databaseEventTriggerSettings
+    httpRouteTriggerSettings
+    serverRouteTriggerSettings
+    toolTriggerSettings
+    workflowActionTriggerSettings
+    applicationId
+    universalIdentifier
+    createdAt
+    updatedAt
+    canRunOnDemand
+  }
+}

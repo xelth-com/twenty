@@ -1,0 +1,271 @@
+# query field: getPageLayoutTab
+# arguments: id: String!
+# returns: PageLayoutTab!
+# needs an argument: yes (id)
+# selected leaves: 184; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullGetPageLayoutTab($id: String!) {
+  getPageLayoutTab(id: $id) {
+    id
+    universalIdentifier
+    isSystemSideEffect
+    applicationId
+    title
+    position
+    pageLayoutId
+    widgets {
+      id
+      universalIdentifier
+      isSystemSideEffect
+      applicationId
+      pageLayoutTabId
+      title
+      type
+      objectMetadataId
+      gridPosition {
+        row
+        column
+        rowSpan
+        columnSpan
+      }
+      position {
+        __typename
+        ... on PageLayoutWidgetGridPosition {
+          layoutMode
+          row
+          column
+          rowSpan
+          columnSpan
+        }
+        ... on PageLayoutWidgetVerticalListPosition {
+          layoutMode
+          index
+          heightBehavior
+        }
+        ... on PageLayoutWidgetCanvasPosition {
+          layoutMode
+        }
+      }
+      configuration {
+        __typename
+        ... on AggregateChartConfiguration {
+          configurationType
+          aggregateFieldMetadataId
+          aggregateOperation
+          label
+          displayDataLabel
+          numberFormat
+          description
+          filter
+          timezone
+          firstDayOfTheWeek
+          prefix
+          suffix
+          ratioAggregateConfig {
+            fieldMetadataId
+            optionValue
+          }
+        }
+        ... on StandaloneRichTextConfiguration {
+          configurationType
+          body {
+            blocknote
+            markdown
+            tiptap
+          }
+        }
+        ... on PieChartConfiguration {
+          configurationType
+          aggregateFieldMetadataId
+          aggregateOperation
+          groupByFieldMetadataId
+          groupBySubFieldName
+          dateGranularity
+          orderBy
+          manualSortOrder
+          displayDataLabel
+          showCenterMetric
+          displayLegend
+          displayCategoryLabel
+          hideEmptyCategory
+          numberFormat
+          splitMultiValueFields
+          description
+          color
+          filter
+          timezone
+          firstDayOfTheWeek
+        }
+        ... on LineChartConfiguration {
+          configurationType
+          aggregateFieldMetadataId
+          aggregateOperation
+          primaryAxisGroupByFieldMetadataId
+          primaryAxisGroupBySubFieldName
+          primaryAxisDateGranularity
+          primaryAxisOrderBy
+          primaryAxisManualSortOrder
+          secondaryAxisGroupByFieldMetadataId
+          secondaryAxisGroupBySubFieldName
+          secondaryAxisGroupByDateGranularity
+          secondaryAxisOrderBy
+          secondaryAxisManualSortOrder
+          omitNullValues
+          splitMultiValueFields
+          axisNameDisplay
+          displayDataLabel
+          displayLegend
+          numberFormat
+          rangeMin
+          rangeMax
+          description
+          color
+          filter
+          isStacked
+          isCumulative
+          timezone
+          firstDayOfTheWeek
+        }
+        ... on IframeConfiguration {
+          configurationType
+          url
+        }
+        ... on BarChartConfiguration {
+          configurationType
+          aggregateFieldMetadataId
+          aggregateOperation
+          primaryAxisGroupByFieldMetadataId
+          primaryAxisGroupBySubFieldName
+          primaryAxisDateGranularity
+          primaryAxisOrderBy
+          primaryAxisManualSortOrder
+          secondaryAxisGroupByFieldMetadataId
+          secondaryAxisGroupBySubFieldName
+          secondaryAxisGroupByDateGranularity
+          secondaryAxisOrderBy
+          secondaryAxisManualSortOrder
+          omitNullValues
+          splitMultiValueFields
+          axisNameDisplay
+          displayDataLabel
+          displayLegend
+          numberFormat
+          rangeMin
+          rangeMax
+          description
+          color
+          filter
+          groupMode
+          layout
+          isCumulative
+          timezone
+          firstDayOfTheWeek
+        }
+        ... on CalendarConfiguration {
+          configurationType
+        }
+        ... on FrontComponentConfiguration {
+          configurationType
+          frontComponentId
+          headerCommandMenuItemUniversalIdentifiers
+        }
+        ... on EmailsConfiguration {
+          configurationType
+        }
+        ... on EmailThreadConfiguration {
+          configurationType
+        }
+        ... on CallRecordingSummaryConfiguration {
+          configurationType
+        }
+        ... on CallRecordingTranscriptConfiguration {
+          configurationType
+        }
+        ... on ChatThreadsConfiguration {
+          configurationType
+        }
+        ... on ChatConfiguration {
+          configurationType
+        }
+        ... on MessageCampaignBodyConfiguration {
+          configurationType
+        }
+        ... on MessageCampaignDetailsConfiguration {
+          configurationType
+        }
+        ... on FieldConfiguration {
+          configurationType
+          fieldMetadataId
+          fieldDisplayMode
+          viewId
+          nestedRelationFieldMetadataId
+          isUIEditable
+        }
+        ... on FieldRichTextConfiguration {
+          configurationType
+        }
+        ... on FieldsConfiguration {
+          configurationType
+          viewId
+          newFieldDefaultVisibility
+          shouldAllowUserToSeeHiddenFields
+        }
+        ... on FormFieldConfiguration {
+          configurationType
+          fieldMetadataId
+        }
+        ... on FilesConfiguration {
+          configurationType
+        }
+        ... on NotesConfiguration {
+          configurationType
+        }
+        ... on TasksConfiguration {
+          configurationType
+        }
+        ... on TimelineConfiguration {
+          configurationType
+        }
+        ... on ViewConfiguration {
+          configurationType
+        }
+        ... on RecordTableConfiguration {
+          configurationType
+          viewId
+          recordLimit
+          isUIEditable
+        }
+        ... on WorkflowConfiguration {
+          configurationType
+        }
+        ... on WorkflowRunConfiguration {
+          configurationType
+        }
+        ... on WorkflowVersionConfiguration {
+          configurationType
+        }
+      }
+      conditionalDisplay
+      conditionalAvailabilityExpression
+      conditionalAvailability
+      createdAt
+      updatedAt
+      isActive
+      deletedAt
+      isOverridden
+      applicationName
+      applicationGrantedIframeMediaPermissions {
+        origin
+        microphone
+        camera
+      }
+    }
+    icon
+    layoutMode
+    conditionalAvailability
+    createdAt
+    updatedAt
+    isActive
+    deletedAt
+    isOverridden
+  }
+}

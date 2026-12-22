@@ -1,0 +1,24 @@
+# query field: appConnection
+# arguments: id: ID!
+# returns: AppConnection!
+# needs an argument: yes (id)
+# selected leaves: 15; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullAppConnection($id: ID!) {
+  appConnection(id: $id) {
+    id
+    providerName
+    name
+    handle
+    externalAccountId
+    logoUrl
+    scope
+    visibility
+    userWorkspaceId
+    workspaceMemberId
+    providerType
+    accessToken
+    scopes
+    authFailedAt
+    authFailedReason
+  }
+}

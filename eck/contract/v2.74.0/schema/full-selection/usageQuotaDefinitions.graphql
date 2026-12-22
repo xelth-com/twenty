@@ -1,0 +1,26 @@
+# query field: usageQuotaDefinitions
+# arguments: (none)
+# returns: UsageQuotaDefinitions!
+# needs an argument: no
+# selected leaves: 11; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullUsageQuotaDefinitions {
+  usageQuotaDefinitions {
+    definitions {
+      resourceType
+      limitKind
+      allowedOperations {
+        operationType
+        allowedUnits
+      }
+      allowedSpenderTypes
+      operatorOnlyScopes {
+        operationType
+        spenderType
+        unit
+        periodUnit
+      }
+    }
+    isIntraWorkspaceLimitEntitled
+    hasAllowancePeriod
+  }
+}

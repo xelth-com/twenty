@@ -1,0 +1,10 @@
+# query field: compileEmailDocumentHtml
+# arguments: body: String!, shouldPrettify: Boolean = false
+# returns: CompiledEmailDocumentHtml!
+# needs an argument: yes (body)
+# selected leaves: 1; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullCompileEmailDocumentHtml($body: String!) {
+  compileEmailDocumentHtml(body: $body) {
+    html
+  }
+}

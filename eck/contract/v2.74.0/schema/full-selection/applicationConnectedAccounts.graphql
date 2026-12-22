@@ -1,0 +1,48 @@
+# query field: applicationConnectedAccounts
+# arguments: applicationId: UUID!
+# returns: [ApplicationConnectedAccountDTO!]!
+# needs an argument: yes (applicationId)
+# selected leaves: 31; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullApplicationConnectedAccounts($applicationId: UUID!) {
+  applicationConnectedAccounts(applicationId: $applicationId) {
+    id
+    handle
+    provider
+    lastCredentialsRefreshedAt
+    authFailedAt
+    authFailedReason
+    archivedAt
+    handleAliases
+    scopes
+    lastSignedInAt
+    userWorkspaceId
+    connectionProviderId
+    applicationId
+    name
+    scope
+    visibility
+    createdAt
+    updatedAt
+    connectionParameters {
+      IMAP {
+        host
+        port
+        username
+        connectionSecurity
+      }
+      SMTP {
+        host
+        port
+        username
+        connectionSecurity
+      }
+      CALDAV {
+        host
+        port
+        username
+        connectionSecurity
+      }
+    }
+    isOwnedByCurrentUser
+  }
+}

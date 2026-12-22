@@ -1,0 +1,15 @@
+# query field: chatStreamCatchupChunks
+# arguments: threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String
+# returns: ChatStreamCatchupChunks!
+# needs an argument: no
+# selected leaves: 4; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullChatStreamCatchupChunks {
+  chatStreamCatchupChunks {
+    chunks
+    maxSeq
+    error {
+      code
+      message
+    }
+  }
+}

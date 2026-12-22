@@ -1,0 +1,48 @@
+# a part of currentWorkspace: the full selection is 2229 fields, over the server's limit of 2000; this part is 36 fields
+# arguments: (none)
+
+query FullCurrentWorkspaceBillingSubscriptions {
+  currentWorkspace {
+    billingSubscriptions {
+      id
+      status
+      interval
+      billingSubscriptionItems {
+        id
+        hasReachedCurrentPeriodCap
+        quantity
+        stripePriceId
+        unitAmount
+        creditAmount
+        billingProduct {
+          name
+          description
+          images
+          metadata {
+            planKey
+            productKey
+            isLegacy
+          }
+        }
+        applicationName
+        applicationLogoUrl
+        applicationPricePer
+      }
+      cancelAtPeriodEnd
+      currency
+      currentPeriodEnd
+      metadata
+      phases {
+        start_date
+        end_date
+        items {
+          price
+          quantity
+        }
+      }
+      cancelAt
+      collectionMethod
+      hasUserCredits
+    }
+  }
+}

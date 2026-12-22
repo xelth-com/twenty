@@ -1,0 +1,16 @@
+# query field: agentRunSummaries
+# arguments: (none)
+# returns: [AgentRunSummary!]!
+# needs an argument: no
+# selected leaves: 5; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullAgentRunSummaries {
+  agentRunSummaries {
+    agentId
+    runCountLast14Days
+    recentRuns {
+      id
+      status
+      createdAt
+    }
+  }
+}

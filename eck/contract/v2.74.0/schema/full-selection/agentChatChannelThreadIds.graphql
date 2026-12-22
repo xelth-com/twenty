@@ -1,0 +1,12 @@
+# query field: agentChatChannelThreadIds
+# arguments: channelId: UUID!, status: AgentChatChannelThreadStatus, assignment: AgentChatChannelAssignmentFilter, filter: AgentChatChannelThreadFilter, first: Int, after: String
+# returns: AgentChatChannelThreadIds!
+# needs an argument: yes (channelId)
+# selected leaves: 3; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullAgentChatChannelThreadIds($channelId: UUID!) {
+  agentChatChannelThreadIds(channelId: $channelId) {
+    threadIds
+    hasNextPage
+    endCursor
+  }
+}

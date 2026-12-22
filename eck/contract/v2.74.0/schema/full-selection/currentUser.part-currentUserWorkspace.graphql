@@ -1,0 +1,84 @@
+# a part of currentUser: the full selection is 2819 fields, over the server's limit of 2000; this part is 70 fields
+# arguments: (none)
+
+query FullCurrentUserCurrentUserWorkspace {
+  currentUser {
+    currentUserWorkspace {
+      id
+      userId
+      locale
+      inboxNotificationLevel
+      isInboxNotificationPreviewEnabled
+      createdAt
+      updatedAt
+      deletedAt
+      permissionFlags
+      objectRecordsPermissions {
+        objectMetadataId
+        canCreateAllRecords
+        canReadAllRecords
+        canUpdateAllRecords
+        canSoftDeleteAllRecords
+        canDestroyAllRecords
+        restrictedFields
+        unreadableFields
+        uneditableFields
+        rowLevelRecordsPermissions {
+          ruleId
+          canCreateRecords
+          canReadRecords
+          canUpdateRecords
+          canSoftDeleteRecords
+          canDestroyRecords
+          predicates {
+            id
+            fieldMetadataId
+            relationFieldMetadataId
+            objectMetadataId
+            operand
+            subFieldName
+            workspaceMemberFieldMetadataId
+            workspaceMemberSubFieldName
+            workspaceMemberRelationFieldMetadataId
+            workspaceMemberRelationFilterFieldMetadataId
+            workspaceMemberRelationFilterValues
+            rowLevelPermissionPredicateGroupId
+            positionInRowLevelPermissionPredicateGroup
+            roleId
+            value
+            rowLevelPermissionRuleId
+          }
+          predicateGroups {
+            id
+            parentRowLevelPermissionPredicateGroupId
+            logicalOperator
+            positionInRowLevelPermissionPredicateGroup
+            canReadRecords
+            canUpdateRecords
+            canSoftDeleteRecords
+            canDestroyRecords
+            roleId
+            objectMetadataId
+            rowLevelPermissionRuleId
+          }
+          unreadableFields
+          uneditableFields
+        }
+        canReadSomeRecords
+      }
+      twoFactorAuthenticationMethodSummary {
+        twoFactorAuthenticationMethodId
+        status
+        strategy
+      }
+      isImpersonating
+      inboxAttentionPreferences {
+        member {
+          key
+          badge
+          push
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# query field: findApplicationRegistrationVariables
+# arguments: applicationRegistrationId: String!
+# returns: [ApplicationRegistrationVariable!]!
+# needs an argument: yes (applicationRegistrationId)
+# selected leaves: 12; nested fields left out for a required argument: 0; left out as a type already entered on the path: 0
+query FullFindApplicationRegistrationVariables($applicationRegistrationId: String!) {
+  findApplicationRegistrationVariables(applicationRegistrationId: $applicationRegistrationId) {
+    id
+    key
+    value
+    description
+    isSecret
+    isRequired
+    isDeprecated
+    isFilled
+    type
+    options
+    createdAt
+    updatedAt
+  }
+}
