@@ -1,0 +1,107 @@
+{
+  "case": "S.taskTarget.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{taskTargets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/taskTargets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "taskTargets": [
+          {
+            "id": "60606060-0001-4e7c-8001-123456789def",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0001':2 '-123456789':6 '-4e7':3 '-8001':5 '60606060':1 'c':4 'def':7",
+            "targetCompanyId": null,
+            "targetOpportunityId": null,
+            "targetPersonId": "20202020-b305-41e7-8c72-ba44072a4c58",
+            "taskId": "20202020-0001-4e7c-8001-123456789def",
+            "targetRocketId": null,
+            "targetPetId": null,
+            "targetSurveyResultId": null,
+            "targetEmploymentHistoryId": null,
+            "targetPetCareAgreementId": null,
+            "targetEckProbeId": null,
+            "targetDeviceId": null,
+            "targetEckProbeReqId": null
+          },
+          {
+            "id": "60606060-0002-4e7c-8001-123456789def",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0002':2 '-123456789':6 '-4e7':3 '-8001':5 '60606060':1 'c':4 'def':7",
+            "targetCompanyId": null,
+            "targetOpportunityId": null,
+            "targetPersonId": "20202020-b225-4b3d-a89c-7f6c30df998a",
+            "taskId": "20202020-0002-4e7c-8001-123456789def",
+            "targetRocketId": null,
+            "targetPetId": null,
+            "targetSurveyResultId": null,
+            "targetEmploymentHistoryId": null,
+            "targetPetCareAgreementId": null,
+            "targetEckProbeId": null,
+            "targetDeviceId": null,
+            "targetEckProbeReqId": null
+          }
+        ]
+      },
+      "totalCount": 1801,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

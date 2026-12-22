@@ -1,0 +1,39 @@
+{
+  "case": "A.person.write.destroy.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyPerson:{id:\"eb410836-c5e1-40c8-9f0..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyPerson(id:\"eb410836-c5e1-40c8-9f0b-6829fcb6a3ef\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyPerson": {
+          "id": "eb410836-c5e1-40c8-9f0b-6829fcb6a3ef"
+        }
+      }
+    }
+  }
+}

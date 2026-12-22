@@ -1,0 +1,37 @@
+{
+  "case": "S.attachment.write.destroymany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyAttachments:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyAttachments(filter:{id:{in:[\"566e113e-49d5-496b-b10e-bf461176fed2\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyAttachments": []
+      }
+    }
+  }
+}

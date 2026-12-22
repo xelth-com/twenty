@@ -441,11 +441,13 @@ async fn rig_on(
                 object_id: o.id.to_string(),
                 can_create: true,
                 can_read: true,
+                can_read_some: true,
                 can_update: true,
                 can_soft_delete: true,
                 can_destroy: true,
                 unreadable_fields: Vec::new(),
                 uneditable_fields: Vec::new(),
+                rule: None,
             })
             .collect(),
     };

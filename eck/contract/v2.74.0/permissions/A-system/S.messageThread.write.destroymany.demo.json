@@ -1,0 +1,47 @@
+{
+  "case": "S.messageThread.write.destroymany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageThread\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyMessageThreads:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyMessageThreads(filter:{id:{in:[\"38309a7a-ccb6-48f3-882f-345f0b27d8ea\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyMessageThreads": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageThread\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

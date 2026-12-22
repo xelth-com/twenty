@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessagePart.read.total.admin",
+  "caller": "admin (Admin)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessagePart",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{inboxMessageParts:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxMessageParts { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxMessageParts": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

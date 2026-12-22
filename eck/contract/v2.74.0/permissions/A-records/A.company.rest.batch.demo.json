@@ -1,0 +1,91 @@
+{
+  "case": "A.company.rest.batch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/companies",
+    "body": [
+      {
+        "name": "WP067A company-demo-r2"
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createCompanies": [
+          {
+            "id": "0f2398fb-d439-4924-bc5c-f37502880d40",
+            "createdAt": "2026-12-22T21:20:22.353Z",
+            "updatedAt": "2026-12-22T21:20:22.353Z",
+            "deletedAt": null,
+            "name": "WP067A company-demo-r2",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": -9,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "searchVector": "'company':3 'company-demo-r2':2 'demo':4 'r2':5 'wp067a':1",
+            "accountOwnerId": null,
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          }
+        ]
+      }
+    }
+  }
+}

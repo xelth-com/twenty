@@ -1,0 +1,47 @@
+{
+  "case": "S.messageParticipant.write.delete.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageParticipant\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteMessageParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteMessageParticipant(id:\"7f4954c0-2910-41b6-b259-0afdb40eda35\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteMessageParticipant": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageParticipant\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

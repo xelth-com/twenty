@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessageReaction.write.mergedry.member",
+  "caller": "member (Member)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessageReaction",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'inboxMessageReaction'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeInboxMessageReactions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeInboxMessageReactions(ids:[\"2cd96e17-ac5b-46f2-8458-5ead0444e064\",\"dd410c30-dea1-476a-bdf8-2e66d8356fe2\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeInboxMessageReactions": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'inboxMessageReaction'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "case": "S.messageList.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageLists:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageLists(data:[{id:\"f6a078d9-f8ba-4e21-a9eb-0694a295e690\",name:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageLists": [
+          {
+            "id": "f6a078d9-f8ba-4e21-a9eb-0694a295e690"
+          }
+        ]
+      }
+    }
+  }
+}

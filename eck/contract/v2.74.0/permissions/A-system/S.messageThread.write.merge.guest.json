@@ -1,0 +1,47 @@
+{
+  "case": "S.messageThread.write.merge.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two ids no row has, dryRun false",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.merge",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'messageThread'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeMessageThreads:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeMessageThreads(ids:[\"bfc3a11a-0856-40a4-818d-e19a512f1380\",\"9f00c4fb-65e5-45f8-a452-0069c6eeb996\"], conflictPriorityIndex:0, dryRun:false) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeMessageThreads": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'messageThread'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "A.rocket.invalid.rest-patch-unknown-field.member",
+  "caller": "member (Member)",
+  "title": "REST update naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "invalid.rest-patch-unknown-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets/0d67a171-efaf-4163-b3f2-a9aab8d14e02",
+    "body": {
+      "zzUnknown": "x"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Object rocket doesn't have any \"zzUnknown\" field."
+      ]
+    }
+  }
+}

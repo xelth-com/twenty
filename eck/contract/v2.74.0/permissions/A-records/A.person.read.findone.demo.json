@@ -1,0 +1,44 @@
+{
+  "case": "A.person.read.findone.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{person:{id:\"46caeb1b-5598-4a4f-b9c..\", name:{firstName:\"WP067A\", lastName:\"row\"}, jobTitle:\"\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ person(filter:{id:{eq:\"46caeb1b-5598-4a4f-b9c3-d8edb297b8b9\"}}) { id name{firstName lastName} jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "person": {
+          "id": "46caeb1b-5598-4a4f-b9c3-d8edb297b8b9",
+          "name": {
+            "firstName": "WP067A",
+            "lastName": "row"
+          },
+          "jobTitle": ""
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.calendarChannelEventAssociation.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarChannelEventAssociation",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{calendarChannelEventAssociation:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarChannelEventAssociation(filter:{id:{eq:\"ffa06c26-2ea7-4fcd-a34a-ea2bf6f58bdd\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarChannelEventAssociation": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

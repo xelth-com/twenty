@@ -1,0 +1,39 @@
+{
+  "case": "check.cookie-control.note-find-many.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the same request as the demo user, by session cookie instead of a bearer token: note-find-many",
+  "tags": {
+    "part": "check",
+    "target": "cookie-control",
+    "op": "note-find-many",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{notes:{totalCount:1800}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ notes(first:1) { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "notes": {
+          "totalCount": 1800
+        }
+      }
+    }
+  }
+}

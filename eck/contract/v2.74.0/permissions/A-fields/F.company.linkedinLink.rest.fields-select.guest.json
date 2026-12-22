@@ -1,0 +1,52 @@
+{
+  "case": "F.company.linkedinLink.rest.fields-select.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list with fields=id,name,linkedinLink",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.fields-select",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:[1]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/companies?limit=1&fields=id%2Cname%2ClinkedinLink&filter=id%5Beq%5D%3A%22f5835471-14b6-431a-b3ca-cec018fa9f96%22"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "companies": [
+          {
+            "id": "f5835471-14b6-431a-b3ca-cec018fa9f96",
+            "name": "WP067A fc",
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://wp067a.example/c",
+              "secondaryLinks": []
+            }
+          }
+        ]
+      },
+      "totalCount": 1,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": false,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "S.taskTarget.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createTaskTarget:{id:\"dae14838-7774-4fb7-aa8..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createTaskTarget(data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createTaskTarget": {
+          "id": "dae14838-7774-4fb7-aa86-89460aff394c"
+        }
+      }
+    }
+  }
+}

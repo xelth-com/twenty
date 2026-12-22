@@ -1,0 +1,141 @@
+{
+  "case": "check.roles.members",
+  "caller": "admin (Admin)",
+  "title": "the reference's role list with each role's members (asked by Admin)",
+  "note": "the members of a role with more than five members are not listed (the Member role holds 1,000 generated members)",
+  "tags": {
+    "part": "check",
+    "target": "roles",
+    "op": "list",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "request": {
+    "method": "POST",
+    "route": "/metadata",
+    "query": "getRoles { ... workspaceMembers }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getRoles": [
+          {
+            "id": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+            "label": "Guest",
+            "canUpdateAllSettings": false,
+            "canAccessAllTools": false,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": false,
+            "canSoftDeleteAllObjectRecords": false,
+            "canDestroyAllObjectRecords": false,
+            "memberCount": 1,
+            "members": [
+              "phil.schiler@apple.dev"
+            ]
+          },
+          {
+            "id": "e95e4961-c813-43b3-86c0-9c9993484924",
+            "label": "Object-restricted",
+            "canUpdateAllSettings": true,
+            "canAccessAllTools": true,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": true,
+            "canSoftDeleteAllObjectRecords": true,
+            "canDestroyAllObjectRecords": true,
+            "memberCount": 1,
+            "members": [
+              "tim@apple.dev"
+            ]
+          },
+          {
+            "id": "caa845da-20c1-4564-9b9b-8919a7864c18",
+            "label": "Impersonate-only",
+            "canUpdateAllSettings": false,
+            "canAccessAllTools": false,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": false,
+            "canSoftDeleteAllObjectRecords": false,
+            "canDestroyAllObjectRecords": false,
+            "memberCount": 1,
+            "members": [
+              "scott.forstall@apple.dev"
+            ]
+          },
+          {
+            "id": "52947fc2-02bf-4ba9-a8e4-bc89cc420853",
+            "label": "Workspace Custom Application",
+            "canUpdateAllSettings": true,
+            "canAccessAllTools": true,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": true,
+            "canSoftDeleteAllObjectRecords": true,
+            "canDestroyAllObjectRecords": true,
+            "memberCount": 0,
+            "members": []
+          },
+          {
+            "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+            "label": "Member",
+            "canUpdateAllSettings": false,
+            "canAccessAllTools": true,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": true,
+            "canSoftDeleteAllObjectRecords": true,
+            "canDestroyAllObjectRecords": true,
+            "memberCount": 1001,
+            "members": "(more than 5: not listed)"
+          },
+          {
+            "id": "db1c55c2-0233-4cf4-b4e9-0ec54bd0a64a",
+            "label": "Warehouse default function role",
+            "canUpdateAllSettings": false,
+            "canAccessAllTools": false,
+            "canReadAllObjectRecords": false,
+            "canUpdateAllObjectRecords": false,
+            "canSoftDeleteAllObjectRecords": false,
+            "canDestroyAllObjectRecords": false,
+            "memberCount": 0,
+            "members": []
+          },
+          {
+            "id": "2d675f89-6577-49c1-b6b8-436d6dca6f63",
+            "label": "Warehouse role",
+            "canUpdateAllSettings": false,
+            "canAccessAllTools": false,
+            "canReadAllObjectRecords": false,
+            "canUpdateAllObjectRecords": false,
+            "canSoftDeleteAllObjectRecords": false,
+            "canDestroyAllObjectRecords": false,
+            "memberCount": 0,
+            "members": []
+          },
+          {
+            "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+            "label": "Admin",
+            "canUpdateAllSettings": true,
+            "canAccessAllTools": true,
+            "canReadAllObjectRecords": true,
+            "canUpdateAllObjectRecords": true,
+            "canSoftDeleteAllObjectRecords": true,
+            "canDestroyAllObjectRecords": true,
+            "memberCount": 1,
+            "members": [
+              "jane.austen@apple.dev"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

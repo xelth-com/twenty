@@ -1,0 +1,38 @@
+{
+  "case": "A.rocket.rest.delmany-soft.guest",
+  "caller": "guest (Guest)",
+  "title": "REST soft-delete many (filter id, soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.delmany-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/rockets?filter=id%5Bin%5D%3A%5B%22fc3ecc5e-97c0-4a32-932f-fc183ea4fb23%22%5D&soft_delete=true"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

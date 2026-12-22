@@ -1,0 +1,45 @@
+{
+  "case": "S.inboxThreadTarget.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "INTERNAL_SERVER_ERROR",
+    "sub": null,
+    "message": "An INSERT on \"inboxThreadTarget\" needs at least one column and one row",
+    "userMessage": null,
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createInboxThreadTarget:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createInboxThreadTarget(data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createInboxThreadTarget": null
+      },
+      "errors": [
+        {
+          "message": "An INSERT on \"inboxThreadTarget\" needs at least one column and one row",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.invalid.update-field-bad-id.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "company",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_FILTER",
+    "message": "Filter operator \"in\" requires an array value for field id",
+    "userMessage": "Invalid filter: \"in\" operator requires an array",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{companies:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:10, filter:{id:{in:undefined}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": null
+      },
+      "errors": [
+        {
+          "message": "Filter operator \"in\" requires an array value for field id",
+          "extensions": {
+            "subCode": "INVALID_ARGS_FILTER",
+            "userFriendlyMessage": "Invalid filter: \"in\" operator requires an array",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "S.inboxThreadTarget.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadTarget",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateInboxThreadTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateInboxThreadTargets(data:{}, filter:{id:{in:[\"b5d80164-4241-4a08-8bd2-d80615fadbcb\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateInboxThreadTargets": []
+      }
+    }
+  }
+}

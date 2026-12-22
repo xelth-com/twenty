@@ -1,0 +1,37 @@
+{
+  "case": "S.taskTarget.write.destroymany.member",
+  "caller": "member (Member)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyTaskTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyTaskTargets(filter:{id:{in:[\"b6cd750e-c3cf-4c9d-9b28-81b20273fe99\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyTaskTargets": []
+      }
+    }
+  }
+}

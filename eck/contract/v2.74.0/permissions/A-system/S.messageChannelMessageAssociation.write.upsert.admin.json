@@ -1,0 +1,47 @@
+{
+  "case": "S.messageChannelMessageAssociation.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociation",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociation\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createMessageChannelMessageAssociation:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageChannelMessageAssociation(data:{id:\"15711289-4daa-493d-b5e5-4291bc425513\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageChannelMessageAssociation": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociation\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

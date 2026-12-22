@@ -1,0 +1,47 @@
+{
+  "case": "F.person.jobTitle.write.updatemany-field.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.updatemany-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to write field \"jobTitle\" on \"person\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePeople:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePeople(data:{jobTitle:\"upd3\"}, filter:{id:{in:[\"2873c575-fd95-4536-b9a2-9490999de742\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePeople": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to write field \"jobTitle\" on \"person\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

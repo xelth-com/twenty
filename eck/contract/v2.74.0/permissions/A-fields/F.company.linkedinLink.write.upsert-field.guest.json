@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.write.upsert-field.guest",
+  "caller": "guest (Guest)",
+  "title": "upsert on an existing id, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.upsert-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCompany:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{id:\"948ab13a-c000-4a58-b2fc-827f8482e97b\",name:\"WP067A fc ups-guest\",linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

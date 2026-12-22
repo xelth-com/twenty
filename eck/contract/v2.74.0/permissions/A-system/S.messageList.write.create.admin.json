@@ -1,0 +1,39 @@
+{
+  "case": "S.messageList.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageList:{id:\"bbca91d1-0ba1-4b7f-87f..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageList(data:{name:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageList": {
+          "id": "bbca91d1-0ba1-4b7f-87f0-2b2c73fe3c84"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": "S.callTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of callTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallTarget:{id:\"8c8ad1ce-97a7-4c38-87f..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallTarget": {
+          "id": "8c8ad1ce-97a7-4c38-87fd-3f1fc64f6db9"
+        }
+      }
+    }
+  }
+}

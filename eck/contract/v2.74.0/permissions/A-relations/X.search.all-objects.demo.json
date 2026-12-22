@@ -1,0 +1,45 @@
+{
+  "case": "X.search.all-objects.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search with no object list, searching the marker",
+  "tags": {
+    "part": "X",
+    "target": "search",
+    "op": "all-objects",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "null",
+    "errors": 1
+  },
+  "shape": "null",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:50) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

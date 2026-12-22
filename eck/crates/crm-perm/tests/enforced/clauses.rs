@@ -4,7 +4,7 @@ use super::*;
 
 /// Decides one recorded case: (the decision, the recorded outcome, the access).
 fn decide(w: &World, dir: &str, case: &str) -> (Decision, Recorded, Access) {
-    let rec = json(&format!("contract/v2.59.3/permissions/{dir}/{case}.json"));
+    let rec = json(&format!("contract/v2.74.0/permissions/{dir}/{case}.json"));
     let caller = case.rsplit('.').next().expect("caller");
     let built = build(
         &Meta { objects: &w.meta },
@@ -302,10 +302,36 @@ fn clause_system_objects_by_class() {
             Envelope::RootNull,
         );
     }
-    // open: everything answered, Guest included
-    for c in ALL {
-        allowed_as_recorded(w, "A-system", &format!("S.noteTarget.write.create.{c}"));
-        allowed_as_recorded(w, "A-system", &format!("S.noteTarget.write.destroy.{c}"));
+    // the role's: a system object is written by whom the role lets write, and Guest is refused with the object form ...
+    for op in ["create", "destroy"] {
+        for c in ["admin", "member", "demo", "key"] {
+            allowed_as_recorded(w, "A-system", &format!("S.noteTarget.write.{op}.{c}"));
+        }
+        refused_as_recorded(
+            w,
+            "A-system",
+            &format!("S.noteTarget.write.{op}.guest"),
+            Envelope::RootNull,
+        );
+    }
+    // ... or, on the mail and calendar objects, with a form of their own per kind
+    for (op, text) in [
+        ("create", "does not have permission\""),
+        ("update", "Record is not editable"),
+        ("delete", "are not writable through the API"),
+        ("destroy", "are not writable through the API"),
+    ] {
+        let case = format!("S.calendarEventTarget.write.{op}.guest");
+        refused_as_recorded(w, "A-system", &case, Envelope::RootNull);
+        let (_, Recorded::Refused(entry, _), _) = decide(w, "A-system", &case) else {
+            panic!("a refusal")
+        };
+        assert!(entry.contains(text), "{case}: {entry}");
+        allowed_as_recorded(
+            w,
+            "A-system",
+            &format!("S.calendarEventTarget.write.{op}.member"),
+        );
     }
     // read-only: reads answered, every write refused to everybody
     for c in ["admin", "guest", "demo"] {
@@ -343,7 +369,7 @@ fn clause_system_objects_by_class() {
         refused_as_recorded(
             w,
             "A-system",
-            &format!("S.workflowVersion.write.destroy.{c}"),
+            &format!("S.workflowRun.write.delete.{c}"),
             Envelope::RootNull,
         );
     }
@@ -385,7 +411,7 @@ fn clause_the_viewer_scoped_objects_are_refused_by_name() {
     let w = world();
     let enf = w.table.enforcement();
     let table = json("compat/permission-intrinsics.json");
-    for name in ["agentChatThread", "agentChatThreadParticipant"] {
+    for name in ["inboxThread", "inboxThreadParticipant", "inboxThreadTarget"] {
         let uid = table["objects"]
             .as_array()
             .expect("objects")
@@ -400,27 +426,23 @@ fn clause_the_viewer_scoped_objects_are_refused_by_name() {
     let (d, _, _) = decide(
         w,
         "A-system",
-        "S.agentChatThreadParticipant.read.findmany.admin",
+        "S.inboxThreadParticipant.read.findmany.admin",
     );
     assert!(matches!(d, Decision::Unsupported(_)), "{d:?}");
 }
 
 #[test]
-fn every_system_object_of_the_told_table_has_an_enforcement_entry() {
+fn every_system_object_has_an_enforcement_entry() {
     // WP-067 Part A: "A system object with no entry is refused" - and none of the table's is missing one
     let w = world();
-    let table = json("compat/permission-intrinsics.json");
     let mut system = 0;
-    for o in table["objects"].as_array().expect("objects") {
-        if o["class"] == "role" {
-            continue;
-        }
+    for o in w.meta.iter().filter(|o| o["isSystem"] == true) {
         system += 1;
         let uid = o["universalIdentifier"].as_str().expect("uid");
         assert!(
             w.table.enforcement().knows(uid),
             "{} has no enforcement entry",
-            o["name"]
+            o["nameSingular"]
         );
     }
     assert_eq!(system, w.table.enforcement().len());
@@ -605,14 +627,16 @@ fn clause_the_many_form_of_a_write_has_its_own_rule_on_a_system_object() {
         );
     }
     // every many form was recorded on every system object (stage 2: `system-many`): the many form of a delete is its own rule, and
-    // where the recordings show nothing but a data-level bad request (the blocklist) it is unsupported, never borrowed from the one form
+    // where the recordings show nothing but an empty list it is unsupported, never borrowed from the one form
     for c in ALL {
-        allowed_as_recorded(w, "A-system", &format!("S.noteTarget.write.deletemany.{c}"));
-        allowed_as_recorded(
-            w,
-            "A-system",
-            &format!("S.noteTarget.write.destroymany.{c}"),
-        );
+        for op in ["deletemany", "destroymany"] {
+            let case = format!("S.noteTarget.write.{op}.{c}");
+            if c == "guest" {
+                refused_as_recorded(w, "A-system", &case, Envelope::RootNull);
+            } else {
+                allowed_as_recorded(w, "A-system", &case);
+            }
+        }
         refused_as_recorded(
             w,
             "A-system",
@@ -626,7 +650,7 @@ fn clause_the_many_form_of_a_write_has_its_own_rule_on_a_system_object() {
             Envelope::RootNull,
         );
     }
-    let (_, _, mut access) = decide(w, "A-system", "S.blocklist.write.delete.admin");
+    let (_, _, mut access) = decide(w, "A-system", "S.calendarEventTarget.write.update.admin");
     assert_eq!(
         enforce(&w.computed["admin"], w.table.enforcement(), &access),
         Decision::Allow
@@ -651,7 +675,9 @@ fn clause_unsettled_kinds_and_merge_of_a_system_object_are_unsupported() {
     // a kind whose every recording is a validation error of its own: whether validation or permission comes first is not settled
     let w = world();
     for case in [
-        "S.blocklist.write.updatemany.admin",
+        "S.blocklist.write.update.admin",
+        "S.calendarEvent.write.updatemany.member",
+        "S.callRecording.write.updatemany.guest",
         "S.blocklist.write.create.guest",
         "S.timelineActivity.write.create.guest",
         "S.timelineActivity.write.upsert.admin",
@@ -690,8 +716,13 @@ fn clause_a_field_both_written_and_selected_is_refused_as_a_read() {
     };
     assert!(entry.contains("to read field"), "{entry}");
     assert!(!access.written.is_empty());
-    // filtering or ordering by it is refused without naming the field
-    for case in ["read.filter", "read.order", "read.filter-via-relation"] {
+    // filtering, ordering or grouping by it is refused without naming the field
+    for case in [
+        "read.filter",
+        "read.order",
+        "read.groupby",
+        "read.filter-via-relation",
+    ] {
         let (_, Recorded::Refused(entry, _), _) = decide(
             w,
             "A-fields",
@@ -824,7 +855,7 @@ fn what_this_server_does_not_serve_is_answered_off_and_nothing_else_changes() {
             .collect();
         assert_eq!(now.permission_flags, without, "{caller}");
         assert!(!now.permission_flags.contains(&"AI".to_string()));
-        // the gated chat object is all-false for everybody; every other object is as recorded
+        // the three chat objects are all-false for everybody; every other object is as recorded
         assert_eq!(now.objects.len(), as_recorded.objects.len());
         let mut changed = 0;
         for (a, b) in now.objects.iter().zip(as_recorded.objects.iter()) {
@@ -833,6 +864,7 @@ fn what_this_server_does_not_serve_is_answered_off_and_nothing_else_changes() {
                 assert!(
                     !a.can_create
                         && !a.can_read
+                        && !a.can_read_some
                         && !a.can_update
                         && !a.can_soft_delete
                         && !a.can_destroy,
@@ -840,8 +872,8 @@ fn what_this_server_does_not_serve_is_answered_off_and_nothing_else_changes() {
                 );
             }
         }
-        // Guest's recorded answer for it is already all false: nothing to change
-        assert_eq!(changed, usize::from(caller != "guest"), "{caller}");
+        // Guest's recorded answer for them is already all false: nothing to change
+        assert_eq!(changed, if caller == "guest" { 0 } else { 3 }, "{caller}");
     }
     // the stored workspace: the flag and the entitlement are answered off, the others stay
     let ws =
@@ -918,10 +950,10 @@ fn the_merge_of_a_system_object_is_the_one_validation_the_compile_step_answers()
         assert_eq!(entry["mergeDry"], "validation", "{}", entry["name"]);
         checked += 1;
     }
-    assert_eq!(checked, 32);
+    assert_eq!(checked, 31);
     // and the recordings are what the executor answers: one entry shape, the object named
     let recorded =
-        json("contract/v2.59.3/permissions/A-system/S.noteTarget.write.merge.admin.json");
+        json("contract/v2.74.0/permissions/A-system/S.noteTarget.write.merge.admin.json");
     let entry = &recorded["response"]["body"]["errors"][0];
     assert_eq!(
         entry["message"],
@@ -1015,23 +1047,29 @@ fn a_restricted_relation_field_is_unsupported_in_every_use_by_the_rule_itself() 
 #[test]
 fn a_key_is_refused_by_name_where_the_reference_answers_it_differently_from_a_session_of_its_role()
 {
-    // WP-067 stage 2 review, item 2: `blocklist` writes on an existing row: the session reaches the row, the key meets "an authenticated user"
+    // `messageThread`: every session is refused, the key gets past permission to the row
     let w = world();
     let enf = w.table.enforcement();
     for op in ["update", "delete", "restore", "destroy"] {
-        let (d, _, access) = decide(w, "A-system", &format!("S.blocklist.write.{op}.key"));
+        let (d, _, access) = decide(w, "A-system", &format!("S.messageThread.write.{op}.key"));
         let Decision::Unsupported(why) = d else {
             panic!("{op}: a key must be refused by name, got {d:?}")
         };
         assert!(why.contains("a key is answered differently"), "{why}");
-        // the same access, asked as the Admin session of the same role, is let through
-        assert_eq!(
-            enforce_as(&w.computed["admin"], enf, CallerKind::Session, &access),
-            Decision::Allow,
+        // the same access, asked as the Admin session of the same role, is refused in the reference's words
+        assert!(
+            matches!(
+                enforce_as(&w.computed["admin"], enf, CallerKind::Session, &access),
+                Decision::Refuse(_)
+            ),
             "{op}"
         );
-        let (d, _, _) = decide(w, "A-system", &format!("S.blocklist.write.{op}.admin"));
-        assert_eq!(d, Decision::Allow, "{op}");
+        refused_as_recorded(
+            w,
+            "A-system",
+            &format!("S.messageThread.write.{op}.admin"),
+            Envelope::RootNull,
+        );
     }
     // a key on an object where its answers equal a session's is unchanged
     let (d, r, _) = decide(w, "A-system", "S.noteTarget.write.create.key");
@@ -1042,56 +1080,68 @@ fn a_key_is_refused_by_name_where_the_reference_answers_it_differently_from_a_se
         .as_array_mut()
         .expect("objects")
         .iter_mut()
-        .find(|o| o["name"] == "blocklist")
-        .expect("blocklist");
+        .find(|o| o["name"] == "messageThread")
+        .expect("messageThread");
     o["key"]["updat"] = Value::String("x".into());
     assert!(crm_perm::Enforcement::parse(&s).is_err());
 }
 
 #[test]
 fn an_objects_own_not_found_text_is_data_of_the_table() {
-    // WP-067 stage 2 review, item 3a: `blocklist` writes name a missing row with the object's own text
-    let w = world();
-    let enf = w.table.enforcement();
-    let table = json("compat/permission-intrinsics.json");
-    let uid = table["objects"]
-        .as_array()
-        .expect("objects")
-        .iter()
-        .find(|o| o["name"] == "blocklist")
-        .expect("blocklist")["universalIdentifier"]
-        .as_str()
-        .expect("uid")
-        .to_owned();
-    for kind in [
-        OpKind::Update,
-        OpKind::SoftDelete,
-        OpKind::Restore,
-        OpKind::Destroy,
-    ] {
-        let answer = enf.not_found(&uid, kind, false).expect("an own text");
-        assert_eq!(answer["message"], "Blocklist item not found");
-        assert_eq!(answer["extensions"]["subCode"], "RECORD_NOT_FOUND");
-        assert_eq!(answer["extensions"]["code"], "NOT_FOUND");
-    }
-    assert!(enf.not_found(&uid, OpKind::Read, false).is_none());
-    assert!(enf.not_found(&uid, OpKind::Update, true).is_none());
-    // and every other object has the standard text: none is listed
-    let listed = table["enforcement"]["objects"]
-        .as_array()
-        .expect("objects")
-        .iter()
-        .filter(|o| o["not_found"].is_object())
-        .count();
-    assert_eq!(listed, 1);
-    // a not_found entry that names an answer the table lacks is refused
+    // no object of v2.74.0 has one in the table (the blocklist's writes are unsettled): the reading of it, on a table that does
     let mut s = section();
+    let own = serde_json::json!({ "message": "Blocklist item not found", "extensions": { "code": "NOT_FOUND" } });
+    s["answers"]["own"] = own.clone();
     let o = s["objects"]
         .as_array_mut()
         .expect("objects")
         .iter_mut()
-        .find(|o| o["name"] == "blocklist")
-        .expect("blocklist");
+        .find(|o| o["name"] == "noteTarget")
+        .expect("noteTarget");
+    o["not_found"] = serde_json::json!({ "update": "own" });
+    let uid = o["universalIdentifier"].as_str().expect("uid").to_owned();
+    let enf = crm_perm::Enforcement::parse(&s).expect("a table");
+    assert_eq!(enf.not_found(&uid, OpKind::Update, false), Some(&own));
+    assert!(enf.not_found(&uid, OpKind::Read, false).is_none());
+    assert!(enf.not_found(&uid, OpKind::Update, true).is_none());
+    // a not_found entry that names an answer the table lacks is refused
+    let o = s["objects"]
+        .as_array_mut()
+        .expect("objects")
+        .iter_mut()
+        .find(|o| o["name"] == "noteTarget")
+        .expect("noteTarget");
     o["not_found"]["update"] = Value::String("nowhere".into());
     assert!(crm_perm::Enforcement::parse(&s).is_err());
+}
+
+#[test]
+fn a_write_that_fills_the_field_of_a_row_rule_is_unsupported() {
+    // `callRecording`: a role's rights hold on the rows with no `calendarEvent`
+    let w = world();
+    let enf = w.table.enforcement();
+    let (d, _, access) = decide(w, "A-system", "S.callRecording.write.create.member");
+    assert_eq!(d, Decision::Allow);
+    let computed = &w.computed["member"];
+    let root = access.root.clone().expect("a root");
+    let id = computed
+        .objects
+        .iter()
+        .find(|o| o.object_id == root.id)
+        .and_then(|o| o.rule.as_ref()?.empty_field.clone())
+        .expect("the field of the rule");
+    let mut filling = access.clone();
+    filling.written_relations.push(FieldUse {
+        id,
+        name: "calendarEventId".into(),
+    });
+    let Decision::Unsupported(why) = enforce(computed, enf, &filling) else {
+        panic!("must be refused by name")
+    };
+    assert!(why.contains("`calendarEventId`"), "{why}");
+    // a caller without the right is refused as recorded, whatever the write names
+    assert!(matches!(
+        enforce(&w.computed["guest"], enf, &filling),
+        Decision::Refuse(_)
+    ));
 }

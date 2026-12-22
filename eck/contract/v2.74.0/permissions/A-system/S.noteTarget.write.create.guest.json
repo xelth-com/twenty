@@ -1,0 +1,47 @@
+{
+  "case": "S.noteTarget.write.create.guest",
+  "caller": "guest (Guest)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createNoteTarget:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"085487f3-d84f-42cc-9c22-1920275350cc\",targetPersonId:\"a04dcf63-983e-41d3-9f68-8b07811f9974\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

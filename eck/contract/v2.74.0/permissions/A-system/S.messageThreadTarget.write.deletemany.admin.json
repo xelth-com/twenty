@@ -1,0 +1,37 @@
+{
+  "case": "S.messageThreadTarget.write.deletemany.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteMessageThreadTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteMessageThreadTargets(filter:{id:{in:[\"e514aa02-5b77-4dfe-a84b-f1f4b51ec007\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteMessageThreadTargets": []
+      }
+    }
+  }
+}

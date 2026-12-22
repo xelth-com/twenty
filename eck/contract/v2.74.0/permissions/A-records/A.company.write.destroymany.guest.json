@@ -1,0 +1,47 @@
+{
+  "case": "A.company.write.destroymany.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyCompanies:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCompanies(filter:{id:{in:[\"7839acce-f58e-4573-89b7-ca486a3cf68c\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCompanies": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

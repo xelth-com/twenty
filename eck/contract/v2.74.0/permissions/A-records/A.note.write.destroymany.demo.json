@@ -1,0 +1,41 @@
+{
+  "case": "A.note.write.destroymany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyNotes(filter:{id:{in:[\"9aaae7e0-d91c-491f-879f-544ebf038034\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyNotes": [
+          {
+            "id": "9aaae7e0-d91c-491f-879f-544ebf038034"
+          }
+        ]
+      }
+    }
+  }
+}

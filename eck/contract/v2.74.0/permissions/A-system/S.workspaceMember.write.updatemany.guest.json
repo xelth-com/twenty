@@ -1,0 +1,47 @@
+{
+  "case": "S.workspaceMember.write.updatemany.guest",
+  "caller": "guest (Guest)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateWorkspaceMembers:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateWorkspaceMembers(data:{name:{firstName:\"WP067A\",lastName:\"upd-guest\"}}, filter:{id:{in:[\"d2b7cd3f-3072-476f-9219-ec889b87d5c6\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateWorkspaceMembers": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

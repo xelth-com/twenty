@@ -1,0 +1,55 @@
+{
+  "case": "A.note.write.merge.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "note",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{notes:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ notes(first:10, filter:{id:{in:[\"f317e247-e24a-49f5-85d2-7d4aa970552c\",\"9f79235a-2eee-47cf-86a2-2a98e5af8158\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt title } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "notes": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "9f79235a-2eee-47cf-86a2-2a98e5af8158",
+                "deletedAt": null,
+                "title": "WP067A note"
+              }
+            },
+            {
+              "node": {
+                "id": "f317e247-e24a-49f5-85d2-7d4aa970552c",
+                "deletedAt": null,
+                "title": "WP067A note"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

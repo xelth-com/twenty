@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompanies(data:[{name:\"WP067A company-admin-g2\"}]) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompanies": [
+          {
+            "id": "3228a17f-3ca9-40e7-ae99-d777c08966b9",
+            "name": "WP067A company-admin-g2"
+          }
+        ]
+      }
+    }
+  }
+}

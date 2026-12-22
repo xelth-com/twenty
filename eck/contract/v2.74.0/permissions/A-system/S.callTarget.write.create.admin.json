@@ -1,0 +1,39 @@
+{
+  "case": "S.callTarget.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallTarget:{id:\"99da5e15-931f-451d-9b3..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallTarget(data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallTarget": {
+          "id": "99da5e15-931f-451d-9b3a-8628fcdf4ddd"
+        }
+      }
+    }
+  }
+}

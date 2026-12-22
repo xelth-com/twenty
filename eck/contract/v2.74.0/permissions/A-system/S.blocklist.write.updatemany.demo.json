@@ -1,0 +1,47 @@
+{
+  "case": "S.blocklist.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "BAD_REQUEST",
+    "message": "Method not allowed.",
+    "userMessage": "Bulk update of blocklist entries is not allowed.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateBlocklists:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateBlocklists(data:{handle:\"wp067a-demo@example.invalid\"}, filter:{id:{in:[\"4b260464-3efc-4656-bd5f-19f56f47f7ef\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateBlocklists": null
+      },
+      "errors": [
+        {
+          "message": "Method not allowed.",
+          "extensions": {
+            "subCode": "BAD_REQUEST",
+            "userFriendlyMessage": "Bulk update of blocklist entries is not allowed.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

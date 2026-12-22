@@ -1,0 +1,40 @@
+{
+  "case": "S.noteTarget.write.restore.member",
+  "caller": "member (Member)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreNoteTarget:{id:\"06402358-b741-4c13-b06..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreNoteTarget(id:\"06402358-b741-4c13-b06e-dd71c29dda37\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreNoteTarget": {
+          "id": "06402358-b741-4c13-b06e-dd71c29dda37",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

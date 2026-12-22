@@ -1,0 +1,46 @@
+{
+  "case": "F.company.linkedinLink.rest.batch-with-field.guest",
+  "caller": "guest (Guest)",
+  "title": "REST batch create that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.batch-with-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/companies",
+    "body": [
+      {
+        "name": "WP067A fcb-guest",
+        "linkedinLink": {
+          "primaryLinkUrl": "https://wp067a.example/w"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

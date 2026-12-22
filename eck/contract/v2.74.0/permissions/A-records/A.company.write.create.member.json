@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.create.member",
+  "caller": "member (Member)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"55c9515e-da93-4f98-951..\", name:\"WP067A company-member-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A company-member-g1\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "55c9515e-da93-4f98-9517-19cfb535388e",
+          "name": "WP067A company-member-g1"
+        }
+      }
+    }
+  }
+}

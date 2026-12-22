@@ -1,0 +1,40 @@
+{
+  "case": "F.person.jobTitle.write.update-field-only.admin",
+  "caller": "admin (Admin)",
+  "title": "update only the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.update-field-only",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePerson:{id:\"d3caaa3a-e27f-438a-947..\", jobTitle:\"upd\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePerson(id:\"d3caaa3a-e27f-438a-947d-682ccd9b71fa\", data:{jobTitle:\"upd\"}) { id jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePerson": {
+          "id": "d3caaa3a-e27f-438a-947d-682ccd9b71fa",
+          "jobTitle": "upd"
+        }
+      }
+    }
+  }
+}

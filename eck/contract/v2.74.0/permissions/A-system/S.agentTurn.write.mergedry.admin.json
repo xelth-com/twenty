@@ -1,0 +1,47 @@
+{
+  "case": "S.agentTurn.write.mergedry.admin",
+  "caller": "admin (Admin)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "agentTurn",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'agentTurn'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeAgentTurns:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeAgentTurns(ids:[\"bce9b314-15f7-40bb-84a4-62f6afdb053e\",\"ca9533f0-cc43-4315-b4c6-8d93e43ec7c8\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeAgentTurns": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'agentTurn'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

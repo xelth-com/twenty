@@ -1,0 +1,47 @@
+{
+  "case": "S.messageSuppression.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "messageSuppression",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{messageSuppressions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageSuppressions(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageSuppressions": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

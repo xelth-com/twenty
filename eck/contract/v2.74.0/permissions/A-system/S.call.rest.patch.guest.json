@@ -1,0 +1,41 @@
+{
+  "case": "S.call.rest.patch.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "call",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/calls/aaf14e8f-753f-46de-984b-433a9b93225b",
+    "body": {
+      "title": "WP067A upd-r-guest"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

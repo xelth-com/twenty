@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEventParticipant.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEventParticipant:{id:\"ed0b2233-d40b-46c5-9c3..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEventParticipant(data:{id:\"ed0b2233-d40b-46c5-9c3a-2a922d1dbf37\",handle:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEventParticipant": {
+          "id": "ed0b2233-d40b-46c5-9c3a-2a922d1dbf37"
+        }
+      }
+    }
+  }
+}

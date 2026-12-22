@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.write.create-with-field.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create a company that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.create-with-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to write field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCompany:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A fcw-demo\",linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to write field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

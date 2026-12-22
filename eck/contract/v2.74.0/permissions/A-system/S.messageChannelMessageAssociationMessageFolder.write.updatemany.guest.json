@@ -1,0 +1,47 @@
+{
+  "case": "S.messageChannelMessageAssociationMessageFolder.write.updatemany.guest",
+  "caller": "guest (Guest)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociationMessageFolder",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateMessageChannelMessageAssociationMessageFolders:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageChannelMessageAssociationMessageFolders(data:{}, filter:{id:{in:[\"7d9fe990-50f7-4ac1-ac80-5da6cb421682\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageChannelMessageAssociationMessageFolders": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.messageSuppression.write.upsert.guest",
+  "caller": "guest (Guest)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageSuppression",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createMessageSuppression:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageSuppression(data:{id:\"66852f2d-1de3-4361-8e4e-71b875109aab\",emailAddress:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageSuppression": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

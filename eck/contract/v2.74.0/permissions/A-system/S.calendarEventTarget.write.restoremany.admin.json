@@ -1,0 +1,37 @@
+{
+  "case": "S.calendarEventTarget.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCalendarEventTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCalendarEventTargets(filter:{id:{in:[\"01750f45-5070-41c3-8992-ae2f7f423000\"]}, deletedAt:{is:NOT_NULL}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCalendarEventTargets": []
+      }
+    }
+  }
+}

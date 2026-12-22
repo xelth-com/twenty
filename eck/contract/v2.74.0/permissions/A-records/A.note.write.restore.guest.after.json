@@ -1,0 +1,48 @@
+{
+  "case": "A.note.write.restore.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "note",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{notes:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ notes(first:10, filter:{id:{in:[\"f317e247-e24a-49f5-85d2-7d4aa970552c\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt title } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "notes": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "f317e247-e24a-49f5-85d2-7d4aa970552c",
+                "deletedAt": null,
+                "title": "WP067A note"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

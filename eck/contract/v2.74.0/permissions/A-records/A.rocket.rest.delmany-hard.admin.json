@@ -1,0 +1,39 @@
+{
+  "case": "A.rocket.rest.delmany-hard.admin",
+  "caller": "admin (Admin)",
+  "title": "REST destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.delmany-hard",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteRockets:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/rockets?filter=id%5Bin%5D%3A%5B%22018cc7cb-1b55-4306-814d-a0374fce5751%22%5D"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteRockets": [
+          {
+            "id": "018cc7cb-1b55-4306-814d-a0374fce5751"
+          }
+        ]
+      }
+    }
+  }
+}

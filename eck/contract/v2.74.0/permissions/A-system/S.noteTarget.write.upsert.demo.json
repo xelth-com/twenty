@@ -1,0 +1,39 @@
+{
+  "case": "S.noteTarget.write.upsert.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"e249a010-c76f-4168-866..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{id:\"e249a010-c76f-4168-8665-70f0a21c3c2b\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "e249a010-c76f-4168-8665-70f0a21c3c2b"
+        }
+      }
+    }
+  }
+}

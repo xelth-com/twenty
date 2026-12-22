@@ -1,0 +1,47 @@
+{
+  "case": "S.workspaceMember.write.delete.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "BAD_REQUEST",
+    "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
+    "userMessage": "Please use Settings to remove a workspace member.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteWorkspaceMember:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteWorkspaceMember(id:\"69b06826-9fd0-4aad-836d-00dcb23256e5\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteWorkspaceMember": null
+      },
+      "errors": [
+        {
+          "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
+          "extensions": {
+            "subCode": "BAD_REQUEST",
+            "userFriendlyMessage": "Please use Settings to remove a workspace member.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

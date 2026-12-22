@@ -1,0 +1,46 @@
+{
+  "case": "S.calendarEvent.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Record does not satisfy row-level security constraints of your current role",
+    "userMessage": "Record does not satisfy security constraints.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCalendarEvents:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEvents(data:[{id:\"fa98fbf7-b40e-4c30-9929-a26cb7d10eea\",title:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEvents": null
+      },
+      "errors": [
+        {
+          "message": "Record does not satisfy row-level security constraints of your current role",
+          "extensions": {
+            "userFriendlyMessage": "Record does not satisfy security constraints.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

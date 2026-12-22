@@ -1,0 +1,39 @@
+{
+  "case": "S.messageListMember.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageListMember:{id:\"553c7615-ae8b-4213-953..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageListMember(data:{id:\"553c7615-ae8b-4213-9533-354c368d9ef4\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageListMember": {
+          "id": "553c7615-ae8b-4213-9533-354c368d9ef4"
+        }
+      }
+    }
+  }
+}

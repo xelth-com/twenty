@@ -1,0 +1,47 @@
+{
+  "case": "A.note.write.updatemany.guest",
+  "caller": "guest (Guest)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateNotes:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNotes(data:{title:\"WP067A upd-guest\"}, filter:{id:{in:[\"f317e247-e24a-49f5-85d2-7d4aa970552c\"]}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNotes": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

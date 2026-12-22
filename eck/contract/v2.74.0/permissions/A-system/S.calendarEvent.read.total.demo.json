@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEvent.read.total.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEvents:{totalCount:800}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEvents { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEvents": {
+          "totalCount": 800
+        }
+      }
+    }
+  }
+}

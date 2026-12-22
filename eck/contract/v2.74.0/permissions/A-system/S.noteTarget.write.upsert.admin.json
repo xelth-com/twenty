@@ -1,0 +1,39 @@
+{
+  "case": "S.noteTarget.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"917c1822-49bf-4434-a95..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{id:\"917c1822-49bf-4434-a953-44d7c12e3669\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "917c1822-49bf-4434-a953-44d7c12e3669"
+        }
+      }
+    }
+  }
+}

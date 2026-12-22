@@ -1,0 +1,87 @@
+{
+  "case": "S.messageList.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageLists:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageLists?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageLists": [
+          {
+            "id": "009fcb0b-4a41-456d-acb9-3ba9642d80f2",
+            "createdAt": "2026-12-22T20:05:37.484Z",
+            "updatedAt": "2026-12-22T20:05:37.484Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "position": -6,
+            "name": "WP067A sys",
+            "description": "",
+            "searchVector": "'sys':2 'wp067a':1"
+          },
+          {
+            "id": "136a7608-c64c-4107-a13f-72d9ed12fb1b",
+            "createdAt": "2026-12-22T20:05:20.509Z",
+            "updatedAt": "2026-12-22T20:05:20.509Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "position": -3,
+            "name": "WP067A sys",
+            "description": "",
+            "searchVector": "'sys':2 'wp067a':1"
+          }
+        ]
+      },
+      "totalCount": 7,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

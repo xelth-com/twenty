@@ -1,0 +1,68 @@
+{
+  "case": "S.attachment.read.search.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"attachment\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "1e567cb5-1592-483e-ad43-38714203530d",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "35781472-ca0e-43e9-a481-436ac7d991c0",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "af7f98d8-a2bf-4e0c-9a3b-f770b34833e8",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "e9d24a31-4e4b-427b-a640-33ee5e558267",
+                "objectNameSingular": "attachment",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

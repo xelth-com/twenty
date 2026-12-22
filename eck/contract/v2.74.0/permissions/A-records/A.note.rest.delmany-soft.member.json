@@ -1,0 +1,39 @@
+{
+  "case": "A.note.rest.delmany-soft.member",
+  "caller": "member (Member)",
+  "title": "REST soft-delete many (filter id, soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.delmany-soft",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteNotes:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/notes?filter=id%5Bin%5D%3A%5B%22b2da6ab5-d050-4509-b8c8-757af3abb388%22%5D&soft_delete=true"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteNotes": [
+          {
+            "id": "b2da6ab5-d050-4509-b8c8-757af3abb388"
+          }
+        ]
+      }
+    }
+  }
+}

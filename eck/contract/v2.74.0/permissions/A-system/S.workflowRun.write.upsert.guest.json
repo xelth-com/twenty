@@ -1,0 +1,47 @@
+{
+  "case": "S.workflowRun.write.upsert.guest",
+  "caller": "guest (Guest)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "FORBIDDEN",
+    "message": "Method not allowed.",
+    "userMessage": "You do not have permission to perform this workflow action.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createWorkflowRun:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createWorkflowRun(data:{id:\"5c60919f-6c96-49d1-a7bc-9bfa839341c2\",name:\"WP067A run\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createWorkflowRun": null
+      },
+      "errors": [
+        {
+          "message": "Method not allowed.",
+          "extensions": {
+            "subCode": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this workflow action.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

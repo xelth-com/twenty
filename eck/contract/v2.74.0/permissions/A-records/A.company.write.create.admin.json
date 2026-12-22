@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"cd904e4f-2237-404e-960..\", name:\"WP067A company-admin-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{name:\"WP067A company-admin-g1\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "cd904e4f-2237-404e-960c-cbaf5b6662e4",
+          "name": "WP067A company-admin-g1"
+        }
+      }
+    }
+  }
+}

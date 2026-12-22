@@ -1,0 +1,99 @@
+{
+  "case": "F.company.linkedinLink.rest.batch-with-field.admin",
+  "caller": "admin (Admin)",
+  "title": "REST batch create that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.batch-with-field",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/companies",
+    "body": [
+      {
+        "name": "WP067A fcb-admin",
+        "linkedinLink": {
+          "primaryLinkUrl": "https://wp067a.example/w"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createCompanies": [
+          {
+            "id": "2c6b167a-82c5-4b9a-9e90-73840a0fa2bb",
+            "createdAt": "2026-12-22T20:44:39.493Z",
+            "updatedAt": "2026-12-22T20:44:39.493Z",
+            "deletedAt": null,
+            "name": "WP067A fcb-admin",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://wp067a.example/w",
+              "secondaryLinks": []
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": -6,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'admin':4 'fcb':3 'fcb-admin':2 'wp067a':1",
+            "accountOwnerId": null,
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          }
+        ]
+      }
+    }
+  }
+}

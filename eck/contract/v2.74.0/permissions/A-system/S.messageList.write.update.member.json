@@ -1,0 +1,39 @@
+{
+  "case": "S.messageList.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessageList:{id:\"9a77b8a8-e3bc-4407-bf5..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageList(id:\"9a77b8a8-e3bc-4407-bf57-b620c10decaa\", data:{name:\"WP067A upd-member\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageList": {
+          "id": "9a77b8a8-e3bc-4407-bf57-b620c10decaa"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessageReaction.read.aggregate.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessageReaction",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessageReaction\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{inboxMessageReactions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxMessageReactions { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxMessageReactions": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessageReaction\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

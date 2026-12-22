@@ -1,0 +1,39 @@
+{
+  "case": "A.rocket.write.destroy.member",
+  "caller": "member (Member)",
+  "title": "destroy one",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyRocket:{id:\"5b56b215-fe29-45b0-a03..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyRocket(id:\"5b56b215-fe29-45b0-a03d-bd4ca27ba4f2\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyRocket": {
+          "id": "5b56b215-fe29-45b0-a03d-bd4ca27ba4f2"
+        }
+      }
+    }
+  }
+}

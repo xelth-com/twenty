@@ -1,0 +1,37 @@
+{
+  "case": "S.messageParticipant.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessageParticipants:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageParticipants(data:{handle:\"WP067A upd-admin\"}, filter:{id:{in:[\"eb80571f-82b8-4e82-a04e-606d1d83313d\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageParticipants": []
+      }
+    }
+  }
+}

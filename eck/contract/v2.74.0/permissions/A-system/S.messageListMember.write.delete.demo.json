@@ -1,0 +1,40 @@
+{
+  "case": "S.messageListMember.write.delete.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteMessageListMember:{id:\"e1ce8e80-b869-4151-a77..\", deletedAt:\"2026-12-22T20:27:12.609Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteMessageListMember(id:\"e1ce8e80-b869-4151-a775-f6be0d2de47e\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteMessageListMember": {
+          "id": "e1ce8e80-b869-4151-a775-f6be0d2de47e",
+          "deletedAt": "2026-12-22T20:27:12.609Z"
+        }
+      }
+    }
+  }
+}

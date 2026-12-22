@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessagePart.write.createmany.guest",
+  "caller": "guest (Guest)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessagePart",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createInboxMessageParts:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createInboxMessageParts(data:[{id:\"9d5305ad-6809-42ca-b918-f27fcf61553d\",type:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createInboxMessageParts": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

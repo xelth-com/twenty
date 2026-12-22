@@ -21,6 +21,7 @@ use crm_state::query::{collect_fields, effective_variables, pick_operation, reso
 use crm_state::schema::Schema;
 use crm_state::validate;
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use tracing::{info, warn};
 
 use crate::identity::project::project_held;
@@ -710,7 +711,11 @@ impl Startup {
             }],
             "availableWorkspacesForSignUp": [],
         });
-        let permissions: Vec<Value> = computed.objects.iter().map(permission_json).collect();
+        let permissions: Vec<Value> = computed
+            .objects
+            .iter()
+            .map(|o| permission_json(o, role_id.as_str()))
+            .collect();
         Ok(json!({
             "id": user.id.as_str(),
             "firstName": full_name(&own, "firstName"),
@@ -825,24 +830,79 @@ fn set_user_workspace_id(member: &mut Value) {
     }
 }
 
-fn permission_json(o: &crm_perm::ObjectPermissions) -> Value {
-    let mut permission = json!({
+fn permission_json(o: &crm_perm::ObjectPermissions, role_id: &str) -> Value {
+    json!({
         "objectMetadataId": o.object_id,
         "canCreateAllRecords": o.can_create,
         "canReadAllRecords": o.can_read,
         "canUpdateAllRecords": o.can_update,
         "canSoftDeleteAllRecords": o.can_soft_delete,
         "canDestroyAllRecords": o.can_destroy,
+        "canReadSomeRecords": o.can_read_some,
         "unreadableFields": o.unreadable_fields,
         "uneditableFields": o.uneditable_fields,
-        "rowLevelRecordsPermissions": null,
-    });
-    // Without `canReadAllRecords` the reference says `true` for some objects and `false` for others, by a rule that is not
-    // settled: the field is left out, and a selection of it is refused by name.
-    if o.can_read {
-        permission["canReadSomeRecords"] = json!(true);
+        "rowLevelRecordsPermissions": o.rule.as_ref().map(|r| vec![rule_json(r, &o.object_id, role_id)]),
+    })
+}
+
+/// The rule over an object's rows in the reference's shape. The stored state shows no rule, so the ids are ours: the same ones every time
+/// for a role and an object.
+fn rule_json(rule: &crm_perm::RowRule, object_id: &str, role_id: &str) -> Value {
+    let id = |part: &str| {
+        let digest = Sha256::digest(format!("row rule|{part}|{role_id}|{object_id}"));
+        let mut bytes = [0; 16];
+        bytes.copy_from_slice(&digest[..16]);
+        uuid::Builder::from_random_bytes(bytes)
+            .into_uuid()
+            .to_string()
+    };
+    let (rule_id, group_id) = (id("rule"), id("group"));
+    let (mut predicates, mut groups) = (Vec::new(), Vec::new());
+    if let Some(field) = &rule.empty_field {
+        predicates.push(json!({
+            "id": id("predicate"),
+            "fieldMetadataId": field,
+            "relationFieldMetadataId": null,
+            "objectMetadataId": object_id,
+            "operand": "IS_EMPTY",
+            "subFieldName": null,
+            "workspaceMemberFieldMetadataId": null,
+            "workspaceMemberSubFieldName": null,
+            "workspaceMemberRelationFieldMetadataId": null,
+            "workspaceMemberRelationFilterFieldMetadataId": null,
+            "workspaceMemberRelationFilterValues": null,
+            "rowLevelPermissionPredicateGroupId": group_id,
+            "positionInRowLevelPermissionPredicateGroup": null,
+            "rowLevelPermissionRuleId": rule_id,
+            "roleId": role_id,
+            "value": null,
+        }));
+        groups.push(json!({
+            "id": group_id,
+            "parentRowLevelPermissionPredicateGroupId": null,
+            "logicalOperator": "AND",
+            "positionInRowLevelPermissionPredicateGroup": null,
+            "rowLevelPermissionRuleId": rule_id,
+            "canReadRecords": false,
+            "canUpdateRecords": false,
+            "canSoftDeleteRecords": false,
+            "canDestroyRecords": false,
+            "roleId": role_id,
+            "objectMetadataId": object_id,
+        }));
     }
-    permission
+    json!({
+        "ruleId": rule_id,
+        "canCreateRecords": rule.can_create,
+        "canReadRecords": true,
+        "canUpdateRecords": rule.can_update,
+        "canSoftDeleteRecords": rule.can_soft_delete,
+        "canDestroyRecords": rule.can_destroy,
+        "predicates": predicates,
+        "predicateGroups": groups,
+        "unreadableFields": [],
+        "uneditableFields": [],
+    })
 }
 
 #[cfg(test)]
@@ -909,21 +969,43 @@ mod tests {
     }
 
     #[test]
-    fn reading_some_records_is_said_only_where_all_are_readable() {
-        let object = |can_read| crm_perm::ObjectPermissions {
+    fn an_object_read_in_part_is_told_with_its_rule_and_the_same_ids_every_time() {
+        let mut object = crm_perm::ObjectPermissions {
             object_id: "o".into(),
             can_create: false,
-            can_read,
+            can_read: false,
+            can_read_some: true,
             can_update: false,
             can_soft_delete: false,
             can_destroy: false,
             unreadable_fields: vec![],
             uneditable_fields: vec![],
+            rule: None,
         };
-        assert_eq!(permission_json(&object(true))["canReadSomeRecords"], true);
-        assert!(permission_json(&object(false))
-            .get("canReadSomeRecords")
-            .is_none());
+        let told = permission_json(&object, "r");
+        assert_eq!(told["canReadSomeRecords"], true);
+        assert_eq!(told["canReadAllRecords"], false);
+        assert_eq!(told["rowLevelRecordsPermissions"], Value::Null);
+        object.rule = Some(crm_perm::RowRule {
+            can_create: true,
+            can_update: true,
+            can_soft_delete: true,
+            can_destroy: false,
+            empty_field: Some("f".into()),
+        });
+        let told = permission_json(&object, "r");
+        let rule = &told["rowLevelRecordsPermissions"][0];
+        assert_eq!(rule["canDestroyRecords"], false);
+        assert_eq!(rule["predicates"][0]["fieldMetadataId"], "f");
+        assert_eq!(
+            rule["predicates"][0]["rowLevelPermissionPredicateGroupId"],
+            rule["predicateGroups"][0]["id"]
+        );
+        assert_eq!(told, permission_json(&object, "r"));
+        assert_ne!(
+            rule["ruleId"],
+            permission_json(&object, "another")["rowLevelRecordsPermissions"][0]["ruleId"]
+        );
     }
 
     #[test]

@@ -1,0 +1,99 @@
+{
+  "case": "A.person.rest.batch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/people",
+    "body": [
+      {
+        "name": {
+          "firstName": "WP067A-demo-r2",
+          "lastName": "row"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPeople": [
+          {
+            "id": "f4acae51-fce5-4636-aed5-26b679ca3bd9",
+            "createdAt": "2026-12-22T21:13:12.952Z",
+            "updatedAt": "2026-12-22T21:13:12.952Z",
+            "deletedAt": null,
+            "name": {
+              "firstName": "WP067A-demo-r2",
+              "lastName": "row"
+            },
+            "emails": {
+              "primaryEmail": "",
+              "additionalEmails": [],
+              "categories": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "jobTitle": "",
+            "phones": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "primaryPhoneCategory": null,
+              "additionalPhones": []
+            },
+            "avatarUrl": "",
+            "avatarFile": null,
+            "position": -9,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "searchVector": "'demo':3 'r2':4 'row':5 'wp067a':2 'wp067a-demo-r2':1",
+            "companyId": null,
+            "intro": "",
+            "whatsapp": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "FR",
+              "primaryPhoneCallingCode": "+33",
+              "primaryPhoneCategory": null,
+              "additionalPhones": []
+            },
+            "workPreference": [],
+            "performanceRating": null
+          }
+        ]
+      }
+    }
+  }
+}

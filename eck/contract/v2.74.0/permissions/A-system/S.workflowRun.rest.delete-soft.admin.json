@@ -1,0 +1,38 @@
+{
+  "case": "S.workflowRun.rest.delete-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"Error\", messages:[1], code:\"FORBIDDEN\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/workflowRuns/58360ba1-e2da-4be5-af18-f0cd160eb526?soft_delete=true"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "Error",
+      "messages": [
+        "Method not allowed."
+      ],
+      "code": "FORBIDDEN"
+    }
+  }
+}

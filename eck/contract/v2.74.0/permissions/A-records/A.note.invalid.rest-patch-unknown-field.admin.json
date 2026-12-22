@@ -1,0 +1,40 @@
+{
+  "case": "A.note.invalid.rest-patch-unknown-field.admin",
+  "caller": "admin (Admin)",
+  "title": "REST update naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "invalid.rest-patch-unknown-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes/5cff856b-3eb1-4131-a9f6-1941e4b00d82",
+    "body": {
+      "zzUnknown": "x"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Object note doesn't have any \"zzUnknown\" field."
+      ]
+    }
+  }
+}

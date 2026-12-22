@@ -1,0 +1,87 @@
+{
+  "case": "S.messageListMember.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageListMembers:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageListMembers?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageListMembers": [
+          {
+            "id": "1c9f09ae-a453-43b3-bcb5-083b520d5ecc",
+            "createdAt": "2026-12-22T20:26:17.522Z",
+            "updatedAt": "2026-12-22T20:26:17.522Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "position": -2,
+            "searchVector": "'083b520d5ecc':6 '1c9f09ae':2 '1c9f09ae-a453-43b3-bcb5-083b520d5ecc':1 '43b3':4 'a453':3 'bcb5':5",
+            "listId": null,
+            "personId": null
+          },
+          {
+            "id": "20202020-0001-4c69-8001-123456789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0001':2 '-123456789':6 '-4':3 '-8001':5 '20202020':1 'abc':7 'c69':4",
+            "listId": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+            "personId": "20202020-b8b0-422c-8fcf-5b7496f94975"
+          }
+        ]
+      },
+      "totalCount": 187,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

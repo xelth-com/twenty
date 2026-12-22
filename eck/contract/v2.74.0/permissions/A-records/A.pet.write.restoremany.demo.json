@@ -1,0 +1,47 @@
+{
+  "case": "A.pet.write.restoremany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restorePets:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restorePets(filter:{id:{in:[\"7f25ef90-d040-4cdc-a535-00b27239ad94\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restorePets": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

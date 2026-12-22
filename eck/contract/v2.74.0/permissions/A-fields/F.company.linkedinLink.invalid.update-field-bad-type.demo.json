@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.invalid.update-field-bad-type.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update the field with a value of the wrong type",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "invalid.update-field-bad-type",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Invalid object value 123 for field \"linkedinLink\". Expected an object with sub-fields: primaryLinkLabel, primaryLinkUrl, secondaryLinks.",
+    "userMessage": "Invalid value for JSON: \"123\"",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateCompany:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"4f58f6a3-b7fa-4191-9c70-0dcb53ff44be\", data:{linkedinLink:123}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": null
+      },
+      "errors": [
+        {
+          "message": "Invalid object value 123 for field \"linkedinLink\". Expected an object with sub-fields: primaryLinkLabel, primaryLinkUrl, secondaryLinks.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value for JSON: \"123\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

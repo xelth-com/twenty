@@ -1,0 +1,48 @@
+{
+  "case": "A.rocket.invalid.update-bad-type.member.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "rocket",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rockets(first:10, filter:{id:{in:[\"5b56b215-fe29-45b0-a03d-bd4ca27ba4f2\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rockets": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "5b56b215-fe29-45b0-a03d-bd4ca27ba4f2",
+                "deletedAt": null,
+                "name": "WP067A rocket upd-member"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

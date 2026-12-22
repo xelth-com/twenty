@@ -1,0 +1,37 @@
+{
+  "case": "S.callTarget.write.restoremany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore many (filter id, deletedAt not null, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCallTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCallTargets(filter:{id:{in:[\"bf20a672-311b-46dc-81d8-cdb67de953ba\"]}, deletedAt:{is:NOT_NULL}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCallTargets": []
+      }
+    }
+  }
+}

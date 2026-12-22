@@ -1,0 +1,47 @@
+{
+  "case": "S.calendarEventTarget.write.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'calendarEventTarget'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeCalendarEventTargets:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeCalendarEventTargets(ids:[\"7b5e1157-21b1-4b21-9900-3e2d93ff4558\",\"e03d5d47-74a9-49f5-a528-32fd97df837c\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeCalendarEventTargets": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'calendarEventTarget'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

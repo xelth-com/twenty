@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNotes(data:[{title:\"WP067A member-g2\"}]) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNotes": [
+          {
+            "id": "6f64503e-0a4f-4cec-8072-267db67e385a",
+            "title": "WP067A member-g2"
+          }
+        ]
+      }
+    }
+  }
+}

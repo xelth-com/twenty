@@ -1,0 +1,63 @@
+{
+  "case": "A.rocket.rest.batch.member",
+  "caller": "member (Member)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createRockets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/rockets",
+    "body": [
+      {
+        "name": "WP067A rocket-member-r2"
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createRockets": [
+          {
+            "id": "32533e3f-d59f-4866-bdf8-2c60a7d4f2c3",
+            "name": "WP067A rocket-member-r2",
+            "createdAt": "2026-12-22T21:06:45.327Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "deletedAt": null,
+            "position": -10,
+            "updatedAt": "2026-12-22T21:06:45.327Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "searchVector": "'member':4 'r2':5 'rocket':3 'rocket-member-r2':2 'wp067a':1",
+            "helpedPetsId": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.messageListMember.write.destroymany.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyMessageListMembers:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyMessageListMembers(filter:{id:{in:[\"7fec831b-53b4-4996-88c2-111bc0702f08\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyMessageListMembers": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

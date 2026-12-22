@@ -1,0 +1,41 @@
+{
+  "case": "A.rocket.rest.patchmany.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.patchmany",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets?filter=id%5Bin%5D%3A%5B%22fc3ecc5e-97c0-4a32-932f-fc183ea4fb23%22%5D",
+    "body": {
+      "name": "WP067A rocket upd-guest"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

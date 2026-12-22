@@ -1,0 +1,44 @@
+{
+  "case": "A.person.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"eb410836-c5e1-40c8-9f0..\", name:{firstName:\"WP067A\", lastName:\"upd-admin\"}, jobTitle:\"\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{id:\"eb410836-c5e1-40c8-9f0b-6829fcb6a3ef\",name:{firstName:\"WP067A\",lastName:\"upd-admin\"}}, upsert:true) { id name{firstName lastName} jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "eb410836-c5e1-40c8-9f0b-6829fcb6a3ef",
+          "name": {
+            "firstName": "WP067A",
+            "lastName": "upd-admin"
+          },
+          "jobTitle": ""
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessagePart.write.upsert.guest",
+  "caller": "guest (Guest)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessagePart",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createInboxMessagePart:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createInboxMessagePart(data:{id:\"7801bd2f-579f-4f02-bc89-025c143f9c2a\",type:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createInboxMessagePart": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

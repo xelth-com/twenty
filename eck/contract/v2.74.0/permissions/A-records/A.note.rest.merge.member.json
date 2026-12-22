@@ -1,0 +1,69 @@
+{
+  "case": "A.note.rest.merge.member",
+  "caller": "member (Member)",
+  "title": "REST merge, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.merge",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeNote:{id:\"b2da6ab5-d050-4509-b8c..\", createdAt:\"2026-12-22T20:54:11.509Z\", updatedAt:\"2026-12-22T20:55:01.641Z\", deletedAt:null, position:-3, title:\"WP067A upd-member\", bodyV2:{blocknote:null, markdown:\"\", tiptap:null, files:null}, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, searchVector:\"'member':4 'upd':3 'up..\"}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes/merge",
+    "body": {
+      "ids": [
+        "b2da6ab5-d050-4509-b8c8-757af3abb388",
+        "b35875c8-346f-4e08-a1bd-e67224349f5d"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergeNote": {
+          "id": "b2da6ab5-d050-4509-b8c8-757af3abb388",
+          "createdAt": "2026-12-22T20:54:11.509Z",
+          "updatedAt": "2026-12-22T20:55:01.641Z",
+          "deletedAt": null,
+          "position": -3,
+          "title": "WP067A upd-member",
+          "bodyV2": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+          },
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "searchVector": "'member':4 'upd':3 'upd-member':2 'wp067a':1"
+        }
+      }
+    }
+  }
+}

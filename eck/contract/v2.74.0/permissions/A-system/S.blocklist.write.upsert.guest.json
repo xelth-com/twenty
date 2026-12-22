@@ -1,0 +1,47 @@
+{
+  "case": "S.blocklist.write.upsert.guest",
+  "caller": "guest (Guest)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "BAD_REQUEST",
+    "message": "A workspace-member-scoped blocklist entry must target its own workspace member",
+    "userMessage": "Cannot manage a blocklist entry of another workspace member.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createBlocklist:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createBlocklist(data:{id:\"8639a79c-a9e2-4f97-bebf-8d7299c6d105\",handle:\"wp067a-sys@example.invalid\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createBlocklist": null
+      },
+      "errors": [
+        {
+          "message": "A workspace-member-scoped blocklist entry must target its own workspace member",
+          "extensions": {
+            "subCode": "BAD_REQUEST",
+            "userFriendlyMessage": "Cannot manage a blocklist entry of another workspace member.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

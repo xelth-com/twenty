@@ -1,0 +1,39 @@
+{
+  "case": "S.workflowRun.read.total.admin",
+  "caller": "admin (Admin)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workflowRuns:{totalCount:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ workflowRuns { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "workflowRuns": {
+          "totalCount": 3
+        }
+      }
+    }
+  }
+}

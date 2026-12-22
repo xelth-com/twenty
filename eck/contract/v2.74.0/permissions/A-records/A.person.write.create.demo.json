@@ -1,0 +1,44 @@
+{
+  "case": "A.person.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"69133e70-4724-4f1d-a42..\", name:{firstName:\"WP067A-demo-g1\", lastName:\"row\"}, jobTitle:\"\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{name:{firstName:\"WP067A-demo-g1\",lastName:\"row\"}}) { id name{firstName lastName} jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "69133e70-4724-4f1d-a42c-4403cebb801d",
+          "name": {
+            "firstName": "WP067A-demo-g1",
+            "lastName": "row"
+          },
+          "jobTitle": ""
+        }
+      }
+    }
+  }
+}

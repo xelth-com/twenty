@@ -1,0 +1,41 @@
+{
+  "case": "S.inboxMessage.rest.patch.member",
+  "caller": "member (Member)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessage",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/inboxMessages/cedde750-fb29-4dd7-81e6-4a039cf98301",
+    "body": {
+      "role": "WP067A upd-r-member"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"inboxMessage\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

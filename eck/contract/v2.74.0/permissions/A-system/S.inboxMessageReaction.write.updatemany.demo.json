@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessageReaction.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessageReaction",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessageReaction\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateInboxMessageReactions:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateInboxMessageReactions(data:{emoji:\"WP067A upd-demo\"}, filter:{id:{in:[\"256f1191-ceb2-438b-90d7-78db7f6176b1\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateInboxMessageReactions": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessageReaction\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

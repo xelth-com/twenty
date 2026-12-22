@@ -1,0 +1,47 @@
+{
+  "case": "S.attachment.write.delete.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"attachment\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteAttachment:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteAttachment(id:\"9d0a2f3a-054b-4144-8288-74234de447aa\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteAttachment": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"attachment\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

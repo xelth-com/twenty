@@ -1,0 +1,47 @@
+{
+  "case": "S.attachment.write.restoremany.guest",
+  "caller": "guest (Guest)",
+  "title": "restore many (filter id, deletedAt not null, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"attachment\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreAttachments:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreAttachments(filter:{id:{in:[\"5a050972-3f9e-4f5d-ae58-130b6898a8ee\"]}, deletedAt:{is:NOT_NULL}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreAttachments": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"attachment\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

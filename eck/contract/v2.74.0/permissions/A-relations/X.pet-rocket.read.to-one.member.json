@@ -1,0 +1,44 @@
+{
+  "case": "X.pet-rocket.read.to-one.member",
+  "caller": "member (Member)",
+  "title": "pet -> polymorphicOwnerRocket (to-one, to the object the demo user cannot read)",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "read.to-one",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pet:{id:\"d7e3372f-572d-4f67-a50..\", name:\"WP067A pet-rel\", polymorphicOwnerRocket:{id:\"0c604dba-3299-4c28-ba7..\", name:\"WP067A rocket-rel\"}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pet(filter:{id:{eq:\"d7e3372f-572d-4f67-a506-df0c4a1555a9\"}}) { id name polymorphicOwnerRocket { id name } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pet": {
+          "id": "d7e3372f-572d-4f67-a506-df0c4a1555a9",
+          "name": "WP067A pet-rel",
+          "polymorphicOwnerRocket": {
+            "id": "0c604dba-3299-4c28-ba7d-a30cae9f344e",
+            "name": "WP067A rocket-rel"
+          }
+        }
+      }
+    }
+  }
+}

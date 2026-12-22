@@ -1,0 +1,47 @@
+{
+  "case": "A.person.invalid.update-unknown-field.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "invalid.update-unknown-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Object person doesn't have any \"zzUnknown\" field.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePerson:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePerson(id:\"46caeb1b-5598-4a4f-b9c3-d8edb297b8b9\", data:{zzUnknown:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePerson": null
+      },
+      "errors": [
+        {
+          "message": "Object person doesn't have any \"zzUnknown\" field.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

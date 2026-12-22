@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNotes(data:{title:\"WP067A upd-demo\"}, filter:{id:{in:[\"49a918bf-6782-410a-a078-1045bb2c21c9\"]}}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNotes": [
+          {
+            "id": "49a918bf-6782-410a-a078-1045bb2c21c9",
+            "title": "WP067A upd-demo"
+          }
+        ]
+      }
+    }
+  }
+}

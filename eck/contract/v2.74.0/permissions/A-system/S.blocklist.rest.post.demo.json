@@ -1,0 +1,40 @@
+{
+  "case": "S.blocklist.rest.post.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/blocklists",
+    "body": {
+      "handle": "wp067a-sys@example.invalid"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "A workspace-member-scoped blocklist entry must target its own workspace member"
+      ]
+    }
+  }
+}

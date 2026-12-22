@@ -1,0 +1,39 @@
+{
+  "case": "S.messageList.read.findone.member",
+  "caller": "member (Member)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageList:{id:\"9a77b8a8-e3bc-4407-bf5..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageList(filter:{id:{eq:\"9a77b8a8-e3bc-4407-bf57-b620c10decaa\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageList": {
+          "id": "9a77b8a8-e3bc-4407-bf57-b620c10decaa"
+        }
+      }
+    }
+  }
+}

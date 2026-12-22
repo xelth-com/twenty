@@ -1,0 +1,47 @@
+{
+  "case": "S.campaignDelivery.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "campaignDelivery",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreCampaignDelivery:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCampaignDelivery(id:\"8470973c-8af8-4829-9f31-0308dc4d3071\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCampaignDelivery": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

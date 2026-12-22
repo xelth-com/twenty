@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.restoremany.member",
+  "caller": "member (Member)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreNotes(filter:{id:{in:[\"30cafe6e-fa4b-40c2-b3e3-44643f1b0c04\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreNotes": [
+          {
+            "id": "30cafe6e-fa4b-40c2-b3e3-44643f1b0c04",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1373,11 +1373,13 @@ mod permission {
                             object_id: o.id.to_string(),
                             can_create: write,
                             can_read: read,
+                            can_read_some: read,
                             can_update: write,
                             can_soft_delete: write,
                             can_destroy: write,
                             unreadable_fields: ids(unreadable, &o.name_singular),
                             uneditable_fields: ids(uneditable, &o.name_singular),
+                            rule: None,
                         }
                     })
                     .collect(),
@@ -1481,7 +1483,7 @@ mod permission {
             "A-records"
         };
         let path = format!(
-            "{}/../../contract/v2.59.3/permissions/{dir}/{case}.json",
+            "{}/../../contract/v2.74.0/permissions/{dir}/{case}.json",
             env!("CARGO_MANIFEST_DIR")
         );
         let text = std::fs::read_to_string(path).unwrap();

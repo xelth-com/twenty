@@ -1,0 +1,47 @@
+{
+  "case": "X.noteTarget-rocket.read.nested.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "note -> noteTargets (to-many) -> targetRocket (nested)",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "read.nested",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{note:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ note(filter:{id:{eq:\"1b53954e-55bb-4961-9781-f2b527513bf3\"}}) { id title noteTargets { totalCount edges { node { id targetRocket { id name } targetPerson { id } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "note": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

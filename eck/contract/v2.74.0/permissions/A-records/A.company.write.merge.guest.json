@@ -1,0 +1,47 @@
+{
+  "case": "A.company.write.merge.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two rows, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.merge",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeCompanies:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeCompanies(ids:[\"5d37fa4a-2b3c-4805-aa32-5bcca23bd7e0\",\"89df3193-c2e1-4739-bab1-b77d701221a6\"], conflictPriorityIndex:0, dryRun:false) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeCompanies": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

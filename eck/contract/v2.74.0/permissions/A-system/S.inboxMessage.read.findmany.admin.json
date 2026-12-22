@@ -1,0 +1,47 @@
+{
+  "case": "S.inboxMessage.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessage",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxMessage\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{inboxMessages:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxMessages(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxMessages": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxMessage\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

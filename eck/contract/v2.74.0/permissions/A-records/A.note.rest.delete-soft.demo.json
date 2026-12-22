@@ -1,0 +1,37 @@
+{
+  "case": "A.note.rest.delete-soft.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST soft-delete one (soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteNote:{id:\"7f208994-c508-44bd-a49..\"}}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/notes/7f208994-c508-44bd-a49e-2f16908a9fed?soft_delete=true"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteNote": {
+          "id": "7f208994-c508-44bd-a49e-2f16908a9fed"
+        }
+      }
+    }
+  }
+}

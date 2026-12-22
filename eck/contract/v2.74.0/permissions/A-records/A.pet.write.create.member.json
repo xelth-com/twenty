@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.create.member",
+  "caller": "member (Member)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPet:{id:\"e095757e-a5e8-4bf3-bfe..\", name:\"WP067A pet-member-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPet(data:{name:\"WP067A pet-member-g1\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPet": {
+          "id": "e095757e-a5e8-4bf3-bfee-36986efeddca",
+          "name": "WP067A pet-member-g1"
+        }
+      }
+    }
+  }
+}

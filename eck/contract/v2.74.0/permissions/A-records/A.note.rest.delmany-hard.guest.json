@@ -1,0 +1,38 @@
+{
+  "case": "A.note.rest.delmany-hard.guest",
+  "caller": "guest (Guest)",
+  "title": "REST destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.delmany-hard",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/notes?filter=id%5Bin%5D%3A%5B%2296ddd052-2687-4474-b8b4-116923a4894a%22%5D"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

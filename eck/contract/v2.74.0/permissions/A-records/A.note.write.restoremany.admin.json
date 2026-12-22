@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreNotes(filter:{id:{in:[\"40f29a20-7e25-4054-a583-feb4bdd7e91e\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreNotes": [
+          {
+            "id": "40f29a20-7e25-4054-a583-feb4bdd7e91e",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

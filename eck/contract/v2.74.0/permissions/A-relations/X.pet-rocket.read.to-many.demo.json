@@ -1,0 +1,47 @@
+{
+  "case": "X.pet-rocket.read.to-many.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "pet -> polymorphicHelperRockets (to-many, to the same object)",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "read.to-many",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{pet:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pet(filter:{id:{eq:\"d7e3372f-572d-4f67-a506-df0c4a1555a9\"}}) { id name polymorphicHelperRockets { totalCount edges { node { id name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pet": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

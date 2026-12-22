@@ -1,0 +1,43 @@
+{
+  "case": "F.company.linkedinLink.write.update-allowed-select-field.member",
+  "caller": "member (Member)",
+  "title": "update an allowed field, selecting the field in the answer",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.update-allowed-select-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"0a448229-828a-491a-92d..\", name:\"WP067A fc upd2-member\", linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"0a448229-828a-491a-92d0-001baefc07ae\", data:{name:\"WP067A fc upd2-member\"}) { id name linkedinLink { primaryLinkUrl } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "0a448229-828a-491a-92d0-001baefc07ae",
+          "name": "WP067A fc upd2-member",
+          "linkedinLink": {
+            "primaryLinkUrl": "https://wp067a.example/w"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "S.workspaceMember.read.total.admin",
+  "caller": "admin (Admin)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workspaceMembers:{totalCount:1005}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ workspaceMembers { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "workspaceMembers": {
+          "totalCount": 1005
+        }
+      }
+    }
+  }
+}

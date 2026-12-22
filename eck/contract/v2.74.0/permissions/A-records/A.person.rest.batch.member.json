@@ -1,0 +1,99 @@
+{
+  "case": "A.person.rest.batch.member",
+  "caller": "member (Member)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/people",
+    "body": [
+      {
+        "name": {
+          "firstName": "WP067A-member-r2",
+          "lastName": "row"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPeople": [
+          {
+            "id": "a4a398d7-af6c-4924-8646-b7255ce7c8ab",
+            "createdAt": "2026-12-22T21:07:49.269Z",
+            "updatedAt": "2026-12-22T21:07:49.269Z",
+            "deletedAt": null,
+            "name": {
+              "firstName": "WP067A-member-r2",
+              "lastName": "row"
+            },
+            "emails": {
+              "primaryEmail": "",
+              "additionalEmails": [],
+              "categories": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "jobTitle": "",
+            "phones": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "primaryPhoneCategory": null,
+              "additionalPhones": []
+            },
+            "avatarUrl": "",
+            "avatarFile": null,
+            "position": -9,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "searchVector": "'member':3 'r2':4 'row':5 'wp067a':2 'wp067a-member-r2':1",
+            "companyId": null,
+            "intro": "",
+            "whatsapp": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "FR",
+              "primaryPhoneCallingCode": "+33",
+              "primaryPhoneCategory": null,
+              "additionalPhones": []
+            },
+            "workPreference": [],
+            "performanceRating": null
+          }
+        ]
+      }
+    }
+  }
+}

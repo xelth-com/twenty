@@ -1,0 +1,38 @@
+{
+  "case": "A.rocket.rest.delmany-hard.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.delmany-hard",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/rockets?filter=id%5Bin%5D%3A%5B%22cc15f9e8-316c-44cf-92a9-a20c0599d2fc%22%5D"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

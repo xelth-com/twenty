@@ -1,0 +1,48 @@
+{
+  "case": "A.company.invalid.update-unknown-field.demo.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "company",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:10, filter:{id:{in:[\"c7441671-97e8-4140-90db-f14a39f3b74a\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "c7441671-97e8-4140-90db-f14a39f3b74a",
+                "deletedAt": null,
+                "name": "WP067A company upd-demo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

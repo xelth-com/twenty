@@ -1,0 +1,38 @@
+{
+  "case": "S.calendarEventTarget.rest.delete-soft.guest",
+  "caller": "guest (Guest)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/calendarEventTargets/ce10b0f8-a9b9-4673-b3d2-b5cb033ed635?soft_delete=true"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"calendarEventTarget\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

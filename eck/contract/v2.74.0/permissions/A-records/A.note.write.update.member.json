@@ -1,0 +1,40 @@
+{
+  "case": "A.note.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNote:{id:\"30cafe6e-fa4b-40c2-b3e..\", title:\"WP067A upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNote(id:\"30cafe6e-fa4b-40c2-b3e3-44643f1b0c04\", data:{title:\"WP067A upd-member\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNote": {
+          "id": "30cafe6e-fa4b-40c2-b3e3-44643f1b0c04",
+          "title": "WP067A upd-member"
+        }
+      }
+    }
+  }
+}

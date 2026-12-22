@@ -1,0 +1,40 @@
+{
+  "case": "S.taskTarget.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreTaskTarget:{id:\"70402339-f051-45af-b40..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreTaskTarget(id:\"70402339-f051-45af-b40b-000497456b5e\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreTaskTarget": {
+          "id": "70402339-f051-45af-b40b-000497456b5e",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

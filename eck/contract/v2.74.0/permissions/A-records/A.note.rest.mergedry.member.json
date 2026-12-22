@@ -1,0 +1,69 @@
+{
+  "case": "A.note.rest.mergedry.member",
+  "caller": "member (Member)",
+  "title": "REST merge, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.mergedry",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeNote:{id:\"8ba4267f-3f7f-472e-bf3..\", createdAt:\"2026-12-22T20:54:11.509Z\", updatedAt:\"2026-12-22T20:54:11.509Z\", deletedAt:\"2026-12-22T20:54:50.511Z\", position:-3, title:\"WP067A note\", bodyV2:{blocknote:null, markdown:\"\", tiptap:null, files:null}, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, searchVector:\"'note':2 'wp067a':1\"}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes/merge",
+    "body": {
+      "ids": [
+        "b2da6ab5-d050-4509-b8c8-757af3abb388",
+        "b35875c8-346f-4e08-a1bd-e67224349f5d"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergeNote": {
+          "id": "8ba4267f-3f7f-472e-bf35-5801a0b6f82f",
+          "createdAt": "2026-12-22T20:54:11.509Z",
+          "updatedAt": "2026-12-22T20:54:11.509Z",
+          "deletedAt": "2026-12-22T20:54:50.511Z",
+          "position": -3,
+          "title": "WP067A note",
+          "bodyV2": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+          },
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "searchVector": "'note':2 'wp067a':1"
+        }
+      }
+    }
+  }
+}

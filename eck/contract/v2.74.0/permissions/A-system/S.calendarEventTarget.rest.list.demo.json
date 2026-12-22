@@ -1,0 +1,95 @@
+{
+  "case": "S.calendarEventTarget.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventTargets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/calendarEventTargets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "calendarEventTargets": [
+          {
+            "id": "20202020-0001-4e7c-8001-face56789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0001':2 '-4e7':3 '-8001':5 '20202020':1 'c':4 'face56789abc':6",
+            "isAutomaticallyAssigned": true,
+            "isManuallyAssigned": false,
+            "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+            "targetPersonId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+            "targetCompanyId": null,
+            "targetOpportunityId": null
+          },
+          {
+            "id": "20202020-0002-4e7c-8001-face56789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0002':2 '-4e7':3 '-8001':5 '20202020':1 'c':4 'face56789abc':6",
+            "isAutomaticallyAssigned": true,
+            "isManuallyAssigned": false,
+            "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+            "targetPersonId": null,
+            "targetCompanyId": "20202020-a631-44bd-a507-f4c972e97797",
+            "targetOpportunityId": null
+          }
+        ]
+      },
+      "totalCount": 1781,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

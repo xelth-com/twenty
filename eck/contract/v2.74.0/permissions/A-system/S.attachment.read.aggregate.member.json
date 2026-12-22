@@ -1,0 +1,40 @@
+{
+  "case": "S.attachment.read.aggregate.member",
+  "caller": "member (Member)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{attachments:{totalCount:402, countNotEmptyId:402}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ attachments { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "attachments": {
+          "totalCount": 402,
+          "countNotEmptyId": 402
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "S.messageThreadTarget.write.delete.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteMessageThreadTarget:{id:\"8676991e-fda6-42d9-b57..\", deletedAt:\"2026-12-22T20:32:52.899Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteMessageThreadTarget(id:\"8676991e-fda6-42d9-b577-f513c3d38d1f\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteMessageThreadTarget": {
+          "id": "8676991e-fda6-42d9-b577-f513c3d38d1f",
+          "deletedAt": "2026-12-22T20:32:52.899Z"
+        }
+      }
+    }
+  }
+}

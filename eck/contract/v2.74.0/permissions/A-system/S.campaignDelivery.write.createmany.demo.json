@@ -1,0 +1,47 @@
+{
+  "case": "S.campaignDelivery.write.createmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "campaignDelivery",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCampaignDeliveries:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCampaignDeliveries(data:[{id:\"b31a0b0f-e2e5-48af-bf89-825abe888ed3\",recipientEmail:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCampaignDeliveries": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"campaignDelivery\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

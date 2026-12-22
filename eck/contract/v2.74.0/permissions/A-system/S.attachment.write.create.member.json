@@ -1,0 +1,39 @@
+{
+  "case": "S.attachment.write.create.member",
+  "caller": "member (Member)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAttachment:{id:\"8fb6e2fd-e5fa-46bd-95c..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAttachment(data:{name:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAttachment": {
+          "id": "8fb6e2fd-e5fa-46bd-95c6-d58e1a0cbacf"
+        }
+      }
+    }
+  }
+}

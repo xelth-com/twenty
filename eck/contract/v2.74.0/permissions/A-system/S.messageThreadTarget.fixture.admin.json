@@ -1,0 +1,38 @@
+{
+  "case": "S.messageThreadTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of messageThreadTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThreadTarget:{id:\"8676991e-fda6-42d9-b57..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThreadTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThreadTarget": {
+          "id": "8676991e-fda6-42d9-b577-f513c3d38d1f"
+        }
+      }
+    }
+  }
+}

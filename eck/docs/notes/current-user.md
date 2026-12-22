@@ -1,5 +1,7 @@
 # The caller's start-up: `GetCurrentUser`, the other caller operations, the sinks, the frontend's files (WP-066)
 
+This note is about v2.59.3. What v2.74.0 changes: `v2.74.0-permissions.md`.
+
 **What this package's answer to the frontend is, and what it is not.** The permission computation below tells the frontend what
 the signed-in caller may do (which buttons to show, which objects to list, which fields to grey out). **It enforces nothing.**
 Enforcement of an object's or a field's rule on records and on writes is WP-067, and until then **every signed-in caller can read and write

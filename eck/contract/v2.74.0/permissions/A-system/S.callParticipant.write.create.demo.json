@@ -1,0 +1,46 @@
+{
+  "case": "S.callParticipant.write.create.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "callParticipant",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "null value in column \"role\" of relation \"callParticipant\" violates not-null constraint",
+    "userMessage": "A required field is missing. Please provide all required values and try again.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCallParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallParticipant(data:{handle:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallParticipant": null
+      },
+      "errors": [
+        {
+          "message": "null value in column \"role\" of relation \"callParticipant\" violates not-null constraint",
+          "extensions": {
+            "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

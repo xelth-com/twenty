@@ -1,0 +1,39 @@
+{
+  "case": "S.messageListMember.write.update.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageListMember",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessageListMember:{id:\"e1ce8e80-b869-4151-a77..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageListMember(id:\"e1ce8e80-b869-4151-a775-f6be0d2de47e\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageListMember": {
+          "id": "e1ce8e80-b869-4151-a775-f6be0d2de47e"
+        }
+      }
+    }
+  }
+}

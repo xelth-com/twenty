@@ -1,0 +1,47 @@
+{
+  "case": "S.messageSuppression.write.restore.member",
+  "caller": "member (Member)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageSuppression",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreMessageSuppression:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageSuppression(id:\"cd2f4621-b020-4663-814e-a096dbf1bfb7\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageSuppression": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageSuppression\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

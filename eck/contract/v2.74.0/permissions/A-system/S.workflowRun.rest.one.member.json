@@ -1,0 +1,38 @@
+{
+  "case": "S.workflowRun.rest.one.member",
+  "caller": "member (Member)",
+  "title": "REST one",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "rest.one",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/workflowRuns/58360ba1-e2da-4be5-af18-f0cd160eb526?depth=0"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

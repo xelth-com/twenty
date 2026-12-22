@@ -1,0 +1,41 @@
+{
+  "case": "A.pet.write.destroymany.member",
+  "caller": "member (Member)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyPets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyPets(filter:{id:{in:[\"9915eab1-b87e-43dc-b93b-002bdb5e92a9\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyPets": [
+          {
+            "id": "9915eab1-b87e-43dc-b93b-002bdb5e92a9"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "case": "A.rocket.rest.mergedry.admin",
+  "caller": "admin (Admin)",
+  "title": "REST merge, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.mergedry",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeRocket:{id:\"6ce867f4-44b0-4375-b41..\", name:\"WP067A rocket\", createdAt:\"2026-12-22T21:04:02.510Z\", createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, deletedAt:\"2026-12-22T21:04:41.519Z\", position:-4, updatedAt:\"2026-12-22T21:04:02.510Z\", updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, searchVector:\"'rocket':2 'wp067a':1\", helpedPetsId:null}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets/merge",
+    "body": {
+      "ids": [
+        "5f3f5397-813c-4213-89c3-b63c70a747ea",
+        "b6706a10-0f59-40a6-a402-fe51dabb731d"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergeRocket": {
+          "id": "6ce867f4-44b0-4375-b414-eeb647fd05d6",
+          "name": "WP067A rocket",
+          "createdAt": "2026-12-22T21:04:02.510Z",
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "deletedAt": "2026-12-22T21:04:41.519Z",
+          "position": -4,
+          "updatedAt": "2026-12-22T21:04:02.510Z",
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "searchVector": "'rocket':2 'wp067a':1",
+          "helpedPetsId": null
+        }
+      }
+    }
+  }
+}

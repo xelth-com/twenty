@@ -1,0 +1,39 @@
+{
+  "case": "A.note.write.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two rows, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeNotes:{id:\"58f4bdfe-64e2-45ae-9ef..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeNotes(ids:[\"f317e247-e24a-49f5-85d2-7d4aa970552c\",\"9f79235a-2eee-47cf-86a2-2a98e5af8158\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeNotes": {
+          "id": "58f4bdfe-64e2-45ae-9ef3-a8c23d764be9"
+        }
+      }
+    }
+  }
+}

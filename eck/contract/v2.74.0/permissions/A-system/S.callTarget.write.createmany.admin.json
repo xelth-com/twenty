@@ -1,0 +1,41 @@
+{
+  "case": "S.callTarget.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallTargets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallTargets(data:[{id:\"981cd6b2-c8ef-41ce-b67b-296e7b820e7b\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallTargets": [
+          {
+            "id": "981cd6b2-c8ef-41ce-b67b-296e7b820e7b"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.workflowRun.write.updatemany.guest",
+  "caller": "guest (Guest)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "FORBIDDEN",
+    "message": "Method not allowed.",
+    "userMessage": "You do not have permission to perform this workflow action.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateWorkflowRuns:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateWorkflowRuns(data:{}, filter:{id:{in:[\"6cc525b2-a042-4e9e-92eb-00e5ae9498b3\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateWorkflowRuns": null
+      },
+      "errors": [
+        {
+          "message": "Method not allowed.",
+          "extensions": {
+            "subCode": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this workflow action.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

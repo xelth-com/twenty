@@ -1,0 +1,143 @@
+{
+  "case": "A.company.rest.list.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list, limit 2, depth 0",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/companies?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "companies": [
+          {
+            "id": "174c7781-dbec-4a02-ade9-3b544e9d5049",
+            "createdAt": "2026-12-22T21:19:42.748Z",
+            "updatedAt": "2026-12-22T21:19:42.748Z",
+            "deletedAt": null,
+            "name": "WP067A company",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": -2,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'company':2 'wp067a':1",
+            "accountOwnerId": null,
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          },
+          {
+            "id": "20202020-a000-4485-94de-70c2a98daef2",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "name": "Housecall Pro",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "housecallpro.com",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "Denver",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": 442,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "searchVector": "'housecall':1 'housecallpro.com':3 'pro':2",
+            "accountOwnerId": "20202020-1553-45c6-a028-5a9064cce07f",
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          }
+        ]
+      },
+      "totalCount": 605,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

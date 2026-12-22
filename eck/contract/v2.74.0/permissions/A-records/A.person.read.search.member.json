@@ -1,0 +1,75 @@
+{
+  "case": "A.person.read.search.member",
+  "caller": "member (Member)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"person\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "47869892-ada8-4bb4-bbb4-8d14c0b770f0",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "96331dbe-b55f-41a1-bb52-e8f931a2389b",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "98e1eac7-46c6-4e99-8a5b-c91a4968934a",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "d38be6e4-b32c-4a97-8c9c-b3e2dacfa51c",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            },
+            {
+              "node": {
+                "recordId": "da444461-05ec-4740-aaf7-8a9205107fd3",
+                "objectNameSingular": "person",
+                "label": "WP067A row"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "S.callParticipant.write.destroymany.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callParticipant",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyCallParticipants:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCallParticipants(filter:{id:{in:[\"7816b05d-94fe-444e-ba82-cc5a382100ad\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCallParticipants": []
+      }
+    }
+  }
+}

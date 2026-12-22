@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.restore.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "restore one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCompany:{id:\"c7441671-97e8-4140-90d..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCompany(id:\"c7441671-97e8-4140-90db-f14a39f3b74a\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCompany": {
+          "id": "c7441671-97e8-4140-90db-f14a39f3b74a",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

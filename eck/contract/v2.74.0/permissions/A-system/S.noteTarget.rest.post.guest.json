@@ -1,0 +1,42 @@
+{
+  "case": "S.noteTarget.rest.post.guest",
+  "caller": "guest (Guest)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/noteTargets",
+    "body": {
+      "noteId": "b3aa48d4-d2ad-43c7-afd9-b1b5b8750a1d",
+      "targetPersonId": "a04dcf63-983e-41d3-9f68-8b07811f9974"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

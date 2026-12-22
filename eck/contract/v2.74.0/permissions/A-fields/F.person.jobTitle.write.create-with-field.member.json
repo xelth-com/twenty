@@ -1,0 +1,39 @@
+{
+  "case": "F.person.jobTitle.write.create-with-field.member",
+  "caller": "member (Member)",
+  "title": "create a person that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.create-with-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"8a0f90e6-0644-44d5-b97..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{name:{firstName:\"WP067A-fjc-member\",lastName:\"x\"},jobTitle:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "8a0f90e6-0644-44d5-b97e-4009bf59e7bf"
+        }
+      }
+    }
+  }
+}

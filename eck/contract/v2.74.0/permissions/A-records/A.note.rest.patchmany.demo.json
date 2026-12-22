@@ -1,0 +1,66 @@
+{
+  "case": "A.note.rest.patchmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.patchmany",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateNotes:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes?filter=id%5Bin%5D%3A%5B%227f208994-c508-44bd-a49e-2f16908a9fed%22%5D",
+    "body": {
+      "title": "WP067A upd-demo"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateNotes": [
+          {
+            "id": "7f208994-c508-44bd-a49e-2f16908a9fed",
+            "createdAt": "2026-12-22T20:59:07.182Z",
+            "updatedAt": "2026-12-22T20:59:48.026Z",
+            "deletedAt": null,
+            "position": -3,
+            "title": "WP067A upd-demo",
+            "bodyV2": {
+              "blocknote": null,
+              "markdown": "",
+              "tiptap": null,
+              "files": null
+            },
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "searchVector": "'demo':4 'upd':3 'upd-demo':2 'wp067a':1"
+          }
+        ]
+      }
+    }
+  }
+}

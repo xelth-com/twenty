@@ -1,0 +1,47 @@
+{
+  "case": "S.messageCampaign.write.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'messageCampaign'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeMessageCampaigns:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeMessageCampaigns(ids:[\"b536e59d-e59e-4d7a-b5eb-454e5f42eabf\",\"10471cd6-1aa9-4ffe-bb2e-bbe545654a09\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeMessageCampaigns": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'messageCampaign'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

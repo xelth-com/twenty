@@ -1,0 +1,38 @@
+{
+  "case": "A.person.invalid.rest-delete-missing.guest",
+  "caller": "guest (Guest)",
+  "title": "REST destroy with a valid id no row has",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "invalid.rest-delete-missing",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/people/fd7f6d58-27e5-4812-a4ed-0761f2462a6d"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

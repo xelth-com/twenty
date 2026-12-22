@@ -1,0 +1,41 @@
+{
+  "case": "F.person.jobTitle.rest.patch-field-only.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update only the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "rest.patch-field-only",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/2659f40b-9eac-4708-bb2e-90bca49ad752",
+    "body": {
+      "jobTitle": "rest"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

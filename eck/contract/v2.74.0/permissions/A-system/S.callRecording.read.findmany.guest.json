@@ -1,0 +1,51 @@
+{
+  "case": "S.callRecording.read.findmany.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{callRecordings:{total:5, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ callRecordings(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "callRecordings": {
+          "totalCount": 5,
+          "edges": [
+            {
+              "node": {
+                "id": "2a33da42-a2c1-48f9-987f-c7ed5483c088"
+              }
+            },
+            {
+              "node": {
+                "id": "3b85e789-121a-48fd-b119-1aa4a4980bb9"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

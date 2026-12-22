@@ -1,0 +1,38 @@
+{
+  "case": "S.messageParticipant.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of messageParticipant (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageParticipant:{id:\"7f4954c0-2910-41b6-b25..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageParticipant(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageParticipant": {
+          "id": "7f4954c0-2910-41b6-b259-0afdb40eda35"
+        }
+      }
+    }
+  }
+}

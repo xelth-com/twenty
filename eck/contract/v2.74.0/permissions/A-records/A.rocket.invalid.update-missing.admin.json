@@ -1,0 +1,47 @@
+{
+  "case": "A.rocket.invalid.update-missing.admin",
+  "caller": "admin (Admin)",
+  "title": "update one with a valid id no row has",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "invalid.update-missing",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateRocket:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateRocket(id:\"fd123b15-0e45-4274-8053-d379d6196e03\", data:{name:\"WP067A rocket upd-admin\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateRocket": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "X.noteTarget-rocket.write.create-pointing-at-allowed.admin",
+  "caller": "admin (Admin)",
+  "title": "create a noteTarget whose target is an allowed object (control)",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "write.create-pointing-at-allowed",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"a594ec12-ca89-4706-af6..\", targetPersonId:\"f8deda6f-557a-4aaf-a41..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"d32eefc2-b6e0-481f-b2f5-ccf295963ae9\", targetPersonId:\"f8deda6f-557a-4aaf-a41f-7018ee52e460\"}) { id targetPersonId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "a594ec12-ca89-4706-af6c-5dc6060f71c5",
+          "targetPersonId": "f8deda6f-557a-4aaf-a41f-7018ee52e460"
+        }
+      }
+    }
+  }
+}

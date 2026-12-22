@@ -1,0 +1,47 @@
+{
+  "case": "S.workflowRun.write.deletemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "FORBIDDEN",
+    "message": "Method not allowed.",
+    "userMessage": "You do not have permission to perform this workflow action.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteWorkflowRuns:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteWorkflowRuns(filter:{id:{in:[\"13eae782-66be-4e90-801a-330511f5ef05\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteWorkflowRuns": null
+      },
+      "errors": [
+        {
+          "message": "Method not allowed.",
+          "extensions": {
+            "subCode": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this workflow action.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

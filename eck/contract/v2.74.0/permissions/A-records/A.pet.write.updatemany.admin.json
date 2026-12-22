@@ -1,0 +1,42 @@
+{
+  "case": "A.pet.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePets(data:{name:\"WP067A pet upd-admin\"}, filter:{id:{in:[\"b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1\"]}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePets": [
+          {
+            "id": "b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1",
+            "name": "WP067A pet upd-admin"
+          }
+        ]
+      }
+    }
+  }
+}

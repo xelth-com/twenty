@@ -1,0 +1,42 @@
+{
+  "case": "A.rocket.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createRockets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createRockets(data:[{name:\"WP067A rocket-admin-g2\"}]) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createRockets": [
+          {
+            "id": "0954882c-ebdf-4a6e-bb40-f7b976735a08",
+            "name": "WP067A rocket-admin-g2"
+          }
+        ]
+      }
+    }
+  }
+}

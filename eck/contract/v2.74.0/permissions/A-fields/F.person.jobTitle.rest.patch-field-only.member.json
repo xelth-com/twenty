@@ -1,0 +1,92 @@
+{
+  "case": "F.person.jobTitle.rest.patch-field-only.member",
+  "caller": "member (Member)",
+  "title": "REST update only the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "rest.patch-field-only",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePerson:{id:\"a1e8a258-6972-4f6d-855..\", createdAt:\"2026-12-22T20:45:15.488Z\", updatedAt:\"2026-12-22T20:46:21.748Z\", deletedAt:null, name:{firstName:\"WP067A\", lastName:\"fa-member\"}, emails:{primaryEmail:\"\", additionalEmails:[], categories:null}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, jobTitle:\"rest\", phones:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"\", primaryPhoneCallingCode:\"\", primaryPhoneCategory:null, additionalPhones:[]}, avatarUrl:\"\", avatarFile:null, position:0, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, searchVector:\"'fa':3 'fa-member':2 '..\", companyId:\"0a448229-828a-491a-92d..\", intro:\"\", whatsapp:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"FR\", primaryPhoneCallingCode:\"+33\", primaryPhoneCategory:null, additionalPhones:[]}, workPreference:[], performanceRating:null}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/a1e8a258-6972-4f6d-8558-bddb9fa5ed7a",
+    "body": {
+      "jobTitle": "rest"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updatePerson": {
+          "id": "a1e8a258-6972-4f6d-8558-bddb9fa5ed7a",
+          "createdAt": "2026-12-22T20:45:15.488Z",
+          "updatedAt": "2026-12-22T20:46:21.748Z",
+          "deletedAt": null,
+          "name": {
+            "firstName": "WP067A",
+            "lastName": "fa-member"
+          },
+          "emails": {
+            "primaryEmail": "",
+            "additionalEmails": [],
+            "categories": null
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "jobTitle": "rest",
+          "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+          },
+          "avatarUrl": "",
+          "avatarFile": null,
+          "position": 0,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "searchVector": "'fa':3 'fa-member':2 'member':4 'rest':5 'wp067a':1",
+          "companyId": "0a448229-828a-491a-92d0-001baefc07ae",
+          "intro": "",
+          "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+          },
+          "workPreference": [],
+          "performanceRating": null
+        }
+      }
+    }
+  }
+}

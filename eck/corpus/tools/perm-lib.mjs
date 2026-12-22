@@ -86,9 +86,11 @@ export const call = async ({ method = 'POST', route, token, body, headers = {} }
       const r = await rawOnce(method, route, hdrs, payload);
       r.ms = Date.now() - t0;
       if (r.status >= 500 && attempt < 8) { stats.retries += 1; await sleep(15000); continue; }
+      // an access token lives 30 minutes: past that every answer is this one and says nothing about permission
+      if (/"Token has expired/.test(JSON.stringify(r.body?.errors ?? r.body?.messages ?? ''))) throw Object.assign(new Error('the access token has expired: run the part in smaller chunks (--objects)'), { fatal: true });
       return r;
     } catch (e) {
-      if (attempt >= 8) throw e;
+      if (attempt >= 8 || e.fatal) throw e;
       stats.retries += 1;
       await sleep(15000);
     }

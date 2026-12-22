@@ -1,0 +1,52 @@
+{
+  "case": "F.person.jobTitle.rest.patch-field-only.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "person",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:10, filter:{id:{in:[\"2659f40b-9eac-4708-bb2e-90bca49ad752\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name{firstName lastName} jobTitle } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "2659f40b-9eac-4708-bb2e-90bca49ad752",
+                "deletedAt": null,
+                "name": {
+                  "firstName": "WP067A",
+                  "lastName": "fp"
+                },
+                "jobTitle": "WP067A jt"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

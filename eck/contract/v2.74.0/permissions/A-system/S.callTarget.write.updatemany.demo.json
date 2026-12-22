@@ -1,0 +1,37 @@
+{
+  "case": "S.callTarget.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCallTargets:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCallTargets(data:{}, filter:{id:{in:[\"56fe9a1f-42cb-4030-b711-f34c07b14d21\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCallTargets": []
+      }
+    }
+  }
+}

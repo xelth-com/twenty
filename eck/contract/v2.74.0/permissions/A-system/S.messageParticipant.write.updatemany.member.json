@@ -1,0 +1,37 @@
+{
+  "case": "S.messageParticipant.write.updatemany.member",
+  "caller": "member (Member)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageParticipant",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessageParticipants:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageParticipants(data:{handle:\"WP067A upd-member\"}, filter:{id:{in:[\"364028e9-e3d0-42e7-826f-41ae4eaeb28f\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageParticipants": []
+      }
+    }
+  }
+}

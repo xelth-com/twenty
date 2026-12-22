@@ -1,0 +1,39 @@
+{
+  "case": "F.company.linkedinLink.write.upsert-field.member",
+  "caller": "member (Member)",
+  "title": "upsert on an existing id, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.upsert-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"7cb2ddf2-453a-463a-b35..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{id:\"7cb2ddf2-453a-463a-b35f-bec869999cec\",name:\"WP067A fc ups-member\",linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "7cb2ddf2-453a-463a-b35f-bec869999cec"
+        }
+      }
+    }
+  }
+}

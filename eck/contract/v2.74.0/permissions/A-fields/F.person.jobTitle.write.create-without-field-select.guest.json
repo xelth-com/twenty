@@ -1,0 +1,47 @@
+{
+  "case": "F.person.jobTitle.write.create-without-field-select.guest",
+  "caller": "guest (Guest)",
+  "title": "create a person without the field, selecting the field in the answer",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.create-without-field-select",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createPerson:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{name:{firstName:\"WP067A-fjn-guest\",lastName:\"x\"}}) { id jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

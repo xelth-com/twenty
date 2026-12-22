@@ -1,0 +1,41 @@
+{
+  "case": "S.messageCampaign.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageCampaigns:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageCampaigns(data:[{id:\"037a14f0-08a1-449e-a4c8-cbf8afa7a281\",name:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageCampaigns": [
+          {
+            "id": "037a14f0-08a1-449e-a4c8-cbf8afa7a281"
+          }
+        ]
+      }
+    }
+  }
+}

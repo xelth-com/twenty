@@ -1,0 +1,53 @@
+{
+  "case": "F.company.linkedinLink.read.order.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many ordered by the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.order",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:601, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:2, orderBy:[{linkedinLink:{primaryLinkUrl:AscNullsFirst}}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 601,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-ad56-4879-99cf-51ae83bed363",
+                "name": "2020"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-a286-45a2-a048-8a6a69fdcfe7",
+                "name": "[24]7.ai"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

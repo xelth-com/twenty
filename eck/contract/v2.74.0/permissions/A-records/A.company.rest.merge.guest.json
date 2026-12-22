@@ -1,0 +1,46 @@
+{
+  "case": "A.company.rest.merge.guest",
+  "caller": "guest (Guest)",
+  "title": "REST merge, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.merge",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/merge",
+    "body": {
+      "ids": [
+        "d2c64133-fafc-47af-b906-32f93d8a9799",
+        "ab55c730-082b-43fa-b89e-e6f6f174e7d4"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": false
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

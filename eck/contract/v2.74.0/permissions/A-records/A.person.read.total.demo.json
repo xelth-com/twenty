@@ -1,0 +1,39 @@
+{
+  "case": "A.person.read.total.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the total count",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{totalCount:1206}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 1206
+        }
+      }
+    }
+  }
+}

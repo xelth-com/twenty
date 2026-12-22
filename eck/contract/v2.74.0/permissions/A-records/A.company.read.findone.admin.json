@@ -1,0 +1,40 @@
+{
+  "case": "A.company.read.findone.admin",
+  "caller": "admin (Admin)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{company:{id:\"f66cc230-3ee6-42f7-b66..\", name:\"WP067A company\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ company(filter:{id:{eq:\"f66cc230-3ee6-42f7-b665-cbdc557a7bb5\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "company": {
+          "id": "f66cc230-3ee6-42f7-b665-cbdc557a7bb5",
+          "name": "WP067A company"
+        }
+      }
+    }
+  }
+}

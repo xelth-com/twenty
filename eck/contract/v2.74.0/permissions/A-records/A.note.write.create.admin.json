@@ -1,0 +1,40 @@
+{
+  "case": "A.note.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNote:{id:\"53967571-2933-4234-948..\", title:\"WP067A admin-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNote(data:{title:\"WP067A admin-g1\"}) { id title } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNote": {
+          "id": "53967571-2933-4234-9481-ed29384152f7",
+          "title": "WP067A admin-g1"
+        }
+      }
+    }
+  }
+}

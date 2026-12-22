@@ -1,0 +1,47 @@
+{
+  "case": "S.call.read.findone.admin",
+  "caller": "admin (Admin)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "call",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{call:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ call(filter:{id:{eq:\"aaf14e8f-753f-46de-984b-433a9b93225b\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "call": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.deletemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteCompanies(filter:{id:{in:[\"c7441671-97e8-4140-90db-f14a39f3b74a\"]}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteCompanies": [
+          {
+            "id": "c7441671-97e8-4140-90db-f14a39f3b74a",
+            "deletedAt": "2026-12-22T21:20:13.333Z"
+          }
+        ]
+      }
+    }
+  }
+}

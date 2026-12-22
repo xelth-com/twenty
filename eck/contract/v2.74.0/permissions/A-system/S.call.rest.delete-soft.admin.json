@@ -1,0 +1,37 @@
+{
+  "case": "S.call.rest.delete-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "call",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/calls/aaf14e8f-753f-46de-984b-433a9b93225b?soft_delete=true"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

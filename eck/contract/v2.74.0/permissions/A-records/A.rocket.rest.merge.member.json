@@ -1,0 +1,64 @@
+{
+  "case": "A.rocket.rest.merge.member",
+  "caller": "member (Member)",
+  "title": "REST merge, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.merge",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergeRocket:{id:\"0d67a171-efaf-4163-b3f..\", name:\"WP067A rocket upd-member\", createdAt:\"2026-12-22T21:06:05.517Z\", createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, deletedAt:null, position:-4, updatedAt:\"2026-12-22T21:06:54.739Z\", updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-77d5-4cb6-b60..\", name:\"Jony Ive\", context:{}}, searchVector:\"'member':5 'rocket':2 ..\", helpedPetsId:null}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets/merge",
+    "body": {
+      "ids": [
+        "0d67a171-efaf-4163-b3f2-a9aab8d14e02",
+        "4b5dff71-9a01-4954-bbfc-d23a3116aa01"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": false
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "mergeRocket": {
+          "id": "0d67a171-efaf-4163-b3f2-a9aab8d14e02",
+          "name": "WP067A rocket upd-member",
+          "createdAt": "2026-12-22T21:06:05.517Z",
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "deletedAt": null,
+          "position": -4,
+          "updatedAt": "2026-12-22T21:06:54.739Z",
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+          },
+          "searchVector": "'member':5 'rocket':2 'upd':4 'upd-member':3 'wp067a':1",
+          "helpedPetsId": null
+        }
+      }
+    }
+  }
+}

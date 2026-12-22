@@ -1,0 +1,41 @@
+{
+  "case": "A.person.write.destroymany.member",
+  "caller": "member (Member)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyPeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyPeople(filter:{id:{in:[\"d38be6e4-b32c-4a97-8c9c-b3e2dacfa51c\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyPeople": [
+          {
+            "id": "d38be6e4-b32c-4a97-8c9c-b3e2dacfa51c"
+          }
+        ]
+      }
+    }
+  }
+}

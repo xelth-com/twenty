@@ -1,0 +1,47 @@
+{
+  "case": "A.pet.invalid.delete-bad-id.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete with an id that is not a UUID",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "invalid.delete-bad-id",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Missing required argument: \"id\" (UUID)",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deletePet:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deletePet(id:\"not-a-uuid\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deletePet": null
+      },
+      "errors": [
+        {
+          "message": "Missing required argument: \"id\" (UUID)",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

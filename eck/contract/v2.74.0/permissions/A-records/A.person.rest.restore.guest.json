@@ -1,0 +1,38 @@
+{
+  "case": "A.person.rest.restore.guest",
+  "caller": "guest (Guest)",
+  "title": "REST restore one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.restore",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/46771516-a50a-48ab-997c-85a2d0bb34de/restore"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

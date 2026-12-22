@@ -1,0 +1,87 @@
+{
+  "case": "A.rocket.rest.list.member",
+  "caller": "member (Member)",
+  "title": "REST list, limit 2, depth 0",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/rockets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "rockets": [
+          {
+            "id": "0d67a171-efaf-4163-b3f2-a9aab8d14e02",
+            "name": "WP067A rocket",
+            "createdAt": "2026-12-22T21:06:05.517Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "deletedAt": null,
+            "position": -4,
+            "updatedAt": "2026-12-22T21:06:05.517Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'rocket':2 'wp067a':1",
+            "helpedPetsId": null
+          },
+          {
+            "id": "20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c",
+            "name": "Falcon Heavy",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "deletedAt": null,
+            "position": 0,
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "",
+              "context": null
+            },
+            "searchVector": "'falcon':1 'heavy':2",
+            "helpedPetsId": null
+          }
+        ]
+      },
+      "totalCount": 9,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

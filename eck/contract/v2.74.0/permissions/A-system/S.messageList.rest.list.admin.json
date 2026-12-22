@@ -1,0 +1,87 @@
+{
+  "case": "S.messageList.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageLists:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageLists?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageLists": [
+          {
+            "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "name": "Developer program members",
+            "description": "",
+            "searchVector": "'developer':1 'members':3 'program':2"
+          },
+          {
+            "id": "20202020-6c69-4f2a-8b1e-4d5f00000002",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 1,
+            "name": "Founders and executives",
+            "description": "",
+            "searchVector": "'and':2 'executives':3 'founders':1"
+          }
+        ]
+      },
+      "totalCount": 3,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

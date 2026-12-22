@@ -1,0 +1,47 @@
+{
+  "case": "S.calendarEventParticipant.write.destroy.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"calendarEventParticipant\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyCalendarEventParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCalendarEventParticipant(id:\"3ccee7a3-39a1-436c-a2d0-acb05f1595fa\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCalendarEventParticipant": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"calendarEventParticipant\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

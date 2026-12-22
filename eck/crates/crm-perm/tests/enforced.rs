@@ -1,5 +1,5 @@
 //! The rule `enforce` (WP-067, part B) against the recordings of what the reference enforces
-//! (`contract/v2.59.3/permissions/`, WP-067a; `docs/upstream/13-permissions-observed.md`).
+//! (`contract/v2.74.0/permissions/`, WP-067a; `docs/upstream/13-permissions-observed.md`).
 //!
 //! The recorded cases are a table: for every GraphQL case of part A (`A-records`, `A-fields`, `A-relations`, `A-system`) the
 //! test builds the [`Access`] **from the recorded request text** (a small parser of the recorded query, written here: the
@@ -65,22 +65,22 @@ const CALLER_ROLE: [(&str, &str, &str); 4] = [
     (
         "demo",
         "Object-restricted",
-        "corpus/v2.59.3/01-navigation.jsonl",
+        "corpus/v2.74.0/01-navigation.jsonl",
     ),
     (
         "admin",
         "Admin",
-        "corpus/v2.59.3-callers/admin/01-navigation.jsonl",
+        "corpus/v2.74.0-callers/admin/01-navigation.jsonl",
     ),
     (
         "guest",
         "Guest",
-        "corpus/v2.59.3-callers/guest/01-navigation.jsonl",
+        "corpus/v2.74.0-callers/guest/01-navigation.jsonl",
     ),
     (
         "member",
         "Member",
-        "corpus/v2.59.3-callers/member/01-navigation.jsonl",
+        "corpus/v2.74.0-callers/member/01-navigation.jsonl",
     ),
 ];
 
@@ -90,8 +90,8 @@ fn world() -> &'static World {
 }
 
 fn build_world() -> World {
-    let roles = json("contract/v2.59.3/non-record-state/getRoles.session.json");
-    let flags = json("contract/v2.59.3/non-record-state/getPermissionFlags.session.json");
+    let roles = json("contract/v2.74.0/non-record-state/getRoles.session.json");
+    let flags = json("contract/v2.74.0/non-record-state/getPermissionFlags.session.json");
     let catalogue: Vec<FlagDef> = flags["data"]["getPermissionFlags"]
         .as_array()
         .expect("a list")
@@ -525,7 +525,7 @@ fn build(m: &Meta, query: &str) -> Result<Built, String> {
     b.kind = kind;
     b.many = many && !matches!(kind, OpKind::Merge | OpKind::MergeDry);
     // the fields read on the root: selected, filtered, ordered, grouped
-    let mut fields = walk_select(m, obj, &root.selection_set, &mut b.related, &mut invalid);
+    let fields = walk_select(m, obj, &root.selection_set, &mut b.related, &mut invalid);
     let mut filtered = Vec::new();
     if let Some(v) = arg(root, "filter") {
         walk_filter(
@@ -549,7 +549,7 @@ fn build(m: &Meta, query: &str) -> Result<Built, String> {
         let mut kf = Vec::new();
         walk_keys(m, obj, v, &mut kf, &mut invalid);
         for f in kf {
-            push_field(&mut fields, f);
+            push_field(&mut filtered, f);
         }
     }
     if let Some(v) = arg(root, "data") {
@@ -719,6 +719,8 @@ struct Tally {
     match_nothing: usize,
     validation: usize,
     by_name: usize,
+    search_by_name: usize,
+    merge_other_text: usize,
     rest: usize,
     wrong: Vec<String>,
 }
@@ -731,14 +733,14 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
     let mut t = Tally::default();
     for dir in ["A-records", "A-fields", "A-relations", "A-system"] {
         let mut names: Vec<_> =
-            std::fs::read_dir(eck(&format!("contract/v2.59.3/permissions/{dir}")))
+            std::fs::read_dir(eck(&format!("contract/v2.74.0/permissions/{dir}")))
                 .expect("a recorded directory")
                 .map(|e| e.expect("entry").file_name().into_string().expect("name"))
                 .filter(|n| n.ends_with(".json") && !n.ends_with(".after.json"))
                 .collect();
         names.sort();
         for file in names {
-            let rec = json(&format!("contract/v2.59.3/permissions/{dir}/{file}"));
+            let rec = json(&format!("contract/v2.74.0/permissions/{dir}/{file}"));
             t.cases += 1;
             let id = rec["case"].as_str().expect("case").to_owned();
             if rec["tags"]["api"] == "rest" {
@@ -786,6 +788,22 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
             if matches!(decision, Decision::Unsupported(_)) && is_unsettled(&access) {
                 t.unsettled += 1;
                 continue;
+            }
+            // a search over an object nobody may read: nothing found or refused, by object, and nothing told tells which
+            if let Decision::Unsupported(why) = &decision {
+                if access.kind == OpKind::Search && why.contains("which nobody may read") {
+                    t.search_by_name += 1;
+                    continue;
+                }
+            }
+            // the reference's merge reads the relations first and names the chats Guest may not read; refused here too, without that
+            // name (no merge is served natively)
+            if let Recorded::Refused(entry, _) = &recorded_outcome {
+                if access.kind == OpKind::Merge && entry.contains("inboxThreadTarget") {
+                    assert!(matches!(decision, Decision::Refuse(_)), "{id}");
+                    t.merge_other_text += 1;
+                    continue;
+                }
             }
             // the objects refused by name whatever was recorded
             let touches_refused = access
@@ -838,8 +856,8 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
         }
     }
     eprintln!(
-        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} refused by name to a key (answered to its role's session otherwise), {} REST (not served); {} wrong",
-        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.key_by_name, t.rest, t.wrong.len()
+        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} refused by name to a key (answered to its role's session otherwise), {} REST (not served), {} searches over an object nobody may read (refused by name), {} merges refused with another text; {} wrong",
+        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.key_by_name, t.rest, t.search_by_name, t.merge_other_text, t.wrong.len()
     );
     assert!(
         t.wrong.is_empty(),
@@ -847,6 +865,7 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
         t.wrong.len(),
         t.wrong.join("\n")
     );
+    assert_eq!((t.search_by_name, t.merge_other_text), (35, 2));
     assert!(t.cases > 2000, "the recordings are all there ({})", t.cases);
 }
 

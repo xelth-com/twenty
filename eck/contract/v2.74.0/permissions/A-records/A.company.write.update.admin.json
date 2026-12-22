@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.update.admin",
+  "caller": "admin (Admin)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"f66cc230-3ee6-42f7-b66..\", name:\"WP067A company upd-admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"f66cc230-3ee6-42f7-b665-cbdc557a7bb5\", data:{name:\"WP067A company upd-admin\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "f66cc230-3ee6-42f7-b665-cbdc557a7bb5",
+          "name": "WP067A company upd-admin"
+        }
+      }
+    }
+  }
+}

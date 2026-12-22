@@ -1,0 +1,40 @@
+{
+  "case": "S.messageList.read.aggregate.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageLists:{totalCount:6, countNotEmptyId:6}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageLists { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageLists": {
+          "totalCount": 6,
+          "countNotEmptyId": 6
+        }
+      }
+    }
+  }
+}

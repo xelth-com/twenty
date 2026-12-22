@@ -1,0 +1,40 @@
+{
+  "case": "A.note.invalid.rest-patch-bad-id.member",
+  "caller": "member (Member)",
+  "title": "REST update with an id that is not a UUID",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "invalid.rest-patch-bad-id",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/notes/not-a-uuid",
+    "body": {
+      "title": "WP067A upd-member"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "'not-a-uuid' is not a valid UUID"
+      ]
+    }
+  }
+}

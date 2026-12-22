@@ -1,0 +1,99 @@
+{
+  "case": "S.messageChannelMessageAssociation.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociation",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageChannelMessageAssociations:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageChannelMessageAssociations?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageChannelMessageAssociations": [
+          {
+            "id": "20202020-0001-4e7c-8001-123456789bcd",
+            "createdAt": "2026-09-05T17:05:34.326Z",
+            "updatedAt": "2026-09-05T17:05:34.326Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-1':2 '-1795021534326':3 'msg':1",
+            "messageExternalId": "msg-1-1795021534326",
+            "messageThreadExternalId": "thread-0-1795021534326",
+            "direction": "OUTGOING",
+            "messageChannelId": "20202020-e2f1-49b5-85d2-5d3a3386990d",
+            "messageId": "20202020-0001-4e7c-8001-123456789bcd",
+            "messageThreadId": null,
+            "handle": "support@apple.dev",
+            "accountOwnerId": "20202020-0687-4c41-b707-ed1bfca972a7"
+          },
+          {
+            "id": "20202020-0002-4e7c-8001-123456789bcd",
+            "createdAt": "2026-11-05T17:05:34.326Z",
+            "updatedAt": "2026-11-05T17:05:34.326Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-1795021534326':3 '-2':2 'msg':1",
+            "messageExternalId": "msg-2-1795021534326",
+            "messageThreadExternalId": "thread-1-1795021534326",
+            "direction": "OUTGOING",
+            "messageChannelId": "20202020-e2f1-49b5-85d2-5d3a3386990e",
+            "messageId": "20202020-0002-4e7c-8001-123456789bcd",
+            "messageThreadId": null,
+            "handle": "sales@apple.dev",
+            "accountOwnerId": "20202020-0687-4c41-b707-ed1bfca972a7"
+          }
+        ]
+      },
+      "totalCount": 600,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

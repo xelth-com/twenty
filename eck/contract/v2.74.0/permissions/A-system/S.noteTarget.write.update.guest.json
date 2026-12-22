@@ -1,0 +1,47 @@
+{
+  "case": "S.noteTarget.write.update.guest",
+  "caller": "guest (Guest)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateNoteTarget:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNoteTarget(id:\"06402358-b741-4c13-b06e-dd71c29dda37\", data:{noteId:\"9f863eae-e5c4-4bb0-b909-5501fe1bcb21\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNoteTarget": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

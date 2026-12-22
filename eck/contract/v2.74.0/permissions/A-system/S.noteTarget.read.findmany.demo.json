@@ -1,0 +1,51 @@
+{
+  "case": "S.noteTarget.read.findmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-many, first 2 (class: open)",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:{total:1805, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ noteTargets(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "noteTargets": {
+          "totalCount": 1805,
+          "edges": [
+            {
+              "node": {
+                "id": "06402358-b741-4c13-b06e-dd71c29dda37"
+              }
+            },
+            {
+              "node": {
+                "id": "10273517-a366-4889-ac83-cd41a6791b57"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

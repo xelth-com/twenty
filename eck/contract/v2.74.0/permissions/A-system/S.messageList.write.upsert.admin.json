@@ -1,0 +1,39 @@
+{
+  "case": "S.messageList.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageList:{id:\"17babd8a-d104-4cb4-9f7..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageList(data:{id:\"17babd8a-d104-4cb4-9f7a-bc8113c7a0f6\",name:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageList": {
+          "id": "17babd8a-d104-4cb4-9f7a-bc8113c7a0f6"
+        }
+      }
+    }
+  }
+}

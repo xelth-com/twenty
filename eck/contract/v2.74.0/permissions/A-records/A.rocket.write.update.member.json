@@ -1,0 +1,40 @@
+{
+  "case": "A.rocket.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateRocket:{id:\"5b56b215-fe29-45b0-a03..\", name:\"WP067A rocket upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateRocket(id:\"5b56b215-fe29-45b0-a03d-bd4ca27ba4f2\", data:{name:\"WP067A rocket upd-member\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateRocket": {
+          "id": "5b56b215-fe29-45b0-a03d-bd4ca27ba4f2",
+          "name": "WP067A rocket upd-member"
+        }
+      }
+    }
+  }
+}

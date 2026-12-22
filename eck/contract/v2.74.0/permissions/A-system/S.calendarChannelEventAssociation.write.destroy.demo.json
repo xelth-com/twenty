@@ -1,0 +1,47 @@
+{
+  "case": "S.calendarChannelEventAssociation.write.destroy.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "calendarChannelEventAssociation",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"calendarChannelEventAssociation\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyCalendarChannelEventAssociation:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCalendarChannelEventAssociation(id:\"ffa06c26-2ea7-4fcd-a34a-ea2bf6f58bdd\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCalendarChannelEventAssociation": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"calendarChannelEventAssociation\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

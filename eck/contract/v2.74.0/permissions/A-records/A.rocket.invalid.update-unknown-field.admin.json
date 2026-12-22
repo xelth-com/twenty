@@ -1,0 +1,47 @@
+{
+  "case": "A.rocket.invalid.update-unknown-field.admin",
+  "caller": "admin (Admin)",
+  "title": "update one naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "invalid.update-unknown-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Object rocket doesn't have any \"zzUnknown\" field.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateRocket:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateRocket(id:\"f836bd8b-2634-43c0-afb7-c22f9892c39e\", data:{zzUnknown:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateRocket": null
+      },
+      "errors": [
+        {
+          "message": "Object rocket doesn't have any \"zzUnknown\" field.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

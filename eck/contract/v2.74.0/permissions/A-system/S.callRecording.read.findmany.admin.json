@@ -1,0 +1,46 @@
+{
+  "case": "S.callRecording.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{callRecordings:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ callRecordings(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "callRecordings": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "8d4ba068-0a2c-4000-a6e7-f0355b5de0e4"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

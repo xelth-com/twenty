@@ -1,0 +1,39 @@
+{
+  "case": "S.taskTarget.write.update.admin",
+  "caller": "admin (Admin)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateTaskTarget:{id:\"70402339-f051-45af-b40..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateTaskTarget(id:\"70402339-f051-45af-b40b-000497456b5e\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateTaskTarget": {
+          "id": "70402339-f051-45af-b40b-000497456b5e"
+        }
+      }
+    }
+  }
+}

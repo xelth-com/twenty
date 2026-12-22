@@ -1,0 +1,43 @@
+{
+  "case": "A.rocket.rest.batch.guest",
+  "caller": "guest (Guest)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/rockets",
+    "body": [
+      {
+        "name": "WP067A rocket-guest-r2"
+      }
+    ]
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

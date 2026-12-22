@@ -1,0 +1,39 @@
+{
+  "case": "A.company.rest.delmany-hard.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "rest.delmany-hard",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteCompanies:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/companies?filter=id%5Bin%5D%3A%5B%227325252d-24bd-42aa-b389-429bac2e240d%22%5D"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteCompanies": [
+          {
+            "id": "7325252d-24bd-42aa-b389-429bac2e240d"
+          }
+        ]
+      }
+    }
+  }
+}

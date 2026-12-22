@@ -1,0 +1,39 @@
+{
+  "case": "S.messageThreadTarget.read.total.member",
+  "caller": "member (Member)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageThreadTargets:{totalCount:3650}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageThreadTargets { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageThreadTargets": {
+          "totalCount": 3650
+        }
+      }
+    }
+  }
+}

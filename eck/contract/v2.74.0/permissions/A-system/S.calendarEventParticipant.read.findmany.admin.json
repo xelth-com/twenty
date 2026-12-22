@@ -1,0 +1,51 @@
+{
+  "case": "S.calendarEventParticipant.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventParticipants:{total:2060, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEventParticipants(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEventParticipants": {
+          "totalCount": 2060,
+          "edges": [
+            {
+              "node": {
+                "id": "0059d378-2850-44fc-940c-47396745ab6e"
+              }
+            },
+            {
+              "node": {
+                "id": "07c825a6-5642-46c9-ad60-67469fd2a181"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

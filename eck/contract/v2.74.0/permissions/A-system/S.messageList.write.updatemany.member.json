@@ -1,0 +1,37 @@
+{
+  "case": "S.messageList.write.updatemany.member",
+  "caller": "member (Member)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateMessageLists:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateMessageLists(data:{name:\"WP067A upd-member\"}, filter:{id:{in:[\"5536b1a5-1cea-4137-a542-5ab45e35e103\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateMessageLists": []
+      }
+    }
+  }
+}

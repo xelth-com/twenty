@@ -1,0 +1,53 @@
+{
+  "case": "A.company.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 by id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:605, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 605,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-a000-4485-94de-70c2a98daef2",
+                "name": "Housecall Pro"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-a018-492d-89de-f9cd4ee80437",
+                "name": "Odessa"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

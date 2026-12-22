@@ -1,0 +1,46 @@
+{
+  "case": "S.calendarEvent.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Record does not satisfy row-level security constraints of your current role",
+    "userMessage": "Record does not satisfy security constraints.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCalendarEvent:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEvent(data:{title:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEvent": null
+      },
+      "errors": [
+        {
+          "message": "Record does not satisfy row-level security constraints of your current role",
+          "extensions": {
+            "userFriendlyMessage": "Record does not satisfy security constraints.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "case": "S.inboxThreadParticipant.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: read-only)",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadParticipant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{inboxThreadParticipants:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxThreadParticipants(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxThreadParticipants": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "b52d7392-6f27-44fe-97d9-1255896eec02"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

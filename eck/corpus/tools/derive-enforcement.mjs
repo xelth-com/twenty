@@ -17,6 +17,7 @@
 //   denied-read | denied-write | not-allowed | answer:<name>   the same class for everybody
 //   role      the pass / deny-object pattern equals what the told table (the recorded GetCurrentUser of Admin, Member, Guest and the
 //             demo user; the key is Admin) says the role allows
+//   role-else:<answer>   the same pattern, but who is refused is told another answer than the object message
 //   open      everybody passes
 //   deny-object  nobody passes, with the object message, whatever the role says (told disagrees)
 //   flag:<K>  the pattern is the one of an object whose told gate is <K> (the gate of the existing table), though told says otherwise
@@ -49,7 +50,11 @@ const told = {}; // caller -> uid -> five
 for (const [c, f] of Object.entries(TOLD_FILE)) {
   told[c] = {};
   for (const p of recorded(f, 'GetCurrentUser').currentUser.currentUserWorkspace.objectRecordsPermissions) {
-    told[c][uidOf[p.objectMetadataId]] = { read: p.canReadAllRecords, create: p.canCreateAllRecords, update: p.canUpdateAllRecords, softDelete: p.canSoftDeleteAllRecords, destroy: p.canDestroyAllRecords };
+    // an object read in part counts as read, and a right of a rule over its rows as a right, as `crm_perm::enforce` counts them
+    const uid = uidOf[p.objectMetadataId];
+    const rules = intr.objects.find((o) => o.universalIdentifier === uid)?.rule ? p.rowLevelRecordsPermissions ?? [] : [];
+    const has = (all, k) => all || rules.some((r) => r[k]);
+    told[c][uid] = { read: p.canReadSomeRecords ?? p.canReadAllRecords, create: has(p.canCreateAllRecords, 'canCreateRecords'), update: has(p.canUpdateAllRecords, 'canUpdateRecords'), softDelete: has(p.canSoftDeleteAllRecords, 'canSoftDeleteRecords'), destroy: has(p.canDestroyAllRecords, 'canDestroyRecords') };
   }
 }
 told.key = told.admin;
@@ -86,12 +91,15 @@ const cls = (j) => {
     if (/^Entity performing the request does not have permission: records of ".*" are not writable through the API$/.test(d.message)) return 'deny-api-write';
     return `UNKNOWN-DENIAL ${d.message}`;
   }
+  if (d.code === 'FORBIDDEN' && d.sub === 'RECORD_NOT_EDITABLE' && d.message === 'Record is not editable') return 'not-editable';
   if (d.code === 'FORBIDDEN' && d.sub === 'FORBIDDEN' && d.message === 'Method not allowed.') return 'not-allowed';
   if (d.code === 'BAD_USER_INPUT' && d.sub === 'BAD_REQUEST') return `fixed:${d.sub}:${d.message}`;
   if (d.sub === 'INVALID_QUERY_INPUT' && /^Merge is not available on system object '.*'.$/.test(d.message)) return 'validation'; // refused before permission, to everybody alike
   if (d.sub === 'INVALID_ARGS_DATA' || d.sub === 'INVALID_QUERY_INPUT') return `VALIDATION ${d.sub}`; // the probe was invalid: must not happen
   return 'pass';
 };
+// a search over an object nobody may read finds nothing and is not refused: the engine refuses it by name
+const emptySearch = (k) => cell.get(k).response.body.data?.search?.edges?.length === 0;
 const restPass = (j) => j.ok || ![403].includes(j.digest.status); // REST: 403 is a refusal; 400/404 come after the permission check (or are the fixed answer)
 
 const problems = [];
@@ -99,17 +107,26 @@ const keyCells = [];
 const table = [];
 const gateOf = (uid) => (intr.objects.find((o) => o.universalIdentifier === uid)?.gates ?? []);
 const answers = {};
-const objectsOfTable = intr.objects.filter((o) => o.class !== 'role');
+const isSystem = Object.fromEntries(objects.map((o) => [o.universalIdentifier, o.isSystem]));
+const objectsOfTable = intr.objects.filter((o) => isSystem[o.universalIdentifier]);
+const PARTIAL = process.argv.includes('--partial'); // while the matrix is still being recorded: only the objects that have recordings
 for (const o of objectsOfTable) {
   const uid = o.universalIdentifier;
   const name = nameOf[uid];
   const entry = { universalIdentifier: uid, name };
-  if (['agentChatThread', 'agentChatThreadParticipant'].includes(name)) {
+  if (['agentChatThread', 'agentChatThreadParticipant', 'inboxThread', 'inboxThreadParticipant'].includes(name)) {
     // WP-067 decision 4: which rows another caller sees is not derived (doc 13, section 2.3)
     entry.refused = 'viewer-scoped: which rows of this object a caller sees was not derived (doc 13, section 2.3)';
     table.push(entry);
     continue;
   }
+  if (name === 'inboxThreadTarget') {
+    entry.refused = 'it comes with the chats, whose flag (AI) this server does not serve';
+    table.push(entry);
+    continue;
+  }
+  if (PARTIAL && !cell.has(`${name}|rest.list|key`)) continue;
+  const channelRules = intr.objects.find((x) => x.universalIdentifier === uid).rules_not_told;
   let recorded_ = 0;
   for (const [kind, ops] of Object.entries(KINDS)) {
     const vec = {};
@@ -118,11 +135,15 @@ for (const o of objectsOfTable) {
         const j = cell.get(`${name}|${op}|${c}`);
         if (!j) continue;
         const k = cls(j);
-        if (k.startsWith('UNKNOWN')) problems.push(`${name} ${op} ${c}: ${k}`);
+        if (k.startsWith('UNKNOWN') && !(channelRules && kind !== 'read')) problems.push(`${name} ${op} ${c}: ${k}`);
         (vec[op] ??= {})[c] = k;
       }
     }
     const main = vec[FIRST[kind]];
+    if (channelRules && kind !== 'read' && main && !CALLERS.every((c) => main[c] === main.admin && /^(deny-api|not-allowed|validation)/.test(main[c]))) {
+      (entry.unsettled ??= {})[kind] = 'a write here is decided by the channels of the caller, which this server does not have';
+      continue;
+    }
     if (main && CALLERS.every((c) => main[c] && main[c].startsWith('VALIDATION'))) {
       // every caller met a validation error of its own (the body the probe could send is not a valid one): which comes first, it or permission, is not settled
       const e = cell.get(`${name}|${FIRST[kind]}|admin`).response.body.errors[0];
@@ -130,7 +151,7 @@ for (const o of objectsOfTable) {
       continue;
     }
     for (const [op, v] of Object.entries(vec)) for (const c of CALLERS) if (v[c]?.startsWith('VALIDATION')) problems.push(`${name} ${op} ${c}: ${v[c]}`);
-    if (!main || CALLERS.some((c) => !main[c])) { problems.push(`${name} ${kind}: ${FIRST[kind]} is not recorded for all five callers`); continue; }
+    if (!main || CALLERS.some((c) => !main[c])) { if (PARTIAL) continue; problems.push(`${name} ${kind}: ${FIRST[kind]} is not recorded for all five callers`); continue; }
     // the other forms of the same kind must give the same classes
     // the reference's own INTERNAL_SERVER_ERROR (an insert with no column): the text is a server's, not derivable from data: unsettled
     const internal = ops.filter((op) => op !== 'read.search').flatMap((op) => CALLERS.map((c) => cell.get(`${name}|${op}|${c}`))).filter((j) => j && j.digest.code === 'INTERNAL_SERVER_ERROR');
@@ -149,7 +170,7 @@ for (const o of objectsOfTable) {
     const norm = (k) => (k.startsWith('fixed:') ? 'pass' : k);
     const uniform = CALLERS.every((c) => main[c] === main.admin);
     for (const c of CALLERS) if (!uniform) main[c] = norm(main[c]);
-    for (const [op, v] of Object.entries(vec)) if (op !== FIRST[kind]) for (const c of CALLERS) if (v[c] && (uniform ? v[c] : norm(v[c])) !== main[c] && !(norm(v[c]) === 'pass' && main[c] === 'pass')) problems.push(`${name} ${kind}: ${op} gives ${v[c]} to ${c} but ${FIRST[kind]} gives ${main[c]}`);
+    for (const [op, v] of Object.entries(vec)) if (op !== FIRST[kind]) for (const c of CALLERS) if (v[c] && (uniform ? v[c] : norm(v[c])) !== main[c] && !(norm(v[c]) === 'pass' && main[c] === 'pass') && !(op === 'read.search' && main[c] === 'deny-api-read' && emptySearch(`${name}|${op}|${c}`))) problems.push(`${name} ${kind}: ${op} gives ${v[c]} to ${c} but ${FIRST[kind]} gives ${main[c]}`);
     const vals = CALLERS.map((c) => main[c]);
     let rule;
     const same = vals.every((v) => v === vals[0]);
@@ -165,15 +186,21 @@ for (const o of objectsOfTable) {
     } else if (same && vals[0].startsWith('fixed:')) {
       const sample = cell.get(`${name}|${FIRST[kind]}|admin`);
       const e = sample.response.body.errors[0];
-      const key = `${sample.digest.code}-${sample.digest.sub}`.toLowerCase();
-      answers[key] = answers[key] ?? e;
-      if (JSON.stringify(answers[key]) !== JSON.stringify(e)) problems.push(`${name} ${kind}: the fixed answer differs from the one recorded under ${key}`);
+      const key = `${sample.digest.code}-${sample.digest.sub}-${name}-${kind}`.toLowerCase();
+      answers[key] = e;
       rule = `answer:${key}`;
     } else if (vals.every((v) => v === 'pass' || v === 'deny-object')) {
       const passes = CALLERS.map((c) => main[c] === 'pass');
       const toldPattern = CALLERS.map((c) => toldFor(c, uid, kind));
       if (JSON.stringify(passes) === JSON.stringify(toldPattern)) rule = 'role';
-      else if (passes.every(Boolean)) rule = 'open';
+      else if (passes.every(Boolean) && kind !== 'read' && CALLERS.some((c, i) => {
+        const r = cell.get(`${name}|${FIRST[kind]}|${c}`);
+        return !toldPattern[i] && (!r.ok || Object.values(r.response.body.data ?? {}).every((v) => v === null || v?.length === 0));
+      })) {
+        // a caller without the right met an error of the data first, or named no row that is there: whether they may write one was not seen
+        (entry.unsettled ??= {})[kind] = cell.get(`${name}|${FIRST[kind]}|guest`).response.body.errors?.[0].message ?? 'a role without the right was answered with no row, for a row that was not there';
+        continue;
+      } else if (passes.every(Boolean)) rule = 'open';
       else if (!passes.some(Boolean)) rule = 'deny-object';
       else {
         const flag = gateOf(uid)[0]?.flag;
@@ -181,7 +208,12 @@ for (const o of objectsOfTable) {
         if (flag && JSON.stringify(passes) === JSON.stringify(flagged)) rule = `flag:${flag}`;
         else problems.push(`${name} ${kind}: pass ${JSON.stringify(Object.fromEntries(CALLERS.map((c, i) => [c, passes[i]])))} against told ${JSON.stringify(Object.fromEntries(CALLERS.map((c, i) => [c, toldPattern[i]])))}`);
       }
-    } else problems.push(`${name} ${kind}: ${JSON.stringify(Object.fromEntries(CALLERS.map((c) => [c, main[c]])))}`);
+    } else {
+      const other = [...new Set(vals.filter((v) => v !== 'pass'))];
+      const answer = { 'deny-api-read': 'api-read', 'deny-api-write': 'api-write', 'not-editable': 'not-editable' }[other[0]];
+      if (other.length === 1 && answer && CALLERS.every((c) => (main[c] === 'pass') === toldFor(c, uid, kind) || (c === 'key' && main.key !== main.admin))) rule = `role-else:${answer}`;
+      else problems.push(`${name} ${kind}: ${JSON.stringify(Object.fromEntries(CALLERS.map((c) => [c, main[c]])))}`);
+    }
     if (rule) { entry[kind] = rule; recorded_ += 1; }
     // the object's own "not found" text: where every session that got past permission to a missing row was told one entry that is not the
     // standard one, that entry is data (the engine answers it for this object and kind)
@@ -226,6 +258,11 @@ for (const o of objectsOfTable) {
   table.push(entry);
 }
 
+if (PARTIAL) {
+  for (const e of table) console.log(JSON.stringify(e));
+  console.log(`not explained so far: ${[...new Set(problems)].join('\n  ')}`);
+  process.exit(0);
+}
 // the refusals in the reference's own words, taken from the recordings (extensions in the recorded key order)
 const first = (name, op, caller) => cell.get(`${name}|${op}|${caller}`)?.response.body.errors[0];
 const tpl = (e, replacements) => { const c = JSON.parse(JSON.stringify(e)); for (const [a, b] of replacements) c.message = c.message.replace(a, b); return c; };
@@ -246,6 +283,7 @@ const refusals = {
   'api-read': tpl(apiRead, [['"agentTurn"', '"{object}"']]),
   'api-write': tpl(apiWrite, [['"agentTurn"', '"{object}"']]),
   'not-allowed': notAllowed,
+  'not-editable': first('callRecording', 'write.update', 'guest'),
   ...answers,
 };
 for (const [k, e] of Object.entries(refusals)) if (!e || !e.message) problems.push(`the answer ${k} was not found in the recordings`);
@@ -260,7 +298,7 @@ for (const k of Object.keys(KINDS)) console.log(`  ${k.padEnd(10)} ${count(k)}`)
 console.log(`cells where the key's answer differs from the Admin session's: ${keyCells.length}`);
 for (const c of keyCells) console.log(`  ${c}`);
 if (PRINT) for (const e of table) console.log(JSON.stringify(e));
-if (WRITE) {
+if (WRITE && !PARTIAL) {
   intr.enforcement = {
     evidence: `contract/${CONTRACT_VERSION}/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs`,
     note: 'Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference\'s own error entries, in its key order; {object}, {field} and {access} are filled by the rule. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.',

@@ -1,0 +1,39 @@
+{
+  "case": "S.attachment.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAttachment:{id:\"af7f98d8-a2bf-4e0c-9a3..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAttachment(data:{id:\"af7f98d8-a2bf-4e0c-9a3b-f770b34833e8\",name:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAttachment": {
+          "id": "af7f98d8-a2bf-4e0c-9a3b-f770b34833e8"
+        }
+      }
+    }
+  }
+}

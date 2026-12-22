@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.invalid.update-field-unknown-among.guest",
+  "caller": "guest (Guest)",
+  "title": "update the field together with a field the object does not have",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "invalid.update-field-unknown-among",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Object company doesn't have any \"zzUnknown\" field.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateCompany:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"f5835471-14b6-431a-b3ca-cec018fa9f96\", data:{linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}, zzUnknown:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": null
+      },
+      "errors": [
+        {
+          "message": "Object company doesn't have any \"zzUnknown\" field.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "A.company.invalid.rest-patch-unknown-field.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "invalid.rest-patch-unknown-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/d2c64133-fafc-47af-b906-32f93d8a9799",
+    "body": {
+      "zzUnknown": "x"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Object company doesn't have any \"zzUnknown\" field."
+      ]
+    }
+  }
+}

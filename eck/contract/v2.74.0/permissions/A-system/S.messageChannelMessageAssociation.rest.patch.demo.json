@@ -1,0 +1,39 @@
+{
+  "case": "S.messageChannelMessageAssociation.rest.patch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociation",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/messageChannelMessageAssociations/8b677fc0-2399-4416-ba21-f1d3db7b5f59",
+    "body": {}
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"messageChannelMessageAssociation\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

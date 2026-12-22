@@ -1,0 +1,47 @@
+{
+  "case": "F.person.jobTitle.invalid.update-field-bad-type.member",
+  "caller": "member (Member)",
+  "title": "update the field with a value of the wrong type",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "invalid.update-field-bad-type",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Invalid string value 123 for text field \"jobTitle\"",
+    "userMessage": "Invalid value: \"123\"",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePerson:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePerson(id:\"a1e8a258-6972-4f6d-8558-bddb9fa5ed7a\", data:{jobTitle:123}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePerson": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 123 for text field \"jobTitle\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"123\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

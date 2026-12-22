@@ -1,0 +1,75 @@
+{
+  "case": "A.company.read.search.admin",
+  "caller": "admin (Admin)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:5}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"company\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "3a2e3bf7-3355-440f-9e30-dc654db68c7e",
+                "objectNameSingular": "company",
+                "label": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "recordId": "54bd41ee-4184-4bfb-ac9c-99b508183620",
+                "objectNameSingular": "company",
+                "label": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "recordId": "af55b761-1016-4b6e-8699-0ade9bf119d0",
+                "objectNameSingular": "company",
+                "label": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "recordId": "ddf7f29a-7d61-49a2-b097-84334386e7be",
+                "objectNameSingular": "company",
+                "label": "WP067A company"
+              }
+            },
+            {
+              "node": {
+                "recordId": "ea2a99ed-c4a0-4ce8-a474-efe3b59991f0",
+                "objectNameSingular": "company",
+                "label": "WP067A company"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

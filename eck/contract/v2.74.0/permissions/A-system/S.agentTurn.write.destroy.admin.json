@@ -1,0 +1,47 @@
+{
+  "case": "S.agentTurn.write.destroy.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "agentTurn",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"agentTurn\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyAgentTurn:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyAgentTurn(id:\"54161098-cc54-4ab3-9d80-ea2078d8f6a2\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyAgentTurn": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"agentTurn\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

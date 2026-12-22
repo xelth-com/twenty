@@ -1,0 +1,42 @@
+{
+  "case": "A.pet.write.deletemany.member",
+  "caller": "member (Member)",
+  "title": "soft-delete many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deletePets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deletePets(filter:{id:{in:[\"1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e\"]}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deletePets": [
+          {
+            "id": "1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e",
+            "deletedAt": "2026-12-22T20:55:41.593Z"
+          }
+        ]
+      }
+    }
+  }
+}

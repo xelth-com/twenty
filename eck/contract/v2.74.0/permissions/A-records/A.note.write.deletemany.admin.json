@@ -1,0 +1,42 @@
+{
+  "case": "A.note.write.deletemany.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteNotes(filter:{id:{in:[\"40f29a20-7e25-4054-a583-feb4bdd7e91e\"]}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteNotes": [
+          {
+            "id": "40f29a20-7e25-4054-a583-feb4bdd7e91e",
+            "deletedAt": "2026-12-22T20:52:37.356Z"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 {
-  "reference": "Twenty v2.59.3",
-  "evidence": "GetCurrentUser answers of four callers (corpus/v2.59.3/01-navigation.jsonl and corpus/v2.59.3-callers/{admin,guest,member}/01-navigation.jsonl), the nine roles of getRoles and the flag catalogue of getPermissionFlags; derived by corpus/tools/derive-permissions.mjs, reproduced exactly by crates/crm-perm/tests",
-  "note": "Keyed by universalIdentifier, never by name: the names are for the reader. A system object that is not in this table is refused by the engine. `order` is the position in the answer; the objects of the table come first, the others after, by creation time.",
+  "reference": "Twenty v2.74.0",
+  "evidence": "GetCurrentUser answers of 5 callers (corpus/v2.74.0/01-navigation.jsonl and corpus/v2.74.0-callers/{admin,guest,member,impersonate-only}/01-navigation.jsonl), the 8 roles of getRoles and the flag catalogue of getPermissionFlags; derived by corpus/tools/derive-permissions.mjs, reproduced exactly by crates/crm-perm/tests",
+  "note": "Keyed by universalIdentifier, never by name: the names are for the reader. A system object that is not in this table is refused by the engine. `order` is the position in the answer; the objects of the table come first, the others after, by creation time, and those marked `after_others` last.",
   "flag_catalogue": {
-    "settings": 14,
+    "settings": 15,
     "tool": 12
   },
   "feature_flags_observed_false": [
@@ -24,7 +24,7 @@
       "canUpdateAllObjectRecords": true,
       "canSoftDeleteAllObjectRecords": true,
       "canDestroyAllObjectRecords": true,
-      "objectPermissions": 2,
+      "objectPermissions": 17,
       "fieldPermissions": 2,
       "permissionFlags": 0
     },
@@ -37,7 +37,7 @@
       "canUpdateAllObjectRecords": true,
       "canSoftDeleteAllObjectRecords": true,
       "canDestroyAllObjectRecords": true,
-      "objectPermissions": 0,
+      "objectPermissions": 15,
       "fieldPermissions": 0,
       "permissionFlags": 0
     },
@@ -50,7 +50,7 @@
       "canUpdateAllObjectRecords": false,
       "canSoftDeleteAllObjectRecords": false,
       "canDestroyAllObjectRecords": false,
-      "objectPermissions": 0,
+      "objectPermissions": 15,
       "fieldPermissions": 0,
       "permissionFlags": 0
     },
@@ -63,9 +63,22 @@
       "canUpdateAllObjectRecords": true,
       "canSoftDeleteAllObjectRecords": true,
       "canDestroyAllObjectRecords": true,
-      "objectPermissions": 0,
+      "objectPermissions": 15,
       "fieldPermissions": 0,
       "permissionFlags": 0
+    },
+    "impersonate-only": {
+      "label": "Impersonate-only",
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": false,
+      "canAccessAllAgentChatChannels": false,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": false,
+      "canSoftDeleteAllObjectRecords": false,
+      "canDestroyAllObjectRecords": false,
+      "objectPermissions": 15,
+      "fieldPermissions": 0,
+      "permissionFlags": 1
     }
   },
   "not_served": {
@@ -79,285 +92,251 @@
       "AI"
     ]
   },
+  "system_objects_follow_role": true,
   "objects": [
     {
-      "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
-      "order": 0,
-      "name": "agentChatThread",
-      "class": "gated",
-      "gates": [
-        {
-          "flag": "AI",
-          "applies": "all",
-          "must_agree_with": [
-            "canAccessAllAgentChatChannels"
-          ]
-        }
-      ],
-      "uneditable": {
-        "all_except": [
-          "9283c05e-127c-46ec-82e9-6424a7c0a2f1"
-        ],
-        "all_except_names": [
-          "title"
-        ]
-      }
-    },
-    {
-      "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
-      "order": 1,
-      "name": "agentChatThreadTarget",
-      "class": "open",
-      "uneditable": "text-search-vector"
-    },
-    {
       "universalIdentifier": "63697477-8606-415e-86cb-be078d7fcf7e",
-      "order": 2,
+      "order": 0,
       "name": "agentTurn",
-      "class": "denied",
-      "uneditable": "all"
-    },
-    {
-      "universalIdentifier": "62d0354c-3b99-4769-b0f5-4e2651c2ca7d",
-      "order": 3,
-      "name": "agentMessage",
-      "class": "denied",
-      "uneditable": "all"
-    },
-    {
-      "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
-      "order": 4,
-      "name": "agentMessagePart",
-      "class": "denied",
-      "uneditable": "all"
-    },
-    {
-      "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
-      "order": 5,
-      "name": "agentMessageReaction",
-      "class": "denied",
-      "uneditable": "all"
-    },
-    {
-      "universalIdentifier": "a043622a-48ef-426f-b55d-3fdcf4ae52f2",
-      "order": 6,
-      "name": "agentChatThreadParticipant",
-      "class": "read-only",
+      "class": "role",
       "uneditable": "all"
     },
     {
       "universalIdentifier": "0c76066d-26f7-4f57-b0bd-0eb61465fb1a",
-      "order": 7,
+      "order": 1,
       "name": "campaignDelivery",
       "class": "denied",
       "uneditable": "all"
     },
     {
       "universalIdentifier": "41410724-723c-48ab-8312-9b85131b4d84",
-      "order": 8,
+      "order": 2,
       "name": "messageSuppression",
       "class": "denied",
       "uneditable": "all"
     },
     {
       "universalIdentifier": "20202020-bd3d-4c60-8dca-571c71d4447a",
-      "order": 9,
+      "order": 3,
       "name": "attachment",
-      "class": "open",
+      "class": "role",
+      "some": true,
+      "rule": {
+        "empty_field": null
+      },
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-0408-4f38-b8a8-4d5e3e26e24d",
-      "order": 10,
+      "order": 4,
       "name": "blocklist",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-491b-4aaa-9825-afd1bae6ae00",
-      "order": 11,
+      "order": 5,
       "name": "calendarChannelEventAssociation",
-      "class": "read-only",
+      "class": "role",
+      "some": true,
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-a1c3-47a6-9732-27e5b1e8436d",
-      "order": 12,
+      "order": 6,
       "name": "calendarEventParticipant",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-8f1d-4eef-9f85-0d1965e27221",
-      "order": 13,
+      "order": 7,
       "name": "calendarEvent",
-      "class": "open",
+      "class": "role",
+      "some": true,
+      "rules_not_told": true,
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "6a9b9656-3e23-4234-94a4-b913c5dde668",
-      "order": 14,
+      "order": 8,
       "name": "calendarEventTarget",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "ce19efb9-710f-45b2-b141-473abbeea60b",
-      "order": 15,
+      "order": 9,
       "name": "callRecording",
-      "class": "open",
+      "class": "role",
+      "some": true,
+      "rule": {
+        "empty_field": "49e64b28-bd98-4775-80ea-4781bdd45e35"
+      },
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-b374-4779-a561-80086cb2e17f",
-      "order": 16,
+      "order": 10,
       "name": "company",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-3840-4b6d-9425-0c5188b05ca8",
-      "order": 17,
+      "order": 11,
       "name": "dashboard",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "238acb94-dd4c-4036-bc55-19b99d821efd",
-      "order": 18,
+      "order": 12,
       "name": "messageCampaign",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "826561ea-4816-411c-baa0-eec5e6ca8866",
-      "order": 19,
+      "order": 13,
       "name": "messageList",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "27773d24-8ce3-40f8-aa6c-1f590f2c08d2",
-      "order": 20,
+      "order": 14,
       "name": "messageListMember",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-ad1e-4127-bccb-d83ae04d2ccb",
-      "order": 21,
+      "order": 15,
       "name": "messageChannelMessageAssociation",
-      "class": "read-only",
+      "class": "role",
+      "some": true,
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
+      "order": 16,
+      "name": "inboxThreadTarget",
+      "class": "role",
+      "create_with": {
+        "flag": "AI",
+        "must_agree_with": [
+          "canAccessAllAgentChatChannels"
+        ]
+      },
+      "some": {
+        "with": {
+          "flag": "AI",
+          "must_agree_with": [
+            "canAccessAllAgentChatChannels"
+          ]
+        }
+      },
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-a1b0-40b0-8ab0-5b6c7d8e9f0a",
-      "order": 22,
+      "order": 17,
       "name": "messageChannelMessageAssociationMessageFolder",
-      "class": "read-only",
+      "class": "role",
+      "some": true,
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-a433-4456-aa2d-fd9cb26b774a",
-      "order": 23,
+      "order": 18,
       "name": "messageParticipant",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-849a-4c3e-84f5-a25a7d802271",
-      "order": 24,
+      "order": 19,
       "name": "messageThread",
-      "class": "open",
+      "class": "role",
+      "some": true,
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "378ad1b0-592d-4084-80ee-86fef44725b9",
-      "order": 25,
+      "order": 20,
       "name": "messageThreadTarget",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-3f6b-4425-80ab-e468899ab4b2",
-      "order": 26,
+      "order": 21,
       "name": "message",
-      "class": "open",
+      "class": "role",
+      "some": true,
+      "rules_not_told": true,
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-0b00-45cd-b6f6-6cd806fc6804",
-      "order": 27,
+      "order": 22,
       "name": "note",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-fff0-4b44-be82-bda313884400",
-      "order": 28,
+      "order": 23,
       "name": "noteTarget",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-9549-49dd-b2b2-883999db8938",
-      "order": 29,
+      "order": 24,
       "name": "opportunity",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-e674-48e5-a542-72570eee7213",
-      "order": 30,
+      "order": 25,
       "name": "person",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
-      "universalIdentifier": "47f4ed44-4312-467f-b6f5-787f91037a1d",
-      "order": 31,
-      "name": "accessGroup",
-      "class": "denied",
-      "uneditable": "text-search-vector"
-    },
-    {
-      "universalIdentifier": "fecdb92c-d150-4544-81f8-f1158d18a7a2",
-      "order": 32,
-      "name": "recordShare",
-      "class": "denied",
-      "uneditable": "text-search-vector"
-    },
-    {
       "universalIdentifier": "22c96608-d1b1-49a2-b328-3e738d61d82d",
-      "order": 33,
+      "order": 26,
       "name": "shortLink",
       "class": "denied",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-1ba1-48ba-bc83-ef7e5990ed10",
-      "order": 34,
+      "order": 27,
       "name": "task",
       "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-5a9a-44e8-95df-771cd06d0fb1",
-      "order": 35,
+      "order": 28,
       "name": "taskTarget",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-6736-4337-b5c4-8b39fae325a5",
-      "order": 36,
+      "order": 29,
       "name": "timelineActivity",
-      "class": "open",
+      "class": "role",
       "uneditable": "text-search-vector"
     },
     {
       "universalIdentifier": "20202020-4e28-4e95-a9d7-6c00874f843c",
-      "order": 37,
+      "order": 30,
       "name": "workflowRun",
       "class": "gated",
       "gates": [
@@ -369,21 +348,8 @@
       "uneditable": "text-search-vector"
     },
     {
-      "universalIdentifier": "20202020-d65d-4ab9-9344-d77bfb376a3d",
-      "order": 38,
-      "name": "workflowVersion",
-      "class": "gated",
-      "gates": [
-        {
-          "flag": "WORKFLOWS",
-          "applies": "all"
-        }
-      ],
-      "uneditable": "text-search-vector"
-    },
-    {
       "universalIdentifier": "20202020-3319-4234-a34c-82d5c0e881a6",
-      "order": 39,
+      "order": 31,
       "name": "workspaceMember",
       "class": "gated",
       "gates": [
@@ -393,10 +359,105 @@
         }
       ],
       "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
+      "order": 40,
+      "name": "inboxThread",
+      "after_others": true,
+      "class": "role",
+      "create_with": {
+        "flag": "AI",
+        "must_agree_with": [
+          "canAccessAllAgentChatChannels"
+        ]
+      },
+      "some": {
+        "with": {
+          "flag": "AI",
+          "must_agree_with": [
+            "canAccessAllAgentChatChannels"
+          ]
+        }
+      },
+      "rules_not_told": true,
+      "uneditable": {
+        "all_except": [
+          "9283c05e-127c-46ec-82e9-6424a7c0a2f1"
+        ],
+        "all_except_names": [
+          "title"
+        ]
+      }
+    },
+    {
+      "universalIdentifier": "a043622a-48ef-426f-b55d-3fdcf4ae52f2",
+      "order": 41,
+      "name": "inboxThreadParticipant",
+      "after_others": true,
+      "class": "role",
+      "some": {
+        "with": {
+          "flag": "AI",
+          "must_agree_with": [
+            "canAccessAllAgentChatChannels"
+          ]
+        }
+      },
+      "rules_not_told": true,
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "62d0354c-3b99-4769-b0f5-4e2651c2ca7d",
+      "order": 42,
+      "name": "inboxMessage",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
+      "order": 43,
+      "name": "inboxMessagePart",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
+      "order": 44,
+      "name": "inboxMessageReaction",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "all"
+    },
+    {
+      "universalIdentifier": "818d7fd0-a166-41e5-ba53-bebfc6622b5f",
+      "order": 45,
+      "name": "call",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "196d6399-af6b-4fb5-bbf0-541fdff8b713",
+      "order": 46,
+      "name": "callParticipant",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "text-search-vector"
+    },
+    {
+      "universalIdentifier": "84b2a8e8-aec2-4993-a8e8-aeeac293a08f",
+      "order": 47,
+      "name": "callTarget",
+      "after_others": true,
+      "class": "role",
+      "uneditable": "text-search-vector"
     }
   ],
   "enforcement": {
-    "evidence": "contract/v2.59.3/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs",
+    "evidence": "contract/v2.74.0/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs",
     "note": "Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference's own error entries, in its key order; {object}, {field} and {access} are filled by the rule. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.",
     "answers": {
       "object": {
@@ -439,39 +500,55 @@
           "code": "FORBIDDEN"
         }
       },
-      "not-found-blocklist-update": {
-        "message": "Blocklist item not found",
+      "not-editable": {
+        "message": "Record is not editable",
         "extensions": {
-          "subCode": "RECORD_NOT_FOUND",
-          "userFriendlyMessage": "Blocklist item not found.",
-          "code": "NOT_FOUND"
+          "subCode": "RECORD_NOT_EDITABLE",
+          "userFriendlyMessage": "You do not have permission to change this record.",
+          "code": "FORBIDDEN"
         }
       },
-      "not-found-blocklist-softDelete": {
-        "message": "Blocklist item not found",
+      "bad_user_input-bad_request-blocklist-updatemany": {
+        "message": "Method not allowed.",
         "extensions": {
-          "subCode": "RECORD_NOT_FOUND",
-          "userFriendlyMessage": "Blocklist item not found.",
-          "code": "NOT_FOUND"
+          "subCode": "BAD_REQUEST",
+          "userFriendlyMessage": "Bulk update of blocklist entries is not allowed.",
+          "code": "BAD_USER_INPUT"
         }
       },
-      "not-found-blocklist-restore": {
-        "message": "Blocklist item not found",
+      "bad_user_input-bad_request-blocklist-softdeletemany": {
+        "message": "Method not allowed.",
         "extensions": {
-          "subCode": "RECORD_NOT_FOUND",
-          "userFriendlyMessage": "Blocklist item not found.",
-          "code": "NOT_FOUND"
+          "subCode": "BAD_REQUEST",
+          "userFriendlyMessage": "Bulk deletion of blocklist entries is not allowed.",
+          "code": "BAD_USER_INPUT"
         }
       },
-      "not-found-blocklist-destroy": {
-        "message": "Blocklist item not found",
+      "bad_user_input-bad_request-blocklist-restoremany": {
+        "message": "Method not allowed.",
         "extensions": {
-          "subCode": "RECORD_NOT_FOUND",
-          "userFriendlyMessage": "Blocklist item not found.",
-          "code": "NOT_FOUND"
+          "subCode": "BAD_REQUEST",
+          "userFriendlyMessage": "Bulk restoration of blocklist entries is not allowed.",
+          "code": "BAD_USER_INPUT"
         }
       },
-      "bad_user_input-bad_request": {
+      "bad_user_input-bad_request-blocklist-destroymany": {
+        "message": "Method not allowed.",
+        "extensions": {
+          "subCode": "BAD_REQUEST",
+          "userFriendlyMessage": "Bulk deletion of blocklist entries is not allowed.",
+          "code": "BAD_USER_INPUT"
+        }
+      },
+      "bad_user_input-bad_request-workspacemember-softdelete": {
+        "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
+        "extensions": {
+          "subCode": "BAD_REQUEST",
+          "userFriendlyMessage": "Please use Settings to remove a workspace member.",
+          "code": "BAD_USER_INPUT"
+        }
+      },
+      "bad_user_input-bad_request-workspacemember-softdeletemany": {
         "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
         "extensions": {
           "subCode": "BAD_REQUEST",
@@ -481,32 +558,6 @@
       }
     },
     "objects": [
-      {
-        "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
-        "name": "agentChatThread",
-        "refused": "viewer-scoped: which rows of this object a caller sees was not derived (doc 13, section 2.3)"
-      },
-      {
-        "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
-        "name": "agentChatThreadTarget",
-        "read": "role",
-        "unsettled": {
-          "create": "INTERNAL_SERVER_ERROR: An INSERT on \"agentChatThreadTarget\" needs at least one column and one row"
-        },
-        "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
-        "upsert": "role",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 13
-      },
       {
         "universalIdentifier": "63697477-8606-415e-86cb-be078d7fcf7e",
         "name": "agentTurn",
@@ -525,68 +576,6 @@
         "mergeDry": "validation",
         "merge": "validation",
         "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "62d0354c-3b99-4769-b0f5-4e2651c2ca7d",
-        "name": "agentMessage",
-        "read": "denied-read",
-        "create": "denied-write",
-        "createMany": "denied-write",
-        "update": "denied-write",
-        "updateMany": "denied-write",
-        "softDelete": "denied-write",
-        "softDeleteMany": "denied-write",
-        "restore": "denied-write",
-        "restoreMany": "denied-write",
-        "destroy": "denied-write",
-        "destroyMany": "denied-write",
-        "upsert": "denied-read",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
-        "name": "agentMessagePart",
-        "read": "denied-read",
-        "create": "denied-write",
-        "createMany": "denied-write",
-        "update": "denied-write",
-        "updateMany": "denied-write",
-        "softDelete": "denied-write",
-        "softDeleteMany": "denied-write",
-        "restore": "denied-write",
-        "restoreMany": "denied-write",
-        "destroy": "denied-write",
-        "destroyMany": "denied-write",
-        "upsert": "denied-read",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
-        "name": "agentMessageReaction",
-        "read": "denied-read",
-        "create": "denied-write",
-        "createMany": "denied-write",
-        "update": "denied-write",
-        "updateMany": "denied-write",
-        "softDelete": "denied-write",
-        "softDeleteMany": "denied-write",
-        "restore": "denied-write",
-        "restoreMany": "denied-write",
-        "destroy": "denied-write",
-        "destroyMany": "denied-write",
-        "upsert": "denied-read",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "a043622a-48ef-426f-b55d-3fdcf4ae52f2",
-        "name": "agentChatThreadParticipant",
-        "refused": "viewer-scoped: which rows of this object a caller sees was not derived (doc 13, section 2.3)"
       },
       {
         "universalIdentifier": "0c76066d-26f7-4f57-b0bd-0eb61465fb1a",
@@ -632,14 +621,14 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:api-write",
+        "updateMany": "role-else:api-write",
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
@@ -652,28 +641,16 @@
         "unsettled": {
           "create": "A workspace-member-scoped blocklist entry must target its own workspace member",
           "createMany": "A workspace-member-scoped blocklist entry must target its own workspace member",
-          "updateMany": "Method not allowed.",
-          "softDeleteMany": "Method not allowed.",
-          "restoreMany": "Method not allowed.",
-          "destroyMany": "Method not allowed.",
+          "update": "Blocklist item not found",
+          "softDelete": "Blocklist item not found",
+          "restore": "Blocklist item not found",
+          "destroy": "Blocklist item not found",
           "upsert": "A workspace-member-scoped blocklist entry must target its own workspace member"
         },
-        "update": "role",
-        "not_found": {
-          "update": "not-found-blocklist-update",
-          "softDelete": "not-found-blocklist-softDelete",
-          "restore": "not-found-blocklist-restore",
-          "destroy": "not-found-blocklist-destroy"
-        },
-        "key": {
-          "update": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
-          "softDelete": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
-          "restore": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user",
-          "destroy": "UNAUTHENTICATED/INVALID_AUTH_CONTEXT: Blocklist entries can only be managed by an authenticated user"
-        },
-        "softDelete": "role",
-        "restore": "role",
-        "destroy": "role",
+        "updateMany": "answer:bad_user_input-bad_request-blocklist-updatemany",
+        "softDeleteMany": "answer:bad_user_input-bad_request-blocklist-softdeletemany",
+        "restoreMany": "answer:bad_user_input-bad_request-blocklist-restoremany",
+        "destroyMany": "answer:bad_user_input-bad_request-blocklist-destroymany",
         "mergeDry": "validation",
         "merge": "validation",
         "recorded_cells": 7
@@ -703,37 +680,41 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:not-editable",
+        "unsettled": {
+          "updateMany": "a role without the right was answered with no row, for a row that was not there"
+        },
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 13
       },
       {
         "universalIdentifier": "20202020-8f1d-4eef-9f85-0d1965e27221",
         "name": "calendarEvent",
         "read": "role",
-        "create": "role",
-        "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
-        "upsert": "role",
+        "unsettled": {
+          "create": "a write here is decided by the channels of the caller, which this server does not have",
+          "createMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "update": "a write here is decided by the channels of the caller, which this server does not have",
+          "updateMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "softDelete": "a write here is decided by the channels of the caller, which this server does not have",
+          "softDeleteMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "restore": "a write here is decided by the channels of the caller, which this server does not have",
+          "restoreMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "destroy": "a write here is decided by the channels of the caller, which this server does not have",
+          "destroyMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "upsert": "a write here is decided by the channels of the caller, which this server does not have"
+        },
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 3
       },
       {
         "universalIdentifier": "6a9b9656-3e23-4234-94a4-b913c5dde668",
@@ -741,18 +722,20 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:not-editable",
+        "unsettled": {
+          "updateMany": "a role without the right was answered with no row, for a row that was not there"
+        },
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 13
       },
       {
         "universalIdentifier": "ce19efb9-710f-45b2-b141-473abbeea60b",
@@ -760,18 +743,20 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:not-editable",
+        "unsettled": {
+          "updateMany": "a role without the right was answered with no row, for a row that was not there"
+        },
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 13
       },
       {
         "universalIdentifier": "238acb94-dd4c-4036-bc55-19b99d821efd",
@@ -850,6 +835,11 @@
         "recorded_cells": 14
       },
       {
+        "universalIdentifier": "9f2a5bf4-3a57-4e61-b561-eaf5a5b86973",
+        "name": "inboxThreadTarget",
+        "refused": "it comes with the chats, whose flag (AI) this server does not serve"
+      },
+      {
         "universalIdentifier": "20202020-a1b0-40b0-8ab0-5b6c7d8e9f0a",
         "name": "messageChannelMessageAssociationMessageFolder",
         "read": "role",
@@ -874,14 +864,14 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:api-write",
+        "updateMany": "role-else:api-write",
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
@@ -893,14 +883,24 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:api-write",
+        "key": {
+          "update": "NOT_FOUND/RECORD_NOT_FOUND: Record not found",
+          "updateMany": "null/null: null",
+          "softDelete": "NOT_FOUND/RECORD_NOT_FOUND: Record not found",
+          "softDeleteMany": "null/null: null",
+          "restore": "NOT_FOUND/RECORD_NOT_FOUND: Record not found",
+          "restoreMany": "null/null: null",
+          "destroy": "NOT_FOUND/RECORD_NOT_FOUND: Record not found",
+          "destroyMany": "null/null: null"
+        },
+        "updateMany": "role-else:api-write",
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
@@ -912,14 +912,14 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
+        "update": "role-else:api-write",
+        "updateMany": "role-else:api-write",
+        "softDelete": "role-else:api-write",
+        "softDeleteMany": "role-else:api-write",
+        "restore": "role-else:api-write",
+        "restoreMany": "role-else:api-write",
+        "destroy": "role-else:api-write",
+        "destroyMany": "role-else:api-write",
         "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
@@ -929,20 +929,22 @@
         "universalIdentifier": "20202020-3f6b-4425-80ab-e468899ab4b2",
         "name": "message",
         "read": "role",
-        "create": "role",
-        "createMany": "role",
-        "update": "role",
-        "updateMany": "role",
-        "softDelete": "role",
-        "softDeleteMany": "role",
-        "restore": "role",
-        "restoreMany": "role",
-        "destroy": "role",
-        "destroyMany": "role",
-        "upsert": "role",
+        "unsettled": {
+          "create": "a write here is decided by the channels of the caller, which this server does not have",
+          "createMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "update": "a write here is decided by the channels of the caller, which this server does not have",
+          "updateMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "softDelete": "a write here is decided by the channels of the caller, which this server does not have",
+          "softDeleteMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "restore": "a write here is decided by the channels of the caller, which this server does not have",
+          "restoreMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "destroy": "a write here is decided by the channels of the caller, which this server does not have",
+          "destroyMany": "a write here is decided by the channels of the caller, which this server does not have",
+          "upsert": "a write here is decided by the channels of the caller, which this server does not have"
+        },
         "mergeDry": "validation",
         "merge": "validation",
-        "recorded_cells": 14
+        "recorded_cells": 3
       },
       {
         "universalIdentifier": "20202020-fff0-4b44-be82-bda313884400",
@@ -959,44 +961,6 @@
         "destroy": "role",
         "destroyMany": "role",
         "upsert": "role",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "47f4ed44-4312-467f-b6f5-787f91037a1d",
-        "name": "accessGroup",
-        "read": "denied-read",
-        "create": "denied-write",
-        "createMany": "denied-write",
-        "update": "denied-write",
-        "updateMany": "denied-write",
-        "softDelete": "denied-write",
-        "softDeleteMany": "denied-write",
-        "restore": "denied-write",
-        "restoreMany": "denied-write",
-        "destroy": "denied-write",
-        "destroyMany": "denied-write",
-        "upsert": "denied-read",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
-        "universalIdentifier": "fecdb92c-d150-4544-81f8-f1158d18a7a2",
-        "name": "recordShare",
-        "read": "denied-read",
-        "create": "denied-write",
-        "createMany": "denied-write",
-        "update": "denied-write",
-        "updateMany": "denied-write",
-        "softDelete": "denied-write",
-        "softDeleteMany": "denied-write",
-        "restore": "denied-write",
-        "restoreMany": "denied-write",
-        "destroy": "denied-write",
-        "destroyMany": "denied-write",
-        "upsert": "denied-read",
         "mergeDry": "validation",
         "merge": "validation",
         "recorded_cells": 14
@@ -1066,7 +1030,7 @@
         "read": "role",
         "create": "not-allowed",
         "createMany": "not-allowed",
-        "update": "not-allowed",
+        "update": "role",
         "updateMany": "not-allowed",
         "softDelete": "not-allowed",
         "softDeleteMany": "not-allowed",
@@ -1080,25 +1044,6 @@
         "recorded_cells": 14
       },
       {
-        "universalIdentifier": "20202020-d65d-4ab9-9344-d77bfb376a3d",
-        "name": "workflowVersion",
-        "read": "role",
-        "create": "not-allowed",
-        "createMany": "not-allowed",
-        "update": "not-allowed",
-        "updateMany": "not-allowed",
-        "softDelete": "not-allowed",
-        "softDeleteMany": "not-allowed",
-        "restore": "not-allowed",
-        "restoreMany": "not-allowed",
-        "destroy": "not-allowed",
-        "destroyMany": "not-allowed",
-        "upsert": "not-allowed",
-        "mergeDry": "validation",
-        "merge": "validation",
-        "recorded_cells": 14
-      },
-      {
         "universalIdentifier": "20202020-3319-4234-a34c-82d5c0e881a6",
         "name": "workspaceMember",
         "read": "role",
@@ -1106,13 +1051,137 @@
         "createMany": "deny-object",
         "update": "role",
         "updateMany": "deny-object",
-        "softDelete": "answer:bad_user_input-bad_request",
-        "softDeleteMany": "answer:bad_user_input-bad_request",
+        "softDelete": "answer:bad_user_input-bad_request-workspacemember-softdelete",
+        "softDeleteMany": "answer:bad_user_input-bad_request-workspacemember-softdeletemany",
         "restore": "deny-object",
         "restoreMany": "deny-object",
         "destroy": "deny-object",
         "destroyMany": "deny-object",
         "upsert": "deny-object",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "fab0fff8-0c90-4116-9bb0-7dbc07392633",
+        "name": "inboxThread",
+        "refused": "viewer-scoped: which rows of this object a caller sees was not derived (doc 13, section 2.3)"
+      },
+      {
+        "universalIdentifier": "a043622a-48ef-426f-b55d-3fdcf4ae52f2",
+        "name": "inboxThreadParticipant",
+        "refused": "viewer-scoped: which rows of this object a caller sees was not derived (doc 13, section 2.3)"
+      },
+      {
+        "universalIdentifier": "62d0354c-3b99-4769-b0f5-4e2651c2ca7d",
+        "name": "inboxMessage",
+        "read": "denied-read",
+        "create": "denied-write",
+        "createMany": "denied-write",
+        "update": "denied-write",
+        "updateMany": "denied-write",
+        "softDelete": "denied-write",
+        "softDeleteMany": "denied-write",
+        "restore": "denied-write",
+        "restoreMany": "denied-write",
+        "destroy": "denied-write",
+        "destroyMany": "denied-write",
+        "upsert": "denied-read",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "214bacb0-df89-494e-be42-e5b11c99cff6",
+        "name": "inboxMessagePart",
+        "read": "denied-read",
+        "create": "denied-write",
+        "createMany": "denied-write",
+        "update": "denied-write",
+        "updateMany": "denied-write",
+        "softDelete": "denied-write",
+        "softDeleteMany": "denied-write",
+        "restore": "denied-write",
+        "restoreMany": "denied-write",
+        "destroy": "denied-write",
+        "destroyMany": "denied-write",
+        "upsert": "denied-read",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "7d34e524-cbaf-4a53-b021-eb0313397f22",
+        "name": "inboxMessageReaction",
+        "read": "denied-read",
+        "create": "denied-write",
+        "createMany": "denied-write",
+        "update": "denied-write",
+        "updateMany": "denied-write",
+        "softDelete": "denied-write",
+        "softDeleteMany": "denied-write",
+        "restore": "denied-write",
+        "restoreMany": "denied-write",
+        "destroy": "denied-write",
+        "destroyMany": "denied-write",
+        "upsert": "denied-read",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "818d7fd0-a166-41e5-ba53-bebfc6622b5f",
+        "name": "call",
+        "read": "role",
+        "create": "role",
+        "createMany": "role",
+        "update": "role",
+        "updateMany": "role",
+        "softDelete": "role",
+        "softDeleteMany": "role",
+        "restore": "role",
+        "restoreMany": "role",
+        "destroy": "role",
+        "destroyMany": "role",
+        "upsert": "role",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "196d6399-af6b-4fb5-bbf0-541fdff8b713",
+        "name": "callParticipant",
+        "read": "role",
+        "create": "role",
+        "createMany": "role",
+        "update": "role",
+        "updateMany": "role",
+        "softDelete": "role",
+        "softDeleteMany": "role",
+        "restore": "role",
+        "restoreMany": "role",
+        "destroy": "role",
+        "destroyMany": "role",
+        "upsert": "role",
+        "mergeDry": "validation",
+        "merge": "validation",
+        "recorded_cells": 14
+      },
+      {
+        "universalIdentifier": "84b2a8e8-aec2-4993-a8e8-aeeac293a08f",
+        "name": "callTarget",
+        "read": "role",
+        "create": "role",
+        "createMany": "role",
+        "update": "role",
+        "updateMany": "role",
+        "softDelete": "role",
+        "softDeleteMany": "role",
+        "restore": "role",
+        "restoreMany": "role",
+        "destroy": "role",
+        "destroyMany": "role",
+        "upsert": "role",
         "mergeDry": "validation",
         "merge": "validation",
         "recorded_cells": 14

@@ -1,0 +1,41 @@
+{
+  "case": "S.calendarEventParticipant.rest.patch.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"RECORD_NOT_EDITABLE\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/calendarEventParticipants/3ccee7a3-39a1-436c-a2d0-acb05f1595fa",
+    "body": {
+      "handle": "WP067A upd-r-guest"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Record is not editable"
+      ],
+      "code": "RECORD_NOT_EDITABLE"
+    }
+  }
+}

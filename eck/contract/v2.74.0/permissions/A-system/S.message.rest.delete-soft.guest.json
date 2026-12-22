@@ -1,0 +1,38 @@
+{
+  "case": "S.message.rest.delete-soft.guest",
+  "caller": "guest (Guest)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "message",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/messages/66c93a1e-fe8b-4ac1-bffd-0211f7997258?soft_delete=true"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

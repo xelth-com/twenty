@@ -1,0 +1,47 @@
+{
+  "case": "X.workspaceMember-inboxThread.read.to-one.guest",
+  "caller": "guest (Guest)",
+  "title": "inboxThreadTarget -> thread (to-one, to the gated chat-thread object)",
+  "tags": {
+    "part": "X",
+    "target": "workspaceMember-inboxThread",
+    "op": "read.to-one",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{inboxThreadTargets:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxThreadTargets(first:1) { totalCount edges { node { id thread { id } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxThreadTargets": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

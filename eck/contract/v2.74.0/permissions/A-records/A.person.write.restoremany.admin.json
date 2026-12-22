@@ -1,0 +1,42 @@
+{
+  "case": "A.person.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restorePeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restorePeople(filter:{id:{in:[\"eb410836-c5e1-40c8-9f0b-6829fcb6a3ef\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restorePeople": [
+          {
+            "id": "eb410836-c5e1-40c8-9f0b-6829fcb6a3ef",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

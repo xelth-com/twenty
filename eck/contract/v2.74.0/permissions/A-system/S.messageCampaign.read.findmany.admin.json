@@ -1,0 +1,51 @@
+{
+  "case": "S.messageCampaign.read.findmany.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageCampaigns:{total:3, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageCampaigns(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageCampaigns": {
+          "totalCount": 3,
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-342c-4f7a-8c7e-37e2bc291101"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-342c-4f7a-8c7e-37e2bc291102"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

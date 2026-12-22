@@ -1,0 +1,38 @@
+{
+  "case": "S.shortLink.rest.one.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST one",
+  "tags": {
+    "part": "S",
+    "target": "shortLink",
+    "op": "rest.one",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/shortLinks/48a58457-1651-41a9-9eae-e3c5d908fa20?depth=0"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"shortLink\" are not readable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

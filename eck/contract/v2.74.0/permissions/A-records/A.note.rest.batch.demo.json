@@ -1,0 +1,68 @@
+{
+  "case": "A.note.rest.batch.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/notes",
+    "body": [
+      {
+        "title": "WP067A demo-r2"
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createNotes": [
+          {
+            "id": "233d1840-47ba-4402-80d4-279e5612cdb4",
+            "createdAt": "2026-12-22T20:59:45.031Z",
+            "updatedAt": "2026-12-22T20:59:45.031Z",
+            "deletedAt": null,
+            "position": -9,
+            "title": "WP067A demo-r2",
+            "bodyV2": {
+              "blocknote": null,
+              "markdown": "",
+              "tiptap": null,
+              "files": null
+            },
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {}
+            },
+            "searchVector": "'demo':3 'demo-r2':2 'r2':4 'wp067a':1"
+          }
+        ]
+      }
+    }
+  }
+}

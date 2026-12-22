@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"38890bd2-3674-4173-9d2..\", name:\"WP067A company upd-mem..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"38890bd2-3674-4173-9d20-cfe018dda411\", data:{name:\"WP067A company upd-member\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "38890bd2-3674-4173-9d20-cfe018dda411",
+          "name": "WP067A company upd-member"
+        }
+      }
+    }
+  }
+}

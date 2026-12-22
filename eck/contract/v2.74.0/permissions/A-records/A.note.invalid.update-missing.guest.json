@@ -1,0 +1,47 @@
+{
+  "case": "A.note.invalid.update-missing.guest",
+  "caller": "guest (Guest)",
+  "title": "update one with a valid id no row has",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "invalid.update-missing",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateNote:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNote(id:\"0339a6cc-09c8-4c38-a7c3-a64ca898a25a\", data:{title:\"WP067A upd-guest\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNote": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

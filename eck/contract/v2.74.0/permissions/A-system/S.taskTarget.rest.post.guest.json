@@ -1,0 +1,39 @@
+{
+  "case": "S.taskTarget.rest.post.guest",
+  "caller": "guest (Guest)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "taskTarget",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/taskTargets",
+    "body": {}
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.read.filter-via-relation.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "people filtered by company.linkedinLink",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.filter-via-relation",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{people:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, filter:{company:{linkedinLink:{primaryLinkUrl:{ilike:\"%wp067a%\"}}}}) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

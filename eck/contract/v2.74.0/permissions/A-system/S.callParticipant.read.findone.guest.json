@@ -1,0 +1,47 @@
+{
+  "case": "S.callParticipant.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callParticipant",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{callParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ callParticipant(filter:{id:{eq:\"bb30ef41-221a-4ea7-bc8c-09ff494ed36f\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "callParticipant": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

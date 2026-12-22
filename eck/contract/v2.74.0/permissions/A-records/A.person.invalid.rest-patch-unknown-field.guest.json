@@ -1,0 +1,40 @@
+{
+  "case": "A.person.invalid.rest-patch-unknown-field.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "invalid.rest-patch-unknown-field",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/46771516-a50a-48ab-997c-85a2d0bb34de",
+    "body": {
+      "zzUnknown": "x"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Object person doesn't have any \"zzUnknown\" field."
+      ]
+    }
+  }
+}

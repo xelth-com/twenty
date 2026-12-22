@@ -1,0 +1,54 @@
+{
+  "case": "X.workspaceMember-inboxThread.read.to-many.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "workspaceMember -> inboxThreads / assignedInboxThreads (to-many to the gated chat-thread object)",
+  "tags": {
+    "part": "X",
+    "target": "workspaceMember-inboxThread",
+    "op": "read.to-many",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workspaceMembers:{total:-, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ workspaceMembers(first:1, orderBy:[{id:AscNullsFirst}]) { edges { node { id inboxThreads { totalCount } assignedInboxThreads { totalCount } inboxThreadParticipants { totalCount } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "workspaceMembers": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+                "inboxThreads": {
+                  "totalCount": 15
+                },
+                "assignedInboxThreads": {
+                  "totalCount": 0
+                },
+                "inboxThreadParticipants": {
+                  "totalCount": 15
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

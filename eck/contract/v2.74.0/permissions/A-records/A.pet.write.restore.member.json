@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.restore.member",
+  "caller": "member (Member)",
+  "title": "restore one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restorePet:{id:\"1860fe26-74cd-4cf6-ad7..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restorePet(id:\"1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restorePet": {
+          "id": "1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "S.callTarget.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallTarget:{id:\"809043a0-99fd-47e0-b25..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallTarget(data:{id:\"809043a0-99fd-47e0-b255-f0770291d854\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallTarget": {
+          "id": "809043a0-99fd-47e0-b255-f0770291d854"
+        }
+      }
+    }
+  }
+}

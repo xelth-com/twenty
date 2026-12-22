@@ -1,0 +1,69 @@
+{
+  "case": "S.callTarget.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{callTargets:[1]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/callTargets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "callTargets": [
+          {
+            "id": "8c8ad1ce-97a7-4c38-87fd-3f1fc64f6db9",
+            "createdAt": "2026-12-22T20:41:58.011Z",
+            "updatedAt": "2026-12-22T20:41:58.011Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "position": 0,
+            "searchVector": "'3f1fc64f6db9':6 '4c38':4 '87fd':5 '8c8ad1ce':2 '8c8ad1ce-97a7-4c38-87fd-3f1fc64f6db9':1 '97a7':3",
+            "isAutomaticallyAssigned": false,
+            "isManuallyAssigned": true,
+            "callId": null,
+            "targetPersonId": null,
+            "targetCompanyId": null,
+            "targetOpportunityId": null
+          }
+        ]
+      },
+      "totalCount": 1,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": false,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

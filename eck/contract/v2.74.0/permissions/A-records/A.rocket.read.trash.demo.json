@@ -1,0 +1,47 @@
+{
+  "case": "A.rocket.read.trash.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the soft-deleted rows (filter on deletedAt)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "read.trash",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{rockets:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rockets(first:2, filter:{deletedAt:{is:NOT_NULL}}) { totalCount edges { node { id deletedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rockets": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

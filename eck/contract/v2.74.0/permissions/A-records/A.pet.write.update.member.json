@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePet:{id:\"1860fe26-74cd-4cf6-ad7..\", name:\"WP067A pet upd-member\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePet(id:\"1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e\", data:{name:\"WP067A pet upd-member\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePet": {
+          "id": "1860fe26-74cd-4cf6-ad73-b6a5f4bb6f1e",
+          "name": "WP067A pet upd-member"
+        }
+      }
+    }
+  }
+}

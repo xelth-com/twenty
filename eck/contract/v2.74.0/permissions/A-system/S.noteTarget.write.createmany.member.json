@@ -1,0 +1,41 @@
+{
+  "case": "S.noteTarget.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTargets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTargets(data:[{id:\"2e03ba69-eccb-46d2-89ce-58537c894931\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTargets": [
+          {
+            "id": "2e03ba69-eccb-46d2-89ce-58537c894931"
+          }
+        ]
+      }
+    }
+  }
+}

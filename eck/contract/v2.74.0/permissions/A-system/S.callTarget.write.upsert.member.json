@@ -1,0 +1,39 @@
+{
+  "case": "S.callTarget.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallTarget:{id:\"8ddd4515-14c6-432d-bcc..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallTarget(data:{id:\"8ddd4515-14c6-432d-bcc0-314525250267\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallTarget": {
+          "id": "8ddd4515-14c6-432d-bcc0-314525250267"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "case": "A.rocket.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many, first 2 by id",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:{total:9, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rockets(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rockets": {
+          "totalCount": 9,
+          "edges": [
+            {
+              "node": {
+                "id": "0d67a171-efaf-4163-b3f2-a9aab8d14e02",
+                "name": "WP067A rocket"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c",
+                "name": "Falcon Heavy"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "case": "S.timelineActivity.write.updatemany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "timelineActivity",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateTimelineActivities:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateTimelineActivities(data:{linkedRecordCachedName:\"WP067A upd-demo\"}, filter:{id:{in:[\"8e75c0e8-89ee-416c-a79b-de5e4465210a\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateTimelineActivities": []
+      }
+    }
+  }
+}

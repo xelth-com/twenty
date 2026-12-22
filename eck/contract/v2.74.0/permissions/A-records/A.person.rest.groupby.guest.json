@@ -1,0 +1,42 @@
+{
+  "case": "A.person.rest.groupby.guest",
+  "caller": "guest (Guest)",
+  "title": "REST group-by",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.groupby",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "[2]",
+  "request": {
+    "method": "GET",
+    "route": "/rest/people/groupBy?group_by=%5B%7B%22jobTitle%22%3Atrue%7D%5D&limit=2"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": [
+      {
+        "groupByDimensionValues": [
+          "Pension scheme manager"
+        ]
+      },
+      {
+        "groupByDimensionValues": [
+          "Merchant navy officer"
+        ]
+      }
+    ]
+  }
+}

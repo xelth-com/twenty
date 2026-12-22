@@ -1,0 +1,115 @@
+{
+  "case": "S.calendarEvent.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEvents:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/calendarEvents?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "calendarEvents": [
+          {
+            "id": "20202020-0001-4e7c-8001-123456789cde",
+            "endsAt": "2026-06-25T16:30:00.000Z",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'standup':2 'team':1",
+            "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+            "isCanceled": false,
+            "isFullDay": false,
+            "startsAt": "2026-06-25T16:00:00.000Z",
+            "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+            "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+            "description": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+            "location": "Zoom",
+            "iCalUid": "event1@calendar.twentycrm.com",
+            "conferenceSolution": "Zoom",
+            "conferenceLink": {
+              "primaryLinkLabel": "https://zoom.com/j/3965179724",
+              "primaryLinkUrl": "https://zoom.com/j/3965179724",
+              "secondaryLinks": []
+            }
+          },
+          {
+            "id": "20202020-0002-4e7c-8001-123456789cde",
+            "endsAt": "2027-01-08T16:45:00.000Z",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'client':1 'presentation':2",
+            "title": "Client Presentation",
+            "isCanceled": false,
+            "isFullDay": false,
+            "startsAt": "2027-01-08T15:45:00.000Z",
+            "externalCreatedAt": "2027-01-02T01:07:20.233Z",
+            "externalUpdatedAt": "2027-01-07T16:25:54.003Z",
+            "description": "Present project progress and next steps to client stakeholders.",
+            "location": "Conference Room B",
+            "iCalUid": "event2@calendar.twentycrm.com",
+            "conferenceSolution": "Google Meet",
+            "conferenceLink": {
+              "primaryLinkLabel": "https://googlemeet.com/j/1878122656",
+              "primaryLinkUrl": "https://googlemeet.com/j/1878122656",
+              "secondaryLinks": []
+            }
+          }
+        ]
+      },
+      "totalCount": 800,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

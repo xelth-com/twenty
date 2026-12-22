@@ -1,0 +1,39 @@
+{
+  "case": "S.callTarget.write.update.admin",
+  "caller": "admin (Admin)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callTarget",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCallTarget:{id:\"8c8ad1ce-97a7-4c38-87f..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCallTarget(id:\"8c8ad1ce-97a7-4c38-87fd-3f1fc64f6db9\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCallTarget": {
+          "id": "8c8ad1ce-97a7-4c38-87fd-3f1fc64f6db9"
+        }
+      }
+    }
+  }
+}

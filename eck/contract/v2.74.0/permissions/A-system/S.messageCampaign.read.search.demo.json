@@ -1,0 +1,68 @@
+{
+  "case": "S.messageCampaign.read.search.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"messageCampaign\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "037a14f0-08a1-449e-a4c8-cbf8afa7a281",
+                "objectNameSingular": "messageCampaign",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "88abf9f5-feda-4113-b24a-deddade728e0",
+                "objectNameSingular": "messageCampaign",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "8e749407-6521-4b6f-a049-34251b305927",
+                "objectNameSingular": "messageCampaign",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "97d9b723-2cf4-43c1-9548-8a7ffb54ade7",
+                "objectNameSingular": "messageCampaign",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

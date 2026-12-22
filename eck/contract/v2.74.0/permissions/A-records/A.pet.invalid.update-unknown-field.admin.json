@@ -1,0 +1,47 @@
+{
+  "case": "A.pet.invalid.update-unknown-field.admin",
+  "caller": "admin (Admin)",
+  "title": "update one naming a field the object does not have",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "invalid.update-unknown-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Object pet doesn't have any \"zzUnknown\" field.",
+    "userMessage": "An error occurred.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePet:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePet(id:\"b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1\", data:{zzUnknown:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePet": null
+      },
+      "errors": [
+        {
+          "message": "Object pet doesn't have any \"zzUnknown\" field.",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

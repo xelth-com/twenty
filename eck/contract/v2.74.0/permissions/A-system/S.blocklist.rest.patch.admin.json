@@ -1,0 +1,40 @@
+{
+  "case": "S.blocklist.rest.patch.admin",
+  "caller": "admin (Admin)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/blocklists/94507a86-2ded-4ee3-ab54-2747d83e7621",
+    "body": {
+      "handle": "wp067a-r-admin@example.invalid"
+    }
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

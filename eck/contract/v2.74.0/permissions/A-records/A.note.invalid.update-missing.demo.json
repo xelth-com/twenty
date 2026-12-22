@@ -1,0 +1,47 @@
+{
+  "case": "A.note.invalid.update-missing.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one with a valid id no row has",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "invalid.update-missing",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Record not found",
+    "userMessage": "This record does not exist or has been deleted.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateNote:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNote(id:\"b9ae7672-aa2f-44a0-be23-5f6efc93484e\", data:{title:\"WP067A upd-demo\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNote": null
+      },
+      "errors": [
+        {
+          "message": "Record not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "This record does not exist or has been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

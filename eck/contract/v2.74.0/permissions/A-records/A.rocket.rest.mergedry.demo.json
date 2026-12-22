@@ -1,0 +1,46 @@
+{
+  "case": "A.rocket.rest.mergedry.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST merge, dryRun true",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.mergedry",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets/merge",
+    "body": {
+      "ids": [
+        "ab5f7e1c-a2b5-4488-aa89-dd1982ffba60",
+        "85f28737-4c2c-4054-842e-ee4e229d9160"
+      ],
+      "conflictPriorityIndex": 0,
+      "dryRun": true
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

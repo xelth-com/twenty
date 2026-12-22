@@ -1,0 +1,61 @@
+{
+  "case": "F.person.jobTitle.read.via-relation.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the field read through company.people",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "read.via-relation",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:-, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:1, filter:{id:{eq:\"4f58f6a3-b7fa-4191-9c70-0dcb53ff44be\"}}) { edges { node { id people { edges { node { id jobTitle } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "edges": [
+            {
+              "node": {
+                "id": "4f58f6a3-b7fa-4191-9c70-0dcb53ff44be",
+                "people": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "7086ba07-785a-4a8b-b4b0-11b062016bf9",
+                        "jobTitle": "WP067A jt"
+                      }
+                    },
+                    {
+                      "node": {
+                        "id": "2873c575-fd95-4536-b9a2-9490999de742",
+                        "jobTitle": "WP067A jt"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

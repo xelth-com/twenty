@@ -1,0 +1,49 @@
+{
+  "case": "F.company.linkedinLink.read.via-relation-control.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "person.company without the field (control)",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.via-relation-control",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:-, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:1, filter:{id:{eq:\"7086ba07-785a-4a8b-b4b0-11b062016bf9\"}}) { edges { node { id company { id name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "7086ba07-785a-4a8b-b4b0-11b062016bf9",
+                "company": {
+                  "id": "4f58f6a3-b7fa-4191-9c70-0dcb53ff44be",
+                  "name": "WP067A fc"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

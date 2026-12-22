@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.read.via-relation-select.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the field read through the to-one relation person.company",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.via-relation-select",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{people:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:1, filter:{id:{eq:\"7086ba07-785a-4a8b-b4b0-11b062016bf9\"}}) { edges { node { id company { id name linkedinLink { primaryLinkUrl } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

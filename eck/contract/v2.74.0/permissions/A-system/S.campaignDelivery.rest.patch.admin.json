@@ -1,0 +1,41 @@
+{
+  "case": "S.campaignDelivery.rest.patch.admin",
+  "caller": "admin (Admin)",
+  "title": "REST update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "campaignDelivery",
+    "op": "rest.patch",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/campaignDeliveries/8470973c-8af8-4829-9f31-0308dc4d3071",
+    "body": {
+      "recipientEmail": "WP067A upd-r-admin"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"campaignDelivery\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "case": "S.calendarEvent.rest.post.guest",
+  "caller": "guest (Guest)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"Error\", messages:[1], code:\"RLS_VALIDATION_FAILED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/calendarEvents",
+    "body": {
+      "title": "WP067A sys"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "Error",
+      "messages": [
+        "Record does not satisfy row-level security constraints of your current role"
+      ],
+      "code": "RLS_VALIDATION_FAILED"
+    }
+  }
+}

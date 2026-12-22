@@ -323,7 +323,21 @@ impl GroupByPlan {
 
     /// The stored keys the one read must project for the grouping and the aggregates: every dimension's and every aggregate's.
     pub fn stored_keys(&self) -> Vec<String> {
-        let mut keys: Vec<String> = self.dimensions.iter().map(|d| d.key.clone()).collect();
+        let mut keys = self.measured_keys();
+        keys.extend(self.grouped_keys());
+        keys.sort();
+        keys.dedup();
+        keys
+    }
+
+    /// The stored key of every dimension.
+    pub fn grouped_keys(&self) -> Vec<String> {
+        self.dimensions.iter().map(|d| d.key.clone()).collect()
+    }
+
+    /// The stored keys the aggregates read.
+    pub fn measured_keys(&self) -> Vec<String> {
+        let mut keys = Vec::new();
         for (_, metric) in self.metrics() {
             keys.extend(metric.keys());
         }

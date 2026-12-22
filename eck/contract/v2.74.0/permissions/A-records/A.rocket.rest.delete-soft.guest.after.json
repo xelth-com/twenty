@@ -1,0 +1,48 @@
+{
+  "case": "A.rocket.rest.delete-soft.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "rocket",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{rockets:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rockets(first:10, filter:{id:{in:[\"fc3ecc5e-97c0-4a32-932f-fc183ea4fb23\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rockets": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "fc3ecc5e-97c0-4a32-932f-fc183ea4fb23",
+                "deletedAt": null,
+                "name": "WP067A rocket"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

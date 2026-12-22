@@ -1,0 +1,38 @@
+{
+  "case": "A.rocket.rest.groupby.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST group-by",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.groupby",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/rockets/groupBy?group_by=%5B%7B%22name%22%3Atrue%7D%5D&limit=2"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

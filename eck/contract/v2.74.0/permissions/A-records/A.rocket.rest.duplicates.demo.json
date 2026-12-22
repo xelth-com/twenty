@@ -1,0 +1,43 @@
+{
+  "case": "A.rocket.rest.duplicates.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST find duplicates of an id",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.duplicates",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/rockets/duplicates",
+    "body": {
+      "ids": [
+        "ab5f7e1c-a2b5-4488-aa89-dd1982ffba60"
+      ]
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

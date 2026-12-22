@@ -1,0 +1,47 @@
+{
+  "case": "S.messageThread.write.restore.guest",
+  "caller": "guest (Guest)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageThread\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreMessageThread:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageThread(id:\"aba6c90b-2e1f-4f4d-88f8-88c83af69ac2\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageThread": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageThread\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

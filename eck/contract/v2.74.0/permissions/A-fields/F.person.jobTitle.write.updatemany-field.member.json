@@ -1,0 +1,41 @@
+{
+  "case": "F.person.jobTitle.write.updatemany-field.member",
+  "caller": "member (Member)",
+  "title": "update many, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.updatemany-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePeople(data:{jobTitle:\"upd3\"}, filter:{id:{in:[\"d3b0bf50-d9cf-4f86-b2e6-56cc4fc934d1\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePeople": [
+          {
+            "id": "d3b0bf50-d9cf-4f86-b2e6-56cc4fc934d1"
+          }
+        ]
+      }
+    }
+  }
+}

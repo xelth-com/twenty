@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreCompanies(filter:{id:{in:[\"f66cc230-3ee6-42f7-b665-cbdc557a7bb5\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreCompanies": [
+          {
+            "id": "f66cc230-3ee6-42f7-b665-cbdc557a7bb5",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

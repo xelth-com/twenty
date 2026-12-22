@@ -1,0 +1,53 @@
+{
+  "case": "F.person.jobTitle.read.filter.admin",
+  "caller": "admin (Admin)",
+  "title": "find-many filtered by the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "read.filter",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, filter:{jobTitle:{eq:\"WP067A jt\"}}) { totalCount edges { node { id jobTitle } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "44f1f195-1654-4cd2-a8b7-5d7f0e73764f",
+                "jobTitle": "WP067A jt"
+              }
+            },
+            {
+              "node": {
+                "id": "d3caaa3a-e27f-438a-947d-682ccd9b71fa",
+                "jobTitle": "WP067A jt"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "S.calendarEventTarget.write.update.guest",
+  "caller": "guest (Guest)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "RECORD_NOT_EDITABLE",
+    "message": "Record is not editable",
+    "userMessage": "You do not have permission to change this record.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateCalendarEventTarget:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCalendarEventTarget(id:\"ce10b0f8-a9b9-4673-b3d2-b5cb033ed635\", data:{}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCalendarEventTarget": null
+      },
+      "errors": [
+        {
+          "message": "Record is not editable",
+          "extensions": {
+            "subCode": "RECORD_NOT_EDITABLE",
+            "userFriendlyMessage": "You do not have permission to change this record.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

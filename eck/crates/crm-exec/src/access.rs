@@ -292,10 +292,10 @@ impl Executor<'_> {
         )
     }
 
-    /// The access of a group-by (WP-070 decision 11): `OpKind::Aggregate` whether or not it selects edges. Named: the grouped key,
-    /// the aggregated fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
-    /// recorded refusal names the field; the `id` tie-break is ours and counts as an ordering, as in the list). Filtered: the
-    /// filter's. The target of a grouped join column is read only to check that its records exist - and what a caller may learn of them
+    /// The access of a group-by (WP-070 decision 11): `OpKind::Aggregate` whether or not it selects edges. Named: the
+    /// aggregated fields, the fields of the nodes and - edges being selected - the client's keys of `orderByForRecords` (the
+    /// recorded refusal names the field; the `id` tie-break is ours and counts as an ordering, as in the list). Not named: the
+    /// grouped key and the filter's (v2.74.0). The target of a grouped join column is read only to check that its records exist - and what a caller may learn of them
     /// is asked, as a read of the target's object of its own ([`Executor::require_target_readable`], stage 1b item 11), not listed as
     /// pointed at: grouping reveals which targets exist.
     pub(crate) fn group_access(
@@ -310,9 +310,11 @@ impl Executor<'_> {
             Some(node) => self.node_fields(node, &mut related)?,
             None => Used::default(),
         };
-        for key in plan.stored_keys() {
+        for key in plan.measured_keys() {
             used.key(object, &key)?;
         }
+        let mut unnamed = plan.grouped_keys();
+        unnamed.extend_from_slice(filter_fields);
         let (client, tie_break) = plan
             .records_order
             .split_at(plan.client_keys.min(plan.records_order.len()));
@@ -330,7 +332,7 @@ impl Executor<'_> {
             used,
             related,
             filter_value,
-            filter_fields,
+            &unnamed,
             tie_break,
         )
     }

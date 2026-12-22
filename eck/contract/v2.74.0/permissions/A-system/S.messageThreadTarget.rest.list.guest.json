@@ -1,0 +1,95 @@
+{
+  "case": "S.messageThreadTarget.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageThreadTargets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageThreadTargets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageThreadTargets": [
+          {
+            "id": "0418534c-c935-4529-938e-cda522d98c65",
+            "createdAt": "2026-12-22T20:32:22.337Z",
+            "updatedAt": "2026-12-22T20:32:22.337Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+              "name": "Jony Ive",
+              "context": {}
+            },
+            "position": -6,
+            "searchVector": "'-938':5 '0418534c':2 '0418534c-c935':1 '4529':4 'c935':3 'cda522d98c65':8 'e':7 'e-cda522d98c65':6",
+            "isAutomaticallyAssigned": false,
+            "isManuallyAssigned": true,
+            "targetCompanyId": null,
+            "messageThreadId": null,
+            "targetPersonId": null,
+            "targetOpportunityId": null
+          },
+          {
+            "id": "20202020-0001-4e7c-8001-cafe56789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0001':2 '-4e7':3 '-8001':5 '20202020':1 'c':4 'cafe56789abc':6",
+            "isAutomaticallyAssigned": true,
+            "isManuallyAssigned": false,
+            "targetCompanyId": null,
+            "messageThreadId": "20202020-0001-4e7c-8001-123456789def",
+            "targetPersonId": "20202020-b305-41e7-8c72-ba44072a4c58",
+            "targetOpportunityId": null
+          }
+        ]
+      },
+      "totalCount": 3652,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

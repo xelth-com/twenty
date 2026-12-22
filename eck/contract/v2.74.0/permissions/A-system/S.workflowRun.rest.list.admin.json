@@ -1,0 +1,1105 @@
+{
+  "case": "S.workflowRun.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workflowRuns:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/workflowRuns?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "workflowRuns": [
+          {
+            "id": "03148801-88e8-4812-881d-7f62997a3252",
+            "updatedAt": "2026-12-22T19:37:30.545Z",
+            "deletedAt": null,
+            "createdAt": "2026-12-22T19:37:29.418Z",
+            "name": "#1 - Create company when adding a new person",
+            "enqueuedAt": "2026-12-22T19:37:29.413Z",
+            "startedAt": "2026-12-22T19:37:29.807Z",
+            "endedAt": "2026-12-22T19:37:30.532Z",
+            "createdBy": {
+              "source": "WORKFLOW",
+              "workspaceMemberId": null,
+              "name": "Create company when adding a new person",
+              "context": {
+                "workflowId": "3b53a227-5094-5eef-a0d8-4dadd513e6c4",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+              }
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "state": {
+              "flow": {
+                "steps": [
+                  {
+                    "id": "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca",
+                    "name": "Is this a personal email?",
+                    "type": "CODE",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "code": "const psl = require('psl');\n\nconst PERSONAL_EMAIL_DOMAINS = new Set([\n  'aol.com',\n  'att.net',\n  'btinternet.com',\n  'comcast.net',\n  'fastmail.com',\n  'free.fr',\n  'gmx.com',\n  'gmx.de',\n  'googlemail.com',\n  'hotmail.com',\n  'hotmail.fr',\n  'icloud.com',\n  'laposte.net',\n  'live.com',\n  'mac.com',\n  'mail.com',\n  'me.com',\n  'msn.com',\n  'orange.fr',\n  'outlook.com',\n  'outlook.fr',\n  'pm.me',\n  'proton.me',\n  'protonmail.com',\n  'sfr.fr',\n  'verizon.net',\n  'wanadoo.fr',\n  'yahoo.co.jp',\n  'yahoo.co.uk',\n  'yahoo.com',\n  'yandex.com',\n  'yandex.ru',\n  'zoho.com',\n  'gmail.com',\n]);\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.primaryEmail === 'string'\n      ? params.primaryEmail.trim().toLowerCase()\n      : '';\n\n  if (!email || !email.includes('@')) {\n    return { isPersonal: true };\n  }\n\n  const host = email.split('@')[1] ?? '';\n  const registrableDomain = host ? (psl.get(host) ?? '') : '';\n\n  return {\n    isPersonal:\n      !registrableDomain ||\n      PERSONAL_EMAIL_DOMAINS.has(host) ||\n      PERSONAL_EMAIL_DOMAINS.has(registrableDomain),\n  };\n};",
+                        "logicFunctionInput": {
+                          "primaryEmail": "{{trigger.properties.after.emails.primaryEmail}}"
+                        }
+                      },
+                      "outputSchema": {
+                        "isPersonal": {
+                          "type": "boolean",
+                          "label": "isPersonal",
+                          "value": true,
+                          "isLeaf": true
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "01f3db05-aae5-4e4b-b361-96684f09c704"
+                    ]
+                  },
+                  {
+                    "id": "01f3db05-aae5-4e4b-b361-96684f09c704",
+                    "name": "If business email",
+                    "type": "FILTER",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "stepFilters": [
+                          {
+                            "id": "0e595385-9e18-4869-abfd-cf72952b124c",
+                            "type": "boolean",
+                            "value": "false",
+                            "operand": "IS",
+                            "isFullRecord": false,
+                            "stepOutputKey": "{{c30d7cbe-00e0-4966-bc1a-99b0a11a2cca.isPersonal}}",
+                            "stepFilterGroupId": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+                            "positionInStepFilterGroup": 0
+                          }
+                        ],
+                        "stepFilterGroups": [
+                          {
+                            "id": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+                            "logicalOperator": "AND"
+                          }
+                        ]
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "1b01193b-8300-4d79-940b-44464bf45505"
+                    ]
+                  },
+                  {
+                    "id": "1b01193b-8300-4d79-940b-44464bf45505",
+                    "name": "Extract domain from email",
+                    "type": "CODE",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "code": "const psl = require('psl');\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.email === 'string' ? params.email.trim().toLowerCase() : '';\n  const host = email.split('@')[1] ?? '';\n  const domain = host ? (psl.get(host) ?? host) : '';\n\n  return {\n    url: domain ? `https://${domain}` : '',\n    domain,\n  };\n};",
+                        "logicFunctionInput": {
+                          "email": "{{trigger.properties.after.emails.primaryEmail}}"
+                        }
+                      },
+                      "outputSchema": {
+                        "url": {
+                          "icon": "IconVariable",
+                          "type": "string",
+                          "label": "url",
+                          "value": "https://twenty.com",
+                          "isLeaf": true
+                        },
+                        "domain": {
+                          "icon": "IconVariable",
+                          "type": "string",
+                          "label": "domain",
+                          "value": "twenty.com",
+                          "isLeaf": true
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "becb3acf-79bb-4672-8a42-3696e94957b5"
+                    ]
+                  },
+                  {
+                    "id": "becb3acf-79bb-4672-8a42-3696e94957b5",
+                    "name": "Search Company",
+                    "type": "FIND_RECORDS",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "limit": 25,
+                        "filter": {
+                          "recordFilters": [
+                            {
+                              "id": "a9b917a0-5c4c-4e8f-bf91-160d0b888693",
+                              "value": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+                              "operand": "CONTAINS",
+                              "subFieldName": "primaryLinkUrl",
+                              "fieldMetadataId": "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3",
+                              "recordFilterGroupId": "194e151c-cf46-4e8f-a48b-649c36082dfa"
+                            }
+                          ],
+                          "recordFilterGroups": [
+                            {
+                              "id": "194e151c-cf46-4e8f-a48b-649c36082dfa",
+                              "logicalOperator": "AND"
+                            }
+                          ]
+                        },
+                        "objectName": "company"
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b"
+                    ]
+                  },
+                  {
+                    "id": "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b",
+                    "name": "Find exact company match",
+                    "type": "CODE",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "code": "const psl = require('psl');\n\nconst normalizeHost = (value) => {\n  if (typeof value !== 'string') {\n    return '';\n  }\n\n  return value\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split('/')[0]\n    .split('?')[0]\n    .split('#')[0]\n    .split(':')[0];\n};\n\nconst getRegistrableDomain = (value) => {\n  const host = normalizeHost(value);\n\n  if (!host) {\n    return '';\n  }\n\n  return psl.get(host) ?? host;\n};\n\nexport const main = async (params) => {\n  const domain = getRegistrableDomain(params?.domain);\n  const companies = Array.isArray(params?.companies) ? params.companies : [];\n\n  const matchingCompany = companies.find((company) => {\n    const companyDomain = getRegistrableDomain(\n      company?.domainName?.primaryLinkUrl,\n    );\n\n    return companyDomain !== '' && companyDomain === domain;\n  });\n\n  const companyId =\n    typeof matchingCompany?.id === 'string' ? matchingCompany.id : '';\n\n  return {\n    companyId,\n    hasMatch: companyId !== '',\n  };\n};",
+                        "logicFunctionInput": {
+                          "domain": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+                          "companies": "{{becb3acf-79bb-4672-8a42-3696e94957b5.all}}"
+                        }
+                      },
+                      "outputSchema": {
+                        "hasMatch": {
+                          "type": "boolean",
+                          "label": "hasMatch",
+                          "value": true,
+                          "isLeaf": true
+                        },
+                        "companyId": {
+                          "type": "string",
+                          "label": "companyId",
+                          "value": "00000000-0000-0000-0000-000000000000",
+                          "isLeaf": true
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "0c99a900-656a-40e8-977e-5a7357be33b9"
+                    ]
+                  },
+                  {
+                    "id": "0c99a900-656a-40e8-977e-5a7357be33b9",
+                    "name": "If a company already exists",
+                    "type": "IF_ELSE",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "branches": [
+                          {
+                            "id": "1344c151-15ff-40e2-a1a3-925fabaf5b1c",
+                            "nextStepIds": [
+                              "ffdd4271-75d4-4805-b1f8-2167a113c3b2"
+                            ],
+                            "filterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5"
+                          },
+                          {
+                            "id": "fe6dd152-1103-4324-af51-3ff994d1f8a7",
+                            "nextStepIds": [
+                              "ddafb9db-a94f-40b9-a5c9-becce857edf7"
+                            ]
+                          }
+                        ],
+                        "stepFilters": [
+                          {
+                            "id": "290cc6a3-08fd-4be5-b42e-966d0bb90ff7",
+                            "type": "boolean",
+                            "value": "true",
+                            "operand": "IS",
+                            "isFullRecord": false,
+                            "stepOutputKey": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.hasMatch}}",
+                            "stepFilterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+                            "positionInStepFilterGroup": 0
+                          }
+                        ],
+                        "stepFilterGroups": [
+                          {
+                            "id": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+                            "logicalOperator": "AND"
+                          }
+                        ]
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "ffdd4271-75d4-4805-b1f8-2167a113c3b2",
+                    "name": "Attach person to existing company",
+                    "type": "UPDATE_RECORD",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "objectName": "person",
+                        "objectRecord": {
+                          "companyId": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.companyId}}"
+                        },
+                        "fieldsToUpdate": [
+                          "companyId"
+                        ],
+                        "objectRecordId": "{{trigger.properties.after.id}}"
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "ddafb9db-a94f-40b9-a5c9-becce857edf7",
+                    "name": "Create a new company",
+                    "type": "CREATE_RECORD",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "objectName": "company",
+                        "objectRecord": {
+                          "name": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+                          "domainName": {
+                            "primaryLinkUrl": "{{1b01193b-8300-4d79-940b-44464bf45505.url}}",
+                            "primaryLinkLabel": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}"
+                          }
+                        }
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": [
+                      "d5d5d6e1-391f-4142-83c1-670f7087f079"
+                    ]
+                  },
+                  {
+                    "id": "d5d5d6e1-391f-4142-83c1-670f7087f079",
+                    "name": "Attach person to this company",
+                    "type": "UPDATE_RECORD",
+                    "valid": false,
+                    "settings": {
+                      "input": {
+                        "objectName": "person",
+                        "objectRecord": {
+                          "companyId": "{{ddafb9db-a94f-40b9-a5c9-becce857edf7.id}}"
+                        },
+                        "fieldsToUpdate": [
+                          "companyId"
+                        ],
+                        "objectRecordId": "{{trigger.properties.after.id}}"
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                ],
+                "trigger": {
+                  "name": "Record is created or updated",
+                  "type": "DATABASE_EVENT",
+                  "settings": {
+                    "fields": [
+                      "emails"
+                    ],
+                    "filter": {
+                      "stepFilters": [
+                        {
+                          "id": "3e8b2a4c-7c5f-4d9b-8a23-6b4c5d7e9f01",
+                          "type": "ACTOR",
+                          "value": "[\"EMAIL\"]",
+                          "operand": "IS_NOT",
+                          "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+                          "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                          "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+                          "positionInStepFilterGroup": 0,
+                          "compositeFieldSubFieldName": "source"
+                        },
+                        {
+                          "id": "4f9c3b5d-8d6a-4e0c-9b34-7c5d6e8f0a12",
+                          "type": "ACTOR",
+                          "value": "[\"CALENDAR\"]",
+                          "operand": "IS_NOT",
+                          "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+                          "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                          "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+                          "positionInStepFilterGroup": 1,
+                          "compositeFieldSubFieldName": "source"
+                        }
+                      ],
+                      "stepFilterGroups": [
+                        {
+                          "id": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+                          "logicalOperator": "AND"
+                        }
+                      ]
+                    },
+                    "eventName": "person.upserted",
+                    "outputSchema": {
+                      "fields": {
+                        "properties.after.id": {
+                          "icon": "Icon123",
+                          "type": "UUID",
+                          "label": "ID",
+                          "value": "123e4567-e89b-12d3-a456-426614174000",
+                          "isLeaf": true,
+                          "fieldMetadataId": "f749cf7e-bc71-44fb-a4b7-b514d3c10a8d"
+                        },
+                        "properties.after.name": {
+                          "icon": "IconUser",
+                          "type": "FULL_NAME",
+                          "label": "Name",
+                          "value": {
+                            "lastName": {
+                              "type": "TEXT",
+                              "label": "Last Name",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+                              "isCompositeSubField": true
+                            },
+                            "firstName": {
+                              "type": "TEXT",
+                              "label": "First Name",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c"
+                        },
+                        "properties.after.intro": {
+                          "icon": "IconNote",
+                          "type": "TEXT",
+                          "label": "Intro",
+                          "value": "My text",
+                          "isLeaf": true,
+                          "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd"
+                        },
+                        "properties.after.emails": {
+                          "icon": "IconMail",
+                          "type": "EMAILS",
+                          "label": "Emails",
+                          "value": {
+                            "primaryEmail": {
+                              "type": "TEXT",
+                              "label": "Primary Email",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+                              "isCompositeSubField": true
+                            },
+                            "additionalEmails": {
+                              "type": "RAW_JSON",
+                              "label": "Additional Emails",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f"
+                        },
+                        "properties.after.phones": {
+                          "icon": "IconPhone",
+                          "type": "PHONES",
+                          "label": "Phones",
+                          "value": {
+                            "additionalPhones": {
+                              "type": "RAW_JSON",
+                              "label": "Additional Phones",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneNumber": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Number",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneCallingCode": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Calling Code",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneCountryCode": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Country Code",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532"
+                        },
+                        "properties.after.jobTitle": {
+                          "icon": "IconBriefcase",
+                          "type": "TEXT",
+                          "label": "Job Title",
+                          "value": "My text",
+                          "isLeaf": true,
+                          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb"
+                        },
+                        "properties.after.whatsapp": {
+                          "icon": "IconBrandWhatsapp",
+                          "type": "PHONES",
+                          "label": "Whatsapp",
+                          "value": {
+                            "additionalPhones": {
+                              "type": "RAW_JSON",
+                              "label": "Additional Phones",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneNumber": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Number",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneCallingCode": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Calling Code",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+                              "isCompositeSubField": true
+                            },
+                            "primaryPhoneCountryCode": {
+                              "type": "TEXT",
+                              "label": "Primary Phone Country Code",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736"
+                        },
+                        "properties.after.avatarUrl": {
+                          "icon": "IconFileUpload",
+                          "type": "TEXT",
+                          "label": "Avatar",
+                          "value": "My text",
+                          "isLeaf": true,
+                          "fieldMetadataId": "97b973b2-d6c8-406e-8d0d-a350afdc6cbd"
+                        },
+                        "properties.after.companyId": {
+                          "icon": "IconBuildingSkyscraper",
+                          "type": "UUID",
+                          "label": "Company Id",
+                          "value": "123e4567-e89b-12d3-a456-426614174000",
+                          "isLeaf": true,
+                          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31"
+                        },
+                        "properties.after.createdAt": {
+                          "icon": "IconCalendar",
+                          "type": "DATE_TIME",
+                          "label": "Creation date",
+                          "value": "01/23/2025 15:16",
+                          "isLeaf": true,
+                          "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075"
+                        },
+                        "properties.after.createdBy": {
+                          "icon": "IconCreativeCommonsSa",
+                          "type": "ACTOR",
+                          "label": "Created by",
+                          "value": {
+                            "name": {
+                              "type": "TEXT",
+                              "label": "Name",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                              "isCompositeSubField": true
+                            },
+                            "source": {
+                              "type": "SELECT",
+                              "label": "Source",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                              "isCompositeSubField": true
+                            },
+                            "context": {
+                              "type": "RAW_JSON",
+                              "label": "Context",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                              "isCompositeSubField": true
+                            },
+                            "workspaceMemberId": {
+                              "type": "UUID",
+                              "label": "Workspace Member Id",
+                              "value": "123e4567-e89b-12d3-a456-426614174000",
+                              "isLeaf": true,
+                              "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "e24b5309-fc7c-4cc7-a69d-d3fb184163cd"
+                        },
+                        "properties.after.deletedAt": {
+                          "icon": "IconCalendarMinus",
+                          "type": "DATE_TIME",
+                          "label": "Deleted at",
+                          "value": "01/23/2025 15:16",
+                          "isLeaf": true,
+                          "fieldMetadataId": "f5a83432-2041-4bd2-ab5d-109569f83961"
+                        },
+                        "properties.after.updatedAt": {
+                          "icon": "IconCalendarClock",
+                          "type": "DATE_TIME",
+                          "label": "Last update",
+                          "value": "01/23/2025 15:16",
+                          "isLeaf": true,
+                          "fieldMetadataId": "bd44aaf6-8733-4d93-9fb4-23a2ef8f8ac0"
+                        },
+                        "properties.after.updatedBy": {
+                          "icon": "IconUserCircle",
+                          "type": "ACTOR",
+                          "label": "Updated by",
+                          "value": {
+                            "name": {
+                              "type": "TEXT",
+                              "label": "Name",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "29c55013-285f-4b96-bbf6-53c514271da3",
+                              "isCompositeSubField": true
+                            },
+                            "source": {
+                              "type": "SELECT",
+                              "label": "Source",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "29c55013-285f-4b96-bbf6-53c514271da3",
+                              "isCompositeSubField": true
+                            },
+                            "context": {
+                              "type": "RAW_JSON",
+                              "label": "Context",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "29c55013-285f-4b96-bbf6-53c514271da3",
+                              "isCompositeSubField": true
+                            },
+                            "workspaceMemberId": {
+                              "type": "UUID",
+                              "label": "Workspace Member Id",
+                              "value": "123e4567-e89b-12d3-a456-426614174000",
+                              "isLeaf": true,
+                              "fieldMetadataId": "29c55013-285f-4b96-bbf6-53c514271da3",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "29c55013-285f-4b96-bbf6-53c514271da3"
+                        },
+                        "properties.after.avatarFile": {
+                          "icon": "IconFileUpload",
+                          "type": "FILES",
+                          "label": "Avatar File",
+                          "value": null,
+                          "isLeaf": true,
+                          "fieldMetadataId": "d3f728b1-b78c-4015-b2ac-2834e5c95118"
+                        },
+                        "properties.after.linkedinLink": {
+                          "icon": "IconBrandLinkedin",
+                          "type": "LINKS",
+                          "label": "Linkedin",
+                          "value": {
+                            "primaryLinkUrl": {
+                              "type": "TEXT",
+                              "label": "Primary Link Url",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+                              "isCompositeSubField": true
+                            },
+                            "secondaryLinks": {
+                              "type": "RAW_JSON",
+                              "label": "Secondary Links",
+                              "value": null,
+                              "isLeaf": true,
+                              "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+                              "isCompositeSubField": true
+                            },
+                            "primaryLinkLabel": {
+                              "type": "TEXT",
+                              "label": "Primary Link Label",
+                              "value": "My text",
+                              "isLeaf": true,
+                              "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+                              "isCompositeSubField": true
+                            }
+                          },
+                          "isLeaf": false,
+                          "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37"
+                        },
+                        "properties.after.workPreference": {
+                          "icon": "IconHome",
+                          "type": "MULTI_SELECT",
+                          "label": "Work Preference",
+                          "value": null,
+                          "isLeaf": true,
+                          "fieldMetadataId": "3540ceb2-1a2e-4b04-9b98-24df8911fc4e"
+                        },
+                        "properties.after.performanceRating": {
+                          "icon": "IconStars",
+                          "type": "RATING",
+                          "label": "Performance Rating",
+                          "value": null,
+                          "isLeaf": true,
+                          "fieldMetadataId": "9c175578-0a9f-4908-9cdf-79b2c9cda282"
+                        }
+                      },
+                      "object": {
+                        "icon": "IconUser",
+                        "label": "Person",
+                        "value": "A person",
+                        "isLeaf": true,
+                        "fieldIdName": "properties.after.id",
+                        "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2"
+                      },
+                      "_outputSchemaType": "RECORD"
+                    }
+                  },
+                  "nextStepIds": [
+                    "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca"
+                  ]
+                }
+              },
+              "stepInfos": {
+                "trigger": {
+                  "result": {
+                    "actor": {
+                      "source": "MANUAL",
+                      "context": {}
+                    },
+                    "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+                    "eventId": "25a9879e-5540-4108-b28e-4348fa6500b3",
+                    "recordId": "a04dcf63-983e-41d3-9f68-8b07811f9974",
+                    "properties": {
+                      "diff": {
+                        "id": {
+                          "after": "a04dcf63-983e-41d3-9f68-8b07811f9974"
+                        },
+                        "name": {
+                          "after": {
+                            "lastName": "row",
+                            "firstName": "WP067A"
+                          }
+                        },
+                        "intro": {
+                          "after": ""
+                        },
+                        "emails": {
+                          "after": {
+                            "categories": null,
+                            "primaryEmail": "",
+                            "additionalEmails": []
+                          }
+                        },
+                        "phones": {
+                          "after": {
+                            "additionalPhones": [],
+                            "primaryPhoneNumber": "",
+                            "primaryPhoneCategory": null,
+                            "primaryPhoneCallingCode": "",
+                            "primaryPhoneCountryCode": ""
+                          }
+                        },
+                        "company": {
+                          "after": {
+                            "id": null
+                          },
+                          "before": {
+                            "id": null
+                          }
+                        },
+                        "jobTitle": {
+                          "after": ""
+                        },
+                        "position": {
+                          "after": 0
+                        },
+                        "whatsapp": {
+                          "after": {
+                            "additionalPhones": [],
+                            "primaryPhoneNumber": "",
+                            "primaryPhoneCategory": null,
+                            "primaryPhoneCallingCode": "+33",
+                            "primaryPhoneCountryCode": "FR"
+                          }
+                        },
+                        "avatarUrl": {
+                          "after": ""
+                        },
+                        "createdAt": {
+                          "after": "2026-12-22T19:37:28.668Z"
+                        },
+                        "createdBy": {
+                          "after": {
+                            "name": "Jane Austen",
+                            "source": "MANUAL",
+                            "context": {},
+                            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+                          }
+                        },
+                        "deletedAt": {
+                          "after": null
+                        },
+                        "updatedBy": {
+                          "after": {
+                            "name": "Jane Austen",
+                            "source": "MANUAL",
+                            "context": {},
+                            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+                          }
+                        },
+                        "avatarFile": {
+                          "after": null
+                        },
+                        "linkedinLink": {
+                          "after": {
+                            "primaryLinkUrl": "",
+                            "secondaryLinks": [],
+                            "primaryLinkLabel": ""
+                          }
+                        },
+                        "workPreference": {
+                          "after": []
+                        },
+                        "performanceRating": {
+                          "after": null
+                        }
+                      },
+                      "after": {
+                        "id": "a04dcf63-983e-41d3-9f68-8b07811f9974",
+                        "name": {
+                          "lastName": "row",
+                          "firstName": "WP067A"
+                        },
+                        "intro": "",
+                        "emails": {
+                          "categories": null,
+                          "primaryEmail": "",
+                          "additionalEmails": []
+                        },
+                        "phones": {
+                          "additionalPhones": [],
+                          "primaryPhoneNumber": "",
+                          "primaryPhoneCategory": null,
+                          "primaryPhoneCallingCode": "",
+                          "primaryPhoneCountryCode": ""
+                        },
+                        "jobTitle": "",
+                        "position": 0,
+                        "whatsapp": {
+                          "additionalPhones": [],
+                          "primaryPhoneNumber": "",
+                          "primaryPhoneCategory": null,
+                          "primaryPhoneCallingCode": "+33",
+                          "primaryPhoneCountryCode": "FR"
+                        },
+                        "avatarUrl": "",
+                        "companyId": null,
+                        "createdAt": "2026-12-22T19:37:28.668Z",
+                        "createdBy": {
+                          "name": "Jane Austen",
+                          "source": "MANUAL",
+                          "context": {},
+                          "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+                        },
+                        "deletedAt": null,
+                        "updatedAt": "2026-12-22T19:37:28.668Z",
+                        "updatedBy": {
+                          "name": "Jane Austen",
+                          "source": "MANUAL",
+                          "context": {},
+                          "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+                        },
+                        "avatarFile": null,
+                        "linkedinLink": {
+                          "primaryLinkUrl": "",
+                          "secondaryLinks": [],
+                          "primaryLinkLabel": ""
+                        },
+                        "searchVector": "'row':2 'wp067a':1",
+                        "workPreference": [],
+                        "performanceRating": null
+                      },
+                      "updatedFields": [
+                        "id",
+                        "createdAt",
+                        "deletedAt",
+                        "name",
+                        "emails",
+                        "linkedinLink",
+                        "jobTitle",
+                        "phones",
+                        "avatarUrl",
+                        "avatarFile",
+                        "position",
+                        "createdBy",
+                        "updatedBy",
+                        "intro",
+                        "whatsapp",
+                        "workPreference",
+                        "performanceRating",
+                        "company",
+                        "companyId"
+                      ]
+                    },
+                    "userWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+                  },
+                  "status": "SUCCESS"
+                },
+                "01f3db05-aae5-4e4b-b361-96684f09c704": {
+                  "status": "NOT_STARTED"
+                },
+                "0c99a900-656a-40e8-977e-5a7357be33b9": {
+                  "status": "NOT_STARTED"
+                },
+                "1b01193b-8300-4d79-940b-44464bf45505": {
+                  "status": "NOT_STARTED"
+                },
+                "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b": {
+                  "status": "NOT_STARTED"
+                },
+                "becb3acf-79bb-4672-8a42-3696e94957b5": {
+                  "status": "NOT_STARTED"
+                },
+                "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca": {
+                  "error": "Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.",
+                  "status": "FAILED"
+                },
+                "d5d5d6e1-391f-4142-83c1-670f7087f079": {
+                  "status": "NOT_STARTED"
+                },
+                "ddafb9db-a94f-40b9-a5c9-becce857edf7": {
+                  "status": "NOT_STARTED"
+                },
+                "ffdd4271-75d4-4805-b1f8-2167a113c3b2": {
+                  "status": "NOT_STARTED"
+                }
+              },
+              "workflowRunError": "WorkflowRun failed"
+            },
+            "stepLogs": null,
+            "coreWorkflowId": "3b53a227-5094-5eef-a0d8-4dadd513e6c4",
+            "coreWorkflowVersionId": "18ad7459-0c15-5dbe-bdb6-cd03329950e7",
+            "position": -1,
+            "searchVector": "'1':1 'a':6 'adding':5 'company':3 'create':2 'new':7 'person':8 'when':4",
+            "status": "FAILED"
+          },
+          {
+            "id": "c1720a63-562a-576c-9798-ef20916b2bf3",
+            "updatedAt": "2026-11-18T17:06:37.875Z",
+            "deletedAt": null,
+            "createdAt": "2026-11-18T17:06:37.709Z",
+            "name": "#1 - Draft renewal reminder",
+            "enqueuedAt": null,
+            "startedAt": "2026-11-18T17:06:37.738Z",
+            "endedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-1553-45c6-a028-5a9064cce07f",
+              "name": "Phil Schiler",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "state": {
+              "flow": {
+                "steps": [
+                  {
+                    "id": "57cc5818-d735-506f-a17c-b58ddb4674ff",
+                    "name": "Draft the reminder",
+                    "type": "AI_AGENT",
+                    "valid": true,
+                    "settings": {
+                      "input": {
+                        "prompt": "Draft a renewal reminder for the account and have it reviewed before it goes out.",
+                        "agentId": "a38abd85-bd80-4f28-bb20-de56159654ad",
+                        "humanInputInstructions": "Have every email reviewed before it goes out."
+                      },
+                      "outputSchema": {},
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": 0
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextStepIds": []
+                  }
+                ],
+                "trigger": {
+                  "name": "Launch manually",
+                  "type": "MANUAL",
+                  "settings": {
+                    "icon": "IconMail",
+                    "availability": {
+                      "type": "GLOBAL"
+                    },
+                    "outputSchema": {}
+                  },
+                  "nextStepIds": [
+                    "57cc5818-d735-506f-a17c-b58ddb4674ff"
+                  ]
+                }
+              },
+              "stepInfos": {
+                "trigger": {
+                  "result": {},
+                  "status": "SUCCESS"
+                },
+                "57cc5818-d735-506f-a17c-b58ddb4674ff": {
+                  "wait": {
+                    "type": "CALLBACK"
+                  },
+                  "status": "PENDING"
+                }
+              }
+            },
+            "stepLogs": null,
+            "coreWorkflowId": "9e9259d6-6528-5544-999f-326cd8981c96",
+            "coreWorkflowVersionId": "86e4cbbb-17dc-5454-b5f4-d5b54ddf7fb5",
+            "position": 0,
+            "searchVector": "'1':1 'draft':2 'reminder':4 'renewal':3",
+            "status": "RUNNING"
+          }
+        ]
+      },
+      "totalCount": 3,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

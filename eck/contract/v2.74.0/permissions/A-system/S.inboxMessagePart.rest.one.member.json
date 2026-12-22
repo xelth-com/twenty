@@ -1,0 +1,38 @@
+{
+  "case": "S.inboxMessagePart.rest.one.member",
+  "caller": "member (Member)",
+  "title": "REST one",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessagePart",
+    "op": "rest.one",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/inboxMessageParts/b4e1d2d0-617d-46d9-9baf-164c385e2f4f?depth=0"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"inboxMessagePart\" are not readable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

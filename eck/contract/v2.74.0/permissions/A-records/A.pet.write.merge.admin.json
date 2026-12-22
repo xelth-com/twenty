@@ -1,0 +1,39 @@
+{
+  "case": "A.pet.write.merge.admin",
+  "caller": "admin (Admin)",
+  "title": "merge two rows, dryRun false",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.merge",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{mergePets:{id:\"b1ca1325-877e-4d4a-b96..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergePets(ids:[\"b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1\",\"db80e148-a370-4c00-a013-43ff81d2e8a9\"], conflictPriorityIndex:0, dryRun:false) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergePets": {
+          "id": "b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1"
+        }
+      }
+    }
+  }
+}

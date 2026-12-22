@@ -1,0 +1,47 @@
+{
+  "case": "F.person.jobTitle.write.create-with-field.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create a person that sets the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.create-with-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to write field \"jobTitle\" on \"person\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createPerson:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{name:{firstName:\"WP067A-fjc-demo\",lastName:\"x\"},jobTitle:\"x\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to write field \"jobTitle\" on \"person\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "case": "S.messageThreadTarget.write.upsert.member",
+  "caller": "member (Member)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThreadTarget:{id:\"5580de4f-3e96-4b36-985..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThreadTarget(data:{id:\"5580de4f-3e96-4b36-9857-ea5db39ba260\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThreadTarget": {
+          "id": "5580de4f-3e96-4b36-9857-ea5db39ba260"
+        }
+      }
+    }
+  }
+}

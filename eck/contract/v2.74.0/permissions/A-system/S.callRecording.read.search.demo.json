@@ -1,0 +1,68 @@
+{
+  "case": "S.callRecording.read.search.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"callRecording\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "05c56965-3a3f-49bd-b17a-2e761fa103f9",
+                "objectNameSingular": "callRecording",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "5da3f9e2-b0d0-466f-a259-f41ffd64d284",
+                "objectNameSingular": "callRecording",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "98a874f5-0770-4b55-844c-fec6d2603965",
+                "objectNameSingular": "callRecording",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "a7d3f5de-29cc-4f33-8c0a-5c961c022e03",
+                "objectNameSingular": "callRecording",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

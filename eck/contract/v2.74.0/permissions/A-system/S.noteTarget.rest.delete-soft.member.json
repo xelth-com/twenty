@@ -1,0 +1,37 @@
+{
+  "case": "S.noteTarget.rest.delete-soft.member",
+  "caller": "member (Member)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 404,
+    "code": "NotFoundException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:404, error:\"NotFoundException\", messages:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/noteTargets/06402358-b741-4c13-b06e-dd71c29dda37?soft_delete=true"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 404,
+      "error": "NotFoundException",
+      "messages": [
+        "Record not found"
+      ]
+    }
+  }
+}

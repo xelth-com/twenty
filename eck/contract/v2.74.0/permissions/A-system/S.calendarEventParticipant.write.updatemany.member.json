@@ -1,0 +1,37 @@
+{
+  "case": "S.calendarEventParticipant.write.updatemany.member",
+  "caller": "member (Member)",
+  "title": "update many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCalendarEventParticipants:[]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCalendarEventParticipants(data:{handle:\"WP067A upd-member\"}, filter:{id:{in:[\"43ab8194-f93b-4fb6-9f31-406ee353625d\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCalendarEventParticipants": []
+      }
+    }
+  }
+}

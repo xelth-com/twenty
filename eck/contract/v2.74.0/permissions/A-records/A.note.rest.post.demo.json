@@ -1,0 +1,64 @@
+{
+  "case": "A.note.rest.post.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST create one",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNote:{id:\"a202577a-8fc1-4fb3-bf2..\", createdAt:\"2026-12-22T20:59:44.030Z\", updatedAt:\"2026-12-22T20:59:44.030Z\", deletedAt:null, position:-8, title:\"WP067A demo-r1\", bodyV2:{blocknote:null, markdown:\"\", tiptap:null, files:null}, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-0687-4c41-b70..\", name:\"Tim Apple\", context:{}}, searchVector:\"'demo':3 'demo-r1':2 '..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/notes",
+    "body": {
+      "title": "WP067A demo-r1"
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createNote": {
+          "id": "a202577a-8fc1-4fb3-bf2b-469f0361736c",
+          "createdAt": "2026-12-22T20:59:44.030Z",
+          "updatedAt": "2026-12-22T20:59:44.030Z",
+          "deletedAt": null,
+          "position": -8,
+          "title": "WP067A demo-r1",
+          "bodyV2": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+          },
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": "Tim Apple",
+            "context": {}
+          },
+          "searchVector": "'demo':3 'demo-r1':2 'r1':4 'wp067a':1"
+        }
+      }
+    }
+  }
+}

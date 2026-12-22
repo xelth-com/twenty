@@ -1,0 +1,153 @@
+{
+  "case": "F.company.linkedinLink.rest.order.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list ordered by the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.order",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/companies?limit=2&order_by=linkedinLink.primaryLinkUrl%5BAscNullsFirst%5D"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "companies": [
+          {
+            "id": "20202020-ad56-4879-99cf-51ae83bed363",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "name": "2020",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "2020spaces.com",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "Westford",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://linkedin.com/company/2020spaces",
+              "secondaryLinks": []
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": 314,
+            "createdBy": {
+              "source": "CALENDAR",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "CALENDAR",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "searchVector": "'2020':1 '2020spaces.com':2",
+            "accountOwnerId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          },
+          {
+            "id": "20202020-a286-45a2-a048-8a6a69fdcfe7",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "name": "[24]7.ai",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "247.ai",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "San Jose",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://linkedin.com/company/24-7-ai",
+              "secondaryLinks": []
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": 33,
+            "createdBy": {
+              "source": "WEBHOOK",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "WEBHOOK",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "searchVector": "'24':1 '247.ai':3 '7.ai':2",
+            "accountOwnerId": "20202020-1553-45c6-a028-5a9064cce07f",
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          }
+        ]
+      },
+      "totalCount": 601,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

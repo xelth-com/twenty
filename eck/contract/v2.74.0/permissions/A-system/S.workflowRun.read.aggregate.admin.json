@@ -1,0 +1,40 @@
+{
+  "case": "S.workflowRun.read.aggregate.admin",
+  "caller": "admin (Admin)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{workflowRuns:{totalCount:3, countNotEmptyId:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ workflowRuns { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "workflowRuns": {
+          "totalCount": 3,
+          "countNotEmptyId": 3
+        }
+      }
+    }
+  }
+}

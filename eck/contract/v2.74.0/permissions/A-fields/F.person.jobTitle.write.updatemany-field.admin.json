@@ -1,0 +1,41 @@
+{
+  "case": "F.person.jobTitle.write.updatemany-field.admin",
+  "caller": "admin (Admin)",
+  "title": "update many, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.updatemany-field",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePeople:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePeople(data:{jobTitle:\"upd3\"}, filter:{id:{in:[\"44f1f195-1654-4cd2-a8b7-5d7f0e73764f\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePeople": [
+          {
+            "id": "44f1f195-1654-4cd2-a8b7-5d7f0e73764f"
+          }
+        ]
+      }
+    }
+  }
+}

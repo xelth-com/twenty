@@ -1,0 +1,38 @@
+{
+  "case": "A.rocket.rest.restore.guest",
+  "caller": "guest (Guest)",
+  "title": "REST restore one",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.restore",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/rockets/fc3ecc5e-97c0-4a32-932f-fc183ea4fb23/restore"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

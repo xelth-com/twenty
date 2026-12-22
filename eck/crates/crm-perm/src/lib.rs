@@ -14,23 +14,24 @@
 //! # The rule
 //!
 //! 1. **Settings and tool flags.** The flags are the catalogue's (`getPermissionFlags`, in its order): every `settings`
-//!    flag if the role `canUpdateAllSettings`, every `tool` flag if it `canAccessAllTools`. A role that lists flags of its
-//!    own is refused (no recorded role has one).
+//!    flag if the role `canUpdateAllSettings`, every `tool` flag if it `canAccessAllTools`, and those the role lists of its own.
 //! 2. **A non-system object follows the role**: read, update, soft-delete and destroy are the role's `canRead`/`canUpdate`/
 //!    `canSoftDelete`/`canDestroy` `AllObjectRecords`, and *create follows update* (all four callers show create equal to
 //!    update, with `IS_CREATE_RECORDS_PERMISSION_ENABLED` off; with it on the rule is refused). An object permission of the
 //!    role replaces the role's values for that object, in the two shapes recorded (read only, or nothing).
 //! 3. **A system object is the table's**: `open` (everything, whatever the role), `denied` (nothing), `read-only`, or `gated`
-//!    by a permission flag of the role (all five, or the four writes only).
+//!    by a permission flag of the role (all five, or the four writes only). From v2.74.0 (`system_objects_follow_role`) a system
+//!    object follows clause 2 as well, and the table only departs from it: `denied`, a gate over what the role says, a create that
+//!    comes with a flag, and an object whose rows are read **in part** (`some`) by whoever may not read them all.
 //! 4. **Fields.** `unreadableFields` are the fields of the role's field permissions with `canReadFieldValue` false;
 //!    `uneditableFields` are the text-search vectors, the table's list for a system object, and the fields with
 //!    `canUpdateFieldValue` false - in the order of the object's fields.
 //! 5. **The objects** are the table's objects in the table's order, then the others by creation time.
 //!
-//! Refused by name: a permission-related feature flag that is on, a role with its own flags, a role with row-level
-//! permissions, a role that cannot read all records, a role whose update, soft-delete and destroy settings differ, an
-//! object permission or field permission in a shape no recorded role has, any permission on a system object, a system
-//! object the table does not know, an inactive or remote object, a gate whose two candidate causes disagree.
+//! Refused by name: a permission-related feature flag that is on, a role with row-level
+//! permissions of its own, a role that cannot read all records, a role whose update, soft-delete and destroy settings differ, an
+//! object permission or field permission in a shape no recorded role has, any permission on a system object that does not
+//! follow the role, a system object the table does not know, an inactive or remote object, a gate whose two candidate causes disagree.
 
 #![forbid(unsafe_code)]
 
@@ -76,6 +77,54 @@ struct Gate {
     must_agree_with: Vec<String>,
 }
 
+impl Gate {
+    fn parse(g: &Value, all: bool) -> Result<Gate, Refusal> {
+        Ok(Gate {
+            flag: text_of(g, "flag")?,
+            all,
+            must_agree_with: match g.get("must_agree_with") {
+                None => Vec::new(),
+                Some(list) => texts(list, "must_agree_with")?,
+            },
+        })
+    }
+
+    /// Whether the role passes. A flag this server does not serve is held by nobody, whatever the role stores (the agreement
+    /// is of the stored value, as recorded).
+    fn passes(
+        &self,
+        role: &RoleDef,
+        held: &BTreeSet<&str>,
+        catalogue: &[FlagDef],
+        not_served: &NotServed,
+    ) -> Result<bool, Refusal> {
+        if !catalogue.iter().any(|f| f.key == self.flag) {
+            return refuse(format!(
+                "the permission table gates an object by {}, which the catalogue does not have",
+                self.flag
+            ));
+        }
+        let has = held.contains(self.flag.as_str());
+        for other in &self.must_agree_with {
+            match role_bool(role, other) {
+                Some(b) if b == has => {}
+                Some(_) => {
+                    return refuse(format!(
+                        "the role's {other} and its flag {} disagree; the recorded answers cannot tell which one gates the object",
+                        self.flag
+                    ))
+                }
+                None => {
+                    return refuse(format!(
+                        "the permission table names the role setting {other}, which is not known"
+                    ))
+                }
+            }
+        }
+        Ok(has && !not_served.permission_flags.contains(&self.flag))
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Uneditable {
     TextSearchVector,
@@ -83,17 +132,33 @@ enum Uneditable {
     AllExcept(BTreeSet<String>),
 }
 
+/// Who reads some of the rows of an object without reading all.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum PartialRead {
+    Nobody,
+    Everybody,
+    With(Gate),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Entry {
     order: usize,
+    /// The object comes after the ones the table does not list.
+    after_others: bool,
     class: Class,
     uneditable: Uneditable,
+    some: PartialRead,
+    create_with: Option<Gate>,
+    /// The object has a rule over its rows that gives the role's own rights; the field that must be empty, where the state shows it.
+    rule: Option<Option<String>>,
 }
 
 /// The data file, parsed.
 #[derive(Debug, Clone)]
 pub struct Intrinsics {
     objects: BTreeMap<String, Entry>,
+    /// A system object follows the role and its object permissions, as from v2.74.0.
+    system_follows_role: bool,
     refused_when_on: Vec<String>,
     enforcement: Enforcement,
     not_served: NotServed,
@@ -132,18 +197,12 @@ impl Intrinsics {
                     })?;
                     let mut out = Vec::new();
                     for g in gates {
-                        out.push(Gate {
-                            flag: text_of(g, "flag")?,
-                            all: match g.get("applies").and_then(Value::as_str) {
-                                Some("all") => true,
-                                Some("write") => false,
-                                _ => return refuse(format!("the permission table: a gate of {uid} applies to neither all nor write")),
-                            },
-                            must_agree_with: match g.get("must_agree_with") {
-                                None => Vec::new(),
-                                Some(list) => texts(list, "must_agree_with")?,
-                            },
-                        });
+                        let all = match g.get("applies").and_then(Value::as_str) {
+                            Some("all") => true,
+                            Some("write") => false,
+                            _ => return refuse(format!("the permission table: a gate of {uid} applies to neither all nor write")),
+                        };
+                        out.push(Gate::parse(g, all)?);
                     }
                     Class::Gated(out)
                 }
@@ -174,12 +233,44 @@ impl Intrinsics {
                     ))
                 }
             };
+            let some = match item.get("some") {
+                None => PartialRead::Nobody,
+                Some(Value::Bool(true)) => PartialRead::Everybody,
+                Some(Value::Object(o)) if o.contains_key("with") => {
+                    PartialRead::With(Gate::parse(&o["with"], true)?)
+                }
+                Some(other) => {
+                    return refuse(format!(
+                        "the permission table: {uid} has the `some` {other}"
+                    ))
+                }
+            };
+            let create_with = item
+                .get("create_with")
+                .map(|g| Gate::parse(g, true))
+                .transpose()?;
+            let rule = match item.get("rule") {
+                None => None,
+                Some(r) => match r.get("empty_field") {
+                    Some(Value::Null) => Some(None),
+                    Some(Value::String(field)) => Some(Some(field.clone())),
+                    _ => {
+                        return refuse(format!(
+                            "the permission table: the rule of {uid} names no empty_field"
+                        ))
+                    }
+                },
+            };
             objects.insert(
                 uid,
                 Entry {
                     order,
+                    after_others: opt_bool(item, "after_others")?.unwrap_or(false),
                     class,
                     uneditable,
+                    some,
+                    create_with,
+                    rule,
                 },
             );
         }
@@ -198,6 +289,7 @@ impl Intrinsics {
             })?)?;
         Ok(Intrinsics {
             objects,
+            system_follows_role: opt_bool(&root, "system_objects_follow_role")?.unwrap_or(false),
             refused_when_on,
             enforcement,
             not_served,
@@ -505,11 +597,26 @@ pub struct ObjectPermissions {
     pub object_id: String,
     pub can_create: bool,
     pub can_read: bool,
+    /// Reads some of the rows, or all.
+    pub can_read_some: bool,
     pub can_update: bool,
     pub can_soft_delete: bool,
     pub can_destroy: bool,
     pub unreadable_fields: Vec<String>,
     pub uneditable_fields: Vec<String>,
+    pub rule: Option<RowRule>,
+}
+
+/// The rule over the rows of an object the role may not touch as a whole: reading, and the role's own rights to write, on the rows whose
+/// `empty_field` is empty.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RowRule {
+    pub can_create: bool,
+    pub can_update: bool,
+    pub can_soft_delete: bool,
+    pub can_destroy: bool,
+    /// The field's id; `None` when the stored state does not list the field (nothing here can fill it).
+    pub empty_field: Option<String>,
 }
 
 /// The result: the flags and one entry per object.
@@ -544,10 +651,14 @@ impl Five {
 
 /// The flags of a role, in the catalogue's order.
 fn flags_of(role: &RoleDef, catalogue: &[FlagDef]) -> Result<Vec<String>, Refusal> {
-    if !role.own_flags.is_empty() {
-        return refuse(
-            "the role lists permission flags of its own; no recorded role does, so what it gets is not settled",
-        );
+    if let Some(unknown) = role
+        .own_flags
+        .iter()
+        .find(|own| !catalogue.iter().any(|f| &f.key == *own))
+    {
+        return refuse(format!(
+            "the role lists the permission flag {unknown}, which the catalogue does not have"
+        ));
     }
     let mut out = Vec::new();
     for f in catalogue {
@@ -560,7 +671,7 @@ fn flags_of(role: &RoleDef, catalogue: &[FlagDef]) -> Result<Vec<String>, Refusa
                 ))
             }
         };
-        if held {
+        if held || role.own_flags.contains(&f.key) {
             out.push(f.key.clone());
         }
     }
@@ -631,7 +742,7 @@ pub fn compute(
                 "an object permission of the role names an object the workspace does not have",
             );
         };
-        if o.is_system {
+        if o.is_system && !intrinsics.system_follows_role {
             return refuse(
                 "the role has an object permission on a system object; no recorded role has",
             );
@@ -698,10 +809,14 @@ pub fn compute(
         .iter()
         .map(|o| (o, intrinsics.objects.get(&o.universal_identifier)))
         .collect();
+    let place = |e: &Option<&Entry>| match e {
+        Some(e) if e.after_others => 2,
+        Some(_) => 0,
+        None => 1,
+    };
     ordered.sort_by(|(a, ea), (b, eb)| match (ea, eb) {
         (Some(x), Some(y)) => x.order.cmp(&y.order),
-        (Some(_), None) => std::cmp::Ordering::Less,
-        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (Some(_), None) | (None, Some(_)) => place(ea).cmp(&place(eb)),
         (None, None) => a
             .created_at
             .cmp(&b.created_at)
@@ -716,59 +831,41 @@ pub fn compute(
         if object.is_remote {
             return refuse("the workspace has a remote object; the recorded answers have none");
         }
+        let follows = intrinsics.system_follows_role;
         let class = match (object.is_system, entry) {
             (false, Some(e)) if e.class != Class::Role => {
                 return refuse("the permission table makes a non-system object a system one");
             }
             (false, _) => Class::Role,
-            (true, Some(e)) if e.class != Class::Role => e.class.clone(),
+            (true, Some(e)) if e.class != Class::Role || intrinsics.system_follows_role => {
+                e.class.clone()
+            }
             (true, _) => {
                 return refuse(
                     "the workspace has a system object the recorded answers do not show, so what a role may do with it is not settled",
                 )
             }
         };
-        let five = match &class {
-            Class::Role => {
-                let mut five = role_five(role);
-                if let Some(p) = role
-                    .object_permissions
-                    .iter()
-                    .find(|p| p.object_id == object.id)
-                {
-                    let read = p.read.unwrap_or(false);
-                    let write = p.update.unwrap_or(false);
-                    five = Five::of(write, read, write, write, write);
-                }
-                five
+        let permission = role
+            .object_permissions
+            .iter()
+            .find(|p| p.object_id == object.id);
+        let own_five = || match permission {
+            Some(p) => {
+                let (read, write) = (p.read.unwrap_or(false), p.update.unwrap_or(false));
+                Five::of(write, read, write, write, write)
             }
+            None => role_five(role),
+        };
+        let mut five = match &class {
+            Class::Role => own_five(),
             Class::Open => Five::ALL,
             Class::Denied => Five::NONE,
             Class::ReadOnly => Five::of(false, true, false, false, false),
             Class::Gated(gates) => {
-                let mut five = Five::ALL;
+                let mut five = if follows { own_five() } else { Five::ALL };
                 for gate in gates {
-                    if !held.contains(gate.flag.as_str())
-                        && !catalogue.iter().any(|f| f.key == gate.flag)
-                    {
-                        return refuse(format!("the permission table gates an object by {}, which the catalogue does not have", gate.flag));
-                    }
-                    let has = held.contains(gate.flag.as_str());
-                    for other in &gate.must_agree_with {
-                        match role_bool(role, other) {
-                            Some(b) if b == has => {}
-                            Some(_) => {
-                                return refuse(format!(
-                                    "the role's {other} and its flag {} disagree; the recorded answers cannot tell which one gates the object",
-                                    gate.flag
-                                ))
-                            }
-                            None => return refuse(format!("the permission table names the role setting {other}, which is not known")),
-                        }
-                    }
-                    // a flag this server does not serve is held by nobody, whatever the role stores (the agreement above is of the
-                    // stored value, as recorded)
-                    if !has || intrinsics.not_served.permission_flags.contains(&gate.flag) {
+                    if !gate.passes(role, &held, catalogue, &intrinsics.not_served)? {
                         five = if gate.all {
                             Five::NONE
                         } else {
@@ -779,6 +876,39 @@ pub fn compute(
                 five
             }
         };
+        if let Some(gate) = entry.and_then(|e| e.create_with.as_ref()) {
+            five.create |= gate.passes(role, &held, catalogue, &intrinsics.not_served)?;
+        }
+        let partial = match entry.map(|e| &e.some) {
+            None | Some(PartialRead::Nobody) => false,
+            Some(some) => {
+                // every recorded role refuses the object in its permissions and still reads some of it
+                if permission.is_none_or(|p| p.read != Some(false)) {
+                    return refuse(
+                        "the role has no object permission that refuses an object read in part; every recorded role has one, so what this one reads is not settled",
+                    );
+                }
+                match some {
+                    PartialRead::With(gate) => {
+                        gate.passes(role, &held, catalogue, &intrinsics.not_served)?
+                    }
+                    _ => true,
+                }
+            }
+        };
+        let rule = entry.and_then(|e| e.rule.as_ref()).map(|field| RowRule {
+            can_create: role.can_update_all,
+            can_update: role.can_update_all,
+            can_soft_delete: role.can_soft_delete_all,
+            can_destroy: role.can_destroy_all,
+            empty_field: field.as_ref().and_then(|uid| {
+                object
+                    .fields
+                    .iter()
+                    .find(|f| &f.universal_identifier == uid)
+                    .map(|f| f.id.clone())
+            }),
+        });
         let uneditable_rule = match entry {
             Some(e) => e.uneditable.clone(),
             None => Uneditable::TextSearchVector,
@@ -809,11 +939,13 @@ pub fn compute(
             object_id: object.id.clone(),
             can_create: five.create,
             can_read: five.read,
+            can_read_some: five.read || partial,
             can_update: five.update,
             can_soft_delete: five.soft_delete,
             can_destroy: five.destroy,
             unreadable_fields,
             uneditable_fields: uneditable,
+            rule,
         });
     }
     let permission_flags = permission_flags

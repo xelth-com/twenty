@@ -1,0 +1,39 @@
+{
+  "case": "S.callRecording.write.update.member",
+  "caller": "member (Member)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCallRecording:{id:\"8d4ba068-0a2c-4000-a6e..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCallRecording(id:\"8d4ba068-0a2c-4000-a6e7-f0355b5de0e4\", data:{title:\"WP067A upd-member\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCallRecording": {
+          "id": "8d4ba068-0a2c-4000-a6e7-f0355b5de0e4"
+        }
+      }
+    }
+  }
+}

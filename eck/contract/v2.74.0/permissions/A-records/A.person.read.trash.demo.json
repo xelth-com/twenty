@@ -1,0 +1,40 @@
+{
+  "case": "A.person.read.trash.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the soft-deleted rows (filter on deletedAt)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.trash",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:0, nodes:0}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, filter:{deletedAt:{is:NOT_NULL}}) { totalCount edges { node { id deletedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 0,
+          "edges": []
+        }
+      }
+    }
+  }
+}

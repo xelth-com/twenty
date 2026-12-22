@@ -1,0 +1,40 @@
+{
+  "case": "F.person.jobTitle.write.update-field-among-allowed.member",
+  "caller": "member (Member)",
+  "title": "update the field together with an allowed field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.update-field-among-allowed",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePerson:{id:\"a1e8a258-6972-4f6d-855..\", jobTitle:\"upd2\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePerson(id:\"a1e8a258-6972-4f6d-8558-bddb9fa5ed7a\", data:{jobTitle:\"upd2\", name:{firstName:\"WP067A\", lastName:\"fu-member\"}}) { id jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePerson": {
+          "id": "a1e8a258-6972-4f6d-8558-bddb9fa5ed7a",
+          "jobTitle": "upd2"
+        }
+      }
+    }
+  }
+}

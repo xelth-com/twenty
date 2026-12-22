@@ -1,0 +1,40 @@
+{
+  "case": "F.company.linkedinLink.write.update-field-among-allowed.admin",
+  "caller": "admin (Admin)",
+  "title": "update the field together with an allowed field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.update-field-among-allowed",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"52cbfce7-6eaa-4ccf-895..\", name:\"WP067A fc upd-admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompany(id:\"52cbfce7-6eaa-4ccf-895d-20ab851959fe\", data:{name:\"WP067A fc upd-admin\", linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "52cbfce7-6eaa-4ccf-895d-20ab851959fe",
+          "name": "WP067A fc upd-admin"
+        }
+      }
+    }
+  }
+}

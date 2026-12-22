@@ -1,0 +1,40 @@
+{
+  "case": "A.rocket.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createRocket:{id:\"f836bd8b-2634-43c0-afb..\", name:\"WP067A rocket upd-admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createRocket(data:{id:\"f836bd8b-2634-43c0-afb7-c22f9892c39e\",name:\"WP067A rocket upd-admin\"}, upsert:true) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createRocket": {
+          "id": "f836bd8b-2634-43c0-afb7-c22f9892c39e",
+          "name": "WP067A rocket upd-admin"
+        }
+      }
+    }
+  }
+}

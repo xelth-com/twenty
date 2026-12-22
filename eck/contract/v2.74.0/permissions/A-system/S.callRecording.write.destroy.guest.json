@@ -1,0 +1,47 @@
+{
+  "case": "S.callRecording.write.destroy.guest",
+  "caller": "guest (Guest)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"callRecording\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyCallRecording:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyCallRecording(id:\"8d4ba068-0a2c-4000-a6e7-f0355b5de0e4\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyCallRecording": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"callRecording\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

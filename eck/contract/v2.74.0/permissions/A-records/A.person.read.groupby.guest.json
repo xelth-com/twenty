@@ -1,0 +1,50 @@
+{
+  "case": "A.person.read.groupby.guest",
+  "caller": "guest (Guest)",
+  "title": "group-by",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "read.groupby",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{peopleGroupBy:[2]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ peopleGroupBy(groupBy:[{jobTitle:true}], limit:2) { totalCount groupByDimensionValues } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "peopleGroupBy": [
+          {
+            "totalCount": 2,
+            "groupByDimensionValues": [
+              "Pension scheme manager"
+            ]
+          },
+          {
+            "totalCount": 3,
+            "groupByDimensionValues": [
+              "Merchant navy officer"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "case": "X.pet-rocket.read.to-many.admin",
+  "caller": "admin (Admin)",
+  "title": "pet -> polymorphicHelperRockets (to-many, to the same object)",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "read.to-many",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pet:{id:\"d7e3372f-572d-4f67-a50..\", name:\"WP067A pet-rel\", polymorphicHelperRockets:{total:1, nodes:1}}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pet(filter:{id:{eq:\"d7e3372f-572d-4f67-a506-df0c4a1555a9\"}}) { id name polymorphicHelperRockets { totalCount edges { node { id name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pet": {
+          "id": "d7e3372f-572d-4f67-a506-df0c4a1555a9",
+          "name": "WP067A pet-rel",
+          "polymorphicHelperRockets": {
+            "totalCount": 1,
+            "edges": [
+              {
+                "node": {
+                  "id": "0c604dba-3299-4c28-ba7d-a30cae9f344e",
+                  "name": "WP067A rocket-rel"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "case": "S.messageThread.rest.list.member",
+  "caller": "member (Member)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "messageThread",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageThreads:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/messageThreads?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "messageThreads": [
+          {
+            "id": "20202020-0001-4e7c-8001-123456789def",
+            "createdAt": "2026-11-04T17:05:34.320Z",
+            "updatedAt": "2026-11-11T17:05:34.320Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'meeting':1 'request':2",
+            "subject": "Meeting Request"
+          },
+          {
+            "id": "20202020-0002-4e7c-8001-123456789def",
+            "createdAt": "2026-10-18T17:05:34.320Z",
+            "updatedAt": "2026-11-13T17:05:34.320Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'for':2 'invoice':1 'services':3",
+            "subject": "Invoice for Services"
+          }
+        ]
+      },
+      "totalCount": 300,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

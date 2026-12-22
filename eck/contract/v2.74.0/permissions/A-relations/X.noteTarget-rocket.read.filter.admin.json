@@ -1,0 +1,46 @@
+{
+  "case": "X.noteTarget-rocket.read.filter.admin",
+  "caller": "admin (Admin)",
+  "title": "noteTargets filtered only through the forbidden relation (targetRocket: {name})",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "read.filter",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:{total:1, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ noteTargets(first:5, filter:{targetRocket:{name:{eq:\"WP067A rocket-rel\"}}}) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "noteTargets": {
+          "totalCount": 1,
+          "edges": [
+            {
+              "node": {
+                "id": "4352d167-9f8b-44dc-9530-ddda7dd7c7a4"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

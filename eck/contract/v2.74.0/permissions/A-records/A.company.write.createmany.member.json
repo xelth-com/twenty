@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompanies(data:[{name:\"WP067A company-member-g2\"}]) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompanies": [
+          {
+            "id": "3c872e39-1c44-436f-8f73-abfeaa34059b",
+            "name": "WP067A company-member-g2"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "X.pet-rocket.write.update-fk.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update the foreign key column polymorphicOwnerRocketId of a pet",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "write.update-fk",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePet:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePet(id:\"d7e3372f-572d-4f67-a506-df0c4a1555a9\", data:{polymorphicOwnerRocketId:\"0c604dba-3299-4c28-ba7d-a30cae9f344e\"}) { id polymorphicOwnerRocketId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePet": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "case": "S.callRecording.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "callRecording",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCallRecordings:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallRecordings(data:[{id:\"a7d3f5de-29cc-4f33-8c0a-5c961c022e03\",title:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallRecordings": [
+          {
+            "id": "a7d3f5de-29cc-4f33-8c0a-5c961c022e03"
+          }
+        ]
+      }
+    }
+  }
+}

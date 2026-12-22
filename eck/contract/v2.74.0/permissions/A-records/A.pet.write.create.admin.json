@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.write.create.admin",
+  "caller": "admin (Admin)",
+  "title": "create one",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPet:{id:\"3de07cbc-5048-4cd2-8e8..\", name:\"WP067A pet-admin-g1\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPet(data:{name:\"WP067A pet-admin-g1\"}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPet": {
+          "id": "3de07cbc-5048-4cd2-8e80-be787fe3c8df",
+          "name": "WP067A pet-admin-g1"
+        }
+      }
+    }
+  }
+}

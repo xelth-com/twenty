@@ -1,0 +1,39 @@
+{
+  "case": "A.person.rest.delmany-hard.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.delmany-hard",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deletePeople:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/people?filter=id%5Bin%5D%3A%5B%226b0a613f-370c-4a84-ad3f-1bb8d6f8aa5d%22%5D"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deletePeople": [
+          {
+            "id": "6b0a613f-370c-4a84-ad3f-1bb8d6f8aa5d"
+          }
+        ]
+      }
+    }
+  }
+}

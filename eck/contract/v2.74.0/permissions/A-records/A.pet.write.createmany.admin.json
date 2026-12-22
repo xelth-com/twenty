@@ -1,0 +1,42 @@
+{
+  "case": "A.pet.write.createmany.admin",
+  "caller": "admin (Admin)",
+  "title": "create many",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPets(data:[{name:\"WP067A pet-admin-g2\"}]) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPets": [
+          {
+            "id": "9f777d1b-bfa2-43ac-88d4-ab44556ce767",
+            "name": "WP067A pet-admin-g2"
+          }
+        ]
+      }
+    }
+  }
+}

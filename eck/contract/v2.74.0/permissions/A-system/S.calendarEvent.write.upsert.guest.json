@@ -1,0 +1,46 @@
+{
+  "case": "S.calendarEvent.write.upsert.guest",
+  "caller": "guest (Guest)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "calendarEvent",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Record does not satisfy row-level security constraints of your current role",
+    "userMessage": "Record does not satisfy security constraints.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCalendarEvent:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEvent(data:{id:\"7b1545ff-6bb2-4c0d-8565-1887ed6a26ff\",title:\"WP067A sys\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEvent": null
+      },
+      "errors": [
+        {
+          "message": "Record does not satisfy row-level security constraints of your current role",
+          "extensions": {
+            "userFriendlyMessage": "Record does not satisfy security constraints.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

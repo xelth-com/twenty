@@ -1,0 +1,53 @@
+{
+  "case": "F.company.linkedinLink.read.filter.guest",
+  "caller": "guest (Guest)",
+  "title": "find-many filtered by the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.filter",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:2, filter:{linkedinLink:{primaryLinkUrl:{ilike:\"%wp067a%\"}}}) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "948ab13a-c000-4a58-b2fc-827f8482e97b",
+                "name": "WP067A fc"
+              }
+            },
+            {
+              "node": {
+                "id": "f5835471-14b6-431a-b3ca-cec018fa9f96",
+                "name": "WP067A fc"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

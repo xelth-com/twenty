@@ -1,0 +1,47 @@
+{
+  "case": "S.workspaceMember.write.deletemany.guest",
+  "caller": "guest (Guest)",
+  "title": "soft-delete many (filter id, an id no row has)",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "BAD_REQUEST",
+    "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
+    "userMessage": "Please use Settings to remove a workspace member.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteWorkspaceMembers:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteWorkspaceMembers(filter:{id:{in:[\"8f0b7382-fad5-498e-89f1-1a8d85c4237a\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteWorkspaceMembers": null
+      },
+      "errors": [
+        {
+          "message": "Please use /deleteUserFromWorkspace to remove a workspace member.",
+          "extensions": {
+            "subCode": "BAD_REQUEST",
+            "userFriendlyMessage": "Please use Settings to remove a workspace member.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

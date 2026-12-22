@@ -1,0 +1,53 @@
+{
+  "case": "A.pet.read.findmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-many, first 2 by id",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pets:{total:7, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pets(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pets": {
+          "totalCount": 7,
+          "edges": [
+            {
+              "node": {
+                "id": "15c7e5ee-1bdc-4fcb-a282-171c9ffdbd8b",
+                "name": "WP067A pet"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-0f2a-49d8-8aa2-ec8786153a0b",
+                "name": "Toby"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

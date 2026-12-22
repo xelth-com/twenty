@@ -1,0 +1,40 @@
+{
+  "case": "S.inboxThreadParticipant.read.aggregate.admin",
+  "caller": "admin (Admin)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadParticipant",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{inboxThreadParticipants:{totalCount:1, countNotEmptyId:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxThreadParticipants { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxThreadParticipants": {
+          "totalCount": 1,
+          "countNotEmptyId": 1
+        }
+      }
+    }
+  }
+}

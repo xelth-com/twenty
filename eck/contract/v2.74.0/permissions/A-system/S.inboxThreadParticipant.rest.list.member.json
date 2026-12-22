@@ -1,0 +1,73 @@
+{
+  "case": "S.inboxThreadParticipant.rest.list.member",
+  "caller": "member (Member)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadParticipant",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{inboxThreadParticipants:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/inboxThreadParticipants?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "inboxThreadParticipants": [
+          {
+            "id": "3ca33c6d-124c-41a7-9e32-142207a8b723",
+            "createdAt": "2026-12-22T14:17:37.445Z",
+            "updatedAt": "2026-12-22T14:17:37.445Z",
+            "deletedAt": null,
+            "lastReadAt": null,
+            "archivedAt": "2026-12-22T14:17:37.445Z",
+            "snoozedUntil": null,
+            "isSubscribed": false,
+            "lastMentionedAt": null,
+            "mentionsResolvedAt": null,
+            "threadId": "3ee7f1ae-91ad-492c-baa4-c1704c811cd1",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "unreadMessageCount": null
+          },
+          {
+            "id": "d80e0bc5-201c-4226-8e61-02af358a23ff",
+            "createdAt": "2026-12-22T14:17:37.445Z",
+            "updatedAt": "2026-12-22T14:17:37.445Z",
+            "deletedAt": null,
+            "lastReadAt": "2026-11-18T17:06:35.887Z",
+            "archivedAt": "2026-12-22T14:17:37.445Z",
+            "snoozedUntil": null,
+            "isSubscribed": false,
+            "lastMentionedAt": null,
+            "mentionsResolvedAt": null,
+            "threadId": "20202020-0000-4000-8000-000000000016",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "unreadMessageCount": null
+          }
+        ]
+      },
+      "totalCount": 3,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

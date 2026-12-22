@@ -1,0 +1,37 @@
+{
+  "case": "S.workspaceMember.rest.delete-soft.admin",
+  "caller": "admin (Admin)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "workspaceMember",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/workspaceMembers/69b06826-9fd0-4aad-836d-00dcb23256e5?soft_delete=true"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "Please use /deleteUserFromWorkspace to remove a workspace member."
+      ]
+    }
+  }
+}

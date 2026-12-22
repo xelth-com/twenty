@@ -1,0 +1,47 @@
+{
+  "case": "S.blocklist.write.delete.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Blocklist item not found",
+    "userMessage": "Blocklist item not found.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{deleteBlocklist:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteBlocklist(id:\"94507a86-2ded-4ee3-ab54-2747d83e7621\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteBlocklist": null
+      },
+      "errors": [
+        {
+          "message": "Blocklist item not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "Blocklist item not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

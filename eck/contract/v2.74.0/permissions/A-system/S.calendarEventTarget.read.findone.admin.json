@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEventTarget.read.findone.admin",
+  "caller": "admin (Admin)",
+  "title": "find-one by the fixture id (or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventTarget:{id:\"ce10b0f8-a9b9-4673-b3d..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEventTarget(filter:{id:{eq:\"ce10b0f8-a9b9-4673-b3d2-b5cb033ed635\"}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEventTarget": {
+          "id": "ce10b0f8-a9b9-4673-b3d2-b5cb033ed635"
+        }
+      }
+    }
+  }
+}

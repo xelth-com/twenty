@@ -1,0 +1,38 @@
+{
+  "case": "S.attachment.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of attachment (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createAttachment:{id:\"9d0a2f3a-054b-4144-828..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createAttachment(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createAttachment": {
+          "id": "9d0a2f3a-054b-4144-8288-74234de447aa"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "X.pet-rocket.write.update-fk.admin",
+  "caller": "admin (Admin)",
+  "title": "update the foreign key column polymorphicOwnerRocketId of a pet",
+  "tags": {
+    "part": "X",
+    "target": "pet-rocket",
+    "op": "write.update-fk",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updatePet:{id:\"d7e3372f-572d-4f67-a50..\", polymorphicOwnerRocketId:\"0c604dba-3299-4c28-ba7..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePet(id:\"d7e3372f-572d-4f67-a506-df0c4a1555a9\", data:{polymorphicOwnerRocketId:\"0c604dba-3299-4c28-ba7d-a30cae9f344e\"}) { id polymorphicOwnerRocketId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePet": {
+          "id": "d7e3372f-572d-4f67-a506-df0c4a1555a9",
+          "polymorphicOwnerRocketId": "0c604dba-3299-4c28-ba7d-a30cae9f344e"
+        }
+      }
+    }
+  }
+}

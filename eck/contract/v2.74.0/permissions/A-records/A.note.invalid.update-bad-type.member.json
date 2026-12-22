@@ -1,0 +1,47 @@
+{
+  "case": "A.note.invalid.update-bad-type.member",
+  "caller": "member (Member)",
+  "title": "update one with a number in a text field (a GraphQL type error)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "invalid.update-bad-type",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Invalid string value 123 for text field \"title\"",
+    "userMessage": "Invalid value: \"123\"",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateNote:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateNote(id:\"30cafe6e-fa4b-40c2-b3e3-44643f1b0c04\", data:{title:123}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateNote": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 123 for text field \"title\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"123\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

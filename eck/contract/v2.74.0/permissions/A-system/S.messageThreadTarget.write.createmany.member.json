@@ -1,0 +1,41 @@
+{
+  "case": "S.messageThreadTarget.write.createmany.member",
+  "caller": "member (Member)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "messageThreadTarget",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createMessageThreadTargets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createMessageThreadTargets(data:[{id:\"5b25dbe1-64f9-44b2-a416-286c4d64476a\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createMessageThreadTargets": [
+          {
+            "id": "5b25dbe1-64f9-44b2-a416-286c4d64476a"
+          }
+        ]
+      }
+    }
+  }
+}

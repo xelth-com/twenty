@@ -1,0 +1,39 @@
+{
+  "case": "S.attachment.read.total.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "the total count",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "read.total",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{attachments:{totalCount:405}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ attachments { totalCount } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "attachments": {
+          "totalCount": 405
+        }
+      }
+    }
+  }
+}

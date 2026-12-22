@@ -1,0 +1,47 @@
+{
+  "case": "A.pet.invalid.update-bad-type.guest",
+  "caller": "guest (Guest)",
+  "title": "update one with a number in a text field (a GraphQL type error)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "invalid.update-bad-type",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_ARGS_DATA",
+    "message": "Invalid string value 123 for text field \"name\"",
+    "userMessage": "Invalid value: \"123\"",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePet:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePet(id:\"c6e33009-7f95-4b04-bf49-16db169b90fb\", data:{name:123}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePet": null
+      },
+      "errors": [
+        {
+          "message": "Invalid string value 123 for text field \"name\"",
+          "extensions": {
+            "subCode": "INVALID_ARGS_DATA",
+            "userFriendlyMessage": "Invalid value: \"123\"",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

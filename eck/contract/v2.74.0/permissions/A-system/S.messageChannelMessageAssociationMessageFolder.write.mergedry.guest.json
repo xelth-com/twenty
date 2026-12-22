@@ -1,0 +1,47 @@
+{
+  "case": "S.messageChannelMessageAssociationMessageFolder.write.mergedry.guest",
+  "caller": "guest (Guest)",
+  "title": "merge two ids no row has, dryRun true",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociationMessageFolder",
+    "op": "write.mergedry",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": "INVALID_QUERY_INPUT",
+    "message": "Merge is not available on system object 'messageChannelMessageAssociationMessageFolder'.",
+    "userMessage": "This type of record cannot be merged.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{mergeMessageChannelMessageAssociationMessageFolders:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { mergeMessageChannelMessageAssociationMessageFolders(ids:[\"7d9fe990-50f7-4ac1-ac80-5da6cb421682\",\"fa107cb9-ba73-44d7-a81c-4c6fd7253822\"], conflictPriorityIndex:0, dryRun:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mergeMessageChannelMessageAssociationMessageFolders": null
+      },
+      "errors": [
+        {
+          "message": "Merge is not available on system object 'messageChannelMessageAssociationMessageFolder'.",
+          "extensions": {
+            "subCode": "INVALID_QUERY_INPUT",
+            "userFriendlyMessage": "This type of record cannot be merged.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

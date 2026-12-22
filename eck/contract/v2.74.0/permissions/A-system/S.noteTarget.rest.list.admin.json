@@ -1,0 +1,107 @@
+{
+  "case": "S.noteTarget.rest.list.admin",
+  "caller": "admin (Admin)",
+  "title": "REST list, limit 2",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/noteTargets?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "noteTargets": [
+          {
+            "id": "06402358-b741-4c13-b06e-dd71c29dda37",
+            "createdAt": "2026-12-22T19:37:29.657Z",
+            "updatedAt": "2026-12-22T19:37:29.657Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "position": -1,
+            "searchVector": "'06402358':1 '4c13':4 'b06e':5 'b741':3 'b741-4c13-b06e-dd71c29dda37':2 'dd71c29dda37':6",
+            "targetCompanyId": null,
+            "noteId": "9f863eae-e5c4-4bb0-b909-5501fe1bcb21",
+            "targetPersonId": "a04dcf63-983e-41d3-9f68-8b07811f9974",
+            "targetOpportunityId": null,
+            "targetRocketId": null,
+            "targetPetId": null,
+            "targetSurveyResultId": null,
+            "targetEmploymentHistoryId": null,
+            "targetPetCareAgreementId": null,
+            "targetEckProbeId": null,
+            "targetDeviceId": null,
+            "targetEckProbeReqId": null
+          },
+          {
+            "id": "20202020-0001-4e7c-8001-123456789def",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null
+            },
+            "position": 0,
+            "searchVector": "'-0001':2 '-123456789':6 '-4e7':3 '-8001':5 '20202020':1 'c':4 'def':7",
+            "targetCompanyId": null,
+            "noteId": "20202020-0001-4e7c-8001-123456789abc",
+            "targetPersonId": "20202020-b305-41e7-8c72-ba44072a4c58",
+            "targetOpportunityId": null,
+            "targetRocketId": null,
+            "targetPetId": null,
+            "targetSurveyResultId": null,
+            "targetEmploymentHistoryId": null,
+            "targetPetCareAgreementId": null,
+            "targetEckProbeId": null,
+            "targetDeviceId": null,
+            "targetEckProbeReqId": null
+          }
+        ]
+      },
+      "totalCount": 1801,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "case": "X.noteTarget-rocket.read.to-one.guest",
+  "caller": "guest (Guest)",
+  "title": "noteTarget -> targetRocket (to-one, from an open object to the forbidden one)",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "read.to-one",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{noteTargets:{total:3, nodes:3}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ noteTargets(first:5, filter:{noteId:{eq:\"1b53954e-55bb-4961-9781-f2b527513bf3\"}}) { totalCount edges { node { id targetRocket { id name } targetPet { id name } targetPerson { id } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "noteTargets": {
+          "totalCount": 3,
+          "edges": [
+            {
+              "node": {
+                "id": "4352d167-9f8b-44dc-9530-ddda7dd7c7a4",
+                "targetRocket": {
+                  "id": "0c604dba-3299-4c28-ba7d-a30cae9f344e",
+                  "name": "WP067A rocket-rel"
+                },
+                "targetPet": null,
+                "targetPerson": null
+              }
+            },
+            {
+              "node": {
+                "id": "606a88d0-9f41-4b01-9591-e17f4be69747",
+                "targetRocket": null,
+                "targetPet": null,
+                "targetPerson": {
+                  "id": "f8deda6f-557a-4aaf-a41f-7018ee52e460"
+                }
+              }
+            },
+            {
+              "node": {
+                "id": "770308e1-5e85-40f8-9c77-8032ac3476df",
+                "targetRocket": null,
+                "targetPet": {
+                  "id": "d7e3372f-572d-4f67-a506-df0c4a1555a9",
+                  "name": "WP067A pet-rel"
+                },
+                "targetPerson": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

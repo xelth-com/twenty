@@ -1,0 +1,47 @@
+{
+  "case": "S.blocklist.write.restore.admin",
+  "caller": "admin (Admin)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Blocklist item not found",
+    "userMessage": "Blocklist item not found.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{restoreBlocklist:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreBlocklist(id:\"94507a86-2ded-4ee3-ab54-2747d83e7621\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreBlocklist": null
+      },
+      "errors": [
+        {
+          "message": "Blocklist item not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "Blocklist item not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

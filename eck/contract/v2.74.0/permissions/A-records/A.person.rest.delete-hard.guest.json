@@ -1,0 +1,38 @@
+{
+  "case": "A.person.rest.delete-hard.guest",
+  "caller": "guest (Guest)",
+  "title": "REST destroy one (no soft_delete: permanent)",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.delete-hard",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/people/46771516-a50a-48ab-997c-85a2d0bb34de"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

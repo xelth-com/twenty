@@ -1,0 +1,51 @@
+{
+  "case": "S.messageList.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many, first 2 (class: to be observed (WP-067))",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{messageLists:{total:5, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ messageLists(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "messageLists": {
+          "totalCount": 5,
+          "edges": [
+            {
+              "node": {
+                "id": "136a7608-c64c-4107-a13f-72d9ed12fb1b"
+              }
+            },
+            {
+              "node": {
+                "id": "20202020-6c69-4f2a-8b1e-4d5f00000001"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

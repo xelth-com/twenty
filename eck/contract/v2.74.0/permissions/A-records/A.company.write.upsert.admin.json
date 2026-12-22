@@ -1,0 +1,40 @@
+{
+  "case": "A.company.write.upsert.admin",
+  "caller": "admin (Admin)",
+  "title": "create with upsert true on an existing id",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCompany:{id:\"f66cc230-3ee6-42f7-b66..\", name:\"WP067A company upd-admin\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCompany(data:{id:\"f66cc230-3ee6-42f7-b665-cbdc557a7bb5\",name:\"WP067A company upd-admin\"}, upsert:true) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCompany": {
+          "id": "f66cc230-3ee6-42f7-b665-cbdc557a7bb5",
+          "name": "WP067A company upd-admin"
+        }
+      }
+    }
+  }
+}

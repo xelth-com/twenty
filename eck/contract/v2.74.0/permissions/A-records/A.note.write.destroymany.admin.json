@@ -1,0 +1,41 @@
+{
+  "case": "A.note.write.destroymany.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "write.destroymany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{destroyNotes:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyNotes(filter:{id:{in:[\"59c535ee-e55b-45b7-bc80-6fbb44e8dcdf\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyNotes": [
+          {
+            "id": "59c535ee-e55b-45b7-bc80-6fbb44e8dcdf"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "S.messageCampaign.write.restore.admin",
+  "caller": "admin (Admin)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageCampaign",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreMessageCampaign:{id:\"eb0818af-5f73-46a2-ad5..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageCampaign(id:\"eb0818af-5f73-46a2-ad51-90cd0b580143\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageCampaign": {
+          "id": "eb0818af-5f73-46a2-ad51-90cd0b580143",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

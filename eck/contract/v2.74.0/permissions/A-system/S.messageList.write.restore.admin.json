@@ -1,0 +1,40 @@
+{
+  "case": "S.messageList.write.restore.admin",
+  "caller": "admin (Admin)",
+  "title": "restore one",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.restore",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restoreMessageList:{id:\"9a77b8a8-e3bc-4407-bf5..\", deletedAt:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restoreMessageList(id:\"9a77b8a8-e3bc-4407-bf57-b620c10decaa\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restoreMessageList": {
+          "id": "9a77b8a8-e3bc-4407-bf57-b620c10decaa",
+          "deletedAt": null
+        }
+      }
+    }
+  }
+}

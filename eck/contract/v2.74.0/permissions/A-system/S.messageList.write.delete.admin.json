@@ -1,0 +1,40 @@
+{
+  "case": "S.messageList.write.delete.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteMessageList:{id:\"9a77b8a8-e3bc-4407-bf5..\", deletedAt:\"2026-12-22T20:05:16.220Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteMessageList(id:\"9a77b8a8-e3bc-4407-bf57-b620c10decaa\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteMessageList": {
+          "id": "9a77b8a8-e3bc-4407-bf57-b620c10decaa",
+          "deletedAt": "2026-12-22T20:05:16.220Z"
+        }
+      }
+    }
+  }
+}

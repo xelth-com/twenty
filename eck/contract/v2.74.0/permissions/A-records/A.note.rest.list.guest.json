@@ -1,0 +1,97 @@
+{
+  "case": "A.note.rest.list.guest",
+  "caller": "guest (Guest)",
+  "title": "REST list, limit 2, depth 0",
+  "tags": {
+    "part": "A",
+    "target": "note",
+    "op": "rest.list",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{notes:[2]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/notes?limit=2&depth=0"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "notes": [
+          {
+            "id": "20202020-0001-4e7c-8001-123456789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "position": 1,
+            "title": "Meeting Follow-up",
+            "bodyV2": {
+              "blocknote": null,
+              "markdown": "Great conversation today about potential collaboration opportunities. Next steps discussed include proposal review and timeline planning.",
+              "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Great conversation today about potential collaboration opportunities. Next steps discussed include proposal review and timeline planning.\"}]}]}",
+              "files": null
+            },
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "searchVector": "'about':8 'and':18 'collaboration':10 'conversation':6 'discussed':14 'follow':3 'follow-up':2 'great':5 'include':15 'meeting':1 'next':12 'opportunities':11 'planning':20 'potential':9 'proposal':16 'review':17 'steps':13 'timeline':19 'today':7 'up':4"
+          },
+          {
+            "id": "20202020-0002-4e7c-8001-123456789abc",
+            "createdAt": "2026-11-18T17:06:26.453Z",
+            "updatedAt": "2026-11-18T17:06:26.453Z",
+            "deletedAt": null,
+            "position": 2,
+            "title": "Project Update Discussion",
+            "bodyV2": {
+              "blocknote": null,
+              "markdown": "Reviewed current project status and identified key deliverables for the upcoming quarter. Timeline adjustments may be needed.",
+              "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Reviewed current project status and identified key deliverables for the upcoming quarter. Timeline adjustments may be needed.\"}]}]}",
+              "files": null
+            },
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim A",
+              "context": null
+            },
+            "searchVector": "'adjustments':17 'and':8 'be':19 'current':5 'deliverables':11 'discussion':3 'for':12 'identified':9 'key':10 'may':18 'needed':20 'project':1,6 'quarter':15 'reviewed':4 'status':7 'the':13 'timeline':16 'upcoming':14 'update':2"
+          }
+        ]
+      },
+      "totalCount": 1806,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

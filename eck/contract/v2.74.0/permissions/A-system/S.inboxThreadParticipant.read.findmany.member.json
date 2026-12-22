@@ -1,0 +1,51 @@
+{
+  "case": "S.inboxThreadParticipant.read.findmany.member",
+  "caller": "member (Member)",
+  "title": "find-many, first 2 (class: read-only)",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadParticipant",
+    "op": "read.findmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{inboxThreadParticipants:{total:3, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ inboxThreadParticipants(first:2, orderBy:[{id:AscNullsFirst}]) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "inboxThreadParticipants": {
+          "totalCount": 3,
+          "edges": [
+            {
+              "node": {
+                "id": "3ca33c6d-124c-41a7-9e32-142207a8b723"
+              }
+            },
+            {
+              "node": {
+                "id": "d80e0bc5-201c-4226-8e61-02af358a23ff"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

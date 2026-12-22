@@ -1,0 +1,42 @@
+{
+  "case": "A.company.write.updatemany.admin",
+  "caller": "admin (Admin)",
+  "title": "update many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "company",
+    "op": "write.updatemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompanies:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompanies(data:{name:\"WP067A company upd-admin\"}, filter:{id:{in:[\"f66cc230-3ee6-42f7-b665-cbdc557a7bb5\"]}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompanies": [
+          {
+            "id": "f66cc230-3ee6-42f7-b665-cbdc557a7bb5",
+            "name": "WP067A company upd-admin"
+          }
+        ]
+      }
+    }
+  }
+}

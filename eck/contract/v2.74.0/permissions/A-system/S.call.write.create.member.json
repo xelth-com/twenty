@@ -1,0 +1,46 @@
+{
+  "case": "S.call.write.create.member",
+  "caller": "member (Member)",
+  "title": "create one",
+  "tags": {
+    "part": "S",
+    "target": "call",
+    "op": "write.create",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "null value in column \"direction\" of relation \"call\" violates not-null constraint",
+    "userMessage": "A required field is missing. Please provide all required values and try again.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCall:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCall(data:{title:\"WP067A sys\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCall": null
+      },
+      "errors": [
+        {
+          "message": "null value in column \"direction\" of relation \"call\" violates not-null constraint",
+          "extensions": {
+            "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

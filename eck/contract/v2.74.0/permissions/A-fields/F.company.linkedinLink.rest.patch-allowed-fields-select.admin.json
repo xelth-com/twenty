@@ -1,0 +1,46 @@
+{
+  "case": "F.company.linkedinLink.rest.patch-allowed-fields-select.admin",
+  "caller": "admin (Admin)",
+  "title": "REST update an allowed field with fields=id,name,linkedinLink",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.patch-allowed-fields-select",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{updateCompany:{id:\"52cbfce7-6eaa-4ccf-895..\", name:\"WP067A fc rest2-admin\", linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"https://wp067a.example/w\", secondaryLinks:[]}}}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/52cbfce7-6eaa-4ccf-895d-20ab851959fe?fields=id%2Cname%2ClinkedinLink",
+    "body": {
+      "name": "WP067A fc rest2-admin"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateCompany": {
+          "id": "52cbfce7-6eaa-4ccf-895d-20ab851959fe",
+          "name": "WP067A fc rest2-admin",
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "https://wp067a.example/w",
+            "secondaryLinks": []
+          }
+        }
+      }
+    }
+  }
+}

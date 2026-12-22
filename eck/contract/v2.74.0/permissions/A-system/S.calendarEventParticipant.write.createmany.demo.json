@@ -1,0 +1,41 @@
+{
+  "case": "S.calendarEventParticipant.write.createmany.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create many (a row that may not be makeable)",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "write.createmany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEventParticipants:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEventParticipants(data:[{id:\"d7cf562a-e3c2-45db-a58f-85a9cbecf03d\",handle:\"WP067A sys\"}]) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEventParticipants": [
+          {
+            "id": "d7cf562a-e3c2-45db-a58f-85a9cbecf03d"
+          }
+        ]
+      }
+    }
+  }
+}

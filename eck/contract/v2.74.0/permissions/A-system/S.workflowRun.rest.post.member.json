@@ -1,0 +1,41 @@
+{
+  "case": "S.workflowRun.rest.post.member",
+  "caller": "member (Member)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "workflowRun",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"Error\", messages:[1], code:\"FORBIDDEN\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/workflowRuns",
+    "body": {
+      "name": "WP067A run"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "Error",
+      "messages": [
+        "Method not allowed."
+      ],
+      "code": "FORBIDDEN"
+    }
+  }
+}

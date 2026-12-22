@@ -1,0 +1,39 @@
+{
+  "case": "S.inboxThreadTarget.rest.post.admin",
+  "caller": "admin (Admin)",
+  "title": "REST create one",
+  "tags": {
+    "part": "S",
+    "target": "inboxThreadTarget",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"Error\", messages:[1], code:\"INVALID_QUERY\"}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/inboxThreadTargets",
+    "body": {}
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "Error",
+      "messages": [
+        "An INSERT on \"inboxThreadTarget\" needs at least one column and one row"
+      ],
+      "code": "INVALID_QUERY"
+    }
+  }
+}

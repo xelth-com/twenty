@@ -1,0 +1,41 @@
+{
+  "case": "F.person.jobTitle.rest.patch-field-only.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST update only the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "rest.patch-field-only",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/people/7086ba07-785a-4a8b-b4b0-11b062016bf9",
+    "body": {
+      "jobTitle": "rest"
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: no permission to write field \"jobTitle\" on \"person\""
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "F.person.jobTitle.write.create-without-field-select.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create a person without the field, selecting the field in the answer",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.create-without-field-select",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"c1d1b512-25c2-4b3f-91c..\", jobTitle:\"\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createPerson(data:{name:{firstName:\"WP067A-fjn-demo\",lastName:\"x\"}}) { id jobTitle } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "c1d1b512-25c2-4b3f-91ce-3ee9e7fbb104",
+          "jobTitle": ""
+        }
+      }
+    }
+  }
+}

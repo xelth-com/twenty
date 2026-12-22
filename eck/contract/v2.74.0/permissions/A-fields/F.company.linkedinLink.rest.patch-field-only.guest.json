@@ -1,0 +1,43 @@
+{
+  "case": "F.company.linkedinLink.rest.patch-field-only.guest",
+  "caller": "guest (Guest)",
+  "title": "REST update only the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.patch-field-only",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "PATCH",
+    "route": "/rest/companies/f5835471-14b6-431a-b3ca-cec018fa9f96",
+    "body": {
+      "linkedinLink": {
+        "primaryLinkUrl": "https://wp067a.example/w"
+      }
+    }
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

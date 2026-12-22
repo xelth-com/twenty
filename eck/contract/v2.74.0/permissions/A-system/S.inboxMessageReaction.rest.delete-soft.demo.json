@@ -1,0 +1,38 @@
+{
+  "case": "S.inboxMessageReaction.rest.delete-soft.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "inboxMessageReaction",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 403,
+    "code": "Error",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:403, error:\"Error\", messages:[1], code:\"PERMISSION_DENIED\"}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/inboxMessageReactions/84d45510-0e3b-4459-87af-ad70eeab4f60?soft_delete=true"
+  },
+  "response": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+        "Entity performing the request does not have permission: records of \"inboxMessageReaction\" are not writable through the API"
+      ],
+      "code": "PERMISSION_DENIED"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "case": "X.noteTarget-rocket.write.create-pointing-at-forbidden.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create a noteTarget (open object) whose target is the forbidden rocket",
+  "tags": {
+    "part": "X",
+    "target": "noteTarget-rocket",
+    "op": "write.create-pointing-at-forbidden",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "Relation target record is not readable by your current role",
+    "userMessage": "Record does not satisfy security constraints.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createNoteTarget:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:{noteId:\"4af5bb89-6963-4772-adee-3ab5883e4129\", targetRocketId:\"0c604dba-3299-4c28-ba7d-a30cae9f344e\"}) { id targetRocketId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": null
+      },
+      "errors": [
+        {
+          "message": "Relation target record is not readable by your current role",
+          "extensions": {
+            "userFriendlyMessage": "Record does not satisfy security constraints.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": "S.noteTarget.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of noteTarget (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "noteTarget",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createNoteTarget:{id:\"06402358-b741-4c13-b06..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createNoteTarget(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createNoteTarget": {
+          "id": "06402358-b741-4c13-b06e-dd71c29dda37"
+        }
+      }
+    }
+  }
+}

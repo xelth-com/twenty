@@ -1,0 +1,40 @@
+{
+  "case": "S.attachment.write.delete.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "soft-delete one",
+  "tags": {
+    "part": "S",
+    "target": "attachment",
+    "op": "write.delete",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteAttachment:{id:\"9d0a2f3a-054b-4144-828..\", deletedAt:\"2026-12-22T19:55:50.899Z\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteAttachment(id:\"9d0a2f3a-054b-4144-8288-74234de447aa\") { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteAttachment": {
+          "id": "9d0a2f3a-054b-4144-8288-74234de447aa",
+          "deletedAt": "2026-12-22T19:55:50.899Z"
+        }
+      }
+    }
+  }
+}

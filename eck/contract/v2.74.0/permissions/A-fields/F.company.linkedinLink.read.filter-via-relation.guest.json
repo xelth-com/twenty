@@ -1,0 +1,51 @@
+{
+  "case": "F.company.linkedinLink.read.filter-via-relation.guest",
+  "caller": "guest (Guest)",
+  "title": "people filtered by company.linkedinLink",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.filter-via-relation",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:2, filter:{company:{linkedinLink:{primaryLinkUrl:{ilike:\"%wp067a%\"}}}}) { totalCount edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "2659f40b-9eac-4708-bb2e-90bca49ad752"
+              }
+            },
+            {
+              "node": {
+                "id": "b7996756-6476-4558-91b7-2a4ae1a78212"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

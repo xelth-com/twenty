@@ -1,0 +1,42 @@
+{
+  "case": "A.pet.write.restoremany.admin",
+  "caller": "admin (Admin)",
+  "title": "restore many (filter id, deletedAt not null)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "write.restoremany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{restorePets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { restorePets(filter:{id:{in:[\"b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1\"]}, deletedAt:{is:NOT_NULL}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restorePets": [
+          {
+            "id": "b1ca1325-877e-4d4a-b96f-1e6ee91c3fa1",
+            "deletedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

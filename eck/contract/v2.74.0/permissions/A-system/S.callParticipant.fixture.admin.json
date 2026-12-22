@@ -1,0 +1,45 @@
+{
+  "case": "S.callParticipant.fixture.admin",
+  "caller": "admin (Admin)",
+  "title": "Admin tries to make a fixture row of callParticipant (the observation of whether Admin may create it)",
+  "tags": {
+    "part": "S",
+    "target": "callParticipant",
+    "op": "fixture",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "BAD_USER_INPUT",
+    "sub": null,
+    "message": "null value in column \"role\" of relation \"callParticipant\" violates not-null constraint",
+    "userMessage": "A required field is missing. Please provide all required values and try again.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{createCallParticipant:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCallParticipant(data:...) }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCallParticipant": null
+      },
+      "errors": [
+        {
+          "message": "null value in column \"role\" of relation \"callParticipant\" violates not-null constraint",
+          "extensions": {
+            "userFriendlyMessage": "A required field is missing. Please provide all required values and try again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

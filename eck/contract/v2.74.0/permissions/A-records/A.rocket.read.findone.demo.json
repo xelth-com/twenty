@@ -1,0 +1,47 @@
+{
+  "case": "A.rocket.read.findone.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{rocket:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ rocket(filter:{id:{eq:\"dadc5d67-b148-4d27-9aab-dad2518e5a21\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "rocket": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

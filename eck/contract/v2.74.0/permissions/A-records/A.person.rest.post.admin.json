@@ -1,0 +1,95 @@
+{
+  "case": "A.person.rest.post.admin",
+  "caller": "admin (Admin)",
+  "title": "REST create one",
+  "tags": {
+    "part": "A",
+    "target": "person",
+    "op": "rest.post",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPerson:{id:\"3dde743a-5339-4266-af5..\", createdAt:\"2026-12-22T21:05:42.501Z\", updatedAt:\"2026-12-22T21:05:42.501Z\", deletedAt:null, name:{firstName:\"WP067A-admin-r1\", lastName:\"row\"}, emails:{primaryEmail:\"\", additionalEmails:[], categories:null}, linkedinLink:{primaryLinkLabel:\"\", primaryLinkUrl:\"\", secondaryLinks:[]}, jobTitle:\"\", phones:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"\", primaryPhoneCallingCode:\"\", primaryPhoneCategory:null, additionalPhones:[]}, avatarUrl:\"\", avatarFile:null, position:-8, createdBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, updatedBy:{source:\"MANUAL\", workspaceMemberId:\"20202020-463f-435b-828..\", name:\"Jane Austen\", context:{}}, searchVector:\"'admin':3 'r1':4 'row'..\", companyId:null, intro:\"\", whatsapp:{primaryPhoneNumber:\"\", primaryPhoneCountryCode:\"FR\", primaryPhoneCallingCode:\"+33\", primaryPhoneCategory:null, additionalPhones:[]}, workPreference:[], performanceRating:null}}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/people",
+    "body": {
+      "name": {
+        "firstName": "WP067A-admin-r1",
+        "lastName": "row"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPerson": {
+          "id": "3dde743a-5339-4266-af5a-04037a05258e",
+          "createdAt": "2026-12-22T21:05:42.501Z",
+          "updatedAt": "2026-12-22T21:05:42.501Z",
+          "deletedAt": null,
+          "name": {
+            "firstName": "WP067A-admin-r1",
+            "lastName": "row"
+          },
+          "emails": {
+            "primaryEmail": "",
+            "additionalEmails": [],
+            "categories": null
+          },
+          "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+          },
+          "jobTitle": "",
+          "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+          },
+          "avatarUrl": "",
+          "avatarFile": null,
+          "position": -8,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+          },
+          "searchVector": "'admin':3 'r1':4 'row':5 'wp067a':2 'wp067a-admin-r1':1",
+          "companyId": null,
+          "intro": "",
+          "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+          },
+          "workPreference": [],
+          "performanceRating": null
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Permissions enforced on records (WP-067, stage 1: the table and the rule)
 
+This note is about v2.59.3. What v2.74.0 changes: `v2.74.0-permissions.md`.
+
 Stage 1 is Part A (the enforcement table, completed by observation for every imported system object) and Part B (`crm_perm::enforce`,
 pure, with its tests). Nothing here is wired into the executor or the gateway: that is stage 2, and starts on the supervisor's word.
 

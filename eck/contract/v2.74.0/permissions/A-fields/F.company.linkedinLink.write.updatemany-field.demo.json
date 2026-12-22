@@ -1,0 +1,47 @@
+{
+  "case": "F.company.linkedinLink.write.updatemany-field.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update many, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "write.updatemany-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: no permission to write field \"linkedinLink\" on \"company\"",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateCompanies:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateCompanies(data:{linkedinLink:{primaryLinkUrl:\"https://wp067a.example/w\"}}, filter:{id:{in:[\"de8744c2-6e7c-49c6-bc60-ad64f2e0b8c0\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateCompanies": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: no permission to write field \"linkedinLink\" on \"company\"",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case": "A.pet.read.findone.guest",
+  "caller": "guest (Guest)",
+  "title": "find-one by id",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "read.findone",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{pet:{id:\"c6e33009-7f95-4b04-bf4..\", name:\"WP067A pet\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ pet(filter:{id:{eq:\"c6e33009-7f95-4b04-bf49-16db169b90fb\"}}) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "pet": {
+          "id": "c6e33009-7f95-4b04-bf49-16db169b90fb",
+          "name": "WP067A pet"
+        }
+      }
+    }
+  }
+}

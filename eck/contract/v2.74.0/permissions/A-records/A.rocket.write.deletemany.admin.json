@@ -1,0 +1,42 @@
+{
+  "case": "A.rocket.write.deletemany.admin",
+  "caller": "admin (Admin)",
+  "title": "soft-delete many (filter id)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "write.deletemany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteRockets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { deleteRockets(filter:{id:{in:[\"f836bd8b-2634-43c0-afb7-c22f9892c39e\"]}}) { id deletedAt } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "deleteRockets": [
+          {
+            "id": "f836bd8b-2634-43c0-afb7-c22f9892c39e",
+            "deletedAt": "2026-12-22T21:04:30.876Z"
+          }
+        ]
+      }
+    }
+  }
+}

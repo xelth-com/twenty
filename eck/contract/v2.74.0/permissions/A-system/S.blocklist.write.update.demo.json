@@ -1,0 +1,47 @@
+{
+  "case": "S.blocklist.write.update.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "update one (the fixture, or a UUID no row has)",
+  "tags": {
+    "part": "S",
+    "target": "blocklist",
+    "op": "write.update",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "NOT_FOUND",
+    "sub": "RECORD_NOT_FOUND",
+    "message": "Blocklist item not found",
+    "userMessage": "Blocklist item not found.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updateBlocklist:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updateBlocklist(id:\"94507a86-2ded-4ee3-ab54-2747d83e7621\", data:{handle:\"wp067a-demo@example.invalid\"}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updateBlocklist": null
+      },
+      "errors": [
+        {
+          "message": "Blocklist item not found",
+          "extensions": {
+            "subCode": "RECORD_NOT_FOUND",
+            "userFriendlyMessage": "Blocklist item not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  }
+}

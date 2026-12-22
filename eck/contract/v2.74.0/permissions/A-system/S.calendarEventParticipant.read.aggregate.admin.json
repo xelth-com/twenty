@@ -1,0 +1,40 @@
+{
+  "case": "S.calendarEventParticipant.read.aggregate.admin",
+  "caller": "admin (Admin)",
+  "title": "aggregate: count of non-empty ids",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventParticipant",
+    "op": "read.aggregate",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{calendarEventParticipants:{totalCount:2059, countNotEmptyId:2059}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ calendarEventParticipants { totalCount countNotEmptyId } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "calendarEventParticipants": {
+          "totalCount": 2059,
+          "countNotEmptyId": 2059
+        }
+      }
+    }
+  }
+}

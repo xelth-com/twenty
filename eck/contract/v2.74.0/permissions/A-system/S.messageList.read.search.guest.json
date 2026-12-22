@@ -1,0 +1,68 @@
+{
+  "case": "S.messageList.read.search.guest",
+  "caller": "guest (Guest)",
+  "title": "search, included object = this one",
+  "tags": {
+    "part": "S",
+    "target": "messageList",
+    "op": "read.search",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{search:{total:-, nodes:4}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ search(searchInput:\"WP067A\", limit:5, includedObjectNameSingulars:[\"messageList\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "17babd8a-d104-4cb4-9f7a-bc8113c7a0f6",
+                "objectNameSingular": "messageList",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "4c46219d-f250-4b18-81a9-02f9cd0b22aa",
+                "objectNameSingular": "messageList",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "f36e11ca-4e9d-4db4-8025-767e23b3cea5",
+                "objectNameSingular": "messageList",
+                "label": "WP067A sys"
+              }
+            },
+            {
+              "node": {
+                "recordId": "f6a078d9-f8ba-4e21-a9eb-0694a295e690",
+                "objectNameSingular": "messageList",
+                "label": "WP067A sys"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

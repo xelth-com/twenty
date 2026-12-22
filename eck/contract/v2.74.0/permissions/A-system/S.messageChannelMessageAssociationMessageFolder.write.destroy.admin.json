@@ -1,0 +1,47 @@
+{
+  "case": "S.messageChannelMessageAssociationMessageFolder.write.destroy.admin",
+  "caller": "admin (Admin)",
+  "title": "destroy one",
+  "tags": {
+    "part": "S",
+    "target": "messageChannelMessageAssociationMessageFolder",
+    "op": "write.destroy",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{destroyMessageChannelMessageAssociationMessageFolder:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { destroyMessageChannelMessageAssociationMessageFolder(id:\"94901b0c-328f-4784-bcbd-1dda507ed202\") { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyMessageChannelMessageAssociationMessageFolder": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission: records of \"messageChannelMessageAssociationMessageFolder\" are not writable through the API",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

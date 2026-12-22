@@ -1,0 +1,37 @@
+{
+  "case": "F.company.linkedinLink.rest.fields-select.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "REST list with fields=id,name,linkedinLink",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.fields-select",
+    "api": "rest"
+  },
+  "ok": false,
+  "digest": {
+    "status": 400,
+    "code": "BadRequestException",
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "absent",
+    "errors": 0
+  },
+  "shape": "{statusCode:400, error:\"BadRequestException\", messages:[1]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/companies?limit=1&fields=id%2Cname%2ClinkedinLink&filter=id%5Beq%5D%3A%224f58f6a3-b7fa-4191-9c70-0dcb53ff44be%22"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "'fields' parameter invalid. Unknown or unreadable fields on 'company': linkedinLink"
+      ]
+    }
+  }
+}

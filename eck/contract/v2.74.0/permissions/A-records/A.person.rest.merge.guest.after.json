@@ -1,0 +1,63 @@
+{
+  "case": "A.person.rest.merge.guest.after",
+  "caller": "admin (Admin)",
+  "title": "read back as Admin after: a refused write",
+  "tags": {
+    "part": "readback",
+    "target": "person",
+    "op": "after",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{people:{total:2, nodes:2}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ people(first:10, filter:{id:{in:[\"46771516-a50a-48ab-997c-85a2d0bb34de\",\"85344fff-dc8d-4bb5-adb7-3785eb64ee02\"]}, or:[{deletedAt:{is:NULL}},{deletedAt:{is:NOT_NULL}}]}) { totalCount edges { node { id deletedAt name{firstName lastName} jobTitle } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "totalCount": 2,
+          "edges": [
+            {
+              "node": {
+                "id": "46771516-a50a-48ab-997c-85a2d0bb34de",
+                "deletedAt": null,
+                "name": {
+                  "firstName": "WP067A",
+                  "lastName": "row"
+                },
+                "jobTitle": ""
+              }
+            },
+            {
+              "node": {
+                "id": "85344fff-dc8d-4bb5-adb7-3785eb64ee02",
+                "deletedAt": null,
+                "name": {
+                  "firstName": "WP067A",
+                  "lastName": "row"
+                },
+                "jobTitle": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

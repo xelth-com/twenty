@@ -1,0 +1,109 @@
+{
+  "case": "A.pet.rest.batch.admin",
+  "caller": "admin (Admin)",
+  "title": "REST create many (batch)",
+  "tags": {
+    "part": "A",
+    "target": "pet",
+    "op": "rest.batch",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 201,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createPets:[1]}",
+  "request": {
+    "method": "POST",
+    "route": "/rest/batch/pets",
+    "body": [
+      {
+        "name": "WP067A pet-admin-r2"
+      }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPets": [
+          {
+            "id": "ec4a9966-8e7b-4874-8fae-d771457fb75c",
+            "name": "WP067A pet-admin-r2",
+            "createdAt": "2026-12-22T20:53:48.386Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "deletedAt": null,
+            "position": -10,
+            "updatedAt": "2026-12-22T20:53:48.386Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'admin':4 'pet':3 'pet-admin-r2':2 'r2':5 'wp067a':1",
+            "species": null,
+            "traits": [],
+            "comments": "",
+            "age": null,
+            "location": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "vetPhone": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "primaryPhoneCategory": null,
+              "additionalPhones": []
+            },
+            "vetEmail": {
+              "primaryEmail": "",
+              "additionalEmails": [],
+              "categories": null
+            },
+            "birthday": null,
+            "isGoodWithKids": null,
+            "pictures": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "averageCostOfKibblePerMonth": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "makesOwnerThinkOf": {
+              "firstName": "",
+              "lastName": ""
+            },
+            "soundSwag": null,
+            "bio": "",
+            "interestingFacts": [],
+            "extraData": null,
+            "polymorphicOwnerSurveyResultId": null,
+            "polymorphicOwnerRocketId": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "case": "F.person.jobTitle.write.updatemany-field.guest",
+  "caller": "guest (Guest)",
+  "title": "update many, setting the field",
+  "tags": {
+    "part": "F",
+    "target": "person.jobTitle",
+    "op": "write.updatemany-field",
+    "api": "graphql"
+  },
+  "ok": false,
+  "digest": {
+    "status": 200,
+    "code": "FORBIDDEN",
+    "sub": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission",
+    "userMessage": "User does not have permission.",
+    "data": "present",
+    "errors": 1
+  },
+  "shape": "{updatePeople:null}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { updatePeople(data:{jobTitle:\"upd3\"}, filter:{id:{in:[\"b7996756-6476-4558-91b7-2a4ae1a78212\"]}}) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "updatePeople": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

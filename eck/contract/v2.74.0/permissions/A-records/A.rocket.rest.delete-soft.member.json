@@ -1,0 +1,37 @@
+{
+  "case": "A.rocket.rest.delete-soft.member",
+  "caller": "member (Member)",
+  "title": "REST soft-delete one (soft_delete=true)",
+  "tags": {
+    "part": "A",
+    "target": "rocket",
+    "op": "rest.delete-soft",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{deleteRocket:{id:\"0d67a171-efaf-4163-b3f..\"}}",
+  "request": {
+    "method": "DELETE",
+    "route": "/rest/rockets/0d67a171-efaf-4163-b3f2-a9aab8d14e02?soft_delete=true"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteRocket": {
+          "id": "0d67a171-efaf-4163-b3f2-a9aab8d14e02"
+        }
+      }
+    }
+  }
+}

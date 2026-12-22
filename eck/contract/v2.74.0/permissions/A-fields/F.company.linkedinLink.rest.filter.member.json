@@ -1,0 +1,98 @@
+{
+  "case": "F.company.linkedinLink.rest.filter.member",
+  "caller": "member (Member)",
+  "title": "REST list filtered by the field",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "rest.filter",
+    "api": "rest"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:[1]}",
+  "request": {
+    "method": "GET",
+    "route": "/rest/companies?limit=1&filter=linkedinLink.primaryLinkUrl%5Bilike%5D%3A%22%25wp067a%25%22"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "companies": [
+          {
+            "id": "0a448229-828a-491a-92d0-001baefc07ae",
+            "createdAt": "2026-12-22T20:45:14.479Z",
+            "updatedAt": "2026-12-22T20:45:14.479Z",
+            "deletedAt": null,
+            "name": "WP067A fc",
+            "domainName": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "address": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressPostcode": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressLat": null,
+              "addressLng": null
+            },
+            "linkedinLink": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "https://wp067a.example/c",
+              "secondaryLinks": []
+            },
+            "annualRevenue": {
+              "amountMicros": null,
+              "currencyCode": null
+            },
+            "position": 0,
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'fc':2 'wp067a':1",
+            "accountOwnerId": null,
+            "employees": null,
+            "tagline": "",
+            "introVideo": {
+              "primaryLinkLabel": "",
+              "primaryLinkUrl": "",
+              "secondaryLinks": []
+            },
+            "workPolicy": [],
+            "visaSponsorship": false
+          }
+        ]
+      },
+      "totalCount": 2,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": true,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

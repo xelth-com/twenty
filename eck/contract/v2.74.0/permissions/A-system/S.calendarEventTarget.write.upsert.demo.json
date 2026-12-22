@@ -1,0 +1,39 @@
+{
+  "case": "S.calendarEventTarget.write.upsert.demo",
+  "caller": "demo (Object-restricted)",
+  "title": "create with upsert true, an id no row has",
+  "tags": {
+    "part": "S",
+    "target": "calendarEventTarget",
+    "op": "write.upsert",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{createCalendarEventTarget:{id:\"14233e6f-851d-4ece-8df..\"}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "mutation { createCalendarEventTarget(data:{id:\"14233e6f-851d-4ece-8dff-b69298a6b012\"}, upsert:true) { id } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createCalendarEventTarget": {
+          "id": "14233e6f-851d-4ece-8dff-b69298a6b012"
+        }
+      }
+    }
+  }
+}

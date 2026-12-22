@@ -959,11 +959,13 @@ fn computed(f: &Fixture, readable: &[u128]) -> Computed {
                     object_id: o.id.to_string(),
                     can_create: false,
                     can_read: read,
+                    can_read_some: read,
                     can_update: false,
                     can_soft_delete: false,
                     can_destroy: false,
                     unreadable_fields: Vec::new(),
                     uneditable_fields: Vec::new(),
+                    rule: None,
                 }
             })
             .collect(),

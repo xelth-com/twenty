@@ -1,0 +1,69 @@
+{
+  "case": "F.company.linkedinLink.read.via-relation-tomany.admin",
+  "caller": "admin (Admin)",
+  "title": "the field read through the to-many relation company.people -> person.company",
+  "tags": {
+    "part": "F",
+    "target": "company.linkedinLink",
+    "op": "read.via-relation-tomany",
+    "api": "graphql"
+  },
+  "ok": true,
+  "digest": {
+    "status": 200,
+    "code": null,
+    "sub": null,
+    "message": null,
+    "userMessage": null,
+    "data": "present",
+    "errors": 0
+  },
+  "shape": "{companies:{total:-, nodes:1}}",
+  "request": {
+    "method": "POST",
+    "route": "/graphql",
+    "query": "{ companies(first:1, filter:{id:{eq:\"52cbfce7-6eaa-4ccf-895d-20ab851959fe\"}}) { edges { node { id people { edges { node { id company { linkedinLink { primaryLinkUrl } } } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "edges": [
+            {
+              "node": {
+                "id": "52cbfce7-6eaa-4ccf-895d-20ab851959fe",
+                "people": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "d3caaa3a-e27f-438a-947d-682ccd9b71fa",
+                        "company": {
+                          "linkedinLink": {
+                            "primaryLinkUrl": "https://wp067a.example/c"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "node": {
+                        "id": "44f1f195-1654-4cd2-a8b7-5d7f0e73764f",
+                        "company": {
+                          "linkedinLink": {
+                            "primaryLinkUrl": "https://wp067a.example/c"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
