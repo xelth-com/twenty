@@ -154,7 +154,7 @@ fn seed_side() -> Side {
 
 fn upgraded_side() -> Side {
     Side {
-        release: "v2.65.1",
+        release: "v2.74.0",
         label: "the dump, upgraded",
         format3: true,
         objects: vec![PERSON, TASK],
@@ -629,7 +629,7 @@ async fn an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a
     );
     // the seed record is the upgraded seed's, with the migration named
     let record = read_seed_record(&store).await.unwrap().unwrap();
-    assert_eq!(record.release, "v2.65.1");
+    assert_eq!(record.release, "v2.74.0");
     assert_eq!(record.label.as_deref(), Some("the dump, upgraded"));
     assert_eq!(record.migrations.len(), 1);
     assert_eq!(record.migrations[0].from_release, "v2.59.3");

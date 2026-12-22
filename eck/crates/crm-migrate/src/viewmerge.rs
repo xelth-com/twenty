@@ -1,8 +1,8 @@
 //! The view rows of the new store: a three-way merge by id (the base is the seed's row), pure.
 //!
 //! * `seed` is the seed import's rows (format 2), `live` the live store's (format 2), `upgraded` the upgraded seed's
-//!   import (format 3). The rows of the seed and of the live store are reshaped to format 3 by the rules of the hop
-//!   (`hop_v2_59_to_v2_65`) before they are compared, so a key the upgrade changes mechanically is no conflict.
+//!   import (format 4). The rows of the seed and of the live store are reshaped to format 4 by the rules of the hop
+//!   (`hop_v2_59_to_v2_74`) before they are compared, so a key the upgrade changes mechanically is no conflict.
 //! * A row all three have: the upgraded seed's row, with each key the workspace changed (the live row against the seed
 //!   row, both reshaped) taken from the live row; a key the workspace changed and the upgrade changed beyond the
 //!   reshape to another value is refused.
@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crm_views::rows::Kind;
 use serde_json::{Map, Value};
 
-use crate::hop_v2_59_to_v2_65::{reshape, HopContext};
+use crate::hop_v2_59_to_v2_74::{reshape, HopContext};
 use crate::refusal::Refusal;
 
 pub type Flat = Map<String, Value>;
@@ -255,7 +255,7 @@ mod tests {
         row
     }
 
-    /// The same view as the upgrade leaves it (format 3).
+    /// The same view as the upgrade leaves it (format 4).
     fn view3(id: &str, extra: Value) -> Flat {
         let mut row = view2(id, json!({}));
         row.remove("visibility");

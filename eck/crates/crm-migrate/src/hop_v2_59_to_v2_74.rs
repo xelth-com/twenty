@@ -1,8 +1,8 @@
-//! The reshape of a view row from state format 2 (v2.59.3) to format 3 (v2.65.1): the rules of the upgrade's U5
-//! (`docs/upstream/18-v2.65.1-store-upgrade.md`), applied to the stored JSON of a row, one rule per function.
+//! The reshape of a view row from state format 2 (v2.59.3) to format 4 (v2.74.0): the rules of the upgrade's U5
+//! (`docs/upstream/18-v2.65.1-store-upgrade.md`; the same on v2.74.0), applied to the stored JSON of a row, one rule per function.
 //!
 //! The merge of the view rows (`viewmerge`) reshapes the seed's row and the live row alike and compares them in the
-//! format-3 key space, so a key the upgrade changes mechanically (`visibility` into `isPrivate`) is not a conflict
+//! format-4 key space, so a key the upgrade changes mechanically (`visibility` into `isPrivate`) is not a conflict
 //! with a workspace edit of the same row. What the upgrade does that these rules do not (the instant of `updatedAt`
 //! on a view it made compact) is taken from the upgraded seed.
 
@@ -26,7 +26,7 @@ fn id_of(row: &Row) -> String {
         .to_owned()
 }
 
-/// A row as format 3 has it. Idempotent on a row that already is of format 3 apart from the rules that read a key
+/// A row as format 4 has it. Idempotent on a row that already is of format 4 apart from the rules that read a key
 /// of format 2 (`visibility`): a row without it keeps its `isPrivate`.
 pub fn reshape(kind: Kind, row: &Row, context: &HopContext<'_>) -> Result<Row, Refusal> {
     let mut row = row.clone();
@@ -116,7 +116,7 @@ fn overrides_gain_is_private(row: &mut Row) -> Result<(), Refusal> {
     Ok(())
 }
 
-/// The keys format 3 added are `null` on every existing row.
+/// The keys format 4 added are `null` on every existing row.
 fn null_keys(row: &mut Row, keys: &[&str]) {
     for key in keys {
         row.entry((*key).to_owned()).or_insert(Value::Null);
@@ -233,7 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_of_format_3_keeps_its_is_private() {
+    fn a_row_of_format_4_keeps_its_is_private() {
         let mut done = view(json!({}));
         done.remove("visibility");
         done.insert("isPrivate".into(), json!(true));

@@ -71,6 +71,7 @@ const ids = [
   ['getViewFieldGroup', 'id', 'ViewFieldGroup'],
   ['getViewFilter', 'id', 'ViewFilter'],
   ['getViewGroup', 'id', 'ViewGroup'],
+  ['getViewSort', 'id', 'ViewSort'],
   ['getRole', 'id', 'Role'],
   ['skill', 'id', 'Skill'],
   ['findOneApplicationRegistration', 'id', 'ApplicationRegistration'],
@@ -82,6 +83,8 @@ const ids = [
 
 const rootNames = new Set(roots.filter((r) => r.import).map((r) => r.field));
 for (const i of ids) if (!rootNames.has(i.field)) throw new Error(`id source for a field that is not in scope: ${i.field}`);
+const idFields = new Set(ids.map((i) => i.field));
+for (const r of table.rows) if (r.needs_argument && rootNames.has(r.field) && !idFields.has(r.field)) throw new Error(`${r.field} needs an argument and has no id source`);
 
 const out = {
   reference: `Twenty ${CONTRACT_VERSION}`,

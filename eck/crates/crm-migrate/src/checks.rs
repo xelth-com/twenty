@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crm_state::viewstate::STATE_FORMAT;
+use crm_store::seed::SeedCoverage;
 use crm_views::rows::Kind;
 use serde_json::Value;
 
@@ -86,26 +87,66 @@ pub fn check_coverage(
     let (Some(old), Some(new)) = (&seed.seed, &upgraded.seed) else {
         return Ok(());
     };
-    let removed: BTreeSet<&String> = seed_definitions
-        .objects
+    compare_coverage(
+        &old.coverage,
+        &new.coverage,
+        &seed_definitions.objects,
+        &upgraded_definitions.objects,
+    )
+}
+
+/// The coverage names objects by their release's names; the two are compared under the upgraded seed's (v2.74.0 renames
+/// `agentChatThread` and five more in place). An object whose rows depended on who asks was never served, so the key
+/// not reading it any more loses nothing.
+fn compare_coverage(
+    old: &SeedCoverage,
+    new: &SeedCoverage,
+    seed_objects: &BTreeMap<String, String>,
+    upgraded_objects: &BTreeMap<String, String>,
+) -> Result<(), Refusal> {
+    let kept: BTreeMap<&str, &str> = seed_objects
         .iter()
-        .filter(|(id, _)| !upgraded_definitions.objects.contains_key(*id))
-        .map(|(_, name)| name)
+        .filter_map(|(id, name)| Some((name.as_str(), upgraded_objects.get(id)?.as_str())))
         .collect();
-    let (old, new) = (&old.coverage, &new.coverage);
-    for name in &new.unreadable {
-        if !removed.contains(name) && !old.unreadable.contains(name) {
-            return Err(Refusal::new(
-                "coverage-lost",
-                format!("the object {name} was readable by the seed's key and is not by the upgraded seed's: a missing row is not a deletion"),
-            ));
-        }
+    let removed: BTreeSet<&str> = seed_objects
+        .values()
+        .map(String::as_str)
+        .filter(|name| !kept.contains_key(name))
+        .collect();
+    let old_names = |list: &[String]| -> BTreeSet<String> {
+        list.iter()
+            .filter_map(|name| kept.get(name.as_str()).map(|name| (*name).to_owned()))
+            .collect()
+    };
+    let new_names = |list: &[String]| -> BTreeSet<String> {
+        list.iter()
+            .filter(|name| !removed.contains(name.as_str()))
+            .cloned()
+            .collect()
+    };
+    let (was_unreadable, unreadable) = (old_names(&old.unreadable), new_names(&new.unreadable));
+    let (was_scoped, scoped) = (old_names(&old.viewer_scoped), new_names(&new.viewer_scoped));
+    if let Some(name) = unreadable
+        .iter()
+        .find(|name| !was_unreadable.contains(*name) && !was_scoped.contains(*name))
+    {
+        return Err(Refusal::new(
+            "coverage-lost",
+            format!("the object {name} was readable by the seed's key and is not by the upgraded seed's: a missing row is not a deletion"),
+        ));
     }
+    let was_withheld: BTreeMap<&str, &Vec<String>> = old
+        .withheld
+        .iter()
+        .filter_map(|(name, fields)| Some((*kept.get(name.as_str())?, fields)))
+        .collect();
     for (name, fields) in &new.withheld {
-        if removed.contains(name) {
+        if removed.contains(name.as_str()) {
             continue;
         }
-        let was: &[String] = old.withheld.get(name).map_or(&[], Vec::as_slice);
+        let was: &[String] = was_withheld
+            .get(name.as_str())
+            .map_or(&[], |v| v.as_slice());
         if let Some(field) = fields.iter().find(|field| !was.contains(field)) {
             return Err(Refusal::new(
                 "coverage-lost",
@@ -113,19 +154,9 @@ pub fn check_coverage(
             ));
         }
     }
-    let scoped = |list: &[String]| -> BTreeSet<String> {
-        list.iter()
-            .filter(|name| !removed.contains(name))
-            .cloned()
-            .collect()
-    };
-    let (was, is) = (scoped(&old.viewer_scoped), scoped(&new.viewer_scoped));
-    if was != is {
-        let name = was
-            .symmetric_difference(&is)
-            .next()
-            .cloned()
-            .unwrap_or_default();
+    let was: BTreeSet<&String> = was_scoped.difference(&unreadable).collect();
+    let is: BTreeSet<&String> = scoped.iter().collect();
+    if let Some(name) = was.symmetric_difference(&is).next() {
         return Err(Refusal::new(
             "coverage-lost",
             format!("the viewer scope of {name} differs between the seed and the upgraded seed"),
@@ -274,4 +305,66 @@ pub fn check_state_authorship(live: &Input, seed: &Input, upgraded: &Input) -> R
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn objects(list: &[(&str, &str)]) -> BTreeMap<String, String> {
+        list.iter()
+            .map(|(id, name)| ((*id).to_owned(), (*name).to_owned()))
+            .collect()
+    }
+
+    fn coverage(unreadable: &[&str], scoped: &[&str]) -> SeedCoverage {
+        let owned = |list: &[&str]| list.iter().map(|name| (*name).to_owned()).collect();
+        SeedCoverage {
+            unreadable: owned(unreadable),
+            withheld: BTreeMap::new(),
+            viewer_scoped: owned(scoped),
+        }
+    }
+
+    #[test]
+    fn a_renamed_object_is_compared_under_its_new_name() {
+        let before = objects(&[
+            ("1", "agentMessage"),
+            ("2", "agentChatThread"),
+            ("3", "agentChatThreadParticipant"),
+            ("4", "accessGroup"),
+            ("5", "task"),
+        ]);
+        let after = objects(&[
+            ("1", "inboxMessage"),
+            ("2", "inboxThread"),
+            ("3", "inboxThreadParticipant"),
+            ("5", "task"),
+        ]);
+        let old = coverage(
+            &["accessGroup", "agentMessage"],
+            &["agentChatThread", "agentChatThreadParticipant"],
+        );
+        let check = |new: SeedCoverage| compare_coverage(&old, &new, &before, &after);
+        assert!(check(coverage(
+            &["inboxMessage", "inboxThreadParticipant"],
+            &["inboxThread"]
+        ))
+        .is_ok());
+        for (new, name) in [
+            (
+                coverage(&["task"], &["inboxThread", "inboxThreadParticipant"]),
+                "task",
+            ),
+            (coverage(&[], &["inboxThread"]), "inboxThreadParticipant"),
+            (
+                coverage(&[], &["inboxThread", "inboxThreadParticipant", "task"]),
+                "task",
+            ),
+        ] {
+            let refusal = check(new).unwrap_err();
+            assert_eq!(refusal.name, "coverage-lost");
+            assert!(refusal.to_string().contains(name), "{refusal}");
+        }
+    }
 }

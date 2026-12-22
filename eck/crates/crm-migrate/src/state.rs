@@ -10,7 +10,7 @@ use crm_views::rows::{Kind, Row};
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::hop_v2_59_to_v2_65::HopContext;
+use crate::hop_v2_59_to_v2_74::HopContext;
 use crate::input::Input;
 use crate::refusal::{MigrateError, Refusal};
 use crate::viewmerge::{merge, MergeInput, Merged, Rows};
