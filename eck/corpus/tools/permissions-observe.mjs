@@ -48,6 +48,10 @@ L.setPerMinute(Number(opt('per-minute', '50')));
 if (!PART) throw new Error('usage: permissions-observe.mjs --key-file <file> --part <check|counts|core|fields|relations|system|viewer|cleanup|index> [--callers ...] [--objects ...]');
 
 const uuid = () => crypto.randomUUID();
+// v2.74.0 renamed the chat objects in place, dropped three system objects and added the calls
+const FIRST = CONTRACT_VERSION === 'v2.59.3';
+const RENAMED = { agentChatThreadTarget: 'inboxThreadTarget', agentChatThreadParticipant: 'inboxThreadParticipant', agentMessage: 'inboxMessage', agentMessagePart: 'inboxMessagePart', agentMessageReaction: 'inboxMessageReaction' };
+const GONE = ['workflowVersion', 'accessGroup', 'recordShare'];
 const enc = encodeURIComponent;
 /** A JS value as a GraphQL input literal (keys bare, strings JSON). */
 const lit = (v) => (Array.isArray(v) ? `[${v.map(lit).join(',')}]` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${k}:${lit(x)}`).join(',')}}` : JSON.stringify(v));
@@ -142,7 +146,7 @@ const sweepSideEffects = async () => {
     for (const e of r.body?.data?.timelineActivities?.edges ?? []) mineTl.add(e.node.id);
   }
   after = null;
-  const TARGETS = ['targetCompanyId', 'targetDashboardId', 'targetMessageCampaignId', 'targetMessageListId', 'targetNoteId', 'targetOpportunityId', 'targetPersonId', 'targetTaskId', 'targetWorkflowVersionId', 'targetWorkflowRunId', 'targetRocketId', 'targetPetId', 'targetSurveyResultId', 'targetEmploymentHistoryId', 'targetPetCareAgreementId', 'targetEckProbeId', 'targetDeviceId', 'targetEckProbeReqId'];
+  const TARGETS = ['targetCompanyId', 'targetDashboardId', 'targetMessageCampaignId', 'targetMessageListId', 'targetNoteId', 'targetOpportunityId', 'targetPersonId', 'targetTaskId', ...(FIRST ? ['targetWorkflowVersionId'] : []), 'targetWorkflowRunId', 'targetRocketId', 'targetPetId', 'targetSurveyResultId', 'targetEmploymentHistoryId', 'targetPetCareAgreementId', 'targetEckProbeId', 'targetDeviceId', 'targetEckProbeReqId'];
   for (let page = 0; page < 30; page += 1) {
     const r = await L.gql(T, `{ timelineActivities(first:100, ${after ? `after:${JSON.stringify(after)},` : ''} filter:{createdAt:{gte:${JSON.stringify(STARTED_AT)}}}, orderBy:[{createdAt:AscNullsFirst}]) { pageInfo { hasNextPage endCursor } edges { node { id workspaceMemberId linkedRecordId timelineActivityTypeSnapshot ${TARGETS.join(' ')} } } } }`);
     const d = r.body?.data?.timelineActivities;
@@ -493,8 +497,13 @@ const partRelations = async () => {
     await R(caller, part, 'noteTarget-rocket', 'rest.depth1', 'REST noteTargets of the note with depth=1', 'GET', `/noteTargets?depth=1&filter=${enc(`noteId[eq]:"${N}"`)}`);
     await G(caller, part, 'search', 'all-objects', 'search with no object list, searching the marker', `{ search(searchInput:${JSON.stringify(MARK)}, limit:50) { edges { node { recordId objectNameSingular label } } } }`);
     await G(caller, part, 'search', 'rocket-named', 'search naming the forbidden object', `{ search(searchInput:${JSON.stringify(MARK)}, limit:10, includedObjectNameSingulars:["rocket"]) { edges { node { recordId objectNameSingular label } } } }`);
-    await G(caller, part, 'workspaceMember-agentChatThread', 'read.to-many', 'workspaceMember -> agentChatThreads / assignedAgentChatThreads (to-many to the gated chat-thread object)', `{ workspaceMembers(first:1, orderBy:[{id:AscNullsFirst}]) { edges { node { id agentChatThreads { totalCount } assignedAgentChatThreads { totalCount } agentChatThreadParticipants { totalCount } } } } }`);
-    await G(caller, part, 'workspaceMember-agentChatThread', 'read.to-one', 'agentChatThreadTarget -> thread (to-one, to the gated chat-thread object)', `{ agentChatThreadTargets(first:1) { totalCount edges { node { id thread { id } } } } }`);
+    if (FIRST) {
+      await G(caller, part, 'workspaceMember-agentChatThread', 'read.to-many', 'workspaceMember -> agentChatThreads / assignedAgentChatThreads (to-many to the gated chat-thread object)', `{ workspaceMembers(first:1, orderBy:[{id:AscNullsFirst}]) { edges { node { id agentChatThreads { totalCount } assignedAgentChatThreads { totalCount } agentChatThreadParticipants { totalCount } } } } }`);
+      await G(caller, part, 'workspaceMember-agentChatThread', 'read.to-one', 'agentChatThreadTarget -> thread (to-one, to the gated chat-thread object)', `{ agentChatThreadTargets(first:1) { totalCount edges { node { id thread { id } } } } }`);
+    } else {
+      await G(caller, part, 'workspaceMember-inboxThread', 'read.to-many', 'workspaceMember -> inboxThreads / assignedInboxThreads (to-many to the gated chat-thread object)', `{ workspaceMembers(first:1, orderBy:[{id:AscNullsFirst}]) { edges { node { id inboxThreads { totalCount } assignedInboxThreads { totalCount } inboxThreadParticipants { totalCount } } } } }`);
+      await G(caller, part, 'workspaceMember-inboxThread', 'read.to-one', 'inboxThreadTarget -> thread (to-one, to the gated chat-thread object)', `{ inboxThreadTargets(first:1) { totalCount edges { node { id thread { id } } } } }`);
+    }
     // writes that point at the forbidden object
     const Nc = uuid(); note(no.s, no.p, Nc, 'admin'); // a note of its own per caller: a noteTarget is unique per (note, target)
     await must(`mutation { createNote(data:{id:"${Nc}", title:"${MARK} note-rel-${caller}"}) { id } }`);
@@ -550,6 +559,11 @@ const SYSTEM_MORE = [
   { s: 'timelineActivity', p: 'timelineActivities', ...T_('linkedRecordCachedName') },
 ];
 for (const x of SYSTEM_MORE) SYSTEM.push({ klass: 'to be observed (WP-067)', ...x });
+if (!FIRST) {
+  for (const x of SYSTEM) if (RENAMED[x.s]) { x.s = RENAMED[x.s]; x.p = `${x.s}s`; }
+  SYSTEM.splice(0, SYSTEM.length, ...SYSTEM.filter((x) => !GONE.includes(x.s)));
+  for (const x of [{ s: 'call', p: 'calls', ...T_('title') }, { s: 'callParticipant', p: 'callParticipants', ...T_('handle') }, { s: 'callTarget', p: 'callTargets', ...E_ }]) SYSTEM.push({ klass: 'to be observed (WP-071)', ...x });
+}
 /** A body a create needs that only the reference can supply: a timeline entry needs the id of one of its types (read from an existing entry, by Admin). */
 const prepare = async (so) => {
   if (so.s === 'timelineActivity' && !so.create.timelineActivityTypeId) {
@@ -902,7 +916,7 @@ const partTold = async () => {
     }
   }
   const rdj = (f) => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')); } catch { return null; } };
-  const targets = [['note', 'A-records', 'A'], ['pet', 'A-records', 'A'], ['rocket', 'A-records', 'A'], ['person', 'A-records', 'A'], ['company', 'A-records', 'A'], ['noteTarget', 'A-system', 'S'], ['agentTurn', 'A-system', 'S'], ['agentChatThreadParticipant', 'A-system', 'S'], ['calendarChannelEventAssociation', 'A-system', 'S'], ['messageChannelMessageAssociation', 'A-system', 'S'], ['workflowRun', 'A-system', 'S'], ['workflowVersion', 'A-system', 'S'], ['workspaceMember', 'A-system', 'S']];
+  const targets = [['note', 'A-records', 'A'], ['pet', 'A-records', 'A'], ['rocket', 'A-records', 'A'], ['person', 'A-records', 'A'], ['company', 'A-records', 'A'], ['noteTarget', 'A-system', 'S'], ['agentTurn', 'A-system', 'S'], ['agentChatThreadParticipant', 'A-system', 'S'], ['calendarChannelEventAssociation', 'A-system', 'S'], ['messageChannelMessageAssociation', 'A-system', 'S'], ['workflowRun', 'A-system', 'S'], ['workflowVersion', 'A-system', 'S'], ['workspaceMember', 'A-system', 'S']].filter(([t]) => FIRST || !GONE.includes(t)).map(([t, ...r]) => [FIRST ? t : RENAMED[t] ?? t, ...r]);
   const rows = [];
   for (const [t, dir, pre] of targets) {
     for (const c of ['admin', 'member', 'guest', 'demo']) {

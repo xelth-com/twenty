@@ -9,7 +9,7 @@
 // minute to the reference. The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
+import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
 
 const args = process.argv.slice(2);
@@ -25,6 +25,7 @@ const CALLERS = {
   guest: { email: 'phil.schiler@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/guest/01-navigation.jsonl`, role: 'Guest' },
   member: { email: 'jony.ive@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/member/01-navigation.jsonl`, role: 'Member' },
 };
+if (CONTRACT_VERSION !== 'v2.59.3') CALLERS['impersonate-only'] = { email: 'scott.forstall@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/impersonate-only/01-navigation.jsonl`, role: 'Impersonate-only' };
 let failedSignIns = 0;
 // the reference is asked through the corpus tools' paced client (the Host and Origin the reference was told are its own)
 const refClient = makeClient({ reference: REF.href, perMinute: 28 });
@@ -55,7 +56,7 @@ const post = async (base, route, body, token) => {
 };
 
 const signIn = async (base, email) => {
-  const origin = base === REF ? 'http://localhost:3410' : OURS.origin;
+  const origin = base === REF ? `http://${REFERENCE_HOST}` : OURS.origin;
   const a = await post(base, '/metadata', { query: `mutation { getLoginTokenFromCredentials(email: ${JSON.stringify(email)}, password: ${JSON.stringify(PASSWORD)}, origin: ${JSON.stringify(origin)}) { loginToken { token } } }` });
   const lt = a.body.data?.getLoginTokenFromCredentials?.loginToken?.token;
   if (!lt) { failedSignIns++; throw new Error(`sign-in failed at ${base === REF ? 'the reference' : 'ours'} for ${email}: ${a.body.errors?.[0]?.message ?? a.status}`); }
@@ -95,6 +96,7 @@ const BY_DESIGN = [
   [/myConnectedAccounts\/\*\/userWorkspaceId$/, 'the user-workspace id is the membership id'],
   [/\/canAccessFullAdminPanel$/, 'this server has no admin panel'],
   [/\/canImpersonate$/, 'this server has no impersonation'],
+  [/\/canDeleteUser$/, 'this server deletes no user'],
   [/currentWorkspace\/allowImpersonation$/, 'this server has no impersonation'],
   [/currentWorkspace\/isPublicInviteLinkEnabled$/, 'this server has no invitation links'],
   [/currentWorkspace\/inviteHash$/, 'this server has no invitation links'],
@@ -102,10 +104,28 @@ const BY_DESIGN = [
   [/userVars/, 'this server holds no user variables and no connected accounts'],
   [/workspaceUrls\/subdomainUrl$/, "the workspace address is this gateway's configured public origin"],
   [/currentUser\/workspaceMembers$/, 'the order of the member list (the reference: the order the rows were inserted; ours: creation time, then id), compared as sets'],
+  [/permissionFlags/, 'AI is not served: nobody holds its flag'],
+  [/featureFlags\/\*\/value$/, 'a feature this server does not serve is off (not_served)'],
+  [/billingEntitlements\/\*\/value$/, 'an entitlement this server does not serve is off (not_served)'],
+  [/objectRecordsPermissions\/inboxThread(Target|Participant)?\//, 'the chats come with the AI flag, which is not served'],
+  [/rowLevelRecordsPermissions\/\*\/(ruleId|predicates\/\*\/(id|rowLevelPermission\w+Id)|predicateGroups\/\*\/(id|rowLevelPermissionRuleId))$/, 'the ids of a rule are ours'],
+  [/objectRecordsPermissions\/(calendarEvent|message)\/rowLevelRecordsPermissions$/, 'a rule over the channels of the caller, which this server does not have'],
+  [/objectRecordsPermissions\/attachment\/rowLevelRecordsPermissions\/\*\/predicate(s|Groups) \(length\)$/, 'the rule names a field the metadata does not list'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
 const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
 
+// the permissions by object name (the order of the list is compared as a list of ids)
+const objectNames = Object.fromEntries(fs.readFileSync(path.join(ECK, CALLERS.demo.corpus), 'utf8').split('\n').filter((l) => l.includes('"ObjectMetadataItems"')).slice(0, 1)
+  .flatMap((l) => JSON.parse(l).response.body.data.objects.edges.map((e) => [e.node.id, e.node.nameSingular])));
+const named = (j) => {
+  const w = j?.data?.currentUser?.currentUserWorkspace;
+  const list = w?.objectRecordsPermissions;
+  if (Array.isArray(list) && list.every((p) => p.objectMetadataId)) {
+    w.objectOrder = list.map((p) => p.objectMetadataId).join(' ');
+    w.objectRecordsPermissions = Object.fromEntries(list.map((p) => [objectNames[p.objectMetadataId] ?? p.objectMetadataId, p]));
+  }
+};
 const results = [];
 const note = (caller, name, kind, detail) => { results.push({ caller, name, kind, ...detail }); console.log(`${caller.padEnd(7)} ${name.padEnd(46)} ${kind}${detail.count !== undefined ? ` (${detail.count})` : ''}${detail.why ? ` - ${detail.why}` : ''}`); };
 
@@ -119,6 +139,7 @@ const unorder = (j) => {
 const compare = async (caller, name, body, tokens) => {
   const [a, b] = [await post(REF, '/metadata', body, tokens.ref), await post(OURS, '/metadata', body, tokens.ours)];
   unorder(a.body); unorder(b.body);
+  named(a.body); named(b.body);
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
     return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
