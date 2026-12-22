@@ -172,4 +172,4 @@ what to re-verify before adopting it.
 - **We do not run a `main` snapshot in production.**
 - **We do not keep long-lived work branches.** A branch that is merged is
   deleted; a branch that is not merged has its reason written in
-  `eck/docs/WORKPLAN.md`.
+  the plan (`.c3/ROADMAP.md`, local).
