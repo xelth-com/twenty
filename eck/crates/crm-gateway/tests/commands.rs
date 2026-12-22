@@ -63,7 +63,7 @@ async fn seed(path: &std::path::Path) {
     .await
     .unwrap();
     drop(s);
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(path).await.unwrap();
 }
 
 async fn command(args: &[&str], stdin: &str) -> (anyhow::Result<()>, String) {
@@ -76,8 +76,11 @@ async fn command(args: &[&str], stdin: &str) -> (anyhow::Result<()>, String) {
         &mut out,
     )
     .await;
-    // a command's store is dropped when it ends; the engine finishes shutting down before the next one opens it
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    if let Some(at) = args.iter().position(|a| a == "--store") {
+        crm_store::wait_until_closed(std::path::Path::new(&args[at + 1]))
+            .await
+            .unwrap();
+    }
     (result, String::from_utf8(out).unwrap())
 }
 
@@ -151,7 +154,7 @@ fn the_commands_work_on_a_store_directory_and_print_no_hash_and_no_password() {
             assert!(try_sign_in(secret));
             assert!(!try_sign_in("another"));
         }
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&store).await.unwrap();
 
         // refusals: an empty input, an unknown user, an argument that is not known, a password in the arguments
         let (r, _) = command(
@@ -260,7 +263,7 @@ fn the_commands_work_on_a_store_directory_and_print_no_hash_and_no_password() {
             assert_eq!(k.workspace_id.as_str(), WS);
             assert!(k.expires_at.is_some());
         }
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&store).await.unwrap();
         let (r, out) = command(&["key", "revoke", "--store", path, "--id", &key_id], "").await;
         r.unwrap();
         assert!(out.starts_with("revoked "));
@@ -315,7 +318,7 @@ fn the_commands_work_on_a_store_directory_and_print_no_hash_and_no_password() {
                 .await
                 .unwrap());
             drop(s);
-            tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            crm_store::wait_until_closed(&store).await.unwrap();
             let (r, out) = command(
                 &[
                     "session",
@@ -396,7 +399,7 @@ fn set_password_notes_its_step_in_a_seed_record_that_is_there_and_makes_none() {
             .await
             .unwrap();
         }
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&store).await.unwrap();
         set(path).await;
         set(path).await;
         let s = StandaloneStore::open_existing(&store, Options::default())

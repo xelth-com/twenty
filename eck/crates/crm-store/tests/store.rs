@@ -664,9 +664,7 @@ async fn reopen() {
         .await;
         s.origin().to_string()
     };
-    // Let the dropped engine finish shutting down before the directory is
-    // opened again.
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
 
     let s = StandaloneStore::open(&path, Options::default())
         .await
@@ -834,7 +832,7 @@ async fn database_failure_mid_batch() {
         apply(&s, vec![create(key(1, 2, 1), json!({}))]).await;
         s.origin().to_string()
     };
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     {
         // Planted around the store: `read` cannot write.
         let planted = format!("{origin}/{:020}", 3);
@@ -850,7 +848,7 @@ async fn database_failure_mid_batch() {
         .check()
         .unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let s = StandaloneStore::open(&path, Options::default())
         .await
         .unwrap();
@@ -1241,7 +1239,7 @@ async fn newer_schema_is_refused() {
             .await
             .unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     {
         // Around the store: `read` cannot write.
         let raw = raw_kv(&path).await;
@@ -1252,7 +1250,7 @@ async fn newer_schema_is_refused() {
             .check()
             .unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let err = StandaloneStore::open(&path, Options::default())
         .await
         .unwrap_err();
@@ -1738,7 +1736,7 @@ async fn t8_reopen() {
         s.ensure_index(uuid(2), &by_created).await.unwrap();
         wait_ready(&s, uuid(2)).await;
     }
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let s = open_at(&path).await.unwrap();
     assert_eq!(record_tables(&s).await.len(), 3);
     assert_eq!(row_count(&s).await, 3);
@@ -1784,7 +1782,7 @@ async fn t9_old_layout_is_refused() {
     {
         open_at(&path).await.unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     {
         // Around the store: what the earlier code left - schema 1 and a
         // `crm_record` table with a row.
@@ -1804,7 +1802,7 @@ async fn t9_old_layout_is_refused() {
         .check()
         .unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let err = open_at(&path).await.unwrap_err();
     let StoreError::Unavailable(reason) = err else {
         panic!("expected Unavailable, got {err:?}")
@@ -2096,7 +2094,7 @@ async fn index_build_state_and_reading_meanwhile() {
         let s = open_at(&path).await.unwrap();
         s.ensure_object(uuid(1), o).await.unwrap();
     }
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     {
         // The rows go in around the store, in bulk: through `apply` 20,000
         // rows would take minutes in a debug build.
@@ -2119,7 +2117,7 @@ async fn index_build_state_and_reading_meanwhile() {
                 .unwrap();
         }
     }
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let s = open_at(&path).await.unwrap();
     let by_rank = spec(&[&["rank"]]);
     let state = s.ensure_index(o, &by_rank).await.unwrap();

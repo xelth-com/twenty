@@ -3,7 +3,6 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::time::Duration;
 
 use crm_store::{
     count_records, read_import_mark, Change, ImportMark, MarkedObject, Options, RecordKey,
@@ -92,12 +91,6 @@ fn unavailable(error: StoreError) -> String {
     }
 }
 
-async fn settle() {
-    // Let a dropped engine finish shutting down before the directory is
-    // opened again.
-    tokio::time::sleep(Duration::from_millis(300)).await;
-}
-
 async fn a_missing_directory_is_refused_and_nothing_is_created() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("no-such-store");
@@ -134,7 +127,9 @@ async fn the_directory_above_a_store_is_refused_and_nothing_is_created() {
             .await
             .unwrap();
     }
-    settle().await;
+    crm_store::wait_until_closed(&dir.path().join("store"))
+        .await
+        .unwrap();
     let before = listing(dir.path());
     assert!(before.contains("store/manifest"), "{before:?}");
     let reason = unavailable(
@@ -171,14 +166,14 @@ async fn a_database_that_is_not_ours_is_refused_and_gets_no_meta_row() {
             .check()
             .unwrap();
     }
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let reason = unavailable(
         StandaloneStore::open_existing(&path, Options::default())
             .await
             .unwrap_err(),
     );
     assert!(reason.contains("not one of ours"), "{reason}");
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     // Nothing of ours was written into it.
     let db = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
     db.use_ns("eck").use_db("crm").await.unwrap();
@@ -211,7 +206,7 @@ async fn a_store_opens_and_its_mark_is_written_replaced_and_read_back() {
         assert!(store.events_after(0, 10).await.unwrap().is_empty());
         store.origin().to_string()
     };
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let store = StandaloneStore::open_existing(&path, Options::default())
         .await
         .unwrap();
@@ -237,7 +232,7 @@ async fn the_import_format_of_a_mark_is_kept_through_the_store_and_a_reopen() {
         // the current format replaces it
         store.set_import_mark(&mark(1, 10)).await.unwrap();
     }
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let store = StandaloneStore::open_existing(&path, Options::default())
         .await
         .unwrap();
@@ -254,7 +249,7 @@ async fn a_store_without_a_mark_has_none_and_opening_it_adds_no_file() {
             .await
             .unwrap();
     }
-    settle().await;
+    crm_store::wait_until_closed(&path).await.unwrap();
     let top_before: BTreeSet<_> = listing(&path)
         .into_iter()
         .filter(|name| !name.contains('/'))

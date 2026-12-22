@@ -471,7 +471,7 @@ fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_
                 .await
                 .unwrap(),
         );
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&path).await.unwrap();
         {
             let db = surrealdb::Surreal::new::<surrealdb::engine::local::SurrealKv>(path.clone())
                 .await
@@ -488,7 +488,7 @@ fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_
             .check()
             .unwrap();
         }
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        crm_store::wait_until_closed(&path).await.unwrap();
         let store = Arc::new(
             StandaloneStore::open_existing(&path, StoreOptions::default())
                 .await

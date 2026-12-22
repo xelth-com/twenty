@@ -429,8 +429,9 @@ async fn imported(
             s.set_import_mark(&mark).await.unwrap();
         }
     }
-    // let the dropped engine finish shutting down
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    crm_store::wait_until_closed(&dir.path().join("store"))
+        .await
+        .unwrap();
     let config = NativeConfig {
         store: dir.path().join("store"),
         definitions: dir.path().join("definitions.json"),
