@@ -1,11 +1,11 @@
 // WP-071 stage 1b: the three-way comparison of the pinned pair of reference stacks - READS ONLY.
 //
 //   node eck/corpus/tools/refdiff.mjs --key-file <API key file> --out <dir> --phase digests-before|run|digests-after|report
-//        [--v59 http://127.0.0.1:3431 --v59-host localhost:3430] [--v65 http://127.0.0.1:3441 --v65-host localhost:3440]
-//        [--sources corpus-v2.59.3,corpus-v2.65.1,group-by,permissions,sign-in] [--per-minute 40] [--budget-min 9]
+//        [--v59 http://127.0.0.1:3431 --v59-host localhost:3430] [--b http://127.0.0.1:3441 --b-host localhost:3440]
+//        [--sources corpus-v2.59.3,corpus-<release b>,group-by,permissions,sign-in] [--per-minute 40] [--budget-min 9]
 //        [--control-percent 5] [--limit N] [--only <text of the operation or the case>] [--hit-dir <dir>]
 //
-// The pair: two stacks restored from ONE dump, one left on v2.59.3 and one upgraded to v2.65.1, no worker on either. Every recorded READ
+// The pair: two stacks restored from ONE dump, one left on v2.59.3 and one upgraded to release b (`ECK_RELEASE_B`, default v2.65.1), no worker on either. Every recorded READ
 // request of a set of sources is sent, as its recorded caller, to both, and three comparisons are kept apart:
 //   (i)   drift: each frozen recording against the live answer of ITS release (a recording of v2.59.3 against v2.59.3, of v2.65.1 against v2.65.1);
 //   (ii)  the release's change: v2.59.3 against v2.65.1 on the same input, in the classes
@@ -33,6 +33,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ECK, sleep, DEMO_PASSWORD } from './lib.mjs';
 import { loadIntrospection, digestOf } from './groupby-verdict.mjs';
+
+/** The release of the upgraded stack (`ECK_RELEASE_B`); the other stack is the v2.59.3 one it was upgraded from. */
+export const RELEASE_B = process.env.ECK_RELEASE_B ?? 'v2.65.1';
 
 // ---- the document: read or not ---------------------------------------------------------------------------------------------------------
 
@@ -179,12 +182,12 @@ const overlaps = (p, q) => p === q || p.startsWith(`${q}/`) || q.startsWith(`${p
  * NONDET (every difference lies where a side differs from itself), SHAPE (any shape difference left), VALUE.
  */
 export const classifyPair = ({ a1, b1, a2 = null, b2 = null }, rules) => {
-  if (isUnanswered(a1) || isUnanswered(b1)) return { cls: 'UNANSWERED', diffs: [], unansweredSides: [isUnanswered(a1) && 'v2.59.3', isUnanswered(b1) && 'v2.65.1'].filter(Boolean), nondet: { a: [], b: [] } };
+  if (isUnanswered(a1) || isUnanswered(b1)) return { cls: 'UNANSWERED', diffs: [], unansweredSides: [isUnanswered(a1) && 'v2.59.3', isUnanswered(b1) && RELEASE_B].filter(Boolean), nondet: { a: [], b: [] } };
   const nd = (x, y) => (x && y && !isUnanswered(x) && !isUnanswered(y) ? diffAnswers(x, y, rules).map((d) => d.path) : []);
   const nondet = { a: nd(a1, a2), b: nd(b1, b2) };
   const va = validationFailure(a1); const vb = validationFailure(b1);
   const diffs = diffAnswers(a1, b1, rules);
-  if (va !== vb) return { cls: 'SCHEMA-INVALID', rejectedBy: va ? 'v2.59.3' : 'v2.65.1', diffs, nondet };
+  if (va !== vb) return { cls: 'SCHEMA-INVALID', rejectedBy: va ? 'v2.59.3' : RELEASE_B, diffs, nondet };
   if (diffs.length === 0) return { cls: 'EQUAL', diffs, nondet };
   if (va && vb) return { cls: 'SCHEMA-INVALID', rejectedBy: 'both', diffs, nondet };
   const wobble = [...nondet.a, ...nondet.b];
@@ -211,7 +214,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =
 const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1))) : x));
 const idOf = (input) => crypto.createHash('sha1').update(stable([input.cred, input.method, input.route, input.body ?? null, input.headers ?? {}])).digest('hex').slice(0, 16);
 
-export const SOURCES = ['corpus-v2.59.3', 'corpus-v2.65.1', 'group-by', 'permissions', 'sign-in'];
+export const SOURCES = ['corpus-v2.59.3', `corpus-${RELEASE_B}`, 'group-by', 'permissions', 'sign-in'];
 const REPLAYED_HEADERS = ['content-type', 'accept', 'x-locale', 'x-app-version', 'x-twenty-session-cookie'];
 const CALLERS = { admin: 'jane.austen@apple.dev', member: 'jony.ive@apple.dev', guest: 'phil.schiler@apple.dev', demo: 'tim@apple.dev' };
 const callerName = (s) => String(s ?? '').split(' ')[0];
@@ -267,7 +270,7 @@ export const loadInputs = (eck = ECK, names = SOURCES) => {
           const headers = Object.fromEntries(REPLAYED_HEADERS.filter((h) => r.headers?.[h] !== undefined).map((h) => [h, r.headers[h]]));
           const route = r.query ? `${r.path}?${r.query}` : r.path;
           const body = r.method === 'GET' ? undefined : r.body ?? undefined;
-          add(name, `${f}#${rec.seq}`, rel === 'v2.59.3' ? 'v2.59.3' : 'v2.65.1', { cred: { cookie: { name: 'twenty-session', value: 'live' } }, method: r.method, route, headers, body }, recordedFrozen(rec.response));
+          add(name, `${f}#${rec.seq}`, rel === 'v2.59.3' ? 'v2.59.3' : RELEASE_B, { cred: { cookie: { name: 'twenty-session', value: 'live' } }, method: r.method, route, headers, body }, recordedFrozen(rec.response));
         }
       }
     } else if (name === 'group-by' || name === 'permissions') {
@@ -544,7 +547,7 @@ const readJsonl = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8')
 
 /** The result of one input from its stored answers. */
 export const resultOf = (input, answers, rules) => {
-  const mismatch = { 'v2.59.3': isAppVersionMismatch(answers.a[0]), 'v2.65.1': isAppVersionMismatch(answers.b[0]) };
+  const mismatch = { 'v2.59.3': isAppVersionMismatch(answers.a[0]), [RELEASE_B]: isAppVersionMismatch(answers.b[0]) };
   const used = answers.versioned ?? answers; // a request a stack refused for its version header is judged on its answer to the request with that stack's own version
   const [a1, a2] = used.a; const [b1, b2] = used.b;
   const pair = classifyPair({ a1, b1, a2, b2 }, rules);
@@ -588,8 +591,8 @@ const main = async (argv) => {
     const answered = loadAnswers(answersFile);
     const results = inputs.filter((i) => answered.has(i.id)).map((i) => resultOf(i, answered.get(i.id), rules));
     const digestEntries = readJsonl(path.join(out, 'digests.jsonl'));
-    const chains = { v2_59_3: digestChain(digestEntries.filter((e) => e.side === 'v2.59.3')), v2_65_1: digestChain(digestEntries.filter((e) => e.side === 'v2.65.1')) };
-    const summary = summarize(results, { skipped: loaded.skipped, held: loaded.held, digests: { entries: digestEntries.map((e) => ({ side: e.side, phase: e.phase, at: e.at })), chains, void: chains.v2_59_3.moved.length + chains.v2_65_1.moved.length > 0 } });
+    const chains = { v2_59_3: digestChain(digestEntries.filter((e) => e.side === 'v2.59.3')), upgraded: digestChain(digestEntries.filter((e) => e.side === RELEASE_B)) };
+    const summary = summarize(results, { skipped: loaded.skipped, held: loaded.held, digests: { entries: digestEntries.map((e) => ({ side: e.side, phase: e.phase, at: e.at })), chains, void: chains.v2_59_3.moved.length + chains.upgraded.moved.length > 0 } });
     summary.notRun = inputs.length - results.length;
     fs.writeFileSync(path.join(out, 'results.jsonl'), results.map((r) => JSON.stringify(r)).join('\n') + '\n');
     fs.writeFileSync(path.join(out, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
@@ -601,7 +604,7 @@ const main = async (argv) => {
   const key = fs.readFileSync(keyFile, 'utf8').trim();
   const mk = (name, url, host) => makeStack({ name, url, host, key, perMinute, hitFile: path.join(hitDir, `hits-${name}.log`) });
   const s59 = mk('v2.59.3', arg(argv, 'v59', 'http://127.0.0.1:3431'), arg(argv, 'v59-host', 'localhost:3430'));
-  const s65 = mk('v2.65.1', arg(argv, 'v65', 'http://127.0.0.1:3441'), arg(argv, 'v65-host', 'localhost:3440'));
+  const s65 = mk(RELEASE_B, arg(argv, 'b', 'http://127.0.0.1:3441'), arg(argv, 'b-host', 'localhost:3440'));
   let stopping = false;
   const closeAll = async () => { await Promise.all([s59.signOutAll(), s65.signOutAll()]); };
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { if (stopping) return; stopping = true; await closeAll(); process.exit(130); });
@@ -611,12 +614,12 @@ const main = async (argv) => {
       const tag = phase === 'digests-before' ? 'before' : 'after';
       const [d59, d65] = await Promise.all([
         digestAll({ stack: s59, introFile: path.join(ECK, 'contract', 'v2.59.3', 'schema', 'graphql.json') }),
-        digestAll({ stack: s65, introFile: path.join(ECK, 'contract', 'v2.65.1', 'schema', 'graphql.json') }),
+        digestAll({ stack: s65, introFile: path.join(ECK, 'contract', RELEASE_B, 'schema', 'graphql.json') }),
       ]);
-      fs.appendFileSync(path.join(out, 'digests.jsonl'), `${JSON.stringify({ side: 'v2.59.3', phase: tag, at, digests: d59 })}\n${JSON.stringify({ side: 'v2.65.1', phase: tag, at, digests: d65 })}\n`);
+      fs.appendFileSync(path.join(out, 'digests.jsonl'), `${JSON.stringify({ side: 'v2.59.3', phase: tag, at, digests: d59 })}\n${JSON.stringify({ side: RELEASE_B, phase: tag, at, digests: d65 })}\n`);
       const bad = (d) => Object.entries(d).filter(([, v]) => !v.ok).map(([p, v]) => `${p}: ${v.error}`);
-      console.log(`digests ${tag}: v2.59.3 ${Object.keys(d59).length} objects (${bad(d59).length} unread), v2.65.1 ${Object.keys(d65).length} objects (${bad(d65).length} unread)`);
-      for (const b of [...bad(d59).map((x) => `v2.59.3 ${x}`), ...bad(d65).map((x) => `v2.65.1 ${x}`)].slice(0, 12)) console.log(`  unread: ${b}`);
+      console.log(`digests ${tag}: v2.59.3 ${Object.keys(d59).length} objects (${bad(d59).length} unread), ${RELEASE_B} ${Object.keys(d65).length} objects (${bad(d65).length} unread)`);
+      for (const b of [...bad(d59).map((x) => `v2.59.3 ${x}`), ...bad(d65).map((x) => `${RELEASE_B} ${x}`)].slice(0, 12)) console.log(`  unread: ${b}`);
       return;
     }
     if (phase === 'versioned') {
@@ -634,7 +637,7 @@ const main = async (argv) => {
         fs.appendFileSync(answersFile, `${JSON.stringify({ id: input.id, versioned: { a: [a1, a2], b: [b1, b2] } })}\n`);
         n += 1;
       }
-      console.log(`this chunk: ${n} inputs asked again; requests v2.59.3 ${s59.stats.requests}, v2.65.1 ${s65.stats.requests}`);
+      console.log(`this chunk: ${n} inputs asked again; requests v2.59.3 ${s59.stats.requests}, ${RELEASE_B} ${s65.stats.requests}`);
       return;
     }
     if (phase !== 'run') throw new Error(`unknown phase ${phase}`);
@@ -654,10 +657,10 @@ const main = async (argv) => {
       tally[r.cls] = (tally[r.cls] ?? 0) + 1;
       if (++n % 50 === 0) console.log(`${n}/${todo.length} ${JSON.stringify(tally)} ${Math.round((Date.now() - t0) / 60000)} min; requests ${s59.stats.requests}/${s65.stats.requests}`);
     }
-    console.log(`this chunk: ${n} inputs ${JSON.stringify(tally)}; requests v2.59.3 ${s59.stats.requests}, v2.65.1 ${s65.stats.requests}; retries ${s59.stats.retries}/${s65.stats.retries}; sign-ins ${s59.stats.signIns}/${s65.stats.signIns}; failed sign-ins ${s59.stats.failedSignIns}/${s65.stats.failedSignIns}`);
+    console.log(`this chunk: ${n} inputs ${JSON.stringify(tally)}; requests v2.59.3 ${s59.stats.requests}, ${RELEASE_B} ${s65.stats.requests}; retries ${s59.stats.retries}/${s65.stats.retries}; sign-ins ${s59.stats.signIns}/${s65.stats.signIns}; failed sign-ins ${s59.stats.failedSignIns}/${s65.stats.failedSignIns}`);
   } finally {
     await closeAll();
-    console.log(`sessions signed out: v2.59.3 ${s59.stats.signOuts} of ${s59.stats.signIns}, v2.65.1 ${s65.stats.signOuts} of ${s65.stats.signIns}`);
+    console.log(`sessions signed out: v2.59.3 ${s59.stats.signOuts} of ${s59.stats.signIns}, ${RELEASE_B} ${s65.stats.signOuts} of ${s65.stats.signIns}`);
   }
 };
 
