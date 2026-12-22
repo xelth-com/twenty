@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 
 use crate::config::{Config, DerivedOp};
 use crate::norm::State;
-use crate::query::{self, collect_fields, field_key, resolve_args, OpKind, Sel};
+use crate::query::{self, collect_aliased, collect_fields, field_key, resolve_args, OpKind, Sel};
 use crate::schema::{Kind, Schema, TypeRef};
 use crate::validate::{self, Invalid};
 use crate::Refusal;
@@ -378,12 +378,12 @@ impl<'a> Reader<'a> {
                 };
                 (concrete, Cow::Borrowed(m), false)
             };
-        let collected = collect_fields(self.schema, &ctx.fragments, sels, &concrete)?;
+        let collected = collect_aliased(self.schema, &ctx.fragments, sels, &concrete)?;
         let here = path.join("/");
         let mut out = Map::new();
         for c in collected {
             if c.name == "__typename" {
-                out.insert("__typename".into(), Value::String(concrete.clone()));
+                out.insert(c.key, Value::String(concrete.clone()));
                 continue;
             }
             let fdef = self.schema.field(&concrete, &c.name).ok_or_else(|| {
@@ -417,7 +417,7 @@ impl<'a> Reader<'a> {
             path.push(key);
             let shown = self.project(ctx, &fdef.ty, &c.selections, value, path);
             path.pop();
-            out.insert(c.name.clone(), shown?);
+            out.insert(c.key, shown?);
         }
         Ok(Value::Object(out))
     }

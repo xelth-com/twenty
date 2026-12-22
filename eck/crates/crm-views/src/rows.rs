@@ -1,4 +1,4 @@
-//! The stored rows (WP-064 decision 6: one stored truth), in the shape of v2.65.1 (WP-071 stage 2).
+//! The stored rows (WP-064 decision 6: one stored truth), in the shape of v2.74.0 (WP-071 stage 2).
 //!
 //! A view and each of its children is **one flat row**, with the keys of the flat entity the reference puts in its events. The GraphQL
 //! answer, the flat row of an event and the state reads are all produced from that row: `serde_json::to_value` of it IS the flat row;
@@ -7,7 +7,7 @@
 //! v2.65.1 against v2.59.3 (`docs/upstream/16-v2.65.1-contract-diff.md` 1.4, the schema is the authority): a view has no `deletedAt` and no
 //! `visibility`, and has `isPrivate`, `presetFilter`, `listPinnedFieldMetadataId`; a view field has `relationScope` and `label`; a sort has
 //! `relationTargetFieldMetadataId`; none of the children has `deletedAt`. What the write rule does with these rows is not recorded on this
-//! release (stage 6): see `apply` and `docs/notes/v2.65.1-state.md`.
+//! release (stage 6): see `apply` and `docs/notes/v2.65.1-state.md`. v2.74.0 adds `conditionalAvailability` to a view field (`docs/upstream/19`).
 //!
 //! Keys a source of the import does not have are `Option` and `None` after an import (`applicationId`, `universalIdentifier` and
 //! `workspaceId` of the children, `isSystemSideEffect`, `overrides`, `openRecordIn`, ...); the held row keeps a note of which.
@@ -15,7 +15,7 @@
 use serde::{Deserialize, Serialize};
 
 /// The release whose rows these are. A rule whose data file was recorded on another one is not applied to them (`apply`).
-pub const ROWS_RELEASE: &str = "v2.65.1";
+pub const ROWS_RELEASE: &str = "v2.74.0";
 use serde_json::{Map, Value};
 
 /// The kinds of rows a view holds. The names are the reference's `metadataName`.
@@ -167,6 +167,9 @@ pub struct ViewFieldRow {
     pub relation_scope: Option<Value>,
     #[serde(default)]
     pub label: Option<String>,
+    /// A tree of conditions (v2.74.0), kept as the reference gives it.
+    #[serde(default)]
+    pub conditional_availability: Option<Value>,
     #[serde(default = "yes")]
     pub is_active: bool,
     #[serde(default)]

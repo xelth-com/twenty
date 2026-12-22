@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use crm_state::query::{collect_fields, FragDef, Sel};
+use crm_state::query::{collect_aliased, FragDef, Sel};
 use crm_state::schema::{Kind, Schema, TypeRef};
 use crm_state::Refusal;
 use serde_json::{Map, Value};
@@ -73,9 +73,9 @@ fn project_with(
                 )
             })?;
             let mut out = Map::new();
-            for c in collect_fields(schema, fragments, selections, name)? {
+            for c in collect_aliased(schema, fragments, selections, name)? {
                 if c.name == "__typename" {
-                    out.insert("__typename".into(), Value::String(name.clone()));
+                    out.insert(c.key, Value::String(name.clone()));
                     continue;
                 }
                 let field = schema.field(name, &c.name).ok_or_else(|| {
@@ -92,7 +92,7 @@ fn project_with(
                     None => &Value::Null,
                 };
                 out.insert(
-                    c.name.clone(),
+                    c.key,
                     project_with(schema, fragments, &field.ty, &c.selections, raw, strict)?,
                 );
             }

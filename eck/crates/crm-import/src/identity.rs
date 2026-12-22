@@ -35,7 +35,7 @@ pub const MEMBERS_QUERY: &str = "query IdentityMembers($after: String) { workspa
 pub const ROLES_QUERY: &str = "query IdentityRoles { getRoles { id label canBeAssignedToUsers workspaceMembers { id userId userEmail userWorkspaceId } } }";
 
 /// What the login page needs of the workspace: public data, asked of the reference without a credential's help.
-pub const PUBLIC_QUERY: &str = "query IdentityPublic($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName authProviders { sso { id name type status issuer } google magicLink password microsoft } authBypassProviders { google password microsoft } } }";
+pub const PUBLIC_QUERY: &str = "query IdentityPublic($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo displayName accentColor uiScale authProviders { sso { id name type status issuer } google magicLink password microsoft } authBypassProviders { google password microsoft } } }";
 
 /// A `workspaceMember` record, as far as identity reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]

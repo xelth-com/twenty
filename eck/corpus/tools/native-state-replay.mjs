@@ -20,7 +20,7 @@
 //   moment (43, 35 and 20 names were seen), so no state of ours can reproduce it; only its shape is checked (a list of {collectionName, hash}
 //   with non-empty strings), see `state-by-design.mjs`. Every other field of the answer is compared as text. Counted in the output.
 // - A is paced at --per-minute (default 30, never more than 60).
-// - --time: ObjectMetadataItems and FindAllViews, 5 asks each, the median in ms of B (native) beside A.
+// - --time: ObjectMetadataItems and FindAllViews (FindManyViews from v2.74.0), 5 asks each, the median in ms of B (native) beside A.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -154,7 +154,7 @@ if (flag('startup')) {
 
 if (flag('time')) {
   console.log('\ntimings (median of 5, ms):');
-  for (const name of ['ObjectMetadataItems', 'FindAllViews']) {
+  for (const name of ['ObjectMetadataItems', 'FindAllViews', 'FindManyViews']) {
     const r = reads.find((x) => x.name === name);
     if (!r) continue;
     const gwTimes = [], refTimes = [];

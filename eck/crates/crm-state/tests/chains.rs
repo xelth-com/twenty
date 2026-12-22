@@ -18,7 +18,7 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use common::views::{caller, lower_first, table, Made, StartReads, Table, MADE};
+use common::views::{caller, lower_first, table, Made, StartReads, Table, FIND_ALL_VIEWS, MADE};
 use crm_state::config::Config;
 use crm_state::norm::State;
 use crm_state::schema::Schema;
@@ -267,7 +267,7 @@ fn run_part(
     let mut last_tokens = tokens(&state);
     let mut last_full: (Value, Value) = (
         env.reads
-            .answer(env.schema, env.cfg, &state, "FindAllViews"),
+            .answer(env.schema, env.cfg, &state, FIND_ALL_VIEWS),
         env.reads
             .answer(env.schema, env.cfg, &state, "FindMinimalMetadata"),
     );
@@ -491,7 +491,7 @@ fn run_part(
             if let Some(changed) = rec.get("changedReads").filter(|c| c.is_array()) {
                 let all = env
                     .reads
-                    .answer(env.schema, env.cfg, &state, "FindAllViews");
+                    .answer(env.schema, env.cfg, &state, FIND_ALL_VIEWS);
                 let recorded = |slot: &str| -> Option<(usize, BTreeSet<String>)> {
                     changed
                         .as_array()?

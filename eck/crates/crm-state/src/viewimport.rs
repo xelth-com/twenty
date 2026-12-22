@@ -16,7 +16,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crm_views::rows::{Kind, Row};
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 use crate::norm::{Conflict, EntityKey, OrderContradiction, RootKey, State};
 use crate::viewstate::{
@@ -406,6 +406,12 @@ pub(crate) fn extract(
                     "objectMetadataId",
                     Some(Value::String(v.object_metadata_id.clone())),
                 ),
+                ("universalIdentifier", Some(json!(v.universal_identifier))),
+                ("name", Some(json!(v.name))),
+                ("icon", Some(json!(v.icon))),
+                ("position", Some(json!(v.position))),
+                ("isPrivate", Some(json!(v.is_private))),
+                ("isActive", Some(json!(v.is_active))),
             ] {
                 if let (Some(a), Some(b)) = (doc.get(k), mine) {
                     if !same(a, &b) {

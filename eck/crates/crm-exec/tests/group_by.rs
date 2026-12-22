@@ -1131,14 +1131,14 @@ fn a_text_field_and_the_part_of_a_composite_are_grouped_and_ordered() {
 fn the_groups_are_cut_where_the_order_decides_and_refused_where_it_does_not() {
     run(async {
         let f = fixture().await;
-        // by stage: the null group, CUSTOMER, MEETING, NEW; the first two of them, null first
+        // by stage, in the order of the options: the null group, NEW, MEETING, CUSTOMER; the first two of them, null first
         let gs = groups(
             &f,
             KINDS,
             json!({"groupBy": {"stage": true}, "orderBy": [{"stage": "AscNullsFirst"}], "limit": 2}),
         )
         .await;
-        assert_eq!(dimension_values(&gs), [json!(null), json!("CUSTOMER")]);
+        assert_eq!(dimension_values(&gs), [json!(null), json!("NEW")]);
         // by the number of rows, the largest first: NEW 12, MEETING 3, then CUSTOMER and the null group tied at 1
         let by_count = json!({"groupBy": {"stage": true}, "orderBy": [{"aggregate": {"totalCount": "DescNullsLast"}}]});
         let mut two = by_count.clone();
@@ -1662,7 +1662,7 @@ fn what_the_reference_refuses_in_a_date_input_is_answered_word_for_word() {
     run(async {
         let f = fixture().await;
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../contract/v2.59.3/group-by");
+            .join("../../contract/v2.74.0/group-by");
         let mut answered = 0;
         for rel in [
             "dates/dates.closeDate.DAY.notz",
@@ -2015,7 +2015,7 @@ fn the_groups_of_several_dimensions_are_ordered_and_cut_by_the_keys_given() {
             pairs(&gs),
             [
                 (json!([null, null]), 1),
-                (json!(["CUSTOMER", "USD"]), 1),
+                (json!(["NEW", "USD"]), 12),
                 (json!(["MEETING", "USD"]), 3)
             ]
         );
@@ -2031,9 +2031,9 @@ fn the_groups_of_several_dimensions_are_ordered_and_cut_by_the_keys_given() {
         assert_eq!(
             pairs(&gs),
             [
-                (json!(["NEW", "USD"]), 12),
-                (json!(["MEETING", "USD"]), 3),
                 (json!(["CUSTOMER", "USD"]), 1),
+                (json!(["MEETING", "USD"]), 3),
+                (json!(["NEW", "USD"]), 12),
                 (json!([null, null]), 1)
             ]
         );
@@ -2325,7 +2325,7 @@ fn the_zone_names_of_the_two_lists_are_told_apart() {
 
 fn recording(rel: &str) -> Value {
     let dir =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contract/v2.59.3/group-by");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contract/v2.74.0/group-by");
     serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{rel}.json"))).unwrap())
         .unwrap()
 }

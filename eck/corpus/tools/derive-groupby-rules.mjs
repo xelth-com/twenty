@@ -94,10 +94,10 @@ const RULES = {
     recordings: ['validate/validate.ofr.badDir'],
     placeholders: { field: recordsOrderKey },
   },
-  view_not_uuid: {
-    when: '`viewId` a text that holds a character no form of a UUID has (and no quote, backslash or control character)',
-    recordings: ['validate/validate.view.notuuid'],
-    placeholders: { value: (args) => { if (typeof args.viewId !== 'string') fail('viewId is not a text'); return args.viewId; } },
+  view_not_found: {
+    when: '`viewId` names no view of the object. The engine answers it for a text that is no form of a UUID (and has no quote, backslash or control character)',
+    recordings: ['validate/validate.view.notuuid', 'records/records.view.random', 'records/records.view.filtered.0', 'records/records.view.filtered.1', 'records/records.view.filtered.2'],
+    placeholders: { value: (args) => { if (typeof args.viewId !== 'string') fail('viewId is not a text'); return args.viewId; }, object: quotedAfter(/ not found for (\w+)$/) },
   },
   missing_timezone: {
     when: 'a DATE_TIME field cut by DAY, WEEK, MONTH, QUARTER or YEAR with a `timeZone` that is absent or a number',

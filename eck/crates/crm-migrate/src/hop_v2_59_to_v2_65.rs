@@ -38,7 +38,10 @@ pub fn reshape(kind: Kind, row: &Row, context: &HopContext<'_>) -> Result<Row, R
             null_keys(&mut row, &["presetFilter", "listPinnedFieldMetadataId"]);
             list_views_become_compact(&mut row, context)?;
         }
-        Kind::ViewField => null_keys(&mut row, &["label", "relationScope"]),
+        Kind::ViewField => null_keys(
+            &mut row,
+            &["label", "relationScope", "conditionalAvailability"],
+        ),
         Kind::ViewSort => null_keys(&mut row, &["relationTargetFieldMetadataId"]),
         _ => {}
     }
@@ -262,14 +265,18 @@ mod tests {
     }
 
     #[test]
-    fn the_five_new_keys_are_null_where_the_row_had_none_and_kept_where_it_had() {
+    fn the_new_keys_are_null_where_the_row_had_none_and_kept_where_it_had() {
         let one = shaped(Kind::View, &view(json!({}))).unwrap();
         assert_eq!(one["presetFilter"], Value::Null);
         assert_eq!(one["listPinnedFieldMetadataId"], Value::Null);
         let field = shaped(Kind::ViewField, &row(json!({"id": "f1"}))).unwrap();
         assert_eq!(
-            (&field["label"], &field["relationScope"]),
-            (&Value::Null, &Value::Null)
+            (
+                &field["label"],
+                &field["relationScope"],
+                &field["conditionalAvailability"]
+            ),
+            (&Value::Null, &Value::Null, &Value::Null)
         );
         let sort = shaped(Kind::ViewSort, &row(json!({"id": "s1"}))).unwrap();
         assert_eq!(sort["relationTargetFieldMetadataId"], Value::Null);

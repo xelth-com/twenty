@@ -30,7 +30,7 @@ use crate::{
 
 const EVENT_TABLE: &str = "crm_event";
 
-const CLOSE_TIMEOUT: Duration = Duration::from_secs(60);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Waits until the engine of a dropped store has let go of its directory.
 /// Dropping only starts the shutdown; the engine releases its `LOCK` file as

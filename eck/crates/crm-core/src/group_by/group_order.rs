@@ -3,8 +3,8 @@
 //!
 //! `orderBy` is a list of objects (an object alone is a list of one); each object is applied key by key, in the order it holds them,
 //! and the entries one after the other. A key is the grouped dimension (`{stage: Dir}`, `{amount: {amountMicros: Dir}}`) or
-//! `aggregate: {<name>: Dir}`. The text of a SELECT, a TEXT and a part of a composite is ordered by the reference's collation
-//! (`crm-collate`, as `order::sort_by_text` does), a number numerically, a bigint by value; the null group goes first or last as the
+//! `aggregate: {<name>: Dir}`. A TEXT and a part of a composite is ordered by the reference's collation
+//! (`crm-collate`, as `order::sort_by_text` does), a SELECT by the position of its options, a number numerically, a bigint by value; the null group goes first or last as the
 //! word says, descending is the exact reverse of ascending. Ties are left to the reference's hash order: they are not contract.
 //!
 //! Served only where a recording shows the order or where nothing about it can differ: a dimension of another kind (a Boolean, a UUID,
@@ -156,7 +156,7 @@ fn dimension_word(
 fn scalar_kind_of(kind: &DimensionKind) -> bool {
     matches!(
         kind,
-        DimensionKind::Select | DimensionKind::Text | DimensionKind::Number
+        DimensionKind::Select(_) | DimensionKind::Text | DimensionKind::Number
     )
 }
 
@@ -336,11 +336,14 @@ pub enum Sortable {
 pub fn sortable_dimension(kind: &DimensionKind, value: &Value) -> Result<Sortable, Unsupported> {
     match (kind, value) {
         (_, Value::Null) => Ok(Sortable::Null),
-        (DimensionKind::Select | DimensionKind::Text, Value::String(text)) => {
-            crm_collate::sort_key(text)
-                .map(Sortable::Collated)
-                .map_err(|why| refuse(format!("a text that the collation does not cover: {why}")))
-        }
+        (DimensionKind::Select(options), Value::String(text)) => options
+            .iter()
+            .position(|option| option == text)
+            .map(|place| Sortable::Number(place as f64))
+            .ok_or_else(|| refuse(format!("the value {text:?} is no option of the field"))),
+        (DimensionKind::Text, Value::String(text)) => crm_collate::sort_key(text)
+            .map(Sortable::Collated)
+            .map_err(|why| refuse(format!("a text that the collation does not cover: {why}"))),
         (DimensionKind::Number, Value::Number(n)) => n
             .as_f64()
             .map(Sortable::Number)

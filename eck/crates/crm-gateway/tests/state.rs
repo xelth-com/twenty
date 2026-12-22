@@ -517,7 +517,7 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
         .unwrap();
         let refused = format!("{:#}", native.enable_state().await.unwrap_err());
         assert!(refused.contains(&format!("format {format}")), "{refused}");
-        assert!(refused.contains("reads format 3"), "{refused}");
+        assert!(refused.contains("reads format 4"), "{refused}");
         assert!(refused.contains("stage 2b"), "{refused}");
         assert!(
             refused.contains("crm-import --state-only"),

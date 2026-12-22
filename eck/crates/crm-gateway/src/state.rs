@@ -665,7 +665,8 @@ fn unreadable_view_write(names: &[String], what: &str) -> StateVerdict {
 /// What to say about a stored state that is not of the format this gateway reads.
 fn wrong_format(found: u32) -> String {
     format!(
-        "the stored workspace state is of format {found}, this gateway reads format {STATE_FORMAT}; import the state again from a v2.65.1 reference (`crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`); the migration of a store in place is not built yet (WP-071 stage 2b)"
+        "the stored workspace state is of format {found}, this gateway reads format {STATE_FORMAT}; import the state again from a {} reference (`crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`); the migration of a store in place is not built yet (WP-071 stage 2b)",
+        crate::release::RELEASE
     )
 }
 

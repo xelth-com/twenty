@@ -20,7 +20,7 @@ use uuid::Uuid;
 use super::date::{self, DateDimension, Granularity};
 use super::{at, unserved};
 use crate::document::Data;
-use crate::metadata::{FieldType, ObjectMetadata};
+use crate::metadata::{FieldMetadata, FieldType, ObjectMetadata};
 use crate::Unsupported;
 
 /// The largest integer a JSON number (an IEEE double) holds exactly: 2^53.
@@ -38,8 +38,9 @@ pub struct Dimension {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum DimensionKind {
-    /// A SELECT or RATING field (or the `source` of an actor): the option's value, a text, or null (rule 5).
-    Select,
+    /// A SELECT or RATING field: the option's value, a text, or null (rule 5). Holds the option values by position, the order of
+    /// the groups (`docs/upstream/20`, E6). Empty for the `source` of an actor, whose order is not recorded.
+    Select(Vec<String>),
     /// The join column of a many-to-one relation: the target's id, or null (section 3.2). Served only where every non-null value
     /// names a live record of `target`: what the reference's join answers for a missing or soft-deleted target is not recorded.
     ForeignKey {
@@ -63,16 +64,15 @@ pub enum DimensionKind {
 }
 
 impl DimensionKind {
-    /// Whether the groups may be ordered by this dimension: the kinds an `orderBy` recording shows (text, SELECT as text, numbers,
-    /// a bigint by value).
+    /// Whether the groups may be ordered by this dimension: the kinds an `orderBy` recording shows (text, SELECT by the
+    /// position of its options, numbers, a bigint by value).
     pub fn orderable(&self) -> bool {
-        matches!(
-            self,
-            DimensionKind::Select
-                | DimensionKind::Text
-                | DimensionKind::Number
-                | DimensionKind::Bigint
-        ) || matches!(self, DimensionKind::Date(date) if date.granularity != Granularity::None)
+        match self {
+            DimensionKind::Select(options) => !options.is_empty(),
+            DimensionKind::Text | DimensionKind::Number | DimensionKind::Bigint => true,
+            DimensionKind::Date(date) => date.granularity != Granularity::None,
+            _ => false,
+        }
     }
 
     fn is_list(&self) -> bool {
@@ -81,9 +81,9 @@ impl DimensionKind {
 }
 
 /// The dimension kind of a field grouped as a whole (`{stage: true}`), if the field's type is one.
-pub fn scalar_kind(field_type: &FieldType) -> Option<DimensionKind> {
-    Some(match field_type {
-        FieldType::Select | FieldType::Rating => DimensionKind::Select,
+pub fn scalar_kind(field: &FieldMetadata) -> Option<DimensionKind> {
+    Some(match field.field_type {
+        FieldType::Select | FieldType::Rating => DimensionKind::Select(options_by_position(field)),
         FieldType::Text => DimensionKind::Text,
         FieldType::Number => DimensionKind::Number,
         FieldType::Boolean => DimensionKind::Boolean,
@@ -94,12 +94,25 @@ pub fn scalar_kind(field_type: &FieldType) -> Option<DimensionKind> {
     })
 }
 
+fn options_by_position(field: &FieldMetadata) -> Vec<String> {
+    let mut options: Vec<(f64, &str)> = field
+        .options
+        .as_ref()
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|o| Some((o.get("position")?.as_f64()?, o.get("value")?.as_str()?)))
+        .collect();
+    options.sort_by(|a, b| a.0.total_cmp(&b.0));
+    options.into_iter().map(|(_, v)| v.to_owned()).collect()
+}
+
 /// The dimension kind of a part of a composite field, if the stored form gives the reference's value exactly.
 pub fn part_kind(field_type: &FieldType, part: &str) -> Option<DimensionKind> {
     Some(match (field_type, part) {
         (FieldType::Currency, "amountMicros") => DimensionKind::Bigint,
         (FieldType::Currency, "currencyCode") => DimensionKind::Text,
-        (FieldType::Actor, "source") => DimensionKind::Select,
+        (FieldType::Actor, "source") => DimensionKind::Select(Vec::new()),
         (FieldType::Actor, "name") => DimensionKind::Text,
         (FieldType::Actor, "workspaceMemberId") => DimensionKind::Uuid,
         (
@@ -131,7 +144,7 @@ pub fn of_field(
     if key == "id" {
         return Err("`id`: the reference refuses it by a sentence of its own".into());
     }
-    if let Some(kind) = scalar_kind(&field.field_type) {
+    if let Some(kind) = scalar_kind(field) {
         if definition != &Value::Bool(true) {
             return Err(format!("`{key}` given {definition} (never recorded)"));
         }
@@ -195,7 +208,7 @@ pub fn dimension_value(dimension: &Dimension, row: &Data) -> Result<Value, Unsup
     };
     match (&dimension.kind, stored) {
         (
-            DimensionKind::Select
+            DimensionKind::Select(_)
             | DimensionKind::Text
             | DimensionKind::Uuid
             | DimensionKind::ForeignKey { .. },

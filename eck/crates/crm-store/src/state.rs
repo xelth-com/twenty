@@ -496,7 +496,7 @@ mod tests {
 
     fn mark() -> StateMark {
         StateMark {
-            format: 3,
+            format: 4,
             revision: 3,
             view_rows: 756,
             generation: "g1".into(),

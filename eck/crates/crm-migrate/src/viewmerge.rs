@@ -281,6 +281,7 @@ mod tests {
         row.remove("deletedAt");
         row.insert("label".into(), Value::Null);
         row.insert("relationScope".into(), Value::Null);
+        row.insert("conditionalAvailability".into(), Value::Null);
         row.extend(flat(extra));
         row
     }

@@ -116,7 +116,8 @@ pub fn corpus_request(session: &str, op: &str) -> (String, Value) {
     panic!("no {op} in {session}")
 }
 
-pub const FIND_ALL_VIEWS: &str = "FindAllViews";
+/// Sent by the frontend for one object; with no variables it lists every view.
+pub const FIND_ALL_VIEWS: &str = "FindManyViews";
 pub const FIND_MINIMAL_METADATA: &str = "FindMinimalMetadata";
 
 /// What the frontend reads at start about views, answered from the state: `{"data": ...}`.
@@ -128,7 +129,10 @@ pub struct StartReads {
 impl StartReads {
     pub fn new() -> StartReads {
         StartReads {
-            all_views: corpus_request("02-table-views", FIND_ALL_VIEWS),
+            all_views: (
+                corpus_request("02-table-views", FIND_ALL_VIEWS).0,
+                serde_json::json!({}),
+            ),
             minimal: corpus_request("02-table-views", FIND_MINIMAL_METADATA),
         }
     }

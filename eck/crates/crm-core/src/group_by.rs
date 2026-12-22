@@ -853,7 +853,7 @@ fn offset_of(value: Option<&Value>, found: &mut Findings) -> i64 {
 }
 
 /// Whether `text` holds a character no textual form of a UUID has (hex digits, hyphens, braces), and nothing that would need
-/// escaping in the database's sentence: then the database refuses it as the recording shows.
+/// escaping in a sentence: then it names no view.
 fn surely_not_a_uuid(text: &str) -> bool {
     let plain = text
         .chars()
@@ -865,11 +865,17 @@ fn surely_not_a_uuid(text: &str) -> bool {
 }
 
 /// `viewId` (decision 10).
-fn view_of(value: Option<&Value>, found: &mut Findings) {
+fn view_of(object: &ObjectMetadata, value: Option<&Value>, found: &mut Findings) {
     match value {
         None | Some(Value::Null) => {}
         Some(Value::String(text)) if surely_not_a_uuid(text) => {
-            found.answer("view_not_uuid", vec![("value", text.clone())]);
+            found.answer(
+                "view_not_found",
+                vec![
+                    ("value", text.clone()),
+                    ("object", object.name_singular.clone()),
+                ],
+            );
         }
         Some(other) => found.refuse(
             "view",
@@ -975,7 +981,7 @@ pub fn plan_with(
     let dimensions = dimensions(workspace, object, get("groupBy"), zones, &mut found);
     let limit = limit_of(get("limit"), default_limit, &mut found);
     let offset = offset_of(get("offsetForRecords"), &mut found);
-    view_of(get("viewId"), &mut found);
+    view_of(object, get("viewId"), &mut found);
     let group_order = match (&dimensions, get("orderBy")) {
         (_, None | Some(Value::Null)) => Vec::new(),
         (_, Some(Value::Array(list))) if list.is_empty() => Vec::new(),

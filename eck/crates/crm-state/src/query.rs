@@ -3,7 +3,7 @@
 //! same response key merged), and the value of an argument as JSON.
 //!
 //! What is not served is refused here by name and never interpreted: a directive (`@include`,
-//! `@skip`), an alias, two fields of one response key that are not the same field.
+//! `@skip`), an alias of a root field, two fields of one response key that are not the same field.
 
 use std::collections::{HashMap, HashSet};
 
@@ -138,6 +138,8 @@ pub fn effective_variables(
 
 /// One field of the answer: what the selection sets below it ask, merged.
 pub struct Collected<'d> {
+    /// The response key: the alias, or the field's name.
+    pub key: String,
     pub name: String,
     pub field: &'d Fld,
     /// The selection sets of every occurrence of this field, in the order met.
@@ -146,8 +148,25 @@ pub struct Collected<'d> {
 
 /// The fields `selections` ask of an object of type `concrete`, in the order of the response:
 /// fragments whose type condition applies are entered, a response key met twice is one field with
-/// both selection sets.
+/// both selection sets. An alias is a refusal.
 pub fn collect_fields<'d>(
+    schema: &Schema,
+    fragments: &HashMap<&'d str, &'d FragDef>,
+    selections: &[&'d Sel],
+    concrete: &str,
+) -> Result<Vec<Collected<'d>>, Refusal> {
+    let out = collect_aliased(schema, fragments, selections, concrete)?;
+    match out.iter().find(|c| c.key != c.name) {
+        Some(c) => Err(Refusal::new(
+            "alias",
+            format!("the alias {} of field {}", c.key, c.name),
+        )),
+        None => Ok(out),
+    }
+}
+
+/// [`collect_fields`] for a caller that answers under [`Collected::key`], so an alias is served.
+pub fn collect_aliased<'d>(
     schema: &Schema,
     fragments: &HashMap<&'d str, &'d FragDef>,
     selections: &[&'d Sel],
@@ -188,13 +207,14 @@ fn collect_into<'d>(
                         format!("a directive on field {}", f.name),
                     ));
                 }
-                if let Some(a) = &f.alias {
-                    return Err(Refusal::new(
-                        "alias",
-                        format!("the alias {a} of field {}", f.name),
-                    ));
-                }
-                if let Some(existing) = out.iter_mut().find(|c| c.name == f.name) {
+                let key = f.alias.as_ref().unwrap_or(&f.name);
+                if let Some(existing) = out.iter_mut().find(|c| &c.key == key) {
+                    if existing.name != f.name {
+                        return Err(Refusal::new(
+                            "validation",
+                            format!("{key} is asked as {} and as {}", existing.name, f.name),
+                        ));
+                    }
                     if existing.field.arguments != f.arguments {
                         return Err(Refusal::new(
                             "validation",
@@ -210,6 +230,7 @@ fn collect_into<'d>(
                         selections.push(&f.selection_set);
                     }
                     out.push(Collected {
+                        key: key.clone(),
                         name: f.name.clone(),
                         field: f,
                         selections,
@@ -427,6 +448,23 @@ mod tests {
             .err()
             .unwrap();
         assert_eq!(e.kind, "alias");
+    }
+
+    #[test]
+    fn an_alias_is_the_response_key() {
+        let keys = |text: &str| {
+            let doc = parse(text).unwrap();
+            let op = pick_operation(&doc, None).unwrap();
+            collect_aliased(&schema(), &op.fragments, &[op.selection], "Query")
+                .map(|c| c.into_iter().map(|c| (c.key, c.name)).collect::<Vec<_>>())
+                .map_err(|e| e.kind)
+        };
+        let pair = |k: &str, n: &str| (k.to_string(), n.to_string());
+        assert_eq!(
+            keys("{ y: x x y: x }"),
+            Ok(vec![pair("y", "x"), pair("x", "x")])
+        );
+        assert_eq!(keys("{ y: x y: z }").unwrap_err(), "validation");
     }
 
     #[test]

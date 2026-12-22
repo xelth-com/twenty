@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::views::{caller, table, Made, StartReads};
+use common::views::{caller, table, Made, StartReads, FIND_ALL_VIEWS};
 use crm_state::norm::{Conflict, Normaliser, State};
 use crm_state::viewstate::{Written, STATE_FORMAT};
 use crm_views::rows::{Kind, Row};
@@ -169,8 +169,8 @@ fn the_rows_as_the_store_keeps_them() {
     let reads = StartReads::new();
     let stored = state.to_stored();
     assert_eq!(stored.format, STATE_FORMAT);
-    assert_eq!(stored.view_rows.len(), 87 + 672 + 8 + 12);
-    assert_eq!(stored.hashes.len(), 40);
+    assert_eq!(stored.view_rows.len(), 95 + 730 + 15 + 14 + 12);
+    assert_eq!(stored.hashes.len(), 39);
     assert!(stored.entities.iter().all(|(t, _, _)| !matches!(
         t.as_str(),
         "View"
@@ -204,7 +204,7 @@ fn the_rows_as_the_store_keeps_them() {
         stored,
         "stored, read, stored again: the same rows"
     );
-    for op in ["FindAllViews", "FindMinimalMetadata"] {
+    for op in [FIND_ALL_VIEWS, "FindMinimalMetadata"] {
         assert_eq!(
             reads.answer(&schema, &cfg, &back, op).to_string(),
             reads.answer(&schema, &cfg, &state, op).to_string()
@@ -224,7 +224,7 @@ fn the_rows_as_the_store_keeps_them() {
     old.format = 2;
     let e = State::from_stored(old).unwrap_err().to_string();
     assert!(
-        e.contains("format 2") && e.contains("format 3") && e.contains("import the state again"),
+        e.contains("format 2") && e.contains("format 4") && e.contains("import the state again"),
         "{e}"
     );
     // rows that do not fit are refused, never filled in
@@ -263,7 +263,7 @@ fn applying_effects_moves_the_revision_by_one_and_the_row_keeps_its_place() {
     // the first field, in the stored order, of a view that `FindAllViews` shows (the order of the views is the one `FindAllViews`
     // has, whose first views are not shown to every caller)
     let shown = reads
-        .answer(&schema, &cfg, &state, "FindAllViews")
+        .answer(&schema, &cfg, &state, FIND_ALL_VIEWS)
         .to_string();
     let field = state
         .views
@@ -305,7 +305,7 @@ fn applying_effects_moves_the_revision_by_one_and_the_row_keeps_its_place() {
         .collect();
     assert_eq!(moved_tokens, ["viewField"]);
     // the reads say so: both differ (the second only in the token)
-    for op in ["FindAllViews", "FindMinimalMetadata"] {
+    for op in [FIND_ALL_VIEWS, "FindMinimalMetadata"] {
         assert_ne!(
             reads.answer(&schema, &cfg, &state, op),
             reads.answer(&schema, &cfg, &next, op),
@@ -834,7 +834,7 @@ fn the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_na
         .expect("the recorded state names the custom application");
     // the first view, in the stored order, that `FindAllViews` shows
     let shown = StartReads::new()
-        .answer(&schema, &cfg, &state, "FindAllViews")
+        .answer(&schema, &cfg, &state, FIND_ALL_VIEWS)
         .to_string();
     let view = state
         .views
@@ -855,7 +855,7 @@ fn the_graphql_view_answers_its_name_override_and_the_flat_row_keeps_the_base_na
         ))
         .unwrap();
     let reads = StartReads::new();
-    let answer = reads.answer(&schema, &cfg, &next, "FindAllViews");
+    let answer = reads.answer(&schema, &cfg, &next, FIND_ALL_VIEWS);
     assert!(
         answer.to_string().contains("Renamed by override"),
         "the answer carries the override"

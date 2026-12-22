@@ -464,11 +464,12 @@ fn a_disagreement_is_a_conflict_a_row_only_rest_has_stops_the_import_and_so_does
         let done = fetch_state(&rig(changed, false), &files, false)
             .await
             .unwrap();
-        assert_eq!(done.conflicts.len(), plain.conflicts.len() + 1);
+        // against the view of `getViews` and against the one of `minimalMetadata`
+        assert_eq!(done.conflicts.len(), plain.conflicts.len() + 2);
         let c = done
             .conflicts
             .iter()
-            .find(|c| c.id == id && c.field == "name")
+            .find(|c| c.type_name == "View" && c.id == id && c.field == "name")
             .expect("the conflict is reported");
         assert_eq!(
             (c.first_path.as_str(), c.second_path.as_str()),

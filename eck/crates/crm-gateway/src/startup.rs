@@ -30,14 +30,15 @@ use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
-pub const OWNED: [&str; 18] = [
+pub const OWNED: [&str; 19] = [
     "currentUser",
     "myConnectedAccounts",
     "myMessageChannels",
     "myCalendarChannels",
     "agentChatChannels",
     "agentChatChannelSummaries",
-    "agentChatOpenThreadsSummary",
+    "agentChatChannelThreadIds",
+    "inboxAttention",
     "recordPermissions",
     "aiChatUsage",
     "aiChatUserCreditsUsage",
@@ -433,10 +434,10 @@ impl Startup {
                     Err(not_built(name))
                 }
             }
-            "agentChatChannelSummaries" | "agentChatOpenThreadsSummary" => Err(format!(
-                "{name} is not served: its counts are computed from agent chat threads, which depend on who asks (viewer-scoped, \
-                 refused by name since WP-052); the reference answers with the caller's own counts, so an empty answer would be a \
-                 different number"
+            "agentChatChannelSummaries" | "agentChatChannelThreadIds" | "inboxAttention" => Err(format!(
+                "{name} is not served: it is computed from agent chat threads, which depend on who asks (viewer-scoped, \
+                 refused by name since WP-052); the reference answers with the caller's own threads, so an empty answer would be a \
+                 different one"
             )),
             "recordPermissions" => Err(
                 "recordPermissions is not served: it is the caller's permission on each record asked about, which depends on the \
@@ -719,6 +720,7 @@ impl Startup {
             // decision 1: this server has no admin panel and no impersonation, whatever the recorded callers show
             "canAccessFullAdminPanel": false,
             "canImpersonate": false,
+            "canDeleteUser": false,
             "supportUserHash": null,
             "onboardingStatus": "COMPLETED",
             "previousOnboardingStatus": null,
@@ -734,6 +736,7 @@ impl Startup {
                 // what every member starts with; `updateInboxNotificationSettings` is not served, so nobody has changed it
                 "inboxNotificationLevel": "ALL_FOLLOWED",
                 "isInboxNotificationPreviewEnabled": true,
+                "inboxAttentionPreferences": { "member": [] },
                 "objectRecordsPermissions": permissions,
                 "twoFactorAuthenticationMethodSummary": [],
             },

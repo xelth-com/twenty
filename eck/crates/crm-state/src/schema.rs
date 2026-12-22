@@ -1,4 +1,4 @@
-//! The schema snapshot (`eck/contract/v2.65.1/schema/metadata.json`, the answer of the standard
+//! The schema snapshot (`eck/contract/<release>/schema/metadata.json`, the answer of the standard
 //! introspection query) as types the rest of the crate can ask questions of.
 
 use std::collections::HashMap;

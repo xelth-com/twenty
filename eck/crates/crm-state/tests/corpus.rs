@@ -220,29 +220,26 @@ fn the_corpus_reads_of_workspace_state() {
     println!("differing paths: {drift:?}");
     println!("lists compared as sets : {set_lists}");
 
-    assert_eq!((read, equal, refused, different), (93, 43, 18, 32));
-    // The 32 differences are drift between two stacks of one release, not defects (doc 17 section 1.1): the corpus was recorded on the
-    // clone that the v2.65.1 image upgraded, the answers the state is built from are the pinned stack's, whose own upgrade made the
-    // same things again - the ids and universal identifiers of the views and their rows (so the view lists no longer pair), the
-    // widgets' `updatedAt`, the command menu items' ids and the SDK checksum of `core`. The state replay against the live reference
-    // is the oracle (`native-state-replay.mjs`); here the operations that differ are pinned, and no other one may.
+    assert_eq!((read, equal, refused, different), (92, 64, 10, 18));
+    // The differences are of the stacks, not defects: the corpus was recorded on a clone, the answers the state is built from are the
+    // pinned stack's. The applications come in either order (the clone gave both), a session adds collection hashes as it reads, the
+    // edits of the recording moved the `updatedAt` of four view fields, and the SDK checksum of `core` is of the stack. The oracle is
+    // the state replay (`native-state-replay.mjs`); here the operations that differ are pinned, and no other one may.
     let differing: BTreeMap<&str, usize> = per_op
         .iter()
         .filter(|(_, t)| !t.different.is_empty())
         .map(|(op, t)| (op.as_str(), t.different.len()))
         .collect();
     let expected: BTreeMap<&str, usize> = [
-        ("FindAllRecordPageLayouts", 5),
-        ("FindAllViews", 5),
-        ("FindManyCommandMenuItems", 5),
-        ("FindManyNavigationMenuItems", 5),
+        ("FindManyApplications", 4),
+        ("FindManyViews", 6),
         ("FindMinimalMetadata", 5),
-        ("GetApplicationSdkClientChecksums", 7),
+        ("GetApplicationSdkClientChecksums", 3),
     ]
     .into_iter()
     .collect();
     assert_eq!(differing, expected);
-    let refusals: BTreeMap<&str, usize> = [("argument-form", 13), ("not-imported", 5)]
+    let refusals: BTreeMap<&str, usize> = [("argument-form", 5), ("not-imported", 5)]
         .into_iter()
         .collect();
     let mut got: BTreeMap<&str, usize> = BTreeMap::new();

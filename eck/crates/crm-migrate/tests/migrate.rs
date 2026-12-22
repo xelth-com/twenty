@@ -112,6 +112,7 @@ fn field3(id: &str, view: &str) -> Value {
     row.remove("deletedAt");
     row.insert("label".into(), Value::Null);
     row.insert("relationScope".into(), Value::Null);
+    row.insert("conditionalAvailability".into(), Value::Null);
     Value::Object(row)
 }
 
@@ -464,7 +465,7 @@ impl World {
             });
         }
         let next_ord = view_rows.iter().map(|r| r.ord).max().unwrap_or(0) + 1;
-        // the state's own writer takes only format 3: write it as that and say format 2 again afterwards
+        // the state's own writer takes only its own format: write it as that and say format 2 again afterwards
         store
             .replace_state(StateImport {
                 format: STATE_FORMAT,
@@ -592,9 +593,9 @@ async fn an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a
         !tables.contains(&crm_store::table_of(Uuid::from_u128(GONE))),
         "{tables:?}"
     );
-    // the state: format 3, the upgraded seed's rows, the revision one past the live store's
+    // the state: the format of this build, the upgraded seed's rows, the revision one past the live store's
     let (mark, stored) = read_state(&store).await.unwrap();
-    assert_eq!((mark.format, mark.revision), (3, 1));
+    assert_eq!((mark.format, mark.revision), (STATE_FORMAT, 1));
     let kinds: Vec<(String, String, u64)> = stored
         .view_rows
         .iter()
@@ -906,7 +907,7 @@ async fn each_refusal_before_the_gate_is_named() {
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("stale-state-mark"), "{message}");
 
-    // the upgraded seed is not of format 3
+    // the upgraded seed is not of the format of this build
     let w = world().await;
     let mut as_format2 = upgraded_side();
     as_format2.format3 = false;

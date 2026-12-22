@@ -24,9 +24,23 @@ use crate::StateError;
 
 /// The format of the stored state. Format 1 (no number was stored) kept the six view types as entities and
 /// `collectionHashes` inside the `minimalMetadata` root; it is not read any more. Format 2 held the view rows of v2.59.3 (`visibility`,
-/// `deletedAt`); format 3 holds those of v2.65.1 (`crm_views::rows`) and is imported from a v2.65.1 reference. A store of format 2 is
-/// not read: it is imported again until the migration in place (WP-071 stage 2b) is built.
-pub const STATE_FORMAT: u32 = 3;
+/// `deletedAt`); format 3 held those of v2.65.1, on a branch that was never deployed; format 4 holds those of v2.74.0 (`crm_views::rows`). A store of
+/// another format is not read: it is imported again, or a store of format 2 is migrated (`crm-migrate`, WP-071 stage 2b).
+pub const STATE_FORMAT: u32 = 4;
+
+/// The fields of a `MinimalView`, each the view row's own.
+const MINIMAL_VIEW: [&str; 10] = [
+    "id",
+    "universalIdentifier",
+    "name",
+    "icon",
+    "type",
+    "key",
+    "objectMetadataId",
+    "position",
+    "isPrivate",
+    "isActive",
+];
 
 /// The six kinds of rows, in the order the rows are listed.
 pub const KINDS: [Kind; 6] = [
@@ -85,7 +99,9 @@ pub fn is_row_root(field: &str) -> bool {
             | "getViewFilters"
             | "getViewFilter"
             | "getViewFilterGroups"
+            | "getViewFilterGroup"
             | "getViewSorts"
+            | "getViewSort"
             | "getViewGroups"
             | "getViewGroup"
     )
@@ -218,18 +234,8 @@ impl State {
             return self.row_doc(kind, id).map(Cow::Owned);
         }
         if type_name == "MinimalView" {
-            let h = self.views.get(Kind::View, id)?;
-            let Row::View(v) = &h.row else { return None };
-            let mut m = Map::new();
-            m.insert("id".into(), json!(v.id));
-            m.insert("type".into(), json!(v.view_type));
-            m.insert("key".into(), json!(v.key));
-            m.insert("objectMetadataId".into(), json!(v.object_metadata_id));
-            for k in ["type", "key", "objectMetadataId"] {
-                if h.absent.contains(k) {
-                    m.remove(k);
-                }
-            }
+            let mut m = self.row_doc(Kind::View, id)?;
+            m.retain(|k, _| MINIMAL_VIEW.contains(&k.as_str()));
             return Some(Cow::Owned(m));
         }
         if type_name == "ViewFieldGroup" {
@@ -401,6 +407,8 @@ impl State {
             "getView" => by_id(Kind::View),
             "getViewField" => by_id(Kind::ViewField),
             "getViewFilter" => by_id(Kind::ViewFilter),
+            "getViewFilterGroup" => by_id(Kind::ViewFilterGroup),
+            "getViewSort" => by_id(Kind::ViewSort),
             "getViewGroup" => by_id(Kind::ViewGroup),
             "getViewFields" => {
                 let view = one("viewId")?;
@@ -792,8 +800,8 @@ impl State {
     pub fn from_stored(stored: StoredState) -> Result<State, StateError> {
         if stored.format != STATE_FORMAT {
             return Err(StateError::Stored(format!(
-                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a v2.65.1 reference; the migration of a store in place is not built yet (WP-071 stage 2b)",
-                stored.format
+                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a {} reference; the migration of a store in place is not built yet (WP-071 stage 2b)",
+                stored.format, crm_views::rows::ROWS_RELEASE
             )));
         }
         let mut st = State::from_rows(stored.entities, stored.roots)?;

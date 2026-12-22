@@ -77,7 +77,6 @@ impl ClientConfig {
             ("isImapSmtpCaldavEnabled", json!(false), "no connected accounts (the reference says true)"),
             ("isEmailingDomainInDemoMode", json!(false), "no emailing domains exist (the reference says true)"),
             ("allowRequestsToTwentyIcons", json!(false), "the page makes no request to an outside icon service (the reference says true)"),
-            ("isBookCallOnboardingStepEnabled", json!(false), "no onboarding"),
             ("isCompanyEnrichmentEnabled", json!(false), "no enrichment"),
             ("isCloudflareIntegrationEnabled", json!(false), "no Cloudflare integration"),
             ("isClickHouseConfigured", json!(false), "no ClickHouse"),
@@ -120,7 +119,7 @@ mod tests {
         let want: Vec<String> = reference().as_object().unwrap().keys().cloned().collect();
         let got: Vec<String> = ours.as_object().unwrap().keys().cloned().collect();
         assert_eq!(got, want);
-        assert_eq!(got.len(), 39);
+        assert_eq!(got.len(), 38);
         assert!(reference()["webPushVapidPublicKey"].is_string());
         assert!(ours["webPushVapidPublicKey"].is_null());
     }

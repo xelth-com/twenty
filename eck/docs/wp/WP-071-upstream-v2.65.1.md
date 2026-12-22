@@ -22,6 +22,10 @@ sign-in types and the row-level permission types unchanged; `View` unchanged, `V
 `isCollapsedByDefault`, the view type `INBOX` gone, a filter operand `IS_BETWEEN`; `GetCurrentUser` + `canDeleteUser`, `accentColor`, `uiScale`,
 `inboxAttentionPreferences`; six `agent*` objects renamed `inbox*`, three call objects new; the permission flags the same 27.
 
+Done for v2.74.0 by 2026-12-22 (`docs/notes/v2.74.0-state.md`, `docs/upstream/19` and `20`): the pinned pair, the contract snapshot and its diff, the corpus,
+the changed answers, the recorded state and group-by cases, the release's data files and view rows; of the changed answers E6 (order of groups by option
+position) and E7 (a `viewId` that is no view) are in the engine, E8 goes with stage 4.
+
 ## Objective
 
 The fork moves from the reference v2.59.3 (source base `twenty/v2.60.0`) to the newest release, `twenty/v2.65.1` (tag and

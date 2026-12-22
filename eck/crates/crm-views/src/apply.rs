@@ -43,7 +43,7 @@ pub(crate) fn run(
     m: Mutation<'_>,
     src: &mut dyn Source,
 ) -> Res<Effects> {
-    // the rows are v2.65.1's; the data file's recordings are another release's, so no clause of it settles a write to them (stage 6)
+    // the rows are of another release than the data file's recordings, so no clause of it settles a write to them (stage 6)
     let recorded_on = rules.string("reference").unwrap_or_default();
     if recorded_on != format!("Twenty {}", crate::rows::ROWS_RELEASE) {
         return unsupported(

@@ -158,7 +158,7 @@ fn refused(query: &str, variables: Value) -> String {
 
 fn recording(rel: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../contract/v2.59.3/group-by")
+        .join("../../contract/v2.74.0/group-by")
         .join(format!("{rel}.json"));
     serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap()
 }
@@ -226,12 +226,16 @@ fn the_refusals_of_the_data_file_are_the_recorded_ones() {
             }
         }
     }
-    // the string limit asked of a TEXT dimension of companies, and the four zone spellings the reference refuses: with no zone table in
+    // the string limit asked of a TEXT dimension of companies, the views only the state could tell apart, and the four zone spellings the reference refuses: with no zone table in
     // `plan` they are unsettled (`crm-exec`'s tests answer them)
     assert_eq!(
         by_name,
         [
             "limits/limits.string",
+            "records/records.view.random",
+            "records/records.view.filtered.0",
+            "records/records.view.filtered.1",
+            "records/records.view.filtered.2",
             "dates/dates.tz.07.closeDate.MONTH",
             "dates/dates.tz.08.closeDate.MONTH",
             "dates/dates.tz.10.closeDate.MONTH",
@@ -265,7 +269,10 @@ fn the_boards_documents_are_planned() {
         json!({"filter": {"stage": {"in": ["NEW", "MEETING"]}}, "groupBy": {"stage": true}, "orderByForRecords": [{"position": "AscNullsFirst"}], "limit": 5, "offsetForRecords": 10}),
     );
     assert_eq!(plan.dimensions[0].key, "stage");
-    assert_eq!(plan.dimensions[0].kind, DimensionKind::Select);
+    assert_eq!(
+        plan.dimensions[0].kind,
+        DimensionKind::Select(vec!["NEW".into(), "MEETING".into(), "CUSTOMER".into()])
+    );
     assert_eq!((plan.limit, plan.offset, plan.client_keys), (5, 10, 1));
     let order: Vec<_> = plan
         .records_order
@@ -792,6 +799,39 @@ fn the_groups_are_ordered_as_text_by_the_reference_collation_with_the_null_group
         let groups = group_rows(&plan, rows.clone()).unwrap();
         assert_eq!(Value::Array(values(&groups)), expected, "{word}");
     }
+}
+
+/// The recorded order of the stages (`order.opp.stage.*`): the position of the options, not their text.
+#[test]
+fn the_groups_of_a_select_are_ordered_by_the_position_of_the_options() {
+    let rows: Vec<Data> = [Some("CUSTOMER"), None, Some("NEW"), Some("MEETING")]
+        .iter()
+        .enumerate()
+        .map(|(i, stage)| data(json!({"id": i.to_string(), "stage": stage})))
+        .collect();
+    for (word, expected) in [
+        ("AscNullsFirst", json!([null, "NEW", "MEETING", "CUSTOMER"])),
+        ("DescNullsLast", json!(["CUSTOMER", "MEETING", "NEW", null])),
+    ] {
+        let plan = the_plan(
+            FIGURES,
+            json!({"groupBy": {"stage": true}, "orderBy": [{"stage": word}], "limit": 10}),
+        );
+        let groups = group_rows(&plan, rows.clone()).unwrap();
+        assert_eq!(Value::Array(values(&groups)), expected, "{word}");
+    }
+    let plan = the_plan(
+        FIGURES,
+        json!({"groupBy": {"stage": true}, "orderBy": [{"stage": "AscNullsFirst"}], "limit": 10}),
+    );
+    let unknown = vec![data(json!({"id": "0", "stage": "GONE"}))];
+    let e = group_rows(&plan, unknown).unwrap_err();
+    assert!(e.0.starts_with("group-by (group-order)"), "{}", e.0);
+    let e = refused(
+        FIGURES,
+        json!({"groupBy": {"createdBy": {"source": true}}, "orderBy": [{"createdBy": {"source": "AscNullsFirst"}}], "limit": 10}),
+    );
+    assert!(e.starts_with("group-by (group-order)"), "{e}");
 }
 
 #[test]

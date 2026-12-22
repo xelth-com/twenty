@@ -1,5 +1,5 @@
 {
-  "source": "derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/v2.59.3/group-by/ (WP-070a); do not edit by hand",
+  "source": "derived by eck/corpus/tools/derive-groupby-rules.mjs from eck/contract/v2.74.0/group-by/ (WP-070a); do not edit by hand",
   "envelope": "HTTP 200; data {<root field>: null} first, then errors with this one entry: message, extensions; no path, no locations",
   "refusals": {
     "missing_group_by": {
@@ -145,17 +145,24 @@
         "code": "BAD_USER_INPUT"
       }
     },
-    "view_not_uuid": {
-      "when": "`viewId` a text that holds a character no form of a UUID has (and no quote, backslash or control character)",
+    "view_not_found": {
+      "when": "`viewId` names no view of the object. The engine answers it for a text that is no form of a UUID (and has no quote, backslash or control character)",
       "recordings": [
-        "validate/validate.view.notuuid"
+        "validate/validate.view.notuuid",
+        "records/records.view.random",
+        "records/records.view.filtered.0",
+        "records/records.view.filtered.1",
+        "records/records.view.filtered.2"
       ],
       "placeholders": [
-        "value"
+        "value",
+        "object"
       ],
-      "message": "invalid input syntax for type uuid: \"{value}\"",
+      "message": "View {value} not found for {object}",
       "extensions": {
-        "code": "INTERNAL_SERVER_ERROR"
+        "subCode": "INVALID_QUERY_INPUT",
+        "userFriendlyMessage": "This view was not found.",
+        "code": "BAD_USER_INPUT"
       }
     },
     "missing_timezone": {

@@ -74,15 +74,15 @@ fn every_recorded_answer_round_trips_exactly() {
 
     assert_eq!(
         runs.len(),
-        105,
-        "answers (92, and the 13 parts of currentWorkspace)"
+        109,
+        "answers (96, and the 13 parts of currentWorkspace)"
     );
-    assert_eq!(fields.len(), 56, "root fields");
+    assert_eq!(fields.len(), 58, "root fields");
     // WP-064 stage 2a: the six view types and MinimalView are rows, not entities, and the roots that list them (getViews, getView,
     // getViewFields, ...) are derived from the rows. No answer changed: the loop above is the proof. The numbers are those of the
-    // v2.65.1 answers (WP-071 stage 2a).
-    assert_eq!(entities, 4831, "entities (the workspace is one)");
-    assert_eq!(state.roots.len(), 73, "roots");
+    // v2.74.0 answers (WP-071 stage 2a).
+    assert_eq!(entities, 5015, "entities (the workspace is one)");
+    assert_eq!(state.roots.len(), 74, "roots");
     for t in [
         "View",
         "ViewField",
@@ -105,21 +105,21 @@ fn every_recorded_answer_round_trips_exactly() {
             held(Kind::ViewSort),
             held(Kind::ViewGroup)
         ),
-        (87, 672, 8, 0, 0, 12),
+        (95, 730, 15, 0, 14, 12),
         "rows"
     );
-    assert_eq!(state.hashes.len(), 40, "stored collection hash tokens");
+    assert_eq!(state.hashes.len(), 39, "stored collection hash tokens");
     assert_eq!(state.revision, 0);
     assert_eq!(counts.get("WorkspaceMember"), Some(&1005));
-    assert_eq!(counts.get("Field"), Some(&808));
-    assert_eq!(counts.get("ViewFieldGroup"), Some(&36));
-    assert_eq!(counts.get("ApplicationContentItem"), Some(&1659));
-    assert_eq!(counts.get("PageLayoutWidget"), Some(&255));
-    assert_eq!(counts.get("IndexField"), Some(&213));
-    assert_eq!(counts.get("Index"), Some(&184));
-    assert_eq!(counts.get("PageLayoutTab"), Some(&154));
-    assert_eq!(counts.get("CommandMenuItem"), Some(&128));
-    assert_eq!(counts.get("PageLayout"), Some(&80));
+    assert_eq!(counts.get("Field"), Some(&862));
+    assert_eq!(counts.get("ViewFieldGroup"), Some(&40));
+    assert_eq!(counts.get("ApplicationContentItem"), Some(&1714));
+    assert_eq!(counts.get("PageLayoutWidget"), Some(&264));
+    assert_eq!(counts.get("IndexField"), Some(&228));
+    assert_eq!(counts.get("Index"), Some(&196));
+    assert_eq!(counts.get("PageLayoutTab"), Some(&163));
+    assert_eq!(counts.get("CommandMenuItem"), Some(&134));
+    assert_eq!(counts.get("PageLayout"), Some(&85));
 
     // The one disagreement of the committed answers: the resolver of `ApiKey.role` and of
     // `getApiKeyRoles` does not load a role's permission lists (null), `getRoles` does (lists). Three
@@ -138,7 +138,7 @@ fn every_recorded_answer_round_trips_exactly() {
         .collect();
     found.sort();
     let mut want = Vec::new();
-    for (id, first) in [
+    for (id, second) in [
         ("3e5532cc-55e1-4040-88b7-40980616bd60", "apiKeys/role"),
         ("caa845da-20c1-4564-9b9b-8919a7864c18", "getApiKeyRoles"),
         ("e95e4961-c813-43b3-86c0-9c9993484924", "getApiKeyRoles"),
@@ -153,13 +153,13 @@ fn every_recorded_answer_round_trips_exactly() {
                 "Role".to_string(),
                 id.to_string(),
                 f.to_string(),
-                first.to_string(),
                 "getRoles".to_string(),
+                second.to_string(),
             ));
         }
     }
     // WP-066: the same kind of difference once more, between `findManyApplications` and the applications inside
-    // `currentWorkspace`: ten fields of three applications are null on one side and a value on the other.
+    // `currentWorkspace`: eight fields of two applications are null on one side and a value on the other.
     for (id, field, second) in [
         (
             "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
@@ -177,11 +177,6 @@ fn every_recorded_answer_round_trips_exactly() {
             "currentWorkspace/workspaceCustomApplication",
         ),
         (
-            "d0382887-5f00-4846-8b52-4678fe20d8bf",
-            "requestedRoleId",
-            "currentWorkspace/installedApplications",
-        ),
-        (
             "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
             "requestedRoleId",
             "currentWorkspace/installedApplications",
@@ -190,11 +185,6 @@ fn every_recorded_answer_round_trips_exactly() {
             "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
             "applicationRegistration",
             "currentWorkspace/workspaceCustomApplication",
-        ),
-        (
-            "d0382887-5f00-4846-8b52-4678fe20d8bf",
-            "defaultRoleId",
-            "currentWorkspace/installedApplications",
         ),
         (
             "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
@@ -223,7 +213,7 @@ fn every_recorded_answer_round_trips_exactly() {
     want.sort();
     assert_eq!(found, want);
     // every disagreement is a resolver that loads a field and one that does not: one side null, the other a value; the
-    // roles' permission lists are null in the first sighting, the applications' fields in `currentWorkspace`'s
+    // roles' permission lists are null in the second sighting, the applications' fields in `currentWorkspace`'s
     assert!(
         conflicts
             .iter()
@@ -234,7 +224,7 @@ fn every_recorded_answer_round_trips_exactly() {
         conflicts
             .iter()
             .filter(|c| c.type_name == "Role")
-            .all(|c| c.first.is_null()),
+            .all(|c| c.second.is_null()),
         "null where the list loaded the permissions"
     );
     let _ = Value::Null;

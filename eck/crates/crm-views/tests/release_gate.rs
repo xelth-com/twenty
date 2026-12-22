@@ -1,5 +1,5 @@
-//! The view rows are v2.65.1's (WP-071 stage 2a). The rule's recordings are v2.59.3's, so a write to these rows is refused by name
-//! until stage 6 records the writes of v2.65.1; the rows themselves are the shape the schema of v2.65.1 gives.
+//! The view rows are v2.74.0's (WP-071 stage 2a). The rule's recordings are v2.59.3's, so a write to these rows is refused by name
+//! until stage 6 records the writes of v2.74.0; the rows themselves are the shape the schema of v2.74.0 gives.
 
 use crm_views::rows::{Kind, Row, ROWS_RELEASE};
 use crm_views::{
@@ -32,7 +32,7 @@ fn view(extra: Value) -> ViewRow {
     if let (Value::Object(base), Value::Object(more)) = (&mut v, extra) {
         base.extend(more);
     }
-    serde_json::from_value(v).expect("a v2.65.1 view row")
+    serde_json::from_value(v).expect("a v2.74.0 view row")
 }
 
 fn keys(row: &Row) -> Vec<String> {
@@ -43,7 +43,7 @@ fn keys(row: &Row) -> Vec<String> {
 }
 
 #[test]
-fn a_view_row_has_the_keys_of_v2_65_1_and_not_the_two_that_went() {
+fn a_view_row_has_the_keys_of_v2_74_0_and_not_the_two_that_went() {
     let row = Row::View(view(
         json!({"presetFilter": "INBOX_OPEN", "listPinnedFieldMetadataId": null}),
     ));
@@ -72,7 +72,7 @@ fn a_view_of_the_type_inbox_is_a_row() {
 }
 
 #[test]
-fn the_children_have_the_keys_of_v2_65_1() {
+fn the_children_have_the_keys_of_v2_74_0() {
     let field = Row::from_value(
         Kind::ViewField,
         json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "isVisible": true, "isCanonical": false, "position": 1, "size": 100,
@@ -80,10 +80,15 @@ fn the_children_have_the_keys_of_v2_65_1() {
     )
     .expect("a view field row");
     let have = keys(&field);
-    for key in ["relationScope", "label", "relationTargetFieldMetadataId"] {
+    for key in [
+        "relationScope",
+        "label",
+        "relationTargetFieldMetadataId",
+        "conditionalAvailability",
+    ] {
         assert!(have.iter().any(|k| k == key), "viewField {key}");
     }
-    assert_eq!(have.len(), 20, "{have:?}");
+    assert_eq!(have.len(), 21, "{have:?}");
     let sort = Row::from_value(
         Kind::ViewSort,
         json!({"id": "a", "viewId": "b", "fieldMetadataId": "c", "direction": "ASC", "relationTargetFieldMetadataId": "d"}),
@@ -129,7 +134,7 @@ fn every_write_is_refused_by_name_while_the_rule_was_recorded_on_another_release
     assert_ne!(
         rules.string("reference").as_deref(),
         Some(format!("Twenty {ROWS_RELEASE}").as_str()),
-        "the data file is of another release (when it is derived again from v2.65.1's recordings this test is the one to change)"
+        "the data file is of another release (when it is derived again from v2.74.0's recordings this test is the one to change)"
     );
     let caller = Caller {
         kind: CallerKind::User,

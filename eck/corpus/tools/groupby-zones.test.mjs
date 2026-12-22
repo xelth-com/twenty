@@ -14,7 +14,8 @@ const ZONES = read('compat', 'group-by-zones.json');
 const NAMES = read('compat', 'group-by-zone-names.json');
 const TZDATA = read('compat', 'group-by-tzdata.json');
 const GOLDEN = read('crates', 'crm-exec', 'tests', 'date_golden.json');
-const REC = path.join(ECK, 'contract', 'v2.59.3', 'group-by', 'dates');
+const RELEASE = fs.readFileSync(path.join(ECK, 'REFERENCE_VERSION'), 'utf8').trim();
+const REC = path.join(ECK, 'contract', RELEASE, 'group-by', 'dates');
 
 test('the zone spellings the reference was probed with agree with every recorded zone', () => {
   let seen = 0;
@@ -43,7 +44,7 @@ test('the zone file is consistent with the reference\'s own list of names (twent
 });
 
 test('the refusals of the data file are what the recordings give', () => {
-  execFileSync(process.execPath, [path.join(ECK, 'corpus', 'tools', 'derive-groupby-rules.mjs'), '--check'], { stdio: 'pipe' });
+  execFileSync(process.execPath, [path.join(ECK, 'corpus', 'tools', 'derive-groupby-rules.mjs'), '--check'], { stdio: 'pipe', env: { ...process.env, ECK_CONTRACT_VERSION: RELEASE } });
 });
 
 // ---- stage 3b: the tzdata of the reference's database ------------------------------------------------------------------------------
