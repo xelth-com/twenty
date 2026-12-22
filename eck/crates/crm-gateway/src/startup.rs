@@ -30,7 +30,7 @@ use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
-pub const OWNED: [&str; 15] = [
+pub const OWNED: [&str; 18] = [
     "currentUser",
     "myConnectedAccounts",
     "myMessageChannels",
@@ -42,6 +42,9 @@ pub const OWNED: [&str; 15] = [
     "aiChatUsage",
     "aiChatUserCreditsUsage",
     "frontComponent",
+    "currentUserApplicationAuthorizations",
+    "onlineWorkspaceMemberIds",
+    "updateTabPresence",
     "trackAnalytics",
     "addQueryToEventStream",
     "removeQueryFromEventStream",
@@ -127,7 +130,7 @@ const WORKSPACE_PARTS: [(&str, &str); 13] = [
 ];
 
 /// What `crm-perm` reads of the roles, the flag catalogue and the objects: asked of the stored state.
-pub(crate) const ROLES_QUERY: &str = "{ getRoles { id canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels \
+pub(crate) const ROLES_QUERY: &str = "{ getRoles { id universalIdentifier canUpdateAllSettings canAccessAllTools canAccessAllAgentChatChannels \
     canReadAllObjectRecords canUpdateAllObjectRecords canSoftDeleteAllObjectRecords canDestroyAllObjectRecords \
     permissionFlags { id roleId flag } \
     objectPermissions { objectMetadataId canReadObjectRecords canUpdateObjectRecords canSoftDeleteObjectRecords \
@@ -449,6 +452,12 @@ impl Startup {
             // both are `null` for the two callers that asked (the key is refused: "requires a token bound to a user workspace");
             // this server has no AI chat and so no usage and no credits to show
             "aiChatUsage" | "aiChatUserCreditsUsage" => Ok(Value::Null),
+            // nothing here can authorise an application, so a member has authorised none; the reference says the same to its callers
+            "currentUserApplicationAuthorizations" => Ok(json!([])),
+            "onlineWorkspaceMemberIds" | "updateTabPresence" => Err(format!(
+                "{name} is not served: this server keeps no presence, and the reference's answer depends on the caller (an Admin is \
+                 answered, a Guest is told \"Entity performing the request does not have permission\")"
+            )),
             "trackAnalytics" => {
                 // answered as the reference answers, nothing kept; the schema's own validation has checked the arguments
                 let _ = args;
@@ -638,6 +647,10 @@ impl Startup {
             .next()
             .ok_or("the caller's workspace member record is not in the store")?;
         set_user_workspace_id(&mut own);
+        own["roles"] = json!([{
+            "id": role_id.as_str(),
+            "universalIdentifier": role_json["universalIdentifier"],
+        }]);
         let mut live = Vec::new();
         let mut offset = 0;
         loop {
@@ -718,6 +731,9 @@ impl Startup {
                 "id": membership.membership.id.as_str(),
                 "permissionFlags": computed.permission_flags,
                 "isImpersonating": false,
+                // what every member starts with; `updateInboxNotificationSettings` is not served, so nobody has changed it
+                "inboxNotificationLevel": "ALL_FOLLOWED",
+                "isInboxNotificationPreviewEnabled": true,
                 "objectRecordsPermissions": permissions,
                 "twoFactorAuthenticationMethodSummary": [],
             },
@@ -807,7 +823,7 @@ fn set_user_workspace_id(member: &mut Value) {
 }
 
 fn permission_json(o: &crm_perm::ObjectPermissions) -> Value {
-    json!({
+    let mut permission = json!({
         "objectMetadataId": o.object_id,
         "canCreateAllRecords": o.can_create,
         "canReadAllRecords": o.can_read,
@@ -817,7 +833,13 @@ fn permission_json(o: &crm_perm::ObjectPermissions) -> Value {
         "unreadableFields": o.unreadable_fields,
         "uneditableFields": o.uneditable_fields,
         "rowLevelRecordsPermissions": null,
-    })
+    });
+    // Without `canReadAllRecords` the reference says `true` for some objects and `false` for others, by a rule that is not
+    // settled: the field is left out, and a selection of it is refused by name.
+    if o.can_read {
+        permission["canReadSomeRecords"] = json!(true);
+    }
+    permission
 }
 
 #[cfg(test)]
@@ -884,6 +906,24 @@ mod tests {
     }
 
     #[test]
+    fn reading_some_records_is_said_only_where_all_are_readable() {
+        let object = |can_read| crm_perm::ObjectPermissions {
+            object_id: "o".into(),
+            can_create: false,
+            can_read,
+            can_update: false,
+            can_soft_delete: false,
+            can_destroy: false,
+            unreadable_fields: vec![],
+            uneditable_fields: vec![],
+        };
+        assert_eq!(permission_json(&object(true))["canReadSomeRecords"], true);
+        assert!(permission_json(&object(false))
+            .get("canReadSomeRecords")
+            .is_none());
+    }
+
+    #[test]
     fn the_workspace_parts_are_the_data_files() {
         let config = crm_state::config::Config::parse(crate::state::CONFIG).unwrap();
         let root = config.root("currentWorkspace").unwrap();
@@ -904,6 +944,7 @@ mod tests {
         for name in OWNED {
             let root = if [
                 "trackAnalytics",
+                "updateTabPresence",
                 "addQueryToEventStream",
                 "removeQueryFromEventStream",
             ]

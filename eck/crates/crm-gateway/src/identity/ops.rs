@@ -499,7 +499,8 @@ impl Identity {
         Ok((
             json!({ "tokens": {
                 "accessOrWorkspaceAgnosticToken": token(&exchange.issued.access),
-                "refreshToken": token(&exchange.issued.refresh),
+                // v2.65.1 issues none: "Always null. Will be removed."
+                "refreshToken": null,
             } }),
             vec![cookie],
         ))

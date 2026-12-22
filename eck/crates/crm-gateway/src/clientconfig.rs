@@ -1,6 +1,6 @@
 //! The client configuration (`GET /client-config`, and the same body inside the application's page): **our server's**, not a
 //! copy of the reference's (WP-066, decision 4). One row per field of the reference's body
-//! (`contract/<release>/client-config.json`, in its order; v2.65.1 has one more field than the 38 rows here, see the test): the value ours has, and why that is true of this
+//! (`contract/<release>/client-config.json`, in its order): the value ours has, and why that is true of this
 //! server. A field that names a capability this server does not have takes the disabled or absent value even where the
 //! reference says otherwise. The same rows are in `docs/notes/current-user.md`; the test below holds the names and the
 //! order to the reference's file.
@@ -84,6 +84,7 @@ impl ClientConfig {
             ("isWorkspaceSchemaDDLLocked", json!(false), "this server has no workspace schema of that kind to lock"),
             ("isOnboardingAiChatEnabled", json!(false), "no AI chat"),
             ("enterpriseInstanceType", Value::Null, "no enterprise licence of any kind; the reference says `production`, a value this server cannot stand behind (open for the supervisor: what the frontend does with null)"),
+            ("webPushVapidPublicKey", Value::Null, "no push service; the frontend takes null as web push switched off (the reference gives the public key of its own)"),
         ]
     }
 
@@ -116,19 +117,12 @@ mod tests {
         let ours = ClientConfig::new("http://127.0.0.1:3480", false)
             .unwrap()
             .json();
-        // v2.65.1 added `webPushVapidPublicKey` (a public key of the reference's push service): the row, and what this server says
-        // for it, is stage 3's (WP-071), so the reference's list less that one is what ours holds until then
-        let want: Vec<String> = reference()
-            .as_object()
-            .unwrap()
-            .keys()
-            .filter(|k| k.as_str() != "webPushVapidPublicKey")
-            .cloned()
-            .collect();
+        let want: Vec<String> = reference().as_object().unwrap().keys().cloned().collect();
         let got: Vec<String> = ours.as_object().unwrap().keys().cloned().collect();
         assert_eq!(got, want);
-        assert_eq!(got.len(), 38);
-        assert!(reference().get("webPushVapidPublicKey").is_some());
+        assert_eq!(got.len(), 39);
+        assert!(reference()["webPushVapidPublicKey"].is_string());
+        assert!(ours["webPushVapidPublicKey"].is_null());
     }
 
     #[test]

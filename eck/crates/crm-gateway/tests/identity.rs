@@ -641,7 +641,6 @@ fn session_headers(rig: &Rig, cookie: &str) -> Vec<(&'static str, String)> {
 struct SignedIn {
     cookie: String,
     access: String,
-    refresh: String,
     login: Answer,
     exchange: Answer,
 }
@@ -694,7 +693,6 @@ async fn sign_in_as(rig: &Rig, email: &str) -> SignedIn {
             .as_str()
             .unwrap()
             .to_owned(),
-        refresh: tokens["refreshToken"]["token"].as_str().unwrap().to_owned(),
         login,
         exchange,
     }
@@ -780,10 +778,7 @@ fn the_sign_in_exchange_answers_what_the_reference_answers_in_each_recorded_case
             tokens["accessOrWorkspaceAgnosticToken"]["expiresAt"],
             "2026-11-20T06:58:41.000Z"
         );
-        assert_eq!(
-            tokens["refreshToken"]["expiresAt"],
-            "2027-01-19T06:28:41.000Z"
-        );
+        assert_eq!(tokens["refreshToken"], Value::Null, "{tokens}");
         let cookies = me.exchange.cookies();
         assert_eq!(cookies.len(), 1);
         assert_eq!(
@@ -1284,7 +1279,7 @@ fn the_sign_in_exchange_answers_what_the_reference_answers_in_each_recorded_case
             Some(op(
                 "SignOut",
                 SIGN_OUT,
-                json!({"refreshToken": third.refresh}),
+                json!({"refreshToken": "ref_of_an_earlier_release"}),
             )),
         )
         .await;
@@ -1304,7 +1299,7 @@ fn renew_token_is_refused_by_name_and_never_forwarded() {
         .await;
         let me = sign_in(&rig).await;
         let before = rig.upstream.count();
-        let a = send(&rig, "POST", "/metadata", &session_headers(&rig, &me.cookie), Some(op("RenewToken", "mutation RenewToken($appToken: String!) { renewToken(appToken: $appToken) { tokens { refreshToken { token } } } }", json!({"appToken": me.refresh})))).await;
+        let a = send(&rig, "POST", "/metadata", &session_headers(&rig, &me.cookie), Some(op("RenewToken", "mutation RenewToken($appToken: String!) { renewToken(appToken: $appToken) { tokens { refreshToken { token } } } }", json!({"appToken": "ref_of_an_earlier_release"})))).await;
         assert_eq!(a.code().as_deref(), Some("eck_unsupported"));
         assert!(a.message().unwrap().contains("renewToken"));
         assert_eq!(
@@ -1971,7 +1966,7 @@ fn the_bridge_carries_the_reference_session_and_never_ours_and_never_the_referen
         );
         // nothing of ours, anywhere in what the reference saw
         let everything = format!("{:?}", rig.upstream.all());
-        for secret in [&me.cookie, &me.access, &me.refresh] {
+        for secret in [&me.cookie, &me.access] {
             assert!(
                 !everything.contains(secret.as_str()),
                 "a secret of ours reached the reference"
