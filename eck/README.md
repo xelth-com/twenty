@@ -18,7 +18,7 @@ named in `UPSTREAM_VERSION`. Everything inside it is ours.
 
 **State (2026-11-18):** design and work plan written; the Rust workspace
 exists as an empty skeleton (WP-001); the reference stack - stock Twenty to
-compare against - runs (`stack/`). No behaviour yet. `docs/WORKPLAN.md` has
+compare against - runs (`stack/`). No behaviour yet. The plan (`.c3/ROADMAP.md`, local) has
 the current status of every package.
 
 ## Where to start
@@ -26,7 +26,7 @@ the current status of every package.
 | You want to | Read |
 |---|---|
 | understand the design and why | `docs/ARCHITECTURE.md` |
-| pick up work | `docs/WORKPLAN.md`, then the package under `docs/wp/` |
+| pick up work | the plan, `.c3/ROADMAP.md` (kept locally, not in this repository), then the package under `docs/wp/` |
 | update to a new upstream release | `docs/UPSTREAM_SYNC.md` |
 | know how upstream actually behaves | `docs/upstream/` - facts with file and line references, per release |
 

@@ -17,7 +17,7 @@ change to a record appends its event in the same transaction.
 - `eck/docs/ARCHITECTURE.md` - decisions D2, D6, D10; section 8 (the record
   store); section 9, first two paragraphs (why a second implementation will
   send the same calls to the WMS).
-- `eck/docs/WORKPLAN.md` - "SurrealQL is verified by running it" and "Rules
+- `.c3/ROADMAP.md` - "SurrealQL is verified by running it" and "Rules
   that hold for every package".
 - `eck/Cargo.toml`.
 - The SurrealDB SDK, for its real API - do not write against it from memory.
