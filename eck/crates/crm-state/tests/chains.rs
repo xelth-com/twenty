@@ -673,7 +673,7 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
             total.diverged.len(),
             total.checkpoints
         ),
-        (377, 232, 196, 36, 106)
+        (393, 246, 210, 36, 120)
     );
     println!(
         "applied writes in a window whose hashes were compared: {}, whose reads were compared: {}",
@@ -681,11 +681,11 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
     );
     assert_eq!(
         (total.writes_hash_covered, total.writes_reads_covered),
-        (106, 72)
+        (120, 86)
     );
     let n = |k: &str| total.checks.get(k).copied().unwrap_or_default();
-    assert_eq!(n("hashes moved"), (98, 98));
-    assert_eq!(n("views of the run in FindMinimalMetadata"), (100, 100));
+    assert_eq!(n("hashes moved"), (112, 112));
+    assert_eq!(n("views of the run in FindMinimalMetadata"), (114, 114));
     assert_eq!(n("FindAllViews against the last full read"), (27, 27));
     assert_eq!(
         n("FindMinimalMetadata against the last full read"),

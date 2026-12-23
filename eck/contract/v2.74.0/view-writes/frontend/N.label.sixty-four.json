@@ -1,0 +1,70 @@
+{
+  "case": "N.label.sixty-four",
+  "caller": "admin (Admin)",
+  "title": "64 letters",
+  "tags": [
+    "UpdateViewField",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "1386ef70-aa04-40e4-8956-f72ed8e687ed",
+        "update": {
+          "aggregateOperation": null,
+          "isVisible": true,
+          "position": 3,
+          "size": 150,
+          "label": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "A view field label cannot be longer than 63 characters",
+                      "userFriendlyMessage": "This column name is too long",
+                      "value": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "da9586b6-f82f-4151-8782-85dcd1bbf11c",
+                    "viewUniversalIdentifier": "4e71ce16-1264-47e2-9445-e58d8300c28a",
+                    "fieldMetadataUniversalIdentifier": "20202020-b0d0-415a-bef9-640a26dacd9b"
+                  },
+                  "metadataName": "viewField",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "This column name is too long",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "case": "N.label.create-inner-spaces",
+  "caller": "admin (Admin)",
+  "title": "a column made with a label with two spaces inside",
+  "tags": [
+    "CreateManyViewFields",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "1386ef70-aa04-40e4-8956-f72ed8e687ed",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "01dc421e-d1fb-4c8f-97dd-33de1658659a",
+          "isVisible": true,
+          "isCanonical": true,
+          "size": 150,
+          "position": 3,
+          "label": "My  title"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "1386ef70-aa04-40e4-8956-f72ed8e687ed",
+            "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+            "viewId": "01dc421e-d1fb-4c8f-97dd-33de1658659a",
+            "isVisible": true,
+            "isCanonical": true,
+            "label": "My title",
+            "relationTargetFieldMetadataId": null,
+            "relationScope": null,
+            "position": 3,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "conditionalAvailability": null,
+            "isActive": true,
+            "createdAt": "2026-12-23T18:19:30.300Z",
+            "updatedAt": "2026-12-23T18:19:30.300Z",
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

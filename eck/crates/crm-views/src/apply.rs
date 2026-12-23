@@ -164,8 +164,16 @@ enum TargetError {
 
 const LABEL_MAX_UTF16: usize = 63;
 
+/// JavaScript's `\s`: Rust's white space without U+0085 and with U+FEFF.
+fn is_js_whitespace(c: char) -> bool {
+    c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())
+}
+
 fn normalized_label(label: &str) -> Option<String> {
-    let words: Vec<&str> = label.split_whitespace().collect();
+    let words: Vec<&str> = label
+        .split(is_js_whitespace)
+        .filter(|word| !word.is_empty())
+        .collect();
     (!words.is_empty()).then(|| words.join(" "))
 }
 

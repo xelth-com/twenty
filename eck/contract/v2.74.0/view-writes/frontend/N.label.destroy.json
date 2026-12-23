@@ -1,0 +1,27 @@
+{
+  "case": "N.label.destroy",
+  "caller": "admin (Admin)",
+  "title": "the view destroyed",
+  "tags": [
+    "DestroyView",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "01dc421e-d1fb-4c8f-97dd-33de1658659a"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

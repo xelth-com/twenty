@@ -18,7 +18,7 @@ export const PARTS = {
   hashes: ['Hashes'],
   events: ['Events'],
   who: ['Who'],
-  frontend: ['Frontend', 'FrontendFilters'], // WP-071: what the frontend of v2.74.0 sends and the other parts do not
+  frontend: ['Frontend', 'FrontendFilters', 'FrontendLabels'], // WP-071: what the frontend of v2.74.0 sends and the other parts do not
   settle: ['Settle'], // WP-064 stage 2b-3: what only the live reference settles
 };
 

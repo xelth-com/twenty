@@ -1441,6 +1441,34 @@ const partFrontend = async () => {
   stream.close();
 };
 
+/** What becomes of the white space of a column's label, and what its longest length counts. */
+const partFrontendLabels = async () => {
+  const { A, stream, go, viewInput } = await frontendRun();
+  const V = newViewId(A);
+  await go('N.label.createView', 'a table for the labels', 'CreateView', viewInput(V, 'label', 'person', 'TABLE', { mainGroupByFieldMetadataId: null }));
+  const labelled = (label) => ({ inputs: [{ id: fresh(), fieldMetadataId: F('person', 'jobTitle'), viewId: V, isVisible: true, isCanonical: true, size: 150, position: 3, label }] });
+  const made = arr((await go('N.label.create-inner-spaces', 'a column made with a label with two spaces inside', 'CreateManyViewFields', labelled('My  title'))).data)[0];
+  if (made) {
+    const set = (label) => ({ input: { id: made.id, update: { aggregateOperation: null, isVisible: true, position: made.position, size: made.size, label } } });
+    await go('N.label.inner-spaces', 'three spaces inside', 'UpdateViewField', set('a   b'));
+    await go('N.label.only-spaces', 'spaces only', 'UpdateViewField', set('   '));
+    await go('N.label.tab-newline', 'a tab and a line end inside', 'UpdateViewField', set('c\t\nd'));
+    await go('N.label.no-break-space', 'a no-break space at the start and inside', 'UpdateViewField', set('\u00a0e\u00a0f'));
+    await go('N.label.byte-order-mark', 'U+FEFF at both ends and inside', 'UpdateViewField', set('\ufeffg\ufeffh\ufeff'));
+    await go('N.label.next-line', 'U+0085 at both ends and inside', 'UpdateViewField', set('\u0085i\u0085j\u0085'));
+    await go('N.label.ideographic-space', 'U+3000 inside', 'UpdateViewField', set('k\u3000l'));
+    await go('N.label.zero-width-space', 'U+200B inside', 'UpdateViewField', set('m\u200bn'));
+    await go('N.label.sixty-and-spaces', '60 letters and ten spaces', 'UpdateViewField', set(`${'o'.repeat(60)}${' '.repeat(10)}`));
+    await go('N.label.sixty-three', '63 letters', 'UpdateViewField', set('p'.repeat(63)));
+    await go('N.label.sixty-four', '64 letters', 'UpdateViewField', set('q'.repeat(64)));
+    await go('N.label.thirty-one-pairs', '31 letters outside the basic plane and one more', 'UpdateViewField', set(`${'\u{1d400}'.repeat(31)}r`));
+    await go('N.label.thirty-two-pairs', '32 letters outside the basic plane', 'UpdateViewField', set('\u{1d400}'.repeat(32)));
+  }
+  await go('N.label.destroy', 'the view destroyed', 'DestroyView', { id: V });
+  await sleep(1500);
+  stream.close();
+};
+
 /** Filters as `useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters` writes them, with and without a field of the related record. */
 const partFrontendFilters = async () => {
   const { A, stream, go, viewInput } = await frontendRun();
@@ -1585,9 +1613,9 @@ const partIndex = async () => {
   if (bad.length) throw new Error('a start-up read differs beyond updatedAt and hash tokens');
 };
 
-const PARTS = { frontend: partFrontend, 'frontend-filters': partFrontendFilters, settle: partSettle, index: partIndex, schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
-const WRITING = new Set(['frontend', 'frontend-filters', 'settle', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
-const NEED = { frontend: ['member', 'key'], 'frontend-filters': ['member', 'key'], settle: ['member', 'key'], index: ['key'], refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
+const PARTS = { frontend: partFrontend, 'frontend-filters': partFrontendFilters, 'frontend-labels': partFrontendLabels, settle: partSettle, index: partIndex, schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
+const WRITING = new Set(['frontend', 'frontend-filters', 'frontend-labels', 'settle', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
+const NEED = { frontend: ['member', 'key'], 'frontend-filters': ['member', 'key'], 'frontend-labels': ['member', 'key'], settle: ['member', 'key'], index: ['key'], refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
 const ALL = ['schema', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest'];
 
 const main = async () => {
