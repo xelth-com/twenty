@@ -35,8 +35,10 @@
 //! string `additionalEmails` / `secondaryLinks` goes through [`crate::rich_text_support::js_json_parse`] (its
 //! declared differences: lone surrogate escapes, numbers beyond the double range, nesting deeper than 1000).
 
-use crate::js::js_trim;
+use crate::filter_arg_processor::OBJECT_PROTOTYPE_KEYS;
+use crate::js::{js_number_to_string, js_trim};
 use crate::port_metadata::RelationType;
+use crate::record_update_merge::build_object;
 use crate::rich_text_support::js_json_parse;
 use crm_core::metadata::FieldType;
 use serde_json::{json, Map, Value};
@@ -297,23 +299,86 @@ pub fn has_record_field_value(value: &MergeValue) -> bool {
 }
 
 /// `defaultMergeFieldValue`: the priority record's value when it counts, else the first record's value that
-/// counts, else `null`.
+/// counts, else the priority record's own (`null` for none).
 pub fn default_merge_field_value(
     records_with_values: &[RecordWithValue],
     priority_record_id: &str,
 ) -> MergeValue {
+    default_merge_field_value_by(records_with_values, priority_record_id, |value| {
+        Ok(has_record_field_value(value))
+    })
+    .unwrap_or(MergeValue::Null)
+}
+
+/// `defaultMergeFieldValue` with its `hasValue`.
+fn default_merge_field_value_by(
+    records_with_values: &[RecordWithValue],
+    priority_record_id: &str,
+    has_value: impl Fn(&MergeValue) -> Result<bool, MergeError>,
+) -> Result<MergeValue, MergeError> {
     let priority_record = records_with_values
         .iter()
         .find(|record| record.record_id == priority_record_id);
     if let Some(record) = priority_record {
-        if has_record_field_value(&record.value) {
-            return record.value.clone();
+        if has_value(&record.value)? {
+            return Ok(record.value.clone());
         }
     }
+    for record in records_with_values {
+        if has_value(&record.value)? {
+            return Ok(record.value.clone());
+        }
+    }
+    Ok(priority_record
+        .map(|record| record.value.clone())
+        .filter(MergeValue::is_defined)
+        .unwrap_or(MergeValue::Null))
+}
+
+/// `sortPriorityRecordFirst`.
+fn priority_record_first<'r>(
+    records_with_values: &'r [RecordWithValue],
+    priority_record_id: &'r str,
+) -> impl Iterator<Item = &'r RecordWithValue> {
+    let is_priority = move |record: &&RecordWithValue| record.record_id == priority_record_id;
     records_with_values
         .iter()
-        .find(|record| has_record_field_value(&record.value))
-        .map_or(MergeValue::Null, |record| record.value.clone())
+        .filter(is_priority)
+        .chain(records_with_values.iter().filter(move |r| !is_priority(r)))
+}
+
+/// `categoryByEmail` / `categoryByNumber`: a plain object filled with `??=`, read for non-empty texts only.
+#[derive(Default)]
+struct Categories(Vec<(String, MergeValue)>);
+
+impl Categories {
+    fn add(&mut self, key: &str, category: &MergeValue) {
+        if OBJECT_PROTOTYPE_KEYS.contains(&key) {
+            return;
+        }
+        match self.0.iter_mut().find(|(name, _)| name == key) {
+            Some((_, kept)) if kept.is_defined() => {}
+            Some((_, kept)) => *kept = category.clone(),
+            None => self.0.push((key.to_string(), category.clone())),
+        }
+    }
+
+    fn get(&self, key: &MergeValue) -> Option<(String, MergeValue)> {
+        let key = match key {
+            MergeValue::String(text) => text.clone(),
+            MergeValue::Number(number) => js_number_to_string(*number),
+            _ => return None,
+        };
+        self.0
+            .iter()
+            .find(|(name, _)| *name == key)
+            .filter(|(_, category)| is_non_empty_string(category))
+            .cloned()
+    }
+}
+
+fn is_non_empty_string(value: &MergeValue) -> bool {
+    matches!(value, MergeValue::String(text) if !text.is_empty())
 }
 
 /// `mergeArrayFieldValues`: the union of the arrays (items that count, distinct), `null` when empty; a value that
@@ -428,6 +493,32 @@ pub fn merge_emails_field_values(
         }
     };
 
+    let mut category_by_email = Categories::default();
+    for record in priority_record_first(records_with_values, priority_record_id) {
+        let parsed;
+        let categories = match record.value.property("categories")? {
+            MergeValue::String(text) => {
+                parsed =
+                    js_json_parse(text).map_or(MergeValue::Null, |json| MergeValue::from(&json));
+                &parsed
+            }
+            other => other,
+        };
+        match categories {
+            MergeValue::Object(entries) => {
+                for (email, category) in entries {
+                    category_by_email.add(email, category);
+                }
+            }
+            MergeValue::Array(items) => {
+                for (index, category) in items.iter().enumerate() {
+                    category_by_email.add(&index.to_string(), category);
+                }
+            }
+            _ => {}
+        }
+    }
+
     let mut all_emails: Vec<MergeValue> = Vec::new();
     for record in records_with_values {
         let primary = record.value.property("primaryEmail")?;
@@ -443,10 +534,18 @@ pub fn merge_emails_field_values(
         .into_iter()
         .filter(|email| !strict_equals(email, &primary_email))
         .collect();
-    Ok(object(vec![
+    let categories: Vec<(String, MergeValue)> = std::iter::once(&primary_email)
+        .chain(&unique_emails)
+        .filter_map(|email| category_by_email.get(email))
+        .collect();
+    let mut merged = vec![
         ("primaryEmail", primary_email),
         ("additionalEmails", list_or_null(unique_emails)),
-    ]))
+    ];
+    if !categories.is_empty() {
+        merged.push(("categories", build_object(categories)));
+    }
+    Ok(object(merged))
 }
 
 /// `mergeLinksFieldValues`: primary url and label from the priority record when its url counts, else from the
@@ -539,6 +638,15 @@ pub fn merge_phones_field_values(
     let mut primary_phone_number = string("");
     let mut primary_phone_country_code = MergeValue::Null;
     let mut primary_phone_calling_code = string("");
+    let mut primary_phone_category = MergeValue::Null;
+    let category_of = |record: &RecordWithValue| -> Result<MergeValue, MergeError> {
+        let category = record.value.property("primaryPhoneCategory")?;
+        Ok(if category.is_defined() {
+            category.clone()
+        } else {
+            MergeValue::Null
+        })
+    };
 
     let priority_record = records_with_values
         .iter()
@@ -549,6 +657,7 @@ pub fn merge_phones_field_values(
             primary_phone_number = record.value.property("primaryPhoneNumber")?.clone();
             primary_phone_country_code = record.value.property("primaryPhoneCountryCode")?.clone();
             primary_phone_calling_code = record.value.property("primaryPhoneCallingCode")?.clone();
+            primary_phone_category = category_of(record)?;
             taken = true;
         }
     }
@@ -564,6 +673,7 @@ pub fn merge_phones_field_values(
             primary_phone_number = record.value.property("primaryPhoneNumber")?.clone();
             primary_phone_country_code = record.value.property("primaryPhoneCountryCode")?.clone();
             primary_phone_calling_code = record.value.property("primaryPhoneCallingCode")?.clone();
+            primary_phone_category = category_of(record)?;
         }
     }
 
@@ -594,15 +704,47 @@ pub fn merge_phones_field_values(
         }
     }
 
+    let mut category_by_number = Categories::default();
+    for record in priority_record_first(records_with_values, priority_record_id) {
+        let mut add = |number: &MergeValue, category: &MergeValue| {
+            if let (MergeValue::String(text), true) = (number, is_non_empty_string(category)) {
+                if !text.is_empty() {
+                    category_by_number.add(text, category);
+                }
+            }
+        };
+        add(
+            record.value.property("primaryPhoneNumber")?,
+            record.value.property("primaryPhoneCategory")?,
+        );
+        if let MergeValue::Array(phones) = record.value.property("additionalPhones")? {
+            for phone in phones {
+                add(phone.property("number")?, phone.property("category")?);
+            }
+        }
+    }
+
     let unique_phones: Vec<MergeValue> = uniq_by(all_phones, "number")
         .into_iter()
         .filter(|phone| !strict_equals(phone.optional_property("number"), &primary_phone_number))
+        .map(|phone| {
+            let category = category_by_number.get(phone.optional_property("number"));
+            let MergeValue::Object(mut entries) = phone else {
+                return phone;
+            };
+            entries.retain(|(key, _)| key != "category");
+            if let Some((_, category)) = category {
+                entries.push(("category".to_string(), category));
+            }
+            MergeValue::Object(entries)
+        })
         .collect();
 
     Ok(object(vec![
         ("primaryPhoneNumber", primary_phone_number),
         ("primaryPhoneCountryCode", primary_phone_country_code),
         ("primaryPhoneCallingCode", primary_phone_calling_code),
+        ("primaryPhoneCategory", primary_phone_category),
         ("additionalPhones", list_or_null(unique_phones)),
     ]))
 }
@@ -645,7 +787,7 @@ pub fn merge_relation_field_values_for_dry_run_record(
 }
 
 /// `mergeFieldValues`: the rule by field type (ARRAY and MULTI_SELECT union, RELATION dry-run union, EMAILS,
-/// PHONES, LINKS, everything else the default).
+/// PHONES, LINKS, CURRENCY and RICH_TEXT by their main part, everything else the default).
 pub fn merge_field_values(
     field_type: &FieldType,
     records_with_values: &[RecordWithValue],
@@ -672,6 +814,16 @@ pub fn merge_field_values(
         FieldType::Emails => merge_emails_field_values(records_with_values, priority_record_id),
         FieldType::Phones => merge_phones_field_values(records_with_values, priority_record_id),
         FieldType::Links => merge_links_field_values(records_with_values, priority_record_id),
+        FieldType::Currency | FieldType::RichText => {
+            let main_part = if *field_type == FieldType::Currency {
+                "amountMicros"
+            } else {
+                "markdown"
+            };
+            default_merge_field_value_by(records_with_values, priority_record_id, |value| {
+                Ok(has_record_field_value(value.property(main_part)?))
+            })
+        }
         _ => Ok(default_merge_field_value(
             records_with_values,
             priority_record_id,
@@ -899,6 +1051,7 @@ mod tests {
                 "primaryPhoneNumber": "+14445556666",
                 "primaryPhoneCountryCode": "US",
                 "primaryPhoneCallingCode": "+1",
+                "primaryPhoneCategory": null,
                 "additionalPhones": [phone("+11234567890"), phone("+19876543210"), phone("+17778889999")]
             })
         );

@@ -94,7 +94,7 @@ const NAME = (f) => ({ source: 'packages/twenty-server/src/engine/api/rest/input
   const flagVals = ['true', 'false', 'True', 'TRUE', '', '1', 'yes', true, false, 1, 0, null, undefined, [], ['true'], { a: 1 }, ' true'];
   const flagFns = { parseSoftDeleteRestRequest: ['soft_delete', U.parseSoftDeleteRestRequest], parseUpsertRestRequest: ['upsert', U.parseUpsertRestRequest], parseIncludeRecordsSampleRestRequest: ['include_records_sample', U.parseIncludeRecordsSampleRestRequest] };
   for (const [fname, [key, f]] of Object.entries(flagFns)) for (const v of flagVals) rows.push(row({ query: { [key]: v } }, () => f({ query: { [key]: v } }), { function: fname }));
-  for (const v of ['20202020-e29b-41d4-a716-446655440000', '', 'x', 5, null, undefined, ['a'], { a: 1 }, true]) rows.push(row({ query: { viewId: v } }, () => U.parseViewIdRestRequest({ query: { viewId: v } }), { function: 'parseViewIdRestRequest' }));
+  for (const v of ['20202020-e29b-41d4-a716-446655440000', '', 'x', 5, null, undefined, ['a'], { a: 1 }, true]) rows.push(row({ query: { view_id: v } }, () => U.parseViewIdRestRequest({ query: { view_id: v } }), { function: 'parseViewIdRestRequest' }));
   // fields
   const fieldVals = [undefined, null, '', ' , ', 'a', 'a,b', ' a , b , a ,, ', ['a', 'b,c'], ['a', 5], [], [''], [null], [undefined], { name: 'true' }, 5, true, ['a', ['b']], 'a' + CH.NEL, CH.BOM + 'a', ['a' + CH.BOM], CH.NBSP + 'a' + CH.NBSP, 'a' + CH.TAB, 'a,' + CH.LF + 'b', CH.ZWSP, 'a b', 'a,a,a', ['a', 'a']];
   for (const v of fieldVals) rows.push(row({ query: { fields: v } }, () => U.parseFieldsRestRequest({ query: { fields: v } }), { function: 'parseFieldsRestRequest' }));

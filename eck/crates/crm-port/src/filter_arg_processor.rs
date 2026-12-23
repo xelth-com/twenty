@@ -308,7 +308,7 @@ pub fn validate_and_transform_operator_and_value(
 
 /// `Object.prototype` own property names: a plain-object lookup of one of them that is not an own key answers a
 /// function (or the prototype object), which `isDefined` accepts.
-const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
+pub(crate) const OBJECT_PROTOTYPE_KEYS: [&str; 12] = [
     "constructor",
     "__defineGetter__",
     "__defineSetter__",

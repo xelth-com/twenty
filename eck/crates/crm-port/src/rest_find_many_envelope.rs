@@ -21,7 +21,7 @@
 use crate::js::js_number;
 use crate::port_errors::PortError;
 use crate::rest_filter_parser::parse_filter_rest_request;
-use crate::rest_flag_params::parse_fields_rest_request;
+use crate::rest_flag_params::{parse_fields_rest_request, parse_view_id_rest_request};
 use crate::rest_order_by_parser::parse_order_by_rest_request;
 use crate::rest_pagination_params::{
     parse_depth_rest_request, parse_ending_before_rest_request, parse_limit_rest_request,
@@ -39,6 +39,7 @@ pub struct RestRequestArgs {
     pub last: Option<f64>,
     pub before: Option<String>,
     pub after: Option<String>,
+    pub view_id: Option<String>,
     pub depth: f64,
 }
 
@@ -84,6 +85,9 @@ impl RestRequestArgs {
         if let Some(after) = &self.after {
             map.insert("after".into(), json!(after));
         }
+        if let Some(view_id) = &self.view_id {
+            map.insert("viewId".into(), json!(view_id));
+        }
         map.insert("depth".into(), js_number_value(self.depth));
         Value::Object(map)
     }
@@ -122,22 +126,30 @@ pub fn parse_request_args(query: &Value) -> Result<RestRequestArgs, PortError> {
         },
         before: ending_before,
         after: starting_after,
+        view_id: parse_view_id_rest_request(query.get("view_id")),
         depth,
     })
 }
 
 /// `pickRestResponseFields({ record, selectedFields })`: `id` first (always kept), then the record's other members
-/// that are selected, in the record's order. `record.id` being `undefined` leaves no `id` member.
+/// that are selected (`selectedFields.fields` and `.relations`), in the record's order. `record.id` being `undefined` leaves no `id` member.
 pub fn pick_rest_response_fields(
     record: &Map<String, Value>,
     selected_fields: &Map<String, Value>,
 ) -> Map<String, Value> {
+    let is_selected = |field_name: &str| {
+        ["fields", "relations"].iter().any(|part| {
+            selected_fields
+                .get(*part)
+                .is_some_and(|names| names.get(field_name).is_some())
+        })
+    };
     let mut picked = Map::new();
     if let Some(id) = record.get("id") {
         picked.insert("id".to_string(), id.clone());
     }
     for (field_name, field_value) in record {
-        if selected_fields.contains_key(field_name) {
+        if is_selected(field_name) {
             // assigning to `id` again keeps its first position, as a JS object does (`Map::insert` too)
             picked.insert(field_name.clone(), field_value.clone());
         }
@@ -204,9 +216,8 @@ mod tests {
             "company": {"id": "company-id", "name": "Company"}
         }));
         let selected = obj(json!({
-            "jobTitle": true,
-            "companyId": true,
-            "company": {"id": true, "name": true}
+            "fields": {"jobTitle": true, "companyId": true},
+            "relations": {"company": {"id": true, "name": true}}
         }));
         let picked = pick_rest_response_fields(&record, &selected);
         assert_eq!(
@@ -237,7 +248,7 @@ mod tests {
     #[test]
     fn response_envelope_shape() {
         let records = [json!({"id": "a", "name": "n", "hidden": 1})];
-        let selected = obj(json!({"name": true}));
+        let selected = obj(json!({"fields": {"name": true}, "relations": {}}));
         let page = json!({"hasNextPage": false});
         let response = format_rest_response(
             &records,

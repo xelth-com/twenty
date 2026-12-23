@@ -26,15 +26,14 @@
 //! isDefined.ts:3-5`) is `!isUndefined(value) && !isNull(value)`: a JSON
 //! `null` is NOT defined. The flag readers answer `false` for it either way
 //! (only the exact string `'true'` is true); `fields` returns `undefined`
-//! and `aggregate` returns `{}` for it ([`crate::shared_basics::is_defined`]).
+//! and `aggregate` returns `[]` for it ([`crate::shared_basics::is_defined`]).
 
-use crate::js::{js_order_own_keys, js_to_string};
 use crate::port_errors::{
     PortError, RestInputRequestParserException, RestInputRequestParserExceptionCode,
     STANDARD_ERROR_MESSAGE,
 };
 use crate::shared_basics::is_defined;
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 /// `parseSoftDeleteRestRequest`.
 pub fn parse_soft_delete_rest_request(soft_delete_query: Option<&Value>) -> bool {
@@ -117,57 +116,26 @@ pub fn parse_fields_rest_request(
 
 const INVALID_AGGREGATE_MESSAGE: &str = "Invalid aggregate query parameter - should be a valid array of string - ex: [\"countNotEmptyId\", \"countEmptyField\"]";
 
-/// `parseAggregateFieldsRestRequest`: a JSON array of names turned into
-/// `{name: true}`. The `.reduce` inside upstream's try block means any
-/// non-array parse result (object, number) fails with the same message as
-/// unparsable JSON; non-string items become object keys through their
-/// string form, as JavaScript does.
+/// `parseAggregateFieldsRestRequest`: a JSON array of names; anything else is one and the same error.
 pub fn parse_aggregate_fields_rest_request(
     aggregate_query: Option<&Value>,
-) -> Result<Value, RestInputRequestParserException> {
-    // `!isDefined(aggregateFieldsQuery)`: absent and null both give `{}`
+) -> Result<Vec<String>, RestInputRequestParserException> {
+    // `!isDefined(aggregateFieldsQuery)`: absent and null both give `[]`
     let Some(aggregate_fields_query) = aggregate_query.filter(|value| is_defined(Some(value)))
     else {
-        return Ok(Value::Object(Map::new()));
+        return Ok(Vec::new());
     };
 
-    let Value::String(aggregate_fields_query) = aggregate_fields_query else {
-        return Err(RestInputRequestParserException::with_user_friendly_message(
-            INVALID_AGGREGATE_MESSAGE,
-            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
-            STANDARD_ERROR_MESSAGE,
-        ));
-    };
-
-    let parsed: Value = serde_json::from_str(aggregate_fields_query).map_err(|_| {
-        RestInputRequestParserException::with_user_friendly_message(
-            INVALID_AGGREGATE_MESSAGE,
-            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
-            STANDARD_ERROR_MESSAGE,
-        )
-    })?;
-
-    let Value::Array(aggregate_fields) = parsed else {
-        // `reduce` on a non-array throws inside upstream's try block.
-        return Err(RestInputRequestParserException::with_user_friendly_message(
-            INVALID_AGGREGATE_MESSAGE,
-            RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
-            STANDARD_ERROR_MESSAGE,
-        ));
-    };
-
-    // `acc[field] = true`: the key is the string form of the item; assigning
-    // to `__proto__` sets the prototype slot (ignored for `true`) and creates
-    // no key; integer-like keys come first in JS own-key order.
-    let mut entries: Vec<(String, Value)> = Vec::new();
-    for field in aggregate_fields {
-        let key = js_to_string(&field);
-        if key != "__proto__" && !entries.iter().any(|(existing, _)| *existing == key) {
-            entries.push((key, Value::Bool(true)));
-        }
-    }
-
-    Ok(Value::Object(js_order_own_keys(entries)))
+    aggregate_fields_query
+        .as_str()
+        .and_then(|text| serde_json::from_str::<Vec<String>>(text).ok())
+        .ok_or_else(|| {
+            RestInputRequestParserException::with_user_friendly_message(
+                INVALID_AGGREGATE_MESSAGE,
+                RestInputRequestParserExceptionCode::InvalidAggregateFieldsQueryParam,
+                STANDARD_ERROR_MESSAGE,
+            )
+        })
 }
 
 const INVALID_GROUP_BY_MESSAGE: &str = "Invalid group_by query parameter - should be a valid array of objects - ex: [{\"firstField\": true}, {\"secondField\": {\"subField\": true}}, {\"dateField\": {\"granularity\": 'DAY'}}]";
@@ -326,7 +294,7 @@ mod tests {
     fn spec_aggregate_single_field() {
         assert_eq!(
             parse_aggregate_fields_rest_request(Some(&json!(r#"["countNotEmptyId"]"#))).unwrap(),
-            json!({"countNotEmptyId": true})
+            ["countNotEmptyId"]
         );
     }
 
@@ -337,16 +305,15 @@ mod tests {
                 r#"["countNotEmptyId", "countEmptyId"]"#
             )))
             .unwrap(),
-            json!({"countNotEmptyId": true, "countEmptyId": true})
+            ["countNotEmptyId", "countEmptyId"]
         );
     }
 
     #[test]
     fn spec_aggregate_empty_array() {
-        assert_eq!(
-            parse_aggregate_fields_rest_request(Some(&json!("[]"))).unwrap(),
-            json!({})
-        );
+        assert!(parse_aggregate_fields_rest_request(Some(&json!("[]")))
+            .unwrap()
+            .is_empty());
     }
 
     #[test]
@@ -366,8 +333,6 @@ mod tests {
         let error =
             parse_aggregate_fields_rest_request(Some(&json!("not-valid-json"))).unwrap_err();
         assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
-        // A valid-JSON non-array also lands in the same message (the reduce
-        // throws inside the try block).
         let error = parse_aggregate_fields_rest_request(Some(&json!("42"))).unwrap_err();
         assert_eq!(error.message(), INVALID_AGGREGATE_MESSAGE);
         let error = parse_aggregate_fields_rest_request(Some(&json!(r#"{"a":1}"#))).unwrap_err();
@@ -375,11 +340,10 @@ mod tests {
     }
 
     #[test]
-    fn spec_aggregate_undefined_gives_empty_object() {
-        assert_eq!(
-            parse_aggregate_fields_rest_request(None).unwrap(),
-            json!({})
-        );
+    fn spec_aggregate_undefined_gives_an_empty_list() {
+        assert!(parse_aggregate_fields_rest_request(None)
+            .unwrap()
+            .is_empty());
     }
 
     // parse-group-by: all 5 cases.
@@ -479,10 +443,9 @@ mod tests {
     #[test]
     fn fields_and_aggregate_treat_null_as_undefined() {
         assert_eq!(parse_fields_rest_request(Some(&Value::Null)).unwrap(), None);
-        assert_eq!(
-            parse_aggregate_fields_rest_request(Some(&Value::Null)).unwrap(),
-            json!({})
-        );
+        assert!(parse_aggregate_fields_rest_request(Some(&Value::Null))
+            .unwrap()
+            .is_empty());
         // and the flag readers answer false for null, as for undefined
         assert!(!parse_soft_delete_rest_request(Some(&Value::Null)));
         assert!(!parse_upsert_rest_request(Some(&Value::Null)));
@@ -490,13 +453,13 @@ mod tests {
     }
 
     #[test]
-    fn aggregate_keys_follow_js_own_key_order_and_skip_proto() {
-        // `acc[field] = true`: integer-like keys first, `__proto__` creates no key
-        let result =
-            parse_aggregate_fields_rest_request(Some(&json!(r#"["b", 7, "a", 2, "__proto__"]"#)))
-                .unwrap();
-        let keys: Vec<&String> = result.as_object().unwrap().keys().collect();
-        assert_eq!(keys, ["2", "7", "b", "a"]);
+    fn aggregate_names_keep_their_order_and_must_be_texts() {
+        let names = |text: &str| parse_aggregate_fields_rest_request(Some(&json!(text)));
+        assert_eq!(names(r#"["b", "a", "b"]"#).unwrap(), ["b", "a", "b"]);
+        assert_eq!(
+            names(r#"["b", 7]"#).unwrap_err().message(),
+            INVALID_AGGREGATE_MESSAGE
+        );
     }
 
     // ---- golden replay (eck/contract/js-golden/rest-flag-params.json)
@@ -527,7 +490,7 @@ mod tests {
                 "parseSoftDeleteRestRequest" => "soft_delete",
                 "parseUpsertRestRequest" => "upsert",
                 "parseIncludeRecordsSampleRestRequest" => "include_records_sample",
-                "parseViewIdRestRequest" => "viewId",
+                "parseViewIdRestRequest" => "view_id",
                 "parseFieldsRestRequest" => "fields",
                 "parseAggregateFieldsRestRequest" => "aggregate",
                 "parseGroupByRestRequest" => "group_by",
@@ -561,7 +524,7 @@ mod tests {
                 },
                 "parseAggregateFieldsRestRequest" => {
                     match parse_aggregate_fields_rest_request(query) {
-                        Ok(value) => Outcome::Output(value),
+                        Ok(names) => Outcome::Output(json!(names)),
                         Err(error) => thrown_rirpe(&error),
                     }
                 }
@@ -581,13 +544,13 @@ mod tests {
             }
         });
         assert_eq!(stats.replayed, 300);
-        // The 11 optional rows: 9 differ because `serde_json` is not
-        // `JSON.parse` (3 aggregate / group_by / order_by rows each for `1e999`,
-        // nesting over 128 and a lone surrogate escape: the classes declared
+        // The 11 optional rows: 7 differ because `serde_json` is not
+        // `JSON.parse` (group_by and order_by rows for `1e999` and nesting over 128,
+        // and with aggregate for a lone surrogate escape: the classes declared
         // in the header of js.rs, counted here, not hidden) and 2 cannot be
         // given to the port at all (an `undefined` inside an array, a NaN
         // isDefined input).
-        assert_eq!(stats.optional_mismatched, 9);
+        assert_eq!(stats.optional_mismatched, 7);
         assert_eq!(stats.optional_skipped, 2);
     }
 }

@@ -47,7 +47,8 @@ pub fn parse_limit_rest_request_with_limits(
     };
     let limit = js_number(limit_query);
 
-    if limit.is_nan() || limit < 0.0 {
+    // `!Number.isInteger(limit) || limit < 0`
+    if !limit.is_finite() || limit.fract() != 0.0 || limit < 0.0 {
         return Err(RestInputRequestParserException::new(
             format!(
                 "limit '{}' is invalid. Should be an integer",
@@ -221,7 +222,7 @@ mod tests {
         // '0' is a truthy string and yields a 0 limit.
         assert_eq!(parse_limit_rest_request(Some(&json!("0"))).unwrap(), 0.0);
         // Full-string coercion: fractions, hex, exponent, whitespace.
-        assert_eq!(parse_limit_rest_request(Some(&json!("2.5"))).unwrap(), 2.5);
+        assert!(parse_limit_rest_request(Some(&json!("2.5"))).is_err());
         assert_eq!(
             parse_limit_rest_request(Some(&json!("0x10"))).unwrap(),
             16.0

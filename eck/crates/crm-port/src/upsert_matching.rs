@@ -47,6 +47,7 @@ use crate::port_metadata::{
 };
 use crate::record_update_merge::{build_object, spread_entries};
 use crate::shared_basics::pascal_case;
+use crm_core::metadata::FieldType;
 use std::collections::HashMap;
 
 /// `ConflictingProperty`.
@@ -54,6 +55,7 @@ use std::collections::HashMap;
 pub struct ConflictingProperty {
     pub full_path: String,
     pub column: String,
+    pub field_type: FieldType,
 }
 
 /// `ConflictingFieldGroup`. `is_ignoring_deleted_records` is `isIgnoringDeletedRecords` (absent / `false` / `true`;
@@ -386,6 +388,7 @@ fn compute_conflicting_properties_for_index_field(
         return Some(vec![ConflictingProperty {
             full_path: join_column.clone(),
             column: join_column,
+            field_type: field.field_type.clone(),
         }]);
     }
 
@@ -394,6 +397,7 @@ fn compute_conflicting_properties_for_index_field(
         let property_of = |property_name: &str| ConflictingProperty {
             full_path: format!("{}.{}", field.name, property_name),
             column: format!("{}{}", field.name, pascal_case(property_name)),
+            field_type: field.field_type.clone(),
         };
         if let Some(sub_field_name) = sub_field_name {
             let property = composite_type
@@ -415,6 +419,7 @@ fn compute_conflicting_properties_for_index_field(
     Some(vec![ConflictingProperty {
         full_path: field.name.clone(),
         column: field.name.clone(),
+        field_type: field.field_type.clone(),
     }])
 }
 
@@ -464,18 +469,19 @@ pub fn get_conflicting_fields(
 
     // getFlatFieldsFromFlatObjectMetadata(...).find(field => field.name === 'id'): fieldIds order, the ids the maps
     // cannot resolve dropped, morph relation heads filtered out
-    let has_id_field = flat_object_metadata
+    let id_field = flat_object_metadata
         .field_ids
         .iter()
         .filter_map(|id| fields_by_id.get(id))
         .filter(|field| !field.is_morph_relation_head())
-        .any(|field| field.name == "id");
-    if has_id_field {
+        .find(|field| field.name == "id");
+    if let Some(id_field) = id_field {
         conflicting_field_groups.push(ConflictingFieldGroup {
             base_fields: vec!["id".to_string()],
             conflicting_properties: vec![ConflictingProperty {
                 full_path: "id".to_string(),
                 column: "id".to_string(),
+                field_type: id_field.field_type.clone(),
             }],
             is_ignoring_deleted_records: false,
         });
@@ -512,7 +518,6 @@ mod tests {
     use super::*;
     use crate::golden::tagged_eq;
     use crate::port_metadata::PortFieldSettings;
-    use crm_core::metadata::FieldType;
     use serde_json::{json, Value};
 
     fn mv(value: Value) -> MergeValue {
@@ -530,6 +535,13 @@ mod tests {
         ConflictingProperty {
             full_path: full_path.to_string(),
             column: column.to_string(),
+            field_type: match column {
+                "id" => FieldType::Uuid,
+                "companyId" => FieldType::Relation,
+                _ if column.starts_with("emails") => FieldType::Emails,
+                _ if column.starts_with("phones") => FieldType::Phones,
+                _ => FieldType::Text,
+            },
         }
     }
 
@@ -1323,6 +1335,9 @@ mod tests {
                         .map(|p| ConflictingProperty {
                             full_path: p["fullPath"].as_str().unwrap_or_default().to_string(),
                             column: p["column"].as_str().unwrap_or_default().to_string(),
+                            field_type: FieldType::from_upstream(
+                                p["fieldType"].as_str().unwrap_or("TEXT"),
+                            ),
                         })
                         .collect(),
                     is_ignoring_deleted_records: g
@@ -1339,7 +1354,7 @@ mod tests {
                 Value::Array(
                     g.conflicting_properties
                         .iter()
-                        .map(|p| json!({"fullPath": p.full_path, "column": p.column}))
+                        .map(|p| json!({"fullPath": p.full_path, "column": p.column, "fieldType": p.field_type.as_upstream()}))
                         .collect(),
                 ),
             );

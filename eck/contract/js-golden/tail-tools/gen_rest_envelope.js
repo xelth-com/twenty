@@ -15,6 +15,7 @@ const depths = [undefined, '0', '1', '2', '3', 'x', '', '-1'];
 const orderBys = [undefined, 'position[AscNullsFirst]', 'name[DescNullsLast]', 'name[AscNullsLast],id[DescNullsFirst]', 'createdAt', 'name', 'name[Bad]', 'name,position[AscNullsFirst]', 'fullName.firstName[AscNullsLast]', ''];
 const filters = [undefined, 'name[eq]:Ann', 'and(name[eq]:Ann,age[gt]:3)', 'or(a[in]:[1,2],b[is]:NULL)', 'not(id[eq]:5)', 'name[ilike]:"%x%"', 'bad', 'name[eq]', 'and(', 'deletedAt[is]:NOT_NULL', 'createdAt[gte]:"2026-01-01T00:00:00Z"', ''];
 const cursors = [undefined, 'abc', 'eyJpZCI6IjEifQ', '', ['a', 'b']];
+const viewIds = [undefined, undefined, '20202020-e29b-41d4-a716-446655440000', '', 5];
 const fieldsQ = [undefined, 'id,name', 'name', ' name , name ,id', ['a', 'b,c'], '', ' , ', ['a', 5], 'a,,b', 7, 'id'];
 const rows = [];
 for (let i = 0; i < 900; i++) {
@@ -23,7 +24,7 @@ for (let i = 0; i < 900; i++) {
   // mostly valid values so that the parsers' errors do not hide the composition (the error rows still occur)
   const mostly = (good, bad) => (r.rnd() < 0.8 ? r.pick(good) : r.pick(bad));
   put('limit', mostly(limits.filter((x) => !['abc', '-1'].includes(x)), limits)); put('depth', mostly([undefined, '0', '1', ''], depths)); put('order_by', mostly(orderBys.filter((x) => x !== 'name[Bad]'), orderBys)); put('filter', mostly(filters.filter((x) => ['name[eq]:Ann', 'and(name[eq]:Ann,age[gt]:3)', 'or(a[in]:[1,2],b[is]:NULL)', 'not(id[eq]:5)', 'name[ilike]:"%x%"', 'deletedAt[is]:NOT_NULL', undefined, ''].includes(x)), filters));
-  put('starting_after', r.pick(cursors)); put('ending_before', r.pick(cursors)); put('fields', mostly(fieldsQ.filter((x) => [undefined, 'id,name', 'name', ' name , name ,id', 'a,,b', 'id'].includes(x) || (Array.isArray(x) && x[1] === 'b,c')), fieldsQ));
+  put('starting_after', r.pick(cursors)); put('ending_before', r.pick(cursors)); put('view_id', r.pick(viewIds)); put('fields', mostly(fieldsQ.filter((x) => [undefined, 'id,name', 'name', ' name , name ,id', 'a,,b', 'id'].includes(x) || (Array.isArray(x) && x[1] === 'b,c')), fieldsQ));
   rows.push(row({ query }, () => handler.parseRequestArgs({ query }), { function: 'parseRequestArgs' }));
 }
 for (const query of [{}, { limit: '5', ending_before: 'abc' }, { limit: '5', starting_after: 'abc' }, { limit: '5', starting_after: 'abc', ending_before: 'def' }, { ending_before: '' }, { fields: 'id,name', depth: '1' }]) rows.push(row({ query }, () => handler.parseRequestArgs({ query }), { function: 'parseRequestArgs' }));
@@ -39,7 +40,9 @@ const recs = () => {
   }
   return out;
 };
-const sel = () => { const s = {}; for (const k of ['name', 'position', 'companyId', 'emails', 'company', 'id', 'totalCount', 'zzz']) if (r.rnd() < 0.5) s[k] = r.pick([true, { id: true, name: true }]); return s; };
+// CommonSelectedFields: relations are the members with a selection of their own
+const split = (s) => { const out = { fields: {}, relations: {}, aggregates: [] }; for (const [k, v] of Object.entries(s)) out[v === true ? 'fields' : 'relations'][k] = v; return out; };
+const sel = () => { const s = {}; for (const k of ['name', 'position', 'companyId', 'emails', 'company', 'id', 'totalCount', 'zzz']) if (r.rnd() < 0.5) s[k] = r.pick([true, { id: true, name: true }]); return split(s); };
 const aggs = [undefined, {}, { totalCount: 5 }, { totalCount: '12' }, { totalCount: null }, { totalCount: 0 }, { totalCount: '' }, { totalCount: 'abc' }, { totalCount: 1.5 }, { totalCount: true }, { totalCount: '0x10' }, { totalCount: ' 3 ' }, { other: 1 }, { totalCount: undefined }, { totalCount: 9007199254740993 }, { totalCount: '9007199254740993' }];
 const pageInfos = [{ hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null }, { hasNextPage: true, hasPreviousPage: false, startCursor: 'a', endCursor: 'b' }, { hasNextPage: false }, {}];
 for (let i = 0; i < 400; i++) {
@@ -49,13 +52,13 @@ for (let i = 0; i < 400; i++) {
 
 // ---- pickRestResponseFields (spec input first)
 const specRecord = { id: 'record-id', jobTitle: 'Engineer', position: 3, emails: { primaryEmail: 'test@example.com' }, companyId: 'company-id', company: { id: 'company-id', name: 'Company' } };
-const specSel = { jobTitle: true, companyId: true, company: { id: true, name: true } };
+const specSel = split({ jobTitle: true, companyId: true, company: { id: true, name: true } });
 rows.push(row({ record: specRecord, selectedFields: specSel }, () => U.pickRestResponseFields({ record: specRecord, selectedFields: specSel }), { function: 'pickRestResponseFields' }));
 for (let i = 0; i < 300; i++) {
   const record = recs()[0] ?? {}; const selectedFields = sel();
   rows.push(row({ record, selectedFields }, () => U.pickRestResponseFields({ record, selectedFields }), { function: 'pickRestResponseFields' }));
 }
 // a record whose id is selected too, and one without an id
-for (const record of [{ id: 'a', name: 'n' }, { name: 'n', id: 'a' }, { name: 'n' }, {}, { id: undefined, name: 'n' }]) for (const selectedFields of [{ id: true }, { name: true }, {}, { id: true, name: true }]) rows.push(row({ record, selectedFields }, () => U.pickRestResponseFields({ record, selectedFields }), { function: 'pickRestResponseFields' }));
+for (const record of [{ id: 'a', name: 'n' }, { name: 'n', id: 'a' }, { name: 'n' }, {}, { id: undefined, name: 'n' }]) for (const selectedFields of [{ id: true }, { name: true }, {}, { id: true, name: true }].map(split)) rows.push(row({ record, selectedFields }, () => U.pickRestResponseFields({ record, selectedFields }), { function: 'pickRestResponseFields' }));
 
 writeGolden('tail-rest-envelope', { source: 'packages/twenty-server/src/engine/api/rest/core/handlers/rest-api-find-many.handler.ts (parseRequestArgs, formatRestResponse, real methods) + rest/core/utils/pick-rest-response-fields.util.ts', function: 'parseRequestArgs | formatRestResponse | pickRestResponseFields', extra: { notes: 'parseRequestArgs input {query}: output {requestedFields (tagged Set or undefined), filter, orderBy, first, last, before, after, depth}; formatRestResponse input is the argument object; pickRestResponseFields {record, selectedFields}. Clean query values only (no CR / U+2028 / lone surrogates). The framework base classes the handler extends are stubbed (tail-tools/stub_q051_base.ts).' } }, rows);
