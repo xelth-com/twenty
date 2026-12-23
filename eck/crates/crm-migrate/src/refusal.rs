@@ -1,5 +1,7 @@
 //! The refusals of the migration: each has a name, and each is raised before anything is written to the output.
 
+use std::path::PathBuf;
+
 /// A store the migration will not carry, by name.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("{name}: {message}")]
@@ -18,10 +20,13 @@ impl Refusal {
 }
 
 /// Every name a refusal has, in the order the migration checks.
-pub const NAMES: [&str; 30] = [
+pub const NAMES: [&str; 34] = [
     "output-exists",
     "unfinished-output",
     "not-a-store",
+    "live-store-held",
+    "seed-held",
+    "upgraded-seed-held",
     "no-recorded-seed",
     "no-import-mark",
     "seed-differs",
@@ -33,6 +38,7 @@ pub const NAMES: [&str; 30] = [
     "native-identity",
     "unknown-object-table",
     "native-record-on-touched-type",
+    "native-record-on-upgrade-input",
     "native-state-change",
     "custom-application-differs",
     "view-row-soft-deleted",
@@ -66,7 +72,37 @@ impl From<crm_store::StoreError> for MigrateError {
     }
 }
 
+/// What to say of the directories a run made and could not remove; nothing if there is none.
+pub fn left_behind_note(directories: &[PathBuf]) -> Option<String> {
+    if directories.is_empty() {
+        return None;
+    }
+    let names: Vec<String> = directories
+        .iter()
+        .map(|directory| directory.display().to_string())
+        .collect();
+    Some(format!(
+        "could not remove {}: it holds copies of the stores, password hashes included; delete it",
+        names.join(" and ")
+    ))
+}
+
 impl MigrateError {
+    /// The same error, naming the directories that are left behind too.
+    pub fn with_left_behind(self, directories: &[PathBuf]) -> MigrateError {
+        let Some(note) = left_behind_note(directories) else {
+            return self;
+        };
+        match self {
+            MigrateError::Refused(refusal) => {
+                Refusal::new(refusal.name, format!("{}; {note}", refusal.message)).into()
+            }
+            MigrateError::Failed(error) => {
+                MigrateError::Failed(anyhow::anyhow!("{error:#}; {note}"))
+            }
+        }
+    }
+
     /// The name of the refusal, if it is one.
     pub fn refusal(&self) -> Option<&Refusal> {
         match self {

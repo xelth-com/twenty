@@ -39,7 +39,7 @@ use crate::input::{
     check_is_a_store, definitions_of, events_digest, identity_digest, identity_rows, open_input,
     open_store,
 };
-pub use crate::refusal::{MigrateError, Refusal, NAMES};
+pub use crate::refusal::{left_behind_note, MigrateError, Refusal, NAMES};
 
 /// The three stores a migration reads.
 #[derive(Debug, Clone)]
@@ -108,6 +108,8 @@ pub struct Report {
     pub touched_types: Vec<String>,
     pub filled_types: Vec<String>,
     pub removed_types: Vec<String>,
+    /// The types with native rows and no row in the seed, and how many: no seed row shows whether the upgrade changes them.
+    pub unproven_types: Vec<(String, u64)>,
     pub removed_tables: Vec<String>,
     pub rows_written: u64,
     pub rows_deleted: u64,
@@ -123,6 +125,8 @@ pub struct Report {
     /// The tables of the result: one per object of the new release, and the engine's own.
     pub record_tables: usize,
     pub other_tables: Vec<String>,
+    /// Working directories that could not be removed.
+    pub left_behind: Vec<PathBuf>,
 }
 
 impl Report {
@@ -132,6 +136,8 @@ impl Report {
             "touched_types": self.touched_types,
             "filled_types": self.filled_types,
             "removed_types": self.removed_types,
+            "unproven_types": self.unproven_types.iter()
+                .map(|(name, rows)| json!({"type": name, "native_rows": rows})).collect::<Vec<_>>(),
             "removed_tables": self.removed_tables,
             "rows_written": self.rows_written,
             "rows_deleted": self.rows_deleted,
@@ -147,13 +153,32 @@ impl Report {
                       "events_first": self.state_events.0, "events_last": self.state_events.1},
             "record_events_kept": self.record_events_kept,
             "record_events_last_sequence": self.record_events_last_sequence,
+            "live_last_event": self.record_events_last_sequence,
             "record_tables": self.record_tables,
             "other_tables": self.other_tables,
+            "left_behind": self.left_behind.iter().map(|path| path.display().to_string()).collect::<Vec<_>>(),
         })
     }
 }
 
-fn preflight(inputs: &Inputs, out: &Path) -> Result<(), Refusal> {
+/// An engine that holds a store may still write to it, and a copy made meanwhile can be torn or miss the last writes.
+fn check_not_held(dir: &Path, name: &'static str, label: &str) -> Result<(), MigrateError> {
+    let held = crm_store::is_held(&input::store_dir(dir))
+        .with_context(|| format!("looking at the lock of the {label} {}", dir.display()))?;
+    if held {
+        return Err(Refusal::new(
+            name,
+            format!(
+                "an engine holds the {label} {}: stop the gateway (or whatever has it open) and run again",
+                dir.display()
+            ),
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn preflight(inputs: &Inputs, out: &Path) -> Result<(), MigrateError> {
     if out.exists() {
         return Err(Refusal::new(
             "output-exists",
@@ -161,7 +186,8 @@ fn preflight(inputs: &Inputs, out: &Path) -> Result<(), Refusal> {
                 "{} exists: the migration writes a new directory and replaces nothing",
                 out.display()
             ),
-        ));
+        )
+        .into());
     }
     for suffix in ["work", "migrating"] {
         let left = sibling(out, suffix);
@@ -172,12 +198,20 @@ fn preflight(inputs: &Inputs, out: &Path) -> Result<(), Refusal> {
                     "{} is left by a run that did not end: delete it and run again",
                     left.display()
                 ),
-            ));
+            )
+            .into());
         }
     }
     check_is_a_store(&inputs.live, "live store")?;
     check_is_a_store(&inputs.seed, "seed import")?;
     check_is_a_store(&inputs.upgraded_seed, "upgraded seed's import")?;
+    check_not_held(&inputs.live, "live-store-held", "live store")?;
+    check_not_held(&inputs.seed, "seed-held", "seed import")?;
+    check_not_held(
+        &inputs.upgraded_seed,
+        "upgraded-seed-held",
+        "upgraded seed's import",
+    )?;
     Ok(())
 }
 
@@ -192,11 +226,20 @@ pub async fn migrate(
     let work = sibling(out, "work");
     let building = sibling(out, "migrating");
     let result = run_migration(inputs, out, &work, &building, now, options).await;
-    if result.is_err() {
-        remove_all(&building).await;
+    let mut left_behind = Vec::new();
+    if result.is_err() && !remove_all(&building).await {
+        left_behind.push(building);
     }
-    remove_all(&work).await;
-    result
+    if !remove_all(&work).await {
+        left_behind.push(work);
+    }
+    match result {
+        Ok(report) => Ok(Report {
+            left_behind,
+            ..report
+        }),
+        Err(error) => Err(error.with_left_behind(&left_behind)),
+    }
 }
 
 /// Waits until the engine of a dropped store has finished: outside Windows a rename succeeds under a running engine, whose
@@ -228,13 +271,15 @@ async fn rename_when_free(from: &Path, to: &Path) -> anyhow::Result<()> {
 }
 
 /// Removes a directory the engine may still be shutting down in (it holds its files for a moment after it is dropped).
-async fn remove_all(path: &Path) {
+/// Is the directory gone?
+async fn remove_all(path: &Path) -> bool {
     for _ in 0..20 {
         if !path.exists() || std::fs::remove_dir_all(path).is_ok() {
-            return;
+            return true;
         }
         tokio::time::sleep(Duration::from_millis(500)).await;
     }
+    !path.exists()
 }
 
 async fn run_migration(
@@ -478,6 +523,7 @@ async fn run_migration(
         touched_types: records.touched.clone(),
         filled_types: records.filled.clone(),
         removed_types: records.removed.clone(),
+        unproven_types: records.unproven.clone(),
         removed_tables,
         rows_written: records.tables.iter().map(|t| t.write.len() as u64).sum(),
         rows_deleted: records.tables.iter().map(|t| t.delete.len() as u64).sum(),
@@ -497,5 +543,50 @@ async fn run_migration(
         record_events_last_sequence: events.1,
         record_tables: validated.record_tables.len(),
         other_tables: validated.other_tables,
+        left_behind: Vec::new(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_directory_that_cannot_be_removed_is_said_to_be_there() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let work = root.path().join("result.work");
+        std::fs::create_dir(&work).unwrap();
+        std::fs::write(work.join("file"), "x").unwrap();
+        let mode = |bits| std::fs::set_permissions(&work, PermissionsExt::from_mode(bits)).unwrap();
+        mode(0o555);
+        assert!(!remove_all(&work).await);
+        mode(0o755);
+        assert!(remove_all(&work).await && !work.exists());
+        assert!(remove_all(&work).await, "nothing to remove");
+    }
+
+    #[test]
+    fn an_error_names_the_directories_left_behind_and_keeps_its_name() {
+        let left = [PathBuf::from("a.migrating"), PathBuf::from("a.work")];
+        let refused = MigrateError::from(Refusal::new("seed-differs", "another dump"));
+        let named = refused.with_left_behind(&left);
+        assert_eq!(named.refusal().unwrap().name, "seed-differs");
+        let text = named.to_string();
+        assert!(
+            ["another dump", "a.migrating", "a.work", "password hashes"]
+                .iter()
+                .all(|part| text.contains(part)),
+            "{text}"
+        );
+        let failed = MigrateError::Failed(anyhow!("the disk").context("copying"));
+        let text = failed.with_left_behind(&left[1..]).to_string();
+        assert!(
+            text.starts_with("copying: the disk; ") && text.contains("a.work"),
+            "{text}"
+        );
+        let clean = MigrateError::Failed(anyhow!("the disk")).with_left_behind(&[]);
+        assert_eq!(clean.to_string(), "the disk");
+    }
 }

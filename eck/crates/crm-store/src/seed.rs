@@ -167,19 +167,39 @@ impl SeedRecord {
             .map_err(|e| format!("the seed record is not readable: {e}"))
     }
 
-    /// Whether `other` records the same seed: everything an import wrote, nothing a recording or a migration added.
-    /// The error names the first part that differs.
+    /// The import's own steps, its instant and its watermark. A password set later moves the last two, and is no import.
+    fn imported(&self) -> (Vec<&SeedStep>, &str, &Watermark) {
+        let steps: Vec<&SeedStep> = self
+            .steps
+            .iter()
+            .filter(|step| step.name != STEP_SET_PASSWORD)
+            .collect();
+        let last = steps
+            .iter()
+            .max_by_key(|step| &step.at)
+            .filter(|_| steps.len() < self.steps.len());
+        let (at, watermark) = match last {
+            Some(step) => (step.at.as_str(), &step.watermark),
+            None => (self.at.as_str(), &self.watermark),
+        };
+        (steps, at, watermark)
+    }
+
+    /// Whether `other` records the same seed: everything an import wrote, nothing a recording, a migration or
+    /// `set-password` added. The error names the first part that differs.
     pub fn same_seed(&self, other: &SeedRecord) -> Result<(), String> {
+        let (steps, at, watermark) = self.imported();
+        let (other_steps, other_at, other_watermark) = other.imported();
         let checks: [(&str, bool); 9] = [
             ("label", self.label == other.label),
             ("dump digest", self.dump_sha256 == other.dump_sha256),
             ("source", self.source == other.source),
             ("release", self.release == other.release),
-            ("time", self.at == other.at),
+            ("time", at == other_at),
             ("parts", self.parts == other.parts),
             ("coverage", self.coverage == other.coverage),
-            ("watermark", self.watermark == other.watermark),
-            ("steps", self.steps == other.steps),
+            ("watermark", watermark == other_watermark),
+            ("steps", steps == other_steps),
         ];
         match checks.iter().find(|(_, same)| !same) {
             None => Ok(()),
@@ -536,6 +556,36 @@ mod tests {
         assert_eq!(
             one.same_seed(&three).unwrap_err(),
             "the seed's dump digest differs"
+        );
+    }
+
+    #[test]
+    fn a_password_set_after_the_import_leaves_the_seed_the_same() {
+        let step = |name: &str, at: &str, records| SeedStep {
+            name: name.into(),
+            at: at.into(),
+            watermark: Watermark { records, state: 0 },
+            contract_digest: None,
+        };
+        let mut seed = record();
+        seed.steps = vec![
+            step(STEP_RECORDS, "2026-12-02T17:00:00.000000Z", 4),
+            step(STEP_IDENTITY, "2026-12-02T18:00:00.000000Z", 4),
+        ];
+        seed.at = "2026-12-02T18:00:00.000000Z".into();
+        seed.watermark.records = 4;
+        let mut live = seed.clone();
+        let later = "2026-12-09T09:00:00.000000Z";
+        live.steps.push(step(STEP_SET_PASSWORD, later, 9));
+        live.at = later.into();
+        live.watermark.records = 9;
+        assert_eq!(live.same_seed(&seed), Ok(()));
+        assert_eq!(seed.same_seed(&live), Ok(()));
+        // an import after it is another seed
+        live.steps[0].at = "2026-12-08T09:00:00.000000Z".into();
+        assert_eq!(
+            live.same_seed(&seed).unwrap_err(),
+            "the seed's time differs"
         );
     }
 

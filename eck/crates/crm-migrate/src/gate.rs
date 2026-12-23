@@ -1,13 +1,14 @@
-//! The gate on records: per record type, "touched by the upgrade" is computed, not listed (the seed's rows differ from the
-//! upgraded seed's, or the release removes the type); a live change on a touched or removed type refuses the store. What is
-//! not touched keeps the live rows exactly. A type whose rows differ only by the parts the release adds to its composite
-//! values (`fill_record`, proved on every row of the seeds) is filled: its live rows, native ones too, gain those parts.
+//! The gate on records: per record type, "touched by the upgrade" is computed, not listed (the seed's rows differ from
+//! the upgraded seed's, or the release removes the type); a live change on a touched or removed type refuses the store,
+//! and so does one on a type whose rows an upgrade command reads (`UPGRADE_INPUTS`). What is not touched keeps the live
+//! rows exactly. A type whose rows differ only by the parts the release adds to its composite values (`fill_record`,
+//! proved on every row of the seeds) is filled: its live rows, native ones too, gain those parts.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use uuid::Uuid;
 
-use crate::hop_v2_59_to_v2_74::fill_record;
+use crate::hop_v2_59_to_v2_74::{fill_record, UPGRADE_INPUTS};
 use crate::input::{
     read_records, record_table, tables, Definitions, Input, RecordRow, RECORD_TABLE_PREFIX,
 };
@@ -37,6 +38,8 @@ pub struct RecordsPlan {
     pub filled: Vec<String>,
     /// The types the release removes, by name.
     pub removed: Vec<String>,
+    /// The types with live rows and no row in the seed, and how many: "untouched" is only the absence of evidence there.
+    pub unproven: Vec<(String, u64)>,
     pub tables: Vec<TablePlan>,
     /// The tables of the removed types the live store has: they do not exist in the result.
     pub removed_tables: Vec<String>,
@@ -156,6 +159,21 @@ pub async fn plan_records(
                 .into());
             }
         }
+        let read_by_the_upgrade = seed_definitions
+            .objects
+            .get(id)
+            .is_some_and(|name| UPGRADE_INPUTS.contains(&name.as_str()));
+        if read_by_the_upgrade && !touched {
+            if let Some(change) = first_live_change(&seed_rows, &live_rows) {
+                return Err(Refusal::new(
+                    "native-record-on-upgrade-input",
+                    format!(
+                        "the upgrade derives other rows from the type {name}: {change} in the live store since the seed"
+                    ),
+                )
+                .into());
+            }
+        }
         if removed {
             plan.removed.push(name.clone());
             if live_tables.contains(&table) {
@@ -165,6 +183,9 @@ pub async fn plan_records(
         }
         if !touched {
             let rows_after = live_rows.len() as u64;
+            if seed_rows.is_empty() && rows_after > 0 {
+                plan.unproven.push((name.clone(), rows_after));
+            }
             let write: Vec<(String, RecordRow)> = live_rows
                 .iter()
                 .map(|(row_id, row)| (row_id.clone(), filled(row, composites)))

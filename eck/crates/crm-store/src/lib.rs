@@ -51,7 +51,7 @@ pub use mark::{
     MIN_NATIVE_IMPORT_FORMAT,
 };
 pub use seed::{read_seed_record, SeedRecord};
-pub use standalone::{wait_until_closed, CommitFault, Options, StandaloneStore};
+pub use standalone::{is_held, wait_until_closed, CommitFault, Options, StandaloneStore};
 pub use state::{
     control_from_text, control_text, read_state, read_state_mark, read_state_rows, StateChange,
     StateChangeWritten, StateImport, StateMark, StateStale, StateWriteError, StateWritten,

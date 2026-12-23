@@ -114,6 +114,10 @@ over what the workspace wrote. A deployment therefore has to have:
    the result: the **upgraded seed**.
 3. **A moment without writers**, from the copy of the live store until the
    gateway is started on the new one: a later write to the old store is lost.
+   Stop the gateway first: the migration refuses a store that an engine holds
+   (`live-store-held`). If in doubt whether something was written after the
+   copy, compare the report's `live_last_event` with the last event of the old
+   store.
 4. **Room for a second store.** The migration writes a new directory and never
    the live one. The old directory stays until the new release is accepted; it
    is the way back.

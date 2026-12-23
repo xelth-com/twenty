@@ -5,7 +5,8 @@
 //!   (`hop_v2_59_to_v2_74`) before they are compared, so a key the upgrade changes mechanically is no conflict.
 //! * A row all three have: the upgraded seed's row, with each key the workspace changed (the live row against the seed
 //!   row, both reshaped) taken from the live row; a key the workspace changed and the upgrade changed beyond the
-//!   reshape to another value is refused.
+//!   reshape to another value is refused, and so is a value of the workspace's that names an
+//!   object or field the upgrade removes.
 //! * A row the upgrade deleted (not in the upgraded seed): dropped if the workspace left it as it was, else refused. A row
 //!   the workspace destroyed: stays gone if the upgrade did not change it, else refused. A row only the live store has
 //!   (native): kept, reshaped, after the upgraded seed's rows in the order the live store had them, unless it points at
@@ -107,6 +108,15 @@ pub fn merge(input: &MergeInput<'_>) -> Result<Merged, Refusal> {
                             "view-key-both-changed",
                             format!(
                                 "{}: the key `{name}` was changed by the workspace and by the upgrade, to different values",
+                                label(key)
+                            ),
+                        ));
+                    }
+                    if let Some(removed) = vl.and_then(|value| names_one_of(value, input.removed)) {
+                        return Err(Refusal::new(
+                            "view-row-on-removed-object-or-field",
+                            format!(
+                                "{}: the key `{name}`, changed by the workspace, names {removed}, which the upgrade removes",
                                 label(key)
                             ),
                         ));
@@ -508,6 +518,49 @@ mod tests {
             run(&seed, &live, &upgraded).unwrap_err().name,
             "view-row-id-collision"
         );
+    }
+
+    #[test]
+    fn a_value_the_workspace_put_in_a_kept_row_that_names_a_removed_object_or_field_is_refused() {
+        let (seed, upgraded) = base();
+        let edited = |kind: Kind, id: &str, name: &str, value: Value| {
+            let mut live = seed.clone();
+            live.get_mut(&(kind, id.to_owned()))
+                .unwrap()
+                .1
+                .insert(name.into(), value);
+            run(&seed, &live, &upgraded)
+        };
+        for (kind, id, name, value) in [
+            (
+                Kind::ViewField,
+                "f1",
+                "fieldMetadataId",
+                json!("field-gone"),
+            ),
+            (Kind::View, "v1", "objectMetadataId", json!("obj-gone")),
+            (
+                Kind::View,
+                "v1",
+                "overrides",
+                json!({APP: {"kanbanFieldMetadataId": "field-gone"}}),
+            ),
+        ] {
+            let error = edited(kind, id, name, value).unwrap_err();
+            assert_eq!(error.name, "view-row-on-removed-object-or-field");
+            assert!(
+                error.message.contains(id) && error.message.contains(name),
+                "{error}"
+            );
+        }
+        // another field that is kept
+        let merged = edited(
+            Kind::ViewField,
+            "f1",
+            "fieldMetadataId",
+            json!("field-other"),
+        );
+        assert_eq!(merged.unwrap().stats.edited, 1);
     }
 
     #[test]

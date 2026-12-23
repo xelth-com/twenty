@@ -58,6 +58,21 @@ pub async fn wait_until_closed(path: &Path) -> Result<(), StoreError> {
     }
 }
 
+/// Does an engine hold the store directory at this moment? One look, no wait,
+/// and it only reads: a `LOCK` file that is not there is not made.
+pub fn is_held(path: &Path) -> std::io::Result<bool> {
+    let lock = match std::fs::File::open(path.join("LOCK")) {
+        Ok(lock) => lock,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e),
+    };
+    match lock.try_lock() {
+        Ok(()) => Ok(false),
+        Err(std::fs::TryLockError::WouldBlock) => Ok(true),
+        Err(std::fs::TryLockError::Error(e)) => Err(e),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     /// A read that runs longer is `StoreError::Timeout`. Default 30 s.

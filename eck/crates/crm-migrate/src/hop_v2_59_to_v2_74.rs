@@ -13,6 +13,23 @@ use crate::refusal::Refusal;
 
 type Row = Map<String, Value>;
 
+/// The record types whose rows an upgrade command reads to write or delete rows of other types (or other rows of the same
+/// one), by their names on v2.59.3. A removed type (`workflowVersion`, `recordShare`) is not here: a change on it is refused
+/// as such.
+pub const UPGRADE_INPUTS: [&str; 8] = [
+    // 2-63 add-channel-association-account-owner-and-handle: the owner of an association is the live member
+    "workspaceMember",
+    // 2-66 merge-duplicate-calendar-events: which events are one, and which participants and targets then move
+    "calendarEvent",
+    "calendarChannelEventAssociation",
+    "calendarEventParticipant",
+    "calendarEventTarget",
+    // 2-72 switch-remaining-workspaces-to-chat-access-rules: the participants of a chat and the privacy of its parts
+    "agentChatThread",
+    "agentChatThreadParticipant",
+    "agentMessage",
+];
+
 /// The sub-keys a composite value gains on v2.74.0, null on every row the upgrade finds.
 pub fn new_part_of(field_type: &str) -> Option<&'static str> {
     match field_type {

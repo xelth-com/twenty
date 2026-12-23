@@ -27,7 +27,8 @@ const NAMESPACE: &str = "eck";
 const DATABASE: &str = "crm";
 const BATCH: usize = 2000;
 
-/// Copies a store directory, leaving out the `LOCK` file the engine leaves behind (the copy is a new store: nothing holds it).
+/// Copies a store directory, leaving out the `LOCK` file the engine leaves behind (the copy is a new store: nothing holds it;
+/// that nothing holds the original is checked before the first copy).
 pub fn copy_store(from: &Path, to: &Path) -> Result<()> {
     std::fs::create_dir_all(to).with_context(|| format!("creating {}", to.display()))?;
     for entry in std::fs::read_dir(from).with_context(|| format!("reading {}", from.display()))? {

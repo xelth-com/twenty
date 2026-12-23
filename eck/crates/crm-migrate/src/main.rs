@@ -1,16 +1,32 @@
 //! `crm-migrate --live <dir> --seed <dir> --upgraded-seed <dir> --out <dir> [--report <file>]`
 //!
-//! Exit 0: the new store is at `--out`. Exit 3: the store is refused, by name (nothing is at `--out`). Exit 2: a failure
-//! that is not the store's, or a bad command line.
+//! Exit 0: the new store is at `--out` (also when the report could not be written at the end: a warning says so). Exit 3:
+//! the store is refused, by name (nothing is at `--out`). Exit 2: a failure that is not the store's, a report that cannot be
+//! written (seen before anything is done), or a bad command line.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use crm_migrate::{migrate, Inputs, MigrateError, Options, Stop, StopPoint};
+use crm_migrate::{left_behind_note, migrate, Inputs, MigrateError, Options, Stop, StopPoint};
 
 const USAGE: &str = "usage: crm-migrate --live <store dir> --seed <seed import dir> --upgraded-seed <upgraded seed import dir> --out <new dir> [--report <file>]
   each dir holds `store/` and `definitions.json` as crm-import leaves them; they are copied before they are opened, and --out must not exist
+  no engine may hold any of the three (stop the gateway first); the report's directory must exist when the run starts, so it cannot be --out
   for the failure runs: --stop-at <reading|building|activation> fails the run at that point (and cleans up as for any failure); --crash-at <point> ends the process there at once, as a kill would (exit 86, nothing cleaned up)";
+
+/// Can a file be written at `path`? A file that is there is left as it is; one that is not is not left there.
+fn check_writable(path: &Path) -> std::io::Result<()> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true);
+    match options.clone().create_new(true).open(path) {
+        Ok(file) => {
+            drop(file);
+            std::fs::remove_file(path)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => options.open(path).map(drop),
+        Err(e) => Err(e),
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -54,6 +70,15 @@ fn main() -> ExitCode {
         eprintln!("crm-migrate: --live, --seed, --upgraded-seed and --out are required\n{USAGE}");
         return ExitCode::from(2);
     };
+    if let Some(path) = &report {
+        if let Err(e) = check_writable(path) {
+            eprintln!(
+                "crm-migrate: cannot write the report {}: {e}; nothing was done",
+                path.display()
+            );
+            return ExitCode::from(2);
+        }
+    }
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(4)
         .thread_stack_size(10 * 1024 * 1024)
@@ -92,10 +117,20 @@ fn main() -> ExitCode {
         Ok(done) => {
             let text = serde_json::to_string_pretty(&done.to_json()).unwrap_or_default();
             println!("{text}");
+            for (name, rows) in &done.unproven_types {
+                eprintln!(
+                    "crm-migrate: warning: the type {name} had no row in the seed and has native ones ({rows}): they are carried, and nothing shows whether the upgrade would change them"
+                );
+            }
+            if let Some(note) = left_behind_note(&done.left_behind) {
+                eprintln!("crm-migrate: warning: {note}");
+            }
             if let Some(path) = report {
                 if let Err(e) = std::fs::write(&path, &text) {
-                    eprintln!("crm-migrate: cannot write {}: {e}", path.display());
-                    return ExitCode::from(2);
+                    eprintln!(
+                        "crm-migrate: warning: the new store is complete, but the report {} could not be written: {e}",
+                        path.display()
+                    );
                 }
             }
             ExitCode::SUCCESS

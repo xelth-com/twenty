@@ -43,6 +43,19 @@ const APP: &str = "app-custom";
 const PERSON: u128 = 0x10;
 const TASK: u128 = 0x11;
 const GONE: u128 = 0x12;
+const MEMBER: u128 = 0x13;
+const PET: u128 = 0x14;
+
+fn name_of(object: u128) -> &'static str {
+    match object {
+        PERSON => "person",
+        TASK => "task",
+        GONE => "gone",
+        MEMBER => "workspaceMember",
+        PET => "pet",
+        _ => unreachable!(),
+    }
+}
 
 fn object_id(n: u128) -> String {
     Uuid::from_u128(n).to_string()
@@ -193,12 +206,11 @@ async fn settle(dir: &Path) {
 }
 
 fn definitions(side: &Side, workspace: &str) -> Value {
-    let names = [(PERSON, "person"), (TASK, "task"), (GONE, "gone")];
     let objects: Vec<Value> = side
         .objects
         .iter()
         .map(|id| {
-            let name = names.iter().find(|(n, _)| n == id).unwrap().1;
+            let name = name_of(*id);
             json!({"id": object_id(*id), "nameSingular": name, "isActive": true})
         })
         .collect();
@@ -244,7 +256,6 @@ async fn make(dir: &Path, side: &Side) {
         })
         .await
         .unwrap();
-    let names = [(PERSON, "person"), (TASK, "task"), (GONE, "gone")];
     let count = |object: u128| side.records.iter().filter(|r| r.0 == object).count() as u64;
     store
         .set_import_mark(&ImportMark {
@@ -256,7 +267,7 @@ async fn make(dir: &Path, side: &Side) {
                 .iter()
                 .map(|id| MarkedObject {
                     id: Uuid::from_u128(*id),
-                    name: names.iter().find(|(n, _)| n == id).unwrap().1.into(),
+                    name: name_of(*id).into(),
                     records: count(*id),
                     withheld: vec![],
                 })
@@ -1237,6 +1248,191 @@ async fn a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothin
     assert!(w.out.exists());
 }
 
+/// The files of a directory with their sizes and times of change.
+fn listing(dir: &Path) -> Vec<(PathBuf, u64, std::time::SystemTime)> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let meta = entry.metadata().unwrap();
+        if meta.is_dir() {
+            found.extend(listing(&entry.path()));
+        } else {
+            found.push((entry.path(), meta.len(), meta.modified().unwrap()));
+        }
+    }
+    found.sort();
+    found
+}
+
+async fn a_store_an_engine_holds_is_refused_by_name_before_anything_is_copied() {
+    let w = world().await;
+    // a store without a `LOCK` file is held by nothing, and asking makes none
+    assert!(!crm_store::is_held(&w.live.join("store")).unwrap());
+    assert!(!w.live.join("store").join("LOCK").exists());
+    for (dir, name) in [
+        (&w.live, "live-store-held"),
+        (&w.seed, "seed-held"),
+        (&w.upgraded, "upgraded-seed-held"),
+    ] {
+        let holder = StandaloneStore::open_existing(&dir.join("store"), StoreOptions::default())
+            .await
+            .unwrap();
+        let message = refusal(w.migrate().await);
+        assert!(
+            message.starts_with(&format!("{name}: ")) && message.contains(&*dir.to_string_lossy()),
+            "{message}"
+        );
+        assert!(!w.out.exists() && !w.out.with_file_name("result.work").exists());
+        drop(holder);
+        settle(dir).await;
+    }
+    // released, its `LOCK` file still there: migrated, and the live directory is as it was
+    assert!(w.live.join("store").join("LOCK").exists());
+    let before = listing(&w.live);
+    let done = w.migrate().await.unwrap();
+    assert_eq!(listing(&w.live), before);
+    assert_eq!(done.to_json()["live_last_event"], json!(3));
+    assert_eq!(done.to_json()["left_behind"], json!([]));
+}
+
+/// Two more types, which the upgrade leaves alone; the seeds hold a member and no pet.
+async fn world_with_members_and_pets() -> World {
+    let (mut seed, mut upgraded) = (seed_side(), upgraded_side());
+    for side in [&mut seed, &mut upgraded] {
+        side.objects.extend([MEMBER, PET]);
+        side.records.push((MEMBER, 1, json!({"userId": "u1"})));
+    }
+    world_with(seed, upgraded).await
+}
+
+async fn a_type_with_native_rows_and_none_in_the_seed_is_carried_and_named_as_unproven() {
+    let w = world_with_members_and_pets().await;
+    let create = |object: u128, id: u128| Change::Create {
+        key: key(object, id),
+        data: map(json!({"name": "native"})),
+    };
+    w.write(
+        "USER",
+        vec![create(PET, 1), create(PET, 2), create(PERSON, 3)],
+    )
+    .await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.touched_types, ["task"]);
+    assert_eq!(
+        done.to_json()["unproven_types"],
+        json!([{"type": "pet", "native_rows": 2}])
+    );
+    settle(&w.out).await;
+    let store = open_result(&w).await;
+    assert_eq!(rows(&store, PET).await.len(), 2);
+
+    let w = world_with_members_and_pets().await;
+    assert!(w.migrate().await.unwrap().unproven_types.is_empty());
+}
+
+async fn a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store() {
+    for (change, expect) in [
+        (
+            Change::Create {
+                key: key(MEMBER, 2),
+                data: map(json!({"userId": "u2"})),
+            },
+            "new",
+        ),
+        (
+            Change::Replace {
+                key: key(MEMBER, 1),
+                data: map(json!({"userId": "u2"})),
+                expect: 1,
+                kind: ReplaceKind::Updated,
+            },
+            "changed",
+        ),
+        (
+            Change::Remove {
+                key: key(MEMBER, 1),
+                expect: 1,
+            },
+            "destroyed",
+        ),
+    ] {
+        let w = world_with_members_and_pets().await;
+        w.write("USER", vec![change]).await;
+        let message = refusal(w.migrate().await);
+        assert!(
+            message.starts_with("native-record-on-upgrade-input")
+                && message.contains("workspaceMember")
+                && message.contains(expect),
+            "{message}"
+        );
+        assert!(!w.out.exists());
+    }
+}
+
+/// The program, over the inputs of a world: its exit code and what it said on standard error.
+fn command(inputs: &Inputs, out: &Path, report: &Path) -> (Option<i32>, String) {
+    let done = std::process::Command::new(env!("CARGO_BIN_EXE_crm-migrate"))
+        .arg("--live")
+        .arg(&inputs.live)
+        .arg("--seed")
+        .arg(&inputs.seed)
+        .arg("--upgraded-seed")
+        .arg(&inputs.upgraded_seed)
+        .arg("--out")
+        .arg(out)
+        .arg("--report")
+        .arg(report)
+        .output()
+        .unwrap();
+    (
+        done.status.code(),
+        String::from_utf8_lossy(&done.stderr).into_owned(),
+    )
+}
+
+async fn a_report_that_cannot_be_written_stops_the_run_before_it_starts_and_never_fails_a_finished_one(
+) {
+    let w = world_with_members_and_pets().await;
+    w.write(
+        "USER",
+        vec![Change::Create {
+            key: key(PET, 1),
+            data: map(json!({"name": "native"})),
+        }],
+    )
+    .await;
+    let base = w.out.parent().unwrap();
+    let nothing = Inputs {
+        live: base.join("nothing"),
+        ..w.inputs()
+    };
+    // a directory that is not there: said before the inputs are even looked at
+    let (code, said) = command(&nothing, &w.out, &base.join("no-dir").join("report.json"));
+    assert_eq!(code, Some(2), "{said}");
+    assert!(said.contains("cannot write the report"), "{said}");
+    // a refused run leaves no report where there was none, and an earlier one as it was
+    let report = base.join("report.json");
+    assert_eq!(command(&nothing, &w.out, &report).0, Some(3));
+    assert!(!report.exists());
+    std::fs::write(&report, "earlier").unwrap();
+    assert_eq!(command(&nothing, &w.out, &report).0, Some(3));
+    assert_eq!(std::fs::read_to_string(&report).unwrap(), "earlier");
+    assert!(!w.out.exists());
+
+    // writable when the run starts and a directory when it ends: the store is there, so the run has not failed
+    let (code, said) = command(&w.inputs(), &w.out, &w.out);
+    assert_eq!(code, Some(0), "{said}");
+    assert!(
+        said.contains("could not be written") && said.contains("the type pet had no row"),
+        "{said}"
+    );
+    assert!(w.out.join("definitions.json").exists());
+
+    let second = base.join("second");
+    assert_eq!(command(&w.inputs(), &second, &report).0, Some(0));
+    let written: Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+    assert_eq!(written["live_last_event"], json!(5));
+}
+
 macro_rules! tests {
     ($($name:ident),* $(,)?) => {
         mod t {
@@ -1264,4 +1460,8 @@ tests!(
     the_gateway_never_opens_a_partial_result_and_a_complete_one_opens,
     a_finished_migration_is_marked_complete_in_the_seed_record_and_the_live_record_is_not_changed,
     a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothing_and_the_same_inputs_then_migrate,
+    a_store_an_engine_holds_is_refused_by_name_before_anything_is_copied,
+    a_type_with_native_rows_and_none_in_the_seed_is_carried_and_named_as_unproven,
+    a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store,
+    a_report_that_cannot_be_written_stops_the_run_before_it_starts_and_never_fails_a_finished_one,
 );
