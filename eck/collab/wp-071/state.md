@@ -51,3 +51,24 @@ The evidence is `docs/upstream/18-v2.65.1-store-upgrade.md` (stage 2b-1). What t
 
 Next: stage 2b-2 in two parts - 2b-2a (the seed record, the migration tool, its unit tests, the unedited proof on the pinned pair) and 2b-2b
 (the edit twin, cut-over failures, continuity).
+
+## Acceptance round 1 on v2.74.0 (2026-12-23, panel d847c20b: Fable, MiniMax; brief `handoffs/10`)
+
+Grok failed (balance). Both reviewers: HOLD, no redesign. Each point was checked in the code first; every one held at least in part.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| No sign-in oracle on v2.74.0 | F12-1 | **adopted**: `sign-in-twin.mjs`, all phases, reports in `contract/v2.74.0/sign-in` |
+| Four oracles older than the last engine change | F12-2, F13-2 | **adopted**: every oracle run again on one binary, named by its commit |
+| "5,558 cases" tests the rule, not the gateway | F12-3 | **adopted**: 4,168 cases asked of the gateway per caller. It found a wrong write: a create that points at a record the role cannot read was done, v2.74.0 refuses it. The crate test and the twin had both let it pass; both now fail on such a case |
+| "Served before, served now" had no comparison | F12-4 | **adopted**: `served-cases.mjs`. 141 permission cases are lost, each with a reason; nothing else |
+| White space of a label | F12-5 | **adopted**: recorded (16 cases), the rule follows JavaScript |
+| `crm-migrate`: held store, removed ids in a merged row, report path and leftovers, types without proof, inputs of an upgrade command | F12-6, F12-7, F13-7, F12-11, F12-13, F13-6 | **adopted**, each with a test |
+| Sessions through a cut-over shown only with none | F12-8, F13-4 | **adopted**: opened on the old release, carried, used, on the reference and on ours. It found that a password set after the import made the migration refuse the store; fixed |
+| Reads of `message` and `calendarEvent` by the role alone | F12-9, F13-1 | **no change of the engine**: the key that imports is shown what a stranger is shown, hidden fields are withheld and refused by name, and the level that hides rows (`NONE`) does not exist on v2.59.3. A check before an import from a v2.74.0 stack is written down (`v2.74.0-permissions.md`, "Channels") |
+| The migrated edited store was never asked | F12-10 | **adopted**: replayed against the reference that was edited and upgraded. The expected store: 92 of 92. The migrated one differs in ids and instants the upgrade makes at random; the K5 rows are named as not compared |
+| The table "without edits" was older than the tool | F12-12 | **adopted**: run again, 0 differ |
+| A view row without `overrides` | F13-3 | **explained**: the control, taken before any upgrade, has the same difference (WP-073) |
+| 78 cases not compared, no list | F13-5 | **adopted**: listed, one reason |
+
+The 46 framing findings have their statuses now.
