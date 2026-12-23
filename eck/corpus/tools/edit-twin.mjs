@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { makeServer, firstDiff, wellFormedRecent } from './twin-lib.mjs';
 import { loadDefinitions, selectionOf } from './twin-cases.mjs';
-import { stateReads } from './view-writes-lib.mjs';
+import { corpusRequests, viewToolReads, viewsRead } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -143,8 +143,8 @@ if (REACHES_END && !B_ONLY) {
     const query = `query { ${object.namePlural}(filter: {and: [{id: {in: ${JSON.stringify(ids)}}}, ${deletedOrNot}]}, first: 200, orderBy: [{ id: AscNullsFirst }]) { totalCount edges { node { ${selection} } } } }`;
     await read(`${name}: ${ids.length} records touched, soft-deleted ones included`, query, '/graphql', undefined, (v) => v);
   }
-  const reads = stateReads();
-  const allViews = reads.list.find((x) => x.name === 'FindAllViews');
+  const reads = viewToolReads(corpusRequests());
+  const allViews = viewsRead(reads.list);
   const touchedViews = new Set(set.steps.filter((s) => s.object === 'view').flatMap((s) => [s.variables?.id, s.variables?.input?.id, s.variables?.input?.viewId, ...(s.variables?.inputs ?? []).map((i) => i.viewId)]).filter(Boolean));
   if (allViews) {
     const only = (v) => {

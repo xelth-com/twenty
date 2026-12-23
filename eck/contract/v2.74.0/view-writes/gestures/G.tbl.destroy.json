@@ -1,0 +1,27 @@
+{
+  "case": "G.tbl.destroy",
+  "caller": "admin (Admin)",
+  "title": "destroy the table (it holds fields, a sort, a filter group and a filter)",
+  "tags": [
+    "DestroyView",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "fc28290b-edf5-4801-967c-1c2179292be4"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "case": "M.probe.destroyViewFilter.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "destroyViewFilter of an id no filter has",
+  "tags": [
+    "DestroyViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilter",
+    "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) {\n  destroyViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "1dd75f4f-6f4e-47a9-916c-6673a6285d86"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter to destroy not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

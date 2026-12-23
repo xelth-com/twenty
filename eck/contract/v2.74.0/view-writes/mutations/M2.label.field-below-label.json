@@ -1,0 +1,69 @@
+{
+  "case": "M2.label.field-below-label",
+  "caller": "admin (Admin)",
+  "title": "a field below the label field (position 1 < 5)",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "70f2f678-d434-4fe1-ba08-7d7826458cca",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "ace95c66-6b01-4a9c-afb7-af791a2b1818",
+        "position": 1,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "View field position cannot be lower than label identifier view field position",
+                      "userFriendlyMessage": "View field position cannot be lower than label identifier view field position"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "009dec9e-c477-4d77-bb65-7e0b816cdc9e",
+                    "viewUniversalIdentifier": "13199c36-b09e-4b28-bc2d-1dffac9a4441",
+                    "fieldMetadataUniversalIdentifier": "20202020-b0d0-415a-bef9-640a26dacd9b"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "View field position cannot be lower than label identifier view field position",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

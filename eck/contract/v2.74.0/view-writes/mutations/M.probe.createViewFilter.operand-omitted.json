@@ -1,0 +1,44 @@
+{
+  "case": "M.probe.createViewFilter.operand-omitted",
+  "caller": "admin (Admin)",
+  "title": "createViewFilter without an operand",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "value": "v"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "01a2a2ea-ab63-710a-8ab7-60af07b30ee6",
+          "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+          "operand": "CONTAINS",
+          "value": "v",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "createdAt": "2026-12-23T12:40:18.019Z",
+          "updatedAt": "2026-12-23T12:40:18.019Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

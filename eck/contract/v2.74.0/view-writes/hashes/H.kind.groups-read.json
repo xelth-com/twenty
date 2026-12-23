@@ -1,0 +1,78 @@
+{
+  "case": "H.kind.groups-read",
+  "caller": "admin (Admin)",
+  "title": "view groups of the board",
+  "tags": [
+    "GetViewGroups",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroups",
+    "query": "query GetViewGroups($viewId: String) {\n  getViewGroups(viewId: $viewId) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewGroups": [
+          {
+            "id": "01a2a2f3-dd04-77bc-92fc-89d22894a615",
+            "isVisible": true,
+            "fieldValue": "NEW",
+            "position": 0,
+            "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f",
+            "createdAt": "2026-12-23T12:50:20.533Z",
+            "updatedAt": "2026-12-23T12:50:20.533Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2f3-dd04-77bc-92fc-8dbb55d18e4b",
+            "isVisible": true,
+            "fieldValue": "SCREENING",
+            "position": 1,
+            "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f",
+            "createdAt": "2026-12-23T12:50:20.533Z",
+            "updatedAt": "2026-12-23T12:50:20.533Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2f3-dd04-77bc-92fc-93c96156f0ef",
+            "isVisible": true,
+            "fieldValue": "MEETING",
+            "position": 2,
+            "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f",
+            "createdAt": "2026-12-23T12:50:20.533Z",
+            "updatedAt": "2026-12-23T12:50:20.533Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2f3-dd04-77bc-92fc-97800db2564b",
+            "isVisible": true,
+            "fieldValue": "PROPOSAL",
+            "position": 3,
+            "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f",
+            "createdAt": "2026-12-23T12:50:20.533Z",
+            "updatedAt": "2026-12-23T12:50:20.533Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2f3-dd04-77bc-92fc-9be7ab125c64",
+            "isVisible": true,
+            "fieldValue": "CUSTOMER",
+            "position": 4,
+            "viewId": "cb674b6d-35bf-44c6-9f32-9f6bbfb9743f",
+            "createdAt": "2026-12-23T12:50:20.533Z",
+            "updatedAt": "2026-12-23T12:50:20.533Z",
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

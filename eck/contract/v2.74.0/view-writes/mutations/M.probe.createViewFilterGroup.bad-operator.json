@@ -1,0 +1,39 @@
+{
+  "case": "M.probe.createViewFilterGroup.bad-operator",
+  "caller": "admin (Admin)",
+  "title": "a logicalOperator that is not in the enum",
+  "tags": [
+    "CreateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "logicalOperator": "XOR"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Value \"XOR\" does not exist in \"ViewFilterGroupLogicalOperator\" enum. Did you mean the enum value \"OR\" or \"NOT\"?",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

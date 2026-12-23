@@ -1,0 +1,28 @@
+{
+  "case": "R.viewFieldGroups.post",
+  "caller": "admin (Admin)",
+  "title": "POST /rest/metadata/viewFieldGroups (no such controller in the source)",
+  "tags": [
+    "rest",
+    "probe"
+  ],
+  "request": {
+    "method": "POST",
+    "route": "/rest/metadata/viewFieldGroups",
+    "body": {
+      "name": "x",
+      "viewId": "89f98cfb-6436-4c4a-9b2f-a2bfc42876a4"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+        "'viewFieldGroups' is not a valid UUID"
+      ]
+    }
+  }
+}

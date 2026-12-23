@@ -1,0 +1,43 @@
+{
+  "case": "M.probe.updateViewFilter.empty-update",
+  "caller": "admin (Admin)",
+  "title": "updateViewFilter with an empty update",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "4449647f-99cd-44a6-b6e4-7a2aed055ac3",
+        "update": {}
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilter": {
+          "id": "4449647f-99cd-44a6-b6e4-7a2aed055ac3",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "a",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "createdAt": "2026-12-23T12:37:14.564Z",
+          "updatedAt": "2026-12-23T12:37:14.564Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

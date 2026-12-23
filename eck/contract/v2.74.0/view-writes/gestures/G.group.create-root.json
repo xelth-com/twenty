@@ -1,0 +1,39 @@
+{
+  "case": "G.group.create-root",
+  "caller": "admin (Admin)",
+  "title": "advanced filter: the root group (AND)",
+  "tags": [
+    "CreateViewFilterGroup",
+    "filterGroup"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "9894d67f-8593-4120-a0d3-5ed195dfc62b",
+        "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+        "logicalOperator": "AND",
+        "positionInViewFilterGroup": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "9894d67f-8593-4120-a0d3-5ed195dfc62b",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "AND",
+          "positionInViewFilterGroup": 0,
+          "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

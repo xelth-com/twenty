@@ -1,0 +1,50 @@
+{
+  "case": "E.destroy.field-in-field-group",
+  "caller": "admin (Admin)",
+  "title": "a view field moved into the field group",
+  "tags": [
+    "UpdateViewField",
+    "child"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f7dfd221-0967-4867-ab77-587fb26b949b",
+        "update": {
+          "viewFieldGroupId": "a3ef1e2a-b673-4e7a-8f11-c84f2ca3853e"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "f7dfd221-0967-4867-ab77-587fb26b949b",
+          "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+          "viewId": "c0bbd515-eeb1-49e8-984c-f157e90aa2eb",
+          "isVisible": true,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 0,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": "a3ef1e2a-b673-4e7a-8f11-c84f2ca3853e",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:46:46.033Z",
+          "updatedAt": "2026-12-23T12:46:52.545Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

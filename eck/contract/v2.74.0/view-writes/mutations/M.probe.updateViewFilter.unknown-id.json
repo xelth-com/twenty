@@ -1,0 +1,39 @@
+{
+  "case": "M.probe.updateViewFilter.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "updateViewFilter of an id no filter has",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "76ca9f17-0372-49f3-a3ee-3bc3e4f3791b",
+        "update": {
+          "value": "z"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter to update not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

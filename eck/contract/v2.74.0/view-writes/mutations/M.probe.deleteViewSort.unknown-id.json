@@ -1,0 +1,36 @@
+{
+  "case": "M.probe.deleteViewSort.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "deleteViewSort of an id no sort has",
+  "tags": [
+    "DeleteViewSort",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteViewSort",
+    "query": "mutation DeleteViewSort($input: DeleteViewSortInput!) {\n  deleteViewSort(input: $input)\n}",
+    "variables": {
+      "input": {
+        "id": "aa7d7083-a424-43ab-bb58-137207c24532"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View sort not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

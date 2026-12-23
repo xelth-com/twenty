@@ -1,0 +1,47 @@
+{
+  "case": "M.probe.updateManyViewGroups.valid-and-unknown",
+  "caller": "admin (Admin)",
+  "title": "two inputs: a valid one and an unknown id (is the valid one applied?)",
+  "tags": [
+    "UpdateManyViewGroups",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "01a2a2e7-d01a-7433-8bfa-49a122794008",
+          "update": {
+            "isVisible": false
+          }
+        },
+        {
+          "id": "0406b534-1838-4f7d-b8b1-b19850fcc14b",
+          "update": {
+            "isVisible": false
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View group to update not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

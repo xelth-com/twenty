@@ -1,0 +1,69 @@
+{
+  "case": "M.fix.table-b.createView",
+  "caller": "admin (Admin)",
+  "title": "createView TABLE on person as the frontend sends it",
+  "tags": [
+    "CreateView",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateView",
+    "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  isCollapsedByDefault\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  presetFilter\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  listPinnedFieldMetadataId\n  calendarLayout\n  isPrivate\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "25631650-e66f-4164-bfc0-907b882aa8d2",
+        "name": "eck-wp064a-49pkb-2-fixtureB",
+        "icon": "IconTable",
+        "key": null,
+        "type": "TABLE",
+        "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+        "isPrivate": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createView": {
+          "id": "25631650-e66f-4164-bfc0-907b882aa8d2",
+          "name": "eck-wp064a-49pkb-2-fixtureB",
+          "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+          "type": "TABLE",
+          "key": null,
+          "icon": "IconTable",
+          "position": 0,
+          "isCompact": false,
+          "kanbanAggregateOperation": null,
+          "kanbanAggregateOperationFieldMetadataId": null,
+          "mainGroupByFieldMetadataId": null,
+          "shouldHideEmptyGroups": false,
+          "shouldDisplayGroupsAsTabs": false,
+          "kanbanColumnWidth": null,
+          "groupLoadLimit": 8,
+          "anyFieldFilterValue": null,
+          "presetFilter": null,
+          "calendarFieldMetadataId": null,
+          "calendarEndFieldMetadataId": null,
+          "listPinnedFieldMetadataId": null,
+          "calendarLayout": null,
+          "isPrivate": false,
+          "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "8222b748-7113-4666-a0f4-f7696fbc5178",
+          "isActive": true,
+          "viewFields": [],
+          "viewFieldGroups": [],
+          "viewFilters": [],
+          "viewFilterGroups": [],
+          "viewSorts": [],
+          "viewGroups": [],
+          "__typename": "View"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "case": "M.probe.createViewFilterGroup.parent-in-other-view",
+  "caller": "admin (Admin)",
+  "title": "a parent group of another view",
+  "tags": [
+    "CreateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "parentViewFilterGroupId": "69b3342d-ddb0-42a5-9029-5a0aced3bb9a"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter group",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilterGroup": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_GROUP_DATA",
+                      "message": "Parent view filter group must belong to the same view",
+                      "userFriendlyMessage": "Parent view filter group must belong to the same view"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "01a2a2eb-21c6-740e-9c4d-b86d15b5b77a"
+                  },
+                  "metadataName": "viewFilterGroup",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilterGroup": 1
+            },
+            "userFriendlyMessage": "Parent view filter group must belong to the same view",
+            "message": "Validation failed for 1 viewFilterGroup"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

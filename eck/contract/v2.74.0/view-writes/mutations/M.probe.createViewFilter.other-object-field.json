@@ -1,0 +1,64 @@
+{
+  "case": "M.probe.createViewFilter.other-object-field",
+  "caller": "admin (Admin)",
+  "title": "createViewFilter of a field of another object",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "value": "v",
+        "operand": "CONTAINS",
+        "subFieldName": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilter": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_DATA",
+                      "message": "The filtered field must belong to the view object",
+                      "userFriendlyMessage": "The field must belong to the object of the view"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "ede7b0ec-be46-4728-8353-23a4d605b2ab"
+                  },
+                  "metadataName": "viewFilter",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilter": 1
+            },
+            "userFriendlyMessage": "The field must belong to the object of the view",
+            "message": "Validation failed for 1 viewFilter"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

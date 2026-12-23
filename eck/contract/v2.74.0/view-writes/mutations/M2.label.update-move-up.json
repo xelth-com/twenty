@@ -1,0 +1,66 @@
+{
+  "case": "M2.label.update-move-up",
+  "caller": "admin (Admin)",
+  "title": "move the label field to position 10",
+  "tags": [
+    "UpdateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "8a56358b-ef96-4daf-94f3-8ccdc396590a",
+        "update": {
+          "position": 10
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Label identifier view field has to be in the lowest position",
+                      "userFriendlyMessage": "Label identifier view field has to be in the lowest position"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "a807bc60-de80-41b6-ae4c-085c3d47690d",
+                    "viewUniversalIdentifier": "3594ad7c-7d5b-4cfd-b869-9191efd41273",
+                    "fieldMetadataUniversalIdentifier": "20202020-3875-44d5-8c33-a6239011cab8"
+                  },
+                  "metadataName": "viewField",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "Label identifier view field has to be in the lowest position",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

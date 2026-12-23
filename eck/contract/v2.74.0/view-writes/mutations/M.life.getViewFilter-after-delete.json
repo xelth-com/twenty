@@ -1,0 +1,41 @@
+{
+  "case": "M.life.getViewFilter-after-delete",
+  "caller": "admin (Admin)",
+  "title": "the filter read by id after deleteViewFilter",
+  "tags": [
+    "GetViewFilter",
+    "life",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilter",
+    "query": "query GetViewFilter($id: String!) {\n  getViewFilter(id: $id) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "01a2a2e8-83fd-76c9-a598-b8ea0d443b79"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilter": {
+          "id": "01a2a2e8-83fd-76c9-a598-b8ea0d443b79",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "x",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "createdAt": "2026-12-23T12:37:56.861Z",
+          "updatedAt": "2026-12-23T12:37:56.861Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

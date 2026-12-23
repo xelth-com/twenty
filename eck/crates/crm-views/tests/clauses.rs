@@ -68,7 +68,6 @@ fn case_before_groups(t: &Table, name: &str) -> Vec<String> {
 
 // ---- rule 2, 3: createView -------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_2_create_view_makes_nothing_under_it() {
     let t = table();
     // M.life.createView-minimal: no groups, no fields, and the fill-ins of rule 3
@@ -86,7 +85,7 @@ fn rule_2_create_view_makes_nothing_under_it() {
     assert_eq!(e.puts.len(), 1);
     assert_eq!(e.answer["type"], "TABLE");
     assert_eq!(e.answer["groupLoadLimit"], 8);
-    assert_eq!(e.answer["visibility"], "WORKSPACE");
+    assert_eq!(e.answer["isPrivate"], false);
     assert_eq!(e.answer["isActive"], true);
     assert_eq!(
         e.answer["createdByUserWorkspaceId"],
@@ -96,7 +95,6 @@ fn rule_2_create_view_makes_nothing_under_it() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_2_a_board_gets_one_group_per_option_and_a_relation_one_empty_group() {
     let t = table();
     // G.kan.createView: Opportunity.stage, five options, positions 0..4, all visible
@@ -122,7 +120,6 @@ fn rule_2_a_board_gets_one_group_per_option_and_a_relation_one_empty_group() {
 
 // ---- rule 4: updateView ----------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_4_update_view_writes_what_it_names() {
     let t = table();
     let e = effects(&t, "G.view.rename");
@@ -144,7 +141,6 @@ fn rule_4_update_view_writes_what_it_names() {
 
 // ---- rule 5: the group-by field ------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_5_a_new_group_by_field_destroys_every_group_and_makes_new_ones() {
     let t = table();
     let before = case_before_groups(&t, "G.kan.groupby-poc");
@@ -172,14 +168,13 @@ fn rule_5_a_new_group_by_field_destroys_every_group_and_makes_new_ones() {
     assert_eq!(types[0], vec!["UPDATED:view"]);
     assert!(types[1].iter().all(|x| x == "DELETED:viewGroup") && types[1].len() == 5);
     assert_eq!(types[2], vec!["CREATED:viewGroup"]);
-    // null makes none (G.kan.groupby-null), and a table with a null group-by none (G.kan.to-table)
-    assert!(answer_list(&effects(&t, "G.kan.groupby-null"), "viewGroups").is_empty());
+    // null is refused on a board since v2.74.0 (G.kan.groupby-null), and a table with a null group-by has none (G.kan.to-table)
+    assert_eq!(refusal_key(&t, "G.kan.groupby-null"), "validation");
     assert!(answer_list(&effects(&t, "G.kan.to-table"), "viewGroups").is_empty());
 }
 
 // ---- rule 6, 13: destroy ------------------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_6_destroy_view_takes_everything_and_announces_only_the_view() {
     let t = table();
     let e = effects(&t, "E.destroy.view");
@@ -211,7 +206,7 @@ fn rule_6_destroy_view_takes_everything_and_announces_only_the_view() {
     .iter()
     .flat_map(|k| (1..=2).map(move |n| format!("E.destroy.after.{k}.{n}")))
     .filter_map(|c| {
-        let f = eck(&format!("contract/v2.59.3/view-writes/effects/{c}.json"));
+        let f = eck(&format!("contract/v2.74.0/view-writes/effects/{c}.json"));
         f.exists().then(|| read(f)).and_then(|r| {
             r.pointer("/request/variables/id")
                 .and_then(|v| v.as_str().map(str::to_string))
@@ -223,7 +218,6 @@ fn rule_6_destroy_view_takes_everything_and_announces_only_the_view() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_6_destroy_filter_group_takes_the_filters_inside_and_announces_only_the_group() {
     let t = table();
     let e = effects(&t, "G.group.destroy-child-group");
@@ -234,7 +228,6 @@ fn rule_6_destroy_filter_group_takes_the_filters_inside_and_announces_only_the_g
 
 // ---- rule 8: all or nothing ----------------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_8_a_batch_is_all_or_nothing() {
     let t = table();
     // updateManyViewGroups with a valid group and an unknown one: refused (the valid group stayed as it was)
@@ -255,13 +248,14 @@ fn rule_8_a_batch_is_all_or_nothing() {
 
 // ---- rule 9, 10: what is checked, what is not ----------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_10_what_is_checked() {
     let t = table();
     for (c, key) in [
         ("M.probe.createView.kanban-no-groupby", "validation"),
         ("M.probe.createView.second-index", "validation"),
         ("M.probe.updateView.name-empty", "bad-input.name-empty"),
+        ("M.probe.updateView.id-not-uuid", "not-found.view.update"),
+        ("M.probe.destroyView.not-uuid", "not-found.view.destroy"),
         (
             "M.probe.updateView.groupLoadLimit-negative",
             "bad-input.group-load-limit",
@@ -273,6 +267,15 @@ fn rule_10_what_is_checked() {
         ("M.probe.updateViewSort.unknown-id", "not-found.view-sort"),
         ("M.probe.createViewFilter.contains-on-boolean", "validation"),
         ("M.probe.createViewSort.same-field-twice", "validation"),
+        ("M.probe.updateView.groupby-other-object", "validation"),
+        ("M.probe.createViewFilter.other-object-field", "validation"),
+        ("M.probe.updateViewFilter.other-object-field", "validation"),
+        ("M.probe.createViewFilter.group-of-other-view", "validation"),
+        (
+            "M.probe.createViewFilterGroup.parent-in-other-view",
+            "validation",
+        ),
+        ("M2.updateViewField.group-of-other-view", "validation"),
         ("M.probe.updateViewFilterGroup.parent-is-self", "validation"),
         (
             "M.probe.createViewFilter.unknown-view",
@@ -305,7 +308,6 @@ fn rule_10_what_is_checked() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_10_what_is_not_checked_is_stored_as_it_is() {
     let t = table();
     for c in [
@@ -313,7 +315,6 @@ fn rule_10_what_is_not_checked_is_stored_as_it_is() {
         "M2.createViewField.position-taken",
         "M2.updateViewField.aggregate-sum-on-text",
         "M.probe.createViewSort.other-object-field",
-        "M.probe.createViewFilter.group-of-other-view",
         "M.probe.createView.empty-name",
         "M.probe.createView.same-name",
         "M.probe.createView.position-taken",
@@ -335,7 +336,6 @@ fn rule_10_what_is_not_checked_is_stored_as_it_is() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_10_the_label_identifier_field() {
     let t = table();
     for c in [
@@ -370,7 +370,6 @@ fn rule_10_the_label_identifier_field() {
 
 // ---- rule 11: the hashes -------------------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_11_the_hashes_that_move_are_the_recorded_ones() {
     let t = table();
     // each case is one write whose `<case>.after.json` names the collections that moved
@@ -400,7 +399,7 @@ fn rule_11_the_hashes_that_move_are_the_recorded_ones() {
             "gestures"
         };
         let recorded: BTreeSet<String> = read(eck(&format!(
-            "contract/v2.59.3/view-writes/{dir}/{c}.after.json"
+            "contract/v2.74.0/view-writes/{dir}/{c}.after.json"
         )))["hashesChanged"]
             .as_array()
             .into_iter()
@@ -434,7 +433,6 @@ fn rule_11_the_hashes_that_move_are_the_recorded_ones() {
 
 // ---- rule 15 and decisions 2, 3 ----------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn rule_15_who_may() {
     let t = table();
     // the Guest cannot make a WORKSPACE view, nor change someone else's (W.t.own.guest.workspace.createView, W.guest.admin-workspace.*)
@@ -463,11 +461,14 @@ fn rule_15_who_may() {
         effects(&t, "W.t.own.key.workspace.createView").answer["createdByUserWorkspaceId"]
             .is_null()
     );
-    // decision 2: a write to an UNLISTED view is refused by name, for every caller that holds the flag
-    assert_eq!(
-        unsupported_code(&t, "W.admin.member-unlisted.rename"),
-        "unlisted"
-    );
+    // decision 2: a write to a private view of the caller's own is refused by name
+    // since v2.74.0 someone else's private view is not found, for the flag's holders, the key and the Guest alike
+    for who in ["admin", "demo", "key", "guest"] {
+        for op in ["rename", "share", "field", "sort", "filter", "destroy"] {
+            let c = format!("W.{who}.member-unlisted.{op}");
+            assert_eq!(refusal_key(&t, &c), "validation", "{c}");
+        }
+    }
     assert_eq!(
         unsupported_code(&t, "W.member.own-unlisted.rename"),
         "unlisted"
@@ -480,7 +481,6 @@ fn rule_15_who_may() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn decision_3_a_view_of_an_object_the_caller_may_not_read_is_refused_by_name() {
     let mut t = table();
     let c = case(&t, "W.t.own.admin.workspace.createView").clone();
@@ -495,12 +495,9 @@ fn decision_3_a_view_of_an_object_the_caller_may_not_read_is_refused_by_name() {
 
 // ---- decision 1, 4: what is refused by name -------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn decision_1_the_other_sixteen_mutations_and_other_view_types_are_refused_by_name() {
     let t = table();
     for c in [
-        "M.life.deleteView",
-        "M.life.deleteViewField",
         "M.life.createViewField-minimal",
         "M.life.createViewFieldGroup-minimal",
         "M.life.createViewGroup",
@@ -518,15 +515,12 @@ fn decision_1_the_other_sixteen_mutations_and_other_view_types_are_refused_by_na
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn decision_4_the_reference_database_errors_are_refused_by_name() {
     let t = table();
     for c in [
         "M.probe.createView.duplicate-id",
         "M.probe.createViewFilter.duplicate-id",
         "M.probe.updateView.name-null",
-        "M.probe.updateView.id-not-uuid",
-        "M.probe.destroyView.not-uuid",
         "M.probe.updateViewFilter.value-null",
         "M2.updateViewField.isVisible-null",
         "M2.updateViewField.position-null",
@@ -536,7 +530,6 @@ fn decision_4_the_reference_database_errors_are_refused_by_name() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn fail_closed_an_unknown_mutation_and_an_unknown_key() {
     let t = table();
     let who = common::caller(&t, "admin");
@@ -568,7 +561,6 @@ fn fail_closed_an_unknown_mutation_and_an_unknown_key() {
 
 // ---- the comparison itself: controls ---------------------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn control_the_comparison_fails_on_a_wrong_answer() {
     let t = table();
     // a case that is equal stops being equal when one thing is changed: a caller that loses its flag
@@ -659,13 +651,12 @@ fn recording(c: &str) -> Value {
         "who",
     ]
     .iter()
-    .map(|p| eck(&format!("contract/v2.59.3/view-writes/{p}/{c}.json")))
+    .map(|p| eck(&format!("contract/v2.74.0/view-writes/{p}/{c}.json")))
     .find(|p| p.exists());
     read(file.unwrap_or_else(|| panic!("no recording {c}")))
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_data_file_holds_what_the_recordings_say() {
     let rules = Rules::embedded();
     assert!(
@@ -752,7 +743,6 @@ fn the_data_file_holds_what_the_recordings_say() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_unsupported_reasons_are_all_listed() {
     let t = table();
     let listed: BTreeSet<&str> = crm_views::REASONS.iter().map(|(c, _)| *c).collect();
@@ -764,7 +754,6 @@ fn the_unsupported_reasons_are_all_listed() {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_group_by_refusal_is_the_type_the_probes_showed_not_the_object() {
     // M.probe.createView.kanban-groupby-other-object used a TEXT field of another object: refused, in the recorded words
     let mut t = table();
@@ -789,7 +778,6 @@ fn the_group_by_refusal_is_the_type_the_probes_showed_not_the_object() {
 
 // ---- fail closed on what the rule was not told ---------------------------------------------------------------------------------------------------------
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn an_object_missing_from_meta_is_never_fine() {
     let mut t = table();
     // a write to a view whose object the rule was told nothing about: refused by name (it used to pass as readable)
@@ -840,11 +828,10 @@ fn make_index(world: &mut Value) {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn an_index_view_is_written_only_as_the_sanctioned_observation_showed() {
     // the data file: the corpus has 11 view mutations, none on an INDEX view; the sanctioned observation of ONE INDEX view (`index/`,
     // WP-064 stage 2b-3 and again 2b-3b with a second session) answered updateView of name, icon and isCompact, each written back:
-    // twelve recorded cases (six `I.*`, six `I2.*`)
+    // six recorded cases on v2.74.0 (`I2.*`)
     let rules = Rules::embedded();
     assert_eq!(
         rules.get("index_views.observed_mutations"),
@@ -860,7 +847,7 @@ fn an_index_view_is_written_only_as_the_sanctioned_observation_showed() {
     );
     assert_eq!(
         rules.get("index_views.index_view_mutations"),
-        Some(&json!(12))
+        Some(&json!(6))
     );
     // every other handler that writes to a view or a child refuses an INDEX view by its own reason, whatever the caller
     let t = table();
@@ -957,7 +944,6 @@ fn lower_first(s: &str) -> String {
 /// gives a filter group `universalIdentifier` = its own `id` (3 of 3 recorded CREATED events), where every other kind's is a
 /// uuid of its own. The data file says it (`$row-id`), the rule does it, and the recorded events are the evidence.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn a_filter_groups_universal_identifier_is_its_own_id_and_no_other_kinds() {
     let t = table();
     let rules = Rules::embedded();
@@ -1022,7 +1008,6 @@ fn a_filter_groups_universal_identifier_is_its_own_id_and_no_other_kinds() {
 /// reference lists them from the view's own list of group ids: an update does not touch it, `V.kan.groupby`, `S.cas.*`, `S.ord.groups-*`;
 /// `crm-state` keeps an updated group in its place, tested there). The rule does not sort: the order of the rows it is given is the order.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_groups_a_group_by_change_destroys_are_announced_in_the_order_the_state_holds_them() {
     let t = table();
     let c = case(&t, "V.kan.groupby");
@@ -1064,7 +1049,6 @@ fn the_groups_a_group_by_change_destroys_are_announced_in_the_order_the_state_ho
 /// the events of one kind in a frame come in any order). An event is its type, its kind and, for a group, its option value (the id of a
 /// group the server makes is not the recorded one), else its id (the client made it).
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_cascade_events_come_in_the_order_the_live_reference_sent_them() {
     let t = table();
     let key = |kind: &str, ty: &str, id: &str, row: &Value| {
@@ -1153,7 +1137,6 @@ fn set_entry(entry: Value) -> impl Fn(&mut Value) {
 /// `updatedFields: ["overrides"]`, the whole column before and after as its diff and rows that are the view with the override applied
 /// and no `overrides` key; the hash row is `view`. The guess of stage 2b-3 (the ordinary `UPDATED` with the key's name) is gone.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn a_write_to_an_index_view_is_an_override_with_the_event_the_second_observation_showed() {
     use crm_views::rows::{Kind, Row};
     let t = table();
@@ -1264,7 +1247,6 @@ fn a_write_to_an_index_view_is_an_override_with_the_event_the_second_observation
 /// value where it holds none, a rename that changes nothing, an entry with another key, an `overrides` that holds another
 /// application, two keys in one write.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn an_index_write_the_recordings_do_not_show_is_refused_by_name() {
     let t = table();
     let refused = |name: &str, tweak: &dyn Fn(&mut Value), why: &str| match run_case_in(
@@ -1374,7 +1356,6 @@ fn an_index_write_the_recordings_do_not_show_is_refused_by_name() {
 /// The `value` of a relation filter: the answer has the jsonb order of the reference (the shorter key first, `G.filter.create-relation`),
 /// the event carries it as it was sent (`isCurrentWorkspaceMemberSelected` first): live twin, stage 2b-3.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn a_filter_value_is_jsonb_ordered_in_the_answer_and_as_sent_in_the_event() {
     let t = table();
     let e = effects(&t, "G.filter.create-relation");
@@ -1398,7 +1379,6 @@ fn a_filter_value_is_jsonb_ordered_in_the_answer_and_as_sent_in_the_event() {
 /// WP-064 stage 3, part I: the write guard compares the workspace of the view with the caller's: a view of another workspace is
 /// refused by name; the same view of the caller's workspace is written as before.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn a_view_of_another_workspace_is_refused_by_name() {
     let t = table();
     let c = case(&t, "G.view.rename").clone();
@@ -1426,7 +1406,6 @@ fn a_view_of_another_workspace_is_refused_by_name() {
 /// removes. Were one ever emitted, the store would get a new place for it (`change_of` keeps the row and drops the removal) - this
 /// test says it is not.
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn no_rule_removes_a_row_and_puts_it_again_in_one_write() {
     let t = table();
     let mut effects_seen = 0;

@@ -1,0 +1,51 @@
+{
+  "case": "M2.label.update-other-below",
+  "caller": "admin (Admin)",
+  "title": "move another field below the label field (position -1)",
+  "tags": [
+    "UpdateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f9a96a47-d6ce-4b40-b953-edaf66a02689",
+        "update": {
+          "position": -1
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "f9a96a47-d6ce-4b40-b953-edaf66a02689",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "viewId": "4b519e34-3ca4-4807-950f-16c9d4e2b5ae",
+          "isVisible": true,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": -1,
+          "size": 100,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:44:20.034Z",
+          "updatedAt": "2026-12-23T12:44:37.421Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

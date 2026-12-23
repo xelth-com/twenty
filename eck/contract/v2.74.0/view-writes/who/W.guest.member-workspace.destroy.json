@@ -1,0 +1,35 @@
+{
+  "case": "W.guest.member-workspace.destroy",
+  "caller": "guest (Guest)",
+  "title": "guest destroys it",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "572b4d84-5118-4d9e-a325-4dda10cb719b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "You do not have permission to modify this view",
+          "extensions": {
+            "userFriendlyMessage": "You don't have permission to modify this view.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

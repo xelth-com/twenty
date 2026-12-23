@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ECK, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
+import { ECK, CONTRACT_DIR, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
 import { REC, readJson, replay, isMutation, corpusCases, indexCases } from './view-rules-lib.mjs';
 
 const WRITE = process.argv.includes('--write');
@@ -43,7 +43,7 @@ const corpus = (file, operation) => {
   return fail(`no ${operation} in ${file}`);
 };
 const objects = corpus('01-navigation.jsonl', 'ObjectMetadataItems').objects.edges.map((e) => e.node);
-const allViews = corpus('02-table-views.jsonl', 'FindAllViews').getViews;
+const allViews = readJson(path.join(CONTRACT_DIR, 'non-record-state', 'getViews.key.json')).data.getViews;
 const meta = { fields: {}, objects: {} };
 for (const o of objects) {
   const index = allViews.find((v) => v.objectMetadataId === o.id && v.key === 'INDEX');

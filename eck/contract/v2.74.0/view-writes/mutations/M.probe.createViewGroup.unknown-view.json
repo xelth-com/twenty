@@ -1,0 +1,37 @@
+{
+  "case": "M.probe.createViewGroup.unknown-view",
+  "caller": "admin (Admin)",
+  "title": "createViewGroup on a view that does not exist",
+  "tags": [
+    "CreateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewGroup",
+    "query": "mutation CreateViewGroup($input: CreateViewGroupInput!) {\n  createViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldValue": "X",
+        "viewId": "cdda9690-28c0-431c-9227-b072078234ff"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "The associated view is not a grouped view: mainGroupByFieldMetadataId is missing.",
+          "extensions": {
+            "userFriendlyMessage": "A view group error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

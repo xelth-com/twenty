@@ -1,0 +1,84 @@
+{
+  "case": "G.kan.group-reorder",
+  "caller": "admin (Admin)",
+  "title": "board: reorder groups (UpdateManyViewGroups, every changed group)",
+  "tags": [
+    "UpdateManyViewGroups",
+    "group",
+    "reorder"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "01a2a2e3-d09e-71db-970c-60ab4daa85ba",
+          "update": {
+            "isVisible": true,
+            "position": 0,
+            "fieldValue": "MEETING"
+          }
+        },
+        {
+          "id": "01a2a2e3-d09e-71db-970c-5a399fd61dc6",
+          "update": {
+            "isVisible": true,
+            "position": 1,
+            "fieldValue": "NEW"
+          }
+        },
+        {
+          "id": "01a2a2e3-d09e-71db-970c-5e64a521b2a8",
+          "update": {
+            "isVisible": true,
+            "position": 2,
+            "fieldValue": "SCREENING"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateManyViewGroups": [
+          {
+            "id": "01a2a2e3-d09e-71db-970c-60ab4daa85ba",
+            "isVisible": true,
+            "fieldValue": "MEETING",
+            "position": 0,
+            "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+            "createdAt": "2026-12-23T12:32:48.773Z",
+            "updatedAt": "2026-12-23T12:33:15.227Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2e3-d09e-71db-970c-5a399fd61dc6",
+            "isVisible": true,
+            "fieldValue": "NEW",
+            "position": 1,
+            "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+            "createdAt": "2026-12-23T12:32:48.773Z",
+            "updatedAt": "2026-12-23T12:33:15.227Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "01a2a2e3-d09e-71db-970c-5e64a521b2a8",
+            "isVisible": true,
+            "fieldValue": "SCREENING",
+            "position": 2,
+            "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+            "createdAt": "2026-12-23T12:32:48.773Z",
+            "updatedAt": "2026-12-23T12:33:15.227Z",
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

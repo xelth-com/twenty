@@ -1,0 +1,34 @@
+{
+  "case": "R.viewFilterGroups.after-delete",
+  "caller": "admin (Admin)",
+  "title": "viewFilterGroups: the row read by GraphQL after the REST calls on it",
+  "tags": [
+    "GetViewFilterGroup",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilterGroup",
+    "query": "query GetViewFilterGroup($id: String!) {\n  getViewFilterGroup(id: $id) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "fcb1923f-5d28-4352-bbd7-924c62fd1c28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilterGroup": {
+          "id": "fcb1923f-5d28-4352-bbd7-924c62fd1c28",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "OR",
+          "positionInViewFilterGroup": null,
+          "viewId": "89f98cfb-6436-4c4a-9b2f-a2bfc42876a4",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

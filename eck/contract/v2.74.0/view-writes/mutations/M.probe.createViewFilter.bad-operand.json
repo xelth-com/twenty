@@ -1,0 +1,42 @@
+{
+  "case": "M.probe.createViewFilter.bad-operand",
+  "caller": "admin (Admin)",
+  "title": "an operand that is not in the enum",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "value": "v",
+        "operand": "LIKE",
+        "subFieldName": null
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Value \"LIKE\" does not exist in \"ViewFilterOperand\" enum.",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

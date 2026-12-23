@@ -1,0 +1,53 @@
+{
+  "case": "G.cmp.field-hide",
+  "caller": "admin (Admin)",
+  "title": "hide a column on a company table",
+  "tags": [
+    "UpdateViewField",
+    "hide"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f656bdce-3d24-4aa0-b5aa-4e2cba1d3797",
+        "update": {
+          "aggregateOperation": null,
+          "isVisible": false,
+          "position": 2,
+          "size": 150
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "f656bdce-3d24-4aa0-b5aa-4e2cba1d3797",
+          "fieldMetadataId": "5a2d554d-720a-4005-9ec9-742781161de3",
+          "viewId": "d8733142-f99c-45dd-aa5d-7aa8c07fb110",
+          "isVisible": false,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 2,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:34:57.894Z",
+          "updatedAt": "2026-12-23T12:34:59.342Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

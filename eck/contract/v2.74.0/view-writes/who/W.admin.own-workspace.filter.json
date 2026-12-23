@@ -1,0 +1,48 @@
+{
+  "case": "W.admin.own-workspace.filter",
+  "caller": "admin (Admin)",
+  "title": "admin adds a filter to it",
+  "tags": [
+    "CreateViewFilter",
+    "who",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "696481a8-42de-48f8-8905-c625b519dd78",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "165716f7-29d6-4f6d-9f77-6186655ea63e",
+        "value": "w",
+        "operand": "CONTAINS",
+        "subFieldName": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "696481a8-42de-48f8-8905-c625b519dd78",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "w",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "165716f7-29d6-4f6d-9f77-6186655ea63e",
+          "createdAt": "2026-12-23T13:01:19.889Z",
+          "updatedAt": "2026-12-23T13:01:19.889Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

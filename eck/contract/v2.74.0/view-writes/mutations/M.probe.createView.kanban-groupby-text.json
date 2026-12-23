@@ -1,0 +1,84 @@
+{
+  "case": "M.probe.createView.kanban-groupby-text",
+  "caller": "admin (Admin)",
+  "title": "a KANBAN view grouped by a text field",
+  "tags": [
+    "CreateView",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateView",
+    "query": "mutation CreateView($input: CreateViewInput!) {\n  createView(input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  isCollapsedByDefault\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  presetFilter\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  listPinnedFieldMetadataId\n  calendarLayout\n  isPrivate\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "6b9f4fd7-0d8d-460b-8825-877d10ad2c08",
+        "name": "eck-wp064a-49pkb-probe",
+        "icon": "IconList",
+        "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+        "type": "KANBAN",
+        "mainGroupByFieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "view": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Kanban main group by field must be a SELECT or a many-to-one relation field",
+                      "userFriendlyMessage": "Kanban main group by field must be a select or a many-to-one relation field"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "3f0cbed9-dc61-44b1-8cb6-3175261416a5"
+                  },
+                  "metadataName": "view",
+                  "type": "create"
+                }
+              ],
+              "viewGroup": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "View not found",
+                      "userFriendlyMessage": "View not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "d73886ca-a1df-4606-a9d4-a42a89a09af5",
+                    "viewUniversalIdentifier": "3f0cbed9-dc61-44b1-8cb6-3175261416a5"
+                  },
+                  "metadataName": "viewGroup",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 2,
+              "view": 1,
+              "viewGroup": 1
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 1 view, 1 viewGroup"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

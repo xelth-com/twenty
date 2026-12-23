@@ -1,0 +1,28 @@
+{
+  "case": "G.group.destroy-child-group",
+  "caller": "admin (Admin)",
+  "title": "remove a group that holds a filter: DestroyViewFilterGroup only (the frontend mirrors a cascade)",
+  "tags": [
+    "DestroyViewFilterGroup",
+    "filterGroup",
+    "cascade"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilterGroup",
+    "query": "mutation DestroyViewFilterGroup($id: String!) {\n  destroyViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "df18eee0-4cce-4d83-9d60-121727c49b4b"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewFilterGroup": true
+      }
+    }
+  }
+}

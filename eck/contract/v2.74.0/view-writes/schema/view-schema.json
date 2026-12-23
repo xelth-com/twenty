@@ -1,0 +1,2346 @@
+{
+  "note": "Introspection of /metadata as the API key (Admin), v2.74.0. `frontendMutations` are the 17 files of twenty-front views/graphql/mutations; `otherMutations` are the rest the server offers for views.",
+  "frontendMutations": [
+    "CreateView",
+    "UpdateView",
+    "DestroyView",
+    "CreateManyViewFields",
+    "UpdateViewField",
+    "DestroyViewField",
+    "CreateManyViewGroups",
+    "UpdateManyViewGroups",
+    "CreateViewFilter",
+    "UpdateViewFilter",
+    "DestroyViewFilter",
+    "CreateViewFilterGroup",
+    "UpdateViewFilterGroup",
+    "DestroyViewFilterGroup",
+    "CreateViewSort",
+    "UpdateViewSort",
+    "DestroyViewSort"
+  ],
+  "otherMutations": [
+    "DeleteView",
+    "UpsertViewWidget",
+    "CreateViewField",
+    "DeleteViewField",
+    "UpdateViewFieldGroup",
+    "CreateViewFieldGroup",
+    "CreateManyViewFieldGroups",
+    "DeleteViewFieldGroup",
+    "DestroyViewFieldGroup",
+    "DeleteViewFilterGroup",
+    "DeleteViewFilter",
+    "CreateViewGroup",
+    "UpdateViewGroup",
+    "DeleteViewGroup",
+    "DestroyViewGroup",
+    "DeleteViewSort"
+  ],
+  "mutations": [
+    {
+      "name": "createView",
+      "args": [
+        "input: CreateViewInput!"
+      ],
+      "returns": "View!"
+    },
+    {
+      "name": "updateView",
+      "args": [
+        "id: String!",
+        "input: UpdateViewInput!"
+      ],
+      "returns": "View!"
+    },
+    {
+      "name": "deleteView",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "destroyView",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "upsertViewWidget",
+      "args": [
+        "input: UpsertViewWidgetInput!"
+      ],
+      "returns": "View!"
+    },
+    {
+      "name": "updateViewField",
+      "args": [
+        "input: UpdateViewFieldInput!"
+      ],
+      "returns": "ViewField!"
+    },
+    {
+      "name": "createViewField",
+      "args": [
+        "input: CreateViewFieldInput!"
+      ],
+      "returns": "ViewField!"
+    },
+    {
+      "name": "createManyViewFields",
+      "args": [
+        "inputs: [CreateViewFieldInput!]!"
+      ],
+      "returns": "[ViewField!]!"
+    },
+    {
+      "name": "deleteViewField",
+      "args": [
+        "input: DeleteViewFieldInput!"
+      ],
+      "returns": "ViewField!"
+    },
+    {
+      "name": "destroyViewField",
+      "args": [
+        "input: DestroyViewFieldInput!"
+      ],
+      "returns": "ViewField!"
+    },
+    {
+      "name": "updateViewFieldGroup",
+      "args": [
+        "input: UpdateViewFieldGroupInput!"
+      ],
+      "returns": "ViewFieldGroup!"
+    },
+    {
+      "name": "createViewFieldGroup",
+      "args": [
+        "input: CreateViewFieldGroupInput!"
+      ],
+      "returns": "ViewFieldGroup!"
+    },
+    {
+      "name": "createManyViewFieldGroups",
+      "args": [
+        "inputs: [CreateViewFieldGroupInput!]!"
+      ],
+      "returns": "[ViewFieldGroup!]!"
+    },
+    {
+      "name": "deleteViewFieldGroup",
+      "args": [
+        "input: DeleteViewFieldGroupInput!"
+      ],
+      "returns": "ViewFieldGroup!"
+    },
+    {
+      "name": "destroyViewFieldGroup",
+      "args": [
+        "input: DestroyViewFieldGroupInput!"
+      ],
+      "returns": "ViewFieldGroup!"
+    },
+    {
+      "name": "createViewSort",
+      "args": [
+        "input: CreateViewSortInput!"
+      ],
+      "returns": "ViewSort!"
+    },
+    {
+      "name": "updateViewSort",
+      "args": [
+        "input: UpdateViewSortInput!"
+      ],
+      "returns": "ViewSort!"
+    },
+    {
+      "name": "deleteViewSort",
+      "args": [
+        "input: DeleteViewSortInput!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "destroyViewSort",
+      "args": [
+        "input: DestroyViewSortInput!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "createViewFilterGroup",
+      "args": [
+        "input: CreateViewFilterGroupInput!"
+      ],
+      "returns": "ViewFilterGroup!"
+    },
+    {
+      "name": "updateViewFilterGroup",
+      "args": [
+        "id: String!",
+        "input: UpdateViewFilterGroupInput!"
+      ],
+      "returns": "ViewFilterGroup!"
+    },
+    {
+      "name": "deleteViewFilterGroup",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "destroyViewFilterGroup",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "Boolean!"
+    },
+    {
+      "name": "createViewFilter",
+      "args": [
+        "input: CreateViewFilterInput!"
+      ],
+      "returns": "ViewFilter!"
+    },
+    {
+      "name": "updateViewFilter",
+      "args": [
+        "input: UpdateViewFilterInput!"
+      ],
+      "returns": "ViewFilter!"
+    },
+    {
+      "name": "deleteViewFilter",
+      "args": [
+        "input: DeleteViewFilterInput!"
+      ],
+      "returns": "ViewFilter!"
+    },
+    {
+      "name": "destroyViewFilter",
+      "args": [
+        "input: DestroyViewFilterInput!"
+      ],
+      "returns": "ViewFilter!"
+    },
+    {
+      "name": "createViewGroup",
+      "args": [
+        "input: CreateViewGroupInput!"
+      ],
+      "returns": "ViewGroup!"
+    },
+    {
+      "name": "createManyViewGroups",
+      "args": [
+        "inputs: [CreateViewGroupInput!]!"
+      ],
+      "returns": "[ViewGroup!]!"
+    },
+    {
+      "name": "updateViewGroup",
+      "args": [
+        "input: UpdateViewGroupInput!"
+      ],
+      "returns": "ViewGroup!"
+    },
+    {
+      "name": "updateManyViewGroups",
+      "args": [
+        "inputs: [UpdateViewGroupInput!]!"
+      ],
+      "returns": "[ViewGroup!]!"
+    },
+    {
+      "name": "deleteViewGroup",
+      "args": [
+        "input: DeleteViewGroupInput!"
+      ],
+      "returns": "ViewGroup!"
+    },
+    {
+      "name": "destroyViewGroup",
+      "args": [
+        "input: DestroyViewGroupInput!"
+      ],
+      "returns": "ViewGroup!"
+    }
+  ],
+  "queries": [
+    {
+      "name": "getViews",
+      "args": [
+        "objectMetadataId: String",
+        "viewTypes: [ViewType!]"
+      ],
+      "returns": "[View!]!"
+    },
+    {
+      "name": "getView",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "View"
+    },
+    {
+      "name": "getViewFields",
+      "args": [
+        "viewId: String!"
+      ],
+      "returns": "[ViewField!]!"
+    },
+    {
+      "name": "getViewField",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewField"
+    },
+    {
+      "name": "getViewFieldGroups",
+      "args": [
+        "viewId: String!"
+      ],
+      "returns": "[ViewFieldGroup!]!"
+    },
+    {
+      "name": "getViewFieldGroup",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewFieldGroup"
+    },
+    {
+      "name": "getViewSorts",
+      "args": [
+        "viewId: String"
+      ],
+      "returns": "[ViewSort!]!"
+    },
+    {
+      "name": "getViewSort",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewSort"
+    },
+    {
+      "name": "getViewFilterGroups",
+      "args": [
+        "viewId: String"
+      ],
+      "returns": "[ViewFilterGroup!]!"
+    },
+    {
+      "name": "getViewFilterGroup",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewFilterGroup"
+    },
+    {
+      "name": "getViewFilters",
+      "args": [
+        "viewId: String"
+      ],
+      "returns": "[ViewFilter!]!"
+    },
+    {
+      "name": "getViewFilter",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewFilter"
+    },
+    {
+      "name": "getViewGroups",
+      "args": [
+        "viewId: String"
+      ],
+      "returns": "[ViewGroup!]!"
+    },
+    {
+      "name": "getViewGroup",
+      "args": [
+        "id: String!"
+      ],
+      "returns": "ViewGroup"
+    }
+  ],
+  "types": {
+    "ViewFieldRelationScopeFilter": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand!"
+        },
+        {
+          "name": "value",
+          "type": "JSON!"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String"
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "filterGroupId",
+          "type": "UUID"
+        }
+      ]
+    },
+    "ViewFilterOperand": {
+      "kind": "ENUM",
+      "values": [
+        "IS",
+        "IS_NOT_NULL",
+        "IS_NOT",
+        "LESS_THAN_OR_EQUAL",
+        "GREATER_THAN_OR_EQUAL",
+        "IS_BEFORE",
+        "IS_AFTER",
+        "IS_BETWEEN",
+        "CONTAINS",
+        "DOES_NOT_CONTAIN",
+        "IS_EMPTY",
+        "IS_NOT_EMPTY",
+        "IS_RELATIVE",
+        "IS_IN_PAST",
+        "IS_IN_FUTURE",
+        "IS_TODAY",
+        "VECTOR_SEARCH"
+      ]
+    },
+    "ViewFieldRelationScopeFilterGroup": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "parentFilterGroupId",
+          "type": "UUID"
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator!"
+        }
+      ]
+    },
+    "ViewFilterGroupLogicalOperator": {
+      "kind": "ENUM",
+      "values": [
+        "AND",
+        "OR",
+        "NOT"
+      ]
+    },
+    "ViewFieldRelationScopeSort": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "direction",
+          "type": "ViewSortDirection!"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String"
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID"
+        }
+      ]
+    },
+    "ViewSortDirection": {
+      "kind": "ENUM",
+      "values": [
+        "ASC",
+        "DESC"
+      ]
+    },
+    "ViewFieldRelationScope": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "filters",
+          "type": "[ViewFieldRelationScopeFilter!]!"
+        },
+        {
+          "name": "filterGroups",
+          "type": "[ViewFieldRelationScopeFilterGroup!]!"
+        },
+        {
+          "name": "sorts",
+          "type": "[ViewFieldRelationScopeSort!]!"
+        },
+        {
+          "name": "limit",
+          "type": "Int"
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations"
+        }
+      ]
+    },
+    "ViewField": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "universalIdentifier",
+          "type": "UUID!"
+        },
+        {
+          "name": "applicationId",
+          "type": "UUID!"
+        },
+        {
+          "name": "isSystemSideEffect",
+          "type": "Boolean!"
+        },
+        {
+          "name": "isCanonical",
+          "type": "Boolean!"
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean!"
+        },
+        {
+          "name": "size",
+          "type": "Float!"
+        },
+        {
+          "name": "position",
+          "type": "Float!"
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "viewFieldGroupId",
+          "type": "UUID"
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "relationScope",
+          "type": "ViewFieldRelationScope"
+        },
+        {
+          "name": "label",
+          "type": "String"
+        },
+        {
+          "name": "conditionalAvailability",
+          "type": "JSON"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "isActive",
+          "type": "Boolean!"
+        }
+      ]
+    },
+    "ViewFilterGroup": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "parentViewFilterGroupId",
+          "type": "UUID"
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator!"
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        }
+      ]
+    },
+    "ViewFilter": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand!"
+        },
+        {
+          "name": "value",
+          "type": "JSON!"
+        },
+        {
+          "name": "viewFilterGroupId",
+          "type": "UUID"
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String"
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        }
+      ]
+    },
+    "ViewGroup": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean!"
+        },
+        {
+          "name": "fieldValue",
+          "type": "String!"
+        },
+        {
+          "name": "position",
+          "type": "Float!"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        }
+      ]
+    },
+    "ViewSort": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "direction",
+          "type": "ViewSortDirection!"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String"
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        }
+      ]
+    },
+    "ViewFieldGroup": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "name",
+          "type": "String!"
+        },
+        {
+          "name": "position",
+          "type": "Float!"
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean!"
+        },
+        {
+          "name": "isCollapsedByDefault",
+          "type": "Boolean!"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "isActive",
+          "type": "Boolean!"
+        },
+        {
+          "name": "viewFields",
+          "type": "[ViewField!]!"
+        }
+      ]
+    },
+    "View": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "universalIdentifier",
+          "type": "UUID!"
+        },
+        {
+          "name": "applicationId",
+          "type": "UUID!"
+        },
+        {
+          "name": "isSystemSideEffect",
+          "type": "Boolean!"
+        },
+        {
+          "name": "name",
+          "type": "String!"
+        },
+        {
+          "name": "objectMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "type",
+          "type": "ViewType!"
+        },
+        {
+          "name": "key",
+          "type": "ViewKey"
+        },
+        {
+          "name": "icon",
+          "type": "String!"
+        },
+        {
+          "name": "position",
+          "type": "Float!"
+        },
+        {
+          "name": "isCompact",
+          "type": "Boolean!"
+        },
+        {
+          "name": "kanbanAggregateOperation",
+          "type": "AggregateOperations"
+        },
+        {
+          "name": "kanbanAggregateOperationFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "mainGroupByFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "shouldHideEmptyGroups",
+          "type": "Boolean!"
+        },
+        {
+          "name": "shouldDisplayGroupsAsTabs",
+          "type": "Boolean"
+        },
+        {
+          "name": "kanbanColumnWidth",
+          "type": "Int"
+        },
+        {
+          "name": "groupLoadLimit",
+          "type": "Int"
+        },
+        {
+          "name": "calendarFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "calendarEndFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "listPinnedFieldMetadataId",
+          "type": "UUID"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID!"
+        },
+        {
+          "name": "anyFieldFilterValue",
+          "type": "String"
+        },
+        {
+          "name": "presetFilter",
+          "type": "ViewPresetFilter"
+        },
+        {
+          "name": "calendarLayout",
+          "type": "ViewCalendarLayout"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime!"
+        },
+        {
+          "name": "viewFields",
+          "type": "[ViewField!]!"
+        },
+        {
+          "name": "viewFilters",
+          "type": "[ViewFilter!]!"
+        },
+        {
+          "name": "viewFilterGroups",
+          "type": "[ViewFilterGroup!]!"
+        },
+        {
+          "name": "viewSorts",
+          "type": "[ViewSort!]!"
+        },
+        {
+          "name": "viewGroups",
+          "type": "[ViewGroup!]!"
+        },
+        {
+          "name": "viewFieldGroups",
+          "type": "[ViewFieldGroup!]!"
+        },
+        {
+          "name": "isPrivate",
+          "type": "Boolean!"
+        },
+        {
+          "name": "createdByUserWorkspaceId",
+          "type": "UUID"
+        },
+        {
+          "name": "isActive",
+          "type": "Boolean!"
+        }
+      ]
+    },
+    "ViewType": {
+      "kind": "ENUM",
+      "values": [
+        "TABLE",
+        "KANBAN",
+        "CALENDAR",
+        "LIST",
+        "FIELDS_WIDGET",
+        "TABLE_WIDGET",
+        "KANBAN_WIDGET",
+        "LIST_WIDGET",
+        "CALENDAR_WIDGET"
+      ]
+    },
+    "ViewKey": {
+      "kind": "ENUM",
+      "values": [
+        "INDEX"
+      ]
+    },
+    "ViewOpenRecordIn": {
+      "kind": "ENUM",
+      "values": [
+        "SIDE_PANEL",
+        "RECORD_PAGE"
+      ]
+    },
+    "ViewPresetFilter": {
+      "kind": "ENUM",
+      "values": [
+        "INBOX_OPEN",
+        "INBOX_SNOOZED",
+        "INBOX_DONE",
+        "INBOX_MENTIONS",
+        "INBOX_CHANNEL_OPEN",
+        "INBOX_CHANNEL_SNOOZED",
+        "INBOX_CHANNEL_DONE"
+      ]
+    },
+    "ViewCalendarLayout": {
+      "kind": "ENUM",
+      "values": [
+        "DAY",
+        "WEEK",
+        "MONTH"
+      ]
+    },
+    "ViewConfiguration": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "configurationType",
+          "type": "WidgetConfigurationType!"
+        }
+      ]
+    },
+    "MetadataEvent": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "type",
+          "type": "MetadataEventAction!"
+        },
+        {
+          "name": "metadataName",
+          "type": "String!"
+        },
+        {
+          "name": "recordId",
+          "type": "String!"
+        },
+        {
+          "name": "properties",
+          "type": "ObjectRecordEventProperties!"
+        },
+        {
+          "name": "updatedCollectionHash",
+          "type": "String"
+        }
+      ]
+    },
+    "MetadataEventAction": {
+      "kind": "ENUM",
+      "values": [
+        "CREATED",
+        "UPDATED",
+        "DELETED"
+      ]
+    },
+    "EventSubscription": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "eventStreamId",
+          "type": "String!"
+        },
+        {
+          "name": "objectRecordEventsWithQueryIds",
+          "type": "[ObjectRecordEventWithQueryIds!]!"
+        },
+        {
+          "name": "metadataEvents",
+          "type": "[MetadataEvent!]!"
+        },
+        {
+          "name": "queueJobEvents",
+          "type": "[JobStatus!]!"
+        }
+      ]
+    },
+    "CollectionHash": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "collectionName",
+          "type": "AllMetadataName!"
+        },
+        {
+          "name": "hash",
+          "type": "String!"
+        }
+      ]
+    },
+    "MinimalView": {
+      "kind": "OBJECT",
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "universalIdentifier",
+          "type": "UUID!"
+        },
+        {
+          "name": "name",
+          "type": "String!"
+        },
+        {
+          "name": "icon",
+          "type": "String!"
+        },
+        {
+          "name": "type",
+          "type": "ViewType!"
+        },
+        {
+          "name": "key",
+          "type": "ViewKey"
+        },
+        {
+          "name": "objectMetadataId",
+          "type": "UUID!"
+        },
+        {
+          "name": "position",
+          "type": "Float!"
+        },
+        {
+          "name": "isPrivate",
+          "type": "Boolean!"
+        },
+        {
+          "name": "isActive",
+          "type": "Boolean!"
+        }
+      ]
+    },
+    "AddQuerySubscriptionInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "eventStreamId",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "queryId",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "operationSignature",
+          "type": "JSON!",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "objectMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "type",
+          "type": "ViewType",
+          "default": "TABLE"
+        },
+        {
+          "name": "key",
+          "type": "ViewKey",
+          "default": null
+        },
+        {
+          "name": "icon",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": "0"
+        },
+        {
+          "name": "isCompact",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "shouldHideEmptyGroups",
+          "type": "Boolean",
+          "default": "false"
+        },
+        {
+          "name": "shouldDisplayGroupsAsTabs",
+          "type": "Boolean",
+          "default": "false"
+        },
+        {
+          "name": "kanbanColumnWidth",
+          "type": "Int",
+          "default": null
+        },
+        {
+          "name": "groupLoadLimit",
+          "type": "Int",
+          "default": "8"
+        },
+        {
+          "name": "openRecordIn",
+          "type": "ViewOpenRecordIn",
+          "default": "SIDE_PANEL"
+        },
+        {
+          "name": "kanbanAggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        },
+        {
+          "name": "kanbanAggregateOperationFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "anyFieldFilterValue",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "presetFilter",
+          "type": "ViewPresetFilter",
+          "default": null
+        },
+        {
+          "name": "calendarLayout",
+          "type": "ViewCalendarLayout",
+          "default": null
+        },
+        {
+          "name": "calendarFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "calendarEndFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "listPinnedFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "mainGroupByFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "isPrivate",
+          "type": "Boolean",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "type",
+          "type": "ViewType",
+          "default": null
+        },
+        {
+          "name": "icon",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "isCompact",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "openRecordIn",
+          "type": "ViewOpenRecordIn",
+          "default": null
+        },
+        {
+          "name": "kanbanAggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        },
+        {
+          "name": "kanbanAggregateOperationFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "anyFieldFilterValue",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "calendarLayout",
+          "type": "ViewCalendarLayout",
+          "default": null
+        },
+        {
+          "name": "calendarFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "calendarEndFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "listPinnedFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "isPrivate",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "mainGroupByFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "shouldHideEmptyGroups",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "shouldDisplayGroupsAsTabs",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "kanbanColumnWidth",
+          "type": "Int",
+          "default": null
+        },
+        {
+          "name": "groupLoadLimit",
+          "type": "Int",
+          "default": null
+        },
+        {
+          "name": "translations",
+          "type": "[MetadataTranslationOverrideInput!]",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "widgetId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "view",
+          "type": "UpsertViewWidgetViewSettingsInput",
+          "default": null
+        },
+        {
+          "name": "viewFields",
+          "type": "[UpsertViewWidgetViewFieldInput!]",
+          "default": null
+        },
+        {
+          "name": "viewFilters",
+          "type": "[UpsertViewWidgetViewFilterInput!]",
+          "default": null
+        },
+        {
+          "name": "viewFilterGroups",
+          "type": "[UpsertViewWidgetViewFilterGroupInput!]",
+          "default": null
+        },
+        {
+          "name": "viewSorts",
+          "type": "[UpsertViewWidgetViewSortInput!]",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetViewSettingsInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "type",
+          "type": "ViewType",
+          "default": null
+        },
+        {
+          "name": "mainGroupByFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "shouldHideEmptyGroups",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "openRecordIn",
+          "type": "ViewOpenRecordIn",
+          "default": null
+        },
+        {
+          "name": "kanbanAggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        },
+        {
+          "name": "kanbanAggregateOperationFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "kanbanColumnWidth",
+          "type": "Int",
+          "default": null
+        },
+        {
+          "name": "calendarLayout",
+          "type": "ViewCalendarLayout",
+          "default": null
+        },
+        {
+          "name": "calendarFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "calendarEndFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetViewFieldInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "viewFieldId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean!",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float!",
+          "default": null
+        },
+        {
+          "name": "size",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetViewFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand",
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "JSON!",
+          "default": null
+        },
+        {
+          "name": "viewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetViewFilterGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "parentViewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator",
+          "default": "AND"
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        }
+      ]
+    },
+    "UpsertViewWidgetViewSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "direction",
+          "type": "ViewSortDirection",
+          "default": "ASC"
+        }
+      ]
+    },
+    "UpdateViewFieldInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "update",
+          "type": "UpdateViewFieldInputUpdates!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFieldInputUpdates": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "size",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        },
+        {
+          "name": "viewFieldGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "relationScope",
+          "type": "ViewFieldRelationScopeInput",
+          "default": null
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "conditionalAvailability",
+          "type": "JSON",
+          "default": null
+        }
+      ]
+    },
+    "ViewFieldRelationScopeInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "filters",
+          "type": "[ViewFieldRelationScopeFilterInput!]!",
+          "default": "[]"
+        },
+        {
+          "name": "filterGroups",
+          "type": "[ViewFieldRelationScopeFilterGroupInput!]!",
+          "default": "[]"
+        },
+        {
+          "name": "sorts",
+          "type": "[ViewFieldRelationScopeSortInput!]!",
+          "default": "[]"
+        },
+        {
+          "name": "limit",
+          "type": "Int",
+          "default": null
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        }
+      ]
+    },
+    "ViewFieldRelationScopeFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand!",
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "JSON!",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "filterGroupId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "ViewFieldRelationScopeFilterGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "parentFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator!",
+          "default": null
+        }
+      ]
+    },
+    "ViewFieldRelationScopeSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "direction",
+          "type": "ViewSortDirection!",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewFieldInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": "true"
+        },
+        {
+          "name": "isCanonical",
+          "type": "Boolean",
+          "default": "true"
+        },
+        {
+          "name": "size",
+          "type": "Float",
+          "default": "0"
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": "0"
+        },
+        {
+          "name": "aggregateOperation",
+          "type": "AggregateOperations",
+          "default": null
+        },
+        {
+          "name": "viewFieldGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "relationScope",
+          "type": "ViewFieldRelationScopeInput",
+          "default": null
+        },
+        {
+          "name": "label",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "conditionalAvailability",
+          "type": "JSON",
+          "default": null
+        }
+      ]
+    },
+    "DeleteViewFieldInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "DestroyViewFieldInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFieldGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "update",
+          "type": "UpdateViewFieldGroupInputUpdates!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFieldGroupInputUpdates": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "name",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "isCollapsedByDefault",
+          "type": "Boolean",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewFieldGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": "0"
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": "true"
+        },
+        {
+          "name": "isCollapsedByDefault",
+          "type": "Boolean",
+          "default": "false"
+        }
+      ]
+    },
+    "DeleteViewFieldGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "DestroyViewFieldGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "direction",
+          "type": "ViewSortDirection",
+          "default": "ASC"
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "update",
+          "type": "UpdateViewSortInputUpdates!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewSortInputUpdates": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "direction",
+          "type": "ViewSortDirection",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "DeleteViewSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "DestroyViewSortInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewFilterGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "parentViewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator",
+          "default": "AND"
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFilterGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "parentViewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "logicalOperator",
+          "type": "ViewFilterGroupLogicalOperator",
+          "default": "AND"
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand",
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "JSON!",
+          "default": null
+        },
+        {
+          "name": "viewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "update",
+          "type": "UpdateViewFilterInputUpdates!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewFilterInputUpdates": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "operand",
+          "type": "ViewFilterOperand",
+          "default": null
+        },
+        {
+          "name": "value",
+          "type": "JSON",
+          "default": null
+        },
+        {
+          "name": "viewFilterGroupId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "positionInViewFilterGroup",
+          "type": "Float",
+          "default": null
+        },
+        {
+          "name": "subFieldName",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "relationTargetFieldMetadataId",
+          "type": "UUID",
+          "default": null
+        }
+      ]
+    },
+    "DeleteViewFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "DestroyViewFilterInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "CreateViewGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": "true"
+        },
+        {
+          "name": "fieldValue",
+          "type": "String!",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": "0"
+        },
+        {
+          "name": "viewId",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        },
+        {
+          "name": "update",
+          "type": "UpdateViewGroupInputUpdates!",
+          "default": null
+        }
+      ]
+    },
+    "UpdateViewGroupInputUpdates": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "fieldMetadataId",
+          "type": "UUID",
+          "default": null
+        },
+        {
+          "name": "isVisible",
+          "type": "Boolean",
+          "default": null
+        },
+        {
+          "name": "fieldValue",
+          "type": "String",
+          "default": null
+        },
+        {
+          "name": "position",
+          "type": "Float",
+          "default": null
+        }
+      ]
+    },
+    "DeleteViewGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "DestroyViewGroupInput": {
+      "kind": "INPUT_OBJECT",
+      "inputFields": [
+        {
+          "name": "id",
+          "type": "UUID!",
+          "default": null
+        }
+      ]
+    },
+    "AggregateOperations": {
+      "kind": "ENUM",
+      "values": [
+        "MIN",
+        "MAX",
+        "AVG",
+        "SUM",
+        "COUNT",
+        "COUNT_UNIQUE_VALUES",
+        "COUNT_EMPTY",
+        "COUNT_NOT_EMPTY",
+        "COUNT_TRUE",
+        "COUNT_FALSE",
+        "PERCENTAGE_EMPTY",
+        "PERCENTAGE_NOT_EMPTY"
+      ]
+    }
+  },
+  "totals": {
+    "mutationsOfServer": 307,
+    "queriesOfServer": 172
+  }
+}

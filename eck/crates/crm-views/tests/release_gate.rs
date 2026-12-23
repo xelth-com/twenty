@@ -1,5 +1,5 @@
-//! The view rows are v2.74.0's (WP-071 stage 2a). The rule's recordings are v2.59.3's, so a write to these rows is refused by name
-//! until stage 6 records the writes of v2.74.0; the rows themselves are the shape the schema of v2.74.0 gives.
+//! The view rows are the shape the schema of v2.74.0 gives, and the rule's recordings are of the same release. With recordings of
+//! another release every write is refused by name.
 
 use crm_views::rows::{Kind, Row, ROWS_RELEASE};
 use crm_views::{
@@ -130,12 +130,19 @@ fn the_children_have_the_keys_of_v2_74_0() {
 
 #[test]
 fn every_write_is_refused_by_name_while_the_rule_was_recorded_on_another_release() {
-    let rules = Rules::embedded();
-    assert_ne!(
-        rules.string("reference").as_deref(),
-        Some(format!("Twenty {ROWS_RELEASE}").as_str()),
-        "the data file is of another release (when it is derived again from v2.74.0's recordings this test is the one to change)"
+    let release = format!("Twenty {ROWS_RELEASE}");
+    assert_eq!(
+        Rules::embedded().string("reference"),
+        Some(release.clone()),
+        "the data file is of the release of the rows"
     );
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../compat/view-rules.json"
+    ))
+    .expect("the data file");
+    let rules = &Rules::from_json(&text.replacen(&release, "Twenty v2.59.3", 1))
+        .expect("the data file with another release");
     let caller = Caller {
         kind: CallerKind::User,
         user_workspace_id: Some("33333333-3333-4333-8333-333333333333".into()),

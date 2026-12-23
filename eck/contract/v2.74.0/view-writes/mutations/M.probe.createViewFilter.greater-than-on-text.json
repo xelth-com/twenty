@@ -1,0 +1,64 @@
+{
+  "case": "M.probe.createViewFilter.greater-than-on-text",
+  "caller": "admin (Admin)",
+  "title": "GREATER_THAN_OR_EQUAL on a text field",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "value": "3",
+        "operand": "GREATER_THAN_OR_EQUAL",
+        "subFieldName": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilter": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_DATA",
+                      "message": "Operand \"GREATER_THAN_OR_EQUAL\" is not supported on field type \"TEXT\". Supported operands: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY.",
+                      "userFriendlyMessage": "Filter operand is not supported for this field type"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "515f9c64-de15-4844-a990-90aee294f7ff"
+                  },
+                  "metadataName": "viewFilter",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilter": 1
+            },
+            "userFriendlyMessage": "Filter operand is not supported for this field type",
+            "message": "Validation failed for 1 viewFilter"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

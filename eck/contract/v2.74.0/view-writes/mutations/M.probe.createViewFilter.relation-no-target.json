@@ -1,0 +1,64 @@
+{
+  "case": "M.probe.createViewFilter.relation-no-target",
+  "caller": "admin (Admin)",
+  "title": "a filter on a relation with a value that is not a record selection",
+  "tags": [
+    "CreateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "value": "plain text",
+        "operand": "IS",
+        "subFieldName": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilter": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_DATA",
+                      "message": "Value \"plain text\" is not valid for operand \"IS\" on field type \"RELATION\". Must be a valid UUID or a variable with {{ }} syntax",
+                      "userFriendlyMessage": "Filter value is not valid for this operand"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "0255ac16-6f32-47df-8250-40ae984c6c6b"
+                  },
+                  "metadataName": "viewFilter",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilter": 1
+            },
+            "userFriendlyMessage": "Filter value is not valid for this operand",
+            "message": "Validation failed for 1 viewFilter"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

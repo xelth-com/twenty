@@ -1,0 +1,36 @@
+{
+  "case": "M.probe.destroyViewSort.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "destroyViewSort of an id no sort has",
+  "tags": [
+    "DestroyViewSort",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewSort",
+    "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) {\n  destroyViewSort(input: $input)\n}",
+    "variables": {
+      "input": {
+        "id": "99ebafb0-a4e8-45c9-877f-45226edb54a5"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View sort not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

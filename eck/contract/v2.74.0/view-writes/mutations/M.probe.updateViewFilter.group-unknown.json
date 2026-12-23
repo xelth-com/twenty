@@ -1,0 +1,40 @@
+{
+  "case": "M.probe.updateViewFilter.group-unknown",
+  "caller": "admin (Admin)",
+  "title": "viewFilterGroupId that does not exist",
+  "tags": [
+    "UpdateViewFilter",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "4449647f-99cd-44a6-b6e4-7a2aed055ac3",
+        "update": {
+          "viewFilterGroupId": "98334e52-30ee-497e-985f-64861c0c7224"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find viewFilterGroup for given viewFilterGroupId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

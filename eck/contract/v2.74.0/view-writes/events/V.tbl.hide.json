@@ -1,0 +1,51 @@
+{
+  "case": "V.tbl.hide",
+  "caller": "admin (Admin)",
+  "title": "hide a column",
+  "tags": [
+    "UpdateViewField",
+    "events",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "c48cbd5d-0a18-4374-bfa7-b3f0467e8bfd",
+        "update": {
+          "isVisible": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "c48cbd5d-0a18-4374-bfa7-b3f0467e8bfd",
+          "fieldMetadataId": "e74b57ec-1f73-4ce0-81d5-c8bf4526906f",
+          "viewId": "01b10769-39b2-4401-8cf3-739425e8cff1",
+          "isVisible": false,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 1,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:52:57.320Z",
+          "updatedAt": "2026-12-23T12:53:05.209Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

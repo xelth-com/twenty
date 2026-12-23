@@ -1,0 +1,28 @@
+{
+  "case": "W.demo.admin-workspace.destroy",
+  "caller": "demo (Object-restricted)",
+  "title": "demo destroys it",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "f24b9195-39df-4235-bd65-d7eb6ee2be45"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

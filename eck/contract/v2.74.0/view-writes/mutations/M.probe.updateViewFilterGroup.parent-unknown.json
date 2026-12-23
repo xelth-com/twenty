@@ -1,0 +1,38 @@
+{
+  "case": "M.probe.updateViewFilterGroup.parent-unknown",
+  "caller": "admin (Admin)",
+  "title": "a parent group that does not exist",
+  "tags": [
+    "UpdateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilterGroup",
+    "query": "mutation UpdateViewFilterGroup($id: String!, $input: UpdateViewFilterGroupInput!) {\n  updateViewFilterGroup(id: $id, input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3",
+      "input": {
+        "parentViewFilterGroupId": "3010717d-397d-4b34-ba0d-28902846cf02"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find viewFilterGroup for given parentViewFilterGroupId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "case": "S.cas.fg.destroy",
+  "caller": "admin (Admin)",
+  "title": "destroyViewFilterGroup of a group that holds two filters",
+  "tags": [
+    "DestroyViewFilterGroup",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilterGroup",
+    "query": "mutation DestroyViewFilterGroup($id: String!) {\n  destroyViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "f1ecbe84-0c3b-4de8-8971-bcd7d0139c22"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewFilterGroup": true
+      }
+    }
+  }
+}

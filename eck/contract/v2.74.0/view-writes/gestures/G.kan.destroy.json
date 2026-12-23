@@ -1,0 +1,27 @@
+{
+  "case": "G.kan.destroy",
+  "caller": "admin (Admin)",
+  "title": "destroy the board",
+  "tags": [
+    "DestroyView",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "6eefafc9-3f94-4737-bce8-9a7f616a5119"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

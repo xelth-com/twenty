@@ -1,0 +1,40 @@
+{
+  "case": "M.probe.updateViewSort.empty-update",
+  "caller": "admin (Admin)",
+  "title": "updateViewSort with an empty update",
+  "tags": [
+    "UpdateViewSort",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewSort",
+    "query": "mutation UpdateViewSort($input: UpdateViewSortInput!) {\n  updateViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "9f648bb0-728a-4997-8769-b3d21cd2b313",
+        "update": {}
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewSort": {
+          "id": "9f648bb0-728a-4997-8769-b3d21cd2b313",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "ASC",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "createdAt": "2026-12-23T12:37:13.551Z",
+          "updatedAt": "2026-12-23T12:37:13.551Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

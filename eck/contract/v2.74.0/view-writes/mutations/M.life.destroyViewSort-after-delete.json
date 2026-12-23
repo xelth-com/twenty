@@ -1,0 +1,29 @@
+{
+  "case": "M.life.destroyViewSort-after-delete",
+  "caller": "admin (Admin)",
+  "title": "destroyViewSort of a soft-deleted sort",
+  "tags": [
+    "DestroyViewSort",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewSort",
+    "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) {\n  destroyViewSort(input: $input)\n}",
+    "variables": {
+      "input": {
+        "id": "01a2a2e8-7378-711f-9f2c-5bf179044881"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewSort": true
+      }
+    }
+  }
+}

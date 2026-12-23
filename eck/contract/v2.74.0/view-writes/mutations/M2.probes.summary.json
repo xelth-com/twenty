@@ -1,0 +1,147 @@
+{
+  "case": "M2.probes.summary",
+  "caller": "admin",
+  "note": "the view-field probes again on a view that did not hold the field (see the comment in the tool), the label-identifier rules, the default operand by field type",
+  "probes": [
+    {
+      "case": "M2.createViewField.size-negative",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewField.size-zero",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewField.position-taken",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewField.position-negative",
+      "doc": "CreateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view fields"
+    },
+    {
+      "case": "M2.createViewField.aggregate-sum-on-links",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewField.aggregate-count-on-relation",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewField.duplicate-id",
+      "doc": "CreateViewField",
+      "outcome": "INTERNAL_SERVER_ERROR/: Migration action 'create' for 'viewField' (universalIdentifier: 3e966f2c-9060-42b7-8603-468db0835d81) failed: "
+    },
+    {
+      "case": "M2.createViewField.invisible",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.label.second-view-label-high",
+      "doc": "CreateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.label.field-below-label",
+      "doc": "CreateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view fields"
+    },
+    {
+      "case": "M2.label.update-hide",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "M2.label.update-move-up",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "M2.label.update-other-below",
+      "doc": "UpdateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.label.update-size",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "M2.updateViewField.size-negative",
+      "doc": "UpdateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.updateViewField.position-null",
+      "doc": "UpdateViewField",
+      "outcome": "INTERNAL_SERVER_ERROR/: Migration action 'update' for 'viewField' (universalIdentifier: 2ac74e2d-0edf-42fe-8613-f99d5539d8f8) failed: "
+    },
+    {
+      "case": "M2.updateViewField.isVisible-null",
+      "doc": "UpdateViewField",
+      "outcome": "INTERNAL_SERVER_ERROR/: Migration action 'update' for 'viewField' (universalIdentifier: 2ac74e2d-0edf-42fe-8613-f99d5539d8f8) failed: "
+    },
+    {
+      "case": "M2.updateViewField.aggregate-sum-on-text",
+      "doc": "UpdateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.updateViewField.aggregate-count-true-on-text",
+      "doc": "UpdateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.updateViewField.aggregate-null-after",
+      "doc": "UpdateViewField",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.updateViewField.group-of-other-view",
+      "doc": "UpdateViewField",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while updating view field"
+    },
+    {
+      "case": "M2.createViewFilter.operand-default.createdAt",
+      "doc": "CreateViewFilter",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewFilter.operand-default.performanceRating",
+      "doc": "CreateViewFilter",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view filter"
+    },
+    {
+      "case": "M2.createViewFilter.operand-default.emails",
+      "doc": "CreateViewFilter",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewFilter.operand-default.workPreference",
+      "doc": "CreateViewFilter",
+      "outcome": "METADATA_VALIDATION_FAILED/: Multiple validation errors occurred while creating view filter"
+    },
+    {
+      "case": "M2.createViewFilter.operand-default.name",
+      "doc": "CreateViewFilter",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewFilter.name-without-subfield",
+      "doc": "CreateViewFilter",
+      "outcome": "ok"
+    },
+    {
+      "case": "M2.createViewFilter.workspace-member-variable",
+      "doc": "CreateViewFilter",
+      "outcome": "ok"
+    }
+  ]
+}

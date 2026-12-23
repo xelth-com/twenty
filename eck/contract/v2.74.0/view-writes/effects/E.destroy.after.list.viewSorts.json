@@ -1,0 +1,28 @@
+{
+  "case": "E.destroy.after.list.viewSorts",
+  "caller": "admin (Admin)",
+  "title": "viewSorts of the destroyed view, listed by viewId",
+  "tags": [
+    "GetViewSorts",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewSorts",
+    "query": "query GetViewSorts($viewId: String) {\n  getViewSorts(viewId: $viewId) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "c0bbd515-eeb1-49e8-984c-f157e90aa2eb"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewSorts": []
+      }
+    }
+  }
+}

@@ -27,7 +27,7 @@ use crm_views::rows::Row;
 use crm_views::Rules;
 use serde_json::Value;
 
-const REC: &str = "contract/v2.59.3/view-writes";
+const REC: &str = "contract/v2.74.0/view-writes";
 
 fn is_uuid(s: &str) -> bool {
     s.len() == 36
@@ -511,20 +511,20 @@ fn run_part(
                 };
                 for c in changed.as_array().into_iter().flatten() {
                     let slot = c["slot"].as_str().unwrap_or_default();
-                    if slot != "01.FindMinimalMetadata" && slot != "03.FindAllViews.c2fbc5" {
+                    if slot != "02.FindMinimalMetadata" && slot != "views.FindManyViews" {
                         tally.other_slots.insert(slot.to_string());
                     }
                 }
                 for (name, slot, a, b) in [
                     (
                         "FindAllViews against the last full read",
-                        "03.FindAllViews.c2fbc5",
+                        "views.FindManyViews",
                         &last_full.0,
                         &all,
                     ),
                     (
                         "FindMinimalMetadata against the last full read",
-                        "01.FindMinimalMetadata",
+                        "02.FindMinimalMetadata",
                         &last_full.1,
                         &minimal,
                     ),
@@ -620,7 +620,6 @@ fn run_all(skip: Option<&str>, say: bool) -> Tally {
 }
 
 #[test]
-#[ignore = "applies the view-write chains recorded on v2.59.3 to a state of v2.59.3 rows: the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
     let total = run_all(None, true);
     println!(
@@ -674,7 +673,7 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
             total.diverged.len(),
             total.checkpoints
         ),
-        (338, 201, 160, 41, 70)
+        (332, 197, 161, 36, 71)
     );
     println!(
         "applied writes in a window whose hashes were compared: {}, whose reads were compared: {}",
@@ -682,15 +681,15 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
     );
     assert_eq!(
         (total.writes_hash_covered, total.writes_reads_covered),
-        (70, 36)
+        (71, 37)
     );
     let n = |k: &str| total.checks.get(k).copied().unwrap_or_default();
-    assert_eq!(n("hashes moved"), (62, 62));
-    assert_eq!(n("views of the run in FindMinimalMetadata"), (64, 64));
-    assert_eq!(n("FindAllViews against the last full read"), (12, 12));
+    assert_eq!(n("hashes moved"), (63, 63));
+    assert_eq!(n("views of the run in FindMinimalMetadata"), (65, 65));
+    assert_eq!(n("FindAllViews against the last full read"), (13, 13));
     assert_eq!(
         n("FindMinimalMetadata against the last full read"),
-        (12, 12)
+        (13, 13)
     );
 }
 

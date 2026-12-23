@@ -1,0 +1,65 @@
+{
+  "case": "M.life.createManyViewFieldGroups",
+  "caller": "admin (Admin)",
+  "title": "createManyViewFieldGroups",
+  "tags": [
+    "CreateManyViewFieldGroups",
+    "life"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFieldGroups",
+    "query": "mutation CreateManyViewFieldGroups($inputs: [CreateViewFieldGroupInput!]!) {\n  createManyViewFieldGroups(inputs: $inputs) {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  isCollapsedByDefault\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "name": "eck-g2",
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "position": 2
+        },
+        {
+          "name": "eck-g3",
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "position": 3
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFieldGroups": [
+          {
+            "id": "01a2a2e8-a3ad-756f-b9d0-c9f113c20e04",
+            "name": "eck-g2",
+            "position": 2,
+            "isVisible": true,
+            "isCollapsedByDefault": false,
+            "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+            "isActive": true,
+            "createdAt": "2026-12-23T12:38:04.973Z",
+            "updatedAt": "2026-12-23T12:38:04.973Z",
+            "viewFields": [],
+            "__typename": "ViewFieldGroup"
+          },
+          {
+            "id": "01a2a2e8-a3ad-756f-b9d0-cf5230137406",
+            "name": "eck-g3",
+            "position": 3,
+            "isVisible": true,
+            "isCollapsedByDefault": false,
+            "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+            "isActive": true,
+            "createdAt": "2026-12-23T12:38:04.973Z",
+            "updatedAt": "2026-12-23T12:38:04.973Z",
+            "viewFields": [],
+            "__typename": "ViewFieldGroup"
+          }
+        ]
+      }
+    }
+  }
+}

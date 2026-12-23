@@ -1,0 +1,61 @@
+{
+  "case": "M.probe.updateViewFilterGroup.parent-is-self",
+  "caller": "admin (Admin)",
+  "title": "a group made its own parent",
+  "tags": [
+    "UpdateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilterGroup",
+    "query": "mutation UpdateViewFilterGroup($id: String!, $input: UpdateViewFilterGroupInput!) {\n  updateViewFilterGroup(id: $id, input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3",
+      "input": {
+        "parentViewFilterGroupId": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view filter group",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilterGroup": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "CIRCULAR_DEPENDENCY",
+                      "message": "View filter group cannot be its own parent",
+                      "userFriendlyMessage": "View filter group cannot be its own parent"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3"
+                  },
+                  "metadataName": "viewFilterGroup",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilterGroup": 1
+            },
+            "userFriendlyMessage": "View filter group cannot be its own parent",
+            "message": "Validation failed for 1 viewFilterGroup"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

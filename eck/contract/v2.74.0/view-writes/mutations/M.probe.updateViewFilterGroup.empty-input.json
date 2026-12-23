@@ -1,0 +1,35 @@
+{
+  "case": "M.probe.updateViewFilterGroup.empty-input",
+  "caller": "admin (Admin)",
+  "title": "updateViewFilterGroup with an empty input (the default operator AND applies?)",
+  "tags": [
+    "UpdateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilterGroup",
+    "query": "mutation UpdateViewFilterGroup($id: String!, $input: UpdateViewFilterGroupInput!) {\n  updateViewFilterGroup(id: $id, input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3",
+      "input": {}
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilterGroup": {
+          "id": "f2b0dc91-720d-45a8-869b-2fe3865a3ae3",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "AND",
+          "positionInViewFilterGroup": 0,
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

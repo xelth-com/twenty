@@ -1,0 +1,37 @@
+{
+  "case": "E.destroy.after.viewFilters.1",
+  "caller": "admin (Admin)",
+  "title": "viewFilters child read by id after its view was destroyed",
+  "tags": [
+    "GetViewFilter",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilter",
+    "query": "query GetViewFilter($id: String!) {\n  getViewFilter(id: $id) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "46989e88-4ac8-45bb-ba2f-87b773359274"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter (id: 46989e88-4ac8-45bb-ba2f-87b773359274) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewFilter": null
+      }
+    }
+  }
+}

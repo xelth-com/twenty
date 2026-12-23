@@ -1,0 +1,79 @@
+{
+  "case": "M.life.createManyViewFields-no-ids",
+  "caller": "admin (Admin)",
+  "title": "createManyViewFields without ids (the server makes them)",
+  "tags": [
+    "CreateManyViewFields",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "position": 5,
+          "size": 120
+        },
+        {
+          "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "position": 5,
+          "size": 120
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "01a2a2e8-5979-7045-8736-ed5dd6deb29e",
+            "fieldMetadataId": "aa00c55c-22b1-4d11-8f1c-3a0e13b5dafd",
+            "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+            "isVisible": true,
+            "isCanonical": true,
+            "label": null,
+            "relationTargetFieldMetadataId": null,
+            "relationScope": null,
+            "position": 5,
+            "size": 120,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "conditionalAvailability": null,
+            "isActive": true,
+            "createdAt": "2026-12-23T12:37:45.977Z",
+            "updatedAt": "2026-12-23T12:37:45.977Z",
+            "__typename": "ViewField"
+          },
+          {
+            "id": "01a2a2e8-597a-7088-848d-e26c6746a492",
+            "fieldMetadataId": "a53771ad-1946-49c1-9a7c-629a32a47736",
+            "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+            "isVisible": true,
+            "isCanonical": true,
+            "label": null,
+            "relationTargetFieldMetadataId": null,
+            "relationScope": null,
+            "position": 5,
+            "size": 120,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "conditionalAvailability": null,
+            "isActive": true,
+            "createdAt": "2026-12-23T12:37:45.978Z",
+            "updatedAt": "2026-12-23T12:37:45.978Z",
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

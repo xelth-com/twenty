@@ -35,7 +35,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { ECK, CORPUS_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
-import { stateReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
+import { corpusRequests, viewToolReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 import { REC, readJson } from './view-rules-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -50,7 +50,7 @@ const CHECKPOINTS = !flag('no-checkpoints');
 
 const TABLE = readJson(path.join(ECK, 'crates', 'crm-views', 'tests', 'recorded', 'cases.json'));
 const CHAINS = readJson(path.join(ECK, 'crates', 'crm-state', 'tests', 'chains', 'chains.json')).parts;
-const READS = stateReads();
+const READS = viewToolReads(corpusRequests());
 const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
 
 // ---- callers ----------------------------------------------------------------------------------------------------------------------

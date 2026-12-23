@@ -84,6 +84,16 @@ fn is_uuid(s: &str) -> bool {
         })
 }
 
+/// Two texts equal but for one id the rule made, `(made, recorded)`: "viewField <id> not found".
+fn id_in_text<'a>(recorded: &'a str, mine: &'a str) -> Option<(&'a str, &'a str)> {
+    let at = mine.find(MADE)?;
+    let (a, b) = (recorded.get(at..at + 36)?, mine.get(at..at + 36)?);
+    (is_uuid(a)
+        && recorded.get(..at) == mine.get(..at)
+        && recorded.get(at + 36..) == mine.get(at + 36..))
+    .then_some((b, a))
+}
+
 fn is_time(s: &str) -> bool {
     s.len() >= 20 && s.as_bytes()[4] == b'-' && s.contains('T')
 }
@@ -174,6 +184,14 @@ pub fn eq(
                 }
             } else if b == NOW && is_time(a) {
                 Ok(())
+            } else if let Some((made, recorded)) = id_in_text(a, b) {
+                if u.bind(recorded, made) {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "{path}: recorded {a:?}, the rule says {b:?}: another id"
+                    ))
+                }
             } else {
                 Err(format!("{path}: recorded {a:?}, the rule says {b:?}"))
             }
@@ -342,7 +360,7 @@ pub fn plural_of(op: &str) -> Option<&'static str> {
 pub fn recording_of(case: &Value) -> Value {
     let file = case["file"].as_str().unwrap_or_default();
     match case["seq"].as_u64() {
-        None => read(eck(&format!("contract/v2.59.3/view-writes/{file}"))),
+        None => read(eck(&format!("contract/v2.74.0/view-writes/{file}"))),
         Some(seq) => {
             let text = std::fs::read_to_string(eck(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
             let line = text

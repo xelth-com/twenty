@@ -1,0 +1,64 @@
+{
+  "case": "M.probe.updateViewSort.direction-null",
+  "caller": "admin (Admin)",
+  "title": "direction null",
+  "tags": [
+    "UpdateViewSort",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewSort",
+    "query": "mutation UpdateViewSort($input: UpdateViewSortInput!) {\n  updateViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "9f648bb0-728a-4997-8769-b3d21cd2b313",
+        "update": {
+          "direction": null
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view sort",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewSort": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_SORT_DATA",
+                      "message": "Correct direction is required",
+                      "userFriendlyMessage": "Correct direction is required"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f3fdbc92-97d4-450b-918d-eec450e75bc8",
+                    "viewUniversalIdentifier": "3934d64c-a0e6-4444-be7f-fe9f17ce55d7"
+                  },
+                  "metadataName": "viewSort",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewSort": 1
+            },
+            "userFriendlyMessage": "Correct direction is required",
+            "message": "Validation failed for 1 viewSort"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

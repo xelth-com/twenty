@@ -242,6 +242,11 @@ const mvf = (key, caseId, metadataName, index, params = {}) => {
 };
 mvf('view.kanban-needs-group-by', 'M.probe.createView.kanban-no-groupby', 'view', 0);
 mvf('view.kanban-group-by-type', 'M.probe.createView.kanban-groupby-text', 'view', 0);
+mvf('view.group-by-other-object', 'M.probe.updateView.groupby-other-object', 'view', 0);
+mvf('view-field.group-of-other-view', 'M2.updateViewField.group-of-other-view', 'viewField', 0);
+mvf('view-filter.other-object-field', 'M.probe.createViewFilter.other-object-field', 'viewFilter', 0);
+mvf('view-filter.group-of-other-view', 'M.probe.createViewFilter.group-of-other-view', 'viewFilter', 0);
+mvf('view-filter-group.parent-of-other-view', 'M.probe.createViewFilterGroup.parent-in-other-view', 'viewFilterGroup', 0);
 mvf('view-group.view-not-found', 'M.probe.createView.kanban-groupby-text', 'viewGroup', 0);
 mvf('view.index-reserved', 'M.probe.createView.second-index', 'view', 0);
 mvf('view.index-exists', 'M.probe.createView.second-index', 'view', 1);
@@ -258,6 +263,12 @@ mvf('view-filter.value-invalid', 'M.probe.createViewFilter.is-on-date-with-text'
 mvf('view-filter-group.own-parent', 'M.probe.updateViewFilterGroup.parent-is-self', 'viewFilterGroup', 0);
 // "Operand "X" is not supported on field type "Y". Supported operands: A, B." and the value messages: the pieces after the type
 const headlines = {};
+const PRIVATE_CODE = 'PRIVATABLE_ENTITY_NOT_FOUND';
+const privateSeen = new Set();
+{
+  const { e } = errorOf('W.member.admin-unlisted.rename');
+  mvf('private.not-found', 'W.member.admin-unlisted.rename', 'view', 0, { name: 'view', uid: e.extensions.errors.view[0].flatEntityMinimalInformation.universalIdentifier });
+}
 const fmiKeys = {};
 const summaryOf = {};
 for (const c of cases) {
@@ -268,6 +279,12 @@ for (const c of cases) {
   headlines[c.op] = h;
   for (const [name, list] of Object.entries(e.extensions.errors)) {
     for (const r of list) {
+      if (r.errors.some((x) => x.code === PRIVATE_CODE)) {
+        // the private rows of someone else: an entry of its own shape (no status, the identifier alone)
+        if (r.errors.length !== 1 || Object.keys(r).join() !== 'type,metadataName,errors,flatEntityMinimalInformation' || Object.keys(r.flatEntityMinimalInformation).join() !== 'universalIdentifier') fail(`${c.case}: a private entry of another shape`);
+        privateSeen.add(c.op);
+        continue;
+      }
       const keys = Object.keys(r.flatEntityMinimalInformation);
       if (fmiKeys[name] && JSON.stringify(fmiKeys[name]) !== JSON.stringify(keys)) fail(`${name}: two shapes of flatEntityMinimalInformation`);
       fmiKeys[name] = keys;
@@ -366,7 +383,7 @@ const moves = (...ids) => {
 const hashMoves = {
   'updateView': { when: 'no group-by change, no aggregate', moves: moves('G.view.rename', 'G.view.icon', 'G.view.compact-off', 'G.kan.opt-hide-empty', 'G.kan.opt-column-width', 'G.view.visibility-unlisted') },
   'updateView:aggregate': { when: 'kanbanAggregateOperation or its field in the input', moves: moves('G.kan.opt-aggregate', 'G.kan.opt-aggregate-clear') },
-  'updateView:group-by': { when: 'mainGroupByFieldMetadataId in the input (the groups are made again)', moves: moves('G.kan.groupby-owner', 'G.kan.groupby-null', 'G.kan.to-board') },
+  'updateView:group-by': { when: 'mainGroupByFieldMetadataId in the input (the groups are made again)', moves: moves('G.kan.groupby-owner', 'G.kan.to-board') },
   'updateViewField': { when: 'always', moves: moves('G.field.hide', 'G.field.aggregate-clear', 'G.field.move-drag') },
   'createManyViewFields': { when: 'always (observed live in stage 2b-3: a plain one, five fields and one field, on a view that exists, and the lookup move the same four)', moves: moves('S.cmvf.plain', 'S.cmvf.one', 'G.field.create-lookup') },
   'updateViewSort': { when: 'always', moves: moves('G.sort.update-direction') },
@@ -439,6 +456,21 @@ for (const c of cases) {
   const kind = mutations[lower(op)].kind;
   const rows = [c.variables.input?.update ?? c.variables.input, ...(c.variables.inputs ?? []).map((i) => i.update ?? i)].filter(Boolean);
   for (const r of rows) for (const [k, v] of Object.entries(r)) if (v === null) (nullAccepted[kind] = nullAccepted[kind] ?? new Set()).add(k);
+}
+// the keys of an input that no accepted write of the recordings gives a value: the rule writes none of them (`key` has its own recorded refusal)
+const seenKeys = {};
+for (const c of cases) {
+  const op = SAME[c.op] ?? c.op;
+  if (c.body?.errors || !mutations[lower(op)]) continue;
+  const seen = (seenKeys[mutations[lower(op)].kind] ??= new Set());
+  const rows = [c.variables.input?.update ?? c.variables.input, ...(c.variables.inputs ?? []).map((i) => i.update ?? i)].filter(Boolean);
+  for (const r of rows) for (const [k, v] of Object.entries(r)) if (v !== null) seen.add(k);
+}
+const unseenKeys = {};
+for (const kind of Object.values(KIND)) {
+  const name = kind[0].toUpperCase() + kind.slice(1);
+  const given = [`Create${name}Input`, `Update${name}Input`, `Update${name}InputUpdates`].flatMap((t) => types[t] ?? []).map((k) => k.name);
+  unseenKeys[kind] = [...new Set(given)].filter((k) => !['id', 'update', 'key'].includes(k) && !seenKeys[kind]?.has(k)).sort();
 }
 const nullOut = Object.fromEntries(Object.entries(nullAccepted).map(([k, v]) => [k, [...v].sort()]));
 
@@ -539,6 +571,15 @@ for (const f of fs.readdirSync(path.join(REC, 'events')).filter((x) => /^V\.stre
   }
 }
 
+// a key the event rows still carry and no answer has (v2.74.0: deletedAt), null in every recorded row
+const eventOnly = {};
+for (const [kind, keys] of Object.entries(eventKeyOrder)) {
+  if (!keys.includes('deletedAt') || (graphqlKeys[kind] ?? []).includes('deletedAt')) continue;
+  const rows = eventRows.filter((e) => e.metadataName === kind).flatMap((e) => [e.properties.before, e.properties.after]).filter(Boolean);
+  if (rows.some((r) => r.deletedAt !== null)) fail(`a ${kind} event with a deletedAt that is not null`);
+  eventOnly[kind] = { deletedAt: null };
+}
+
 // ---- the file ------------------------------------------------------------------------------------------------------------------------------
 const file = {
   reference: `Twenty ${CONTRACT_VERSION}`,
@@ -550,12 +591,14 @@ const file = {
   types,
   enums,
   fillins,
-  flat: { keys: flatKeysOut, event_key_order: eventKeyOrder, fillins: flatFillins, not_in_the_import: notInImport },
+  flat: { keys: flatKeysOut, event_key_order: eventKeyOrder, event_only: eventOnly, fillins: flatFillins, not_in_the_import: notInImport },
   limits,
   group_by: { accepted_on_own_object: [...groupBy.accepted].sort(), refused_on_any_object: [...groupBy.refused].sort() },
   relation_lookups_seen: [...relationLookups].sort(),
   relation_entity: relationEntity,
   null_accepted: nullOut,
+  unseen_keys: unseenKeys,
+  private_not_found_seen: [...privateSeen].map(lower).sort(),
   index_views: indexViews,
   view_types_served: ['TABLE', 'KANBAN'],
   visibility_served: ['WORKSPACE'],

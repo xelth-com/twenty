@@ -1,0 +1,27 @@
+{
+  "case": "M.probe.updateManyViewGroups.empty",
+  "caller": "admin (Admin)",
+  "title": "updateManyViewGroups with no inputs",
+  "tags": [
+    "UpdateManyViewGroups",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": []
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateManyViewGroups": []
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "case": "G.filter.create-relation",
+  "caller": "admin (Admin)",
+  "title": "a relation filter (value is a JSON object of record ids)",
+  "tags": [
+    "CreateViewFilter",
+    "filter",
+    "relation"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "c481c9a2-a160-4a96-972b-2fd5fedd64ef",
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+        "value": {
+          "isCurrentWorkspaceMemberSelected": false,
+          "selectedRecordIds": [
+            "85e5aad2-f535-4588-80b1-02da70518064"
+          ]
+        },
+        "operand": "IS",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "c481c9a2-a160-4a96-972b-2fd5fedd64ef",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "operand": "IS",
+          "value": {
+            "selectedRecordIds": [
+              "85e5aad2-f535-4588-80b1-02da70518064"
+            ],
+            "isCurrentWorkspaceMemberSelected": false
+          },
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+          "createdAt": "2026-12-23T12:30:00.643Z",
+          "updatedAt": "2026-12-23T12:30:00.643Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

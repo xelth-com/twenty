@@ -229,8 +229,13 @@ impl Rules {
                         .unwrap_or(Value::Null),
                 );
             }
-            let item = json!({"status": "fail", "errors": inner, "flatEntityMinimalInformation": Value::Object(fmi),
-                "metadataName": e.metadata_name, "type": e.verb});
+            let item = if e.private {
+                json!({"type": e.verb, "metadataName": e.metadata_name, "errors": inner,
+                    "flatEntityMinimalInformation": e.identifiers})
+            } else {
+                json!({"status": "fail", "errors": inner, "flatEntityMinimalInformation": Value::Object(fmi),
+                    "metadataName": e.metadata_name, "type": e.verb})
+            };
             total += 1;
             match by_name.iter_mut().find(|(n, _)| *n == e.metadata_name) {
                 Some((_, l)) => l.push(item),
@@ -272,6 +277,8 @@ pub struct Entry {
     pub verb: &'static str,
     pub errors: Vec<(String, Vec<(&'static str, String)>)>,
     pub identifiers: BTreeMap<String, String>,
+    /// The row is under someone else's private view: such an entry has no status and names the row alone.
+    pub private: bool,
 }
 
 impl Entry {
@@ -281,6 +288,7 @@ impl Entry {
             verb,
             errors: Vec::new(),
             identifiers: BTreeMap::new(),
+            private: false,
         }
     }
 

@@ -21,7 +21,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 import * as L from './perm-lib.mjs';
-import { uuid, stateReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
+import { uuid, viewToolReads, corpusRequests, viewsRead, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : dflt; };
@@ -43,10 +43,10 @@ const D = {
   DestroyView: doc('gestures/G.cmp.destroy.json'),
 };
 const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(REC, 'events', 'V.stream.admin.json'), 'utf8')).subscription;
-const READS = stateReads();
-const FIND_ALL = READS.list.find((r) => r.name === 'FindAllViews');
+const READS = viewToolReads(corpusRequests());
+const FIND_ALL = viewsRead(READS.list);
 const MINMETA = READS.list.find((r) => r.name === 'FindMinimalMetadata');
-const GET_VIEW = 'query GetView($id: String!) { getView(id: $id) { id name deletedAt __typename } }';
+const GET_VIEW = 'query GetView($id: String!) { getView(id: $id) { id name __typename } }';
 
 const KEY = L.keyOf(KEY_FILE);
 L.registerSecret(KEY);

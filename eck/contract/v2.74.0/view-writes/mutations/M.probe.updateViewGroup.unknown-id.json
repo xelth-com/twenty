@@ -1,0 +1,39 @@
+{
+  "case": "M.probe.updateViewGroup.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "updateViewGroup of an id no group has",
+  "tags": [
+    "UpdateViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewGroup",
+    "query": "mutation UpdateViewGroup($input: UpdateViewGroupInput!) {\n  updateViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "e1a239c4-51e9-4132-8b7e-0689dc4bce98",
+        "update": {
+          "isVisible": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View group to update not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

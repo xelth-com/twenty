@@ -1,0 +1,37 @@
+{
+  "case": "E.destroy.after.viewSorts.1",
+  "caller": "admin (Admin)",
+  "title": "viewSorts child read by id after its view was destroyed",
+  "tags": [
+    "GetViewSort",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewSort",
+    "query": "query GetViewSort($id: String!) {\n  getViewSort(id: $id) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "9b2da6ae-747a-4465-a849-bb5c1b52e330"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View sort (id: 9b2da6ae-747a-4465-a849-bb5c1b52e330) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewSort": null
+      }
+    }
+  }
+}

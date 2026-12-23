@@ -41,7 +41,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { ECK, sleep, DEMO_PASSWORD, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
-import { uuid, sha, corpusRequests, corpusFragments, stateReads, buildDocs, diffPaths, collapsePaths } from './view-writes-lib.mjs';
+import { uuid, sha, corpusRequests, corpusFragments, viewToolReads, viewsRead, forRelease, OLD_VIEW_ROWS, buildDocs, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -72,7 +72,7 @@ function finalGate(a, b, minSlot) {
 }
 // `--self-check` runs here, before any target check or output directory (WP-064 stage 4 part C; stage 5 part D: the order)
 if (SELF_CHECK) {
-  const minSlot = stateReads(corpusRequests()).list.find((x) => x.name === 'FindMinimalMetadata').slot;
+  const minSlot = viewToolReads(corpusRequests()).list.find((x) => x.name === 'FindMinimalMetadata').slot;
   // the two fixtures of the review (F10-3) and a control: a reordered objectMetadataItems with a hash change, a duplicated view row
   // with a hash change - neither is "expected"; only the hash change alone is
   const doc = (objects, views, hashes) => ({ sha: JSON.stringify([objects, views, hashes]), body: { data: { minimalMetadata: { objectMetadataItems: objects, views, collectionHashes: hashes.map(([c, h]) => ({ collectionName: c, hash: h })) } } } });
@@ -113,11 +113,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const reqs = corpusRequests();
 const FR = corpusFragments(reqs);
 const D = buildDocs(FR);
-const READS = stateReads(reqs);
+const READS = viewToolReads(reqs);
 const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
-const ALLVIEWS0 = READS.list.find((x) => x.name === 'FindAllViews');
-const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : rd.slot === ALLVIEWS0.slot ? setOfAllViews : null);
-const ALLVIEWS = READS.list.find((x) => x.name === 'FindAllViews');
+const readSets = (rd) => (rd.slot === MINMETA.slot ? setOfMinimal : rd.slot === ALLVIEWS.slot ? setOfAllViews : null);
+const ALLVIEWS = viewsRead(READS.list);
 const SUBSCRIPTION = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'view-writes', 'events', 'V.stream.admin.json'), 'utf8')).subscription;
 
 // ---- the two sides ------------------------------------------------------------------------------------------------------------------
@@ -399,9 +398,10 @@ const ALL_STEPS = [];
  * the hashes that moved, FindMinimalMetadata and FindAllViews, and the frames of the second session. With `full` the 19 start-up reads.
  * Resolves the reference's { r, data, err }.
  */
-const dual = async (id, title, docName, variables, { full = false, read = false } = {}) => {
+const dual = async (id, title, docName, given, { full = false, read = false } = {}) => {
   const doc = D[docName];
   if (!doc) throw new Error(`no document ${docName}`);
+  const variables = forRelease(given);
   guard(id, variables);
   const c = chainOf(curChain);
   c.steps += 1;
@@ -548,7 +548,7 @@ const discover = async () => {
     if (!o) throw new Error(`object ${n} not found`);
     X.obj[n] = { id: o.id, f: Object.fromEntries(o.fieldsList.map((f) => [f.name, f])) };
   }
-  const v = await SIDES.ref.gql(tok(SIDES.ref, 'admin'), 'query SourceViews { getViews { id name objectMetadataId type key visibility viewFields { fieldMetadataId position isVisible isCanonical size aggregateOperation viewFieldGroupId } } }', {}, { route: '/metadata', operationName: 'SourceViews' });
+  const v = await SIDES.ref.gql(tok(SIDES.ref, 'admin'), `query SourceViews { getViews { id name objectMetadataId type key ${OLD_VIEW_ROWS ? 'visibility' : 'isPrivate'} viewFields { fieldMetadataId position isVisible isCanonical size aggregateOperation viewFieldGroupId } } }`, {}, { route: '/metadata', operationName: 'SourceViews' });
   const views = v.body?.data?.getViews ?? [];
   const pick = (obj, pred) => views.find((w) => w.objectMetadataId === X.obj[obj].id && pred(w));
   X.src.person = pick('person', (w) => w.key === 'INDEX' && w.type === 'TABLE')?.viewFields ?? [];

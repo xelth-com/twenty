@@ -1,0 +1,37 @@
+{
+  "case": "E.destroy.after.viewFilterGroups.1",
+  "caller": "admin (Admin)",
+  "title": "viewFilterGroups child read by id after its view was destroyed",
+  "tags": [
+    "GetViewFilterGroup",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilterGroup",
+    "query": "query GetViewFilterGroup($id: String!) {\n  getViewFilterGroup(id: $id) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "9be30b4e-495c-4d22-896e-0021d33b85eb"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View filter group (id: 9be30b4e-495c-4d22-896e-0021d33b85eb) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewFilterGroup": null
+      }
+    }
+  }
+}

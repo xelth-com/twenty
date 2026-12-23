@@ -1,0 +1,64 @@
+{
+  "case": "M.probe.createViewField.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "createViewField with the id of an existing view field",
+  "tags": [
+    "CreateViewField",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "d86267c3-4ac9-439d-bd53-435fddc262eb",
+        "fieldMetadataId": "28bf9b9f-579e-475a-bde4-b64b7e1a67f1",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "View field with same fieldMetadataUniversalIdentifier and viewUniversalIdentifier already exists",
+                      "userFriendlyMessage": "View field already exists"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "d4215813-3e67-43a0-80ec-4c5681fe1de4",
+                    "viewUniversalIdentifier": "3934d64c-a0e6-4444-be7f-fe9f17ce55d7",
+                    "fieldMetadataUniversalIdentifier": "8192be1e-01ae-4531-99f2-32d83203a136"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "View field already exists",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

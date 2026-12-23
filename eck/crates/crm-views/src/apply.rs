@@ -187,13 +187,7 @@ impl Run<'_> {
             return unsupported("view-type", format!("a view of type {}", view.view_type));
         }
         if view.is_private {
-            // someone else's UNLISTED view, written by a caller without the flag: recorded (FORBIDDEN, doc 14 section 5)
-            let own = view.created_by_user_workspace_id.is_some()
-                && view.created_by_user_workspace_id == self.caller.user_workspace_id;
-            if !self.has_flag() && !own {
-                return self.rules.refuse("forbidden.modify-view", &[]);
-            }
-            return unsupported("unlisted", "a write to an UNLISTED view");
+            return unsupported("unlisted", "a write to a private view");
         }
         // fail closed: an object the rule was told nothing about is not one the caller may be shown to read
         match self.meta.objects.get(&view.object_metadata_id) {
@@ -231,6 +225,31 @@ impl Run<'_> {
         Ok(())
     }
 
+    /// A row under someone else's private view is "not found" for every caller, whatever it may do (v2.74.0, W.*.*-unlisted.*).
+    fn guard_private(
+        &mut self,
+        view: &ViewRow,
+        name: &str,
+        verb: &'static str,
+        row_uid: Option<String>,
+    ) -> Res<()> {
+        let own = view.created_by_user_workspace_id.is_some()
+            && view.created_by_user_workspace_id == self.caller.user_workspace_id;
+        if !view.is_private || own || !self.rules.has_in_list("private_not_found_seen", self.op) {
+            return Ok(());
+        }
+        let uid = row_uid.unwrap_or_else(|| self.src.id());
+        let mut entry = Entry::new(name, verb)
+            .identify("universalIdentifier", Some(&uid))
+            .error_with(
+                "private.not-found",
+                vec![("name", name.to_owned()), ("uid", uid.clone())],
+            );
+        entry.private = true;
+        let operation = self.op[..1].to_uppercase() + &self.op[1..];
+        self.rules.validation(&operation, &[entry])
+    }
+
     /// A lookup that failed: the recorded refusal where the probes covered this mutation and argument, `unsupported` otherwise.
     fn relation_missing<T>(&self, arg: &str) -> Res<T> {
         let key = format!("{}/{}", self.op, arg);
@@ -253,6 +272,17 @@ impl Run<'_> {
             ),
             None => self.relation_missing(arg),
         }
+    }
+
+    /// A key of the input whose value no accepted recording carries (a new key of the release) is not written.
+    fn check_seen_keys(&self, kind: Kind, input: &M) -> Res<()> {
+        let list = format!("unseen_keys.{}", kind.name());
+        for (k, v) in input {
+            if !v.is_null() && self.rules.has_in_list(&list, k) {
+                return unsupported("not-observed", format!("{}: {k}", self.op));
+            }
+        }
+        Ok(())
     }
 
     // ---- making and keeping rows --------------------------------------------------------------------------------------------------
@@ -366,7 +396,15 @@ impl Run<'_> {
     /// frames): the order is the entity's, not the order of the row's own struct. A key the table does not know goes last.
     fn flat_for_event(&self, row: &Row) -> Value {
         let v = row.to_value();
-        let Value::Object(m) = v else { return v };
+        let Value::Object(mut m) = v else { return v };
+        if let Some(Value::Object(only)) = self
+            .rules
+            .get(&format!("flat.event_only.{}", row.kind().name()))
+        {
+            for (k, x) in only {
+                m.entry(k.clone()).or_insert_with(|| x.clone());
+            }
+        }
         let Some(order) = self
             .rules
             .get(&format!("flat.event_key_order.{}", row.kind().name()))
@@ -759,7 +797,7 @@ impl Run<'_> {
                 _ => {}
             }
         }
-        Ok(())
+        self.check_seen_keys(Kind::View, input)
     }
 
     /// The refusals of the metadata engine on the view as it would be (kanban needs a valid group-by).
@@ -771,11 +809,20 @@ impl Run<'_> {
         object: &str,
         group_by: Option<&str>,
         group_by_given: bool,
-        type_given: bool,
+        becomes_board: bool,
         view_uid: Option<String>,
     ) -> Res<()> {
         let make = |me: &mut Self| me.view_entry("view", verb, view_uid.clone(), None, None);
         if let (true, Some(f)) = (group_by_given, group_by) {
+            let foreign = self
+                .meta
+                .fields
+                .get(f)
+                .is_some_and(|field| field.object_metadata_id != object);
+            if verb == "update" && foreign {
+                let e = make(self).error("view.group-by-other-object");
+                return self.rules.validation("UpdateView", &[e]);
+            }
             if !self.group_by_valid(object, f)? {
                 if verb == "create" && view_type != "KANBAN" {
                     return unsupported(
@@ -799,8 +846,8 @@ impl Run<'_> {
                 return self.rules.validation(op, &entries);
             }
         }
-        // a board needs a group-by when it is made or its type is sent; taking the group-by away from a board alone is accepted (G.kan.groupby-null)
-        if view_type == "KANBAN" && group_by.is_none() && (verb == "create" || type_given) {
+        // checked when the view is made, becomes a board or its group-by changes (a board that has none and is renamed is let through)
+        if view_type == "KANBAN" && group_by.is_none() && (becomes_board || group_by_given) {
             let e = make(self).error("view.kanban-needs-group-by");
             return self.rules.validation(
                 if verb == "create" {
@@ -902,9 +949,6 @@ impl Run<'_> {
         let id = text(args, "id").unwrap_or_default();
         let mut input = obj(&Value::Object(args.clone()), "input")?.clone();
         input.remove("id"); // the argument wins (doc 14 2.3)
-        if !is_uuid(&id) {
-            return unsupported("reference-database-error", "a view id that is no uuid");
-        }
         let Some(view) = self.cur.view(&id).cloned() else {
             return if self.has_flag() {
                 self.rules.refuse("not-found.view.update", &[])
@@ -912,6 +956,7 @@ impl Run<'_> {
                 unsupported("guest-and-no-view", "")
             };
         };
+        self.guard_private(&view, "view", "update", view.universal_identifier.clone())?;
         // a caller without the flag may not share a view of its own (recorded); every other write to UNLISTED is refused by name
         if view.is_private
             && !self.has_flag()
@@ -959,7 +1004,7 @@ impl Run<'_> {
             &view.object_metadata_id,
             new_group.as_deref(),
             group_key,
-            input.contains_key("type"),
+            new_type == "KANBAN" && view.view_type != "KANBAN",
             view.universal_identifier.clone(),
         )?;
         let Ok(Row::View(mut next)) = patched(&Row::View(view.clone()), &input) else {
@@ -1195,9 +1240,6 @@ impl Run<'_> {
 
     fn destroy_view(&mut self, args: &M) -> Res<Effects> {
         let id = text(args, "id").unwrap_or_default();
-        if !is_uuid(&id) {
-            return unsupported("reference-database-error", "a view id that is no uuid");
-        }
         let Some(view) = self.cur.view(&id).cloned() else {
             return if self.has_flag() {
                 self.rules.refuse("not-found.view.destroy", &[])
@@ -1205,6 +1247,7 @@ impl Run<'_> {
                 unsupported("guest-and-no-view", "")
             };
         };
+        self.guard_private(&view, "view", "delete", view.universal_identifier.clone())?;
         self.guard_write(&view)?;
         if self.cur.pointed_at.contains(&id) {
             return unsupported(
@@ -1291,6 +1334,7 @@ impl Run<'_> {
             let vid = text(input, "viewId").unwrap_or_default();
             let view = self.view_of(&vid, "viewId")?;
             self.guard_write(&view)?;
+            self.check_seen_keys(Kind::ViewField, input)?;
             let fid = text(input, "fieldMetadataId").unwrap_or_default();
             if !self.meta.fields.contains_key(&fid) {
                 return self.relation_missing("fieldMetadataId");
@@ -1301,8 +1345,15 @@ impl Run<'_> {
                 }
             }
             if let Some(g) = text(input, "viewFieldGroupId") {
-                if !self.cur.view_field_groups.iter().any(|x| x.id == g) {
-                    return self.relation_missing("viewFieldGroupId");
+                match self.cur.view_field_groups.iter().find(|x| x.id == g) {
+                    None => return self.relation_missing("viewFieldGroupId"),
+                    Some(group) if group.view_id != vid => {
+                        return unsupported(
+                            "not-observed",
+                            "a new view field in another view's group",
+                        )
+                    }
+                    Some(_) => {}
                 }
             }
             for k in ["isVisible", "isCanonical", "position", "size"] {
@@ -1399,7 +1450,15 @@ impl Run<'_> {
         let Some(view) = self.cur.view(&row.view_id).cloned() else {
             return unsupported("row-shape", "a view field without its view");
         };
+        self.guard_private(
+            &view,
+            "viewField",
+            "update",
+            row.universal_identifier.clone(),
+        )?;
         self.guard_write(&view)?;
+        self.check_seen_keys(Kind::ViewField, &upd)?;
+        let mut foreign_group = false;
         for (k, v) in &upd {
             match k.as_str() {
                 "isVisible" | "size" | "position" if v.is_null() => {
@@ -1410,8 +1469,13 @@ impl Run<'_> {
                 }
                 "viewFieldGroupId" => {
                     if let Some(g) = v.as_str() {
-                        if !self.cur.view_field_groups.iter().any(|x| x.id == g) {
-                            return self.relation_missing("viewFieldGroupId");
+                        let group = self.cur.view_field_groups.iter().find(|x| x.id == g);
+                        match group {
+                            None => return self.relation_missing("viewFieldGroupId"),
+                            Some(group) => {
+                                foreign_group = group.view_id != row.view_id
+                                    && row.view_field_group_id.as_deref() != Some(g);
+                            }
                         }
                     }
                 }
@@ -1431,6 +1495,14 @@ impl Run<'_> {
         let keys = self.label_entries(&view, "update", &next)?;
         self.cur.view_fields.retain(|f| f.id != id);
         self.cur.view_fields.push(row.clone());
+        if foreign_group && !keys.is_empty() {
+            return unsupported("not-observed", "two errors of one view field");
+        }
+        let keys = if foreign_group {
+            vec!["view-field.group-of-other-view".to_owned()]
+        } else {
+            keys
+        };
         if !keys.is_empty() {
             let fuid = self.field_uid(&row.field_metadata_id);
             let mut e = self.view_entry(
@@ -1462,6 +1534,7 @@ impl Run<'_> {
         }
         let vid = text(&input, "viewId").unwrap_or_default();
         let view = self.view_of(&vid, "viewId")?;
+        self.guard_private(&view, "viewSort", "create", None)?;
         self.guard_write(&view)?;
         let fid = text(&input, "fieldMetadataId").unwrap_or_default();
         if !self.meta.fields.contains_key(&fid) {
@@ -1568,13 +1641,27 @@ impl Run<'_> {
         let vid = text(&input, "viewId").unwrap_or_default();
         let view = self.view_of(&vid, "viewId")?;
         self.guard_write(&view)?;
-        if let Some(p) = text(&input, "parentViewFilterGroupId") {
-            if !self.cur.view_filter_groups.iter().any(|g| g.id == p) {
-                return self.relation_missing("parentViewFilterGroupId");
-            }
-        }
+        let foreign_parent = match text(&input, "parentViewFilterGroupId") {
+            None => false,
+            Some(p) => match self.cur.view_filter_groups.iter().find(|g| g.id == p) {
+                None => return self.relation_missing("parentViewFilterGroupId"),
+                Some(parent) => parent.view_id != vid,
+            },
+        };
         let now = self.src.now();
         let row = self.make_row(Kind::ViewFilterGroup, &input, &now, &[])?;
+        if foreign_parent {
+            let e = self
+                .view_entry(
+                    "viewFilterGroup",
+                    "create",
+                    Some(row.id().to_owned()),
+                    None,
+                    None,
+                )
+                .error("view-filter-group.parent-of-other-view");
+            return self.rules.validation("CreateViewFilterGroup", &[e]);
+        }
         self.put(row.clone());
         let ev = self.created(&row);
         self.event(0, ev);
@@ -1627,8 +1714,18 @@ impl Run<'_> {
                     .error("view-filter-group.own-parent");
                 return self.rules.validation("UpdateViewFilterGroup", &[e]);
             }
-            if !self.cur.view_filter_groups.iter().any(|g| g.id == p) {
-                return self.relation_missing("parentViewFilterGroupId");
+            match self.cur.view_filter_groups.iter().find(|g| g.id == p) {
+                None => return self.relation_missing("parentViewFilterGroupId"),
+                Some(parent)
+                    if parent.view_id != row.view_id
+                        && row.parent_view_filter_group_id.as_deref() != Some(p.as_str()) =>
+                {
+                    return unsupported(
+                        "not-observed",
+                        "a filter group put into another view's group",
+                    )
+                }
+                Some(_) => {}
             }
         }
         if input.get("logicalOperator").is_some_and(Value::is_null) {
@@ -1828,6 +1925,51 @@ impl Run<'_> {
         }
     }
 
+    /// The errors of a filter that points out of its view: at a field of another object, at a group of another view. Each was recorded
+    /// alone, so one beside another error of the filter is not served.
+    #[allow(clippy::too_many_arguments)] // the facts of one check, passed as they are known at the two call sites
+    fn check_filter_place(
+        &mut self,
+        verb: &'static str,
+        view: &ViewRow,
+        row_uid: Option<String>,
+        field_changed: Option<&str>,
+        group_changed: Option<&str>,
+        operand_and_value: Res<()>,
+    ) -> Res<()> {
+        let foreign_field = field_changed
+            .and_then(|f| self.meta.fields.get(f))
+            .is_some_and(|f| f.object_metadata_id != view.object_metadata_id);
+        let foreign_group = group_changed
+            .and_then(|g| self.cur.view_filter_groups.iter().find(|x| x.id == g))
+            .is_some_and(|g| g.view_id != view.id);
+        let key = match (foreign_field, foreign_group) {
+            (false, false) => return operand_and_value,
+            (true, false) => "view-filter.other-object-field",
+            (false, true) if verb == "create" => "view-filter.group-of-other-view",
+            (false, true) => {
+                return unsupported("not-observed", "a filter moved into another view's group")
+            }
+            (true, true) => return unsupported("not-observed", "two errors of one view filter"),
+        };
+        match operand_and_value {
+            Ok(()) => {}
+            Err(Stop::Unsupported(u)) => return Err(Stop::Unsupported(u)),
+            Err(Stop::Refuse(_)) => {
+                return unsupported("not-observed", "two errors of one view filter")
+            }
+        }
+        let e = self
+            .view_entry("viewFilter", verb, row_uid, None, None)
+            .error(key);
+        let op = if verb == "create" {
+            "CreateViewFilter"
+        } else {
+            "UpdateViewFilter"
+        };
+        self.rules.validation(op, &[e])
+    }
+
     fn create_view_filter(&mut self, args: &M) -> Res<Effects> {
         let input = obj(&Value::Object(args.clone()), "input")?.clone();
         if let Some(id) = text(&input, "id") {
@@ -1837,6 +1979,7 @@ impl Run<'_> {
         }
         let vid = text(&input, "viewId").unwrap_or_default();
         let view = self.view_of(&vid, "viewId")?;
+        self.guard_private(&view, "viewFilter", "create", None)?;
         self.guard_write(&view)?;
         let fid = text(&input, "fieldMetadataId").unwrap_or_default();
         let Some(field) = self.meta.fields.get(&fid).cloned() else {
@@ -1864,7 +2007,17 @@ impl Run<'_> {
         };
         let value = input.get("value").cloned().unwrap_or(Value::Null);
         let uid = self.src.id();
-        self.check_filter("create", &view, Some(uid.clone()), &fid, &operand, &value)?;
+        self.check_seen_keys(Kind::ViewFilter, &input)?;
+        let checked = self.check_filter("create", &view, Some(uid.clone()), &fid, &operand, &value);
+        let group = text(&input, "viewFilterGroupId");
+        self.check_filter_place(
+            "create",
+            &view,
+            Some(uid.clone()),
+            Some(&fid),
+            group.as_deref(),
+            checked,
+        )?;
         let now = self.src.now();
         let mut input = input;
         input.insert("operand".into(), json!(operand));
@@ -1907,6 +2060,8 @@ impl Run<'_> {
         if next == row {
             return self.finish("updateViewFilter", Row::ViewFilter(row).to_value());
         }
+        self.check_seen_keys(Kind::ViewFilter, &upd)?;
+        let mut checked = Ok(());
         if upd.contains_key("operand")
             || upd.contains_key("value")
             || upd.contains_key("fieldMetadataId")
@@ -1916,15 +2071,28 @@ impl Run<'_> {
                 next.operand.clone(),
                 next.value.clone(),
             );
-            self.check_filter(
+            checked = self.check_filter(
                 "update",
                 &view,
                 row.universal_identifier.clone(),
                 &f,
                 &o,
                 &v,
-            )?;
+            );
         }
+        let field_changed = (next.field_metadata_id != row.field_metadata_id)
+            .then(|| next.field_metadata_id.clone());
+        let group_changed = (next.view_filter_group_id != row.view_filter_group_id)
+            .then(|| next.view_filter_group_id.clone())
+            .flatten();
+        self.check_filter_place(
+            "update",
+            &view,
+            row.universal_identifier.clone(),
+            field_changed.as_deref(),
+            group_changed.as_deref(),
+            checked,
+        )?;
         next.updated_at = Some(self.src.now());
         let (before, after) = (Row::ViewFilter(row), Row::ViewFilter(next));
         self.put(after.clone());

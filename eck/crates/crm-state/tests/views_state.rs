@@ -10,7 +10,7 @@ use crm_views::rows::{Kind, Row};
 use crm_views::{Context, Effects, Mutation, Rules};
 use serde_json::{json, Value};
 
-const REST: &str = "contract/v2.59.3/view-writes/rest";
+const REST: &str = "contract/v2.74.0/view-writes/rest";
 
 fn rest_body(case: &str) -> Value {
     common::read_json(&format!("{REST}/{case}.json"))["response"]["body"].clone()
@@ -35,10 +35,9 @@ fn build(rest: &[(Kind, Vec<Value>)]) -> Result<(State, Vec<Conflict>), crm_stat
     n.finish()
 }
 
-const VIEW: &str = "d2a5d751-9b87-465a-bc49-5e5eb6cf4a14";
+const VIEW: &str = "2e11ec63-5852-49c9-b510-0efd56fdab76";
 
 #[test]
-#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn the_rest_merge_on_what_the_recordings_have() {
     // GraphQL alone: the keys only REST has stay absent - exactly the list of stage 1's data file
     let (st, conflicts) = build(&[]).unwrap();
@@ -51,11 +50,12 @@ fn the_rest_merge_on_what_the_recordings_have() {
         .unwrap()
         .iter()
         .map(|x| x.as_str().unwrap().to_string())
+        .filter(|k| rules.get(&format!("flat.event_only.view.{k}")).is_none())
         .collect();
     lacks.sort();
     let mut absent: Vec<String> = held.absent.iter().cloned().collect();
     absent.sort();
-    // the frontend's GetView selects no deletedAt, createdAt, updatedAt, workspaceId, isSystemSideEffect, openRecordIn
+    // the frontend's GetView selects no createdAt, updatedAt, workspaceId, isSystemSideEffect, openRecordIn
     assert_eq!(absent, lacks, "what GraphQL alone lacks");
     println!("absent after GraphQL alone: {absent:?}");
 
@@ -70,7 +70,7 @@ fn the_rest_merge_on_what_the_recordings_have() {
             held.absent
         );
         let Row::View(v) = &held.row else { panic!() };
-        assert_eq!(v.name, "eck-wp064a-b2j8p-rest-renamed");
+        assert_eq!(v.name, "eck-wp064a-5hjk1-rest-renamed");
         assert_eq!(
             v.workspace_id.as_deref(),
             Some("20202020-1c25-4d02-bf25-6aeccf7ea419")
@@ -115,13 +115,13 @@ fn the_rest_merge_on_what_the_recordings_have() {
     println!("conflicts: {keys:?}");
     assert_eq!(keys.len(), 1);
     assert_eq!((keys[0].0, keys[0].1), ("View", "name"));
-    assert_eq!(keys[0].2, "\"eck-wp064a-b2j8p-rest\"");
-    assert_eq!(keys[0].3, "\"eck-wp064a-b2j8p-rest-renamed\"");
+    assert_eq!(keys[0].2, "\"eck-wp064a-5hjk1-rest\"");
+    assert_eq!(keys[0].3, "\"eck-wp064a-5hjk1-rest-renamed\"");
     // the REST row is the base: its value is kept
     let Row::View(v) = &st.views.get(Kind::View, VIEW).unwrap().row else {
         panic!()
     };
-    assert_eq!(v.name, "eck-wp064a-b2j8p-rest");
+    assert_eq!(v.name, "eck-wp064a-5hjk1-rest");
 
     // a row only one source has stops the import of views, with the reason: REST has another view ...
     let e = build(&[(
@@ -365,7 +365,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
     let before = state.to_stored();
     let mut src = Made::default();
 
-    // the rule's recordings are another release's: every write, served on v2.59.3 or not, is refused by name (WP-071 stage 2a)
+    // a mutation the rule does not serve
     let vars = json!({});
     let w = state
         .write(
@@ -381,7 +381,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         )
         .unwrap();
     assert!(
-        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        matches!(w, Written::Unsupported(ref u) if u.code == "mutation-not-served"),
         "{w:?}"
     );
 
@@ -401,7 +401,7 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         )
         .unwrap();
     assert!(
-        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        matches!(w, Written::Refused(ref r) if r.key == "not-found.view.update"),
         "{w:?}"
     );
 
@@ -432,36 +432,14 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
         )
         .unwrap();
     assert!(
-        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
+        matches!(w, Written::Refused(ref r) if r.key == "bad-input.name-empty"),
         "{w:?}"
     );
     assert_eq!(state.to_stored(), before, "the state is what it was");
     assert_eq!(state.revision, 0);
-
-    // a write that would be served on v2.59.3 (a rename) is refused the same way: no revision, no row changes
-    let vars = json!({"id": target, "input": {"name": "renamed by the test"}});
-    let w = state
-        .write(
-            rules,
-            &admin,
-            ctx,
-            &|_| true,
-            Mutation {
-                name: "updateView",
-                variables: &vars,
-            },
-            &mut src,
-        )
-        .unwrap();
-    assert!(
-        matches!(w, Written::Unsupported(ref u) if u.code == "release-not-recorded"),
-        "{w:?}"
-    );
-    assert_eq!(state.to_stored(), before);
 }
 
 #[test]
-#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn what_the_rule_needs_comes_from_the_state() {
     let (_, _, state) = base();
     // Meta equals the table of stage 1 (made from the corpus's ObjectMetadataItems) on everything it holds
@@ -564,7 +542,6 @@ fn what_the_rule_needs_comes_from_the_state() {
 }
 
 #[test]
-#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn what_the_reader_refused_before_it_still_refuses() {
     use crm_state::reader::{Outcome, Reader};
     let schema = common::schema();
@@ -602,18 +579,26 @@ fn what_the_reader_refused_before_it_still_refuses() {
     // the forms of the roots that were never imported are refused as before
     let (_, _, state) = base();
     let r = Reader::new(&schema, &cfg, &state);
-    for (q, kind) in [
-        (
+    // `objectMetadataId` is served from v2.74.0 on; an object that is not there has no views, as at the reference
+    let Outcome::Answered(none) = r
+        .read(
             "{ getViews(objectMetadataId: \"x\") { id } }",
-            "argument-form",
-        ),
+            None,
+            &Value::Null,
+        )
+        .unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(none["getViews"], json!([]));
+    for (q, kind) in [
         ("{ getViews(viewTypes: []) { id } }", "argument-form"),
         ("{ getView(id: \"not-imported\") { id } }", "argument-form"),
         (
             "{ getViewFields(viewId: \"not-imported\") { id } }",
             "argument-form",
         ),
-        ("{ getViewSort(id: \"x\") { id } }", "root"),
+        ("{ getViewSort(id: \"x\") { id } }", "argument-form"),
     ] {
         let e = r.read(q, None, &Value::Null).unwrap_err();
         assert_eq!(e.kind, kind, "{q}: {e}");
@@ -624,13 +609,12 @@ fn what_the_reader_refused_before_it_still_refuses() {
 /// (`E.destroy.after.*`, a destroyed view and its children read by id). The reader gives the recorded answer, as text, key
 /// order included, for the five roots it serves; the roots it does not serve at all, and an id that is not a uuid, stay refused.
 #[test]
-#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_recording_shows_it()
 {
     use crm_state::reader::{Outcome, Reader};
     let (schema, cfg, state) = base();
     let r = Reader::new(&schema, &cfg, &state);
-    let dir = common::eck().join("contract/v2.59.3/view-writes/effects");
+    let dir = common::eck().join("contract/v2.74.0/view-writes/effects");
     let mut answered = std::collections::BTreeMap::new();
     let mut refused = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap() {
@@ -643,7 +627,7 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
         if case.starts_with("list.") {
             continue; // lists by the id of a view that is gone: not a read by id (still refused)
         }
-        let rec = common::read_json(&format!("contract/v2.59.3/view-writes/effects/{name}"));
+        let rec = common::read_json(&format!("contract/v2.74.0/view-writes/effects/{name}"));
         let root = rec["response"]["body"]["data"]
             .as_object()
             .unwrap()
@@ -685,9 +669,9 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
         refused,
         vec![
             ("getViewFilterGroup".to_string(), "root"),
-            ("getViewSort".to_string(), "root"),
+            ("getViewSort".to_string(), "argument-form"),
         ],
-        "the roots that are not served are refused whatever the id"
+        "the forms that are not served are refused whatever the id"
     );
     // a row that IS there is answered as before, an id that is not a uuid is refused by name
     let id = state
@@ -998,7 +982,6 @@ fn view_rows_of_another_workspace_stop_the_import() {
 /// WP-064 stage 3, part K: the import fails closed on a damaged answer - a REST row without an id, a REST row listed twice, a
 /// collection named twice among the hash tokens - each stops it, by name.
 #[test]
-#[ignore = "needs the view-write recordings of v2.59.3 (REST rows of the views, the effects of the writes, the table of cases): the writes are recorded again on v2.65.1 in WP-071 stage 6"]
 fn a_damaged_answer_stops_the_import_by_name() {
     let row = rest_body("R.views.patch");
     let mut no_id = row.clone();

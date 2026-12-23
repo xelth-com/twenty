@@ -1,0 +1,47 @@
+{
+  "case": "G.kan.group-add",
+  "caller": "admin (Admin)",
+  "title": "board: add a group by hand (CreateManyViewGroups; useAddRecordGroup)",
+  "tags": [
+    "CreateManyViewGroups",
+    "group",
+    "create"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewGroups",
+    "query": "mutation CreateManyViewGroups($inputs: [CreateViewGroupInput!]!) {\n  createManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "48931dbf-6ad5-4ba5-adfe-d88ba280db20",
+          "fieldValue": "NO_SUCH_STAGE",
+          "isVisible": true,
+          "position": 99,
+          "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewGroups": [
+          {
+            "id": "48931dbf-6ad5-4ba5-adfe-d88ba280db20",
+            "isVisible": true,
+            "fieldValue": "NO_SUCH_STAGE",
+            "position": 99,
+            "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+            "createdAt": "2026-12-23T12:33:17.031Z",
+            "updatedAt": "2026-12-23T12:33:17.031Z",
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

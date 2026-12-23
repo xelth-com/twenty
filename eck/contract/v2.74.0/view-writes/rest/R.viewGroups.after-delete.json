@@ -1,0 +1,36 @@
+{
+  "case": "R.viewGroups.after-delete",
+  "caller": "admin (Admin)",
+  "title": "viewGroups: the row read by GraphQL after the REST calls on it",
+  "tags": [
+    "GetViewGroup",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroup",
+    "query": "query GetViewGroup($id: String!) {\n  getViewGroup(id: $id) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "28684572-2d48-40f8-b9d6-17635bc57175"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewGroup": {
+          "id": "28684572-2d48-40f8-b9d6-17635bc57175",
+          "isVisible": false,
+          "fieldValue": "ECK_REST",
+          "position": 40,
+          "viewId": "2ba903f3-81a8-4785-9a4a-592e2174e065",
+          "createdAt": "2026-12-23T13:11:51.260Z",
+          "updatedAt": "2026-12-23T13:11:54.457Z",
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

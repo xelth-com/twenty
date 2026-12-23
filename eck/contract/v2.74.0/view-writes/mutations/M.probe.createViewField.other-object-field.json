@@ -1,0 +1,48 @@
+{
+  "case": "M.probe.createViewField.other-object-field",
+  "caller": "admin (Admin)",
+  "title": "createViewField of a field of another object",
+  "tags": [
+    "CreateViewField",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "01a2a2e9-e3e7-7550-b9dd-6d0b66c2e369",
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "isVisible": true,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 0,
+          "size": 0,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:39:26.951Z",
+          "updatedAt": "2026-12-23T12:39:26.951Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

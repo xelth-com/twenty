@@ -1,0 +1,35 @@
+{
+  "case": "M.life.getViewFilterGroup-after-delete",
+  "caller": "admin (Admin)",
+  "title": "the group read by id after deleteViewFilterGroup",
+  "tags": [
+    "GetViewFilterGroup",
+    "life",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilterGroup",
+    "query": "query GetViewFilterGroup($id: String!) {\n  getViewFilterGroup(id: $id) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "01a2a2e8-9020-754d-8efa-cbefc61fec5c"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilterGroup": {
+          "id": "01a2a2e8-9020-754d-8efa-cbefc61fec5c",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "OR",
+          "positionInViewFilterGroup": null,
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

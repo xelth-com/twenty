@@ -1,0 +1,40 @@
+{
+  "case": "R.viewFilters.after-delete",
+  "caller": "admin (Admin)",
+  "title": "viewFilters: the row read by GraphQL after the REST calls on it",
+  "tags": [
+    "GetViewFilter",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilter",
+    "query": "query GetViewFilter($id: String!) {\n  getViewFilter(id: $id) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "9def6b3f-8283-453d-8814-9e0b783b6f7a"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilter": {
+          "id": "9def6b3f-8283-453d-8814-9e0b783b6f7a",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "rr",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "89f98cfb-6436-4c4a-9b2f-a2bfc42876a4",
+          "createdAt": "2026-12-23T13:11:40.830Z",
+          "updatedAt": "2026-12-23T13:11:44.432Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

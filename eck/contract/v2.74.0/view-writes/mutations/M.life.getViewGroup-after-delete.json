@@ -1,0 +1,37 @@
+{
+  "case": "M.life.getViewGroup-after-delete",
+  "caller": "admin (Admin)",
+  "title": "the group read by id after deleteViewGroup",
+  "tags": [
+    "GetViewGroup",
+    "life",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroup",
+    "query": "query GetViewGroup($id: String!) {\n  getViewGroup(id: $id) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "01a2a2e8-b4bf-748f-a742-d9b6af23c534"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewGroup": {
+          "id": "01a2a2e8-b4bf-748f-a742-d9b6af23c534",
+          "isVisible": false,
+          "fieldValue": "ECK_EXTRA_1",
+          "position": 30,
+          "viewId": "241ec652-ff62-4596-b716-024eb0814965",
+          "createdAt": "2026-12-23T12:38:09.343Z",
+          "updatedAt": "2026-12-23T12:38:11.464Z",
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

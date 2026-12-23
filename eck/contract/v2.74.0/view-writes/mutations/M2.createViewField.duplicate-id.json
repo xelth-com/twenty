@@ -1,0 +1,43 @@
+{
+  "case": "M2.createViewField.duplicate-id",
+  "caller": "admin (Admin)",
+  "title": "a new field with the id of an existing view field",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "f9a96a47-d6ce-4b40-b953-edaf66a02689",
+        "fieldMetadataId": "28bf9b9f-579e-475a-bde4-b64b7e1a67f1",
+        "viewId": "4b519e34-3ca4-4807-950f-16c9d4e2b5ae",
+        "position": 14,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'viewField' (universalIdentifier: 3e966f2c-9060-42b7-8603-468db0835d81) failed: [metadata] duplicate key value violates unique constraint \"PK_ba2a5aa5f0bd7ac82788fae921e\" (pg code: 23505, detail: Key (id)=(f9a96a47-d6ce-4b40-b953-edaf66a02689) already exists.)",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR",
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

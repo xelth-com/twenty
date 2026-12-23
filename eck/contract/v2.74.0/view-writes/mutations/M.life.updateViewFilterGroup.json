@@ -1,0 +1,37 @@
+{
+  "case": "M.life.updateViewFilterGroup",
+  "caller": "admin (Admin)",
+  "title": "updateViewFilterGroup",
+  "tags": [
+    "UpdateViewFilterGroup",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilterGroup",
+    "query": "mutation UpdateViewFilterGroup($id: String!, $input: UpdateViewFilterGroupInput!) {\n  updateViewFilterGroup(id: $id, input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "id": "01a2a2e8-9020-754d-8efa-cbefc61fec5c",
+      "input": {
+        "logicalOperator": "OR"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilterGroup": {
+          "id": "01a2a2e8-9020-754d-8efa-cbefc61fec5c",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "OR",
+          "positionInViewFilterGroup": null,
+          "viewId": "01a2a2e8-4f04-717b-971b-9cfd58e454bb",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

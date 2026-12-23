@@ -1,0 +1,38 @@
+{
+  "case": "M.life.destroyViewGroup-after-delete",
+  "caller": "admin (Admin)",
+  "title": "destroyViewGroup of a soft-deleted group",
+  "tags": [
+    "DestroyViewGroup",
+    "life"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewGroup",
+    "query": "mutation DestroyViewGroup($input: DestroyViewGroupInput!) {\n  destroyViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "01a2a2e8-b4bf-748f-a742-d9b6af23c534"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewGroup": {
+          "id": "01a2a2e8-b4bf-748f-a742-d9b6af23c534",
+          "isVisible": false,
+          "fieldValue": "ECK_EXTRA_1",
+          "position": 30,
+          "viewId": "241ec652-ff62-4596-b716-024eb0814965",
+          "createdAt": "2026-12-23T12:38:09.343Z",
+          "updatedAt": "2026-12-23T12:38:11.464Z",
+          "__typename": "ViewGroup"
+        }
+      }
+    }
+  }
+}

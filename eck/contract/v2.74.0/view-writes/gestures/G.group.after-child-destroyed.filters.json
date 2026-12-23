@@ -1,0 +1,76 @@
+{
+  "case": "G.group.after-child-destroyed.filters",
+  "caller": "admin (Admin)",
+  "title": "all filters of the view after the group went",
+  "tags": [
+    "GetViewFilters",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewFilters",
+    "query": "query GetViewFilters($viewId: String) {\n  getViewFilters(viewId: $viewId) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "viewId": "fc28290b-edf5-4801-967c-1c2179292be4"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViewFilters": [
+          {
+            "id": "9ca9b14c-0bcc-44a8-842d-b10a9a80165e",
+            "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+            "operand": "CONTAINS",
+            "value": "a",
+            "viewFilterGroupId": "9894d67f-8593-4120-a0d3-5ed195dfc62b",
+            "positionInViewFilterGroup": 0,
+            "subFieldName": null,
+            "relationTargetFieldMetadataId": null,
+            "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+            "createdAt": "2026-12-23T12:30:28.648Z",
+            "updatedAt": "2026-12-23T12:30:28.648Z",
+            "__typename": "ViewFilter"
+          },
+          {
+            "id": "3746a48d-160d-4847-aede-ef6bbce32982",
+            "fieldMetadataId": "3e9328f2-9cdf-4228-9f44-dd7d9c4be075",
+            "operand": "IS_RELATIVE",
+            "value": "PAST_1_WEEK;;UTC",
+            "viewFilterGroupId": null,
+            "positionInViewFilterGroup": null,
+            "subFieldName": null,
+            "relationTargetFieldMetadataId": null,
+            "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+            "createdAt": "2026-12-23T12:30:03.229Z",
+            "updatedAt": "2026-12-23T12:30:03.229Z",
+            "__typename": "ViewFilter"
+          },
+          {
+            "id": "c481c9a2-a160-4a96-972b-2fd5fedd64ef",
+            "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+            "operand": "IS",
+            "value": {
+              "selectedRecordIds": [
+                "85e5aad2-f535-4588-80b1-02da70518064"
+              ],
+              "isCurrentWorkspaceMemberSelected": false
+            },
+            "viewFilterGroupId": null,
+            "positionInViewFilterGroup": null,
+            "subFieldName": null,
+            "relationTargetFieldMetadataId": null,
+            "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+            "createdAt": "2026-12-23T12:30:00.643Z",
+            "updatedAt": "2026-12-23T12:30:00.643Z",
+            "__typename": "ViewFilter"
+          }
+        ]
+      }
+    }
+  }
+}

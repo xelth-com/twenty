@@ -1,0 +1,58 @@
+{
+  "case": "W.member.admin-unlisted.destroy",
+  "caller": "member (Member)",
+  "title": "member destroys it",
+  "tags": [
+    "DestroyView",
+    "who",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "0e9cda89-2715-4ab6-8a6b-e793e5a69598"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while destroying view",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "view": [
+                {
+                  "type": "delete",
+                  "metadataName": "view",
+                  "errors": [
+                    {
+                      "code": "PRIVATABLE_ENTITY_NOT_FOUND",
+                      "message": "view 1a160d5e-a34b-4a9a-9b1c-2954ccbd450d not found",
+                      "userFriendlyMessage": "Not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "1a160d5e-a34b-4a9a-9b1c-2954ccbd450d"
+                  }
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "view": 1
+            },
+            "userFriendlyMessage": "Not found",
+            "message": "Validation failed for 1 view"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -18,7 +18,6 @@ struct Tally {
 }
 
 #[test]
-#[ignore = "the rule's recordings and worlds are v2.59.3 view rows (visibility, deletedAt); the rows are v2.65.1's and the writes are recorded again in WP-071 stage 6"]
 fn the_recordings_as_a_table() {
     let t = table();
     let mut tally = Tally::default();

@@ -1,0 +1,27 @@
+{
+  "case": "M.life.destroyViewFilterGroup-after-delete",
+  "caller": "admin (Admin)",
+  "title": "destroyViewFilterGroup of a soft-deleted group",
+  "tags": [
+    "DestroyViewFilterGroup",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilterGroup",
+    "query": "mutation DestroyViewFilterGroup($id: String!) {\n  destroyViewFilterGroup(id: $id)\n}",
+    "variables": {
+      "id": "01a2a2e8-9020-754d-8efa-cbefc61fec5c"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewFilterGroup": true
+      }
+    }
+  }
+}

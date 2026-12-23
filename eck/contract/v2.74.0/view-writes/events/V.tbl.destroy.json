@@ -1,0 +1,28 @@
+{
+  "case": "V.tbl.destroy",
+  "caller": "admin (Admin)",
+  "title": "destroy the table with its fields and sort",
+  "tags": [
+    "DestroyView",
+    "events",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "01b10769-39b2-4401-8cf3-739425e8cff1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

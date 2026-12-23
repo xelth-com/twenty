@@ -1,0 +1,37 @@
+{
+  "case": "M.probe.createViewFilterGroup.operator-not",
+  "caller": "admin (Admin)",
+  "title": "logicalOperator NOT",
+  "tags": [
+    "CreateViewFilterGroup",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilterGroup",
+    "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) {\n  createViewFilterGroup(input: $input) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}",
+    "variables": {
+      "input": {
+        "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+        "logicalOperator": "NOT"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilterGroup": {
+          "id": "01a2a2eb-2b60-77ee-9597-e9b328cfdd9f",
+          "parentViewFilterGroupId": null,
+          "logicalOperator": "NOT",
+          "positionInViewFilterGroup": null,
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf",
+          "__typename": "ViewFilterGroup"
+        }
+      }
+    }
+  }
+}

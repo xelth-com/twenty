@@ -1,0 +1,43 @@
+{
+  "case": "V.tbl.sort-update",
+  "caller": "admin (Admin)",
+  "title": "change the sort",
+  "tags": [
+    "UpdateViewSort",
+    "events",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewSort",
+    "query": "mutation UpdateViewSort($input: UpdateViewSortInput!) {\n  updateViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "143c1861-0070-4f40-96c1-27be8e3fae1b",
+        "update": {
+          "direction": "DESC"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewSort": {
+          "id": "143c1861-0070-4f40-96c1-27be8e3fae1b",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "DESC",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "01b10769-39b2-4401-8cf3-739425e8cff1",
+          "createdAt": "2026-12-23T12:53:07.874Z",
+          "updatedAt": "2026-12-23T12:53:11.616Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

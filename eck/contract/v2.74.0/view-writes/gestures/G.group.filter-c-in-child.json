@@ -1,0 +1,51 @@
+{
+  "case": "G.group.filter-c-in-child",
+  "caller": "admin (Admin)",
+  "title": "a filter inside a group (positionInViewFilterGroup 0)",
+  "tags": [
+    "CreateViewFilter",
+    "filter",
+    "filterGroup"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "1cfc799a-6b28-4312-92a3-1035125587cc",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+        "value": "c",
+        "operand": "CONTAINS",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null,
+        "viewFilterGroupId": "df18eee0-4cce-4d83-9d60-121727c49b4b",
+        "positionInViewFilterGroup": 0
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "1cfc799a-6b28-4312-92a3-1035125587cc",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "c",
+          "viewFilterGroupId": "df18eee0-4cce-4d83-9d60-121727c49b4b",
+          "positionInViewFilterGroup": 0,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "fc28290b-edf5-4801-967c-1c2179292be4",
+          "createdAt": "2026-12-23T12:30:34.667Z",
+          "updatedAt": "2026-12-23T12:30:34.667Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

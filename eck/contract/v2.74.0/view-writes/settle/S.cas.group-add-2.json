@@ -1,0 +1,63 @@
+{
+  "case": "S.cas.group-add-2",
+  "caller": "admin (Admin)",
+  "title": "two groups made by hand (createManyViewGroups): positions -1 and 2.5, after the others",
+  "tags": [
+    "CreateManyViewGroups",
+    "settle"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewGroups",
+    "query": "mutation CreateManyViewGroups($inputs: [CreateViewGroupInput!]!) {\n  createManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "3cfb3fed-9c5f-488d-92d7-bffad8c3d0fd",
+          "fieldValue": "LATE_2_A",
+          "isVisible": true,
+          "position": -1,
+          "viewId": "6c4e17b6-9865-4726-88b2-cc12e31db0b1"
+        },
+        {
+          "id": "fba28fcb-c6ca-4631-a73f-3229f8d21560",
+          "fieldValue": "LATE_2_B",
+          "isVisible": true,
+          "position": 2.5,
+          "viewId": "6c4e17b6-9865-4726-88b2-cc12e31db0b1"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewGroups": [
+          {
+            "id": "3cfb3fed-9c5f-488d-92d7-bffad8c3d0fd",
+            "isVisible": true,
+            "fieldValue": "LATE_2_A",
+            "position": -1,
+            "viewId": "6c4e17b6-9865-4726-88b2-cc12e31db0b1",
+            "createdAt": "2026-12-23T12:57:42.229Z",
+            "updatedAt": "2026-12-23T12:57:42.229Z",
+            "__typename": "ViewGroup"
+          },
+          {
+            "id": "fba28fcb-c6ca-4631-a73f-3229f8d21560",
+            "isVisible": true,
+            "fieldValue": "LATE_2_B",
+            "position": 2.5,
+            "viewId": "6c4e17b6-9865-4726-88b2-cc12e31db0b1",
+            "createdAt": "2026-12-23T12:57:42.230Z",
+            "updatedAt": "2026-12-23T12:57:42.230Z",
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

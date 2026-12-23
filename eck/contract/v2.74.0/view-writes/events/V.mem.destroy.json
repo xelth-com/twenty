@@ -1,0 +1,28 @@
+{
+  "case": "V.mem.destroy",
+  "caller": "member (Member)",
+  "title": "the member destroys it",
+  "tags": [
+    "DestroyView",
+    "events",
+    "destroy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "b0ad934d-9799-4e5e-b503-b8d09843811a"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "case": "G.kan.groupby-poc",
+  "caller": "admin (Admin)",
+  "title": "board: group by Point of Contact (a relation): UpdateView mainGroupByFieldMetadataId only (the corpus form)",
+  "tags": [
+    "UpdateView",
+    "groupBy"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateView",
+    "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) {\n  updateView(id: $id, input: $input) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  isCollapsedByDefault\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  presetFilter\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  listPinnedFieldMetadataId\n  calendarLayout\n  isPrivate\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "id": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+      "input": {
+        "mainGroupByFieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateView": {
+          "id": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+          "name": "eck-wp064a-3walh-3",
+          "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+          "type": "KANBAN",
+          "key": null,
+          "icon": "IconLayoutKanban",
+          "position": 0,
+          "isCompact": false,
+          "kanbanAggregateOperation": null,
+          "kanbanAggregateOperationFieldMetadataId": null,
+          "mainGroupByFieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c",
+          "shouldHideEmptyGroups": false,
+          "shouldDisplayGroupsAsTabs": false,
+          "kanbanColumnWidth": null,
+          "groupLoadLimit": 8,
+          "anyFieldFilterValue": null,
+          "presetFilter": null,
+          "calendarFieldMetadataId": null,
+          "calendarEndFieldMetadataId": null,
+          "listPinnedFieldMetadataId": null,
+          "calendarLayout": null,
+          "isPrivate": false,
+          "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "404c540e-cb9f-4bd5-91db-8ccb8d6888b4",
+          "isActive": true,
+          "viewFields": [
+            {
+              "id": "5bea27be-df9f-488c-a0b1-3d88793d7cfa",
+              "fieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 0,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            },
+            {
+              "id": "2db18b00-ed8b-431f-8893-4659e2ddfa8a",
+              "fieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 1,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            },
+            {
+              "id": "003bbf4a-004b-4f01-8e72-4e3b9ae87caa",
+              "fieldMetadataId": "2687900d-4e8c-4293-bbbc-1a1abf34e196",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 2,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            },
+            {
+              "id": "514bee9a-6c3a-4958-9360-56916f269fb8",
+              "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 3,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            },
+            {
+              "id": "1a3bac2f-b8a1-4a1e-a0d0-0756f3173aa1",
+              "fieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 4,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            },
+            {
+              "id": "8125c81a-e1c2-45c1-91ef-d5e71dbb9c89",
+              "fieldMetadataId": "a4be0b5a-ff97-4e59-9f7f-00073da91b0c",
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "isVisible": true,
+              "isCanonical": true,
+              "label": null,
+              "relationTargetFieldMetadataId": null,
+              "relationScope": null,
+              "position": 5,
+              "size": 150,
+              "aggregateOperation": null,
+              "viewFieldGroupId": null,
+              "conditionalAvailability": null,
+              "isActive": true,
+              "createdAt": "2026-12-23T12:32:02.113Z",
+              "updatedAt": "2026-12-23T12:32:02.113Z",
+              "__typename": "ViewField"
+            }
+          ],
+          "viewFieldGroups": [],
+          "viewFilters": [],
+          "viewFilterGroups": [],
+          "viewSorts": [],
+          "viewGroups": [
+            {
+              "id": "01a2a2e3-c300-755c-aaa6-2dd8444df8fd",
+              "isVisible": true,
+              "fieldValue": "",
+              "position": 0,
+              "viewId": "6eefafc9-3f94-4737-bce8-9a7f616a5119",
+              "createdAt": "2026-12-23T12:32:45.285Z",
+              "updatedAt": "2026-12-23T12:32:45.285Z",
+              "__typename": "ViewGroup"
+            }
+          ],
+          "__typename": "View"
+        }
+      }
+    }
+  }
+}

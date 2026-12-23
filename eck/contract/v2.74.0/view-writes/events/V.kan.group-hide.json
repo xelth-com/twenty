@@ -1,0 +1,48 @@
+{
+  "case": "V.kan.group-hide",
+  "caller": "admin (Admin)",
+  "title": "hide a board group",
+  "tags": [
+    "UpdateManyViewGroups",
+    "events",
+    "update"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateManyViewGroups",
+    "query": "mutation UpdateManyViewGroups($inputs: [UpdateViewGroupInput!]!) {\n  updateManyViewGroups(inputs: $inputs) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "01a2a2f6-c655-76cb-88cc-3d2d30efbf5d",
+          "update": {
+            "isVisible": false,
+            "position": 1,
+            "fieldValue": "SCREENING"
+          }
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateManyViewGroups": [
+          {
+            "id": "01a2a2f6-c655-76cb-88cc-3d2d30efbf5d",
+            "isVisible": false,
+            "fieldValue": "SCREENING",
+            "position": 1,
+            "viewId": "72b09c19-95ac-4306-8025-24e4cbe2c396",
+            "createdAt": "2026-12-23T12:53:31.333Z",
+            "updatedAt": "2026-12-23T12:53:35.655Z",
+            "__typename": "ViewGroup"
+          }
+        ]
+      }
+    }
+  }
+}

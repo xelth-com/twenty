@@ -290,7 +290,7 @@ export const applyRecorded = (world, c) => {
   }
   if (op === 'CreateView' || op === 'UpdateView') {
     // the lists of an answer about a view the answering caller cannot read in full (UNLISTED, made by another) are not the stored lists
-    if (root.visibility === 'UNLISTED') { const { viewFields, viewFilters, viewFilterGroups, viewSorts, viewGroups, viewFieldGroups, ...flat } = root; world.putView(op === 'CreateView' ? root : flat); } else world.putView(root);
+    if (root.visibility === 'UNLISTED' || root.isPrivate === true) { const { viewFields, viewFilters, viewFilterGroups, viewSorts, viewGroups, viewFieldGroups, ...flat } = root; world.putView(op === 'CreateView' ? root : flat); } else world.putView(root);
     return;
   }
   if (op === 'DestroyView') { world.destroyView(V.id); return; }
@@ -381,6 +381,8 @@ export const corpusCases = () => {
     for (const r of recs) {
       const b = r.request.body;
       const op = b?.operationName;
+      // since v2.74.0 the frontend reads the views object by object
+      if (op === 'FindManyViews') for (const v of r.response.body?.data?.getViews ?? []) world.putView(v);
       if (!op || !VIEW_MUTATION.test(op)) continue;
       const c = { part: 'corpus', file: `corpus/${CONTRACT_VERSION}/${f}`, seq: r.seq, case: `corpus.${f.replace('.jsonl', '')}.${r.seq}`, caller: 'demo', op, variables: b.variables ?? {}, status: r.response.status, body: r.response.body };
       const before = slice(world, c);
@@ -422,7 +424,7 @@ const framesOfIndex = (list) => (list ?? []).filter((f) => f.event === 'next').m
  */
 export const indexCases = () => {
   const dir = path.join(REC, 'index');
-  if (!fs.existsSync(path.join(dir, 'I.before.json'))) return [];
+  if (!fs.existsSync(path.join(dir, 'I.before.json')) && !fs.existsSync(path.join(dir, 'I2.before.json'))) return [];
   const out = [];
   const stored = (g, flat, overrides) => {
     // the stored row: the GraphQL view with the base values of the flat row for the keys an override may cover, and the overrides apart
@@ -437,8 +439,8 @@ export const indexCases = () => {
     const backFile = path.join(dir, `${prefix}.${kind}.back.json`);
     const back = fs.existsSync(backFile) ? readJson(backFile) : null;
     const expectedFile = path.join(dir, `${prefix}.${kind}.expected.json`);
-    const first = readJson(path.join(dir, 'I.before.json'));
-    const start = fs.existsSync(expectedFile) ? readJson(expectedFile).viewBefore : { graphql: first.view, flat: first.flatRow };
+    const first = () => { const j = readJson(path.join(dir, 'I.before.json')); return { graphql: j.view, flat: j.flatRow }; };
+    const start = fs.existsSync(expectedFile) ? readJson(expectedFile).viewBefore : first();
     const flat = start.flatRow ?? start.flat;
     const events = prefix === 'I2' ? readJson(path.join(dir, `${prefix}.${kind}.events.json`)) : null;
     const app = start.graphql.applicationId;

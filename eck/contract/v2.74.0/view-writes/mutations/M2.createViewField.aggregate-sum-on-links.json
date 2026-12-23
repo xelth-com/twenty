@@ -1,0 +1,55 @@
+{
+  "case": "M2.createViewField.aggregate-sum-on-links",
+  "caller": "admin (Admin)",
+  "title": "SUM aggregate on a LINKS field",
+  "tags": [
+    "CreateViewField",
+    "probe",
+    "refine"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewField",
+    "query": "mutation CreateViewField($input: CreateViewFieldInput!) {\n  createViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "dd6845c2-0dd4-4507-85ad-eb7c23842598",
+        "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+        "viewId": "4b519e34-3ca4-4807-950f-16c9d4e2b5ae",
+        "position": 12,
+        "isVisible": true,
+        "isCanonical": true,
+        "size": 100,
+        "aggregateOperation": "SUM"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewField": {
+          "id": "dd6845c2-0dd4-4507-85ad-eb7c23842598",
+          "fieldMetadataId": "1e2cea38-b863-4c3e-854d-0cd892f26c37",
+          "viewId": "4b519e34-3ca4-4807-950f-16c9d4e2b5ae",
+          "isVisible": true,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 12,
+          "size": 100,
+          "aggregateOperation": "SUM",
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T12:44:25.683Z",
+          "updatedAt": "2026-12-23T12:44:25.683Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

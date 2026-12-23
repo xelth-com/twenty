@@ -1,0 +1,37 @@
+{
+  "case": "E.destroy.after.viewGroups.2",
+  "caller": "admin (Admin)",
+  "title": "viewGroups child read by id after its view was destroyed",
+  "tags": [
+    "GetViewGroup",
+    "cascade",
+    "read"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "GetViewGroup",
+    "query": "query GetViewGroup($id: String!) {\n  getViewGroup(id: $id) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "01a2a2f0-903d-748f-8ae7-4450cc266071"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View group (id: 01a2a2f0-903d-748f-8ae7-4450cc266071) not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "getViewGroup": null
+      }
+    }
+  }
+}

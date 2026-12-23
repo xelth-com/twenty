@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openBrowser, sleep } from './lib.mjs';
 import * as H from './view-browser-lib.mjs';
-import { corpusRequests, corpusFragments, buildDocs, stateReads } from './view-writes-lib.mjs';
+import { corpusRequests, corpusFragments, buildDocs, viewToolReads, viewsRead } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -33,8 +33,8 @@ const NAME_T = `eck-bt-${RUN}`; const NAME_T2 = `${NAME_T}-renamed`; const NAME_
 
 const reqs = corpusRequests();
 const D = buildDocs(corpusFragments(reqs));
-const READS = stateReads(reqs);
-const ALL_VIEWS = READS.list.find((x) => x.name === 'FindAllViews');
+const READS = viewToolReads(reqs);
+const ALL_VIEWS = viewsRead(READS.list);
 const MINIMAL = READS.list.find((x) => x.name === 'FindMinimalMetadata');
 const OBJECTS = READS.list.find((x) => x.name === 'ObjectMetadataItems');
 

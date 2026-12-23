@@ -1,0 +1,27 @@
+{
+  "case": "M.life.destroyView-after-delete",
+  "caller": "admin (Admin)",
+  "title": "destroyView of the soft-deleted view",
+  "tags": [
+    "DestroyView",
+    "life"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "01a2a2e8-4f04-717b-971b-9cfd58e454bb"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "case": "G.dup.createViewFilter",
+  "caller": "admin (Admin)",
+  "title": "duplicate: the filter, a new id, the group id mapped",
+  "tags": [
+    "CreateViewFilter",
+    "duplicate"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "12821237-e05a-4d22-b0fe-7caaaf3ab1cb",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "1da6a914-9bbe-4396-8bf8-96f2a4fb9606",
+        "value": "a",
+        "operand": "CONTAINS",
+        "viewFilterGroupId": "ac7f3dcb-1a0a-4eba-9afb-a14ea4a4b7ca",
+        "positionInViewFilterGroup": 0,
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewFilter": {
+          "id": "12821237-e05a-4d22-b0fe-7caaaf3ab1cb",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "a",
+          "viewFilterGroupId": "ac7f3dcb-1a0a-4eba-9afb-a14ea4a4b7ca",
+          "positionInViewFilterGroup": 0,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "1da6a914-9bbe-4396-8bf8-96f2a4fb9606",
+          "createdAt": "2026-12-23T12:31:30.626Z",
+          "updatedAt": "2026-12-23T12:31:30.626Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

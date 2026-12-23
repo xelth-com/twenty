@@ -1,0 +1,36 @@
+{
+  "case": "M.probe.destroyViewGroup.unknown-id",
+  "caller": "admin (Admin)",
+  "title": "destroyViewGroup of an id no group has",
+  "tags": [
+    "DestroyViewGroup",
+    "probe"
+  ],
+  "frontendDocument": false,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewGroup",
+    "query": "mutation DestroyViewGroup($input: DestroyViewGroupInput!) {\n  destroyViewGroup(input: $input) {\n    ...ViewGroupFragment\n    __typename\n  }\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "2aa6f62a-4d61-4d9a-bbfc-9154da016078"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "View group to destroy not found",
+          "extensions": {
+            "code": "NOT_FOUND",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

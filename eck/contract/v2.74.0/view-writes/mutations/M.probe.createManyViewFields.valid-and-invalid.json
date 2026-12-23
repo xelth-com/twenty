@@ -1,0 +1,46 @@
+{
+  "case": "M.probe.createManyViewFields.valid-and-invalid",
+  "caller": "admin (Admin)",
+  "title": "two inputs: a valid one and one with an unknown field (is the valid one kept?)",
+  "tags": [
+    "CreateManyViewFields",
+    "probe"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "a455ba34-d397-4ecd-988f-72e3d37b480d",
+          "fieldMetadataId": "08d03e3d-9745-4885-ac54-f7e17d7a85df",
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf"
+        },
+        {
+          "id": "11291950-111b-4967-87d0-7175ca1a6b61",
+          "fieldMetadataId": "60a141f8-7d89-463c-bc06-1e8df9ce3742",
+          "viewId": "e0140f05-385f-4611-b016-dba768b90abf"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find fieldMetadata for given fieldMetadataId",
+          "extensions": {
+            "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
