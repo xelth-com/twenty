@@ -41,6 +41,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { ECK, sleep, DEMO_PASSWORD, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
+import { withCollectionHashesByDesign } from './state-by-design.mjs';
 import { uuid, sha, corpusRequests, corpusFragments, viewToolReads, viewsRead, forRelease, OLD_VIEW_ROWS, buildDocs, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -227,6 +228,15 @@ const setOfAllViews = (p) => { const m = SET_ALL_VIEWS.exec(p); return m ? `Find
 const FRAME = /^\[\d+\]$/; // a frame of the second session: the list of its events
 const FRAME_SET = Symbol('frame');
 const setOfFrames = (p) => (FRAME.test(p) ? FRAME_SET : null);
+// a start-up read: null, or where the two sides differ. `collectionHashes` is compared by shape (state-by-design.mjs); what moved in it is compared
+// per write by `checkHashes`. A read that already differs before the first write says nothing about the writes: it is named and left out,
+// unless it is one of the two reads of the views.
+const startDrift = new Map(); // slot -> why
+const cmpRead = (rd, a, b) => {
+  const [x, y] = [a, b].map((body) => withCollectionHashesByDesign(body));
+  const shape = [...x.problems, ...y.problems][0];
+  return shape ?? cmp(x.json, y.json, '', readSets(rd));
+};
 const setCompared = {}; // name -> { lists, rows }
 /** The rows of two lists compared as a SET by id (each row as text): `idOf(row)` is a row's id; a row is paired with the row of the other side that has
  *  its id, or whose id it is bound to; the rows the server made on both sides, which no id pairs, are paired in order; a row on one side only is a
@@ -438,7 +448,7 @@ const dual = async (id, title, docName, given, { full = false, read = false } = 
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.full.notCompared += 1; nc('19 reads', id, 'the state differs after a write ours refused by name'); } else {
         const bad = [];
-        for (const rd of READS.list) { const d = cmp(sr[rd.slot].body, so[rd.slot].body, '', readSets(rd)); if (d) bad.push({ slot: rd.slot, why: d }); }
+        for (const rd of READS.list.filter((x) => !startDrift.has(x.slot))) { const d = cmpRead(rd, sr[rd.slot].body, so[rd.slot].body); if (d) bad.push({ slot: rd.slot, why: d }); }
         c.full.compared += 1;
         if (bad.length) step.lists = listsDiff(sr[ALLVIEWS.slot].body, so[ALLVIEWS.slot].body);
         if (!bad.length) { c.full.equal += 1; step.full = 'equal'; } else { c.full.different += 1; step.full = `different: ${bad.map((b) => b.slot).join(', ')}`; differences.push({ chain: curChain, case: id, what: '19 reads', why: bad.map((b) => `${b.slot} ${b.why}`).slice(0, 4).join(' | ') }); }
@@ -453,7 +463,7 @@ const dual = async (id, title, docName, given, { full = false, read = false } = 
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.reads.notCompared += 1; nc('FindAllViews / FindMinimalMetadata', id, 'the state differs after a write ours refused by name'); step.reads = 'not compared'; } else {
         const bad = [];
-        for (const x of rd) { const d = cmp(sr[x.slot].body, so[x.slot].body, '', readSets(x)); if (d) bad.push({ slot: x.slot, why: d }); }
+        for (const x of rd) { const d = cmpRead(x, sr[x.slot].body, so[x.slot].body); if (d) bad.push({ slot: x.slot, why: d }); }
         c.reads.compared += 1;
         if (bad.length) step.lists = listsDiff(sr[ALLVIEWS.slot].body, so[ALLVIEWS.slot].body);
         if (!bad.length) { c.reads.equal += 1; step.reads = 'equal'; } else { c.reads.different += 1; step.reads = `different: ${bad.map((b) => b.slot).join(', ')}`; differences.push({ chain: curChain, case: id, what: 'reads', why: bad.map((b) => `${b.slot} ${b.why}`).join(' | ') }); }
@@ -481,7 +491,8 @@ const runStart = async () => {
   lastHashes.ref = hashesOf(last.ref[MINMETA.slot].body); lastHashes.ours = hashesOf(last.ours[MINMETA.slot].body);
   // the control of the whole comparison: the 19 reads before any write, reference against ours
   const bad = [];
-  for (const rd of READS.list) for (const who of ['key', 'admin']) { const d = cmp(proof.ref.before[who][rd.slot].body, proof.ours.before[who][rd.slot].body, '', readSets(rd)); if (d) bad.push({ slot: rd.slot, who, why: d }); }
+  for (const rd of READS.list) for (const who of ['key', 'admin']) { const d = cmpRead(rd, proof.ref.before[who][rd.slot].body, proof.ours.before[who][rd.slot].body); if (d) bad.push({ slot: rd.slot, who, why: d }); }
+  for (const b of bad) if (b.slot !== MINMETA.slot && b.slot !== ALLVIEWS.slot) { startDrift.set(b.slot, b.why); nc('19 reads', b.slot, `differs before the first write (${b.who}): ${b.why.slice(0, 160)}`); }
   proof.baseline = { compared: READS.list.length * 2, different: bad.length, first: bad.slice(0, 6) };
   console.log(`baseline: the 19 start-up reads as key and as admin, reference against ours: ${bad.length} different of ${READS.list.length * 2}`);
   for (const b of bad.slice(0, 6)) console.log(`  ${b.who} ${b.slot}: ${b.why}`);

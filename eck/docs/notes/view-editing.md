@@ -1000,3 +1000,20 @@ The reviewer who held called every round-3 finding resolved and left three small
 | twin against our gateway (port 3482) | 564 / 358 / 126 / 80 / 0 | **564, 358, 126, 80, 0**; by name: mutation-not-served 70, guest-and-no-view 20, unlisted 18, reference-database-error 13, not-observed 3, view-type 2; checkpoints 70: 27 equal, 47 not covered, 0 different; frames 20: 17 equal, 3 not compared, 0 different; 1,296 requests, 0 failed sign-ins |
 
 No browser run, no live twin, nothing on the reference. The session was cut off by the account's usage limit after the twin had finished; the results above are read from its logs, nothing was run again.
+
+## On v2.74.0 (WP-071 stage 6, 2026-12-23)
+
+Recorded again on a clone of the v2.74.0 stack; what the release changed is `docs/upstream/20-v2.74.0-changed-answers.md`, section 6.
+
+| check | result |
+|---|---|
+| table of recordings (`crm-views`, `recorded`) | 585 cases: 450 equal, 135 refused by name, 0 different |
+| chains applied to a state (`crm-state`, `chains`) | 332 writes; hashes 63 of 63, the reads after a write 13 of 13 |
+| `view-twin.mjs`, the recorded cases sent to our gateway | 558 sent: 366 equal, 116 by name, 76 not compared, **0 different**; checkpoints 0 different, frames 17 of 17 |
+| `view-index-replay.mjs --series I2` | 6 of 6 equal, the frames of a second session too |
+| `view-live-twin.mjs`, the frontend's gestures at the reference and at ours | 71 steps: answers 71, moved hashes 70, reads 70, frames 71 (150 events) equal, **0 different** |
+
+- The live twin exits 1: two start-up reads (`FindManyApplications`, the checksum of the core SDK client) differed before the first write, because the clone had been written to since the import. They are named in the report and not compared further.
+- `collectionHashes` is compared by shape in the live twin as in the state replay; which hashes moved is compared for each write.
+- `view-twin.mjs` no longer excuses a difference because the case names the same field, object or caller as an earlier refused one, only because it names the same row.
+- Refused by name as before: private views of one's own, calendar and list views, the mutations the frontend does not send.

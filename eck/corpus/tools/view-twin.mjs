@@ -76,6 +76,10 @@ const isTime = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/
 const bound = new Map(); // recorded id -> ours
 const boundBack = new Map(); // ours -> recorded id
 const tainted = new Set(); // recorded ids of rows an earlier by-name refusal left different in our store
+// ids of the metadata and of the callers are never such rows: a case that only names the same field or object stays comparable
+const META = readJson(path.join(ECK, 'crates', 'crm-views', 'tests', 'recorded', 'meta.json'));
+const metadataIds = new Set(JSON.stringify([META, TABLE.context, TABLE.callers]).match(UUIDS));
+const taint = (value) => { for (const id of idsIn(value)) if (!metadataIds.has(id)) tainted.add(id); };
 
 /** Binds a recorded server-made id to ours; false when either is bound to another. */
 const bind = (exp, mine) => {
@@ -211,8 +215,8 @@ const runCase = async (c) => {
     count(byNameReasons, String(r.body.errors[0].message).replace(UUIDS, '<id>').replace(/^not served natively: /, '').slice(0, 150));
     if (recordedOk) {
       // the reference changed something that ours did not: the rows it names (and makes) are different from here on
-      for (const id of idsIn(request.variables)) tainted.add(id);
-      for (const id of idsIn(rec.response.body?.data)) tainted.add(id);
+      taint(request.variables);
+      taint(rec.response.body?.data);
       markWindows();
     }
     return { c, class: 'byName', status: r.status };
@@ -225,12 +229,13 @@ const runCase = async (c) => {
   if (touches) {
     tally.notCompared += 1; note(part, 'notCompared');
     count(notComparedReasons, 'the case names a row that an earlier case this gateway refused by name left out of our store (or left different); our answer differs because of it');
+    if (recordedOk) { taint(request.variables); taint(rec.response.body?.data); }
     markWindows();
     return { c, class: 'notCompared', status: r.status };
   }
   tally.different += 1; note(part, 'different');
   differences.push({ case: c.case, caller: c.caller, op: c.op, why: d, recorded: JSON.stringify(rec.response.body).slice(0, 300), ours: JSON.stringify(r.body).slice(0, 300) });
-  for (const id of idsIn(request.variables)) tainted.add(id);
+  taint(request.variables);
   markWindows();
   return { c, class: 'different', status: r.status };
 };
