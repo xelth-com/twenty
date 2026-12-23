@@ -3,7 +3,7 @@
 // and attributes, never values), and the body as text with its key order - tokens, ids, instants and addresses
 // replaced by marks that keep their kind (an instant keeps how many minutes ahead it is). The cases are those of
 // `docs/upstream/12-sign-in-observed.md`, each named by its recorded case; the verdict of a case is `equal`,
-// `by design` (it differs, and the case says why: a decision of the WP-065 review), or `DIFFERENT`.
+// `by design` (it differs, and the case says why: a decision of the WP-065 review), `by name` (ours refused it as `eck_unsupported`), or `DIFFERENT`.
 //
 //   node eck/corpus/tools/sign-in-twin.mjs --phase main [--a http://127.0.0.1:3411] [--b http://127.0.0.1:3460]
 //        [--key-file <the reference's API key>] [--b-key-file <our API key>] [--scratch <dir>] [--report <file.json>]
@@ -17,8 +17,8 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DEMO_EMAIL, DEMO_PASSWORD, sleep, REFERENCE_URL } from './lib.mjs';
-import { closeSessions, cookieOf, notApplicable, openSession, sidesWithoutRefresh, summaryLine } from './sign-in-twin-lib.mjs';
+import { DEMO_EMAIL, DEMO_PASSWORD, sleep, REFERENCE_HOST, REFERENCE_URL } from './lib.mjs';
+import { closeSessions, cookieOf, notApplicable, openSession, sidesWithoutRefresh, summaryLine, verdictOf } from './sign-in-twin-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -30,11 +30,13 @@ const REPORT = opt('report', '');
 const A_KEY = opt('key-file', '') ? fs.readFileSync(opt('key-file', ''), 'utf8').trim() : '';
 const B_KEY = opt('b-key-file', '') ? fs.readFileSync(opt('b-key-file', ''), 'utf8').trim() : '';
 
+// the default reference is reached through a tunnel on another port than the one it was told
+const A_HOST = process.env.ECK_REFERENCE_HOST ? REFERENCE_HOST : 'localhost:3410';
 const SIDES = {
-  A: { name: 'A', url: A_URL, host: 'localhost:3410', origin: 'http://localhost:3410', paced: true },
+  A: { name: 'A', url: A_URL, host: A_HOST, origin: `http://${A_HOST}`, paced: true },
   B: { name: 'B', url: B_URL, host: B_URL.host, origin: `http://${B_URL.host}`, paced: false },
 };
-const OTHER_ORIGIN = { A: 'http://other.localhost:3410', B: 'http://other.localhost:3460' };
+const OTHER_ORIGIN = { A: `http://other.${A_HOST}`, B: `http://other.localhost:${B_URL.port}` };
 const FAKE_SESSION = `sess_${'A'.repeat(43)}`;
 
 // ---- the budget of A -------------------------------------------------------------------------------------------------
@@ -175,7 +177,7 @@ const compare = (id, title, ra, rb, { byDesign = '', note = '' } = {}) => {
     }
   }
   const d = firstDiff(a, b);
-  const verdict = d === null ? (byDesign ? 'equal (expected to differ by design)' : 'equal') : byDesign ? 'by design' : 'DIFFERENT';
+  const verdict = verdictOf({ different: d !== null, byDesign, ours: rb.json });
   results.push({ id, title, verdict, diff: d, byDesign, note, a: { status: ra.status, cookies: a.cookies.map((c) => c.name) }, b: { status: rb.status, cookies: b.cookies.map((c) => c.name) }, origin_rule: { A: originRule(ra), B: originRule(rb) } });
   console.log(`${verdict.padEnd(8)} ${id.padEnd(5)} ${title}${d ? `  [${d.path}: A ${d.a} | B ${d.b}]` : ''}${byDesign && d ? `  (${byDesign})` : ''}`);
 };

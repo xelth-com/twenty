@@ -55,10 +55,18 @@ export const notApplicable = (id, title, reason) => ({ id, title, verdict: 'not 
 /** The sessions of both sides that give no refresh token, as words for the report. */
 export const sidesWithoutRefresh = (sessions) => Object.entries(sessions).filter(([, s]) => s.refresh === null).map(([side]) => side);
 
+/** The verdict of a compared case; `ours` is the body our gateway answered. */
+export const verdictOf = ({ different, byDesign, ours }) => {
+  if (!different) return byDesign ? 'equal (expected to differ by design)' : 'equal';
+  if (byDesign) return 'by design';
+  return ours?.errors?.[0]?.extensions?.code === 'eck_unsupported' ? 'by name' : 'DIFFERENT';
+};
+
 /** The closing line of a run. "not applicable" appears only when a case was; the other words are the same as ever. */
 export const summaryLine = (results, failedSignIns) => {
   const count = (v) => results.filter((r) => r.verdict.startsWith(v)).length;
   const equal = results.filter((r) => r.verdict === 'equal' || r.verdict.startsWith('equal (')).length;
   const na = count('not applicable');
-  return `cases ${results.length}: equal ${equal}, by design ${count('by design')}${na ? `, not applicable ${na}` : ''}, DIFFERENT ${count('DIFFERENT')}; failed sign-ins sent to A in all: ${failedSignIns}`;
+  const byName = count('by name');
+  return `cases ${results.length}: equal ${equal}, by design ${count('by design')}${byName ? `, refused by name ${byName}` : ''}${na ? `, not applicable ${na}` : ''}, DIFFERENT ${count('DIFFERENT')}; failed sign-ins sent to A in all: ${failedSignIns}`;
 };

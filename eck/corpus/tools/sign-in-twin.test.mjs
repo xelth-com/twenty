@@ -2,7 +2,7 @@
 //   node --test eck/corpus/tools/sign-in-twin.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { closeSessions, cookieOf, notApplicable, openSession, readExchange, sidesWithoutRefresh, summaryLine } from './sign-in-twin-lib.mjs';
+import { closeSessions, cookieOf, notApplicable, openSession, readExchange, sidesWithoutRefresh, summaryLine, verdictOf } from './sign-in-twin-lib.mjs';
 
 const loginAnswer = { json: { data: { getLoginTokenFromCredentials: { loginToken: { token: 'lgn_made-up', expiresAt: '2030-01-01T00:00:00.000Z' } } } }, headers: {} };
 const exchangeAnswer = (refreshToken, cookie = 'twenty-session=sess_made-up; Path=/') => ({
@@ -70,4 +70,12 @@ test('a case that needs the refresh token is reported "not applicable to this re
   assert.equal(summaryLine(results, 3), 'cases 5: equal 2, by design 1, not applicable 1, DIFFERENT 1; failed sign-ins sent to A in all: 3');
   // with none, the line is the one it has always been
   assert.equal(summaryLine(results.slice(0, 4), 3), 'cases 4: equal 2, by design 1, DIFFERENT 1; failed sign-ins sent to A in all: 3');
+});
+
+test('a refusal by name is its own verdict, and never hides behind equal', () => {
+  const refused = { errors: [{ message: 'not served natively', extensions: { code: 'eck_unsupported' } }] };
+  assert.equal(verdictOf({ different: true, byDesign: '', ours: refused }), 'by name');
+  assert.equal(verdictOf({ different: true, byDesign: '', ours: { errors: [{ extensions: { code: 'FORBIDDEN' } }] } }), 'DIFFERENT');
+  assert.equal(verdictOf({ different: true, byDesign: 'a decision', ours: refused }), 'by design');
+  assert.equal(verdictOf({ different: false, byDesign: '', ours: {} }), 'equal');
 });

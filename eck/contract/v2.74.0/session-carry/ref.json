@@ -1,0 +1,126 @@
+{
+ "side": "ref",
+ "minutesSinceSignIn": 16,
+ "answers": {
+  "cookie: who am I": {
+   "status": 200,
+   "setsCookie": false,
+   "body": {
+    "data": {
+     "currentUser": {
+      "id": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+      "email": "tim@apple.dev"
+     }
+    }
+   }
+  },
+  "cookie: the current session": {
+   "status": 200,
+   "setsCookie": false,
+   "body": {
+    "data": {
+     "currentUserSessions": [
+      {
+       "authProvider": "password",
+       "isImpersonating": false,
+       "isCurrent": true
+      }
+     ]
+    }
+   }
+  },
+  "access token as Bearer": {
+   "status": 200,
+   "setsCookie": false,
+   "body": {
+    "data": {
+     "currentUser": {
+      "id": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+      "email": "tim@apple.dev"
+     }
+    }
+   }
+  },
+  "cookie of a session signed out before": {
+   "status": 200,
+   "setsCookie": true,
+   "body": {
+    "errors": [
+     {
+      "message": "Session is invalid or has expired.",
+      "extensions": {
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       },
+       "subCode": "UNAUTHENTICATED",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  },
+  "sign-out by an old cookie": {
+   "status": 200,
+   "setsCookie": true,
+   "body": {
+    "data": {
+     "signOut": true
+    }
+   }
+  },
+  "the same cookie after it": {
+   "status": 200,
+   "setsCookie": true,
+   "body": {
+    "errors": [
+     {
+      "message": "Session is invalid or has expired.",
+      "extensions": {
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       },
+       "subCode": "UNAUTHENTICATED",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  },
+  "refresh token": {
+   "status": 200,
+   "setsCookie": false,
+   "body": {
+    "data": {
+     "renewToken": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token>",
+        "expiresAt": "<instant>"
+       },
+       "refreshToken": null
+      }
+     }
+    }
+   }
+  },
+  "login token never exchanged": {
+   "status": 200,
+   "setsCookie": false,
+   "body": {
+    "errors": [
+     {
+      "message": "Token has expired.",
+      "extensions": {
+       "userFriendlyMessage": "You must be authenticated to perform this action.",
+       "subCode": "UNAUTHENTICATED",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ],
+    "data": null
+   }
+  }
+ }
+}
