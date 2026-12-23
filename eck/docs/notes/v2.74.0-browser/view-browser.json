@@ -1,0 +1,1644 @@
+{
+ "run": "l1im",
+ "base": "http://127.0.0.1:3491",
+ "names": {
+  "table": "eck-bt-l1im",
+  "renamed": "eck-bt-l1im-renamed",
+  "board": "eck-bb-l1im"
+ },
+ "gestures": [
+  {
+   "id": "hide-column",
+   "meant": "hide the column \"Job Title\" of \"All People\"",
+   "t0": 1798046804931,
+   "checks": [
+    {
+     "name": "session 1: the column is gone, the others as before",
+     "ok": true,
+     "detail": {
+      "before": [
+       "Name",
+       "Emails",
+       "Created by",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Job Title",
+       "Linkedin"
+      ],
+      "after": [
+       "Name",
+       "Emails",
+       "Created by",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the change arrived with no reload",
+     "ok": true,
+     "detail": {
+      "columns": [
+       "Name",
+       "Emails",
+       "Created by",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ],
+      "ms": 933
+     }
+    },
+    {
+     "name": "state: the field is hidden",
+     "ok": true
+    },
+    {
+     "name": "screen order = order by position (both sessions)",
+     "ok": true,
+     "detail": {
+      "state": [
+       "Name",
+       "Emails",
+       "Created by",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "All People",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Emails",
+      "Created by",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Emails",
+      "Created by",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    },
+    "s2": {
+     "title": "All People",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Emails",
+      "Created by",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Emails",
+      "Created by",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    }
+   },
+   "shots": [
+    "03-session1-hide.png",
+    "04-session2-hide.png"
+   ],
+   "arrivedMs": 933
+  },
+  {
+   "id": "move-column",
+   "meant": "move the column \"Emails\" down by one place (drag in Options > Fields)",
+   "t0": 1798046816763,
+   "checks": [
+    {
+     "name": "session 1: \"Emails\" moved down one place",
+     "ok": true,
+     "detail": {
+      "before": [
+       "Name",
+       "Emails",
+       "Created by",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ],
+      "after": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the change arrived with no reload",
+     "ok": true,
+     "detail": {
+      "columns": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ],
+      "ms": 725
+     }
+    },
+    {
+     "name": "screen order = order by position (both sessions)",
+     "ok": true,
+     "detail": {
+      "state": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "All People",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    },
+    "s2": {
+     "title": "All People",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    }
+   },
+   "shots": [
+    "05-session1-move.png",
+    "06-session2-move.png"
+   ],
+   "arrivedMs": 725
+  },
+  {
+   "id": "make-table-view",
+   "meant": "make a table view \"eck-bt-l1im\" on People",
+   "t0": 1798046830028,
+   "checks": [
+    {
+     "name": "session 1: the new view is open, named as made",
+     "ok": true,
+     "detail": "eck-bt-l1im"
+    },
+    {
+     "name": "session 1: its list has it",
+     "ok": true,
+     "detail": [
+      "eck-bt-l1im",
+      "All People"
+     ]
+    },
+    {
+     "name": "session 2: the view arrived in its list with no reload",
+     "ok": true,
+     "detail": [
+      "eck-bt-l1im",
+      "All People"
+     ]
+    },
+    {
+     "name": "state: a TABLE view with the name and its columns",
+     "ok": true,
+     "detail": {
+      "type": "TABLE",
+      "fields": 9
+     }
+    },
+    {
+     "name": "session 1: its columns = order by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ],
+      "state": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the view opened, its columns = order by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ],
+      "state": [
+       "Name",
+       "Created by",
+       "Emails",
+       "Company",
+       "Phones",
+       "Creation date",
+       "Linkedin"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bt-l1im",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    },
+    "s2": {
+     "views": [
+      "eck-bt-l1im",
+      "All People"
+     ],
+     "noReload": true,
+     "before": [
+      "All People"
+     ]
+    },
+    "s2opened": {
+     "title": "eck-bt-l1im",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    }
+   },
+   "shots": [
+    "07-session1-table-view.png",
+    "08-session2-table-view.png"
+   ],
+   "arrivedMs": 2308
+  },
+  {
+   "id": "rename-view",
+   "meant": "rename \"eck-bt-l1im\" to \"eck-bt-l1im-renamed\" (the picker: More options > Edit)",
+   "t0": 1798046863070,
+   "checks": [
+    {
+     "name": "session 1: the title and the list say the new name",
+     "ok": true,
+     "detail": {
+      "title": "eck-bt-l1im-renamed",
+      "list": [
+       "eck-bt-l1im-renamed",
+       "All People"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the title and the list changed with no reload",
+     "ok": true,
+     "detail": {
+      "title": "eck-bt-l1im-renamed",
+      "list": [
+       "eck-bt-l1im-renamed",
+       "All People"
+      ]
+     }
+    },
+    {
+     "name": "state: the view carries the new name",
+     "ok": true
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ]
+    },
+    "s2": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Name",
+      "Created by",
+      "Emails",
+      "Company",
+      "Phones",
+      "Creation date",
+      "Linkedin"
+     ],
+     "views": [
+      "eck-bt-l1im-renamed",
+      "All People"
+     ]
+    }
+   },
+   "shots": [
+    "09-session1-rename.png",
+    "10-session2-rename.png"
+   ],
+   "arrivedMs": 750
+  },
+  {
+   "id": "make-board",
+   "meant": "make a board \"eck-bb-l1im\" on Opportunities (grouped by Stage)",
+   "t0": 1798046889418,
+   "checks": [
+    {
+     "name": "session 1: the board is open, named as made",
+     "ok": true,
+     "detail": {
+      "title": "eck-bb-l1im"
+     }
+    },
+    {
+     "name": "session 2: the view arrived in its list with no reload",
+     "ok": true,
+     "detail": [
+      "eck-bb-l1im",
+      "By Stage"
+     ]
+    },
+    {
+     "name": "state: a KANBAN view grouped by a field",
+     "ok": true,
+     "detail": {
+      "type": "KANBAN",
+      "group": "Stage"
+     }
+    },
+    {
+     "name": "session 1: the groups on the screen = groups by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "state": [
+       "NEW",
+       "SCREENING",
+       "MEETING",
+       "PROPOSAL",
+       "CUSTOMER"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the board opened, its groups = groups by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "state": [
+       "NEW",
+       "SCREENING",
+       "MEETING",
+       "PROPOSAL",
+       "CUSTOMER"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "New",
+      "Screening",
+      "Meeting",
+      "Proposal",
+      "Customer"
+     ]
+    },
+    "s2": {
+     "views": [
+      "eck-bb-l1im",
+      "By Stage"
+     ],
+     "noReload": true,
+     "before": [
+      "By Stage"
+     ]
+    },
+    "s2opened": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "New",
+      "Screening",
+      "Meeting",
+      "Proposal",
+      "Customer"
+     ]
+    }
+   },
+   "shots": [
+    "11-session1-board.png",
+    "12-session2-board.png"
+   ],
+   "arrivedMs": 2336
+  },
+  {
+   "id": "group-by-owner",
+   "meant": "change the board's group-by field to Owner (Options > Group > Group by)",
+   "t0": 1798046923853,
+   "checks": [
+    {
+     "name": "state: the group-by field is Owner",
+     "ok": true,
+     "detail": "Owner"
+    },
+    {
+     "name": "session 1: the groups on the screen = groups by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "No Value"
+      ],
+      "state": [
+       "No Value"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the same groups in the same order, with no reload",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "No Value"
+      ],
+      "state": [
+       "No Value"
+      ]
+     }
+    },
+    {
+     "name": "the groups changed with the field",
+     "ok": true,
+     "detail": {
+      "before": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "after": [
+       "No Value"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "No Value"
+     ]
+    },
+    "before": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "New",
+      "Screening",
+      "Meeting",
+      "Proposal",
+      "Customer"
+     ]
+    },
+    "s2": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "No Value"
+     ]
+    }
+   },
+   "shots": [
+    "13-session1-group-by-owner.png",
+    "14-session2-group-by-owner.png"
+   ],
+   "arrivedMs": 551
+  },
+  {
+   "id": "group-by-stage",
+   "meant": "change the board's group-by field to Stage (Options > Group > Group by)",
+   "t0": 1798046935538,
+   "checks": [
+    {
+     "name": "state: the group-by field is Stage",
+     "ok": true,
+     "detail": "Stage"
+    },
+    {
+     "name": "session 1: the groups on the screen = groups by position",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "state": [
+       "NEW",
+       "SCREENING",
+       "MEETING",
+       "PROPOSAL",
+       "CUSTOMER"
+      ]
+     }
+    },
+    {
+     "name": "session 2: the same groups in the same order, with no reload",
+     "ok": true,
+     "detail": {
+      "screen": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "state": [
+       "NEW",
+       "SCREENING",
+       "MEETING",
+       "PROPOSAL",
+       "CUSTOMER"
+      ]
+     }
+    },
+    {
+     "name": "the groups changed with the field",
+     "ok": true,
+     "detail": {
+      "before": [
+       "No Value"
+      ],
+      "after": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ]
+     }
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "New",
+      "Screening",
+      "Meeting",
+      "Proposal",
+      "Customer"
+     ]
+    },
+    "before": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "No Value"
+     ]
+    },
+    "s2": {
+     "title": "eck-bb-l1im",
+     "noReload": true,
+     "groups": [
+      "New",
+      "Screening",
+      "Meeting",
+      "Proposal",
+      "Customer"
+     ]
+    }
+   },
+   "shots": [
+    "15-session1-group-by-stage.png",
+    "16-session2-group-by-stage.png"
+   ],
+   "arrivedMs": 761
+  },
+  {
+   "id": "save-filter",
+   "meant": "save a filter \"Job Title contains Engineer\" (Filter, then Update view)",
+   "t0": 1798046974396,
+   "checks": [
+    {
+     "name": "session 1: a chip \"Job Title : Engineer\", nothing left to save",
+     "ok": true,
+     "detail": [
+      "Job Title",
+      ": Engineer"
+     ]
+    },
+    {
+     "name": "state: one filter on Job Title, CONTAINS \"Engineer\"",
+     "ok": true,
+     "detail": [
+      {
+       "id": "01a2a3f3-8bf4-72d9-abad-d1d38086b75b",
+       "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+       "operand": "CONTAINS",
+       "value": "Engineer",
+       "viewFilterGroupId": null,
+       "positionInViewFilterGroup": null,
+       "subFieldName": null,
+       "relationTargetFieldMetadataId": null,
+       "viewId": "01a2a3f1-6888-755f-bd47-fde8bbe6d4b0",
+       "createdAt": "2026-12-23T17:29:43.391Z",
+       "updatedAt": "2026-12-23T17:29:43.391Z",
+       "__typename": "ViewFilter"
+      }
+     ]
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Job Title",
+      ": Engineer"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Add filter",
+      ": Engineer"
+     ]
+    },
+    "s2": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Job Title",
+      ": Engineer"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Add filter",
+      ": Engineer"
+     ]
+    }
+   },
+   "shots": [
+    "17-session1-filter.png",
+    "18-session2-filter.png"
+   ],
+   "arrivedMs": 686,
+   "liveOnOpenScreen": {
+    "arrived": true,
+    "chips": [
+     "Job Title",
+     ": Engineer"
+    ],
+    "hasUpdate": false
+   },
+   "s2Asked": {}
+  },
+  {
+   "id": "save-sort",
+   "meant": "save a sort on \"Name\" (Sort, then Update view)",
+   "t0": 1798046989764,
+   "checks": [
+    {
+     "name": "session 1: a sort chip on Name next to the filter chip, nothing left to save",
+     "ok": true,
+     "detail": [
+      "Name",
+      "·",
+      "First name",
+      "Job Title",
+      ": Engineer"
+     ]
+    },
+    {
+     "name": "state: one sort on Name, ascending",
+     "ok": true,
+     "detail": [
+      {
+       "id": "01a2a3f3-c4be-75ca-ac88-7fcf21fc032f",
+       "fieldMetadataId": "a4c47715-acb1-4c60-bfc8-cf9dd5e98a1c",
+       "direction": "ASC",
+       "subFieldName": null,
+       "relationTargetFieldMetadataId": null,
+       "viewId": "01a2a3f1-6888-755f-bd47-fde8bbe6d4b0",
+       "createdAt": "2026-12-23T17:29:55.245Z",
+       "updatedAt": "2026-12-23T17:29:55.245Z",
+       "__typename": "ViewSort"
+      }
+     ]
+    }
+   ],
+   "screens": {
+    "s1": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "·",
+      "First name",
+      "Job Title",
+      ": Engineer"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Add filter",
+      "·",
+      "First name",
+      "Job Title",
+      ": Engineer"
+     ]
+    },
+    "s2": {
+     "title": "eck-bt-l1im-renamed",
+     "noReload": true,
+     "chips": [
+      "Name",
+      "·",
+      "First name",
+      "Job Title",
+      ": Engineer"
+     ],
+     "hasUpdate": false,
+     "columns": [
+      "Add filter",
+      "·",
+      "First name",
+      "Job Title",
+      ": Engineer"
+     ]
+    }
+   },
+   "shots": [
+    "19-session1-sort.png",
+    "20-session2-sort.png"
+   ],
+   "arrivedMs": 726,
+   "liveOnOpenScreen": {
+    "arrived": true,
+    "chips": [
+     "Name",
+     "·",
+     "First name",
+     "Job Title",
+     ": Engineer"
+    ],
+    "hasUpdate": false
+   },
+   "s2Asked": {}
+  },
+  {
+   "id": "destroy-table-view",
+   "meant": "destroy \"eck-bt-l1im-renamed\" (the picker: More options > Delete)",
+   "t0": 1798047001991,
+   "checks": [
+    {
+     "name": "session 1: the view is not in its list",
+     "ok": true,
+     "detail": [
+      "All People",
+      "All People"
+     ]
+    },
+    {
+     "name": "session 2: the view left its list with no reload",
+     "ok": true,
+     "detail": [
+      "All People"
+     ]
+    },
+    {
+     "name": "state: the view and its rows are gone",
+     "ok": true
+    }
+   ],
+   "screens": {
+    "s2": {
+     "views": [
+      "All People"
+     ],
+     "noReload": true,
+     "title": "All People"
+    },
+    "s1": {
+     "views": [
+      "All People",
+      "All People"
+     ],
+     "title": "All People"
+    }
+   },
+   "shots": [
+    "21-session1-destroy-table.png",
+    "22-session2-destroy-table.png"
+   ],
+   "arrivedMs": 2531
+  },
+  {
+   "id": "destroy-board",
+   "meant": "destroy \"eck-bb-l1im\" (the picker: More options > Delete), both sessions looking at it",
+   "t0": 1798047037256,
+   "checks": [
+    {
+     "name": "session 1: the board is not in its list",
+     "ok": true,
+     "detail": [
+      "All Opportunities",
+      "By Stage"
+     ]
+    },
+    {
+     "name": "session 2: the board left its list with no reload",
+     "ok": true,
+     "detail": [
+      "By Stage"
+     ]
+    },
+    {
+     "name": "state: the view and its groups are gone",
+     "ok": true
+    }
+   ],
+   "screens": {
+    "s2": {
+     "views": [
+      "By Stage"
+     ],
+     "noReload": true,
+     "title": "By Stage"
+    },
+    "s1": {
+     "views": [
+      "All Opportunities",
+      "By Stage"
+     ],
+     "title": "All Opportunities"
+    }
+   },
+   "shots": [
+    "23-session1-destroy-board.png",
+    "24-session2-destroy-board.png"
+   ],
+   "arrivedMs": 2574
+  },
+  {
+   "id": "refused-index-rename",
+   "meant": "rename the INDEX view \"All People\" (refused by name; the stock frontend has no screen for it, so the page sends its own UpdateView document)",
+   "t0": 1798047052562,
+   "checks": [
+    {
+     "name": "the answer is a refusal by name (eck_unsupported) and carries no view",
+     "ok": true,
+     "detail": {
+      "code": "eck_unsupported",
+      "message": "not served natively: updateView: updateView on a view with key Some(\"INDEX\"): the view's overrides are not the one entry of the custom application that was observed (index-view-not-observed)",
+      "data": null
+     }
+    },
+    {
+     "name": "state: the INDEX view is exactly as it was (every key, children included)",
+     "ok": true
+    },
+    {
+     "name": "state: every view is as it was",
+     "ok": true
+    },
+    {
+     "name": "state: the collection hashes did not move",
+     "ok": true
+    },
+    {
+     "name": "screens: the title and session 2's list did not change",
+     "ok": true,
+     "detail": {
+      "options": [
+       "Default View",
+       "Fields",
+       "Copy link to view",
+       "Create custom view"
+      ],
+      "rowMenuOfTheIndexView": [
+       "Add to Favorite"
+      ],
+      "title": {
+       "before": "All People",
+       "after": "All People"
+      },
+      "session2List": {
+       "before": [
+        "By Stage"
+       ],
+       "after": [
+        "By Stage"
+       ]
+      }
+     }
+    }
+   ],
+   "screens": {
+    "options": [
+     "Default View",
+     "Fields",
+     "Copy link to view",
+     "Create custom view"
+    ],
+    "rowMenuOfTheIndexView": [
+     "Add to Favorite"
+    ],
+    "title": {
+     "before": "All People",
+     "after": "All People"
+    },
+    "session2List": {
+     "before": [
+      "By Stage"
+     ],
+     "after": [
+      "By Stage"
+     ]
+    }
+   },
+   "shots": [
+    "25-session1-index-before.png",
+    "26-session1-index-after.png",
+    "27-session2-index-after.png"
+   ],
+   "answer": {
+    "code": "eck_unsupported",
+    "message": "not served natively: updateView: updateView on a view with key Some(\"INDEX\"): the view's overrides are not the one entry of the custom application that was observed (index-view-not-observed)",
+    "data": null
+   }
+  }
+ ],
+ "consoleErrors": {
+  "session 1": [
+   {
+    "type": "exception",
+    "text": "CombinedGraphQLErrors: not served natively: `previousCompanies` of `person` 20202020-b305-41e7-8c72-ba44072a4c58: 2 related records, and the reference gives a parent's records in no stated order (its statements have no ORDER BY), so which come first, and which"
+   },
+   {
+    "type": "exception",
+    "text": "CombinedGraphQLErrors: not served natively: `previousCompanies` of `person` 20202020-b305-41e7-8c72-ba44072a4c58: 2 related records, and the reference gives a parent's records in no stated order (its statements have no ORDER BY), so which come first, and which"
+   },
+   {
+    "type": "exception",
+    "text": "CombinedGraphQLErrors: not served natively: `previousCompanies` of `person` 20202020-b305-41e7-8c72-ba44072a4c58: 2 related records, and the reference gives a parent's records in no stated order (its statements have no ORDER BY), so which come first, and which"
+   }
+  ],
+  "session 2": []
+ },
+ "mutations": {
+  "session 1": [
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "GetLoginTokenFromCredentials",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "getAuthTokensFromLoginToken",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "body not read"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "UpdateViewField",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "UpdateViewField",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateManyViewFields",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "UpdateView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateManyViewFields",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "UpdateView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "UpdateView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateViewFilter",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "CreateViewSort",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "DestroyView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "DestroyView",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   }
+  ],
+  "session 2": [
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "GetLoginTokenFromCredentials",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "getAuthTokensFromLoginToken",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "body not read"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "AddQueryToEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "TrackAnalytics",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   },
+   {
+    "op": "RemoveQueryFromEventStream",
+    "status": 200,
+    "outcome": "ok"
+   }
+  ]
+ },
+ "notes": [],
+ "startViews": 95,
+ "start": {
+  "s1": {
+   "title": "All People",
+   "noReload": true,
+   "chips": [
+    "Name",
+    "Emails",
+    "Created by",
+    "Company",
+    "Phones",
+    "Creation date",
+    "Job Title",
+    "Linkedin"
+   ],
+   "hasUpdate": false,
+   "columns": [
+    "Name",
+    "Emails",
+    "Created by",
+    "Company",
+    "Phones",
+    "Creation date",
+    "Job Title",
+    "Linkedin"
+   ]
+  },
+  "s2": {
+   "title": "All People",
+   "noReload": true,
+   "chips": [
+    "Name",
+    "Emails",
+    "Created by",
+    "Company",
+    "Phones",
+    "Creation date",
+    "Job Title",
+    "Linkedin"
+   ],
+   "hasUpdate": false,
+   "columns": [
+    "Name",
+    "Emails",
+    "Created by",
+    "Company",
+    "Phones",
+    "Creation date",
+    "Job Title",
+    "Linkedin"
+   ]
+  },
+  "shots": [
+   "01-session1-00-start.png",
+   "02-session2-00-start.png"
+  ]
+ },
+ "left": {
+  "made_and_still_there": [],
+  "gone": [],
+  "note": "views the run made that are still in the state (including any the frontend made by itself, e.g. a default view after the last view of an object was destroyed)"
+ },
+ "noReloadEverywhere": true,
+ "failed": []
+}

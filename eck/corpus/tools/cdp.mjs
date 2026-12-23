@@ -70,7 +70,7 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
     waitFor: async (expr, timeout = 40000) => {
       const t0 = Date.now();
       while (Date.now() - t0 < timeout) {
-        try { if (await evaluate(expr)) return true; } catch { /* page not ready */ }
+        try { if (await evaluate(expr)) return true; } catch (e) { if (crashed) throw e; /* else the page is not ready */ }
         await sleep(500);
       }
       return false;

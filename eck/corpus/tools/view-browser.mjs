@@ -272,7 +272,7 @@ try {
     const g = begin('make-table-view', `make a table view "${NAME_T}" on People`); report.gestures.push(g);
     const listBefore = await picker(S2);
     await addView(S1, NAME_T, 'table');
-    const a1 = await screen(S1, 'table'); g.screens.s1 = a1;
+    const a1 = (await until(() => screen(S1, 'table'), (x) => x.title === NAME_T)).value; g.screens.s1 = a1;
     const l1 = await picker(S1);
     const a2 = await until(() => picker(S2), (l) => l.includes(NAME_T)); g.screens.s2 = { views: a2.value, noReload: await noReload(S2), before: listBefore }; g.arrivedMs = a2.ms;
     g.shots.push(await shot(S1, 'table-view'), await shot(S2, 'table-view'));
@@ -307,7 +307,7 @@ try {
     const g = begin('make-board', `make a board "${NAME_B}" on Opportunities (grouped by Stage)`); report.gestures.push(g);
     const listBefore = await picker(S2);
     await addView(S1, NAME_B, 'board');
-    const a1 = await screen(S1, 'board'); g.screens.s1 = a1;
+    const a1 = (await until(() => screen(S1, 'board'), (x) => x.title === NAME_B)).value; g.screens.s1 = a1;
     const l1 = await picker(S1);
     const a2 = await until(() => picker(S2), (l) => l.includes(NAME_B)); g.screens.s2 = { views: a2.value, noReload: await noReload(S2), before: listBefore }; g.arrivedMs = a2.ms;
     g.shots.push(await shot(S1, 'board'), await shot(S2, 'board'));
