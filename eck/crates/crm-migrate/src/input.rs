@@ -118,6 +118,8 @@ pub struct Definitions {
     pub fields: BTreeSet<String>,
     /// The composite fields that gain a part on the hop, by object id: name and type.
     pub composites: BTreeMap<String, Vec<(String, String)>>,
+    /// The fields a row of an object stores, by object id: id, name and type.
+    pub stored: BTreeMap<String, BTreeSet<(String, String, String)>>,
     pub workspace: String,
 }
 
@@ -139,6 +141,7 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
     }
     let mut fields = BTreeSet::new();
     let mut composites: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut stored: BTreeMap<String, BTreeSet<(String, String, String)>> = BTreeMap::new();
     for field in list("fields")? {
         let id = field
             .get("id")
@@ -146,6 +149,16 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
             .ok_or_else(|| anyhow!("a field of definitions.json has no id"))?;
         fields.insert(id.to_owned());
         let text = |key: &str| field.get(key).and_then(Value::as_str).unwrap_or_default();
+        if field["settings"]["relationType"] != "ONE_TO_MANY" {
+            stored
+                .entry(text("objectMetadataId").to_owned())
+                .or_default()
+                .insert((
+                    id.to_owned(),
+                    text("name").to_owned(),
+                    text("type").to_owned(),
+                ));
+        }
         if new_part_of(text("type")).is_some() {
             composites
                 .entry(text("objectMetadataId").to_owned())
@@ -162,6 +175,7 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
         objects,
         fields,
         composites,
+        stored,
         workspace,
     })
 }

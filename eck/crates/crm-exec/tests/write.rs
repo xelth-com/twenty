@@ -1862,7 +1862,7 @@ mod permission {
                 ("a malformed id", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\", id: \"x\"}}) {{ id }} }}")),
                 ("a wrong type in an update", format!("mutation {{ updatePerson(id: \"{taken}\", data: {{companyId: \"{ACME}\", jobTitle: 123}}) {{ id }} }}")),
                 ("an id that is taken", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\", id: \"{taken}\"}}) {{ id }} }}")),
-                ("a record that is not there", format!("mutation {{ createPerson(data: {{companyId: \"{absent}\"}}) {{ id }} }}")),
+                ("an update that points at a record that is not there", format!("mutation {{ updatePerson(id: \"{taken}\", data: {{companyId: \"{absent}\"}}) {{ id }} }}")),
             ] {
                 let result = g.write(&computed, &query).await;
                 assert!(
@@ -1870,6 +1870,15 @@ mod permission {
                     "{label}: {result:?}"
                 );
             }
+            // the reference does not say whether the record is there (contract/v2.74.0/channel-visibility/writes-by-channel.json)
+            let mut told = Vec::new();
+            for id in [ACME, absent] {
+                let query =
+                    format!("mutation {{ createPerson(data: {{companyId: \"{id}\"}}) {{ id }} }}");
+                told.push(g.write(&computed, &query).await.unwrap().errors);
+            }
+            assert_eq!(told[0].len(), 1);
+            assert_eq!(told[0], told[1]);
             assert_eq!(people_count(&g).await, json!(1));
             // a role that may not create the record either: the order was recorded for an update of one record only
             let neither = g.computed(&|_| (false, false), &[], &[]);

@@ -45,8 +45,8 @@ test('a write ours refuses and the reference does is counted by its class', () =
   assert.equal(verdictOf(missing, done), 'equalClass');
 });
 
-test('the tool exits 1 on a difference and 0 without one', () => {
-  assert.equal(exitCodeOf({ different: 0, equalClass: 3 }), 0);
+test('the tool exits 1 on a difference and on a recorded case nobody asked', () => {
+  assert.equal(exitCodeOf({ different: 0, missing: 0, notAsked: 0, equalClass: 3 }), 0);
   const run = (ours) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'perm-twin-'));
     fs.mkdirSync(path.join(dir, 'A-relations'));
@@ -58,5 +58,8 @@ test('the tool exits 1 on a difference and 0 without one', () => {
   const wrong = run({ ...recorded('admin'), caller: 'demo (Object-restricted)' });
   assert.equal(wrong.status, 1, wrong.stderr);
   assert.match(wrong.stdout, /different: 1/);
-  assert.equal(run(recorded('demo')).status, 0);
+  const short = run(recorded('demo'));
+  assert.equal(short.status, 1);
+  assert.match(short.stdout, /"notAsked": 4167/);
+  assert.match(short.stdout, /different: 0/);
 });

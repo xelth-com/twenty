@@ -22,7 +22,7 @@
 //!    soft-delete and restore need `can_soft_delete`; destroy needs `can_destroy`; the dry-run merge needs read; the real
 //!    merge needs update and destroy. A refusal is the object form.
 //! 4. **A system object is the table's**, per kind: `role` (the computed boolean), `role-else:<answer>` (the same, a role without
-//!    it refused with that answer), `open`, `flag:<KEY>` (the role holds the
+//!    it refused with that answer), `role-else-unsettled` (what a role without it is told depends on the row: unsupported), `open`, `flag:<KEY>` (the role holds the
 //!    flag), `deny-object` (the object form for everybody, whatever the role), `denied-read` / `denied-write` ("not readable /
 //!    not writable through the API", for everybody), `not-allowed` ("Method not allowed.", for everybody), `validation` (refused
 //!    before permission is looked at: a merge of a system object) or a fixed answer. A kind with no rule, a system object with
@@ -283,6 +283,8 @@ pub enum CallerKind {
 enum Rule {
     /// The role's computed boolean; a role without it is refused with this answer.
     Role(String),
+    /// The role's computed boolean; what a role without it is answered depends on the row's calendar channel.
+    RoleElseUnsettled,
     Open,
     /// Refused to everybody with the object form, whatever the role (the told table disagrees).
     DenyObject,
@@ -488,6 +490,7 @@ impl Enforcement {
                 };
                 let rule = match s {
                     "role" => Rule::Role("object".into()),
+                    "role-else-unsettled" => Rule::RoleElseUnsettled,
                     "open" => Rule::Open,
                     "deny-object" => Rule::DenyObject,
                     "denied-read" => Rule::DeniedRead,
@@ -692,6 +695,11 @@ fn check_object(
     match rule {
         Rule::Open => Verdict::Pass,
         Rule::DenyObject => denial("object"),
+        Rule::RoleElseUnsettled if role_allows(p, kind) => Verdict::Pass,
+        Rule::RoleElseUnsettled => Verdict::Unsupported(format!(
+            "a write of {} by a role without the right: the reference does it where the record hangs on a calendar channel, which this server does not have",
+            object.name
+        )),
         Rule::Role(otherwise) => {
             if role_allows(p, kind) {
                 Verdict::Pass

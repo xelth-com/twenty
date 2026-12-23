@@ -20,7 +20,7 @@ impl Refusal {
 }
 
 /// Every name a refusal has, in the order the migration checks.
-pub const NAMES: [&str; 34] = [
+pub const NAMES: [&str; 35] = [
     "output-exists",
     "unfinished-output",
     "not-a-store",
@@ -39,6 +39,7 @@ pub const NAMES: [&str; 34] = [
     "unknown-object-table",
     "native-record-on-touched-type",
     "native-record-on-upgrade-input",
+    "native-record-on-reshaped-type",
     "native-state-change",
     "custom-application-differs",
     "view-row-soft-deleted",

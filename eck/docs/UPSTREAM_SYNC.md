@@ -83,7 +83,10 @@ Run from the repository root on a clean tree. `NEW` is the tag being adopted.
 7. Start the reference stack on the new image. The image upgrades the database
    itself at start-up; upstream supports jumping across versions, so no
    intermediate releases are needed.
-8. Copy the reference workspace's records into our store with `crm-import`,
+8. Let the reference's worker finish its queue first: the channel rules of an
+   upgraded server are made by it, and until then the key is given no message
+   and no event, without an error (`crm-import` refuses that, `rows-hidden`).
+   Copy the reference workspace's records into our store with `crm-import`,
    then run the differential suite (`eck/docs/ARCHITECTURE.md`, D5) - our
    service against the reference, on the same data.
 9. For every record capability that no longer matches: fix it. **A release is

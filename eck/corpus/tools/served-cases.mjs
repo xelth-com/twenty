@@ -1,6 +1,6 @@
 // WP-071 stage 7: which cases the engine served on the old release and refuses by name on the new one. Each oracle has its own report; a case
-// is served when our gateway did not refuse it as `eck_unsupported`. A lost case needs a reason in `--reasons` (a JSON object: a regular
-// expression over the case id -> why); one without a reason fails the run.
+// is served when our gateway did not refuse it as `eck_unsupported`. A lost case, and one the new run did not ask, needs a reason in `--reasons`
+// (a JSON object: a regular expression over the case id -> why); one without a reason fails the run.
 //
 //   node eck/corpus/tools/served-cases.mjs --kind group-by|views|records|writes|permissions --old <file|dir> --new <file|dir>
 //        [--reasons <file>] [--report <file>]
@@ -25,6 +25,12 @@ export const servedShares = (rows) => {
   }
   return cases;
 };
+/** What was refused, per caller, operation and reason: `servedShares` cannot see one more refused request of an operation. */
+export const refusalsOf = (rows) => {
+  const refusals = new Map();
+  for (const r of rows) if (r.kind === 'refused-by-name') { const key = `${r.caller} ${r.name}: ${r.why}`; refusals.set(key, (refusals.get(key) ?? 0) + 1); }
+  return refusals;
+};
 const unsupported = (body) => body?.errors?.[0]?.extensions?.code === 'eck_unsupported';
 export const READERS = {
   'group-by': (file) => { const { results, equal } = read(file); return numbered(results ? results.map((r) => [r.case, r.outcome === 'equal']) : equal.map((id) => [id, true])); },
@@ -36,13 +42,14 @@ export const READERS = {
 
 /** `reasons`: [[RegExp, why]]. */
 export const compareServed = (before, after, reasons = []) => {
+  const whyOf = (id) => reasons.find(([pattern]) => pattern.test(id))?.[1] ?? null;
   const result = { servedBefore: 0, stillServed: 0, gained: 0, notAsked: [], lost: [] };
   for (const [id, served] of before) {
     if (!served) { if (after.get(id)) result.gained += 1; continue; }
     result.servedBefore += 1;
-    if (!after.has(id)) result.notAsked.push(id);
+    if (!after.has(id)) result.notAsked.push({ id, why: whyOf(id) });
     else if (after.get(id)) result.stillServed += 1;
-    else result.lost.push({ id, why: reasons.find(([pattern]) => pattern.test(id))?.[1] ?? null });
+    else result.lost.push({ id, why: whyOf(id) });
   }
   return result;
 };
@@ -55,8 +62,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const reasons = opt('reasons') ? Object.entries(read(opt('reasons'))).map(([pattern, why]) => [new RegExp(pattern), why]) : [];
   const result = compareServed(reader(opt('old')), reader(opt('new')), reasons);
   const unexplained = result.lost.filter((c) => !c.why);
-  console.log(`${opt('kind')}: served before ${result.servedBefore}, still served ${result.stillServed}, not asked on the new release ${result.notAsked.length}, lost ${result.lost.length} (${unexplained.length} without a reason), gained ${result.gained}`);
+  const dropped = result.notAsked.filter((c) => !c.why);
+  console.log(`${opt('kind')}: served before ${result.servedBefore}, still served ${result.stillServed}, not asked on the new release ${result.notAsked.length} (${dropped.length} without a reason), lost ${result.lost.length} (${unexplained.length} without a reason), gained ${result.gained}`);
   for (const c of unexplained) console.log(`  LOST ${c.id}`);
+  for (const c of dropped) console.log(`  NOT ASKED ${c.id}`);
+  if (opt('kind') === 'records') {
+    const [before, after] = [opt('old'), opt('new')].map((file) => refusalsOf(read(file).results));
+    result.newRefusals = [...after].filter(([key]) => !before.has(key)).map(([key, requests]) => ({ key, requests }));
+    for (const r of result.newRefusals) console.log(`  REFUSED ONLY NOW (${r.requests}) ${r.key}`);
+  }
   if (opt('report')) fs.writeFileSync(opt('report'), `${JSON.stringify(result, null, 1)}\n`);
-  process.exit(unexplained.length ? 1 : 0);
+  process.exit(unexplained.length || dropped.length ? 1 : 0);
 }

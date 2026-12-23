@@ -14,6 +14,7 @@ use crm_core::metadata::{
 use crm_import::api::{ApiError, Endpoint, HttpApi, RetryPolicy, Secret, TwentyApi};
 use crm_import::empty_text::TextLeaf;
 use crm_import::fetch::fetch_definitions;
+use crm_import::hidden::{hidden_rows, refuse_hidden_rows};
 use crm_import::import::{ImportContext, Outcome, Rejects};
 use crm_import::mark::{describe_mark, write_mark, WITHHELD_MARKER};
 use crm_import::verify::Findings;
@@ -648,6 +649,7 @@ tests!(
     verified_objects_are_the_clean_ones,
     an_empty_text_is_kept_apart_from_null_and_verified_field_by_field,
     a_text_the_api_will_not_be_asked_about_stays_null_and_is_listed,
+    a_row_that_names_one_the_key_was_not_shown_refuses_the_import,
     the_mark_carries_the_viewer_scoped_objects,
 );
 
@@ -921,6 +923,44 @@ async fn a_text_the_api_will_not_be_asked_about_stays_null_and_is_listed() {
     let report = verify_report(&results, &findings);
     assert_eq!(results[0].empty_text.unchecked.len(), 1, "{report}");
     assert!(report.contains("1 not askable"), "{report}");
+}
+
+async fn a_row_that_names_one_the_key_was_not_shown_refuses_the_import() {
+    let mut rows = notes(3);
+    rows[0]["companyId"] = rows[1]["id"].clone();
+    rows[2]["companyId"] = json!(uuid(404));
+    let api = MockTwenty::new(rows);
+    let workspace = workspace_of(&api).await;
+    let store = store().await;
+    let objects = objects_to_copy(&workspace, Some(&["notes".to_string()])).unwrap();
+    import_all(&ctx(&api, &store, 3), &objects, &mut Rejects::discard()).await;
+
+    let mut note = objects[0].clone();
+    for field in note.fields.iter_mut().filter(|f| f.name == "company") {
+        field
+            .relation
+            .as_mut()
+            .expect("a relation")
+            .target_object_id = Some(note.id);
+    }
+    let hidden = hidden_rows(&store, &[&note], &[]).await.unwrap();
+    assert_eq!(hidden.len(), 1, "{hidden:?}");
+    assert_eq!(
+        (hidden[0].column.as_str(), hidden[0].missing),
+        ("companyId", 2)
+    );
+    assert_eq!(hidden[0].example, uuid(404));
+    let refusal = refuse_hidden_rows(&store, &[&note], &[])
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(refusal.starts_with("rows-hidden"), "{refusal}");
+    // rows that depend on who asks, and a target that was not imported, prove nothing
+    assert!(hidden_rows(&store, &[&note], &[note.id])
+        .await
+        .unwrap()
+        .is_empty());
+    assert!(hidden_rows(&store, &objects, &[]).await.unwrap().is_empty());
 }
 
 /// WP-052: the mark carries the objects whose records depend on who asks, from the file the importer is given;

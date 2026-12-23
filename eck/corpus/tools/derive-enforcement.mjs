@@ -18,6 +18,8 @@
 //   role      the pass / deny-object pattern equals what the told table (the recorded GetCurrentUser of Admin, Member, Guest and the
 //             demo user; the key is Admin) says the role allows
 //   role-else:<answer>   the same pattern, but who is refused is told another answer than the object message
+//   role-else-unsettled  the same pattern, but what a role without the right is told depends on the row, which the recordings do not vary: a part
+//                        of a calendar event is `Record is not editable` outside every channel and is changed on one (permissions-probes/)
 //   open      everybody passes
 //   deny-object  nobody passes, with the object message, whatever the role says (told disagrees)
 //   flag:<K>  the pattern is the one of an object whose told gate is <K> (the gate of the existing table), though told says otherwise
@@ -213,7 +215,7 @@ for (const o of objectsOfTable) {
     } else {
       const other = [...new Set(vals.filter((v) => v !== 'pass'))];
       const answer = { 'deny-api-read': 'api-read', 'deny-api-write': 'api-write', 'not-editable': 'not-editable' }[other[0]];
-      if (other.length === 1 && answer && CALLERS.every((c) => (main[c] === 'pass') === toldFor(c, uid, kind) || (c === 'key' && main.key !== main.admin))) rule = `role-else:${answer}`;
+      if (other.length === 1 && answer && CALLERS.every((c) => (main[c] === 'pass') === toldFor(c, uid, kind) || (c === 'key' && main.key !== main.admin))) rule = answer === 'not-editable' ? 'role-else-unsettled' : `role-else:${answer}`;
       else problems.push(`${name} ${kind}: ${JSON.stringify(Object.fromEntries(CALLERS.map((c) => [c, main[c]])))}`);
     }
     if (rule) { entry[kind] = rule; recorded_ += 1; }
@@ -285,7 +287,6 @@ const refusals = {
   'api-read': tpl(apiRead, [['"agentTurn"', '"{object}"']]),
   'api-write': tpl(apiWrite, [['"agentTurn"', '"{object}"']]),
   'not-allowed': notAllowed,
-  'not-editable': first('callRecording', 'write.update', 'guest'),
   ...answers,
 };
 // a write that points at a record of an object the caller cannot read

@@ -1,0 +1,347 @@
+[
+ {
+  "id": "create-pointing-at-an-existing-rocket",
+  "caller": "demo",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Relation target record is not readable by your current role",
+     "extensions": {
+      "userFriendlyMessage": "Record does not satisfy security constraints.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-rocket",
+  "caller": "demo",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Relation target record is not readable by your current role",
+     "extensions": {
+      "userFriendlyMessage": "Record does not satisfy security constraints.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-person",
+  "caller": "demo",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetPersonId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "insert or update on table \"noteTarget\" violates foreign key constraint \"FK_5afbc6b8d586b33b1985c5ca1ff\"",
+     "extensions": {
+      "userFriendlyMessage": "This operation references a record that does not exist or cannot be modified due to existing relationships.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-an-existing-rocket",
+  "caller": "guest",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-rocket",
+  "caller": "guest",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-person",
+  "caller": "guest",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetPersonId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-an-existing-rocket",
+  "caller": "admin",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": {
+     "id": "36f1aa55-bfd1-460e-b13d-396a075986bb"
+    }
+   }
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-rocket",
+  "caller": "admin",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetRocketId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "insert or update on table \"noteTarget\" violates foreign key constraint \"FK_3f711deda05eb0eb9f37bb59ab0\"",
+     "extensions": {
+      "userFriendlyMessage": "This operation references a record that does not exist or cannot be modified due to existing relationships.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "create-pointing-at-a-missing-person",
+  "caller": "admin",
+  "query": "mutation { createNoteTarget(data: { noteId: \"18109b59-becf-4199-8d06-127ae4f24701\", targetPersonId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "createNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "insert or update on table \"noteTarget\" violates foreign key constraint \"FK_5afbc6b8d586b33b1985c5ca1ff\"",
+     "extensions": {
+      "userFriendlyMessage": "This operation references a record that does not exist or cannot be modified due to existing relationships.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-pointing-at-a-missing-rocket",
+  "caller": "demo",
+  "query": "mutation { updateNoteTarget(id: \"b4a9e572-3938-4560-bb60-50cf12967b90\", data: { targetRocketId: \"7b0c7d52-1111-4111-8111-0123456789ab\" }) { id } }",
+  "body": {
+   "data": {
+    "updateNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Relation target record is not readable by your current role",
+     "extensions": {
+      "userFriendlyMessage": "Record does not satisfy security constraints.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-pointing-at-an-existing-rocket",
+  "caller": "demo",
+  "query": "mutation { updateNoteTarget(id: \"b4a9e572-3938-4560-bb60-50cf12967b90\", data: { targetRocketId: \"20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c\" }) { id } }",
+  "body": {
+   "data": {
+    "updateNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Relation target record is not readable by your current role",
+     "extensions": {
+      "userFriendlyMessage": "Record does not satisfy security constraints.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-pointing-at-an-existing-rocket",
+  "caller": "guest",
+  "query": "mutation { updateNoteTarget(id: \"b4a9e572-3938-4560-bb60-50cf12967b90\", data: { targetRocketId: \"20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c\" }) { id } }",
+  "body": {
+   "data": {
+    "updateNoteTarget": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-on-a-channel calendarEventParticipants",
+  "caller": "guest",
+  "query": "mutation { updateCalendarEventParticipant(id: \"0059d378-2850-44fc-940c-47396745ab6e\", data: { handle: \"david.rodriguez@company.com\" }) { id } }",
+  "body": {
+   "data": {
+    "updateCalendarEventParticipant": {
+     "id": "0059d378-2850-44fc-940c-47396745ab6e"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel calendarEventParticipants",
+  "caller": "demo",
+  "query": "mutation { updateCalendarEventParticipant(id: \"0059d378-2850-44fc-940c-47396745ab6e\", data: { handle: \"david.rodriguez@company.com\" }) { id } }",
+  "body": {
+   "data": {
+    "updateCalendarEventParticipant": {
+     "id": "0059d378-2850-44fc-940c-47396745ab6e"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel calendarEventTargets",
+  "caller": "guest",
+  "query": "mutation { updateCalendarEventTarget(id: \"20202020-0001-4e7c-8001-face56789abc\", data: { calendarEventId: \"20202020-0001-4e7c-8001-123456789cde\" }) { id } }",
+  "body": {
+   "data": {
+    "updateCalendarEventTarget": {
+     "id": "20202020-0001-4e7c-8001-face56789abc"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel calendarEventTargets",
+  "caller": "demo",
+  "query": "mutation { updateCalendarEventTarget(id: \"20202020-0001-4e7c-8001-face56789abc\", data: { calendarEventId: \"20202020-0001-4e7c-8001-123456789cde\" }) { id } }",
+  "body": {
+   "data": {
+    "updateCalendarEventTarget": {
+     "id": "20202020-0001-4e7c-8001-face56789abc"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel callRecordings",
+  "note": "no such row"
+ },
+ {
+  "id": "update-on-a-channel messageParticipants",
+  "caller": "guest",
+  "query": "mutation { updateMessageParticipant(id: \"005a8d4f-0a83-4be6-9d4e-7e9da3e19d09\", data: { handle: \"emma.johnson@external.com\" }) { id } }",
+  "body": {
+   "data": {
+    "updateMessageParticipant": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission: records of \"messageParticipant\" are not writable through the API",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-on-a-channel messageParticipants",
+  "caller": "demo",
+  "query": "mutation { updateMessageParticipant(id: \"005a8d4f-0a83-4be6-9d4e-7e9da3e19d09\", data: { handle: \"emma.johnson@external.com\" }) { id } }",
+  "body": {
+   "data": {
+    "updateMessageParticipant": {
+     "id": "005a8d4f-0a83-4be6-9d4e-7e9da3e19d09"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel messageThreadTargets",
+  "caller": "guest",
+  "query": "mutation { updateMessageThreadTarget(id: \"20202020-0001-4e7c-8001-cafe56789abc\", data: { messageThreadId: \"20202020-0001-4e7c-8001-123456789def\" }) { id } }",
+  "body": {
+   "data": {
+    "updateMessageThreadTarget": null
+   },
+   "errors": [
+    {
+     "message": "Entity performing the request does not have permission: records of \"messageThreadTarget\" are not writable through the API",
+     "extensions": {
+      "userFriendlyMessage": "User does not have permission.",
+      "subCode": "PERMISSION_DENIED",
+      "code": "FORBIDDEN"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "update-on-a-channel messageThreadTargets",
+  "caller": "demo",
+  "query": "mutation { updateMessageThreadTarget(id: \"20202020-0001-4e7c-8001-cafe56789abc\", data: { messageThreadId: \"20202020-0001-4e7c-8001-123456789def\" }) { id } }",
+  "body": {
+   "data": {
+    "updateMessageThreadTarget": {
+     "id": "20202020-0001-4e7c-8001-cafe56789abc"
+    }
+   }
+  }
+ },
+ {
+  "id": "update-on-a-channel attachments",
+  "note": "no such row"
+ }
+]

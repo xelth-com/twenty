@@ -467,7 +467,6 @@ fn clause_system_objects_by_class() {
     // ... or, on the mail and calendar objects, with a form of their own per kind
     for (op, text) in [
         ("create", "does not have permission\""),
-        ("update", "Record is not editable"),
         ("delete", "are not writable through the API"),
         ("destroy", "are not writable through the API"),
     ] {
@@ -483,6 +482,19 @@ fn clause_system_objects_by_class() {
             &format!("S.calendarEventTarget.write.{op}.member"),
         );
     }
+    // an update there is done by the reference for a row on a calendar channel the caller sees, whatever the role: by name
+    for object in [
+        "calendarEventTarget",
+        "calendarEventParticipant",
+        "callRecording",
+    ] {
+        let (decision, _, _) = decide(w, "A-system", &format!("S.{object}.write.update.guest"));
+        assert!(
+            matches!(decision, Decision::Unsupported(_)),
+            "{object}: {decision:?}"
+        );
+    }
+    allowed_as_recorded(w, "A-system", "S.calendarEventTarget.write.update.member");
     // read-only: reads answered, every write refused to everybody
     for c in ["admin", "guest", "demo"] {
         allowed_as_recorded(

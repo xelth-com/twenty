@@ -29,4 +29,4 @@ export const verdictOf = (ours, theirs) => {
   return sameEntry && dataKind(ours) === dataKind(theirs) ? 'equal' : 'different';
 };
 
-export const exitCodeOf = (tally) => (tally.different > 0 ? 1 : 0);
+export const exitCodeOf = (tally) => (tally.different > 0 || tally.missing > 0 || tally.notAsked > 0 ? 1 : 0);

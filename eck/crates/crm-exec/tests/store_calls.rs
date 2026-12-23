@@ -8,7 +8,7 @@
 //!
 //! The access is the one the executor built from the compiled form and handed back in `Executed::accesses`: the same value the rule
 //! decided on. Needs a copy of the store of an import (`ECK_WP067_NET_STORE`: a directory holding `store/` and `definitions.json`; the
-//! requests write into it, so never the store of a running gateway); without it the test says so and passes.
+//! requests write into it, so never the store of a running gateway). It is ignored in a plain run, so that it is never counted as passed.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
@@ -31,6 +31,11 @@ use crm_store::{
 };
 use serde_json::{Map, Value};
 use uuid::Uuid;
+
+/// The release whose recordings are the answers: the one the engine is built for, like the rule table.
+fn release() -> &'static str {
+    include_str!("../../../REFERENCE_VERSION").trim()
+}
 
 fn eck(path: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -106,15 +111,21 @@ fn recorded(file: &str, operation: &str) -> Value {
 
 /// The four recorded roles' permissions (`compute`), the key being Admin.
 fn callers(intrinsics: &Intrinsics) -> BTreeMap<&'static str, Computed> {
-    let roles = json_file("contract/v2.59.3/non-record-state/getRoles.session.json");
-    let flags = json_file("contract/v2.59.3/non-record-state/getPermissionFlags.session.json");
+    let roles = json_file(&format!(
+        "contract/{}/non-record-state/getRoles.session.json",
+        release()
+    ));
+    let flags = json_file(&format!(
+        "contract/{}/non-record-state/getPermissionFlags.session.json",
+        release()
+    ));
     let catalogue: Vec<FlagDef> = flags["data"]["getPermissionFlags"]
         .as_array()
         .expect("a list")
         .iter()
         .map(|f| FlagDef::from_json(f).expect("a flag"))
         .collect();
-    let file = "corpus/v2.59.3/01-navigation.jsonl";
+    let file = &format!("corpus/{}/01-navigation.jsonl", release());
     let objects: Vec<ObjectDef> = recorded(file, "ObjectMetadataItems")["objects"]["edges"]
         .as_array()
         .expect("edges")
@@ -168,7 +179,7 @@ struct Case {
 fn permission_cases() -> Vec<Case> {
     let mut out = Vec::new();
     for dir in ["A-records", "A-fields", "A-relations", "A-system"] {
-        let path = eck(&format!("contract/v2.59.3/permissions/{dir}"));
+        let path = eck(&format!("contract/{}/permissions/{dir}", release()));
         let mut names: Vec<_> = std::fs::read_dir(path)
             .expect("a recorded directory")
             .map(|e| e.expect("entry").file_name().into_string().expect("name"))
@@ -176,7 +187,7 @@ fn permission_cases() -> Vec<Case> {
             .collect();
         names.sort();
         for name in names {
-            let rec = json_file(&format!("contract/v2.59.3/permissions/{dir}/{name}"));
+            let rec = json_file(&format!("contract/{}/permissions/{dir}/{name}", release()));
             if rec["tags"]["api"] != "graphql" || rec["request"]["route"] != "/graphql" {
                 continue;
             }
@@ -211,7 +222,7 @@ fn permission_cases() -> Vec<Case> {
 /// Every record read of the recorded corpus (find-many, find-one, aggregate, group-by), as Admin.
 fn corpus_cases() -> Vec<Case> {
     let mut out = Vec::new();
-    let dir = eck("corpus/v2.59.3");
+    let dir = eck(&format!("corpus/{}", release()));
     let mut files: Vec<_> = std::fs::read_dir(dir)
         .expect("the corpus")
         .map(|e| e.expect("entry").path())
@@ -282,11 +293,10 @@ fn class_of(body: &Value) -> &'static str {
 }
 
 #[test]
+#[ignore = "needs ECK_WP067_NET_STORE, a disposable copy of an imported store of the release"]
 fn the_store_is_touched_only_through_the_access_and_not_at_all_by_a_refused_request() {
-    let Ok(dir) = std::env::var("ECK_WP067_NET_STORE") else {
-        eprintln!("ECK_WP067_NET_STORE is not set: the store-call test needs a copy of an imported store; skipped");
-        return;
-    };
+    let dir = std::env::var("ECK_WP067_NET_STORE")
+        .expect("ECK_WP067_NET_STORE names the copy of the store");
     let dir = PathBuf::from(dir);
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)

@@ -11,10 +11,9 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ECK = path.resolve(HERE, '..', '..');
 
-// The release the tools work on (WP-071 1a): one value picks the contract and corpus directories, the reference that serves it and the
-// address that reference was told; the defaults are the v2.59.3 reference. `ECK_CONTRACT_VERSION=v2.65.1` and its reference's address
-// are all a tool needs to read and write another release.
-export const CONTRACT_VERSION = process.env.ECK_CONTRACT_VERSION ?? 'v2.59.3';
+// The release the tools work on (WP-071 1a): one value picks the contract and corpus directories. The default is the release the engine is
+// built for (`eck/REFERENCE_VERSION`); another one needs `ECK_CONTRACT_VERSION` and its reference's address.
+export const CONTRACT_VERSION = process.env.ECK_CONTRACT_VERSION ?? fs.readFileSync(path.join(ECK, 'REFERENCE_VERSION'), 'utf8').trim();
 export const CONTRACT_DIR = path.join(ECK, 'contract', CONTRACT_VERSION);
 export const CORPUS_DIR = path.join(ECK, 'corpus', CONTRACT_VERSION);
 export const CALLERS_CORPUS_DIR = path.join(ECK, 'corpus', `${CONTRACT_VERSION}-callers`);

@@ -13,7 +13,7 @@
 //! an error (`eck_conflict`).
 //!
 //! **Never a guess.** What cannot be done exactly is refused by name ([`ExecError::Unsupported`]) before anything is
-//! written: `upsert`, relation inputs other than `connect` by id and `disconnect: true`, Markdown given as rich text,
+//! written: `upsert`, relation inputs other than `connect` by id and `disconnect: true` (under a permission gate, all of them), Markdown given as rich text,
 //! a write that could violate a unique index or a constraint whose name the reference derives from a hash, a phone
 //! number the phone library cannot judge as `libphonenumber-js` does, several mutations in one request.
 //!
@@ -920,7 +920,8 @@ impl Executor<'_> {
             &[],
         )?;
         let docs = match (
-            self.prepare_create(ctx, object, &items).await,
+            self.prepare_create(ctx, object, &items, refused_target.is_none())
+                .await,
             refused_target,
         ) {
             (Ok(_), Some(entry)) => return Err(Fail::Answer(entry)),
@@ -951,12 +952,14 @@ impl Executor<'_> {
         }
     }
 
-    /// The documents a create will store, with everything about them that needs the store checked. Writes nothing.
+    /// The documents a create will store, with everything about them that needs the store checked. Writes nothing. The reference answers
+    /// an unreadable target before a missing one, so `foreign_keys` is false for a create that is refused for its target.
     async fn prepare_create(
         &self,
         ctx: &Ctx<'_>,
         object: &ObjectMetadata,
         items: &[Value],
+        foreign_keys: bool,
     ) -> Result<Vec<Data>, Fail> {
         let (source, source_bindings) = object_source(object.id);
         let live = "(data.deletedAt = NONE OR data.deletedAt = NULL)";
@@ -976,7 +979,9 @@ impl Executor<'_> {
         let mut docs: Vec<Data> = Vec::new();
         for mut record in processed {
             self.resolve_relations(object, &mut record).await?;
-            self.check_foreign_keys(object, &record).await?;
+            if foreign_keys {
+                self.check_foreign_keys(object, &record).await?;
+            }
             docs.push(self.assemble_create(ctx, object, &record)?);
         }
         // ids: taken in the store, or twice in the batch

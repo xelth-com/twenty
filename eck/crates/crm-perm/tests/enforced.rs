@@ -747,6 +747,7 @@ fn is_unsettled(access: &Access) -> bool {
 
 #[derive(Default, Debug)]
 struct Tally {
+    by_channel: usize,
     unsettled: usize,
     key_by_name: usize,
     cases: usize,
@@ -825,6 +826,11 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
                 t.unsettled += 1;
                 continue;
             }
+            if matches!(&decision, Decision::Unsupported(why) if why.contains("hangs on a calendar channel"))
+            {
+                t.by_channel += 1;
+                continue;
+            }
             // a search over an object nobody may read: nothing found or refused, by object, and nothing told tells which
             if let Decision::Unsupported(why) = &decision {
                 if access.kind == OpKind::Search && why.contains("which nobody may read") {
@@ -895,8 +901,8 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
         }
     }
     eprintln!(
-        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} refused by name to a key (answered to its role's session otherwise), {} REST (not served), {} searches over an object nobody may read (refused by name), {} merges refused with another text; {} wrong",
-        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.key_by_name, t.rest, t.search_by_name, t.merge_other_text, t.wrong.len()
+        "{} part A cases: {} allowed as recorded, {} refused byte for byte, {} match nothing, {} validation (before permission), {} refused by name (viewer-scoped), {} unsettled (refused by name), {} refused by name to a key (answered to its role's session otherwise), {} REST (not served), {} searches over an object nobody may read (refused by name), {} merges refused with another text, {} updates of a part of a calendar event (refused by name); {} wrong",
+        t.cases, t.allow, t.refuse, t.match_nothing, t.validation, t.by_name, t.unsettled, t.key_by_name, t.rest, t.search_by_name, t.merge_other_text, t.by_channel, t.wrong.len()
     );
     assert!(
         t.wrong.is_empty(),
@@ -904,7 +910,10 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
         t.wrong.len(),
         t.wrong.join("\n")
     );
-    assert_eq!((t.search_by_name, t.merge_other_text), (35, 2));
+    assert_eq!(
+        (t.search_by_name, t.merge_other_text, t.by_channel),
+        (35, 2, 3)
+    );
     assert!(t.cases > 2000, "the recordings are all there ({})", t.cases);
 }
 

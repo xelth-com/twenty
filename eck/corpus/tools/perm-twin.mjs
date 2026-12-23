@@ -29,7 +29,8 @@ const OURS = path.resolve(opt('ours', ''));
 const THEIRS = path.join(CONTRACT_DIR, 'permissions');
 const DIRS = ['A-records', 'A-fields', 'A-relations', 'A-system'];
 
-const tally = { equal: 0, equalClass: 0, byName: 0, notCompared: 0, different: 0, missing: 0 };
+const tally = { equal: 0, equalClass: 0, byName: 0, notCompared: 0, different: 0, missing: 0, notAsked: 0 };
+const notAsked = []; // recorded over GraphQL and without an answer of ours: a run that stopped early or left a part out
 const notComparedReasons = new Map();
 const byNameReasons = new Map();
 const differences = [];
@@ -38,6 +39,10 @@ const perCaller = {};
 
 for (const dir of DIRS) {
   const mine = path.join(OURS, dir);
+  for (const file of fs.readdirSync(path.join(THEIRS, dir)).filter((f) => f.endsWith('.json') && !f.endsWith('.after.json')).sort()) {
+    if (fs.existsSync(path.join(mine, file)) || JSON.parse(fs.readFileSync(path.join(THEIRS, dir, file), 'utf8')).tags?.api === 'rest') continue;
+    tally.notAsked += 1; notAsked.push(file.replace(/\.json$/, ''));
+  }
   if (!fs.existsSync(mine)) continue;
   for (const file of fs.readdirSync(mine).filter((f) => f.endsWith('.json') && !f.endsWith('.after.json')).sort()) {
     const ours = JSON.parse(fs.readFileSync(path.join(mine, file), 'utf8'));
@@ -81,6 +86,7 @@ for (const dir of DIRS) {
   }
 }
 console.log(JSON.stringify({ tally, perCaller }, null, 1));
+for (const id of notAsked.slice(0, 20)) console.log(`  NOT ASKED ${id}`);
 console.log('not compared (no fixture row here), by operation:');
 for (const [k, n] of [...notComparedReasons].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${k.slice(0, 150)}`);
 console.log('refused by name, by operation and reason:');
@@ -92,5 +98,5 @@ for (const [k, n] of [...bySame].sort((a, b) => b[1] - a[1])) console.log(`  ${n
 console.log(`different: ${differences.length}`);
 for (const d of differences.slice(0, 40)) console.log(`  ${d.case}\n    ours   ${JSON.stringify(d.ours).slice(0, 230)}\n    theirs ${JSON.stringify(d.theirs).slice(0, 230)}`);
 const report = opt('report', '');
-if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), notCompared: Object.fromEntries(notComparedReasons), sameClass, differences }, null, 1)}\n`);
+if (report) fs.writeFileSync(path.resolve(report), `${JSON.stringify({ tally, perCaller, byName: Object.fromEntries(byNameReasons), notCompared: Object.fromEntries(notComparedReasons), sameClass, differences, notAsked }, null, 1)}\n`);
 process.exitCode = exitCodeOf(tally);

@@ -10,6 +10,7 @@
 pub mod api;
 pub mod empty_text;
 pub mod fetch;
+pub mod hidden;
 pub mod identity;
 pub mod import;
 pub mod mark;

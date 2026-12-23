@@ -500,14 +500,6 @@
           "code": "FORBIDDEN"
         }
       },
-      "not-editable": {
-        "message": "Record is not editable",
-        "extensions": {
-          "subCode": "RECORD_NOT_EDITABLE",
-          "userFriendlyMessage": "You do not have permission to change this record.",
-          "code": "FORBIDDEN"
-        }
-      },
       "bad_user_input-bad_request-blocklist-updatemany": {
         "message": "Method not allowed.",
         "extensions": {
@@ -690,7 +682,7 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role-else:not-editable",
+        "update": "role-else-unsettled",
         "unsettled": {
           "updateMany": "a role without the right was answered with no row, for a row that was not there"
         },
@@ -732,7 +724,7 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role-else:not-editable",
+        "update": "role-else-unsettled",
         "unsettled": {
           "updateMany": "a role without the right was answered with no row, for a row that was not there"
         },
@@ -753,7 +745,7 @@
         "read": "role",
         "create": "role",
         "createMany": "role",
-        "update": "role-else:not-editable",
+        "update": "role-else-unsettled",
         "unsettled": {
           "updateMany": "a role without the right was answered with no row, for a row that was not there"
         },

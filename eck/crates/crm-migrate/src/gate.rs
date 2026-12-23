@@ -168,7 +168,7 @@ pub async fn plan_records(
                 return Err(Refusal::new(
                     "native-record-on-upgrade-input",
                     format!(
-                        "the upgrade derives other rows from the type {name}: {change} in the live store since the seed"
+                        "the upgrade reads the rows of the type {name}, or writes some of them by what they hold: {change} in the live store since the seed"
                     ),
                 )
                 .into());
@@ -184,6 +184,13 @@ pub async fn plan_records(
         if !touched {
             let rows_after = live_rows.len() as u64;
             if seed_rows.is_empty() && rows_after > 0 {
+                if seed_definitions.stored.get(id) != upgraded_definitions.stored.get(id) {
+                    return Err(Refusal::new(
+                        "native-record-on-reshaped-type",
+                        format!("the upgrade changes the fields of the type {name}, the live store holds {rows_after} of it and the seed none, so nothing shows what it makes of such a row"),
+                    )
+                    .into());
+                }
                 plan.unproven.push((name.clone(), rows_after));
             }
             let write: Vec<(String, RecordRow)> = live_rows

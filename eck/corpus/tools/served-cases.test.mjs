@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareServed, servedShares } from './served-cases.mjs';
+import { compareServed, refusalsOf, servedShares } from './served-cases.mjs';
 
 const before = new Map([['a', true], ['b', true], ['c', false], ['d', true], ['e', false]]);
 
 test('a case served before and refused after is lost, and named', () => {
   const r = compareServed(before, new Map([['a', true], ['b', false], ['c', true], ['e', false]]));
   assert.deepEqual([r.servedBefore, r.stillServed, r.gained], [3, 1, 1]);
-  assert.deepEqual(r.notAsked, ['d']);
+  assert.deepEqual(r.notAsked, [{ id: 'd', why: null }]);
   assert.deepEqual(r.lost, [{ id: 'b', why: null }]);
 });
 
@@ -19,4 +19,9 @@ test('a reason explains only the ids it matches', () => {
 test('an operation counts as served in full and in part', () => {
   const cases = servedShares([['demo A', true], ['demo A', false], ['demo B', true], ['demo C', false]]);
   assert.deepEqual([...cases], [['demo A: every request', false], ['demo A: some request', true], ['demo B: every request', true], ['demo B: some request', true], ['demo C: every request', false], ['demo C: some request', false]]);
+});
+
+test('one more refused request of an operation shows by its reason', () => {
+  const row = (why, kind = 'refused-by-name') => ({ caller: 'demo', name: 'A', kind, why });
+  assert.deepEqual([...refusalsOf([row('x'), row('x'), row('y'), row('z', 'equal')])], [['demo A: x', 2], ['demo A: y', 1]]);
 });

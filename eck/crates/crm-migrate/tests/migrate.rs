@@ -1329,6 +1329,43 @@ async fn a_type_with_native_rows_and_none_in_the_seed_is_carried_and_named_as_un
     assert!(w.migrate().await.unwrap().unproven_types.is_empty());
 }
 
+async fn a_type_the_upgrade_reshapes_with_native_rows_and_none_in_the_seed_refuses_the_store() {
+    let reshaped = json!({"id": "fld-new", "objectMetadataId": object_id(PET), "name": "isEdited", "type": "BOOLEAN"});
+    let one_to_many = json!({"id": "fld-new", "objectMetadataId": object_id(PET), "name": "calls", "type": "RELATION", "settings": {"relationType": "ONE_TO_MANY"}});
+    for (field, native, refused) in [
+        (&reshaped, true, true),
+        (&reshaped, false, false),
+        (&one_to_many, true, false),
+    ] {
+        let w = world_with_members_and_pets().await;
+        let path = w.upgraded.join("definitions.json");
+        let mut document: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        document["fields"]
+            .as_array_mut()
+            .unwrap()
+            .push(field.clone());
+        std::fs::write(&path, document.to_string()).unwrap();
+        if native {
+            let create = Change::Create {
+                key: key(PET, 1),
+                data: map(json!({"name": "native"})),
+            };
+            w.write("USER", vec![create]).await;
+        }
+        let outcome = w.migrate().await;
+        if refused {
+            let message = refusal(outcome);
+            assert!(
+                message.starts_with("native-record-on-reshaped-type") && message.contains("pet"),
+                "{message}"
+            );
+            assert!(!w.out.exists());
+        } else {
+            outcome.unwrap();
+        }
+    }
+}
+
 async fn a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store() {
     for (change, expect) in [
         (
@@ -1462,6 +1499,7 @@ tests!(
     a_run_stopped_while_reading_building_or_before_the_rename_leaves_nothing_and_the_same_inputs_then_migrate,
     a_store_an_engine_holds_is_refused_by_name_before_anything_is_copied,
     a_type_with_native_rows_and_none_in_the_seed_is_carried_and_named_as_unproven,
+    a_type_the_upgrade_reshapes_with_native_rows_and_none_in_the_seed_refuses_the_store,
     a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store,
     a_report_that_cannot_be_written_stops_the_run_before_it_starts_and_never_fails_a_finished_one,
 );
