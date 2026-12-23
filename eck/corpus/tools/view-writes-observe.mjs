@@ -31,7 +31,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { ECK, sleep, CONTRACT_VERSION, CONTRACT_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
-import { uuid, sha, corpusRequests, corpusFragments, stateReads, buildDocs, diffPaths, collapsePaths, FRONTEND_MUTATIONS, OTHER_MUTATIONS } from './view-writes-lib.mjs';
+import { uuid, sha, corpusRequests, corpusFragments, viewToolReads, viewsRead, forRelease, visibilityOf, buildDocs, diffPaths, collapsePaths, FRONTEND_MUTATIONS, OTHER_MUTATIONS } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -56,9 +56,9 @@ fs.mkdirSync(SCRATCH, { recursive: true });
 const reqs = corpusRequests();
 const FR = corpusFragments(reqs);
 const D = buildDocs(FR);
-const READS = stateReads(reqs);
+const READS = viewToolReads(reqs);
 const MINMETA = READS.list.find((x) => x.name === 'FindMinimalMetadata');
-const ALLVIEWS = READS.list.find((x) => x.name === 'FindAllViews');
+const ALLVIEWS = viewsRead(READS.list);
 
 // ---- files ------------------------------------------------------------------------------------------------------------------------
 let partDir = '';
@@ -142,7 +142,8 @@ const arr = (x) => (Array.isArray(x) ? x : []);
 const rootOf = (r) => { const d = r.body?.data; return d && typeof d === 'object' ? Object.values(d)[0] : undefined; };
 
 /** Sends one document of D as `who`, records the case under `id`; resolves { r, data } (data: the answer's root value). */
-const send = async (who, id, title, docName, variables, { tags = [], note, record = true } = {}) => {
+const send = async (who, id, title, docName, given, { tags = [], note, record = true } = {}) => {
+  const variables = forRelease(given);
   const doc = D[docName];
   if (!doc) throw new Error(`no document ${docName}`);
   guard(id, variables);
@@ -308,7 +309,7 @@ const discover = async () => {
     if (!o) throw new Error(`object ${n} not found`);
     X.obj[n] = { id: o.id, f: Object.fromEntries(o.fieldsList.map((f) => [f.name, f])) };
   }
-  const v = await L.gql(tok('admin'), `query SourceViews { getViews { id name objectMetadataId type key visibility viewFields { fieldMetadataId position isVisible isCanonical size aggregateOperation viewFieldGroupId } } }`, {}, { route: '/metadata', operationName: 'SourceViews' });
+  const v = await L.gql(tok('admin'), `query SourceViews { getViews { id name objectMetadataId type key viewFields { fieldMetadataId position isVisible isCanonical size aggregateOperation viewFieldGroupId } } }`, {}, { route: '/metadata', operationName: 'SourceViews' });
   const views = v.body?.data?.getViews ?? [];
   const pick = (obj, pred) => views.find((w) => w.objectMetadataId === X.obj[obj].id && pred(w));
   X.src.person = pick('person', (w) => w.key === 'INDEX' && w.type === 'TABLE')?.viewFields ?? [];
@@ -1096,7 +1097,7 @@ const partWho = async () => {
     const seenBy = {};
     for (const c of CALLER_LIST) {
       const vs = await listViews(c);
-      seenBy[c] = (vs ?? []).filter((v) => String(v.name).startsWith(`${MARK}-seen-`)).map((v) => ({ name: v.name.slice(MARK.length + 1), visibility: v.visibility, createdByUserWorkspaceId: v.createdByUserWorkspaceId }));
+      seenBy[c] = (vs ?? []).filter((v) => String(v.name).startsWith(`${MARK}-seen-`)).map((v) => ({ name: v.name.slice(MARK.length + 1), visibility: visibilityOf(v), createdByUserWorkspaceId: v.createdByUserWorkspaceId }));
       console.log(`  ${c} sees ${seenBy[c].length} of ${Object.values(keep).filter(Boolean).length} views left standing`);
     }
     saveJson('who/W.visible.json', { case: 'W.visible', note: 'views made by each maker (admin, member, guest, demo, key) with each visibility they could make; the list of views (getViews) each caller then gets, our `seen-*` views only', made: Object.fromEntries(Object.entries(keep).map(([k, v]) => [k, v ? v.vis : 'not made'])), seenBy });
@@ -1211,7 +1212,8 @@ const partRest = async () => {
   await discover();
   const A = 'admin';
   const results = [];
-  const rr = async (who, id, title, method, route, body, { trim = false, tags = [] } = {}) => {
+  const rr = async (who, id, title, method, route, given, { trim = false, tags = [] } = {}) => {
+    const body = forRelease(given);
     const idsInRoute = route.match(/[0-9a-f]{8}-[0-9a-f-]{27}/g) ?? [];
     if (method !== 'GET') for (const x of idsInRoute) if (!allowed.has(x)) throw new Error(`${id}: route names ${x}, not an id of this tool`);
     if (body) guard(id, body);
@@ -1304,7 +1306,7 @@ const partSettle = async () => {
     return x;
   };
   const order = async (id, after, viewId) => {
-    const r = await L.gql(tok(A), ALLVIEWS.query, ALLVIEWS.variables, { route: '/metadata', operationName: 'FindAllViews' });
+    const r = await L.gql(tok(A), ALLVIEWS.query, ALLVIEWS.variables, { route: '/metadata', operationName: ALLVIEWS.name });
     const lists = listsOf((r.body?.data?.getViews ?? []).find((v) => v.id === viewId));
     saveJson(`settle/${id}.lists.json`, { case: id, after, note: 'the nested lists of the view as FindAllViews answers them (ids, in the order the answer has them)', lists });
     return lists;
@@ -1405,9 +1407,9 @@ const partIndex = async () => {
   const key0 = await snapshot('key'); const adm0 = await snapshot('admin');
   const start = await readWhole();
   const v0 = start.graphql;
-  if (!v0 || v0.key !== 'INDEX' || v0.type !== 'TABLE' || v0.visibility !== 'WORKSPACE' || v0.deletedAt) throw new Error(`the view ${INDEX_VIEW} is not a live INDEX table of WORKSPACE visibility: nothing written`);
+  if (!v0 || v0.key !== 'INDEX' || v0.type !== 'TABLE' || visibilityOf(v0) !== 'WORKSPACE' || v0.deletedAt) throw new Error(`the view ${INDEX_VIEW} is not a live INDEX table of WORKSPACE visibility: nothing written`);
   saveJson('index/I2.before.json', { case: 'I2.before', note: 'the view as read before the first write of the second observation (stage 2b-3b): GraphQL (ViewFragment, as the frontend reads it) and the flat row (REST); the override of the first rename is on it', view: start.graphql, flatRow: start.rest });
-  console.log(`  INDEX view ${INDEX_VIEW}: ${JSON.stringify(v0.name)}, ${v0.type}, ${v0.visibility}, icon ${v0.icon}, isCompact ${v0.isCompact}; overrides ${JSON.stringify(start.rest?.overrides ?? null)}`);
+  console.log(`  INDEX view ${INDEX_VIEW}: ${JSON.stringify(v0.name)}, ${v0.type}, ${visibilityOf(v0)}, icon ${v0.icon}, isCompact ${v0.isCompact}; overrides ${JSON.stringify(start.rest?.overrides ?? null)}`);
   // the second signed-in session, listening
   const s2 = await L.signIn(L.CALLERS.admin.email);
   if (!s2.token) throw new Error(`sign-in of the second session failed: ${s2.error}`);

@@ -1178,6 +1178,11 @@ impl Executor<'_> {
             condition =
                 format!("({condition}) AND (data.deletedAt = NONE OR data.deletedAt = NULL)");
         }
+        // since v2.74.0 `restoreMany` takes only deleted rows; `restoreOne` still answers a live one
+        if kind == Kind::Restore && id.is_none() {
+            condition =
+                format!("({condition}) AND data.deletedAt != NONE AND data.deletedAt != NULL");
+        }
         let cap = if kind == Kind::Update {
             QUERY_MAX_RECORDS + 1
         } else {

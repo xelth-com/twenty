@@ -58,6 +58,8 @@ const KEY_B = B_KEY_FILE ? fs.readFileSync(B_KEY_FILE, 'utf8').trim() : KEY;
 const B_ORIGIN = opt('b-origin', 'http://127.0.0.1:3460');
 const SIGN_IN_B = flag('sign-in-b') || !!B_KEY_FILE;
 
+// a release without its own recording is asked what v2.59.3 was asked: the answers are the reference's of this run
+const RECORDED_DIR = [path.join(CONTRACT_DIR, 'field-types'), path.join(ECK, 'contract', 'v2.59.3', 'field-types')].find((dir) => fs.existsSync(dir));
 const lib = loadDefinitions(path.resolve(defsFile));
 const A = makeServer({ name: 'A', base: A_URL, host: HOST, limited: true, perMinute: PER_MINUTE });
 const B = makeServer({ name: 'B', base: B_URL, host: HOST, limited: SAME_SERVER, perMinute: PER_MINUTE });
@@ -69,7 +71,7 @@ const log = (...m) => console.log(...m);
 // ---- the cases -------------------------------------------------------------------------------------------------------
 const steps = [];
 if (SETS.includes('recorded')) {
-  const { steps: recorded } = recordedSteps(path.join(CONTRACT_DIR, 'field-types'), lib);
+  const { steps: recorded } = recordedSteps(RECORDED_DIR, lib);
   steps.push(...recorded);
 }
 if (SETS.includes('many')) {

@@ -900,8 +900,8 @@ fn bulk_mutations_match_by_filter_are_one_batch_and_need_a_filter() {
         let restored = rig.run(res, json!({"f": both})).await.unwrap();
         assert_eq!(
             restored["data"]["restoreThings"].as_array().unwrap().len(),
-            2,
-            "a restore matches deleted and live rows alike"
+            1,
+            "a restore takes only the deleted row, never the live one"
         );
         let des = "mutation($f: ThingFilterInput!) { destroyThings(filter: $f) { id } }";
         assert_eq!(
@@ -920,7 +920,7 @@ fn bulk_mutations_match_by_filter_are_one_batch_and_need_a_filter() {
         let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind).collect();
         assert_eq!(
             kinds.len(),
-            3 + 2 + 2 + 2 + 3,
+            3 + 2 + 2 + 1 + 3,
             "one event per record changed"
         );
         for filter in [json!({}), json!({"and": []})] {

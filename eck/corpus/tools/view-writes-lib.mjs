@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ECK, CONTRACT_DIR, CORPUS_DIR } from './lib.mjs';
+import { ECK, CONTRACT_DIR, CONTRACT_VERSION, CORPUS_DIR } from './lib.mjs';
 
 export const uuid = () => crypto.randomUUID();
 export const sha = (v) => crypto.createHash('sha256').update(typeof v === 'string' ? v : JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -56,6 +56,27 @@ export const stateReads = (reqs = corpusRequests()) => {
   }
   const list = [...seen.values()].map((x, i) => ({ ...x, slot: `${String(i + 1).padStart(2, '0')}.${x.name}${x.variables && Object.keys(x.variables).length ? '.' + sha(x.variables).slice(0, 6) : ''}` }));
   return { total, distinct: list.length, list };
+};
+
+/** Until v2.59.3 a view has `visibility` and its rows `deletedAt`; since v2.65.1 a view has `isPrivate`. */
+export const OLD_VIEW_ROWS = CONTRACT_VERSION === 'v2.59.3';
+/** The same variables as this release names them: the tools say WORKSPACE and UNLISTED. */
+export const forRelease = (value) => {
+  if (OLD_VIEW_ROWS || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(forRelease);
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => (k === 'visibility' ? ['isPrivate', { WORKSPACE: false, UNLISTED: true }[v] ?? v] : [k, forRelease(v)])));
+};
+export const visibilityOf = (view) => view.visibility ?? (view.isPrivate ? 'UNLISTED' : 'WORKSPACE');
+/** The read of every view: `FindAllViews`, or since v2.74.0 (one `FindManyViews` for each object) that document without an object. */
+export const viewsRead = (list) => list.find((x) => x.name === 'FindAllViews') ?? list.find((x) => x.name === 'FindManyViews');
+/** `stateReads` with one read of the views in place of one for each object. */
+export const viewToolReads = (reqs) => {
+  const reads = stateReads(reqs);
+  const all = viewsRead(reads.list);
+  if (all.name === 'FindAllViews') return reads;
+  const one = { ...all, variables: {}, slot: 'views.FindManyViews' };
+  const list = reads.list.flatMap((x) => (x.name !== all.name ? [x] : x === all ? [one] : []));
+  return { ...reads, distinct: list.length, list };
 };
 
 // ---- the documents of the frontend ----------------------------------------------------------------------------------------------------
@@ -117,7 +138,7 @@ export const buildDocs = (fragments) => {
   }
   // reads of one view's things: the frontend asks `FindAllViews` (in the state reads); these are the server's per-id reads
   docs.GetView = { name: 'GetView', query: join('query GetView($id: String!) {\n  getView(id: $id) {\n    ...ViewFragment\n    __typename\n  }\n}', 'ALL'), frontend: false };
-  docs.GetViewList = { name: 'GetViewList', query: 'query GetViewList {\n  getViews {\n    id\n    name\n    objectMetadataId\n    type\n    key\n    visibility\n    createdByUserWorkspaceId\n    isActive\n    deletedAt\n    position\n    __typename\n  }\n}', frontend: false };
+  docs.GetViewList = { name: 'GetViewList', query: `query GetViewList {\n  getViews {\n    id\n    name\n    objectMetadataId\n    type\n    key\n    ${OLD_VIEW_ROWS ? 'visibility' : 'isPrivate'}\n    createdByUserWorkspaceId\n    isActive${OLD_VIEW_ROWS ? '\n    deletedAt' : ''}\n    position\n    __typename\n  }\n}`, frontend: false };
   docs.GetViewFields = { name: 'GetViewFields', query: join('query GetViewFields($viewId: String!) {\n  getViewFields(viewId: $viewId) {\n    ...ViewFieldFragment\n    __typename\n  }\n}', ['ViewFieldFragment']), frontend: false };
   docs.GetViewFilters = { name: 'GetViewFilters', query: join('query GetViewFilters($viewId: String) {\n  getViewFilters(viewId: $viewId) {\n    ...ViewFilterFragment\n    __typename\n  }\n}', ['ViewFilterFragment']), frontend: false };
   docs.GetViewFilterGroups = { name: 'GetViewFilterGroups', query: join('query GetViewFilterGroups($viewId: String) {\n  getViewFilterGroups(viewId: $viewId) {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n}', ['ViewFilterGroupFragment']), frontend: false };

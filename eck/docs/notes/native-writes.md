@@ -143,6 +143,19 @@ Refusals, by reason (run 1; run 2 has the same counts):
       1  a fractional `amountMicros` in `fCurrency`: the reference cuts it to a whole number, its rule for every value was not observed
 ```
 
+### The twin on v2.74.0 (WP-071, 2026-12-23)
+
+A = `stack-2740` (a clone of the pinned v2.74.0 stack), B = the gateway on a copy of the import, a key of ours under the name of the reference's key.
+
+| set | sent | equal | refused by name | different | read-backs |
+|---|--:|--:|--:|--:|---|
+| `many,seeded` (person, company, task, note), first run | 593 | 561 | 29 | **3** | 261 equal |
+| the same after the fix | 593 | 564 | 29 | 0 | 261 equal |
+| `recorded` (the requests recorded on v2.59.3) | 808 | 642 | 166 | 0 | 617 equal |
+
+The 3 were one cause: since v2.74.0 `restoreMany` takes only deleted rows. Refused: a rich text given as Markdown (152), a relation written
+by a nested object (15), `upsert` (9), files (7), and single cases. No record of the runs is left on either side.
+
 ## 3. What the reference does that no document said
 
 Found by the twin runs and by reading the upstream runners (`common-*-query-runner.service.ts`, `workspace-repository.ts`):
@@ -150,7 +163,7 @@ Found by the twin runs and by reading the upstream runners (`common-*-query-runn
 - **A bulk mutation matches by its filter alone.** `updateMany`, `restoreMany` and `destroyMany` match soft-deleted rows as well as live
   ones; only `deleteMany` (soft) skips the deleted. `restoreMany` over live rows answers them and moves their `updatedAt`. A soft delete
   sets `deletedAt` and `updatedAt` to the same instant. An empty filter (`{}`, `{and: []}`) is `A non-empty filter is required for a bulk
-  mutation` (`INVALID_ARGS_FILTER`).
+  mutation` (`INVALID_ARGS_FILTER`). **Since v2.74.0 `restoreMany` takes only deleted rows**: a live one is neither changed nor answered.
 - **The answer of a bulk mutation has no stated order** (the control differs from itself); the single forms answer one record.
 - **Arguments are gated before anything else**, with their own messages: `destroyEckProbe(id: "not-a-uuid")` is `Missing required argument:
   "id" (UUID)` (`INVALID_QUERY_INPUT`, user message `An error occurred.`), while `Value "x" is not a valid UUID` is only the message for an
