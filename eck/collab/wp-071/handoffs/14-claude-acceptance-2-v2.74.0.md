@@ -1,6 +1,6 @@
 # Handoff 14 - Claude: second acceptance of eck-sync/v2.74.0
 
-Date: 2026-12-23. Base commit: `82f3292175` (branch `eck-sync/v2.74.0`). The last review saw `0a37f4599d` and said HOLD (`handoffs/12`, `handoffs/13`).
+Date: 2026-12-23. Base commit: `8378e46d6b` (branch `eck-sync/v2.74.0`). The last review saw `0a37f4599d` and said HOLD (`handoffs/12`, `handoffs/13`).
 
 ## Question
 
@@ -8,7 +8,7 @@ Do the fixes close your findings, and may `eck-sync/v2.74.0` now be merged into 
 
 ## Delta since the last review
 
-`git diff 0a37f4599d 82f3292175 -- eck/crates eck/compat eck/corpus/tools`. What was decided on each finding: the last section of `state.md`.
+`git diff 0a37f4599d 8378e46d6b -- eck/crates eck/compat eck/corpus/tools`. What was decided on each finding: the last section of `state.md`.
 
 - **A wrong write, found by your F12-3.** A create that points at a record of an object the role cannot read was made; v2.74.0 refuses it. Now one create with nothing
   else wrong gets the recorded refusal, every other kind of write in that situation is refused by name (`crm-perm/src/enforce.rs` clause 9, `crm-exec/src/write.rs`).
