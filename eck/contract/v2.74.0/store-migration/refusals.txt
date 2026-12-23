@@ -1,0 +1,28 @@
+== the stores
+served: view e0d17000-0000-4000-8000-0000000000f1 of type TABLE
+served: view e0d17000-0000-4000-8000-0000000000f1 of type TABLE
+the view e0d17000-0000-4000-8000-0000000000f1 is of type LIST
+one workflowRun row changed (revision 1 -> 2)
+the seed record is gone
+the state mark is stale
+=== object
+exit 3
+crm-migrate: refused: view-row-on-removed-object-or-field - the view e0d17000-0000-4000-8000-0000000000f1 (made by the workspace) names e06ec5c3-d94d-4013-98ba-a49d539f0206, which the upgrade removes
+left behind: 0
+=== list
+exit 3
+crm-migrate: refused: view-native-list-view - the view e0d17000-0000-4000-8000-0000000000f1 is a LIST view the workspace made: the upgrade's compact rule would give it an instant the engine cannot know
+left behind: 0
+=== run
+exit 3
+crm-migrate: refused: native-record-on-touched-type - the type workflowRun is touched by the upgrade: the row 000f283c-fb44-4043-8c70-1517f8b904de was changed (revision 1 -> 2) in the live store since the seed
+left behind: 0
+=== noseed
+exit 3
+crm-migrate: refused: no-recorded-seed - no recorded seed: re-seed (the live store holds no seed record)
+left behind: 0
+=== stale
+exit 3
+crm-migrate: refused: stale-state-mark - the state of the live store is stale since 2026-12-03T09:00:00.000000Z (a forwarded /metadata mutation: updateView): it is not the reference's any more
+left behind: 0
+REFUSALS-DONE

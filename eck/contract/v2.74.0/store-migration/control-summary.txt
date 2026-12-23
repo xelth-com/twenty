@@ -1,0 +1,73 @@
+A: live
+B: twin-before-upgrade
+id map: 5 pairs (view_rows 5), 0 conflicts
+
+definitions: 3 types, 0 differ
+
+identity: 3 types, 2 differ
+  api_key: A 1 B 0 | equal 0 changed 0 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 1 only B 0
+  user: A 1005 B 1005 | equal 1001 changed 4 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: data.password_hash 4
+
+records: 32 types, 8 differ
+  record:company: A 600 B 600 | equal 595 changed 5 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: $rev 5, updatedAt 5, updatedBy.context.applicationId (only in B) 3, updatedBy.context.provider (only in B) 3, updatedBy.context.workflowId (only in B) 3, createdAt 2, createdBy.context.applicationId (only in B) 2, createdBy.context.provider (only in B) 2, createdBy.context.workflowId (only in B) 2, deletedAt 1
+  record:note: A 1801 B 1801 | equal 1796 changed 5 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: $rev 5, updatedAt 5, updatedBy.context.applicationId (only in B) 3, updatedBy.context.provider (only in B) 3, updatedBy.context.workflowId (only in B) 3, createdAt 2, createdBy.context.applicationId (only in B) 2, createdBy.context.provider (only in B) 2, createdBy.context.workflowId (only in B) 2, deletedAt 1
+  record:noteTarget: A 1800 B 1797 | equal 1795 changed 2 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 3 only B 0
+    changed keys: updatedAt 2, deletedAt 1
+  record:person: A 1201 B 1201 | equal 1194 changed 7 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: $rev 5, updatedAt 5, updatedBy.context.applicationId (only in B) 3, updatedBy.context.provider (only in B) 3, updatedBy.context.workflowId (only in B) 3, companyId 2, createdAt 2, createdBy.context.applicationId (only in B) 2, createdBy.context.provider (only in B) 2, createdBy.context.workflowId (only in B) 2, deletedAt 1
+  record:task: A 1801 B 1801 | equal 1796 changed 5 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: $rev 5, updatedAt 5, updatedBy.context.applicationId (only in B) 3, updatedBy.context.provider (only in B) 3, updatedBy.context.workflowId (only in B) 3, createdAt 2, createdBy.context.applicationId (only in B) 2, createdBy.context.provider (only in B) 2, createdBy.context.workflowId (only in B) 2, deletedAt 1
+  record:taskTarget: A 1800 B 1797 | equal 1795 changed 2 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 3 only B 0
+    changed keys: updatedAt 2, deletedAt 1
+  record:timelineActivity: A 23039 B 23077 | equal 23031 changed 2 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 6 only B 44
+    changed keys: properties.after.id (only in A) 2, properties.after.title (only in A) 2, properties.after.dueAt (only in A) 1, properties.after.status (only in A) 1, targetNoteId 1, targetTaskId 1
+  record:workflowRun: A 715 B 720 | equal 715 changed 0 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 5
+
+roots: 46 types, 2 differ
+  findManyMarketplaceApps: A 1 B 1 | equal 0 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: [].id 1
+  getViewFieldGroups: A 79 B 81 | equal 79 changed 0 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 2
+
+state_entities: 32 types, 4 differ
+  Application: A 3 B 3 | equal 2 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: content.viewFields[] (length and order) 1, content.views[] (length and order) 1
+  ApplicationContentItem: A 615 B 622 | equal 604 changed 11 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 7
+    changed keys: parentLabel 9, count 1, label 1, position 1
+  MarketplaceApp: A 42 B 42 | equal 7 changed 34 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 1 only B 1
+    changed keys: logoUrl 34, description 2, author 1, category 1
+  Workspace: A 1 B 1 | equal 0 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: workspaceUrls.subdomainUrl 1
+
+view_rows: 5 types, 5 differ
+  view: A 81 B 81 | equal 53 changed 28 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    the rows both hold are NOT in the same order
+    changed keys: $ord 28, updatedAt 4, createdAt 2, universalIdentifier 2, overrides (only in B) 1, universalOverrides (only in B) 1
+  viewField: A 668 B 668 | equal 0 changed 668 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    the rows both hold are NOT in the same order
+    changed keys: $ord 668, updatedAt 7, createdAt 5, universalIdentifier 5
+  viewFilter: A 5 B 5 | equal 0 changed 5 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    the rows both hold are NOT in the same order
+    changed keys: $ord 5, createdAt 3, universalIdentifier 3, updatedAt 3
+  viewGroup: A 20 B 20 | equal 0 changed 15 | re-identified 5 (uid 0, content 5, mapped id 0; equal but for id 0, changed 5) | only A 0 only B 0
+    the rows both hold are NOT in the same order
+    changed keys: $ord 15, createdAt 3, universalIdentifier 3, updatedAt 3
+    re-identified, changed keys: $ord 5, createdAt 5, id 5, universalIdentifier 5, updatedAt 5
+  viewSort: A 3 B 3 | equal 0 changed 3 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
+    changed keys: $ord 3, createdAt 3, universalIdentifier 3, updatedAt 3
+
+marks:
+  crm_auth_mark:current: 2 keys differ
+  crm_import_mark:current: 10 keys differ
+  crm_meta:store: 2 keys differ
+  crm_state_control:current: 3 keys differ
+  crm_state_mark:current: 7 keys differ
+
+tables (rows A / B), those that differ:
+  crm_auth_api_key: Some(1) / Some(0)
+  crm_event: Some(47322) / Some(47303)
+  crm_state_entity: Some(2925) / Some(2932)
+  crm_state_event: Some(4815) / Some(4793)
+  crm_state_root: Some(1081) / Some(1083)
