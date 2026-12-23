@@ -67,7 +67,7 @@ if (PHASE === 'open') {
     const { status, json, headers: got } = await send(query, variables, headers);
     const list = json?.data?.currentUserSessions;
     if (Array.isArray(list)) json.data.currentUserSessions = list.filter((s) => s.isCurrent);
-    const text = JSON.stringify(json).replace(/"token":"[^"]+"/g, '"token":"<token>"').replace(/"expiresAt":"[^"]+"/g, '"expiresAt":"<instant>"');
+    const text = JSON.stringify(json).replace(/"token":"[^"]+"/g, '"token":"<redacted>"').replace(/"expiresAt":"[^"]+"/g, '"expiresAt":"<instant>"');
     answers[id] = { status, setsCookie: Boolean(got['set-cookie']), body: JSON.parse(text) };
     console.log(`${id}: ${status} ${text.slice(0, 160)}`);
   };
