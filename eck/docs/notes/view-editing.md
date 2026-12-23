@@ -1007,13 +1007,17 @@ Recorded again on a clone of the v2.74.0 stack; what the release changed is `doc
 
 | check | result |
 |---|---|
-| table of recordings (`crm-views`, `recorded`) | 630 cases: 498 equal, 132 refused by name, 0 different |
-| chains applied to a state (`crm-state`, `chains`) | 377 writes, 196 applied; hashes 98 of 98, the reads after a write 27 of 27 |
-| `view-twin.mjs`, the recorded cases sent to our gateway | 603 sent: 412 equal, 113 by name, 78 not compared, **0 different**; checkpoints and frames 0 different |
+| table of recordings (`crm-views`, `recorded`) | 646 cases: 513 equal, 133 refused by name, 0 different |
+| chains applied to a state (`crm-state`, `chains`) | 393 writes, 210 applied; hashes 112 of 112, the reads after a write 27 of 27 |
+| `view-twin.mjs`, the recorded cases sent to our gateway | 619 sent: 428 equal, 113 by name, 78 not compared, **0 different**; checkpoints and frames 0 different |
 | `view-index-replay.mjs --series I2` | 6 of 6 equal, the frames of a second session too |
 | `view-live-twin.mjs`, the frontend's gestures at the reference and at ours | 71 steps: answers 71, moved hashes 70, reads 70, frames 71 (150 events) equal, **0 different** |
 
-- The live twin exits 1: two start-up reads (`FindManyApplications`, the checksum of the core SDK client) differed before the first write, because the clone had been written to since the import. They are named in the report and not compared further.
+- The 78 cases that are not compared are named in `contract/v2.74.0/view-writes/twin/view-twin-cases.json`. All have one reason: an earlier case of the same series was refused by name here, so the row they name is not in our store. 68 of them
+  belong to the series of the callers (`W.*`), which begin with a private view, refused here.
+- The live twin exits 1 for one reason: before the first write two start-up reads already differed (the order of `FindManyApplications`, the checksum of the core SDK client), because the clone had been written to since the import. They are named in the report and not compared further; every step after them is equal.
+- The live twin compares, on the reference's side, only the collections both of its reads list in `collectionHashes`: the reference lists what its cache holds, 23 collections right after a run and 30 a minute later. On our side the lists must be equal, order included.
+- The white space of a column's label is JavaScript's (`N.label.*`, 16 cases): U+FEFF folds, U+0085 and U+200B do not, and the limit of 63 counts UTF-16 units after folding.
 - `collectionHashes` is compared by shape in the live twin as in the state replay; which hashes moved is compared for each write.
 - `view-twin.mjs` no longer excuses a difference because the case names the same field, object or caller as an earlier refused one, only because it names the same row.
 - Refused by name as before: private views of one's own, calendar and list views, the mutations the frontend does not send.

@@ -61,13 +61,28 @@ function maskHashes(slot, body, minSlot) {
   for (const h of out.data.minimalMetadata.collectionHashes) if (h && typeof h === 'object' && 'hash' in h) h.hash = '<hash>';
   return out;
 }
-function finalGate(a, b, minSlot) {
+// The reference lists the collections its cache holds at the moment: a list seen with 23 names had 30 a minute later. For its side only,
+// the collections both reads list are compared, in any order; the others are named in the report (`listed`).
+const hashList = (body) => body?.data?.minimalMetadata?.collectionHashes ?? [];
+function commonCollections(slot, a, b, minSlot) {
+  if (slot !== minSlot) return { a, b };
+  const names = [a, b].map((body) => hashList(body).map((h) => h.collectionName));
+  if (names.some((list) => new Set(list).size !== list.length)) return { a, b };
+  const cut = (body, other) => {
+    const out = structuredClone(body);
+    out.data.minimalMetadata.collectionHashes = hashList(body).filter((h) => other.includes(h.collectionName)).sort((x, y) => (x.collectionName < y.collectionName ? -1 : 1));
+    return out;
+  };
+  return { a: cut(a, names[1]), b: cut(b, names[0]), listed: { onlyBefore: names[0].filter((n) => !names[1].includes(n)), onlyAfter: names[1].filter((n) => !names[0].includes(n)) } };
+}
+function finalGate(a, b, minSlot, cachedList = false) {
   const rows = [];
   for (const slot of Object.keys(b)) {
     if (a[slot]?.sha === b[slot].sha) { rows.push({ slot, same: true }); continue; }
     const d = diffPaths(a[slot]?.body, b[slot].body, 600);
-    const expected = a[slot] !== undefined && JSON.stringify(maskHashes(slot, a[slot].body, minSlot)) === JSON.stringify(maskHashes(slot, b[slot].body, minSlot));
-    rows.push({ slot, same: false, expected, differences: d.n, collapsed: collapsePaths(d.paths).slice(0, 24), first: d.paths.slice(0, 6) });
+    const read = a[slot] !== undefined && cachedList ? commonCollections(slot, a[slot].body, b[slot].body, minSlot) : { a: a[slot]?.body, b: b[slot].body };
+    const expected = a[slot] !== undefined && JSON.stringify(maskHashes(slot, read.a, minSlot)) === JSON.stringify(maskHashes(slot, read.b, minSlot));
+    rows.push({ slot, same: false, expected, listed: read.listed, differences: d.n, collapsed: collapsePaths(d.paths).slice(0, 24), first: d.paths.slice(0, 6) });
   }
   return rows;
 }
@@ -85,10 +100,14 @@ if (SELF_CHECK) {
     ['objectMetadataItems reordered, a hash changed', doc([o[1], o[0]], v, [['view', 'h9'], ['viewField', 'h2']]), false],
     ['a view row duplicated, a hash changed', doc(o, [...v, v[1]], [['view', 'h9'], ['viewField', 'h2']]), false],
     ['a collection renamed, its hash changed', doc(o, v, [['viewX', 'h9'], ['viewField', 'h2']]), false],
+    ['a collection more, not the reference', doc(o, v, [['view', 'h1'], ['viewField', 'h2'], ['webhook', 'h3']]), false],
+    ['a collection more and another order at the reference', doc(o, v, [['webhook', 'h3'], ['viewField', 'h2'], ['view', 'h9']]), true, true],
+    ['a collection twice at the reference', doc(o, v, [['view', 'h1'], ['view', 'h1'], ['viewField', 'h2']]), false, true],
+    ['a view row duplicated at the reference', doc(o, [...v, v[1]], [['view', 'h9'], ['viewField', 'h2'], ['webhook', 'h3']]), false, true],
   ];
   let wrong = 0;
-  for (const [what, after, want] of cases) {
-    const [r] = finalGate({ [minSlot]: before }, { [minSlot]: after }, minSlot);
+  for (const [what, after, want, cachedList] of cases) {
+    const [r] = finalGate({ [minSlot]: before }, { [minSlot]: after }, minSlot, cachedList);
     const ok = r.expected === want;
     if (!ok) wrong += 1;
     console.log(`${ok ? 'ok   ' : 'WRONG'} ${what}: expected=${r.expected}`);
@@ -351,7 +370,7 @@ const slotsOf = async (side, who, reads = READS.list) => {
   return slots;
 };
 const hashesOf = (body) => Object.fromEntries((body?.data?.minimalMetadata?.collectionHashes ?? []).map((h) => [h.collectionName, h.hash]));
-const compareSnapshots = (a, b) => finalGate(a, b, MINMETA.slot);
+const compareSnapshots = (a, b, cachedList) => finalGate(a, b, MINMETA.slot, cachedList);
 const lastHashes = { ref: {}, ours: {} };
 const last = { ref: null, ours: null };
 
@@ -501,8 +520,8 @@ const runEnd = async (leftover) => {
   for (const side of SIDE_LIST) {
     const key = await slotsOf(side, 'key');
     const admin = await slotsOf(side, 'admin');
-    const rowsKey = compareSnapshots(proof[side.name].before.key, key);
-    const rowsAdmin = compareSnapshots(proof[side.name].before.admin, admin);
+    const rowsKey = compareSnapshots(proof[side.name].before.key, key, side.name === 'ref' && !CONTROL);
+    const rowsAdmin = compareSnapshots(proof[side.name].before.admin, admin, side.name === 'ref' && !CONTROL);
     proof[side.name].after = { leftoverViews: leftover[side.name], keyReads: rowsKey, adminReads: rowsAdmin };
     const same = (rows) => rows.filter((x) => x.same).length;
     console.log(`state ${side.name}: key ${same(rowsKey)}/${rowsKey.length} reads equal, admin ${same(rowsAdmin)}/${rowsAdmin.length}`);

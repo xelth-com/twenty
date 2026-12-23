@@ -1,0 +1,1430 @@
+{
+  "phase": "main",
+  "results": [
+    {
+      "id": "01",
+      "title": "GetPublicWorkspaceDataByDomain",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "02",
+      "title": "CheckUserExists, a member",
+      "verdict": "by design",
+      "diff": {
+        "path": "/body/data/checkUserExists/availableWorkspacesCount",
+        "a": "2",
+        "b": "1"
+      },
+      "byDesign": "the reference counts the two workspaces its server holds for this user (2); our store holds one (1): the importing key cannot see the other, and the answer is never made up",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "03",
+      "title": "CheckUserExists, no such member",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "04",
+      "title": "getLoginTokenFromCredentials",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "05",
+      "title": "getAuthTokensFromLoginToken (the cookie, the tokens, their lifetimes)",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "07",
+      "title": "currentUserSessions by the cookie",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "08",
+      "title": "access token as Bearer",
+      "verdict": "by design",
+      "diff": {
+        "path": "/body/data/currentUserSessions/0",
+        "b": "{\"id\":\"<uuid>\",\"workspaceId\":\"<uuid>\",\"authProvider\":\"password\",\"isImpersonating\":false,\"userAgent\":null,\"ipAddress\":\"<address>\",\"country\":null,\"region\":null,\"c"
+      },
+      "byDesign": "which session is current behind a Bearer is not observed on the reference (isCurrent), ours names it",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "09",
+      "title": "Bearer and cookie together",
+      "verdict": "equal (expected to differ by design)",
+      "diff": null,
+      "byDesign": "which session is current behind a Bearer is not observed on the reference (isCurrent), ours names it",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "10",
+      "title": "cookie, no marker header",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "11",
+      "title": "cookie, no marker, Sec-Fetch-Mode navigate",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "12",
+      "title": "POST, foreign Origin",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 403,
+        "cookies": []
+      },
+      "b": {
+        "status": 403,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "13",
+      "title": "POST, no Origin",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 403,
+        "cookies": []
+      },
+      "b": {
+        "status": 403,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "14",
+      "title": "POST, own origin in capitals",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "HTTP://LOCALHOST:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "HTTP://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "15",
+      "title": "POST, Origin: null",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 403,
+        "cookies": []
+      },
+      "b": {
+        "status": 403,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "16",
+      "title": "POST, foreign Origin, Bearer",
+      "verdict": "by design",
+      "diff": {
+        "path": "/body/data/currentUserSessions/0",
+        "b": "{\"id\":\"<uuid>\",\"workspaceId\":\"<uuid>\",\"authProvider\":\"password\",\"isImpersonating\":false,\"userAgent\":null,\"ipAddress\":\"<address>\",\"country\":null,\"region\":null,\"c"
+      },
+      "byDesign": "which session is current behind a Bearer is not observed on the reference (isCurrent), ours names it",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://evil.example",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "17",
+      "title": "GET, foreign Origin, cookie and marker (a query the proxy forwards)",
+      "verdict": "by name",
+      "diff": {
+        "path": "/content-type",
+        "a": "\"application/graphql-response+json; charset=utf-8\"",
+        "b": "\"application/json; charset=utf-8\""
+      },
+      "byDesign": "",
+      "note": "bridge",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://evil.example",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "18",
+      "title": "session token as Bearer",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "19",
+      "title": "the same cookie under the __Host- name",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "20",
+      "title": "cookie value that is not a session token",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "21",
+      "title": "well-formed, unknown session",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "22",
+      "title": "no credential",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "23",
+      "title": "/graphql by the cookie (records)",
+      "verdict": "by design",
+      "diff": {
+        "path": "/content-type",
+        "a": "\"application/json\"",
+        "b": "\"application/json; charset=utf-8\""
+      },
+      "byDesign": "native record answers (WP-036) carry `; charset=utf-8` on their content type, the reference answers /graphql without it: not part of this package, not changed",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "title": "a public operation with an unknown session",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P2",
+      "title": "a public operation, unknown session, foreign Origin",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 403,
+        "cookies": []
+      },
+      "b": {
+        "status": 403,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "title": "a public operation, garbage Bearer",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "title": "a public operation, cookie that is not a session token",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "title": "signOut with no credential at all",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "title": "/graphql, no credential",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "P7",
+      "title": "/metadata, an operation that is not public, no credential",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "G1",
+      "title": "a mutation sent by GET to /metadata",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 405,
+        "cookies": []
+      },
+      "b": {
+        "status": 405,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "G2",
+      "title": "a mutation sent by GET to /metadata, with the session",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 405,
+        "cookies": []
+      },
+      "b": {
+        "status": 405,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "G3",
+      "title": "a mutation sent by GET to /graphql, with the session",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "probe",
+      "a": {
+        "status": 405,
+        "cookies": []
+      },
+      "b": {
+        "status": 405,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "G4",
+      "title": "the session is alive after the mutations sent by GET",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "24",
+      "title": "a login token used twice",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "82",
+      "title": "a garbage login token",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "83",
+      "title": "an access token as a login token",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "25",
+      "title": "a wrong password",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "26",
+      "title": "an unknown e-mail",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "28",
+      "title": "a login token exchanged with another origin",
+      "verdict": "by design",
+      "diff": {
+        "path": "/cookies/0",
+        "a": "{\"name\":\"twenty-session\",\"value\":\"<session>\",\"path\":\"/\",\"expires\":\"+180 days\",\"httponly\":true,\"samesite\":\"Lax\"}"
+      },
+      "byDesign": "decision 4 of the review: a login token is bound to the origin it was issued for; the reference accepts any origin (a single-workspace server)",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "30",
+      "title": "right credentials, an origin that is no workspace",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "33",
+      "title": "renewToken",
+      "verdict": "not applicable to this release",
+      "diff": null,
+      "byDesign": "",
+      "note": "the exchange gave no refresh token on A and B"
+    },
+    {
+      "id": "42",
+      "title": "signOut by the cookie",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "43",
+      "title": "the cookie after sign-out",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "44",
+      "title": "the access token after sign-out, as Bearer",
+      "verdict": "by design",
+      "diff": {
+        "path": "/content-type",
+        "a": "\"application/graphql-response+json; charset=utf-8\"",
+        "b": "\"application/json\""
+      },
+      "byDesign": "decision 4 of the review: an access token stops working at sign-out; the reference keeps accepting it for its remaining lifetime",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "46",
+      "title": "signOut twice",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "47",
+      "title": "another session of the user after that sign-out",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "first-entry",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "48",
+      "title": "signOut with a refreshToken argument and the cookie",
+      "verdict": "not applicable to this release",
+      "diff": null,
+      "byDesign": "",
+      "note": "the exchange gave no refresh token on A and B"
+    },
+    {
+      "id": "55",
+      "title": "an API key on /graphql",
+      "verdict": "by design",
+      "diff": {
+        "path": "/content-type",
+        "a": "\"application/json\"",
+        "b": "\"application/json; charset=utf-8\""
+      },
+      "byDesign": "native record answers (WP-036) carry `; charset=utf-8` on their content type, the reference answers /graphql without it: not part of this package, not changed",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "57",
+      "title": "an API key, no Origin",
+      "verdict": "by design",
+      "diff": {
+        "path": "/content-type",
+        "a": "\"application/json\"",
+        "b": "\"application/json; charset=utf-8\""
+      },
+      "byDesign": "native record answers (WP-036) carry `; charset=utf-8` on their content type, the reference answers /graphql without it: not part of this package, not changed",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": null,
+          "acac": null
+        }
+      }
+    },
+    {
+      "id": "60",
+      "title": "a garbage Bearer",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "62",
+      "title": "a session token as an API key",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "61",
+      "title": "a JWT with alg none as a Bearer",
+      "verdict": "by design",
+      "diff": {
+        "path": "/body/errors/0/message",
+        "a": "\"Invalid token type\"",
+        "b": "\"Token invalid.\""
+      },
+      "byDesign": "the reference answers INTERNAL_SERVER_ERROR (still a refusal); ours is `Token invalid.` - nothing that is not one of our secrets authenticates",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "*",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    },
+    {
+      "id": "42b",
+      "title": "signOut by the cookie, the good path",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "b": {
+        "status": 200,
+        "cookies": [
+          "__Host-twenty-session",
+          "twenty-session"
+        ]
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    }
+  ],
+  "failedSignInsToA": 2
+}

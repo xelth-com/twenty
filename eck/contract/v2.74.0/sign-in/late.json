@@ -1,0 +1,32 @@
+{
+  "phase": "late",
+  "results": [
+    {
+      "id": "77",
+      "title": "a login token after its expiry (900 s + the wait)",
+      "verdict": "equal",
+      "diff": null,
+      "byDesign": "",
+      "note": "",
+      "a": {
+        "status": 200,
+        "cookies": []
+      },
+      "b": {
+        "status": 200,
+        "cookies": []
+      },
+      "origin_rule": {
+        "A": {
+          "acao": "http://localhost:3480",
+          "acac": "true"
+        },
+        "B": {
+          "acao": "http://127.0.0.1:3488",
+          "acac": "true"
+        }
+      }
+    }
+  ],
+  "failedSignInsToA": 2
+}
