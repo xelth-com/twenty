@@ -45,9 +45,12 @@ use crate::rich_text_support::{
     as_non_empty_string, js_json_parse, js_json_stringify, js_trim, parse_json, SafeUrl,
     NODE_DOCUMENT, TIPTAP_DOCUMENT_SCHEMA_VERSION,
 };
+use crate::validate_composite_fields::expected_composite_shape_message;
+use crate::validate_links_and_files::validate_files_field_or_throw;
 use crate::validate_simple_fields::{
-    validate_raw_json_field_or_throw, validate_text_field_or_throw,
+    validate_raw_json_field_of_shape_or_throw, validate_text_field_or_throw,
 };
+use crm_core::metadata::FieldType;
 use serde_json::{Map, Value};
 use std::fmt;
 
@@ -185,14 +188,16 @@ pub fn validate_rich_text_field_or_throw(
     field_name: &str,
     urls: &dyn SafeUrl,
 ) -> Result<Value, CommonQueryRunnerException> {
-    let pre_validated = validate_raw_json_field_or_throw(value, field_name, CODE)?;
+    let expected_shape = expected_composite_shape_message(&FieldType::RichText);
+    let pre_validated =
+        validate_raw_json_field_of_shape_or_throw(value, field_name, Some(&expected_shape), CODE)?;
     if pre_validated.is_null() {
         return Ok(Value::Null);
     }
     let invalid_subfield = |sub_field: &str| {
         invalid(
             format!(
-                "Invalid subfield {} for rich text field \"{field_name}\"",
+                "Invalid subfield {} for rich text field \"{field_name}\". {expected_shape}",
                 js_inspect(&Value::String(sub_field.to_string()))
             ),
             INVALID_RICH_TEXT,
@@ -214,6 +219,13 @@ pub fn validate_rich_text_field_or_throw(
                         )?;
                     }
                     "tiptap" => validate_tiptap_field_or_throw(sub_field_value, &name, urls)?,
+                    "files" => {
+                        validate_files_field_or_throw(
+                            JsValue::from(sub_field_value),
+                            &name,
+                            f64::INFINITY,
+                        )?;
+                    }
                     _ => return Err(invalid_subfield(sub_field)),
                 }
             }
@@ -434,6 +446,30 @@ pub fn transform_rich_text_value(
         markdown: Some(markdown.to_string()),
         blocknote: None,
     })
+}
+
+/// `transformRichTextFieldValue`: the files beside the body, and the body left alone when only files are given.
+pub fn transform_rich_text_field_value(
+    rich_text_field_value: Option<&Value>,
+    libraries: RichTextLibraries<'_>,
+) -> Result<Value, TransformRichTextError> {
+    let given = rich_text_field_value.and_then(Value::as_object);
+    let Some((given, files)) = given.and_then(|given| Some((given, given.get("files")?))) else {
+        return Ok(transform_rich_text_value(rich_text_field_value, libraries)?.to_json());
+    };
+    let is_body_provided = ["tiptap", "blocknote", "markdown"]
+        .iter()
+        .any(|name| given.contains_key(*name));
+    let mut out = Map::new();
+    if is_body_provided {
+        if let Value::Object(body) =
+            transform_rich_text_value(rich_text_field_value, libraries)?.to_json()
+        {
+            out = body;
+        }
+    }
+    out.insert("files".into(), files.clone());
+    Ok(Value::Object(out))
 }
 
 #[cfg(test)]
@@ -909,14 +945,19 @@ mod tests {
                     }
                     validate_rows += 1;
                 }
-                Some("transform") => {
+                Some(name @ ("transform" | "transformField")) => {
                     let value = decode(&row["input"]);
-                    let result = transform_rich_text_value(value.as_ref(), oracles.libraries());
+                    let result = if name == "transform" {
+                        transform_rich_text_value(value.as_ref(), oracles.libraries())
+                            .map(|metadata| metadata.to_json())
+                    } else {
+                        transform_rich_text_field_value(value.as_ref(), oracles.libraries())
+                    };
                     match (&result, row.get("throws")) {
-                        (Ok(metadata), None) => {
+                        (Ok(output), None) => {
                             assert_eq!(
-                                metadata.to_json(),
-                                row["output"],
+                                output,
+                                &golden::strip_undefined(&row["output"]),
                                 "row {index}: {}",
                                 row["input"]
                             )
@@ -943,7 +984,7 @@ mod tests {
                 other => panic!("row {index}: unknown function {other:?}"),
             }
         }
-        assert_eq!((validate_rows, transform_rows), (326, 146));
+        assert_eq!((validate_rows, transform_rows), (354, 184));
         assert_eq!(tiptap_messages, 58);
     }
 

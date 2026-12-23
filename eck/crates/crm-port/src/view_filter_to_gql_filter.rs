@@ -900,7 +900,7 @@ pub fn compute_gql_operation_filter_for_emails(
         field.field_type
     );
     let primary = sub(name, "primaryEmail", ilike(&value));
-    let additional = sub(name, "additionalEmails", like(&value));
+    let additional = sub(name, "additionalEmails", ilike(&value));
     let additional_negated =
         json!({ "or": [{ "not": additional.clone() }, sub(name, "additionalEmails", is_null())] });
     match record_filter.sub_field() {

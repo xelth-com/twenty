@@ -107,6 +107,8 @@ fn part_kind(field_type: &FieldType, part: &str) -> (LeafKind, bool) {
         (_, "additionalEmails") | (_, "additionalPhones") | (_, "secondaryLinks") => {
             (LeafKind::Other("a list"), false)
         }
+        (FieldType::Phones, "primaryPhoneCategory") => (LeafKind::Text, false),
+        (FieldType::Emails, "categories") => (LeafKind::Other("a JSON value"), false),
         (FieldType::RichText, _) => (LeafKind::Other("rich text"), false),
         _ => (LeafKind::Text, true),
     }

@@ -64,6 +64,13 @@ for (let i = 0; i < 260; i++) {
 // the spec shapes
 for (const v of [{ primaryEmail: 'TEST@EXAMPLE.COM', additionalEmails: null }, { primaryEmail: '', additionalEmails: null }, { additionalEmails: null }, { primaryEmail: 'test@example.com', additionalEmails: ['USER1@EXAMPLE.COM', 'USER2@EXAMPLE.COM'] }, { primaryEmail: 'test@example.com', additionalEmails: '["USER1@EXAMPLE.COM","USER2@EXAMPLE.COM"]' }, { primaryEmail: 'test@example.com', additionalEmails: [] }, {}]) rows.push(row({ value: v }, () => U.transformEmailsValue(v), { function: 'transformEmailsValue' }));
 
+// the categories of the e-mails (v2.74.0)
+const categoryValues = [
+  null, undefined, '', 0, false, 5, true, [], ['a'], {}, { 'A@B.C': 'Work' }, { 'A@B.C': 'Work', 'a@b.c': 'Home' }, { 'a@b.c': 'Home', x: 'y', 'A@B.C': 'Work' }, { 'A@B.C': '' }, { '': 'Work' }, { 'A@B.C': null, 'D@E.F': 5, 'G@H.I': 'Other' },
+  { b: 'x', 2: 'two', a: 'y', 1: 'one' }, { 'A@B.C': ['x'] }, { "It's@B.C": 'say "hi"' }, { 'ÜNÏ@B.C': 'ünï' }, '{"A@B.C":"Work"}', '{"A@B.C":""}', '{}', '[]', 'null', '5', '"x"', 'not json', '{"b":"x","2":"two","1":"one"}',
+];
+for (const c of categoryValues) for (const base of [{}, { primaryEmail: 'USER@X.COM', additionalEmails: null }]) { const v = { ...base, categories: c }; rows.push(row({ value: v }, () => U.transformEmailsValue(v), { function: 'transformEmailsValue' })); }
+
 // ---- removeEmptyLinks -----------------------------------------------------------------------------------------------
 const linkItem = () => (r.rnd() < 0.12 ? pick([null, 5, 'str', [], ['a'], true, '']) : (() => { const o = {}; if (r.rnd() < 0.92) o.url = r.rnd() < 0.75 ? pick(urls.slice(0, 40)) : pick(urlPool); if (r.rnd() < 0.7) o.label = pick(labelPool); if (r.rnd() < 0.05) o.extra = 1; return o; })());
 const secondaryValue = () => {

@@ -249,7 +249,7 @@ pub enum GroupItem {
     Dimensions { key: String },
     /// An aggregate: `totalCount` is not one (it is the list's own); `sum`, `avg`, `min`, `max`, the count and percentage family.
     Metric { key: String, metric: Metric },
-    /// What a group has in common with a list's connection: `__typename` (`<Object>Connection`, recorded), `totalCount`, `edges`,
+    /// What a group has in common with a list's connection: `__typename` (`<Object>GroupByConnection`, recorded), `totalCount`, `edges`,
     /// `pageInfo`, or a name the reference answers `null` (rule 2), planned by the list's own function, one field each.
     Connection(ConnectionPlan),
 }

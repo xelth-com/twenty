@@ -27,11 +27,11 @@ import { paginateMetadataOrderedItems } from 'src/engine/metadata-modules/pagina
 import { paginateMetadataItemsById } from 'src/engine/metadata-modules/pagination/utils/paginate-metadata-items-by-id.util';
 import { parseGraphqlMetadataPagination } from 'src/engine/metadata-modules/pagination/utils/parse-graphql-metadata-pagination.util';
 import { parseMetadataRestPagination } from 'src/engine/api/rest/metadata/utils/parse-metadata-rest-pagination.util';
-import { encodeCursorData } from 'src/engine/api/graphql/graphql-query-runner/utils/cursors.util';
-import { resolveOrderByLeaves, buildOrderByFromLeaves, checkIfLeafCanCarryCursorValue } from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
+import { resolveOrderByLeaves, buildOrderByFromLeaves, checkIfLeafCanCarryCursorValue } from 'src/engine/api/utils/resolve-order-by-leaves.util';
 import { computeCursorArgFilter } from 'src/engine/api/utils/compute-cursor-arg-filter.util';
-import { buildOrderByColumnsToSelect } from 'src/engine/api/graphql/graphql-query-runner/utils/build-order-by-columns-to-select';
-import { buildColumnsToSelect } from 'src/engine/api/graphql/graphql-query-runner/utils/build-columns-to-select';
+import { buildOrderByColumnsToSelect } from 'src/engine/api/common/utils/build-order-by-columns-to-select';
+import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { getOperatorsForFieldType } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/get-operators-for-field-type.util';
 import { parseNumberValue } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/parse-number-value.util';
 import { validateOperatorForFieldTypeOrThrow } from 'src/engine/api/common/common-args-processors/filter-arg-processor/utils/validate-operator-for-field-type-or-throw.util';

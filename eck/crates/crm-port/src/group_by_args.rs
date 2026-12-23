@@ -45,7 +45,7 @@ use crate::available_aggregations::{
 use crate::composite_type_definitions::{
     composite_type_definition, CompositeHidden, CompositeProperty,
 };
-use crate::filter_arg_processor::{build_field_maps, lookup, MapEntry};
+use crate::filter_arg_processor::{build_field_maps, field_of_entry, lookup, MapEntry};
 use crate::graphql_ast_helpers::GqlError;
 use crate::js::js_truthy;
 use crate::js_inspect::{array_index, JsTree};
@@ -274,7 +274,8 @@ pub fn is_field_metadata_supported_in_group_by(
 
 /// `isCompositePropertySupportedInGroupBy`: not hidden (`hidden !== true`) and not RAW_JSON.
 pub fn is_composite_property_supported_in_group_by(property: &CompositeProperty) -> bool {
-    property.hidden != CompositeHidden::Fully && property.field_type != FieldType::RawJson
+    property.hidden != CompositeHidden::Fully
+        && !matches!(property.field_type, FieldType::RawJson | FieldType::Files)
 }
 
 /// `getGroupableSubFieldsForCompositeType`: the names of the groupable sub-fields, `None` for a type that is not a
@@ -404,10 +405,7 @@ fn get_nested_field_metadata_details<'a>(
     let maps = build_field_maps(context.fields, target_object_metadata)?;
     // `fieldIdByName[undefined]` reads the property named "undefined"
     let key = nested_field_name.as_deref().unwrap_or("undefined");
-    let nested_field = match lookup(&maps.field_id_by_name, key) {
-        Some(MapEntry::Id(id)) => context.fields.get(id),
-        _ => None,
-    };
+    let nested_field = field_of_entry(lookup(&maps.field_id_by_name, key), context.fields)?;
     let Some(nested_field) = nested_field else {
         return Err(invalid_query_input(format!(
             "Nested field \"{key}\" not found in target object \"{}\"",
@@ -546,11 +544,8 @@ fn get_field_metadata_for_group_by_or_throw<'a>(
     }
     let entry = truthy(lookup(&field_maps.field_id_by_name, field_name))
         .or_else(|| truthy(lookup(&field_maps.field_id_by_join_column_name, field_name)));
-    let field = match entry {
-        Some(MapEntry::Id(id)) => fields.get(id),
-        _ => None,
-    };
-    field.ok_or_else(|| invalid_query_input(format!("Unidentified field in groupBy: {field_name}")))
+    field_of_entry(entry, fields)?
+        .ok_or_else(|| invalid_query_input(format!("Unidentified field in groupBy: {field_name}")))
 }
 
 fn validate_and_transform_composite_group_by_definition_or_throw<'a>(

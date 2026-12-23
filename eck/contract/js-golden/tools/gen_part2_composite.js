@@ -41,8 +41,8 @@ const COMPOSITES = {
   Address: { fn: 'validateAddressFieldOrThrow', subs: { addressStreet1: texts, addressStreet2: texts, addressCity: texts, addressState: texts, addressPostcode: texts, addressCountry: texts, addressLat: numerics, addressLng: numerics } },
   Actor: { fn: 'validateActorFieldOrThrow', subs: { source: sources, context: jsons, name: texts, workspaceMemberId: uuids } },
   Currency: { fn: 'validateCurrencyFieldOrThrow', subs: { amountMicros: numerics, currencyCode: currencyCodes } },
-  Emails: { fn: 'validateEmailsFieldOrThrow', subs: { primaryEmail: emailValues, additionalEmails: additionalEmailValues } },
-  Phones: { fn: 'validatePhonesFieldOrThrow', subs: { primaryPhoneNumber: texts, primaryPhoneCountryCode: texts, primaryPhoneCallingCode: texts, additionalPhones: jsons } },
+  Emails: { fn: 'validateEmailsFieldOrThrow', subs: { primaryEmail: emailValues, additionalEmails: additionalEmailValues, categories: jsons } },
+  Phones: { fn: 'validatePhonesFieldOrThrow', subs: { primaryPhoneNumber: texts, primaryPhoneCountryCode: texts, primaryPhoneCallingCode: texts, primaryPhoneCategory: texts, additionalPhones: jsons } },
 };
 const unknownSubs = ['invalidField', 'invalidSubField', 'Invalid', 'firstname', '__proto__', 'constructor', 'toString', '0', '1', '10', '2', '', ' ', 'a.b', "it's", 'ünï', 'id', 'extra'];
 const topValues = [null, undefined, true, false, 0, 1, -1, 42, 1.5, 1e21, '', ' ', 'abc', 'not an object', 'invalid', '{"a":1}', '[1]', '{}', 'null', '123', '"s"', 'true', '[]', "it's", 'say "hi"', CH.EMOJI, 'x'.repeat(50), [], [1], ['a'], ['123 Main St'], [null], [[]], [{}], {}, { a: 1 }, NaN, Infinity, -Infinity, -0, () => {}];

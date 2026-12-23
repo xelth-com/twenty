@@ -29,8 +29,9 @@ fn part_selection(field_type: &FieldType, part: &str) -> Option<String> {
         // over REST (eck/docs/upstream/08, section 4).
         (FieldType::RichText, "blocknote") => None,
         (_, "additionalPhones") => {
-            Some("additionalPhones { number callingCode countryCode }".into())
+            Some("additionalPhones { number callingCode countryCode category }".into())
         }
+        (FieldType::RichText, "files") => Some("files { fileId label extension }".into()),
         (_, "secondaryLinks") => Some("secondaryLinks { label url }".into()),
         (FieldType::Actor, "context") => {
             Some("context { provider applicationId workflowId }".into())
@@ -205,7 +206,7 @@ mod tests {
         assert!(!selection.text.contains("tasks"));
         assert!(selection
             .text
-            .contains("additionalPhones { number callingCode countryCode }"));
+            .contains("additionalPhones { number callingCode countryCode category }"));
         assert!(selection
             .text
             .contains("attachments { fileId label extension }"));
@@ -213,10 +214,10 @@ mod tests {
         assert!(selection
             .text
             .contains("context { provider applicationId workflowId }"));
-        assert_eq!(selection.parts["body"], ["markdown", "tiptap"]);
+        assert_eq!(selection.parts["body"], ["markdown", "tiptap", "files"]);
         assert_eq!(
             selection.parts["emails"],
-            ["primaryEmail", "additionalEmails"]
+            ["primaryEmail", "additionalEmails", "categories"]
         );
         assert!(selection
             .left_out

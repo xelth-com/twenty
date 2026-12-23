@@ -445,9 +445,15 @@ pub fn transform_phones_value(
             property(Some(additional_phone), "countryCode"),
             property(Some(additional_phone), "number"),
         )?;
-        validated_additional_phones.push(Value::Object(inferred.to_object()));
+        let mut validated = inferred.to_object();
+        if let Some(category) = non_empty_string(property(Some(additional_phone), "category")) {
+            validated.insert("category".to_string(), Value::String(category.to_string()));
+        }
+        validated_additional_phones.push(Value::Object(validated));
     }
 
+    let primary_phone_category =
+        null_if_empty_string(property(Some(input), "primaryPhoneCategory"));
     let mut result = Map::new();
     result.insert(
         "additionalPhones".to_string(),
@@ -464,6 +470,7 @@ pub fn transform_phones_value(
         ("primaryPhoneCallingCode", &primary.calling_code),
         ("primaryPhoneCountryCode", &primary.country_code),
         ("primaryPhoneNumber", &primary.number),
+        ("primaryPhoneCategory", &primary_phone_category),
     ] {
         if let Some(value) = field.to_value() {
             result.insert(key.to_string(), value);
@@ -883,7 +890,7 @@ mod tests {
                 other => Outcome::Unsupported(format!("function {other}")),
             }
         });
-        assert_eq!(stats.replayed, 2484, "every row replayed ({stats:?})");
+        assert_eq!(stats.replayed, 2515, "every row replayed ({stats:?})");
         assert_eq!(stats.not_expressible + stats.optional_skipped, 0);
         assert!(
             library_calls >= 900,

@@ -853,6 +853,20 @@ mod tests {
 
     /// Replays every row of a parser golden file through [`RealHooks`] (no recorded collaborator): the three real ports
     /// answer. Returns the number of rows replayed and how many of them hold a stored function.
+    /// The rows come from v2.59.3 (the parser is another one in v2.74.0), the filter processor below it from v2.74.0.
+    fn message_of_v2_74_0(message: &str) -> String {
+        if message.ends_with(" must have exactly one operator") {
+            format!(
+                "{message}. {}",
+                crate::filter_arg_processor::FILTER_RANGE_HINT
+            )
+        } else if message.starts_with("Field metadata not found for field ") {
+            crate::filter_arg_processor::PROTOTYPE_ID_MESSAGE.to_string()
+        } else {
+            message.to_string()
+        }
+    }
+
     fn replay_with_real_hooks(text: &str) -> (usize, usize) {
         let doc: Value = serde_json::from_str(text).unwrap();
         let mut fixtures: HashMap<String, TailMetadata> = HashMap::new();
@@ -882,10 +896,13 @@ mod tests {
                 let error = actual.expect_err("must throw");
                 assert_eq!(
                     error.message(),
-                    throws["message"].as_str().unwrap(),
+                    message_of_v2_74_0(throws["message"].as_str().unwrap()),
                     "row {i}"
                 );
-                if let Some(code) = throws["code"].as_str() {
+                if let (Some(code), false) = (
+                    throws["code"].as_str(),
+                    error.message() == crate::filter_arg_processor::PROTOTYPE_ID_MESSAGE,
+                ) {
                     assert_eq!(error.code(), Some(code), "row {i}");
                 }
             } else {

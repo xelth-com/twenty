@@ -583,6 +583,9 @@ pub fn get_empty_record_gql_operation_filter(
                 obj(&format!("{}Id", name), is_null())
             }
         }
+        "ACTOR" if composite == Some("workspaceMemberId") => {
+            sub(name, "workspaceMemberId", is_null())
+        }
         "ACTOR" => {
             json!({ "or": [sub(name, "name", json!({ "ilike": "" })), sub(name, "name", is_null())] })
         }

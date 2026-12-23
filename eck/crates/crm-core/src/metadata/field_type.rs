@@ -215,6 +215,11 @@ const EMAILS_SUB_FIELDS: &[SubField] = &[
         kind: FieldType::RawJson,
         required: false,
     },
+    SubField {
+        name: "categories",
+        kind: FieldType::RawJson,
+        required: false,
+    },
 ];
 
 const FULL_NAME_SUB_FIELDS: &[SubField] = &[
@@ -265,6 +270,11 @@ const PHONES_SUB_FIELDS: &[SubField] = &[
         required: false,
     },
     SubField {
+        name: "primaryPhoneCategory",
+        kind: FieldType::Text,
+        required: false,
+    },
+    SubField {
         name: "additionalPhones",
         kind: FieldType::RawJson,
         required: false,
@@ -285,6 +295,11 @@ const RICH_TEXT_SUB_FIELDS: &[SubField] = &[
     SubField {
         name: "tiptap",
         kind: FieldType::Text,
+        required: false,
+    },
+    SubField {
+        name: "files",
+        kind: FieldType::Files,
         required: false,
     },
 ];
@@ -425,7 +440,7 @@ mod tests {
         assert_eq!(names(FieldType::FullName), vec!["firstName", "lastName"]);
         assert_eq!(
             names(FieldType::RichText),
-            vec!["blocknote", "markdown", "tiptap"]
+            vec!["blocknote", "markdown", "tiptap", "files"]
         );
         assert_eq!(
             names(FieldType::Address),

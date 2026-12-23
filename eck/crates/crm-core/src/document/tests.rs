@@ -721,3 +721,29 @@ fn a_float_read_from_json_text_is_the_nearest_double() {
         );
     }
 }
+
+#[test]
+fn the_parts_of_v2_74_0_are_null_when_absent_and_shown_as_stored() {
+    let object = object(vec![
+        field(1, "mail", FieldType::Emails),
+        field(2, "tel", FieldType::Phones),
+        field(3, "notes", FieldType::RichText),
+    ]);
+    let empty = present(&object, &empty_document(&object));
+    assert_eq!(empty["mail"]["categories"], Value::Null);
+    assert_eq!(empty["tel"]["primaryPhoneCategory"], Value::Null);
+    assert_eq!(empty["notes"]["files"], Value::Null);
+
+    let mut input = Data::new();
+    input.insert(
+        "mail".into(),
+        json!({"categories": {"longer@example.com": "Work", "a@b.c": "Home"}}),
+    );
+    input.insert("tel".into(), json!({"primaryPhoneCategory": "Mobile"}));
+    let shown = present(&object, &canonicalize(&object, &input).unwrap());
+    assert_eq!(
+        serde_json::to_string(&shown["mail"]["categories"]).unwrap(),
+        r#"{"a@b.c":"Home","longer@example.com":"Work"}"#
+    );
+    assert_eq!(shown["tel"]["primaryPhoneCategory"], json!("Mobile"));
+}

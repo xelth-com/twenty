@@ -475,6 +475,34 @@ pub fn tagged_js_value(value: &crate::js::JsValue<'_>) -> Value {
     }
 }
 
+/// A value without the composite parts of v2.74.0: for rows whose upstream code is gone in that release, which
+/// can only be generated from v2.59.3.
+pub(crate) fn without_new_parts(value: &Value) -> Value {
+    let new_part = |name: &str, rich_text: bool| {
+        matches!(name, "categories" | "primaryPhoneCategory") || (rich_text && name == "files")
+    };
+    let name_of = |item: &Value| item["name"].as_str().map(String::from).unwrap_or_default();
+    match value {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(key, _)| !new_part(key, map.contains_key("markdown")))
+                .map(|(key, item)| (key.clone(), without_new_parts(item)))
+                .collect(),
+        ),
+        Value::Array(items) => {
+            let rich_text = items.iter().any(|item| name_of(item) == "markdown");
+            Value::Array(
+                items
+                    .iter()
+                    .filter(|item| !new_part(&name_of(item), rich_text))
+                    .map(without_new_parts)
+                    .collect(),
+            )
+        }
+        other => other.clone(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -34,7 +34,7 @@ esbuild.build({
     'twenty-shared/utils': `${S}/twenty-shared/src/utils/index.ts`, 'twenty-shared/types': `${S}/twenty-shared/src/types/index.ts`,
     'twenty-shared/constants': `${S}/twenty-shared/src/constants/index.ts`, 'twenty-shared/workspace': `${S}/twenty-shared/src/workspace/index.ts`,
     'twenty-shared/metadata': `${S}/twenty-shared/src/metadata/index.ts`,
-    'expr-eval-fork': path.join(__dirname, 'stub-generic.js'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub.js'),
+    'expr-eval-fork': path.join(NODE_MODULES, 'expr-eval-fork'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub.js'),
   },
   plugins: [licensePlugin],
 }).then((r) => {

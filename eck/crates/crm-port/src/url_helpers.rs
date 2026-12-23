@@ -546,8 +546,12 @@ fn nfc_compose(text: &str) -> String {
 
 /// Domain to ASCII: map, NFC, split on `.`, validate `xn--` labels, punycode the
 /// non-ASCII ones. `None` is a failure. ASCII is not case-mapped here (the
-/// host parser lowercases it first).
+/// host parser lowercases it first). An ASCII domain is taken as it is, its
+/// `xn--` labels unread, as node 26 does (node 24 decoded them).
 fn domain_to_ascii(domain: &str) -> Option<String> {
+    if domain.is_ascii() {
+        return Some(domain.to_ascii_lowercase());
+    }
     let mut mapped = String::new();
     for c in domain.chars() {
         match idna_class(c) {

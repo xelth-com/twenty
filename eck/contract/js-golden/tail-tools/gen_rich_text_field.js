@@ -59,13 +59,13 @@ function recorded(fn) {
 const rows = [];
 const validateRow = (value, fieldName = 'testField') => rows.push({ function: 'validate', input: enc({ value, fieldName }), ...recorded(() => U.validateRichTextFieldOrThrow(value, fieldName)) });
 const isNonEmptyString = (v) => typeof v === 'string' && v.length > 0;
-function transformRow(value) {
-  const row = { function: 'transform', input: enc(value), ...recorded(() => U.transformRichTextValue(value)) };
+function transformRow(value, name = 'transform', transform = U.transformRichTextValue) {
+  const row = { function: name, input: enc(value), ...recorded(() => transform(value)) };
   const out = row.output;
   if (out && typeof out === 'object' && isNonEmptyString(out.tiptap)) {
     const fields = value && typeof value === 'object' ? value : {};
     if (isNonEmptyString(fields.tiptap)) row.tiptapMarkdown = ['serialized', out.tiptap, U.tipTapDocumentToMarkdown(out.tiptap)];
-    else if (out.blocknote !== null) row.tiptapMarkdown = ['document', out.tiptap, U.tipTapDocumentToMarkdown(JSON.parse(out.tiptap))];
+    else if (isNonEmptyString(out.blocknote)) row.tiptapMarkdown = ['document', out.tiptap, U.tipTapDocumentToMarkdown(JSON.parse(out.tiptap))];
     if (row.tiptapMarkdown && row.tiptapMarkdown[2] !== out.markdown) throw new Error('markdown oracle disagrees');
   }
   rows.push(row);
@@ -98,6 +98,10 @@ const EDGES = [
   { "it's": 1 }, { 'a"b': 1 }, { '': 1 }, { 'ü': 1 }, { blocknote: null, markdown: null, tiptap: null }, { tiptap: '{"type":"doc"}', markdown: 5 }, { markdown: 'ok', tiptap: 'not json', zzz: 1 },
 ];
 for (const v of EDGES) validateRow(v);
+// the files of a rich text (v2.74.0)
+const FILE = { fileId: '550e8400-e29b-41d4-a716-446655440000', label: 'a.pdf' };
+const FILES = [null, [], [FILE], [FILE, FILE], [{ ...FILE, extension: 'pdf' }], [{ fileId: 'x', label: 'a' }], [{ label: 5 }], [null], {}, 5, '', '[]', JSON.stringify([FILE]), 'not json'];
+for (const files of FILES) { validateRow({ files }); validateRow({ markdown: 'x', files }, 'body'); }
 for (const name of ['body', 'a"b', '']) validateRow({ zz: 1 }, name);
 for (const name of ['body', 'a"b']) validateRow({ tiptap: '{"type":"x"}' }, name);
 for (const u of URLS) {
@@ -161,6 +165,9 @@ const TRANSFORM_EDGES = [
   { tiptap: '', blocknote: '', markdown: 'm' }, { tiptap: '{"type":"doc"}', markdown: 'ignored' }, { other: 'x', markdown: 'y' },
 ];
 for (const v of TRANSFORM_EDGES) transformRow(v);
+const fieldRow = (v) => transformRow(v, 'transformField', U.transformRichTextFieldValue);
+for (const v of [null, undefined, 'x', 5, [], {}, { tiptap: TIPTAP_VALUE }, { markdown: null }]) fieldRow(v);
+for (const files of [undefined, null, [], [FILE], 'x']) for (const body of [{}, { tiptap: TIPTAP_VALUE }, { markdown: null }, { blocknote: '' }, { tiptap: undefined }, { zz: 1 }]) fieldRow({ ...body, files });
 const markdownInputs = require('../tail-rich-text-markdown.json').rows.map((x) => x.input);
 for (let i = 0; i < 90; i++) {
   const v = {};
@@ -172,7 +179,7 @@ for (let i = 0; i < 90; i++) {
   transformRow(v);
 }
 writeGolden('tail-rich-text-field', {
-  source: 'packages/twenty-server/src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts | packages/twenty-server/src/engine/core-modules/record-transformer/utils/transform-rich-text.util.ts',
-  function: 'validate | transform',
+  source: 'packages/twenty-server/src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util.ts | packages/twenty-server/src/engine/core-modules/record-transformer/utils/transform-rich-text{,-field-value}.util.ts',
+  function: 'validate | transform | transformField',
   extra: { notes: 'validate: input {value, fieldName}; transform: input = the value. Oracles per row: safeUrl, lexer, entities, tiptapMarkdown (see the generator header). zod 4.1.11 (lock 4.6.7): for an "Invalid tiptap value" message only the prefix, the "→ at" paths and the "Dangerous URL protocol" lines are upstream-stable; the ZodError of transform (non-empty string input) is replayed by class and message.' },
 }, rows);

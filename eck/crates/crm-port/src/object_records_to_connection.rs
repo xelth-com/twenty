@@ -1080,12 +1080,12 @@ mod tests {
                     Ok(composite_type_definition(&field_type).map_or(
                         json!({"$js":"undefined"}),
                         |d| {
-                            Value::Array(
+                            crate::golden::without_new_parts(&Value::Array(
                                 d.properties
                                     .iter()
                                     .map(|p| json!({"name": p.name, "type": p.field_type.as_upstream()}))
                                     .collect(),
-                            )
+                            ))
                         },
                     ))
                 }

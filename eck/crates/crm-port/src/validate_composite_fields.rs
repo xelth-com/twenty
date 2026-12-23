@@ -34,14 +34,18 @@
 //! (see the header of `js.rs`), and nested `undefined` / `NaN` properties (a request body cannot
 //! hold them and a `serde_json::Value` cannot express a property that is present but undefined).
 
-use crate::composite_type_definitions::{is_currency_code, FieldActorSource};
+use crate::composite_type_definitions::{
+    composite_type_definition, is_currency_code, FieldActorSource,
+};
 use crate::js::{js_order_own_keys, JsValue};
 use crate::port_errors::{CommonQueryRunnerException, CommonQueryRunnerExceptionCode};
 use crate::url_helpers::is_valid_email;
 use crate::validate_simple_fields::{
     validate_numeric_field_or_throw, validate_rating_and_select_field_or_throw,
-    validate_raw_json_field_or_throw, validate_text_field_or_throw, validate_uuid_field_or_throw,
+    validate_raw_json_field_of_shape_or_throw, validate_raw_json_field_or_throw,
+    validate_text_field_or_throw, validate_uuid_field_or_throw,
 };
+use crm_core::metadata::FieldType;
 use serde_json::Value;
 
 const CODE: CommonQueryRunnerExceptionCode = CommonQueryRunnerExceptionCode::InvalidArgsData;
@@ -52,13 +56,24 @@ pub(crate) fn invalid_subfield(
     sub_field: &str,
     kind: &str,
     field_name: &str,
+    expected_shape_message: &str,
     friendly: &str,
 ) -> Exception {
     CommonQueryRunnerException::new(
-        format!("Invalid subfield {sub_field} for {kind} field \"{field_name}\""),
+        format!(
+            "Invalid subfield {sub_field} for {kind} field \"{field_name}\". {expected_shape_message}"
+        ),
         CODE,
         friendly,
     )
+}
+
+/// `buildExpectedCompositeShapeMessageOrThrow`: the sub-fields of the type, in the order of its definition.
+pub(crate) fn expected_composite_shape_message(field_type: &FieldType) -> String {
+    let names: Vec<&str> = composite_type_definition(field_type)
+        .map(|definition| definition.properties.iter().map(|p| p.name).collect())
+        .unwrap_or_default();
+    format!("Expected an object with sub-fields: {}.", names.join(", "))
 }
 
 /// What a sub-field dispatch decided: `Ok(true)` the name is known and its value valid, `Ok(false)`
@@ -70,6 +85,7 @@ type Dispatch = Result<bool, Exception>;
 pub(crate) fn walk_composite<E, F>(
     value: JsValue<'_>,
     field_name: &str,
+    field_type: &FieldType,
     kind: &str,
     friendly: &str,
     mut dispatch: F,
@@ -78,7 +94,9 @@ where
     E: From<Exception>,
     F: FnMut(&str, &Value, &str) -> Result<bool, E>,
 {
-    let pre_validated_value = validate_raw_json_field_or_throw(value, field_name, CODE)?;
+    let expected_shape = expected_composite_shape_message(field_type);
+    let pre_validated_value =
+        validate_raw_json_field_of_shape_or_throw(value, field_name, Some(&expected_shape), CODE)?;
     let entries: Vec<(String, Value)> = match &pre_validated_value {
         Value::Null => return Ok(Value::Null),
         Value::Object(map) => {
@@ -104,7 +122,9 @@ where
     for (sub_field, sub_field_value) in &entries {
         let dotted = format!("{field_name}.{sub_field}");
         if !dispatch(sub_field, sub_field_value, &dotted)? {
-            return Err(invalid_subfield(sub_field, kind, field_name, friendly).into());
+            return Err(
+                invalid_subfield(sub_field, kind, field_name, &expected_shape, friendly).into(),
+            );
         }
     }
     Ok(pre_validated_value)
@@ -126,6 +146,7 @@ pub fn validate_full_name_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::FullName,
         "full name",
         "Invalid value for full name.",
         |sub, sub_value, dotted| match sub {
@@ -143,6 +164,7 @@ pub fn validate_address_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Address,
         "address",
         "Invalid value for address.",
         |sub, sub_value, dotted| match sub {
@@ -167,6 +189,7 @@ pub fn validate_actor_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Actor,
         "actor",
         "Invalid value for actor.",
         |sub, sub_value, dotted| match sub {
@@ -198,6 +221,7 @@ pub fn validate_currency_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Currency,
         "currency",
         "Invalid value for currency.",
         |sub, sub_value, dotted| match sub {
@@ -292,7 +316,7 @@ pub fn validate_emails_additional_emails_subfield_or_throw(
     ))
 }
 
-/// `validateEmailsFieldOrThrow`: `primaryEmail` and `additionalEmails`.
+/// `validateEmailsFieldOrThrow`: `primaryEmail`, `additionalEmails` and `categories` (raw JSON).
 pub fn validate_emails_field_or_throw(
     value: JsValue<'_>,
     field_name: &str,
@@ -300,6 +324,7 @@ pub fn validate_emails_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Emails,
         "emails",
         "Invalid value for emails.",
         |sub, sub_value, dotted| match sub {
@@ -312,12 +337,16 @@ pub fn validate_emails_field_or_throw(
                 dotted,
             )
             .map(|_| true),
+            "categories" => {
+                validate_raw_json_field_or_throw(JsValue::from(sub_value), dotted, CODE)
+                    .map(|_| true)
+            }
             _ => Ok(false),
         },
     )
 }
 
-/// `validatePhonesFieldOrThrow`: three text sub-fields and `additionalPhones` (raw JSON).
+/// `validatePhonesFieldOrThrow`: four text sub-fields and `additionalPhones` (raw JSON).
 pub fn validate_phones_field_or_throw(
     value: JsValue<'_>,
     field_name: &str,
@@ -325,12 +354,14 @@ pub fn validate_phones_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Phones,
         "phones",
         "Invalid value for phones.",
         |sub, sub_value, dotted| match sub {
-            "primaryPhoneNumber" | "primaryPhoneCountryCode" | "primaryPhoneCallingCode" => {
-                text(sub_value, dotted)
-            }
+            "primaryPhoneNumber"
+            | "primaryPhoneCountryCode"
+            | "primaryPhoneCallingCode"
+            | "primaryPhoneCategory" => text(sub_value, dotted),
             "additionalPhones" => {
                 validate_raw_json_field_or_throw(JsValue::from(sub_value), dotted, CODE)
                     .map(|_| true)
@@ -844,12 +875,12 @@ mod tests {
         );
         assert_eq!(
             error.message(),
-            "Invalid subfield 0 for full name field \"testField\""
+            "Invalid subfield 0 for full name field \"testField\". Expected an object with sub-fields: firstName, lastName."
         );
         let error = rejects(validate_full_name_field_or_throw, json!(["John"]));
         assert_eq!(
             error.message(),
-            "Invalid subfield 0 for full name field \"testField\""
+            "Invalid subfield 0 for full name field \"testField\". Expected an object with sub-fields: firstName, lastName."
         );
         accepts(validate_full_name_field_or_throw, json!([]));
     }
@@ -865,7 +896,7 @@ mod tests {
             .expect_err("rejected");
         assert_eq!(
             error.message(),
-            "Invalid subfield 1 for full name field \"testField\""
+            "Invalid subfield 1 for full name field \"testField\". Expected an object with sub-fields: firstName, lastName."
         );
     }
 
@@ -951,6 +982,6 @@ mod tests {
         assert_eq!(stats.not_expressible, GOLDEN_NOT_EXPRESSIBLE);
     }
 
-    const GOLDEN_ROWS: usize = 2032;
+    const GOLDEN_ROWS: usize = 2078;
     const GOLDEN_NOT_EXPRESSIBLE: usize = 6;
 }

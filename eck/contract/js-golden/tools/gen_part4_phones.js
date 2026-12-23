@@ -59,6 +59,14 @@ for (let i = 0; i < 1300; i++) {
 // every calling code / country code of the library as given values
 for (const [code, calling] of countries) { addTransform({ primaryPhoneNumber: '4155552671', primaryPhoneCountryCode: code }); addTransform({ primaryPhoneNumber: '+' + calling + '123456789', primaryPhoneCallingCode: '+' + calling, primaryPhoneCountryCode: code }); }
 
+// the categories of the phones (v2.74.0)
+for (const category of ['Mobile', '', ' ', null, UND, 5, 0, true, [], {}]) {
+  addTransform({ primaryPhoneCategory: category });
+  addTransform({ primaryPhoneNumber: '+14155552671', primaryPhoneCategory: category });
+  addTransform({ primaryPhoneNumber: '+14155552671', additionalPhones: [{ number: '+442071838750', callingCode: '+44', countryCode: 'GB', category }, { number: '', category }] });
+}
+addTransform({ additionalPhones: '[{"category":"Work","number":"+14155552671","extra":1}]' });
+
 // ---- the two shared helpers -----------------------------------------------------------------------------------------
 const callingInputs = ['1', '+33', '99999', '+', '', '++1', '1 ', ' 1', '+1', '44', '+44', '7', '+7', '+0', '0', '00', '+999', 'abc', '+247', '+590', '+358', '+47', '+61', '+672', '+500', '+1242'];
 for (const [, calling] of countries) { callingInputs.push(calling, '+' + calling); }

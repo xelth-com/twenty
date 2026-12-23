@@ -14,8 +14,7 @@
 //! returns the configured minimum / maximum (see `tools/gen_part2_position.js`).
 //!
 //! Behaviour kept as written (all pinned by the golden rows):
-//! - the returned array is REORDERED: records that need the first position, then those that need the
-//!   last, then those with a number, then the untouched ones; callers must not rely on the input order;
+//! - the returned array keeps the order given (it was regrouped until v2.59.3);
 //! - upstream mutates the records in place; here new values are returned ([`JsTree`], which can hold
 //!   the `Infinity` / `-0` that an `Infinity` minimum produces);
 //! - a record whose `position` is a number (of any value) keeps it and its number also bounds the
@@ -116,7 +115,7 @@ fn with_position(record: &Value, position: f64) -> JsTree {
 }
 
 /// `overridePositionOnRecords`: gives `'first'` / backfilled records positions below the minimum and
-/// `'last'` records positions above the maximum, returning the records reordered (see the module doc).
+/// `'last'` records positions above the maximum, in the order given.
 /// `position_field_id` is `objectMetadata.fieldIdByName['position']`: when it is missing (`undefined`
 /// or `null`) the records come back as they are. `existing_min` / `existing_max` are the raw results
 /// of the two database queries.
@@ -132,23 +131,13 @@ pub fn override_position_on_records(
         return partial_record_inputs.iter().map(JsTree::from).collect();
     }
 
-    let mut first: Vec<&Value> = Vec::new();
-    let mut last: Vec<&Value> = Vec::new();
-    let mut numbered: Vec<&Value> = Vec::new();
-    let mut untouched: Vec<&Value> = Vec::new();
     let mut numeric_positions: Vec<f64> = Vec::new();
     for record in partial_record_inputs {
-        match group_of(record, should_backfill_position_if_undefined) {
-            Group::Last => last.push(record),
-            Group::Number(number) => {
-                numbered.push(record);
-                // `.filter(position => isNumber(position) && !Number.isNaN(position))`
-                if !number.is_nan() {
-                    numeric_positions.push(number);
-                }
+        if let Group::Number(number) = group_of(record, should_backfill_position_if_undefined) {
+            // `.filter(position => isNumber(position) && !Number.isNaN(position))`
+            if !number.is_nan() {
+                numeric_positions.push(number);
             }
-            Group::First => first.push(record),
-            Group::Untouched => untouched.push(record),
         }
     }
 
@@ -165,22 +154,25 @@ pub fn override_position_on_records(
         }
     };
 
-    let mut result: Vec<JsTree> = Vec::with_capacity(partial_record_inputs.len());
-    if !first.is_empty() {
-        let min_position = calculate_position(js_min, existing_min);
-        for (index, record) in first.iter().enumerate() {
-            result.push(with_position(record, min_position - index as f64 - 1.0));
-        }
-    }
-    if !last.is_empty() {
-        let max_position = calculate_position(js_max, existing_max);
-        for (index, record) in last.iter().enumerate() {
-            result.push(with_position(record, max_position + index as f64 + 1.0));
-        }
-    }
-    result.extend(numbered.into_iter().map(JsTree::from));
-    result.extend(untouched.into_iter().map(JsTree::from));
-    result
+    let min_position = calculate_position(js_min, existing_min);
+    let max_position = calculate_position(js_max, existing_max);
+    let (mut firsts, mut lasts) = (0.0, 0.0);
+    partial_record_inputs
+        .iter()
+        .map(
+            |record| match group_of(record, should_backfill_position_if_undefined) {
+                Group::First => {
+                    firsts += 1.0;
+                    with_position(record, min_position - (firsts - 1.0) - 1.0)
+                }
+                Group::Last => {
+                    lasts += 1.0;
+                    with_position(record, max_position + (lasts - 1.0) + 1.0)
+                }
+                Group::Number(_) | Group::Untouched => JsTree::from(record),
+            },
+        )
+        .collect()
 }
 
 #[cfg(test)]
@@ -274,7 +266,7 @@ mod tests {
     }
 
     #[test]
-    fn override_reorders_first_last_numeric_untouched() {
+    fn override_keeps_the_order_given() {
         let field = json!("posId");
         let records = [
             json!({"id": "u", "position": null}),
@@ -295,12 +287,11 @@ mod tests {
                 _ => "",
             })
             .collect();
-        // first group in input order (f, then the backfilled b), then last, number, untouched
-        assert_eq!(ids, ["f", "b", "l", "n", "u"]);
+        assert_eq!(ids, ["u", "n", "l", "f", "b"]);
         // the number 3 bounds the first group: min(3, 5) = 3 -> 2, 1; the last group: max(3, 9) = 9 -> 10
         assert_eq!(
             positions(&result),
-            vec![Some(2.0), Some(1.0), Some(10.0), Some(3.0), None]
+            vec![None, Some(3.0), Some(10.0), Some(2.0), Some(1.0)]
         );
     }
 

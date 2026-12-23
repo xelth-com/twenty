@@ -304,8 +304,8 @@ fn note_field(ctx: &mut Ctx<'_>, leaf: &Leaf) {
 
 /// A UUID as the reference's filter validation accepts it
 /// (`isValidUuid` of `twenty-shared`:
-/// `^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
-/// case-insensitive: a version 1-5 and a variant 8, 9, a or b - an all-zero id
+/// `^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
+/// case-insensitive: a version 1-8 and a variant 8, 9, a or b - an all-zero id
 /// is an error on the reference), lower-cased.
 fn canonical_uuid(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
@@ -315,7 +315,7 @@ fn canonical_uuid(text: &str) -> Option<String> {
     for (index, &byte) in bytes.iter().enumerate() {
         let ok = match index {
             8 | 13 | 18 | 23 => byte == b'-',
-            14 => (b'1'..=b'5').contains(&byte),
+            14 => (b'1'..=b'8').contains(&byte),
             19 => matches!(byte.to_ascii_lowercase(), b'8' | b'9' | b'a' | b'b'),
             _ => byte.is_ascii_hexdigit(),
         };
@@ -727,12 +727,12 @@ mod tests {
 
     #[test]
     fn a_uuid_the_reference_rejects_is_a_rejection_with_its_exact_error() {
-        // `isValidUuid`: version 1-5, variant 8 / 9 / a / b
+        // `isValidUuid`: version 1-8, variant 8 / 9 / a / b
         for value in [
             "nope",
             "",
             "20202020-0000-0000-0000-000000000000",
-            "20202020-a305-61e7-8c72-ba44072a4c58",
+            "20202020-a305-91e7-8c72-ba44072a4c58",
             "20202020-a305-41e7-cc72-ba44072a4c58",
         ] {
             for filter in [

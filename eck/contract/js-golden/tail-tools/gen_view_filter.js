@@ -7,6 +7,9 @@
 //   node gen_view_filter.js --child <tz>   (internal) rows that read the system time zone, printed as JSON
 // Temporal.Now reads Date.now() and the process zone: Date.now is replaced per row (withNow), the zone is set per child
 // process with process.env.TZ (checked through the polyfill itself, as gen_dates.js does).
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { spawnSync } = require('child_process');
 const { rng, writeGolden, enc, U, CH } = require('./lib.js');
 const T = U.Temporal;
@@ -423,7 +426,7 @@ if (process.argv[2] === '--child') {
   process.env.TZ = process.argv[3];
   const sys = T.Now.zonedDateTimeISO().timeZoneId;
   if (sys !== process.argv[3]) throw new Error('child zone ' + sys + ' != ' + process.argv[3]);
-  process.stdout.write(JSON.stringify(dateRows(process.argv[3])));
+  fs.writeFileSync(process.argv[4], JSON.stringify(dateRows(process.argv[3])));
   process.exit(0);
 }
 const header = (fns, notes) => ({ source: 'packages/twenty-shared/src/utils/filter/{turnRecordFilterIntoGqlOperationFilter,turnRecordFilterGroupIntoGqlOperationFilter,computeRecordGqlOperationFilter,isRecordFilterValueValid,computeEmptyGqlOperationFilterForEmails,computeEmptyGqlOperationFilterForLinks,computeEmptyGqlOperationFilterForMorphRelation}.ts, utils/{getEmptyRecordGqlOperationFilter,generateILikeFiltersForCompositeFields,fieldRatingConvertors}.ts, utils/validation-schemas/*.ts, utils/currency/convertCurrencyAmountToCurrencyMicros.ts', function: fns, extra: { notes: notes + ' Errors: throws.class is the JS class (Error, CustomError, RangeError, TypeError, SyntaxError, ZodError); ZodError carries issues [{code,message}]. zod 4.1.11 (upstream locks 4.6.7, not installed): only success/failure, values and custom issue texts are relied on. temporal-polyfill 0.3.0.', fixtures: FIXTURES } });
@@ -434,9 +437,11 @@ writeGolden('tail-view-filter-main', header('turnRecordFilterIntoRecordGqlOperat
 writeGolden('tail-view-filter-main2', header('turnRecordFilterIntoRecordGqlOperationFilter', MAIN_NOTES), mainRows.slice(half));
 const dates = [];
 for (const tz of ['UTC', 'Europe/Berlin', 'America/New_York', 'Pacific/Auckland']) {
-  const res = spawnSync(process.execPath, [__filename, '--child', tz], { env: { ...process.env }, maxBuffer: 1 << 28 });
+  // a file, not the pipe: `process.exit` cuts a long write to a pipe on Linux
+  const childOut = path.join(os.tmpdir(), `view-filter-${process.pid}.json`);
+  const res = spawnSync(process.execPath, [__filename, '--child', tz, childOut], { env: { ...process.env }, maxBuffer: 1 << 28 });
   if (res.status !== 0) throw new Error('child failed: ' + res.stderr.toString());
-  dates.push(...JSON.parse(res.stdout.toString()));
+  dates.push(...JSON.parse(fs.readFileSync(childOut, 'utf8')));
 }
 writeGolden('tail-view-filter-dates', header('turnRecordFilterIntoRecordGqlOperationFilter', MAIN_NOTES + ' DATE and DATE_TIME fields only; one block of rows per system zone.'), dedupe(dates));
 writeGolden('tail-view-filter-compose', header('computeRecordGqlOperationFilter | turnRecordFilterGroupsIntoGqlOperationFilter', 'computeRecordGqlOperationFilter input = {recordFilters, recordFilterGroups, filterValueDependencies, nowMs, systemTz} (fieldMetadataItems = the fixture); turnRecordFilterGroupsIntoGqlOperationFilter input = {filters, recordFilterGroups, currentRecordFilterGroupId, filterValueDependencies, nowMs, systemTz}. Fixtures "compute" and "groups" are the spec files\' field lists.'), dedupe(composeRows()));

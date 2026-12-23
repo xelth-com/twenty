@@ -294,6 +294,8 @@ enum PartKind {
     Uuid,
     /// A JSON object; no emptiness rule.
     Object,
+    /// Files of a rich text: a list kept as given, the empty one too.
+    Files,
 }
 
 fn part_kind(part: &str) -> PartKind {
@@ -301,7 +303,8 @@ fn part_kind(part: &str) -> PartKind {
         "amountMicros" | "addressLat" | "addressLng" => PartKind::Number,
         "additionalEmails" | "additionalPhones" | "secondaryLinks" => PartKind::List,
         "workspaceMemberId" => PartKind::Uuid,
-        "context" => PartKind::Object,
+        "context" | "categories" => PartKind::Object,
+        "files" => PartKind::Files,
         _ => PartKind::Text,
     }
 }
@@ -329,6 +332,13 @@ fn canonical_part(field_name: &str, part: &str, value: &Value) -> Result<Value, 
             } else {
                 Value::Array(items.clone())
             }),
+            _ => Err(ShapeError::WrongType {
+                path,
+                expected: "array",
+            }),
+        },
+        PartKind::Files => match value {
+            Value::Array(items) => Ok(Value::Array(items.clone())),
             _ => Err(ShapeError::WrongType {
                 path,
                 expected: "array",
@@ -426,6 +436,8 @@ enum Show {
     EmptyString,
     /// Null becomes the empty array.
     EmptyArray,
+    /// The keys of an object in the order of `jsonb`; null stays null.
+    Json,
 }
 
 fn composite_part_show(field_type: &FieldType, part: &str) -> Show {
@@ -435,7 +447,11 @@ fn composite_part_show(field_type: &FieldType, part: &str) -> Show {
         (FieldType::Actor, "name") => Show::EmptyString,
         (FieldType::Actor, _) => Show::Keep,
         (FieldType::Currency, "currencyCode") => Show::Keep,
-        (FieldType::RichText, "blocknote") | (FieldType::RichText, "tiptap") => Show::Keep,
+        (FieldType::RichText, "blocknote")
+        | (FieldType::RichText, "tiptap")
+        | (FieldType::RichText, "files") => Show::Keep,
+        (FieldType::Phones, "primaryPhoneCategory") => Show::Keep,
+        (FieldType::Emails, "categories") => Show::Json,
         (FieldType::Address, "addressLat")
         | (FieldType::Address, "addressLng")
         | (FieldType::Currency, "amountMicros") => Show::Keep,
@@ -459,6 +475,7 @@ fn present_composite(field: &FieldMetadata, value: &Value) -> Value {
             .unwrap_or(Value::Null);
         let shown = match composite_part_show(&field.field_type, sub.name) {
             Show::Keep => value,
+            Show::Json => jsonb_key_order(&value),
             Show::EmptyString => match value {
                 Value::Null => Value::String(String::new()),
                 other => other,

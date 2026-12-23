@@ -14,6 +14,14 @@ use uuid::Uuid;
 
 const FIELDS_030: &str =
     include_str!("../../../contract/v2.59.3/field-types/030-metadata-fields-eckProbe-after.json");
+/// Shown by `present` and not in the recordings: `blocknote` (GraphQL offers `markdown` and `tiptap`) and the
+/// parts that came with v2.74.0 (the recordings are of v2.59.3).
+const NOT_RECORDED: [&str; 4] = [
+    "$.fEmails.categories",
+    "$.fPhones.primaryPhoneCategory",
+    "$.fRichText.blocknote",
+    "$.fRichText.files",
+];
 const UNSET_041: &str = include_str!("../../../contract/v2.59.3/field-types/041-create-unset.json");
 const TYPICAL_042: &str =
     include_str!("../../../contract/v2.59.3/field-types/042-create-typical.json");
@@ -222,9 +230,7 @@ fn f1_present_of_the_empty_document_is_the_unset_answer() {
             .as_object()
             .map(|m| m.keys().collect::<BTreeSet<_>>())
     );
-    // The only part shown by `present` and not recorded is the rich text's
-    // `blocknote` (GraphQL offers `markdown` and `tiptap`).
-    assert_eq!(left_out, vec!["$.fRichText.blocknote".to_string()]);
+    assert_eq!(left_out, NOT_RECORDED);
 }
 
 /// F2: the `typical` answer, minus what has no stored form, survives
@@ -260,5 +266,5 @@ fn f2_typical_answer_survives_canonicalize_then_present() {
             .as_object()
             .map(|m| m.keys().collect::<BTreeSet<_>>())
     );
-    assert_eq!(left_out, vec!["$.fRichText.blocknote".to_string()]);
+    assert_eq!(left_out, NOT_RECORDED);
 }

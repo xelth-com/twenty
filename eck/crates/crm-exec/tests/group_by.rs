@@ -470,7 +470,7 @@ fn the_board_shows_its_cards_counts_and_figures() {
             names(new),
             (1..=10).map(|n| format!("deal {n}")).collect::<Vec<_>>()
         );
-        assert_eq!(new["__typename"], "OpportunityConnection");
+        assert_eq!(new["__typename"], "OpportunityGroupByConnection");
         assert_eq!(new["edges"][0]["__typename"], "OpportunityEdge");
         assert_eq!(new["edges"][0]["node"]["company"]["name"], "Acme");
         assert_eq!(new["pageInfo"]["hasNextPage"], false);
@@ -517,7 +517,7 @@ fn the_board_shows_its_cards_counts_and_figures() {
         );
         assert_eq!(
             serde_json::to_string(group(&figures, json!("MEETING"))).unwrap(),
-            r#"{"groupByDimensionValues":["MEETING"],"sumAmountAmountMicros":6000,"__typename":"OpportunityConnection"}"#
+            r#"{"groupByDimensionValues":["MEETING"],"sumAmountAmountMicros":6000,"__typename":"OpportunityGroupByConnection"}"#
         );
     });
 }

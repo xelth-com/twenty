@@ -429,7 +429,11 @@ fn plan_connection_at(
         match name {
             "__typename" => items.push(ConnItem::Typename {
                 key,
-                value: format!("{typename}Connection"),
+                value: if place.lenient && !nested {
+                    format!("{typename}GroupByConnection")
+                } else {
+                    format!("{typename}Connection")
+                },
             }),
             "totalCount" => {
                 no_selection(field, &context)?;
@@ -795,8 +799,12 @@ fn nested_fields(
             Some((&["provider", "applicationId", "workflowId"], "ActorContext"))
         }
         (_, "secondaryLinks") => Some((&["label", "url"], "SecondaryLink")),
-        (_, "additionalPhones") => {
-            Some((&["number", "callingCode", "countryCode"], "AdditionalPhone"))
+        (_, "additionalPhones") => Some((
+            &["number", "callingCode", "countryCode", "category"],
+            "AdditionalPhone",
+        )),
+        (FieldType::RichText, "files") => {
+            Some((&["fileId", "label", "extension", "url"], "FileObject"))
         }
         _ => None,
     }
@@ -1301,6 +1309,11 @@ fn shape_composite(field: &str, parts: &[PartItem], value: &Value) -> Result<Val
                     .and_then(|object| object.get(name))
                     .cloned()
                     .unwrap_or(Value::Null);
+                if name == "files" && !part_value.is_null() {
+                    return Err(Unsupported::new(format!(
+                        "the files of `{field}.files` hold a value: their urls are signed per call and are not made here"
+                    )));
+                }
                 let shaped = match nested {
                     None => part_value,
                     Some(plan) => shape_nested(&format!("{field}.{name}"), plan, &part_value)?,

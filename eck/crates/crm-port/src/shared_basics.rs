@@ -52,15 +52,15 @@ pub fn is_defined(value: Option<&Value>) -> bool {
     !matches!(value, None | Some(Value::Null))
 }
 
-/// `isValidUuid`: case-insensitive, version nibble 1-5, variant nibble
-/// 8/9/a/b. Deliberately NOT `uuid::Uuid::parse_str`, which accepts the nil
-/// UUID and versions 0 and 6-8.
+/// `isValidUuid`: case-insensitive, version nibble 1-8, variant nibble
+/// 8/9/a/b (`validate` of the `uuid` package, without its nil and max ids).
+/// Deliberately NOT `uuid::Uuid::parse_str`, which accepts those too.
 pub fn is_valid_uuid(value: &str) -> bool {
     static UUID_REGEX: OnceLock<Regex> = OnceLock::new();
     UUID_REGEX
         .get_or_init(|| {
             Regex::new(
-                r"(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                r"(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
             )
             .expect("valid uuid regex")
         })
@@ -263,9 +263,11 @@ mod tests {
         assert!(is_valid_uuid("123E4567-E89B-12D3-A456-426614174000"));
         // nil UUID: version nibble 0.
         assert!(!is_valid_uuid("00000000-0000-0000-0000-000000000000"));
-        // version 6 and 7 are not accepted.
-        assert!(!is_valid_uuid("123e4567-e89b-66d3-a456-426614174000"));
-        assert!(!is_valid_uuid("123e4567-e89b-76d3-a456-426614174000"));
+        assert!(!is_valid_uuid("ffffffff-ffff-ffff-ffff-ffffffffffff"));
+        // versions 6 to 8 are accepted, 9 is not.
+        assert!(is_valid_uuid("123e4567-e89b-66d3-a456-426614174000"));
+        assert!(is_valid_uuid("123e4567-e89b-86d3-a456-426614174000"));
+        assert!(!is_valid_uuid("123e4567-e89b-96d3-a456-426614174000"));
         // variant nibble outside 8/9/a/b.
         assert!(!is_valid_uuid("123e4567-e89b-12d3-c456-426614174000"));
     }

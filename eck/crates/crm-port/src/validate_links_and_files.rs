@@ -35,6 +35,7 @@ use crate::validate_composite_fields::walk_composite;
 use crate::validate_simple_fields::{
     validate_raw_json_field_or_throw, validate_text_field_or_throw,
 };
+use crm_core::metadata::FieldType;
 use serde_json::{Map, Value};
 
 const CODE: CommonQueryRunnerExceptionCode = CommonQueryRunnerExceptionCode::InvalidArgsData;
@@ -116,6 +117,7 @@ pub fn validate_links_field_or_throw(
     walk_composite(
         value,
         field_name,
+        &FieldType::Links,
         "links",
         "Invalid value for links.",
         |sub_field, sub_value, dotted| -> Result<bool, LinksError> {

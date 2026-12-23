@@ -36,7 +36,7 @@ esbuild.build({
     'twenty-shared/utils': `${S}/twenty-shared/src/utils/index.ts`, 'twenty-shared/types': `${S}/twenty-shared/src/types/index.ts`,
     'twenty-shared/constants': `${S}/twenty-shared/src/constants/index.ts`, 'twenty-shared/workspace': `${S}/twenty-shared/src/workspace/index.ts`,
     'twenty-shared/metadata': `${S}/twenty-shared/src/metadata/index.ts`, 'twenty-shared/workflow': `${S}/twenty-shared/src/workflow/index.ts`, 'twenty-shared/application': `${S}/twenty-shared/src/application/index.ts`, 'twenty-shared/ai': `${S}/twenty-shared/src/ai/index.ts`, 'libphonenumber-js': path.join(__dirname, 'stub_part4_libphonenumber.js'),
-    'expr-eval-fork': path.join(__dirname, 'stub-generic.js'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub-part3.js'),
+    'expr-eval-fork': path.join(NODE_MODULES, 'expr-eval-fork'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub-part3.js'),
     // the one export of @nestjs/graphql the bundled code needs, from its real scalar file (the barrel pulls in the whole framework)
     '@nestjs/graphql': path.join(__dirname, 'stub_part4_nestjs_graphql.js'),
     ...JSON.parse(process.env.EXTRA_ALIAS || '{}'),

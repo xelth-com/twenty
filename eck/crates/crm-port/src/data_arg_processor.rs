@@ -33,7 +33,7 @@
 //! Not covered: Markdown-only rich text (no lexer is ported: the test lexer panics), rich-text and phone behaviour
 //! beyond what the recorded answers hold, a field named `__proto__`.
 
-use crate::filter_arg_processor::{build_field_maps, lookup, MapEntry};
+use crate::filter_arg_processor::{build_field_maps, field_of_entry, lookup, MapEntry};
 use crate::graphql_ast_helpers::GqlError;
 use crate::js::{js_truthy, JsValue};
 use crate::js_inspect::{array_index, JsTree};
@@ -42,7 +42,7 @@ use crate::port_errors::{
 };
 use crate::record_position::override_position_on_records;
 use crate::rich_text_field::{
-    transform_rich_text_value, validate_rich_text_field_or_throw, RichTextLibraries,
+    transform_rich_text_field_value, validate_rich_text_field_or_throw, RichTextLibraries,
     TransformRichTextError,
 };
 use crate::tail_metadata::{TailField, TailObject};
@@ -348,16 +348,11 @@ pub fn process_field(
             Ok(transform_emails_value(Some(&validated)))
         }
         FieldType::Files => {
-            // the validator reads `settings.maxNumberOfValues` once the value has parsed: validate without the limit,
-            // then fail like the property read does when there are no settings
             let max_number_of_values = settings_object(field_metadata)
                 .and_then(|settings| settings.get("maxNumberOfValues"))
                 .and_then(Value::as_f64)
                 .unwrap_or(f64::INFINITY);
             let validated = validate_files_field_or_throw(js, key, max_number_of_values)?;
-            if !validated.is_null() && settings_object(field_metadata).is_none() {
-                return Err(read_setting_error(field_metadata, "maxNumberOfValues"));
-            }
             Ok(transform_raw_json_field(JsValue::from(&validated)))
         }
         FieldType::FullName => {
@@ -379,8 +374,8 @@ pub fn process_field(
         FieldType::RichText => {
             let validated =
                 validate_rich_text_field_or_throw(js, key, context.rich_text.markdown.urls)?;
-            let metadata = transform_rich_text_value(Some(&validated), context.rich_text)?;
-            Ok(JsTree::from(&metadata.to_json()))
+            let transformed = transform_rich_text_field_value(Some(&validated), context.rich_text)?;
+            Ok(JsTree::from(&transformed))
         }
         FieldType::Links => {
             // isFieldMetadataSettingsOfType(settings, LINKS) is true for any settings, null included
@@ -514,10 +509,10 @@ pub fn process_connect_where(
 
     let mut processed_where: Vec<(String, JsTree)> = Vec::new();
     for (where_key, where_value) in entries_of(connect_where) {
-        let field = match lookup(&field_maps.field_id_by_name, &where_key) {
-            Some(MapEntry::Id(id)) => context.flat_field_metadata_maps.get(id),
-            _ => None,
-        };
+        let field = field_of_entry(
+            lookup(&field_maps.field_id_by_name, &where_key),
+            context.flat_field_metadata_maps,
+        )?;
         let Some(where_field_metadata) = field else {
             processed_where.push((where_key, where_value));
             continue;
@@ -604,10 +599,8 @@ pub fn process(
                 )));
             };
 
-            let field_metadata = match field_metadata_id {
-                MapEntry::Id(id) => context.flat_field_metadata_maps.get(id),
-                MapEntry::Prototype => None,
-            };
+            let field_metadata =
+                field_of_entry(Some(field_metadata_id), context.flat_field_metadata_maps)?;
             let Some(field_metadata) = field_metadata else {
                 return Err(standard_error(format!(
                     "Field metadata not found for field {key}"
@@ -1008,7 +1001,7 @@ mod tests {
         for needle in [
             "Workspace not found",
             "doesn't have any",
-            "Field metadata not found for field",
+            "flatEntityId.toLowerCase is not a function",
             "is not nullable and has no default value.",
             "One-to-many relation",
             "requires create, connect, or disconnect operation",
@@ -1017,7 +1010,6 @@ mod tests {
             "-typed field does not support write operations",
             "Should never occur, add validator for new field type",
             "Cannot read properties of null (reading 'relationType')",
-            "Cannot read properties of null (reading 'maxNumberOfValues')",
         ] {
             assert!(
                 messages.iter().any(|m| m.contains(needle)),

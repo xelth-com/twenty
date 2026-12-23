@@ -10,10 +10,9 @@
 //!
 //! Semantics worth knowing (each pinned by `transform-emails-links.json`, produced from the real code):
 //! - `transformEmailsValue` uses class-validator's `isDefined` (`value != null`) and lets unparsable
-//!   `additionalEmails` through unchanged: the `JSON.parse` and every `email.toLowerCase()` sit in a
-//!   `try { } catch { }` that swallows the error and keeps the ORIGINAL value (a non-string item makes
-//!   `toLowerCase` throw, so the whole list stays as it was). `additionalEmails` that is falsy is kept as it
-//!   is; truthy but not a non-empty array after parsing becomes `null`.
+//!   `additionalEmails` through unchanged (a `try { } catch { }` keeps the ORIGINAL value); items that are no
+//!   text are dropped from the list. `additionalEmails` that is falsy is kept as it is; truthy but not a
+//!   non-empty array after parsing becomes `null`. The keys of `categories` are lower-cased.
 //! - `removeEmptyLinks` spreads `secondaryLinks ?? []` into an array literal: a string is spread into
 //!   its characters (each dropped: `'x'.url` is undefined), a number, boolean or object is not
 //!   iterable and throws `TypeError: (secondaryLinks ?? []) is not iterable` ([`LinksTransformError::TypeError`]).
@@ -112,21 +111,19 @@ pub fn parse_json(raw_json: JsValue<'_>) -> Option<Value> {
 /// The `additionalEmails` path of `transformEmailsValue`: `Err(())` is the swallowed exception (the
 /// caller keeps the original value).
 fn lower_case_additional_emails(additional_emails: &Value) -> Result<Value, ()> {
-    // isNonEmptyString(additionalEmails) ? JSON.parse(additionalEmails) : additionalEmails
+    // isString(additionalEmails) ? JSON.parse(additionalEmails) : additionalEmails
     let email_array: Value = match additional_emails {
-        Value::String(text) if !text.is_empty() => serde_json::from_str(text).map_err(|_| ())?,
+        Value::String(text) => serde_json::from_str(text).map_err(|_| ())?,
         other => other.clone(),
     };
-    // isNonEmptyArray(emailArray) ? JSON.stringify(emailArray.map(e => e.toLowerCase())) : null
+    // isNonEmptyArray(emails) ? JSON.stringify(emails.filter(isString).map(e => e.toLowerCase())) : null
     match email_array {
         Value::Array(items) if !items.is_empty() => {
-            let mut lowered = Vec::with_capacity(items.len());
-            for item in &items {
-                match item {
-                    Value::String(email) => lowered.push(JsTree::String(email.to_lowercase())),
-                    _ => return Err(()), // `email.toLowerCase is not a function` / null item
-                }
-            }
+            let lowered = items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(|email| JsTree::String(email.to_lowercase()))
+                .collect();
             Ok(Value::String(
                 json_stringify(&JsTree::Array(lowered)).unwrap_or_default(),
             ))
@@ -135,22 +132,42 @@ fn lower_case_additional_emails(additional_emails: &Value) -> Result<Value, ()> 
     }
 }
 
-/// `transformEmailsValue`: `value` untouched when it is `null` / `undefined`; otherwise
-/// `{ primaryEmail, additionalEmails }` with the primary e-mail lower-cased (`null` unless it is a
+/// The `categories` path of `transformEmailsValue`: the texts under lower-cased e-mails, `null` when none is left.
+fn lower_case_categories(categories: &Value) -> Result<Value, ()> {
+    let parsed: Value = match categories {
+        Value::String(text) => serde_json::from_str(text).map_err(|_| ())?,
+        other => other.clone(),
+    };
+    let Value::Object(by_email) = parsed else {
+        return Ok(Value::Null);
+    };
+    let ordered = js_order_own_keys(by_email.into_iter().collect());
+    let mut lowered: Vec<(String, JsTree)> = Vec::new();
+    for (email, category) in &ordered {
+        if let Some(category) = category.as_str().filter(|category| !category.is_empty()) {
+            if !email.is_empty() {
+                let category = JsTree::String(category.to_string());
+                set_entry(&mut lowered, &email.to_lowercase(), category);
+            }
+        }
+    }
+    if lowered.is_empty() {
+        return Ok(Value::Null);
+    }
+    Ok(Value::String(
+        json_stringify(&JsTree::Object(lowered)).unwrap_or_default(),
+    ))
+}
+
+/// `transformEmailsValue`: `value` untouched when it is not an object; otherwise
+/// `{ primaryEmail, additionalEmails, categories }` (`categories` only when given) with the primary e-mail lower-cased (`null` unless it is a
 /// non-empty string) and `additionalEmails` re-serialised as a lower-cased JSON string (see the module
 /// doc). `None` is `undefined`.
 pub fn transform_emails_value(value: Option<&Value>) -> JsTree {
-    let Some(value) = value.filter(|v| !v.is_null()) else {
-        return match value {
-            None => JsTree::Undefined,
-            Some(_) => JsTree::Null,
-        };
+    let Some(Value::Object(map)) = value else {
+        return value.map_or(JsTree::Undefined, JsTree::from);
     };
-    // `value?.primaryEmail` / `value?.additionalEmails`: only an object has these properties
-    let property = |key: &str| match value {
-        Value::Object(map) => map.get(key),
-        _ => None,
-    };
+    let property = |key: &str| map.get(key);
     let primary_email = match property("primaryEmail") {
         Some(Value::String(email)) if !email.is_empty() => JsTree::String(email.to_lowercase()),
         _ => JsTree::Null,
@@ -166,6 +183,15 @@ pub fn transform_emails_value(value: Option<&Value>) -> JsTree {
     let mut entries = vec![("primaryEmail".to_string(), primary_email)];
     if let Some(additional) = &additional_emails {
         entries.push(("additionalEmails".to_string(), JsTree::from(additional)));
+    }
+    if let Some(given) = property("categories") {
+        let transformed = js_truthy(Some(given))
+            .then(|| lower_case_categories(given).ok())
+            .flatten();
+        entries.push((
+            "categories".to_string(),
+            JsTree::from(transformed.as_ref().unwrap_or(given)),
+        ));
     }
     JsTree::Object(entries)
 }
@@ -959,15 +985,21 @@ mod tests {
                     })
                 }
                 "transformEmailsValue" => {
-                    // NaN / Infinity / -0 at the top level only matter as "a defined value with no
-                    // properties": any number does
+                    // NaN / Infinity / -0 at the top level only matter as "a defined value that is no
+                    // object", given back as it is: any number does
                     if row
                         .input
                         .get("value")
                         .and_then(tag)
                         .is_some_and(|t| t != "undefined")
                     {
-                        return Outcome::Output(tagged(&transform_emails_value(Some(&json!(0)))));
+                        let given_back = tagged(&transform_emails_value(Some(&json!(0))))
+                            == tagged(&JsTree::from(&json!(0)));
+                        return if given_back {
+                            Outcome::Output(row.input["value"].clone())
+                        } else {
+                            Outcome::Unsupported("a number is not given back".into())
+                        };
                     }
                     let value = match property(&row.input, "value") {
                         Ok(value) => value,
@@ -1012,10 +1044,10 @@ mod tests {
                 other => Outcome::Unsupported(format!("function {other:?}")),
             }
         });
-        // 1639 rows: 1637 required, 1 function value (not expressible) and 1 optional row
+        // 1697 rows: 1695 required, 1 function value (not expressible) and 1 optional row
         // (parseJson('1e999'): JSON.parse gives Infinity, serde_json rejects the number: the
         // declared JSON.parse difference, counted here and listed in the log)
-        assert_eq!(stats.replayed, 1637);
+        assert_eq!(stats.replayed, 1695);
         assert_eq!(stats.not_expressible, 1);
         assert_eq!(stats.optional_replayed, 1);
         assert_eq!(stats.optional_mismatched, 1);

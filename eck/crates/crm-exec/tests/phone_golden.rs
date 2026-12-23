@@ -228,7 +228,7 @@ fn every_row_of_the_phone_number_golden_is_equal_or_refused_by_name() {
     );
     assert_eq!(
         total[0] + total[1] + total[2],
-        1558,
+        1589,
         "every transformPhonesValue row is counted"
     );
 }

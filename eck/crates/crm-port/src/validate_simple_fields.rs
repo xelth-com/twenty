@@ -160,6 +160,17 @@ pub fn validate_raw_json_field_or_throw(
     field_name: &str,
     code: Code,
 ) -> Result<Value, CommonQueryRunnerException> {
+    validate_raw_json_field_of_shape_or_throw(value, field_name, None, code)
+}
+
+/// The same with `expectedShapeMessage`, which the composite validators give.
+pub fn validate_raw_json_field_of_shape_or_throw(
+    value: JsValue<'_>,
+    field_name: &str,
+    expected_shape_message: Option<&str>,
+    code: Code,
+) -> Result<Value, CommonQueryRunnerException> {
+    let suffix = expected_shape_message.map_or(String::new(), |message| format!(". {message}"));
     if matches!(value, JsValue::Null) {
         return Ok(Value::Null);
     }
@@ -168,7 +179,7 @@ pub fn validate_raw_json_field_or_throw(
         if serde_json::from_str::<Value>(text).is_err() {
             return Err(invalid_data(
                 format!(
-                    "Invalid object value {} for field \"{field_name}\"",
+                    "Invalid object value {} for field \"{field_name}\"{suffix}",
                     value.inspect()
                 ),
                 "Invalid value for JSON.".to_string(),
@@ -181,7 +192,7 @@ pub fn validate_raw_json_field_or_throw(
     if !matches!(value, JsValue::Array(_) | JsValue::Object(_)) {
         let inspected_value = value.inspect();
         return Err(invalid_data(
-            format!("Invalid object value {inspected_value} for field \"{field_name}\""),
+            format!("Invalid object value {inspected_value} for field \"{field_name}\"{suffix}"),
             format!("Invalid value for JSON: \"{inspected_value}\""),
             code,
         ));

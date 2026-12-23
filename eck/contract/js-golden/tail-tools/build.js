@@ -38,7 +38,7 @@ esbuild.build({
     'date-fns': path.join(NODE_MODULES, '@lingui/cli/node_modules/date-fns'),
     // per-entry stubs for heavy framework imports of a class under test: EXTRA_ALIAS='{"specifier":"path"}'
     ...JSON.parse(process.env.EXTRA_ALIAS || '{}'),
-    'expr-eval-fork': path.join(__dirname, 'stub-generic.js'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub.js'),
+    'expr-eval-fork': path.join(NODE_MODULES, 'expr-eval-fork'), '@lingui/core/macro': path.join(__dirname, 'lingui-stub.js'),
   },
   plugins: [licensePlugin],
 }).then((r) => {

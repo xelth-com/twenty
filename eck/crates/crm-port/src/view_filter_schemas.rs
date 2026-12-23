@@ -380,14 +380,14 @@ pub fn is_valid_variable(text: &str) -> bool {
         .is_match(text)
 }
 
-/// `isValidUuid`: `/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i`
-/// (`validation/isValidUuid.ts` lines 2-3). Rust form with the case folded into the classes (JS `/i` without `u`
+/// `isValidUuid`: `/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i`
+/// (`validation/isValidUuid.ts`: `validate` of the `uuid` package without the nil and max ids). Rust form with the case folded into the classes (JS `/i` without `u`
 /// maps no non-ASCII character onto these ASCII letters).
 pub fn is_valid_uuid(text: &str) -> bool {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
         Regex::new(
-            r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+            r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
         )
         .expect("uuid pattern")
     })

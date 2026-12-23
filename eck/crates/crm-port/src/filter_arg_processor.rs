@@ -71,6 +71,7 @@ pub const MAX_RELATION_FILTER_DEPTH: usize = 1;
 pub const DIDNT_EXPECT_TO_GET_HERE: &str = "Didn't expect to get here.";
 
 const FILTER: CommonQueryRunnerExceptionCode = CommonQueryRunnerExceptionCode::InvalidArgsFilter;
+pub(crate) const FILTER_RANGE_HINT: &str = "For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].";
 
 impl From<CommonQueryRunnerException> for GqlError {
     fn from(error: CommonQueryRunnerException) -> Self {
@@ -265,7 +266,9 @@ pub fn validate_and_transform_operator_and_value(
 
     if entries.len() != 1 {
         return Err(exception(
-            format!("Filter for field \"{field_name}\" must have exactly one operator"),
+            format!(
+                "Filter for field \"{field_name}\" must have exactly one operator. {FILTER_RANGE_HINT}"
+            ),
             "Invalid filter: exactly one operator per field is required".to_string(),
         ));
     }
@@ -335,6 +338,21 @@ pub fn lookup<'a>(map: &'a HashMap<String, String>, key: &str) -> Option<MapEntr
         Some(id) => Some(MapEntry::Id(id)),
         None if OBJECT_PROTOTYPE_KEYS.contains(&key) => Some(MapEntry::Prototype),
         None => None,
+    }
+}
+
+/// What `flatEntityId.toLowerCase()` throws for a member of `Object.prototype`.
+pub const PROTOTYPE_ID_MESSAGE: &str = "flatEntityId.toLowerCase is not a function";
+
+/// `findFlatEntityByIdInFlatEntityMaps` for the id a name lookup answered.
+pub fn field_of_entry<'f>(
+    entry: Option<MapEntry<'_>>,
+    fields: &'f HashMap<String, TailField>,
+) -> Result<Option<&'f TailField>, GqlError> {
+    match entry {
+        Some(MapEntry::Id(id)) => Ok(fields.get(id)),
+        Some(MapEntry::Prototype) => Err(GqlError::Type(PROTOTYPE_ID_MESSAGE.to_string())),
+        None => Ok(None),
     }
 }
 
@@ -418,10 +436,7 @@ fn find_field_by_name<'a>(
     fields: &'a HashMap<String, TailField>,
 ) -> Result<Option<&'a TailField>, GqlError> {
     let maps = build_field_maps(fields, object)?;
-    Ok(match lookup(&maps.field_id_by_name, field_name) {
-        Some(MapEntry::Id(id)) => fields.get(id),
-        _ => None,
-    })
+    field_of_entry(lookup(&maps.field_id_by_name, field_name), fields)
 }
 
 fn field_type_text(field: &TailField) -> &str {
@@ -767,11 +782,7 @@ fn validate_and_transform_field_filter(
         ));
     };
 
-    let field_metadata = match field_metadata_id {
-        MapEntry::Id(id) => walk.maps.fields.get(id),
-        MapEntry::Prototype => None,
-    };
-    let Some(field_metadata) = field_metadata else {
+    let Some(field_metadata) = field_of_entry(Some(field_metadata_id), walk.maps.fields)? else {
         return Err(exception(
             format!("Field metadata not found for field {key}"),
             STANDARD_ERROR_MESSAGE.to_string(),
@@ -929,7 +940,7 @@ mod tests {
         ));
         assert_eq!(
             error.message(),
-            "Filter for field \"testField\" must have exactly one operator"
+            format!("Filter for field \"testField\" must have exactly one operator. {FILTER_RANGE_HINT}")
         );
     }
 

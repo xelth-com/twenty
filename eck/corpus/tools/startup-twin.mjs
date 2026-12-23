@@ -3,7 +3,7 @@
 // same operations are asked of both: `GetCurrentUser` with the frontend's own query text (taken from the corpus) and with each full-selection part of
 // `currentUser`, the other caller operations, the sinks. Every session is signed out at the end.
 //
-//   node eck/corpus/tools/startup-twin.mjs --ours http://127.0.0.1:3480 --password-file <file> [--report <file.json>] [--callers demo,admin,guest,member]
+//   node eck/corpus/tools/startup-twin.mjs [--records] --ours http://127.0.0.1:3480 --password-file <file> [--report <file.json>] [--callers demo,admin,guest,member]
 //
 // The password file holds the demo password (the seed's) - read inside the program, never printed. At most 10 failed sign-ins in all, at most 30 requests a
 // minute to the reference. The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
@@ -18,6 +18,7 @@ const OURS = new URL(opt('ours', 'http://127.0.0.1:3480'));
 const REF = new URL(opt('reference', REFERENCE_URL));
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 const REPORT = opt('report', '');
+const RECORDS = args.includes('--records'); // the record reads of the caller's corpus (sessions 01 and 03) in place of the start-up
 const WANT = opt('callers', 'demo,admin,guest,member').split(',');
 const CALLERS = {
   demo: { email: 'tim@apple.dev', corpus: `corpus/${CONTRACT_VERSION}/01-navigation.jsonl`, role: 'Object-restricted' },
@@ -111,6 +112,7 @@ const BY_DESIGN = [
   [/rowLevelRecordsPermissions\/\*\/(ruleId|predicates\/\*\/(id|rowLevelPermission\w+Id)|predicateGroups\/\*\/(id|rowLevelPermissionRuleId))$/, 'the ids of a rule are ours'],
   [/objectRecordsPermissions\/(calendarEvent|message)\/rowLevelRecordsPermissions$/, 'a rule over the channels of the caller, which this server does not have'],
   [/objectRecordsPermissions\/attachment\/rowLevelRecordsPermissions\/\*\/predicate(s|Groups) \(length\)$/, 'the rule names a field the metadata does not list'],
+  [/^\/data\/.*\/(cursor|startCursor|endCursor)$/, 'cursor values come from our codec (corpus/ignore.toml)'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
 const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
@@ -136,8 +138,17 @@ const unorder = (j) => {
   if (Array.isArray(list)) j.data.currentUser.workspaceMembers = [...list].sort((x, y) => String(x.id).localeCompare(String(y.id)));
   return j;
 };
-const compare = async (caller, name, body, tokens) => {
-  const [a, b] = [await post(REF, '/metadata', body, tokens.ref), await post(OURS, '/metadata', body, tokens.ours)];
+/** The groups of a group-by without an order come in no stated order: compared by their dimension values. */
+const orderGroups = (j, variables) => {
+  if (variables?.orderBy) return;
+  const key = (g) => JSON.stringify(g.groupByDimensionValues);
+  for (const [root, list] of Object.entries(j?.data ?? {})) {
+    if (Array.isArray(list) && list.every((g) => g?.groupByDimensionValues)) j.data[root] = [...list].sort((x, y) => (key(x) < key(y) ? -1 : 1));
+  }
+};
+const compare = async (caller, name, body, tokens, route = '/metadata') => {
+  const [a, b] = [await post(REF, route, body, tokens.ref), await post(OURS, route, body, tokens.ours)];
+  orderGroups(a.body, body.variables); orderGroups(b.body, body.variables);
   unorder(a.body); unorder(b.body);
   named(a.body); named(b.body);
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
@@ -150,6 +161,16 @@ const compare = async (caller, name, body, tokens) => {
   return note(caller, name, 'DIFFERENT', { count: different.length, first: different.slice(0, 8).map(([p, x, y]) => [p, JSON.stringify(x)?.slice(0, 120), JSON.stringify(y)?.slice(0, 120)]) });
 };
 
+/** Every distinct record read of the caller's sessions 01 and 03, in recorded order. */
+const recordReads = (navigation) => {
+  const dir = path.join(ECK, path.dirname(navigation));
+  const seen = new Set();
+  return ['01-navigation.jsonl', '03-record-pages.jsonl'].flatMap((f) => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean))
+    .map((l) => JSON.parse(l).request)
+    .filter((r) => r.path === '/graphql' && /^\s*(query|\{)/.test(r.body?.query ?? '') && !seen.has(JSON.stringify(r.body)) && seen.add(JSON.stringify(r.body)))
+    .map((r) => r.body);
+};
+
 const fullSelectionParts = (field) => fs.readdirSync(path.join(CONTRACT_DIR, 'schema/full-selection')).filter((f) => f.startsWith(`${field}.part-`)).sort();
 
 for (const who of WANT) {
@@ -158,6 +179,10 @@ for (const who of WANT) {
   try {
     tokens.ref = await signIn(REF, c.email);
     tokens.ours = await signIn(OURS, c.email);
+    if (RECORDS) {
+      for (const body of recordReads(c.corpus)) await compare(who, body.operationName ?? 'unnamed', body, tokens, '/graphql');
+      continue;
+    }
     const gcu = recorded(c.corpus, 'GetCurrentUser');
     await compare(who, 'GetCurrentUser (the frontend\'s query)', gcu, tokens);
     for (const f of fullSelectionParts('currentUser')) {

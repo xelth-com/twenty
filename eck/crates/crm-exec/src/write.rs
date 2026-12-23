@@ -1313,12 +1313,22 @@ impl Executor<'_> {
                 _ => return unsupported("a record the input pipeline did not answer as an object"),
             }
         }
-        // the list parts of emails, phones and links come out of the transformers as JSON text (the ORM hands the text to a
+        // the list and JSON parts of emails, phones and links come out of the transformers as JSON text (the ORM hands the text to a
         // jsonb column): stored, they are the list
         for record in &mut records {
             for value in record.values_mut() {
                 if let Value::Object(parts) = value {
-                    for part in ["additionalEmails", "additionalPhones", "secondaryLinks"] {
+                    if parts.get("files").is_some_and(|files| !files.is_null()) {
+                        return unsupported(
+                            "files given in a rich text: the reference makes them permanent, which is not done here",
+                        );
+                    }
+                    for part in [
+                        "additionalEmails",
+                        "categories",
+                        "additionalPhones",
+                        "secondaryLinks",
+                    ] {
                         if let Some(Value::String(text)) = parts.get(part) {
                             match serde_json::from_str::<Value>(text) {
                                 Ok(list) => {

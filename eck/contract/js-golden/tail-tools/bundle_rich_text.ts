@@ -20,10 +20,11 @@ import { convertMarkdownToRichTextDocument } from 'src/engine/core-modules/recor
 import { convertMarkdownInlineTokens } from 'src/engine/core-modules/record-transformer/utils/convert-markdown-inline-tokens.util';
 import { ensureTipTapSchemaVersion } from 'src/engine/core-modules/record-transformer/utils/ensure-tiptap-schema-version.util';
 import { transformRichTextValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text.util';
+import { transformRichTextFieldValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text-field-value.util';
 import { validateRichTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-rich-text-field-or-throw.util';
 export {
   Lexer, decodeHTMLStrict, z, convertBlockNoteToRichTextDocument, richTextDocumentSchema, convertTextToTipTapNodes,
   isStorableRichTextUrl, parseTipTapJsonDocument, tipTapDocumentToMarkdown, TIPTAP_DOCUMENT_SCHEMA_VERSION, isSafeUrl,
   parseJson, richTextValueSchema, convertMarkdownToRichTextDocument, convertMarkdownInlineTokens,
-  ensureTipTapSchemaVersion, transformRichTextValue, validateRichTextFieldOrThrow,
+  ensureTipTapSchemaVersion, transformRichTextValue, transformRichTextFieldValue, validateRichTextFieldOrThrow,
 };

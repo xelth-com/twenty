@@ -296,6 +296,7 @@ pub const EMAILS_COMPOSITE_TYPE: CompositeTypeDefinition = CompositeTypeDefiniti
             ..property!("primaryEmail", Text, hidden CompositeHidden::NotHidden, required false)
         },
         property!("additionalEmails", RawJson, hidden CompositeHidden::NotHidden, required false),
+        property!("categories", RawJson, hidden CompositeHidden::NotHidden, required false),
     ],
 };
 
@@ -315,6 +316,7 @@ pub const PHONES_COMPOSITE_TYPE: CompositeTypeDefinition = CompositeTypeDefiniti
             is_included_in_unique_constraint: true,
             ..property!("primaryPhoneCallingCode", Text, hidden CompositeHidden::NotHidden, required false)
         },
+        property!("primaryPhoneCategory", Text, hidden CompositeHidden::NotHidden, required false),
         property!("additionalPhones", RawJson, hidden CompositeHidden::NotHidden, required false),
     ],
 };
@@ -329,6 +331,7 @@ pub const RICH_TEXT_COMPOSITE_TYPE: CompositeTypeDefinition = CompositeTypeDefin
         },
         property!("markdown", Text, hidden CompositeHidden::NotHidden, required false),
         property!("tiptap", Text, hidden CompositeHidden::NotHidden, required false),
+        property!("files", Files, hidden CompositeHidden::NotHidden, required false),
     ],
 };
 

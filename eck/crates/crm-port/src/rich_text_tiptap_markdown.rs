@@ -369,7 +369,7 @@ fn render_text(node: &Value) -> String {
 fn render_node(node: &Value) -> String {
     match node_type(node) {
         "text" => render_text(node),
-        "hardBreak" => "\n".to_string(),
+        "hardBreak" => "  \n".to_string(),
         "variableTag" => attr_str(node, "variable").unwrap_or_default().to_string(),
         "mentionTag" => render_mention(node),
         "skillTag" => render_skill_tag(node),

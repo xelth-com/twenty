@@ -1299,7 +1299,7 @@ mod tests {
                         row.input["onlyLabel"] == json!(true),
                     ) {
                         Ok(map) => {
-                            let got = Value::Object(map);
+                            let got = golden::without_new_parts(&Value::Object(map));
                             if let Some(expected) = &row.output {
                                 if !key_order_eq(expected, &got) {
                                     return Outcome::Unsupported("KEY ORDER differs".into());
@@ -1373,7 +1373,7 @@ mod tests {
                         row.input["junction"] == json!(true),
                     ) {
                         Ok(map) => {
-                            let got = Value::Object(map);
+                            let got = golden::without_new_parts(&Value::Object(map));
                             if let Some(expected) = &row.output {
                                 if !key_order_eq(expected, &got) {
                                     return Outcome::Unsupported("KEY ORDER differs".into());

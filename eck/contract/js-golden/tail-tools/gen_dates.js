@@ -3,6 +3,7 @@
 //                                        tail-date-fns-local.json
 //   node gen_dates.js --child <tz>    -> (internal) rows that depend on the system time zone, printed as JSON
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { rng, row, writeGolden, enc, U, CH } = require('./lib.js');
@@ -244,7 +245,7 @@ if (process.argv[2] === '--child') {
   // the polyfill reads the system zone once: make sure this child really runs in it
   const sys = T.Now.zonedDateTimeISO().timeZoneId;
   if (sys !== process.argv[3]) throw new Error('child zone ' + sys + ' != ' + process.argv[3]);
-  process.stdout.write(JSON.stringify(stringifiedRows(process.argv[3])));
+  fs.writeFileSync(process.argv[4], JSON.stringify(stringifiedRows(process.argv[3])));
   process.exit(0);
 }
 
@@ -253,9 +254,11 @@ writeGolden('tail-temporal-period', { source: 'packages/twenty-shared/src/utils/
 writeGolden('tail-date-fns-local', { source: 'packages/twenty-shared/src/utils/filter/dates/utils/{addUnitToDateTime,subUnitFromDateTime}.ts (date-fns 3.6.0; upstream locks 4.4.0, not installed)', function: 'addUnitToDateTime | subUnitFromDateTime', extra: { notes: 'date-fns works in the process local zone: input.localTz is the zone the Date methods ran in (process.env.TZ). Output is the resulting Date as {$js:"Date"}. Amounts are integers.' } }, dateFnsRows());
 const all = relativeFilterRows();
 for (const tz of ['UTC', 'Europe/Berlin', 'America/New_York', 'Pacific/Auckland']) {
-  const res = spawnSync(process.execPath, [__filename, '--child', tz], { env: { ...process.env, UPSTREAM_CJS: process.env.UPSTREAM_CJS }, maxBuffer: 1 << 28 });
+  // a file, not the pipe: `process.exit` cuts a long write to a pipe on Linux
+  const childOut = path.join(os.tmpdir(), `dates-${process.pid}.json`);
+  const res = spawnSync(process.execPath, [__filename, '--child', tz, childOut], { env: { ...process.env, UPSTREAM_CJS: process.env.UPSTREAM_CJS }, maxBuffer: 1 << 28 });
   if (res.status !== 0) throw new Error('child failed: ' + res.stderr.toString());
-  all.push(...JSON.parse(res.stdout.toString()));
+  all.push(...JSON.parse(fs.readFileSync(childOut, 'utf8')));
 }
 // rows whose result lies outside the zone-data window of a named zone (1970-2100) cannot be matched: optional
 {

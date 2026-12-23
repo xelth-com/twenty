@@ -39,6 +39,7 @@
 //! COMPOSITE_TYPE_NOT_FOUND (unreachable: every composite type has a definition).
 
 use crate::composite_type_definitions::{composite_type_definition, CompositeProperty};
+use crate::filter_arg_processor::{lookup, MapEntry, PROTOTYPE_ID_MESSAGE};
 use crate::merge_field_values::{MergeError, MergeValue};
 use crate::port_errors::STANDARD_ERROR_MESSAGE;
 use crate::port_metadata::{
@@ -232,11 +233,18 @@ fn format_data_with_maps(
 
     let mut new_data: Vec<(String, MergeValue)> = Vec::new();
     for (key, value) in own_entries(data)? {
-        let field_metadata_id = maps
-            .field_id_by_name
-            .get(&key)
-            .or_else(|| maps.field_id_by_join_column_name.get(&key));
-        let field = field_metadata_id.and_then(|id| fields_by_id.get(id));
+        let field_metadata_id = lookup(&maps.field_id_by_name, &key)
+            .or_else(|| lookup(&maps.field_id_by_join_column_name, &key));
+        let field = match field_metadata_id {
+            Some(MapEntry::Id(id)) => fields_by_id.get(id),
+            Some(MapEntry::Prototype) => {
+                return Err(DuplicateDetectionError::Error(MergeError {
+                    class: "TypeError",
+                    message: PROTOTYPE_ID_MESSAGE.to_string(),
+                }))
+            }
+            None => None,
+        };
         let Some(field) = field else {
             return Err(plain_error(format!(
                 "Field metadata for field \"{key}\" is missing in object metadata {}",
