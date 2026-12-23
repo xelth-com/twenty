@@ -22,6 +22,8 @@
 //   deny-object  nobody passes, with the object message, whatever the role says (told disagrees)
 //   flag:<K>  the pattern is the one of an object whose told gate is <K> (the gate of the existing table), though told says otherwise
 // A cell that fits none is printed under NOT EXPLAINED and the script stops: a rule is never guessed.
+// `points_at_unreadable` comes from `A-relations/X.noteTarget-rocket.write.create-pointing-at-*`: a create of a record whose relation points at an
+// object the caller cannot read (the demo user, `rocket`) is allowed (`open`) or refused with an answer of its own; no other kind was recorded.
 // The REST recordings are a consistency check (403 against a deny, 404 or 400 against a pass).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -286,6 +288,24 @@ const refusals = {
   'not-editable': first('callRecording', 'write.update', 'guest'),
   ...answers,
 };
+// a write that points at a record of an object the caller cannot read
+const pointing = (at, c) => JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, `permissions/A-relations/X.noteTarget-rocket.write.create-pointing-at-${at}.${c}.json`), 'utf8'));
+const uidNamed = (name) => objects.find((o) => o.nameSingular === name).universalIdentifier;
+let pointsAtUnreadable;
+for (const c of CALLERS) {
+  const [forbidden, allowed] = [pointing('forbidden', c), pointing('allowed', c)];
+  if (!toldFor(c, uidNamed('noteTarget'), 'create')) {
+    if (cls(forbidden) !== 'deny-object' || cls(allowed) !== 'deny-object') problems.push(`pointing at a record: ${c} may not create the noteTarget and is not told the object message`);
+  } else if (!allowed.ok || (toldFor(c, uidNamed('rocket'), 'read') && !forbidden.ok)) problems.push(`pointing at a record: ${c} reads the object and is refused`);
+  else if (!toldFor(c, uidNamed('rocket'), 'read')) {
+    if (forbidden.ok) pointsAtUnreadable = 'open';
+    else if (forbidden.digest.message === 'Relation target record is not readable by your current role') {
+      refusals['relation-target'] = forbidden.response.body.errors[0];
+      pointsAtUnreadable = { create: 'relation-target' };
+    } else problems.push(`pointing at a record: ${c}: ${forbidden.digest.message}`);
+  }
+}
+if (!pointsAtUnreadable) problems.push('pointing at a record: no caller that may create the noteTarget and not read the rocket');
 for (const [k, e] of Object.entries(refusals)) if (!e || !e.message) problems.push(`the answer ${k} was not found in the recordings`);
 
 if (problems.length) {
@@ -300,9 +320,10 @@ for (const c of keyCells) console.log(`  ${c}`);
 if (PRINT) for (const e of table) console.log(JSON.stringify(e));
 if (WRITE && !PARTIAL) {
   intr.enforcement = {
-    evidence: `contract/${CONTRACT_VERSION}/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs`,
-    note: 'Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference\'s own error entries, in its key order; {object}, {field} and {access} are filled by the rule. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.',
+    evidence: `contract/${CONTRACT_VERSION}/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers), the object and field refusals of A-records and A-fields, and the writes of A-relations that point at a record; derived by corpus/tools/derive-enforcement.mjs`,
+    note: 'Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference\'s own error entries, in its key order; {object}, {field} and {access} are filled by the rule. `points_at_unreadable`: a write that points at a record of an object the role cannot read is `open` or, per kind, the named answer; a kind not named was never recorded. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.',
     answers: refusals,
+    points_at_unreadable: pointsAtUnreadable,
     objects: table,
   };
   fs.writeFileSync(INTRINSICS, `${JSON.stringify(intr, null, 2)}\n`);

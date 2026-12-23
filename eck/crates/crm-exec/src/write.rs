@@ -596,7 +596,13 @@ impl Executor<'_> {
         };
         let mut data = Map::new();
         let mut errors = Vec::new();
-        match self.write_root(&ctx, operation, field, &variables).await {
+        let mut outcome = self.write_root(&ctx, operation, field, &variables).await;
+        if matches!(outcome, Err(Fail::Answer(_))) {
+            if let Err(first) = self.settled_before_the_rule(&ctx, operation, field, &variables) {
+                outcome = Err(first);
+            }
+        }
+        match outcome {
             Ok(value) => {
                 data.insert(operation.response_key.clone(), value);
             }
@@ -612,6 +618,43 @@ impl Executor<'_> {
             errors,
             accesses: ctx.accesses.into_inner().unwrap_or_default(),
         })
+    }
+
+    /// An answer given before the permission rule was asked (validation) stands only where the write points at nothing the rule
+    /// would refuse: which of the two the reference gives was never recorded.
+    fn settled_before_the_rule(
+        &self,
+        ctx: &Ctx<'_>,
+        operation: &RecordOperation,
+        field: &Field<'static, String>,
+        variables: &Map<String, Value>,
+    ) -> Result<(), Fail> {
+        let asked = ctx.accesses.lock().is_ok_and(|asked| !asked.is_empty());
+        let data = field.arguments.iter().find(|(name, _)| name == "data");
+        let (false, Some((_, data)), Some(object)) = (
+            asked,
+            data,
+            self.workspace.object_by_id(operation.object_id),
+        ) else {
+            return Ok(());
+        };
+        let items: Vec<Map<String, Value>> = match to_json(data, variables)? {
+            Some(Value::Object(map)) => vec![map],
+            Some(Value::Array(items)) => items
+                .into_iter()
+                .filter_map(|item| match item {
+                    Value::Object(map) => Some(map),
+                    _ => None,
+                })
+                .collect(),
+            _ => return Ok(()),
+        };
+        match self.unreadable_target(object, &items)? {
+            Some(target) => unsupported(format!(
+                "permissions: a write with an invalid argument that points at a record of {target}, which this role may not or may not wholly read; which the reference answers first was never recorded"
+            )),
+            None => Ok(()),
+        }
     }
 
     async fn write_root(
@@ -862,17 +905,59 @@ impl Executor<'_> {
         }
         // validation answers first (a pure pass over the data: its errors reach every caller alike), then permission, before the first
         // store call (the position read below)
-        self.process_data(ctx, object, &items, true, None, None)?;
-        self.gate_write(
+        let validated = self
+            .process_data(ctx, object, &items, true, None, None)?
+            .records;
+        let refused_target = self.gate_write(
             ctx,
             object,
             OpKind::Create,
             many,
             plan,
             &written_keys(&items),
+            &validated,
             None,
             &[],
         )?;
+        let docs = match (
+            self.prepare_create(ctx, object, &items).await,
+            refused_target,
+        ) {
+            (Ok(_), Some(entry)) => return Err(Fail::Answer(entry)),
+            (Err(Fail::Answer(_)), Some(_)) => {
+                return unsupported(
+                    "permissions: a create that points at a record of an object this role cannot read and has another error; which the reference answers was never recorded",
+                )
+            }
+            (prepared, _) => prepared?,
+        };
+        let changes: Vec<Change> = docs
+            .iter()
+            .map(|doc| Change::Create {
+                key: record_key(self, object, doc),
+                data: doc.clone(),
+            })
+            .collect();
+        match self.apply(ctx, changes).await {
+            Ok(_) => Ok(docs),
+            Err(Fail::Store(StoreError::Conflict(conflicts)))
+                if conflicts
+                    .iter()
+                    .any(|c| c.reason == ConflictReason::AlreadyExists) =>
+            {
+                Err(duplicate_id(object))
+            }
+            Err(other) => Err(other),
+        }
+    }
+
+    /// The documents a create will store, with everything about them that needs the store checked. Writes nothing.
+    async fn prepare_create(
+        &self,
+        ctx: &Ctx<'_>,
+        object: &ObjectMetadata,
+        items: &[Value],
+    ) -> Result<Vec<Data>, Fail> {
         let (source, source_bindings) = object_source(object.id);
         let live = "(data.deletedAt = NONE OR data.deletedAt = NULL)";
         let mut bindings: Bindings = source_bindings;
@@ -886,7 +971,7 @@ impl Executor<'_> {
             rows_of(&results, index).ok()?.first()?.get("v")?.as_f64()
         };
         let processed = self
-            .process_data(ctx, object, &items, true, extreme(0), extreme(1))?
+            .process_data(ctx, object, items, true, extreme(0), extreme(1))?
             .records;
         let mut docs: Vec<Data> = Vec::new();
         for mut record in processed {
@@ -915,24 +1000,7 @@ impl Executor<'_> {
         for doc in &docs {
             self.check_unique(ctx, object, doc, None).await?;
         }
-        let changes: Vec<Change> = docs
-            .iter()
-            .map(|doc| Change::Create {
-                key: record_key(self, object, doc),
-                data: doc.clone(),
-            })
-            .collect();
-        match self.apply(ctx, changes).await {
-            Ok(_) => Ok(docs),
-            Err(Fail::Store(StoreError::Conflict(conflicts)))
-                if conflicts
-                    .iter()
-                    .any(|c| c.reason == ConflictReason::AlreadyExists) =>
-            {
-                Err(duplicate_id(object))
-            }
-            Err(other) => Err(other),
-        }
+        Ok(docs)
     }
 
     // ---- update, soft delete, restore, destroy --------------------------------------------------------------------------------
@@ -1015,7 +1083,7 @@ impl Executor<'_> {
             Kind::Restore => OpKind::Restore,
             Kind::Destroy => OpKind::Destroy,
         };
-        self.gate_write(
+        let refused_target = self.gate_write(
             ctx,
             object,
             op,
@@ -1025,9 +1093,15 @@ impl Executor<'_> {
                 .iter()
                 .flat_map(|d| written_keys(std::slice::from_ref(d)))
                 .collect::<Vec<_>>(),
+            validated.as_slice(),
             if one { None } else { filter_value.as_ref() },
             &filter_fields,
         )?;
+        if refused_target.is_some() {
+            return unsupported(
+                "permissions: a write other than a create that points at a record of an object this role cannot read: never recorded",
+            );
+        }
         let processed: Option<Map<String, Value>> = match validated {
             Some(mut processed) => {
                 self.resolve_relations(object, &mut processed).await?;
@@ -1394,7 +1468,8 @@ impl Executor<'_> {
     }
 
     /// Asks the permission rule about this write, from the same compiled pieces the write runs with. A refusal is the answer of the
-    /// root field (`null` and the reference's error); what the recordings do not settle is refused by name.
+    /// root field (`null` and the reference's error); what the recordings do not settle is refused by name. `Some` is the refusal
+    /// of a record the write points at: the answer, once the rest of the write is known to be sound.
     #[allow(clippy::too_many_arguments)]
     fn gate_write(
         &self,
@@ -1404,11 +1479,12 @@ impl Executor<'_> {
         many: bool,
         plan: &NodePlan,
         written: &[String],
+        records: &[Map<String, Value>],
         filter_value: Option<&Value>,
         filter_fields: &[String],
-    ) -> Result<(), Fail> {
+    ) -> Result<Option<Value>, Fail> {
         if self.gate.is_none() {
-            return Ok(());
+            return Ok(None);
         }
         let access = self.write_access(
             object,
@@ -1416,6 +1492,7 @@ impl Executor<'_> {
             many,
             plan,
             written,
+            records,
             filter_value,
             filter_fields,
         )?;
@@ -1424,8 +1501,9 @@ impl Executor<'_> {
             accesses.push(access);
         }
         match gated {
-            Gated::Open => Ok(()),
+            Gated::Open => Ok(None),
             Gated::Refused(entry) => Err(Fail::Answer(entry)),
+            Gated::RefusedTarget(entry) => Ok(Some(entry)),
             Gated::MatchNothing => unsupported(
                 "a write whose filter matches nothing through a relation: never recorded",
             ),

@@ -36,6 +36,10 @@
 //! 7. **A filter that reaches a forbidden object only through a relation matches nothing** (a plain predicate or one under
 //!    `and`, in a read of records); under `or` or `not`, in a write's filter or in an aggregate it is unsupported.
 //! 8. **Two different refusals in one request** (the order the reference reports them in was never recorded) are unsupported.
+//! 9. **A write that points at a record of an object the role cannot read** (a foreign key with a value) is the table's
+//!    (`points_at_unreadable`): allowed, or refused per kind with the answer named there; a kind it does not name is unsupported.
+//!    So is an object the role reads only in part, or one nobody may read. An update of one record of an object the role may not
+//!    update keeps the object form (`X.pet-rocket.write.update-fk.demo`); beside any other refusal it is unsupported.
 
 use std::collections::BTreeMap;
 
@@ -152,9 +156,8 @@ pub struct Access {
     /// Objects whose records an ordering reads (an ordering by a field of a related record), with the fields ordered by in
     /// `filtered`. Not recorded for a forbidden object: unsupported there.
     pub ordered_through: Vec<ObjectUse>,
-    /// Objects a write only **points at** by a foreign key: the executor checks that the record exists, and the reference does not
-    /// consult the permission on it (doc 13 rule 9, `noteTarget` pointing at a `rocket` the caller cannot read). Listed so that
-    /// everything the executor touches is in the access; not asked.
+    /// Objects a write **points at** by a foreign key it gives a value (a key set to null points at nothing). The executor checks
+    /// that the record exists; the rule asks whether the role reads the object (clause 9).
     pub pointed_at: Vec<ObjectUse>,
     /// The fields written on the root object.
     pub written: Vec<FieldUse>,
@@ -186,6 +189,9 @@ pub struct Denial {
 pub enum Decision {
     Allow,
     Refuse(Denial),
+    /// The write points at a record of an object the role cannot read. Recorded for a write with nothing else wrong: the caller
+    /// answers it only where every other check of the write passes.
+    RefuseTarget(Denial),
     /// The filter reaches a forbidden object only through a relation: the answer is empty, without an error.
     MatchNothing,
     /// The recordings do not settle this request: the engine refuses it by name (`eck_unsupported`).
@@ -306,11 +312,21 @@ struct Entry {
     not_found: BTreeMap<TableKind, String>,
 }
 
+/// What the table says about a write that points at a record of an object the role cannot read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum PointsAtUnreadable {
+    /// The target's permission is not asked.
+    Open,
+    /// Per kind, the name of the answer; a kind that is not here was never recorded.
+    Answers(BTreeMap<TableKind, String>),
+}
+
 /// The enforcement table: per system object and operation kind, what the reference does; and the reference's refusals in its
 /// exact words. Data (`compat/permission-intrinsics.json`, derived by `corpus/tools/derive-enforcement.mjs`).
 #[derive(Debug, Clone)]
 pub struct Enforcement {
     answers: BTreeMap<String, Value>,
+    points_at_unreadable: PointsAtUnreadable,
     objects: BTreeMap<String, Entry>,
 }
 
@@ -350,6 +366,31 @@ impl Enforcement {
                 )));
             }
         }
+        let points_at_unreadable = match section.get("points_at_unreadable") {
+            Some(Value::String(s)) if s == "open" => PointsAtUnreadable::Open,
+            Some(Value::Object(map)) => {
+                let mut by_kind = BTreeMap::new();
+                for (k, name) in map {
+                    let (Some(kind), Some(name)) = (TableKind::parse(k), name.as_str()) else {
+                        return Err(Refusal(format!(
+                            "the enforcement table: `points_at_unreadable` has an entry {k:?} that is not a kind with an answer"
+                        )));
+                    };
+                    if !answers.contains_key(name) {
+                        return Err(Refusal(format!(
+                            "the enforcement table: `points_at_unreadable` names the answer {name}, which the table lacks"
+                        )));
+                    }
+                    by_kind.insert(kind, name.to_owned());
+                }
+                PointsAtUnreadable::Answers(by_kind)
+            }
+            _ => {
+                return Err(Refusal(
+                    "the enforcement table: `points_at_unreadable` is missing or neither `open` nor a map".into(),
+                ))
+            }
+        };
         let list = section
             .get("objects")
             .and_then(Value::as_array)
@@ -493,7 +534,11 @@ impl Enforcement {
                 return Err(Refusal(format!("the enforcement table lists {uid} twice")));
             }
         }
-        Ok(Enforcement { answers, objects })
+        Ok(Enforcement {
+            answers,
+            points_at_unreadable,
+            objects,
+        })
     }
 
     fn read_by_nobody(&self, universal_identifier: &str) -> bool {
@@ -672,6 +717,57 @@ fn check_object(
     }
 }
 
+/// Whether the role reads the records of an object a write points at.
+enum Target {
+    Readable,
+    Unreadable,
+    /// What the reference answers a write that points there was never recorded.
+    Unsettled(String),
+}
+
+fn check_target(
+    computed: &Computed,
+    table: &Enforcement,
+    caller: CallerKind,
+    object: &ObjectUse,
+) -> Target {
+    if table.points_at_unreadable == PointsAtUnreadable::Open {
+        return Target::Readable;
+    }
+    let reads_all = permissions_of(computed, object).is_some_and(|p| p.can_read);
+    let by_role = !object.is_system
+        || table
+            .objects
+            .get(&object.universal_identifier)
+            .is_some_and(|e| matches!(e.rules.get(&TableKind::Read), Some(Rule::Role(_))));
+    match check_object(computed, table, caller, object, TableKind::Read) {
+        Verdict::Pass if reads_all => Target::Readable,
+        Verdict::Pass => Target::Unsettled(format!(
+            "a write points at a record of {}, which this role reads only in part; whether it may was never recorded",
+            object.name
+        )),
+        Verdict::Deny(_) if by_role => Target::Unreadable,
+        Verdict::Deny(_) => Target::Unsettled(format!(
+            "a write points at a record of {}, which is refused by a rule that is not the role's; never recorded",
+            object.name
+        )),
+        Verdict::Unsupported(why) => Target::Unsettled(why),
+    }
+}
+
+/// Whether a write may point at the records of this object for all the recordings say.
+pub fn may_point_at(
+    computed: &Computed,
+    table: &Enforcement,
+    caller: CallerKind,
+    object: &ObjectUse,
+) -> bool {
+    matches!(
+        check_target(computed, table, caller, object),
+        Target::Readable
+    )
+}
+
 /// Checks the fields used on an object (it must be one `computed` lists): the fields read and named, the fields filtered or
 /// ordered by, and, for the root, the fields written. Pushes the refusals; a combination the recordings never showed is an
 /// `Err` (unsupported).
@@ -822,7 +918,8 @@ pub fn enforce_as(
         objects_checked.push((o, TableKind::Read, false));
     }
     let mut refused_objects: Vec<&str> = Vec::new();
-    for (object, k, _) in &objects_checked {
+    let mut root_refused = false;
+    for (object, k, is_root) in &objects_checked {
         if search && table.read_by_nobody(&object.universal_identifier) {
             return Decision::Unsupported(format!(
                 "a search over {}, which nobody may read (the reference finds nothing on some of these and refuses on others)",
@@ -833,6 +930,7 @@ pub fn enforce_as(
             Verdict::Pass => {}
             Verdict::Deny(v) => {
                 refused_objects.push(object.id.as_str());
+                root_refused |= is_root;
                 push(v, &mut denials);
             }
             Verdict::Unsupported(why) => return Decision::Unsupported(why),
@@ -957,6 +1055,40 @@ pub fn enforce_as(
                 }
             }
         }
+    }
+
+    // clause 9: the objects the write points at
+    let mut unreadable_target: Option<&ObjectUse> = None;
+    if !(root_refused && kind == TableKind::Update) {
+        for o in &access.pointed_at {
+            match check_target(computed, table, caller, o) {
+                Target::Readable => {}
+                Target::Unreadable => unreadable_target = Some(o),
+                Target::Unsettled(why) => return Decision::Unsupported(why),
+            }
+        }
+    }
+    if let Some(target) = unreadable_target {
+        if !denials.is_empty() || matches_nothing {
+            return Decision::Unsupported(format!(
+                "a write that points at a record of the unreadable object {} beside another refusal; which comes first was never recorded",
+                target.name
+            ));
+        }
+        let answer = match &table.points_at_unreadable {
+            PointsAtUnreadable::Answers(by_kind) => by_kind.get(&kind),
+            PointsAtUnreadable::Open => None,
+        };
+        let Some(entry) = answer.and_then(|name| table.answer(name)) else {
+            return Decision::Unsupported(format!(
+                "a write of this kind that points at a record of the unreadable object {}; only a create of one record was recorded",
+                target.name
+            ));
+        };
+        return Decision::RefuseTarget(Denial {
+            entry: entry.clone(),
+            envelope: Envelope::RootNull,
+        });
     }
 
     // clause 8

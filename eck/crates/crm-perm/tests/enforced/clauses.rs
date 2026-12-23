@@ -261,26 +261,176 @@ fn clause_a_relation_to_a_forbidden_object_refuses_the_whole_request() {
     }
 }
 
+/// The access of the recorded create that points at a `rocket`, and what the demo user is answered.
+fn pointing_at_the_forbidden(w: &World) -> (Access, String) {
+    let case = "X.noteTarget-rocket.write.create-pointing-at-forbidden.demo";
+    let (_, r, access) = decide(w, "A-relations", case);
+    let Recorded::Refused(entry, false) = r else {
+        panic!("{case}: {r:?}");
+    };
+    (access, entry)
+}
+
+fn by_name(d: &Decision) -> &str {
+    match d {
+        Decision::Unsupported(why) => why,
+        other => panic!("must be refused by name: {other:?}"),
+    }
+}
+
 #[test]
-fn clause_a_write_that_points_at_a_forbidden_object_is_allowed_when_the_written_object_allows_it() {
-    // doc 13 rule 9: `noteTarget` is open; `pet` is not for the demo user (the object rule, not the pointer)
+fn clause_a_create_that_points_at_an_unreadable_object_is_refused_as_recorded() {
     let w = world();
-    allowed_as_recorded(
-        w,
-        "A-relations",
-        "X.noteTarget-rocket.write.create-pointing-at-forbidden.demo",
+    let enf = w.table.enforcement();
+    let (access, entry) = pointing_at_the_forbidden(w);
+    let names: Vec<&str> = access.pointed_at.iter().map(|o| o.name.as_str()).collect();
+    assert!(
+        names.contains(&"rocket") && names.contains(&"note"),
+        "{names:?}"
     );
-    allowed_as_recorded(
-        w,
-        "A-relations",
-        "X.noteTarget-rocket.write.create-pointing-at-allowed.demo",
-    );
-    refused_as_recorded(
-        w,
-        "A-relations",
+    let Decision::RefuseTarget(denial) = enforce(&w.computed["demo"], enf, &access) else {
+        panic!("a refusal")
+    };
+    assert_eq!(serde_json::to_string(&denial.entry).expect("json"), entry);
+    assert_eq!(denial.envelope, Envelope::RootNull);
+    // who reads the object, and who points at one it reads, is answered; who may not create the record is told that
+    for caller in ["admin", "member", "key"] {
+        for at in ["forbidden", "allowed"] {
+            let case = format!("X.noteTarget-rocket.write.create-pointing-at-{at}.{caller}");
+            allowed_as_recorded(w, "A-relations", &case);
+        }
+    }
+    let allowed = "X.noteTarget-rocket.write.create-pointing-at-allowed.demo";
+    allowed_as_recorded(w, "A-relations", allowed);
+    for case in [
+        "X.noteTarget-rocket.write.create-pointing-at-forbidden.guest",
         "X.pet-rocket.write.update-fk.demo",
-        Envelope::RootNull,
+    ] {
+        refused_as_recorded(w, "A-relations", case, Envelope::RootNull);
+    }
+}
+
+#[test]
+fn a_write_that_points_at_an_unreadable_object_is_refused_by_name_in_every_other_kind() {
+    let w = world();
+    let enf = w.table.enforcement();
+    let demo = &w.computed["demo"];
+    let (access, _) = pointing_at_the_forbidden(w);
+    for (kind, many) in [
+        (OpKind::Create, true),
+        (OpKind::Upsert, false),
+        (OpKind::Upsert, true),
+        (OpKind::Update, false),
+        (OpKind::Update, true),
+    ] {
+        let mut other = access.clone();
+        (other.kind, other.many) = (kind, many);
+        let decision = enforce(demo, enf, &other);
+        let why = by_name(&decision);
+        assert!(why.contains("rocket"), "{kind:?} {many}: {why}");
+        // the same write that points at nothing it cannot read is the role's
+        other.pointed_at.retain(|o| o.name != "rocket");
+        assert_eq!(enforce(demo, enf, &other), Decision::Allow, "{kind:?}");
+    }
+}
+
+#[test]
+fn a_create_that_points_at_an_unreadable_object_beside_another_refusal_is_refused_by_name() {
+    let w = world();
+    let enf = w.table.enforcement();
+    let (access, _) = pointing_at_the_forbidden(w);
+    // the answer selects the unreadable object
+    let (_, _, selecting) = decide(w, "A-relations", "X.pet-rocket.read.to-one.demo");
+    let mut both = access.clone();
+    both.related = selecting.related;
+    let decision = enforce(&w.computed["demo"], enf, &both);
+    assert!(by_name(&decision).contains("beside another refusal"));
+    // the role may not create the record either: only an update of one record was recorded
+    let (_, _, pet) = decide(w, "A-relations", "X.pet-rocket.write.update-fk.demo");
+    let mut create = pet.clone();
+    create.kind = OpKind::Create;
+    let decision = enforce(&w.computed["demo"], enf, &create);
+    assert!(by_name(&decision).contains("beside another refusal"));
+}
+
+#[test]
+fn a_write_that_points_at_an_object_read_in_part_or_by_nobody_is_refused_by_name() {
+    let w = world();
+    let enf = w.table.enforcement();
+    let (access, _) = pointing_at_the_forbidden(w);
+    let table = json("compat/permission-intrinsics.json");
+    for (name, text) in [
+        ("calendarEvent", "only in part"),
+        ("agentTurn", "not the role's"),
+        ("inboxThread", "refused by name"),
+    ] {
+        let known = table["objects"].as_array().expect("objects").iter();
+        let uid = &known
+            .clone()
+            .find(|o| o["name"] == name)
+            .expect("in the table")["universalIdentifier"];
+        let object = w.meta.iter().find(|o| o["universalIdentifier"] == *uid);
+        let target = Meta { objects: &w.meta }.use_of(object.expect("an object"), Vec::new());
+        let mut pointing = access.clone();
+        pointing.pointed_at = vec![target.clone()];
+        let decision = enforce(&w.computed["admin"], enf, &pointing);
+        assert!(by_name(&decision).contains(text), "{name}: {decision:?}");
+        assert!(!crm_perm::may_point_at(
+            &w.computed["admin"],
+            enf,
+            CallerKind::Session,
+            &target
+        ));
+    }
+}
+
+#[test]
+fn what_a_write_may_point_at_is_data_of_the_release() {
+    use crm_perm::Enforcement;
+    let w = world();
+    let (access, _) = pointing_at_the_forbidden(w);
+    let with = |value: Value| {
+        let mut s = section();
+        s["points_at_unreadable"] = value;
+        Enforcement::parse(&s)
+    };
+    // a release that does not ask (v2.59.3)
+    let open = with(Value::String("open".into())).expect("a table");
+    assert_eq!(
+        enforce(&w.computed["demo"], &open, &access),
+        Decision::Allow
     );
+    // a table that does not say is refused, and so is a kind or an answer it does not have
+    for bad in [
+        Value::Null,
+        Value::String("sometimes".into()),
+        serde_json::json!({ "createe": "relation-target" }),
+        serde_json::json!({ "create": "nowhere" }),
+    ] {
+        assert!(with(bad.clone()).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn a_recorded_error_that_is_not_known_to_be_of_a_later_stage_is_a_refusal() {
+    let answer = |message: &str| {
+        serde_json::json!({ "response": { "body": { "data": { "createNote": null }, "errors": [
+            { "message": message, "extensions": { "code": "BAD_USER_INPUT" } }
+        ] } } })
+    };
+    for message in [
+        "Relation target record is not readable by your current role",
+        "Record does not satisfy row-level security constraints of your current role",
+        "a rule no recording has shown yet",
+    ] {
+        assert!(
+            matches!(outcome(&answer(message)), Recorded::Refused(_, false)),
+            "{message}"
+        );
+    }
+    let later =
+        "null value in column \"role\" of relation \"callParticipant\" violates not-null constraint";
+    assert_eq!(outcome(&answer(later)), Recorded::Passed);
 }
 
 #[test]

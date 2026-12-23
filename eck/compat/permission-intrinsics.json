@@ -457,8 +457,8 @@
     }
   ],
   "enforcement": {
-    "evidence": "contract/v2.74.0/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers) and the object and field refusals of A-records and A-fields; derived by corpus/tools/derive-enforcement.mjs",
-    "note": "Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference's own error entries, in its key order; {object}, {field} and {access} are filled by the rule. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.",
+    "evidence": "contract/v2.74.0/permissions/A-system (every system object of the table: the reads, the five writes, upsert, create-many, update-many and the merge, GraphQL, five callers), the object and field refusals of A-records and A-fields, and the writes of A-relations that point at a record; derived by corpus/tools/derive-enforcement.mjs",
+    "note": "Per system object and kind of operation: role (the computed boolean), open, flag:<KEY>, denied (not readable / writable through the API), not-allowed (Method not allowed.) or answer:<name> (a fixed answer). `answers` are the reference's own error entries, in its key order; {object}, {field} and {access} are filled by the rule. `points_at_unreadable`: a write that points at a record of an object the role cannot read is `open` or, per kind, the named answer; a kind not named was never recorded. A non-system object follows the role; a system object with no entry, or one with `refused`, is refused by the engine.",
     "answers": {
       "object": {
         "message": "Entity performing the request does not have permission",
@@ -555,7 +555,17 @@
           "userFriendlyMessage": "Please use Settings to remove a workspace member.",
           "code": "BAD_USER_INPUT"
         }
+      },
+      "relation-target": {
+        "message": "Relation target record is not readable by your current role",
+        "extensions": {
+          "userFriendlyMessage": "Record does not satisfy security constraints.",
+          "code": "BAD_USER_INPUT"
+        }
       }
+    },
+    "points_at_unreadable": {
+      "create": "relation-target"
     },
     "objects": [
       {

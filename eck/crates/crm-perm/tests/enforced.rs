@@ -7,7 +7,8 @@
 //! the role of the case's caller as `compute` finds it, and compares with the recorded answer: a permission refusal must be
 //! the recorded error entry **byte for byte**, an answer or a later-stage error must be `Allow`, the two silent shapes
 //! `MatchNothing`, the validation errors (which come before permission) are not `enforce`'s, and the viewer-scoped objects are
-//! refused by name whatever was recorded. REST cases are counted and left out: `/rest` is not served natively.
+//! refused by name whatever was recorded. What counts as a later-stage error is listed ([`is_later_stage`]); any other error is a
+//! refusal the rule must give, whatever its code. REST cases are counted and left out: `/rest` is not served natively.
 //!
 //! Nothing here is a hand-made expectation.
 
@@ -280,6 +281,45 @@ impl<'a> Meta<'a> {
         }
         Resolved::Unknown
     }
+    /// The object a foreign-key column of `obj` points at.
+    fn target_of_column(&self, obj: &Value, name: &str) -> Option<&'a Value> {
+        let fields = obj["fieldsList"].as_array().expect("fields");
+        fields.iter().find_map(|f| {
+            if f["type"] == "RELATION" && f["settings"]["joinColumnName"] == name {
+                return self.by_id(f["relation"]["targetObjectMetadata"]["id"].as_str()?);
+            }
+            let morph = f["morphRelations"].as_array()?.iter().find(|m| {
+                let target = m["targetObjectMetadata"]["nameSingular"]
+                    .as_str()
+                    .unwrap_or("");
+                let base = f["name"].as_str().unwrap_or("");
+                m["type"] == "MANY_TO_ONE" && format!("{base}{}Id", cap(target)) == name
+            })?;
+            self.by_id(morph["targetObjectMetadata"]["id"].as_str()?)
+        })
+    }
+}
+
+/// The objects the foreign keys of a write's `data` point at (a null points at nothing).
+fn walk_pointed(m: &Meta, obj: &Value, v: &Gv<String>, into: &mut Vec<ObjectUse>) {
+    match v {
+        Gv::List(items) => {
+            for i in items {
+                walk_pointed(m, obj, i, into);
+            }
+        }
+        Gv::Object(map) => {
+            for (k, x) in map {
+                if matches!(x, Gv::Null) {
+                    continue;
+                }
+                if let Some(target) = m.target_of_column(obj, k) {
+                    into.push(m.use_of(target, Vec::new()));
+                }
+            }
+        }
+        _ => {}
+    }
 }
 
 fn push_field(into: &mut Vec<FieldUse>, f: FieldUse) {
@@ -289,6 +329,7 @@ fn push_field(into: &mut Vec<FieldUse>, f: FieldUse) {
 }
 
 struct Built {
+    pointed_at: Vec<ObjectUse>,
     kind: OpKind,
     many: bool,
     root: Option<ObjectUse>,
@@ -435,6 +476,7 @@ fn build(m: &Meta, query: &str) -> Result<Built, String> {
     let name = root.name.as_str();
     let mut invalid = None;
     let mut b = Built {
+        pointed_at: Vec::new(),
         kind: OpKind::Read,
         many: false,
         root: None,
@@ -554,6 +596,7 @@ fn build(m: &Meta, query: &str) -> Result<Built, String> {
     }
     if let Some(v) = arg(root, "data") {
         walk_keys(m, obj, v, &mut b.written, &mut invalid);
+        walk_pointed(m, obj, v, &mut b.pointed_at);
     }
     for key in ["id", "ids"] {
         match arg(root, key) {
@@ -598,7 +641,7 @@ fn access_of(b: &Built) -> Access {
         written_relations: Vec::new(),
         crossings: b.crossings.clone(),
         ordered_through: Vec::new(),
-        pointed_at: Vec::new(),
+        pointed_at: b.pointed_at.clone(),
     }
 }
 
@@ -608,28 +651,24 @@ fn access_of(b: &Built) -> Access {
 enum Recorded {
     /// answered, or an error of a later stage than permission (the row is not found ...)
     Passed,
-    /// a refusal: the entry, as serialised in the recording
+    /// a refusal, or any error not known to be of a later stage: the entry, as serialised in the recording
     Refused(String, bool),
     /// `BAD_USER_INPUT` for an argument: before permission
     Validation,
 }
 
-/// The table's fixed answers (those that are not templates), as serialised.
-fn fixed_answers() -> Vec<String> {
-    let table = json("compat/permission-intrinsics.json");
-    table["enforcement"]["answers"]
-        .as_object()
-        .expect("answers")
-        .iter()
-        .filter(|(k, v)| {
-            !matches!(
-                k.as_str(),
-                "object" | "field" | "api-read" | "api-write" | "not-allowed"
-            ) && !k.starts_with("not-found-")
-                && v["message"].is_string()
-        })
-        .map(|(_, v)| serde_json::to_string(v).expect("json"))
-        .collect()
+/// The recorded errors of a later stage than permission: the row is not found, the database refuses the row, and two rules of a
+/// blocklist entry's data. Everything else is a refusal, so that one this test does not know fails instead of counting as passed.
+fn is_later_stage(e: &Value) -> bool {
+    let message = e["message"].as_str().unwrap_or("");
+    e["extensions"]["code"] == "NOT_FOUND"
+        || (message.starts_with("null value in column ")
+            && message.ends_with(" violates not-null constraint"))
+        || (message.starts_with("An INSERT on ")
+            && message.ends_with(" needs at least one column and one row"))
+        || message
+            == "A workspace-member-scoped blocklist entry must target its own workspace member"
+        || message == "Blocklist entries can only be managed by an authenticated user"
 }
 
 fn outcome(rec: &Value) -> Recorded {
@@ -638,18 +677,15 @@ fn outcome(rec: &Value) -> Recorded {
         return Recorded::Passed;
     };
     let e = &errors[0];
-    let code = e["extensions"]["code"].as_str().unwrap_or("");
     let sub = e["extensions"]["subCode"].as_str().unwrap_or("");
-    // a refusal is a permission answer (FORBIDDEN) or one of the table's fixed answers; any other bad request (a blocklist entry of
-    // another member ...) is an error of a later stage
-    let entry = serde_json::to_string(e).expect("json");
-    if code == "FORBIDDEN" || fixed_answers().contains(&entry) {
-        return Recorded::Refused(entry, body["data"].is_null());
-    }
     if sub == "INVALID_ARGS_DATA" || sub == "INVALID_QUERY_INPUT" {
         return Recorded::Validation;
     }
-    Recorded::Passed
+    if is_later_stage(e) {
+        return Recorded::Passed;
+    }
+    let entry = serde_json::to_string(e).expect("json");
+    Recorded::Refused(entry, body["data"].is_null())
 }
 
 /// The table's key of a kind of operation.
@@ -838,7 +874,10 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
                     t.allow += 1;
                     true
                 }
-                (Recorded::Refused(entry, data_null), Decision::Refuse(d)) => {
+                (
+                    Recorded::Refused(entry, data_null),
+                    Decision::Refuse(d) | Decision::RefuseTarget(d),
+                ) => {
                     let same = serde_json::to_string(&d.entry).expect("json") == *entry
                         && (d.envelope == Envelope::DataNull) == *data_null;
                     if same {

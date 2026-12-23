@@ -269,9 +269,9 @@ fn class_of(body: &Value) -> &'static str {
         e["extensions"]["subCode"].as_str().unwrap_or(""),
     );
     if code == "FORBIDDEN"
-        || e["message"]
-            .as_str()
-            .is_some_and(|m| m.starts_with("Please use /deleteUserFromWorkspace"))
+        || e["message"].as_str().is_some_and(|m| {
+            m.starts_with("Please use /deleteUserFromWorkspace") || m.ends_with("your current role")
+        })
     {
         "refused"
     } else if sub == "INVALID_ARGS_DATA" || sub == "INVALID_QUERY_INPUT" {

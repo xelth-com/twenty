@@ -395,6 +395,9 @@ impl Executor<'_> {
                     data.insert(record_operation.response_key.clone(), Value::Null);
                     continue;
                 }
+                Gated::RefusedTarget(_) => {
+                    return unsupported("a read that points at a record, as only a write does")
+                }
                 Gated::MatchNothing => self.match_nothing(prepared)?,
             };
             let value = match root {

@@ -4,8 +4,8 @@
 //! Everything the executor will read or write is in the access by construction, because it is built from the pieces the
 //! executor reads and writes with: the plan of the selection ([`NodePlan`], [`ConnectionPlan`]: the root, every relation it
 //! loads, every field it selects, aggregates), the compiled filter (`filter::Compiled::fields`), the compiled ordering
-//! ([`Term`]s, also through a relation), the keys of the `data` it writes, and the objects a foreign key points at (their
-//! existence is checked: the reference does not consult their permission, doc 13 rule 9, so they are listed but not asked).
+//! ([`Term`]s, also through a relation), the keys of the `data` it writes, and the objects a foreign key with a value points at
+//! (their existence is checked, and the rule asks whether the role reads them).
 //!
 //! A **relation field** is not an ordinary field: going through it (selecting it, ordering or filtering through it) or using its
 //! join column (selecting, filtering, ordering, aggregating, writing `companyId`) puts it in the `relations` of its object, and
@@ -17,15 +17,15 @@
 
 use std::collections::HashMap;
 
-use crm_core::document::{key_entries, KeyKind};
+use crm_core::document::{key_entries, KeyEntry, KeyKind};
 use crm_core::metadata::ObjectMetadata;
 use crm_core::order::Term;
 use crm_core::select::{ConnectionPlan, NodeItem, NodePlan};
 use crm_perm::{
-    enforce_as, Access, CallerKind, Computed, Crossing, Decision, Enforcement, FieldUse, FilterOp,
-    ObjectUse, OpKind, Position,
+    enforce_as, may_point_at, Access, CallerKind, Computed, Crossing, Decision, Enforcement,
+    FieldUse, FilterOp, ObjectUse, OpKind, Position,
 };
-use serde_json::Value;
+use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use crate::{ExecError, Executor};
@@ -40,7 +40,8 @@ pub struct Gate<'a> {
     pub universal: &'a HashMap<Uuid, String>,
     /// A session or an API key: a key has its role but is not a user.
     pub caller: CallerKind,
-    /// A test's record of every access the rule decided on, and whether it was let through (`true`) or not. `None` in a gateway.
+    /// A test's record of every access the rule decided on, and whether the store may be asked for it (`true`) or not. `None` in a
+    /// gateway.
     pub audit: Option<&'a std::sync::Mutex<Vec<(Access, bool)>>>,
 }
 
@@ -51,6 +52,8 @@ pub enum Gated {
     Open,
     /// Answer this error (`errors[0]`) and a null root field; nothing was read or written.
     Refused(Value),
+    /// Answer this error, but only where every other check of the write passes (`Decision::RefuseTarget`); nothing is written.
+    RefusedTarget(Value),
     /// Answer an empty page; nothing was read.
     MatchNothing,
 }
@@ -98,6 +101,14 @@ fn relation_of_join(object: &ObjectMetadata, join_key: &str) -> Result<FieldUse,
     }
 }
 
+/// Whether one of the records gives the join column `entry` a value.
+fn points(entry: &KeyEntry<'_>, records: &[Map<String, Value>]) -> bool {
+    entry.kind == KeyKind::Join
+        && records
+            .iter()
+            .any(|record| record.get(&entry.key).is_some_and(|value| !value.is_null()))
+}
+
 fn push(into: &mut Vec<FieldUse>, field: FieldUse) {
     if !into.contains(&field) {
         into.push(field);
@@ -130,12 +141,14 @@ impl Executor<'_> {
         let outcome = match enforce_as(gate.computed, gate.enforcement, gate.caller, access) {
             Decision::Allow => Ok(Gated::Open),
             Decision::Refuse(denial) => Ok(Gated::Refused(denial.entry)),
+            Decision::RefuseTarget(denial) => Ok(Gated::RefusedTarget(denial.entry)),
             Decision::MatchNothing => Ok(Gated::MatchNothing),
             Decision::Unsupported(why) => unsupported(format!("permissions: {why}")),
         };
         if let Some(audit) = gate.audit {
             if let Ok(mut audit) = audit.lock() {
-                audit.push((access.clone(), matches!(outcome, Ok(Gated::Open))));
+                let through = matches!(outcome, Ok(Gated::Open | Gated::RefusedTarget(_)));
+                audit.push((access.clone(), through));
             }
         }
         outcome
@@ -558,8 +571,46 @@ impl Executor<'_> {
         }
     }
 
+    /// The object the join column `entry` of `object` points at.
+    fn target_of(
+        &self,
+        object: &ObjectMetadata,
+        entry: &KeyEntry<'_>,
+    ) -> Result<ObjectUse, ExecError> {
+        let target = entry.field.relation.as_ref();
+        let Some(target) = target.and_then(|relation| relation.target_object_id) else {
+            return unsupported(format!(
+                "the relation `{}` of `{}` has no target object",
+                entry.field.name, object.name_singular
+            ));
+        };
+        self.object_use(self.object_of(target)?, Used::default(), Vec::new())
+    }
+
+    /// The first object the `data` of a write points at that the rule does not let it point at, asked of the data as given: for a
+    /// request that was answered before the rule was asked.
+    pub(crate) fn unreadable_target(
+        &self,
+        object: &ObjectMetadata,
+        items: &[Map<String, Value>],
+    ) -> Result<Option<String>, ExecError> {
+        let Some(gate) = self.gate else {
+            return Ok(None);
+        };
+        for entry in key_entries(object) {
+            if points(&entry, items) {
+                let target = self.target_of(object, &entry)?;
+                if !may_point_at(gate.computed, gate.enforcement, gate.caller, &target) {
+                    return Ok(Some(target.name));
+                }
+            }
+        }
+        Ok(None)
+    }
+
     /// The access of a write: the root, the answer's selection (`plan`), the keys of the `data` written (for a many form: the union
-    /// over the rows), the fields the filter of a many form reads, and the objects a foreign key points at.
+    /// over the rows), the fields the filter of a many form reads, and the objects a foreign key points at (`records`: the data as
+    /// it will be stored, which says which keys have a value).
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn write_access(
         &self,
@@ -568,6 +619,7 @@ impl Executor<'_> {
         many: bool,
         plan: &NodePlan,
         written_keys: &[String],
+        records: &[Map<String, Value>],
         filter_value: Option<&Value>,
         filter_fields: &[String],
     ) -> Result<Access, ExecError> {
@@ -590,18 +642,10 @@ impl Executor<'_> {
                 Key::Field(f) => push(&mut written, f),
                 Key::Relation(f) => push(&mut written_relations, f),
             }
-            if entry.kind == KeyKind::Join {
-                if let Some(target) = entry
-                    .field
-                    .relation
-                    .as_ref()
-                    .and_then(|relation| relation.target_object_id)
-                {
-                    let target_object = self.object_of(target)?;
-                    let target_use = self.object_use(target_object, Used::default(), Vec::new())?;
-                    if !pointed_at.contains(&target_use) {
-                        pointed_at.push(target_use);
-                    }
+            if points(entry, records) {
+                let target_use = self.target_of(object, entry)?;
+                if !pointed_at.contains(&target_use) {
+                    pointed_at.push(target_use);
                 }
             }
         }

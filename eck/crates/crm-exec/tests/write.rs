@@ -1479,6 +1479,8 @@ mod permission {
     fn recorded_entry(case: &str) -> Value {
         let dir = if case.starts_with("F.") {
             "A-fields"
+        } else if case.starts_with("X.") {
+            "A-relations"
         } else {
             "A-records"
         };
@@ -1766,27 +1768,47 @@ mod permission {
         });
     }
 
+    const ACME: &str = "40000000-0000-4000-8000-0000000000c1";
+
+    async fn with_a_company() -> Gated {
+        let g = gated().await;
+        let create = format!(
+            "mutation {{ createCompany(data: {{id: \"{ACME}\", name: \"Acme\"}}) {{ id }} }}"
+        );
+        g.rig.run(&create, json!({})).await.unwrap();
+        g
+    }
+
+    async fn people_count(g: &Gated) -> Value {
+        let open = g.computed(&everything, &[], &[]);
+        let executed = g
+            .read(&open, "{ people(first: 5) { totalCount } }")
+            .await
+            .unwrap();
+        executed.data["people"]["totalCount"].clone()
+    }
+
     #[test]
-    fn a_write_that_points_at_a_forbidden_object_is_allowed_and_its_table_is_in_the_access() {
+    fn a_create_that_points_at_an_unreadable_object_is_the_recorded_refusal_and_writes_nothing() {
         run(async {
-            let g = gated().await;
-            g.rig
-                .run(
-                    "mutation { createCompany(data: {id: \"40000000-0000-4000-8000-0000000000c1\", name: \"Acme\"}) { id } }",
-                    json!({}),
-                )
-                .await
-                .unwrap();
-            // companies cannot be read; people can be written (doc 13 rule 9: the pointed-at object is not consulted)
+            let g = with_a_company().await;
+            let query = format!("mutation {{ createPerson(data: {{vip: true, companyId: \"{ACME}\"}}) {{ id vip }} }}");
+            // companies cannot be read; people can be written
             let computed = g.computed(&|o| (o != "company", true), &[], &[]);
             g.forget();
-            let executed = g
-                .write(
-                    &computed,
-                    "mutation { createPerson(data: {vip: true, companyId: \"40000000-0000-4000-8000-0000000000c1\"}) { id vip } }",
-                )
-                .await
-                .unwrap();
+            let executed = g.write(&computed, &query).await.unwrap();
+            let recorded =
+                recorded_entry("X.noteTarget-rocket.write.create-pointing-at-forbidden.demo");
+            assert_eq!(
+                serde_json::to_string(&executed.errors).unwrap(),
+                format!("[{recorded}]")
+            );
+            assert_eq!(executed.data, json!({ "createPerson": null }));
+            assert_eq!(people_count(&g).await, json!(0));
+            // who reads companies is answered, and the table of the record it points at is in the access
+            let open = g.computed(&everything, &[], &[]);
+            g.forget();
+            let executed = g.write(&open, &query).await.unwrap();
             assert!(executed.errors.is_empty(), "{:?}", executed.errors);
             let access = &executed.accesses[0];
             assert_eq!(access.pointed_at.len(), 1);
@@ -1794,10 +1816,77 @@ mod permission {
             // a join column belongs to its relation field
             assert!(access.written_relations.iter().any(|f| f.name == "company"));
             assert!(!access.written.iter().any(|f| f.name == "companyId"));
-            // the record it points at was looked for, and that table is in the access, by construction
             let company_table = crm_store::table_of(COMPANY.parse().unwrap());
             assert!(g.touched().contains(&company_table));
             g.assert_tables_in_access(&executed);
+            assert_eq!(people_count(&g).await, json!(1));
+        });
+    }
+
+    #[test]
+    fn a_write_that_empties_a_relation_to_an_unreadable_object_or_leaves_it_alone_is_answered() {
+        run(async {
+            let g = with_a_company().await;
+            let person = "40000000-0000-4000-8000-0000000000a1";
+            let create = format!("mutation {{ createPerson(data: {{id: \"{person}\", companyId: \"{ACME}\"}}) {{ id }} }}");
+            g.rig.run(&create, json!({})).await.unwrap();
+            let computed = g.computed(&|o| (o != "company", true), &[], &[]);
+            for query in [
+                "mutation { createPerson(data: {companyId: null, vip: true}) { id } }".to_string(),
+                "mutation { createPeople(data: [{companyId: null}, {vip: true}]) { id } }".to_string(),
+                format!("mutation {{ updatePerson(id: \"{person}\", data: {{vip: true}}) {{ id }} }}"),
+                format!("mutation {{ updatePerson(id: \"{person}\", data: {{companyId: null}}) {{ id companyId }} }}"),
+            ] {
+                let executed = g.write(&computed, &query).await.unwrap();
+                assert!(executed.errors.is_empty(), "{query}: {:?}", executed.errors);
+                assert!(executed.accesses[0].pointed_at.is_empty(), "{query}");
+            }
+        });
+    }
+
+    #[test]
+    fn a_write_that_points_at_an_unreadable_object_is_refused_by_name_where_nothing_was_recorded() {
+        run(async {
+            let g = with_a_company().await;
+            let taken = "40000000-0000-4000-8000-0000000000a1";
+            let create = format!("mutation {{ createPerson(data: {{id: \"{taken}\"}}) {{ id }} }}");
+            g.rig.run(&create, json!({})).await.unwrap();
+            let computed = g.computed(&|o| (o != "company", true), &[], &[]);
+            let absent = "40000000-0000-4000-8000-0000000000ff";
+            for (label, query) in [
+                ("create-many", format!("mutation {{ createPeople(data: [{{vip: true}}, {{companyId: \"{ACME}\"}}]) {{ id }} }}")),
+                ("update", format!("mutation {{ updatePerson(id: \"{taken}\", data: {{companyId: \"{ACME}\"}}) {{ id }} }}")),
+                ("update-many", format!("mutation {{ updatePeople(filter: {{vip: {{eq: false}}}}, data: {{companyId: \"{ACME}\"}}) {{ id }} }}")),
+                ("the unreadable record selected", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\"}}) {{ id company {{ id }} }} }}")),
+                ("an unknown field", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\", zzUnknown: \"x\"}}) {{ id }} }}")),
+                ("a malformed id", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\", id: \"x\"}}) {{ id }} }}")),
+                ("a wrong type in an update", format!("mutation {{ updatePerson(id: \"{taken}\", data: {{companyId: \"{ACME}\", jobTitle: 123}}) {{ id }} }}")),
+                ("an id that is taken", format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\", id: \"{taken}\"}}) {{ id }} }}")),
+                ("a record that is not there", format!("mutation {{ createPerson(data: {{companyId: \"{absent}\"}}) {{ id }} }}")),
+            ] {
+                let result = g.write(&computed, &query).await;
+                assert!(
+                    matches!(result, Err(ExecError::Unsupported(_))),
+                    "{label}: {result:?}"
+                );
+            }
+            assert_eq!(people_count(&g).await, json!(1));
+            // a role that may not create the record either: the order was recorded for an update of one record only
+            let neither = g.computed(&|_| (false, false), &[], &[]);
+            let query =
+                format!("mutation {{ createPerson(data: {{companyId: \"{ACME}\"}}) {{ id }} }}");
+            let result = g.write(&neither, &query).await;
+            assert!(
+                matches!(result, Err(ExecError::Unsupported(_))),
+                "{result:?}"
+            );
+            let query = format!("mutation {{ updatePerson(id: \"{taken}\", data: {{companyId: \"{ACME}\"}}) {{ id }} }}");
+            let neither = g.computed(&|o| (o != "company", false), &[], &[]);
+            let executed = g.write(&neither, &query).await.unwrap();
+            assert_eq!(
+                executed.errors[0]["extensions"]["subCode"],
+                "PERMISSION_DENIED"
+            );
         });
     }
 
