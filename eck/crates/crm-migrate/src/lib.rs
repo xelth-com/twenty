@@ -106,6 +106,7 @@ fn stop_if_asked(options: &Options, point: StopPoint) -> Result<(), MigrateError
 pub struct Report {
     pub out: PathBuf,
     pub touched_types: Vec<String>,
+    pub filled_types: Vec<String>,
     pub removed_types: Vec<String>,
     pub removed_tables: Vec<String>,
     pub rows_written: u64,
@@ -129,6 +130,7 @@ impl Report {
         json!({
             "out": self.out.display().to_string(),
             "touched_types": self.touched_types,
+            "filled_types": self.filled_types,
             "removed_types": self.removed_types,
             "removed_tables": self.removed_tables,
             "rows_written": self.rows_written,
@@ -474,6 +476,7 @@ async fn run_migration(
     Ok(Report {
         out: out.to_path_buf(),
         touched_types: records.touched.clone(),
+        filled_types: records.filled.clone(),
         removed_types: records.removed.clone(),
         removed_tables,
         rows_written: records.tables.iter().map(|t| t.write.len() as u64).sum(),

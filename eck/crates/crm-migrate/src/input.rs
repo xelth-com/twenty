@@ -15,6 +15,7 @@ use crm_store::{
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::hop_v2_59_to_v2_74::new_part_of;
 use crate::refusal::Refusal;
 
 pub const RECORD_TABLE_PREFIX: &str = "crm_r_";
@@ -115,6 +116,8 @@ pub async fn open_store(dir: &Path) -> Result<StandaloneStore> {
 pub struct Definitions {
     pub objects: BTreeMap<String, String>,
     pub fields: BTreeSet<String>,
+    /// The composite fields that gain a part on the hop, by object id: name and type.
+    pub composites: BTreeMap<String, Vec<(String, String)>>,
     pub workspace: String,
 }
 
@@ -135,12 +138,20 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
         objects.insert(id.to_owned(), name.to_owned());
     }
     let mut fields = BTreeSet::new();
+    let mut composites: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for field in list("fields")? {
         let id = field
             .get("id")
             .and_then(Value::as_str)
             .ok_or_else(|| anyhow!("a field of definitions.json has no id"))?;
         fields.insert(id.to_owned());
+        let text = |key: &str| field.get(key).and_then(Value::as_str).unwrap_or_default();
+        if new_part_of(text("type")).is_some() {
+            composites
+                .entry(text("objectMetadataId").to_owned())
+                .or_default()
+                .push((text("name").to_owned(), text("type").to_owned()));
+        }
     }
     let workspace = document
         .get("workspaceId")
@@ -150,6 +161,7 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
     Ok(Definitions {
         objects,
         fields,
+        composites,
         workspace,
     })
 }

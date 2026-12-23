@@ -13,6 +13,38 @@ use crate::refusal::Refusal;
 
 type Row = Map<String, Value>;
 
+/// The sub-keys a composite value gains on v2.74.0, null on every row the upgrade finds.
+pub fn new_part_of(field_type: &str) -> Option<&'static str> {
+    match field_type {
+        "EMAILS" => Some("categories"),
+        "PHONES" => Some("primaryPhoneCategory"),
+        "RICH_TEXT" => Some("files"),
+        _ => None,
+    }
+}
+
+/// The data of a record with the sub-keys of its composite fields v2.74.0 adds. A key that is there is kept.
+pub fn fill_record(data: &Value, composites: &[(String, String)]) -> Value {
+    let mut data = data.clone();
+    for (name, field_type) in composites {
+        let Some(part) = new_part_of(field_type) else {
+            continue;
+        };
+        let Some(Value::Object(value)) = data.get_mut(name) else {
+            continue;
+        };
+        value.entry(part).or_insert(Value::Null);
+        if let ("PHONES", Some(Value::Array(phones))) =
+            (field_type.as_str(), value.get_mut("additionalPhones"))
+        {
+            for phone in phones.iter_mut().filter_map(Value::as_object_mut) {
+                phone.entry("category").or_insert(Value::Null);
+            }
+        }
+    }
+    data
+}
+
 /// What a rule needs to know beyond the row.
 pub struct HopContext<'a> {
     /// The workspace's own application: the author of an override, and the owner of the views it made.
@@ -361,5 +393,38 @@ mod tests {
             shaped(Kind::View, &anonymous).unwrap_err().name,
             "view-application-unknown"
         );
+    }
+
+    #[test]
+    fn a_composite_value_gains_its_new_parts_and_nothing_else_moves() {
+        let composites = [
+            ("emails".to_owned(), "EMAILS".to_owned()),
+            ("phones".to_owned(), "PHONES".to_owned()),
+            ("body".to_owned(), "RICH_TEXT".to_owned()),
+            ("spare".to_owned(), "PHONES".to_owned()),
+        ];
+        let data = json!({
+            "name": "A",
+            "emails": {"primaryEmail": "a@b.c", "additionalEmails": null},
+            "phones": {"primaryPhoneNumber": "1", "additionalPhones": [{"number": "2"}, "odd"]},
+            "body": {"markdown": "m", "files": ["kept"]},
+            "spare": null
+        });
+        let filled = fill_record(&data, &composites);
+        assert_eq!(
+            filled,
+            json!({
+                "name": "A",
+                "emails": {"primaryEmail": "a@b.c", "additionalEmails": null, "categories": null},
+                "phones": {
+                    "primaryPhoneNumber": "1",
+                    "additionalPhones": [{"number": "2", "category": null}, "odd"],
+                    "primaryPhoneCategory": null
+                },
+                "body": {"markdown": "m", "files": ["kept"]},
+                "spare": null
+            })
+        );
+        assert_eq!(fill_record(&filled, &composites), filled);
     }
 }

@@ -19,7 +19,7 @@ const final = JSON.parse(fs.readFileSync(opt('final', ''), 'utf8'));
 
 // The RANDOM classes of doc 18 section 5 (the proof stage 2b-2 should use), as rules over (part, type, path). A rule that is not in
 // that table is not here.
-const REFERENCE_OWNED_UPDATES = /^(Field|NavigationMenuItem|CommandMenuItem|PageLayoutWidget|Role|Agent|Application|ApplicationContentItem|Workspace|MarketplaceApp|FrontComponent)$/;
+const REFERENCE_OWNED_UPDATES = /^(Field|NavigationMenuItem|CommandMenuItem|PageLayoutWidget|Object|Index|Skill|Role|Agent|Application|ApplicationContentItem|Workspace|MarketplaceApp|FrontComponent)$/;
 const RULES = [
   { name: 'new ids of rows the upgrade made (RANDOM: re-identified by universalIdentifier or content key, equal but for the id)', test: (c) => c.kind === 'reidentified' && c.part !== 'records' },
   { name: 'the instant the upgrade updated a row (U4, U7-U9)', test: (c) => c.part === 'state_entities' && REFERENCE_OWNED_UPDATES.test(c.type) && /(^|\.)updatedAt$/.test(c.path) },
@@ -28,6 +28,7 @@ const RULES = [
   { name: 'the instant the upgrade made a row (createdAt, updatedAt of a re-identified row: two upgrade runs of one dump)', test: (c) => c.kind === 'reidentified-changed' && ['state_entities', 'view_rows'].includes(c.part) && /^(createdAt|updatedAt)$/.test(c.path) },
   { name: 'CURSORS: the embedded `fields` / `indexMetadatas` connection of an Object that gained fields or indexes (U3), cursors of the new rows (doc 18 section 5: the `objects` cursors)', test: (c) => c.part === 'state_entities' && c.type === 'Object' && /^(fields|indexMetadatas)\./.test(c.path) },
   { name: 'a count over the last 14 days moves with the day the import was made (agentRunSummaries.runCountLast14Days: new class, not in doc 18 section 5)', test: (c) => c.part === 'roots' && c.type === 'agentRunSummaries' && /runCountLast14Days/.test(c.path) },
+  { name: 'EXTERNAL: the marketplace catalogue, read by the reference from the registry on the day', test: (c) => (c.type === 'MarketplaceApp' && /^only-/.test(c.kind)) || (c.type === 'findManyMarketplaceApps' && /\(length\)/.test(c.path)) },
   { name: 'K10: the metadata version counter', test: (c) => c.type === 'Workspace' && /(^|\.)metadataVersion$/.test(c.path) },
   { name: 'ORDER: the order of a list the reference makes by its heap (U15)', test: (c) => /\(order only\)|\(length and order\)/.test(c.path) },
   { name: 'ORDER: the place of a view row among the rows (`$ord`)', test: (c) => c.part === 'view_rows' && /\$ord/.test(c.path) },
@@ -57,7 +58,7 @@ const controlType = (part, type) => control.parts?.[part]?.[type] ?? {};
 // only when the two sides hold as many (views, view fields, filters), and the rows that follow them (the content items of the application,
 // the `getViewFieldGroups` roots by view) are the same number again, beyond what the control already listed.
 const finalType = (part, type) => final.parts?.[part]?.[type] ?? {};
-const K5_ROWS = ['view', 'viewField', 'viewFilter'];
+const K5_ROWS = ['view', 'viewField', 'viewFilter', 'viewSort'];
 const k5Balanced = () => K5_ROWS.every((type) => {
   const t = finalType('view_rows', type);
   const ctl = controlType('view_rows', type);
@@ -77,11 +78,23 @@ const k5Class = (part, type, side, t, ctl) => {
   return { cls: `K5: the ${tag} that follow the inbox channel views`, random: beyond, carried: ctl[`only_in_${side}`] ?? 0 };
 };
 
+// The fields of the indexes the upgrade made (v2.74.0): several of one index have one content key, so they are not paired. They pass only
+// when every one of them is named by a re-identified index, as many on each side.
+const indexFieldClass = (part, type, kind) => {
+  if (part !== 'state_entities' || !['Index', 'IndexField'].includes(type)) return null;
+  const f = finalType('state_entities', 'IndexField');
+  const named = finalType('state_entities', 'Index').reidentified?.changed_keys?.['indexFieldMetadataList[].id'] ?? 0;
+  const n = f.only_in_a ?? 0;
+  if (n === 0 || n !== (f.only_in_b ?? 0) || n !== named) return null;
+  if (type === 'Index' && kind !== 'reidentified-changed') return null;
+  return 'the fields of the indexes the upgrade made (one content key for several, as many on each side, each named by its index)';
+};
+
 for (const [part, types] of Object.entries(final.parts)) {
   for (const [type, t] of Object.entries(types)) {
     const ctl = controlType(part, type);
     const consider = (c, n, example) => {
-      const cls = verdictOf(c);
+      const cls = verdictOf(c) ?? (/^only-/.test(c.kind) || c.path === 'indexFieldMetadataList[].id' ? indexFieldClass(part, type, c.kind) : null);
       if (cls) note(cls, c, n);
       else findings.push({ part, type, kind: c.kind, path: c.path, count: n, example });
     };
@@ -97,7 +110,9 @@ for (const [part, types] of Object.entries(final.parts)) {
       const carried = ctl.reidentified?.changed_digests?.[path] !== undefined && ctl.reidentified.changed_digests[path] === r.changed_digests?.[path];
       consider({ part, type, path, kind: 'reidentified-changed', carried }, n, r.examples?.[path]?.[0]?.id);
     }
-    if ((r.ambiguous ?? 0) > 0) findings.push({ part, type, kind: 'ambiguous keys', path: '', count: r.ambiguous });
+    const ambiguous = (r.ambiguous ?? 0) > 0 ? indexFieldClass(part, type, 'ambiguous') : null;
+    if (ambiguous) note(ambiguous, { part, type }, r.ambiguous);
+    else if ((r.ambiguous ?? 0) > 0) findings.push({ part, type, kind: 'ambiguous keys', path: '', count: r.ambiguous });
     for (const side of ['a', 'b']) {
       const n = t[`only_in_${side}`] ?? 0;
       if (n === 0) continue;

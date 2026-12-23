@@ -202,7 +202,10 @@ fn definitions(side: &Side, workspace: &str) -> Value {
             json!({"id": object_id(*id), "nameSingular": name, "isActive": true})
         })
         .collect();
-    let mut fields = vec![json!({"id": "fld-name", "objectMetadataId": object_id(PERSON)})];
+    let mut fields = vec![
+        json!({"id": "fld-name", "objectMetadataId": object_id(PERSON)}),
+        json!({"id": "fld-emails", "objectMetadataId": object_id(PERSON), "name": "emails", "type": "EMAILS"}),
+    ];
     if side.objects.contains(&GONE) {
         fields.push(json!({"id": "fld-gone", "objectMetadataId": object_id(GONE)}));
     }
@@ -686,6 +689,43 @@ async fn a_native_row_an_update_and_a_destroy_of_an_untouched_type_are_carried_e
     let events = store.events_after(0, 100).await.unwrap();
     assert_eq!(events.len(), 6);
     assert_eq!(events.last().unwrap().seq, 6);
+}
+
+async fn a_type_that_only_gains_composite_parts_is_filled_native_rows_included() {
+    let (mut seed, mut upgraded) = (seed_side(), upgraded_side());
+    seed.records[0].2 = json!({"name": "A", "emails": {"primaryEmail": "a@b.c"}});
+    upgraded.records[0].2 =
+        json!({"name": "A", "emails": {"primaryEmail": "a@b.c", "categories": null}});
+    let w = world_with(seed, upgraded).await;
+    w.write(
+        "USER",
+        vec![Change::Create {
+            key: key(PERSON, 3),
+            data: map(json!({"name": "native", "emails": {"primaryEmail": "n@b.c"}})),
+        }],
+    )
+    .await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.filled_types, ["person"]);
+    assert_eq!(done.touched_types, ["task"]);
+    settle(&w.out).await;
+    let store = open_result(&w).await;
+    assert_eq!(
+        rows(&store, PERSON).await,
+        [
+            (
+                id(1),
+                1,
+                json!({"name": "A", "emails": {"primaryEmail": "a@b.c", "categories": null}})
+            ),
+            (id(2), 1, json!({"name": "B"})),
+            (
+                id(3),
+                1,
+                json!({"name": "native", "emails": {"primaryEmail": "n@b.c", "categories": null}})
+            ),
+        ]
+    );
 }
 
 async fn a_native_change_on_a_touched_or_a_removed_type_refuses_the_store_naming_the_type() {
@@ -1213,6 +1253,7 @@ macro_rules! tests {
 tests!(
     an_unedited_store_becomes_the_upgraded_seed_with_the_live_journal_and_a_seed_that_names_the_upgraded_seed,
     a_native_row_an_update_and_a_destroy_of_an_untouched_type_are_carried_exactly,
+    a_type_that_only_gains_composite_parts_is_filled_native_rows_included,
     a_native_change_on_a_touched_or_a_removed_type_refuses_the_store_naming_the_type,
     the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and_a_conflict_is_refused,
     a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses,

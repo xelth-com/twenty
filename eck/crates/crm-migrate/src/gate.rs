@@ -1,11 +1,13 @@
 //! The gate on records: per record type, "touched by the upgrade" is computed, not listed (the seed's rows differ from the
 //! upgraded seed's, or the release removes the type); a live change on a touched or removed type refuses the store. What is
-//! not touched keeps the live rows exactly.
+//! not touched keeps the live rows exactly. A type whose rows differ only by the parts the release adds to its composite
+//! values (`fill_record`, proved on every row of the seeds) is filled: its live rows, native ones too, gain those parts.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use uuid::Uuid;
 
+use crate::hop_v2_59_to_v2_74::fill_record;
 use crate::input::{
     read_records, record_table, tables, Definitions, Input, RecordRow, RECORD_TABLE_PREFIX,
 };
@@ -19,7 +21,7 @@ pub struct TablePlan {
     pub table: String,
     /// The live store has no such table yet.
     pub define: bool,
-    /// Rows to write (new or changed): the upgraded seed's.
+    /// Rows to write: the upgraded seed's (new or changed), or the live store's own, filled.
     pub write: Vec<(String, RecordRow)>,
     /// Record ids the live table has and the upgraded seed does not.
     pub delete: Vec<String>,
@@ -31,6 +33,8 @@ pub struct TablePlan {
 pub struct RecordsPlan {
     /// The types the upgrade touches (including the new ones that hold rows), by name.
     pub touched: Vec<String>,
+    /// The types whose live rows gain the new parts of their composite values, by name.
+    pub filled: Vec<String>,
     /// The types the release removes, by name.
     pub removed: Vec<String>,
     pub tables: Vec<TablePlan>,
@@ -39,6 +43,14 @@ pub struct RecordsPlan {
     /// The rows of every object table of the result, by object id: what the validation counts.
     pub rows_after: BTreeMap<String, u64>,
     pub untouched_rows: u64,
+}
+
+fn filled(row: &RecordRow, composites: &[(String, String)]) -> RecordRow {
+    RecordRow {
+        workspace: row.workspace.clone(),
+        rev: row.rev,
+        data: fill_record(&row.data, composites),
+    }
 }
 
 /// A live row is changed, new or destroyed relative to the seed's: the first one, as a sentence.
@@ -118,7 +130,16 @@ pub async fn plan_records(
             none
         };
         let removed = in_seed && !in_upgraded;
-        let touched = removed || seed_rows != upgraded_rows;
+        let composites = upgraded_definitions
+            .composites
+            .get(id)
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let touched = removed
+            || seed_rows.len() != upgraded_rows.len()
+            || seed_rows
+                .iter()
+                .any(|(row_id, row)| upgraded_rows.get(row_id) != Some(&filled(row, composites)));
         if touched {
             if let Some(change) = first_live_change(&seed_rows, &live_rows) {
                 return Err(Refusal::new(
@@ -143,8 +164,26 @@ pub async fn plan_records(
             continue;
         }
         if !touched {
-            plan.untouched_rows += live_rows.len() as u64;
-            plan.rows_after.insert(id.clone(), live_rows.len() as u64);
+            let rows_after = live_rows.len() as u64;
+            let write: Vec<(String, RecordRow)> = live_rows
+                .iter()
+                .map(|(row_id, row)| (row_id.clone(), filled(row, composites)))
+                .filter(|(row_id, row)| live_rows.get(row_id) != Some(row))
+                .collect();
+            plan.untouched_rows += rows_after - write.len() as u64;
+            plan.rows_after.insert(id.clone(), rows_after);
+            if !write.is_empty() {
+                plan.filled.push(name.clone());
+                plan.tables.push(TablePlan {
+                    object_id: id.clone(),
+                    name: name.clone(),
+                    define: false,
+                    table,
+                    write,
+                    delete: Vec::new(),
+                    rows_after,
+                });
+            }
             continue;
         }
         plan.touched.push(name.clone());
