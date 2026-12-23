@@ -649,6 +649,7 @@ fn recording(c: &str) -> Value {
         "events",
         "hashes",
         "who",
+        "frontend",
     ]
     .iter()
     .map(|p| eck(&format!("contract/v2.74.0/view-writes/{p}/{c}.json")))

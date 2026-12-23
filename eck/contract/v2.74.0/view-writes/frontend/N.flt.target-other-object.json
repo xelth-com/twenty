@@ -1,0 +1,66 @@
+{
+  "case": "N.flt.target-other-object",
+  "caller": "admin (Admin)",
+  "title": "a target of an object that is not the related one",
+  "tags": [
+    "CreateViewFilter",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewFilter",
+    "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) {\n  createViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "92da3553-624c-489a-9517-3492770ab36f",
+        "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+        "viewId": "32a48a71-3bd0-46ad-9a4d-55d22b157632",
+        "value": "x",
+        "operand": "CONTAINS",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": "458ce455-9dc2-428f-a730-ab9068f291f8"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating view filter",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewFilter": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_FILTER_DATA",
+                      "message": "The related record field must belong to the relation target object",
+                      "userFriendlyMessage": "The field must belong to the related object"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "0f7dc04f-856a-41ec-81d0-03e55aa4ac8a"
+                  },
+                  "metadataName": "viewFilter",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewFilter": 1
+            },
+            "userFriendlyMessage": "The field must belong to the related object",
+            "message": "Validation failed for 1 viewFilter"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

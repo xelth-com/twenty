@@ -228,6 +228,8 @@ pub fn table() -> Table {
                     .filter_map(|x| x.as_str().map(str::to_string))
                     .collect(),
                 relation_type: f["relationType"].as_str().map(str::to_string),
+                relation_target_object_id: f["relationTargetObjectId"].as_str().map(str::to_string),
+                is_active: f["isActive"].as_bool().unwrap_or(false),
             },
         );
     }

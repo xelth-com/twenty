@@ -85,10 +85,7 @@ pub(crate) fn run(
         "destroyViewFilter" => r.destroy_view_filter(&args),
         "createManyViewGroups" => r.create_view_groups(&args),
         "updateManyViewGroups" => r.update_view_groups(&args),
-        "destroyViewField" => unsupported(
-            "not-observed",
-            "the hashes that move on destroyViewField were not observed",
-        ),
+        "destroyViewField" => r.destroy_view_field(&args),
         other => {
             let why = rules
                 .string(&format!("unsupported_mutations.{other}"))
@@ -155,6 +152,28 @@ fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
         _ => a == b,
+    }
+}
+
+/// What is wrong with a field of the related record that a column, a sort or a filter names.
+#[derive(Clone, Copy, PartialEq)]
+enum TargetError {
+    NotManyToOne,
+    OtherObject,
+}
+
+const LABEL_MAX_UTF16: usize = 63;
+
+fn normalized_label(label: &str) -> Option<String> {
+    let words: Vec<&str> = label.split_whitespace().collect();
+    (!words.is_empty()).then(|| words.join(" "))
+}
+
+/// The label of an input as the reference stores it: spaces collapsed, an empty one is null.
+fn normalize_label(input: &mut M) {
+    if let Some(Value::String(s)) = input.get("label") {
+        let label = normalized_label(s).map_or(Value::Null, Value::String);
+        input.insert("label".into(), label);
     }
 }
 
@@ -1335,6 +1354,9 @@ impl Run<'_> {
             let view = self.view_of(&vid, "viewId")?;
             self.guard_write(&view)?;
             self.check_seen_keys(Kind::ViewField, input)?;
+            let mut input = input.clone();
+            normalize_label(&mut input);
+            let input = &input;
             let fid = text(input, "fieldMetadataId").unwrap_or_default();
             if !self.meta.fields.contains_key(&fid) {
                 return self.relation_missing("fieldMetadataId");
@@ -1373,39 +1395,30 @@ impl Run<'_> {
         let mut entries = Vec::new();
         for (idx, row) in rows.iter().enumerate() {
             let view = views[idx].clone();
-            let field = self.meta.fields.get(&row.field_metadata_id).cloned();
             let label = self.label_field(&view)?;
-            let is_lookup = row.relation_target_field_metadata_id.is_some();
             let fuid = self.field_uid(&row.field_metadata_id);
+            let too_long = Self::label_too_long(row);
             let mut keys: Vec<String> = Vec::new();
+            keys.extend(self.view_field_target_error(row)?.map(str::to_string));
+            if row.is_canonical
+                && self.cur.view_fields.iter().any(|o| {
+                    o.view_id == row.view_id
+                        && o.field_metadata_id == row.field_metadata_id
+                        && o.id != row.id
+                        && o.is_canonical
+                        && rows
+                            .iter()
+                            .position(|r| r.id == o.id)
+                            .is_none_or(|p| p < idx)
+                })
+            {
+                keys.push("view-field.exists".into());
+            }
             if !row.is_canonical && label.as_deref() == Some(row.field_metadata_id.as_str()) {
                 keys.push("view-field.label-extra-column".into());
-            } else {
-                if !is_lookup
-                    && self.cur.view_fields.iter().any(|o| {
-                        o.view_id == row.view_id
-                            && o.field_metadata_id == row.field_metadata_id
-                            && o.id != row.id
-                            && o.relation_target_field_metadata_id.is_none()
-                            && rows
-                                .iter()
-                                .position(|r| r.id == o.id)
-                                .is_none_or(|p| p < idx)
-                    })
-                {
-                    keys.push("view-field.exists".into());
-                }
-                if is_lookup
-                    && !field.as_ref().is_some_and(|f| {
-                        f.field_type == "RELATION"
-                            && f.relation_type.as_deref() == Some("MANY_TO_ONE")
-                    })
-                {
-                    keys.push("view-field.lookup-not-many-to-one".into());
-                }
-                keys.extend(self.label_entries(&view, "create", row)?);
             }
-            if !keys.is_empty() {
+            keys.extend(self.label_entries(&view, "create", row)?);
+            if too_long.is_some() || !keys.is_empty() {
                 let mut e = self.view_entry(
                     "viewField",
                     "create",
@@ -1413,6 +1426,9 @@ impl Run<'_> {
                     Some(&view),
                     fuid,
                 );
+                if let Some(params) = too_long {
+                    e = e.error_with("view-field.label-too-long", params);
+                }
                 for k in keys {
                     e = e.error(&k);
                 }
@@ -1439,7 +1455,8 @@ impl Run<'_> {
     fn update_view_field(&mut self, args: &M) -> Res<Effects> {
         let input = obj(&Value::Object(args.clone()), "input")?.clone();
         let id = text(&input, "id").unwrap_or_default();
-        let upd = obj(&Value::Object(input), "update")?.clone();
+        let mut upd = obj(&Value::Object(input), "update")?.clone();
+        normalize_label(&mut upd);
         let Some(row) = self.cur.view_fields.iter().find(|f| f.id == id).cloned() else {
             return if self.has_flag() {
                 self.rules.refuse("not-found.view-field.update", &[])
@@ -1465,7 +1482,11 @@ impl Run<'_> {
                     return unsupported("reference-database-error", format!("{k}: null"))
                 }
                 "relationTargetFieldMetadataId" => {
-                    return unsupported("not-observed", "relationTargetFieldMetadataId on update")
+                    if v.as_str()
+                        .is_some_and(|t| !self.meta.fields.contains_key(t))
+                    {
+                        return self.relation_missing("relationTargetFieldMetadataId");
+                    }
                 }
                 "viewFieldGroupId" => {
                     if let Some(g) = v.as_str() {
@@ -1488,6 +1509,15 @@ impl Run<'_> {
         if next == row {
             return self.finish("updateViewField", Row::ViewField(row).to_value());
         }
+        let target_changed =
+            next.relation_target_field_metadata_id != row.relation_target_field_metadata_id;
+        // a column of another application keeps its target: the change would land in its overrides, which the reference refuses
+        if target_changed && !self.own_view_field(&row, &view) {
+            return unsupported(
+                "not-observed",
+                "relationTargetFieldMetadataId on a column of another application",
+            );
+        }
         let now = self.src.now();
         next.updated_at = Some(now);
         self.cur.view_fields.retain(|f| f.id != id);
@@ -1498,12 +1528,16 @@ impl Run<'_> {
         if foreign_group && !keys.is_empty() {
             return unsupported("not-observed", "two errors of one view field");
         }
-        let keys = if foreign_group {
+        let mut keys = if foreign_group {
             vec!["view-field.group-of-other-view".to_owned()]
         } else {
             keys
         };
-        if !keys.is_empty() {
+        if let Some(k) = self.view_field_target_error(&next)? {
+            keys.insert(usize::from(foreign_group), k.to_owned());
+        }
+        let too_long = Self::label_too_long(&next);
+        if too_long.is_some() || !keys.is_empty() {
             let fuid = self.field_uid(&row.field_metadata_id);
             let mut e = self.view_entry(
                 "viewField",
@@ -1512,6 +1546,9 @@ impl Run<'_> {
                 Some(&view),
                 fuid,
             );
+            if let Some(params) = too_long {
+                e = e.error_with("view-field.label-too-long", params);
+            }
             for k in keys {
                 e = e.error(&k);
             }
@@ -1521,7 +1558,112 @@ impl Run<'_> {
         self.put(after.clone());
         let ev = self.updated(&before, &after);
         self.event(0, ev);
-        self.finish("updateViewField", after.to_value())
+        let moves = if target_changed {
+            "updateViewField:relation-target"
+        } else {
+            "updateViewField"
+        };
+        self.finish(moves, after.to_value())
+    }
+
+    fn destroy_view_field(&mut self, args: &M) -> Res<Effects> {
+        let input = obj(&Value::Object(args.clone()), "input")?.clone();
+        let id = text(&input, "id").unwrap_or_default();
+        let Some(row) = self.cur.view_fields.iter().find(|f| f.id == id).cloned() else {
+            return if self.has_flag() {
+                self.rules.refuse("not-found.view-field.destroy", &[])
+            } else {
+                unsupported("guest-and-no-view", "")
+            };
+        };
+        let Some(view) = self.cur.view(&row.view_id).cloned() else {
+            return unsupported("row-shape", "a view field without its view");
+        };
+        self.guard_write(&view)?;
+        if !self.own_view_field(&row, &view) {
+            return unsupported("not-observed", "destroy of a column of another application");
+        }
+        let label = self.label_field(&view)?;
+        if row.is_canonical && label.as_deref() == Some(row.field_metadata_id.as_str()) {
+            let fuid = self.field_uid(&row.field_metadata_id);
+            let e = self
+                .view_entry(
+                    "viewField",
+                    "delete",
+                    row.universal_identifier.clone(),
+                    Some(&view),
+                    fuid,
+                )
+                .error("view-field.label-deleted");
+            return self.rules.validation("DestroyViewField", &[e]);
+        }
+        let row = Row::ViewField(row);
+        self.remove(Kind::ViewField, &id);
+        let ev = self.deleted(&row);
+        self.event(0, ev);
+        let answer = row.to_value();
+        self.finish("destroyViewField", answer)
+    }
+
+    /// Whether the column is the workspace's own. An imported column does not say its application: it is taken to be its view's, so one a user
+    /// added to a standard view before the import is not told from a standard one.
+    fn own_view_field(&self, row: &ViewFieldRow, view: &ViewRow) -> bool {
+        row.application_id
+            .as_deref()
+            .or(view.application_id.as_deref())
+            == Some(self.cx.application_id.as_str())
+    }
+
+    fn label_too_long(row: &ViewFieldRow) -> Option<Vec<(&'static str, String)>> {
+        let label = row.label.as_deref()?;
+        (label.encode_utf16().count() > LABEL_MAX_UTF16).then(|| {
+            vec![
+                ("max", LABEL_MAX_UTF16.to_string()),
+                ("value", label.to_string()),
+            ]
+        })
+    }
+
+    fn view_field_target_error(&self, row: &ViewFieldRow) -> Res<Option<&'static str>> {
+        let Some(target) = row.relation_target_field_metadata_id.as_deref() else {
+            return Ok(None);
+        };
+        if row.is_canonical {
+            return Ok(Some("view-field.target-canonical"));
+        }
+        Ok(self
+            .target_error(&row.field_metadata_id, target)?
+            .map(|e| match e {
+                TargetError::NotManyToOne => "view-field.lookup-not-many-to-one",
+                TargetError::OtherObject => "view-field.target-other-object",
+            }))
+    }
+
+    /// Whether `target` is a field of the record that the many-to-one relation `field` points at. The reference also refuses a target that is
+    /// inactive or itself a relation: not recorded.
+    fn target_error(&self, field: &str, target: &str) -> Res<Option<TargetError>> {
+        let (Some(f), Some(t)) = (self.meta.fields.get(field), self.meta.fields.get(target)) else {
+            return unsupported("lookup-not-recorded", "a field of the related record");
+        };
+        if f.field_type == "MORPH_RELATION" {
+            return unsupported("not-observed", "a field of a record of several objects");
+        }
+        if f.field_type != "RELATION" || f.relation_type.as_deref() != Some("MANY_TO_ONE") {
+            return Ok(Some(TargetError::NotManyToOne));
+        }
+        let Some(object) = f.relation_target_object_id.as_deref() else {
+            return unsupported("lookup-not-recorded", "the object of the relation");
+        };
+        if t.object_metadata_id != object {
+            return Ok(Some(TargetError::OtherObject));
+        }
+        if !t.is_active || t.field_type == "RELATION" || t.field_type == "MORPH_RELATION" {
+            return unsupported(
+                "not-observed",
+                "an inactive field or a relation of the related record",
+            );
+        }
+        Ok(None)
     }
 
     // ---- sorts ---------------------------------------------------------------------------------------------------------------------
@@ -1543,6 +1685,14 @@ impl Run<'_> {
         if input.get("direction").is_some_and(Value::is_null) {
             return unsupported("not-observed", "direction null on create");
         }
+        self.check_seen_keys(Kind::ViewSort, &input)?;
+        let mut keys = Vec::new();
+        if let Some(target) = text(&input, "relationTargetFieldMetadataId") {
+            if !self.meta.fields.contains_key(&target) {
+                return self.relation_missing("relationTargetFieldMetadataId");
+            }
+            keys.extend(self.view_sort_target_error(&fid, &target)?);
+        }
         let now = self.src.now();
         let row = self.make_row(Kind::ViewSort, &input, &now, &[])?;
         if self
@@ -1551,9 +1701,13 @@ impl Run<'_> {
             .iter()
             .any(|s| s.view_id == vid && s.field_metadata_id == fid)
         {
-            let e = self
-                .view_entry("viewSort", "create", None, Some(&view), None)
-                .error("view-sort.exists");
+            keys.push("view-sort.exists");
+        }
+        if !keys.is_empty() {
+            let mut e = self.view_entry("viewSort", "create", None, Some(&view), None);
+            for k in keys {
+                e = e.error(k);
+            }
             return self.rules.validation("CreateViewSort", &[e]);
         }
         self.put(row.clone());
@@ -1601,12 +1755,44 @@ impl Run<'_> {
         if next == row {
             return self.finish("updateViewSort", Row::ViewSort(row).to_value());
         }
+        self.check_seen_keys(Kind::ViewSort, &upd)?;
+        let target_changed =
+            next.relation_target_field_metadata_id != row.relation_target_field_metadata_id;
+        if let Some(target) = next.relation_target_field_metadata_id.clone() {
+            if !self.meta.fields.contains_key(&target) {
+                return self.relation_missing("relationTargetFieldMetadataId");
+            }
+            if let Some(k) = self.view_sort_target_error(&row.field_metadata_id, &target)? {
+                let e = self
+                    .view_entry(
+                        "viewSort",
+                        "update",
+                        row.universal_identifier.clone(),
+                        Some(&view),
+                        None,
+                    )
+                    .error(k);
+                return self.rules.validation("UpdateViewSort", &[e]);
+            }
+        }
         next.updated_at = Some(self.src.now());
         let (before, after) = (Row::ViewSort(row), Row::ViewSort(next));
         self.put(after.clone());
         let ev = self.updated(&before, &after);
         self.event(0, ev);
-        self.finish("updateViewSort", after.to_value())
+        let moves = if target_changed {
+            "updateViewSort:relation-target"
+        } else {
+            "updateViewSort"
+        };
+        self.finish(moves, after.to_value())
+    }
+
+    fn view_sort_target_error(&self, field: &str, target: &str) -> Res<Option<&'static str>> {
+        Ok(self.target_error(field, target)?.map(|e| match e {
+            TargetError::NotManyToOne => "view-sort.target-not-many-to-one",
+            TargetError::OtherObject => "view-sort.target-other-object",
+        }))
     }
 
     fn destroy_view_sort(&mut self, args: &M) -> Res<Effects> {
@@ -2008,8 +2194,24 @@ impl Run<'_> {
         let value = input.get("value").cloned().unwrap_or(Value::Null);
         let uid = self.src.id();
         self.check_seen_keys(Kind::ViewFilter, &input)?;
-        let checked = self.check_filter("create", &view, Some(uid.clone()), &fid, &operand, &value);
+        let target = text(&input, "relationTargetFieldMetadataId");
+        let target_error = match target.as_deref() {
+            Some(t) => self.filter_target_error(&fid, t)?,
+            None => None,
+        };
+        let compared = target.as_deref().unwrap_or(&fid);
+        let checked = self.check_filter(
+            "create",
+            &view,
+            Some(uid.clone()),
+            compared,
+            &operand,
+            &value,
+        );
         let group = text(&input, "viewFilterGroupId");
+        if target_error.is_some() && (group.is_some() || matches!(checked, Err(Stop::Refuse(_)))) {
+            return unsupported("not-observed", "two errors of one view filter");
+        }
         self.check_filter_place(
             "create",
             &view,
@@ -2018,6 +2220,12 @@ impl Run<'_> {
             group.as_deref(),
             checked,
         )?;
+        if let Some(key) = target_error {
+            let e = self
+                .view_entry("viewFilter", "create", Some(uid), None, None)
+                .error(key);
+            return self.rules.validation("CreateViewFilter", &[e]);
+        }
         let now = self.src.now();
         let mut input = input;
         input.insert("operand".into(), json!(operand));
@@ -2061,13 +2269,26 @@ impl Run<'_> {
             return self.finish("updateViewFilter", Row::ViewFilter(row).to_value());
         }
         self.check_seen_keys(Kind::ViewFilter, &upd)?;
+        let target_changed =
+            next.relation_target_field_metadata_id != row.relation_target_field_metadata_id;
+        if let Some(t) = next.relation_target_field_metadata_id.clone() {
+            if self
+                .filter_target_error(&next.field_metadata_id, &t)?
+                .is_some()
+            {
+                return unsupported("not-observed", "a wrong relation target on update");
+            }
+        }
         let mut checked = Ok(());
         if upd.contains_key("operand")
             || upd.contains_key("value")
             || upd.contains_key("fieldMetadataId")
+            || target_changed
         {
             let (f, o, v) = (
-                next.field_metadata_id.clone(),
+                next.relation_target_field_metadata_id
+                    .clone()
+                    .unwrap_or_else(|| next.field_metadata_id.clone()),
                 next.operand.clone(),
                 next.value.clone(),
             );
@@ -2098,7 +2319,36 @@ impl Run<'_> {
         self.put(after.clone());
         let ev = self.updated(&before, &after);
         self.event(0, ev);
-        self.finish("updateViewFilter", after.to_value())
+        let moves = if target_changed {
+            "updateViewFilter:relation-target"
+        } else {
+            "updateViewFilter"
+        };
+        self.finish(moves, after.to_value())
+    }
+
+    /// What is wrong with the related field a filter compares. A filter may also go through a one-to-many relation, and the values of a
+    /// SELECT are checked against its options: neither is recorded.
+    fn filter_target_error(&self, field: &str, target: &str) -> Res<Option<&'static str>> {
+        if !self.meta.fields.contains_key(target) {
+            return self.relation_missing("relationTargetFieldMetadataId");
+        }
+        let type_of = |id: &str| self.meta.fields.get(id).map(|f| f.field_type.as_str());
+        if matches!(type_of(target), Some("SELECT" | "MULTI_SELECT")) {
+            return unsupported(
+                "not-observed",
+                "a filter on an option of the related record",
+            );
+        }
+        match self.target_error(field, target)? {
+            None => Ok(None),
+            Some(TargetError::OtherObject) => Ok(Some("view-filter.target-other-object")),
+            Some(TargetError::NotManyToOne) if type_of(field) == Some("RELATION") => unsupported(
+                "not-observed",
+                "a filter through a relation that is not many-to-one",
+            ),
+            Some(TargetError::NotManyToOne) => Ok(Some("view-filter.target-no-relation")),
+        }
     }
 
     fn destroy_view_filter(&mut self, args: &M) -> Res<Effects> {

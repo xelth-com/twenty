@@ -702,8 +702,16 @@ impl State {
                             .collect(),
                         _ => Vec::new(),
                     };
-                    let relation_type = plain(doc, "relation")
+                    let relation = plain(doc, "relation");
+                    let relation_type = relation
+                        .as_ref()
                         .and_then(|r| r.get("type").and_then(Value::as_str).map(str::to_string));
+                    let relation_target_object_id = relation.as_ref().and_then(|r| {
+                        r.get("targetObjectMetadata")?
+                            .get("id")?
+                            .as_str()
+                            .map(str::to_string)
+                    });
                     meta.fields.insert(
                         k.id.clone(),
                         FieldMeta {
@@ -713,6 +721,8 @@ impl State {
                                 .and_then(|v| v.as_str().map(str::to_string)),
                             options,
                             relation_type,
+                            relation_target_object_id,
+                            is_active: plain(doc, "isActive") == Some(Value::Bool(true)),
                         },
                     );
                 }

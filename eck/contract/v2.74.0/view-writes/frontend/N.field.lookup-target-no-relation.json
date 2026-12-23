@@ -1,0 +1,69 @@
+{
+  "case": "N.field.lookup-target-no-relation",
+  "caller": "admin (Admin)",
+  "title": "a target on a column that is no relation",
+  "tags": [
+    "UpdateViewField",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "d777cb93-3ca2-4126-9127-2b683024cd84",
+        "update": {
+          "aggregateOperation": "PERCENTAGE_EMPTY",
+          "isVisible": true,
+          "position": 4,
+          "size": 150,
+          "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating view field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Only non-canonical view fields can show a related record field",
+                      "userFriendlyMessage": "Only added columns can show a field of the related record"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "fe1ccb49-77b6-49df-ad30-dc60e95c478a",
+                    "viewUniversalIdentifier": "f4e4a2df-92af-41f7-a026-40ccc701a7e8",
+                    "fieldMetadataUniversalIdentifier": "20202020-0638-448e-8825-439134618022"
+                  },
+                  "metadataName": "viewField",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "viewField": 1
+            },
+            "userFriendlyMessage": "Only added columns can show a field of the related record",
+            "message": "Validation failed for 1 viewField"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

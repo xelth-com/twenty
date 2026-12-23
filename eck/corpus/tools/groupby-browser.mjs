@@ -9,8 +9,8 @@
 //   2. a column scrolled to its next window: the next cards, in order, and the request that asked for them (`offsetForRecords`)
 //   3. the board sorted by a text field (Name): its cards are shown, in the order of the names
 //   4. a card dragged to another column: the board shows it there, the figures of both columns move by its amount, the store holds the new stage
-//      (stage 3b: the binding sentence is "a card dragged to another column is shown there by the board, and the board's write is either stored or
-//      refused by name"; the stored move and step 5 are WP-072's while the stock `UpdateOneOpportunity` is refused by name on the write path)
+//      (the move and step 5 are WP-072's while the stock `UpdateOneOpportunity` is refused by name on the write path; the frontend of v2.74.0
+//      puts the card back when its write is refused, that of v2.59.3 left it where it was dropped)
 //   5. the second session, which still shows the old board, shows the card in its new column after it asks again (the page is loaded again)
 //   6. the Tasks board "By Status": its cards, its columns, the counts it shows once the column figure is "Count all"
 //   7. a grouped table (All Tasks grouped by Status): the count of each group, and the next rows of a group ("Load more")
@@ -271,8 +271,8 @@ const main = async () => {
       const now = await cards(S1);
       const where = now.find((c) => c.id === moved.id);
       rec.saw.cardNow = where ? { column: names[where.col], index: where.idx } : null;
-      check(`the card "${moved.name}" is in Screening on the board`, where?.col === 1, rec.saw.cardNow);
-      check('it is no longer in New', !now.some((c) => c.col === 0 && c.id === moved.id));
+      check(`the card "${moved.name}" is in Screening on the board`, where?.col === 1, rec.saw.cardNow, { needsWrite: true });
+      check('it is no longer in New', !now.some((c) => c.col === 0 && c.id === moved.id), undefined, { needsWrite: true });
       const sent = S1.mutations.slice(mutationsBefore);
       rec.saw.mutations = sent.map((m) => `${m.op} ${m.status} ${m.outcome}`);
       fs.writeFileSync(path.join(OUT, 'mutation-documents.json'), JSON.stringify(sent.map((m) => ({ op: m.op, variables: m.variables, outcome: m.outcome, query: m.query })), null, 1));

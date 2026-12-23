@@ -1,0 +1,44 @@
+{
+  "case": "N.sort.update",
+  "caller": "admin (Admin)",
+  "title": "its direction: relationTargetFieldMetadataId null",
+  "tags": [
+    "UpdateViewSort",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewSort",
+    "query": "mutation UpdateViewSort($input: UpdateViewSortInput!) {\n  updateViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "41bbbdab-ba21-4f78-af3f-dafc2640c65a",
+        "update": {
+          "direction": "DESC",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewSort": {
+          "id": "41bbbdab-ba21-4f78-af3f-dafc2640c65a",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "DESC",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+          "createdAt": "2026-12-23T14:47:21.487Z",
+          "updatedAt": "2026-12-23T14:47:43.537Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}

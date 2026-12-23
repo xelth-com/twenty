@@ -1,0 +1,47 @@
+{
+  "case": "N.field.destroy-plain",
+  "caller": "admin (Admin)",
+  "title": "an ordinary column destroyed",
+  "tags": [
+    "DestroyViewField",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewField",
+    "query": "mutation DestroyViewField($input: DestroyViewFieldInput!) {\n  destroyViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "d777cb93-3ca2-4126-9127-2b683024cd84"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewField": {
+          "id": "d777cb93-3ca2-4126-9127-2b683024cd84",
+          "fieldMetadataId": "1df6a45a-8105-4d13-99d0-0ae9a6b98532",
+          "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+          "isVisible": true,
+          "isCanonical": true,
+          "label": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 4,
+          "size": 150,
+          "aggregateOperation": "PERCENTAGE_EMPTY",
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T14:45:06.514Z",
+          "updatedAt": "2026-12-23T14:45:06.514Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

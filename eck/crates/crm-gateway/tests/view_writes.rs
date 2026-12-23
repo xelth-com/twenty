@@ -452,9 +452,9 @@ fn a_refused_or_unsupported_write_makes_no_store_call_and_sends_no_frame() {
         );
         assert_eq!(body["errors"][0]["extensions"]["code"], "NOT_FOUND");
 
-        // refused by name: the rule's `unsupported` (destroyViewField was never observed to the end)
+        // refused by name: the rule's `unsupported` (a soft delete of a view)
         let unsupported = json!({
-            "query": "mutation D($id: String!) { destroyViewField(id: $id) { id } }",
+            "query": "mutation D($id: String!) { deleteView(id: $id) }",
             "variables": {"id": V1}
         })
         .to_string();

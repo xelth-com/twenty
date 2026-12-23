@@ -98,7 +98,8 @@ const snapshot = async (who) => {
   }
   return out;
 };
-const HASH_TOKEN_PATH = /^\/data\/minimalMetadata\/collectionHashes\[\d+\]\/hash: /;
+// v2.74.0 lists the collections its cache holds at the moment, so the names and their number move as the tokens do
+const HASH_TOKEN_PATH = /^\/data\/minimalMetadata\/collectionHashes(\[\d+\](\/(hash|collectionName))?)?: /;
 const compare = (a, b) => {
   const rows = [];
   for (const slot of Object.keys(a)) {
@@ -207,7 +208,7 @@ const main = async () => {
       const after = { key: await snapshot('key'), admin: await snapshot('admin') };
       const rows = { key: compare(summary.before.key, after.key), admin: compare(summary.before.admin, after.admin) };
       summary.proof = Object.fromEntries(Object.entries(rows).map(([w, r]) => [w, { equal: r.filter((x) => x.same).length, differing: r.filter((x) => !x.same).map(({ slot, expected, differences, collapsed }) => ({ slot, expected, differences, collapsed })) }]));
-      for (const [w, r] of Object.entries(rows)) for (const d of r.filter((x) => !x.same && !x.expected)) problems.push(`the ${w} read ${d.slot} differs after the run beyond the hash tokens`);
+      for (const [w, r] of Object.entries(rows)) for (const d of r.filter((x) => !x.same && !x.expected)) problems.push(`the ${w} read ${d.slot} differs after the run beyond the collection hashes`);
     } else problems.push('no before/after proof');
     delete summary.before;
     for (const who of Object.keys(sess)) { try { if (!(await L.signOut(sess[who]))) problems.push(`the sign-out of ${who} was not confirmed`); } catch (e) { problems.push(`sign-out of ${who} failed: ${e.message}`); } }

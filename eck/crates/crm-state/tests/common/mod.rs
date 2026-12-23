@@ -137,6 +137,32 @@ pub fn normalise(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
     n.finish().unwrap_or_else(|e| panic!("normalise: {e}"))
 }
 
+/// The same with the frontend's own query of the objects, which the importer asks as well: it holds the object a relation points at.
+#[allow(dead_code)]
+pub fn normalise_with_objects(schema: &Schema, runs: &[Run]) -> (State, Vec<Conflict>) {
+    let mut n = Normaliser::new(schema);
+    for r in runs {
+        n.ingest_response(&r.ingest_query, None, &r.variables, &r.ingest_response)
+            .unwrap_or_else(|e| panic!("{} {}: {e}", r.field, r.variables));
+    }
+    let file = eck().join(format!("corpus/{}/01-navigation.jsonl", release()));
+    let text = fs::read_to_string(file).unwrap();
+    let line = text
+        .lines()
+        .find(|l| l.contains("\"operationName\":\"ObjectMetadataItems\""))
+        .expect("the frontend's ObjectMetadataItems");
+    let rec: Value = serde_json::from_str(line).unwrap();
+    let body = &rec["request"]["body"];
+    n.ingest_response(
+        body["query"].as_str().unwrap(),
+        Some("ObjectMetadataItems"),
+        &body["variables"],
+        &rec["response"]["body"],
+    )
+    .unwrap_or_else(|e| panic!("ObjectMetadataItems: {e}"));
+    n.finish().unwrap_or_else(|e| panic!("normalise: {e}"))
+}
+
 /// The lists whose order is not contract (the supervisor's decision after WP-064 stage 2b-3b), compared as SETS of rows by id (each
 /// row still compared as text): `got`'s rows are put in the order of `want`'s - a row with the id of one of `want`'s takes that row's
 /// place, the rows no id pairs are paired in order - so that the two compare as text and a difference is a difference of a row. The

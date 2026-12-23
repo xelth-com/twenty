@@ -1,0 +1,50 @@
+{
+  "case": "N.flt.update-same",
+  "caller": "admin (Admin)",
+  "title": "the same again",
+  "tags": [
+    "UpdateViewFilter",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewFilter",
+    "query": "mutation UpdateViewFilter($input: UpdateViewFilterInput!) {\n  updateViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "3655e2a1-c6c5-4dc0-bc1f-ae9ecb512983",
+        "update": {
+          "value": "b",
+          "operand": "CONTAINS",
+          "positionInViewFilterGroup": null,
+          "viewFilterGroupId": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewFilter": {
+          "id": "3655e2a1-c6c5-4dc0-bc1f-ae9ecb512983",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "operand": "CONTAINS",
+          "value": "b",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "32a48a71-3bd0-46ad-9a4d-55d22b157632",
+          "createdAt": "2026-12-23T14:56:58.146Z",
+          "updatedAt": "2026-12-23T14:57:20.273Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

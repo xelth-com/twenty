@@ -23,7 +23,7 @@ const fail = (m) => { throw new Error(m); };
 const src = fs.readFileSync(TOOL, 'utf8').split('\n');
 const all = recordings();
 const out = {};
-for (const part of ['gestures', 'mutations', 'effects', 'events']) {
+for (const part of ['gestures', 'mutations', 'effects', 'events', 'frontend']) {
   const cases = all.filter((c) => c.part === part);
   const { ordered, keys, range } = planOrder(cases);
   const items = [];

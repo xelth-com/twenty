@@ -62,6 +62,9 @@ pub struct FieldMeta {
     pub options: Vec<String>,
     /// `MANY_TO_ONE`, `ONE_TO_MANY`, ... of a relation field.
     pub relation_type: Option<String>,
+    /// The object a RELATION field points at.
+    pub relation_target_object_id: Option<String>,
+    pub is_active: bool,
 }
 
 #[derive(Clone, Debug)]

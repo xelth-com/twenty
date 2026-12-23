@@ -441,7 +441,8 @@ fn a_refused_or_unsupported_write_leaves_the_state_and_its_revision_untouched() 
 
 #[test]
 fn what_the_rule_needs_comes_from_the_state() {
-    let (_, _, state) = base();
+    let runs = common::runs(&common::config());
+    let (state, _) = common::normalise_with_objects(&common::schema(), &runs);
     // Meta equals the table of stage 1 (made from the corpus's ObjectMetadataItems) on everything it holds
     let meta = state.meta_for(&|_| true);
     let m = common::read_json("crates/crm-views/tests/recorded/meta.json");
@@ -464,6 +465,12 @@ fn what_the_rule_needs_comes_from_the_state() {
             f["relationType"].as_str(),
             "{id}"
         );
+        assert_eq!(
+            got.relation_target_object_id.as_deref(),
+            f["relationTargetObjectId"].as_str(),
+            "{id}"
+        );
+        assert_eq!(got.is_active, f["isActive"].as_bool().unwrap(), "{id}");
         let opts: Vec<String> = f["options"]
             .as_array()
             .into_iter()

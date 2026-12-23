@@ -57,7 +57,9 @@ export const selectView = async (b, name) => {
 export const columns = async (b) => (await leaves(b, { x0: 262, x1: 4000, y0: 92, y1: 116 })).map((l) => l[2]);
 
 /** The groups of a board, in the order on the screen. */
-export const groupsOnScreen = async (b) => (await leaves(b, { x0: 230, x1: 4000, y0: 92, y1: 112 })).map((l) => l[2]).filter((t) => t !== '-' && t !== 'New group');
+// v2.74.0 puts the figure of a group ("16.4m", "0") beside its name
+const isFigure = (t) => /^[\d.,]+[kmb]?$/i.test(t);
+export const groupsOnScreen = async (b) => (await leaves(b, { x0: 230, x1: 4000, y0: 92, y1: 112 })).map((l) => l[2]).filter((t) => t !== '-' && t !== 'New group' && !isFigure(t));
 
 /** The chips of the filter and sort bar (the row under the toolbar), left to right. */
 export const chips = async (b) => (await leaves(b, { x0: 230, x1: 1500, y0: 90, y1: 120 })).map((l) => l[2]);

@@ -557,7 +557,7 @@ fn run_all(skip: Option<&str>, say: bool) -> Tally {
     let schema = common::schema();
     let cfg = common::config();
     let runs = common::runs(&cfg);
-    let (base, _) = common::normalise(&schema, &runs);
+    let (base, _) = common::normalise_with_objects(&schema, &runs);
     let t = table();
     let rules = Rules::embedded();
     let reads = StartReads::new();
@@ -673,7 +673,7 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
             total.diverged.len(),
             total.checkpoints
         ),
-        (332, 197, 161, 36, 71)
+        (377, 232, 196, 36, 106)
     );
     println!(
         "applied writes in a window whose hashes were compared: {}, whose reads were compared: {}",
@@ -681,15 +681,15 @@ fn the_recorded_chains_applied_to_a_state_answer_the_recorded_reads() {
     );
     assert_eq!(
         (total.writes_hash_covered, total.writes_reads_covered),
-        (71, 37)
+        (106, 72)
     );
     let n = |k: &str| total.checks.get(k).copied().unwrap_or_default();
-    assert_eq!(n("hashes moved"), (63, 63));
-    assert_eq!(n("views of the run in FindMinimalMetadata"), (65, 65));
-    assert_eq!(n("FindAllViews against the last full read"), (13, 13));
+    assert_eq!(n("hashes moved"), (98, 98));
+    assert_eq!(n("views of the run in FindMinimalMetadata"), (100, 100));
+    assert_eq!(n("FindAllViews against the last full read"), (27, 27));
     assert_eq!(
         n("FindMinimalMetadata against the last full read"),
-        (13, 13)
+        (27, 27)
     );
 }
 

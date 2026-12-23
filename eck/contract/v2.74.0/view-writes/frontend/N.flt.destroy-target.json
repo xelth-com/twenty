@@ -1,0 +1,42 @@
+{
+  "case": "N.flt.destroy-target",
+  "caller": "admin (Admin)",
+  "title": "that filter removed",
+  "tags": [
+    "DestroyViewFilter",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyViewFilter",
+    "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) {\n  destroyViewFilter(input: $input) {\n    ...ViewFilterFragment\n    __typename\n  }\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "6348b48b-519e-43ea-8010-f285a8e0a8a9"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyViewFilter": {
+          "id": "6348b48b-519e-43ea-8010-f285a8e0a8a9",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "operand": "CONTAINS",
+          "value": "x",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "viewId": "32a48a71-3bd0-46ad-9a4d-55d22b157632",
+          "createdAt": "2026-12-23T14:57:26.558Z",
+          "updatedAt": "2026-12-23T14:57:50.830Z",
+          "__typename": "ViewFilter"
+        }
+      }
+    }
+  }
+}

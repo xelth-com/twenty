@@ -1,0 +1,27 @@
+{
+  "case": "N.kan.destroy-duplicate",
+  "caller": "admin (Admin)",
+  "title": "the view destroyed",
+  "tags": [
+    "DestroyView",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "DestroyView",
+    "query": "mutation DestroyView($id: String!) {\n  destroyView(id: $id)\n}",
+    "variables": {
+      "id": "3ff9234d-fdd6-4de6-b746-3b693606cfc4"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "destroyView": true
+      }
+    }
+  }
+}

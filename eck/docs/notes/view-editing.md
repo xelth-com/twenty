@@ -1007,9 +1007,9 @@ Recorded again on a clone of the v2.74.0 stack; what the release changed is `doc
 
 | check | result |
 |---|---|
-| table of recordings (`crm-views`, `recorded`) | 585 cases: 450 equal, 135 refused by name, 0 different |
-| chains applied to a state (`crm-state`, `chains`) | 332 writes; hashes 63 of 63, the reads after a write 13 of 13 |
-| `view-twin.mjs`, the recorded cases sent to our gateway | 558 sent: 366 equal, 116 by name, 76 not compared, **0 different**; checkpoints 0 different, frames 17 of 17 |
+| table of recordings (`crm-views`, `recorded`) | 630 cases: 498 equal, 132 refused by name, 0 different |
+| chains applied to a state (`crm-state`, `chains`) | 377 writes, 196 applied; hashes 98 of 98, the reads after a write 27 of 27 |
+| `view-twin.mjs`, the recorded cases sent to our gateway | 603 sent: 412 equal, 113 by name, 78 not compared, **0 different**; checkpoints and frames 0 different |
 | `view-index-replay.mjs --series I2` | 6 of 6 equal, the frames of a second session too |
 | `view-live-twin.mjs`, the frontend's gestures at the reference and at ours | 71 steps: answers 71, moved hashes 70, reads 70, frames 71 (150 events) equal, **0 different** |
 
@@ -1017,3 +1017,5 @@ Recorded again on a clone of the v2.74.0 stack; what the release changed is `doc
 - `collectionHashes` is compared by shape in the live twin as in the state replay; which hashes moved is compared for each write.
 - `view-twin.mjs` no longer excuses a difference because the case names the same field, object or caller as an earlier refused one, only because it names the same row.
 - Refused by name as before: private views of one's own, calendar and list views, the mutations the frontend does not send.
+- **What only the browser showed**: the frontend of v2.74.0 sends keys the plans of v2.59.3 do not (`presetFilter: null` in `createView`), and the rule refused them, so no view could be made on the screen. Its writes were recorded (`contract/v2.74.0/view-writes/frontend`, 45 writes) and are served: a column's label, a field of the related record in a column, a sort and a filter, `destroyViewField` (`docs/upstream/20-v2.74.0-changed-answers.md`, section 6).
+- The reader observation (`contract/v2.74.0/view-writes/reader`) gives what it gave on v2.59.3: the user who may not read the object is sent the events of the view and sees it in the list.

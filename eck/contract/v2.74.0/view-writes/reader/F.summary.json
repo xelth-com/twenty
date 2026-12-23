@@ -1,0 +1,120 @@
+{
+  "case": "F.summary",
+  "caller": "admin (Admin)",
+  "title": "the summary of the run",
+  "request": {
+    "run": "qy9ka"
+  },
+  "response": {
+    "status": 0,
+    "contentType": null,
+    "body": {
+      "run": "qy9ka",
+      "note": "view-reader-observe.mjs (WP-064 stage 3, part F): what a subscriber who may not read a view's object is sent",
+      "name": "eck-wp064c-qy9ka-rocket",
+      "rocket": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "demoMinimalListsRocket": true,
+      "streams": {
+        "demo": 200,
+        "admin": 200
+      },
+      "demoFindAllViewsShowsTheView": true,
+      "cleanup": {
+        "attempts": [],
+        "leftOnTheReference": []
+      },
+      "proof": {
+        "key": {
+          "equal": 16,
+          "differing": [
+            {
+              "slot": "02.FindMinimalMetadata",
+              "expected": true,
+              "differences": 10,
+              "collapsed": [
+                "/data/minimalMetadata/collectionHashes[i]/hash x10"
+              ]
+            }
+          ]
+        },
+        "admin": {
+          "equal": 16,
+          "differing": [
+            {
+              "slot": "02.FindMinimalMetadata",
+              "expected": true,
+              "differences": 10,
+              "collapsed": [
+                "/data/minimalMetadata/collectionHashes[i]/hash x10"
+              ]
+            }
+          ]
+        }
+      },
+      "marks": [
+        {
+          "label": "open",
+          "demo": 1,
+          "admin": 1
+        },
+        {
+          "label": "create",
+          "demo": 2,
+          "admin": 2
+        },
+        {
+          "label": "rename",
+          "demo": 3,
+          "admin": 3
+        },
+        {
+          "label": "destroy",
+          "demo": 4,
+          "admin": 4
+        }
+      ],
+      "events": {
+        "create": {
+          "demo": [
+            [
+              "CREATED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ],
+          "admin": [
+            [
+              "CREATED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ]
+        },
+        "rename": {
+          "demo": [
+            [
+              "UPDATED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ],
+          "admin": [
+            [
+              "UPDATED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ]
+        },
+        "destroy": {
+          "demo": [
+            [
+              "DELETED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ],
+          "admin": [
+            [
+              "DELETED view efe791b3-510c-4b90-9c7a-16b0b935b896"
+            ]
+          ]
+        }
+      },
+      "died": null,
+      "problems": [],
+      "referenceRequests": 81,
+      "failedSignIns": 0
+    }
+  }
+}

@@ -238,7 +238,7 @@ const mvf = (key, caseId, metadataName, index, params = {}) => {
   const entry = e.extensions.errors[metadataName]?.[0];
   const q = entry?.errors?.[index];
   if (!q) fail(`${caseId}: no inner error ${metadataName}[${index}]`);
-  inner[key] = { metadataName, case: caseId, code: q.code, message: tpl(q.message, params), userFriendlyMessage: q.userFriendlyMessage === undefined ? null : tpl(q.userFriendlyMessage, params, true) };
+  inner[key] = { metadataName, case: caseId, code: q.code, message: tpl(q.message, params), userFriendlyMessage: q.userFriendlyMessage === undefined ? null : tpl(q.userFriendlyMessage, params, true), ...('value' in q ? { carriesValue: true } : {}) };
 };
 mvf('view.kanban-needs-group-by', 'M.probe.createView.kanban-no-groupby', 'view', 0);
 mvf('view.kanban-group-by-type', 'M.probe.createView.kanban-groupby-text', 'view', 0);
@@ -256,6 +256,14 @@ mvf('view-field.label-visible', 'M2.label.update-hide', 'viewField', 0);
 mvf('view-field.below-label', 'M2.createViewField.position-negative', 'viewField', 0);
 mvf('view-field.label-extra-column', 'M.probe.createViewField.same-field-noncanonical', 'viewField', 0);
 mvf('view-field.lookup-not-many-to-one', 'M.probe.createViewField.lookup-of-non-relation', 'viewField', 0);
+mvf('view-field.label-too-long', 'N.field.label-long', 'viewField', 0, { max: '63' });
+mvf('view-field.label-deleted', 'N.field.destroy-first', 'viewField', 0);
+mvf('view-field.target-canonical', 'N.field.lookup-target-no-relation', 'viewField', 0);
+mvf('view-field.target-other-object', 'N.field.lookup-target-other-object', 'viewField', 0);
+mvf('view-sort.target-other-object', 'N.sort.target-other-object', 'viewSort', 0);
+mvf('view-sort.target-not-many-to-one', 'N.sort.target-no-relation', 'viewSort', 0);
+mvf('view-filter.target-other-object', 'N.flt.target-other-object', 'viewFilter', 0);
+mvf('view-filter.target-no-relation', 'N.flt.target-no-relation', 'viewFilter', 0);
 mvf('view-sort.exists', 'M.probe.createViewSort.same-field-twice', 'viewSort', 0);
 mvf('view-sort.direction-required', 'M.probe.updateViewSort.direction-null', 'viewSort', 0);
 mvf('view-filter.operand-unsupported', 'M.probe.createViewFilter.contains-on-boolean', 'viewFilter', 0, { operand: 'CONTAINS', type: 'BOOLEAN', supported: 'IS' });
@@ -288,7 +296,8 @@ for (const c of cases) {
       const keys = Object.keys(r.flatEntityMinimalInformation);
       if (fmiKeys[name] && JSON.stringify(fmiKeys[name]) !== JSON.stringify(keys)) fail(`${name}: two shapes of flatEntityMinimalInformation`);
       fmiKeys[name] = keys;
-      if (r.status !== 'fail') fail('status of an inner entry is not "fail"');
+      // a refused delete says no status (N.field.destroy-first): the rule writes none for `delete`
+      if (r.type === 'delete' ? 'status' in r : r.status !== 'fail') fail(`${c.case}: unexpected status of an inner entry`);
     }
   }
   const total = Object.values(e.extensions.errors).reduce((n, l) => n + l.length, 0);
@@ -323,7 +332,10 @@ for (const c of cases) {
   if (!['CreateViewFilter', 'UpdateViewFilter'].includes(c.op) || c.caller !== 'admin') continue;
   const input = c.variables.input;
   const u = input.update ?? input;
-  const fid = input.fieldMetadataId ?? u.fieldMetadataId ?? c.before?.rows[input.id]?.fieldMetadataId;
+  const stored = c.before?.rows[input.id];
+  // a filter on a field of the related record compares that field
+  const target = u.relationTargetFieldMetadataId === undefined ? stored?.relationTargetFieldMetadataId : u.relationTargetFieldMetadataId;
+  const fid = target ?? input.fieldMetadataId ?? u.fieldMetadataId ?? stored?.fieldMetadataId;
   const f = FIELDS.get(fid);
   if (!f || c.status === 400) continue;
   const e = c.body?.errors?.[0];
@@ -369,7 +381,7 @@ refusals['view-filter.operand-unsupported.template'] = { message: inner['view-fi
 
 // ---- the hash table: which collections move on which write ----------------------------------------------------------------------------
 const afterOf = (caseId) => {
-  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'who', 'settle']) {
+  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'who', 'settle', 'frontend']) {
     const f = path.join(REC, part, `${caseId}.after.json`);
     if (fs.existsSync(f)) return readJson(f).hashesChanged;
   }
@@ -385,11 +397,15 @@ const hashMoves = {
   'updateView:aggregate': { when: 'kanbanAggregateOperation or its field in the input', moves: moves('G.kan.opt-aggregate', 'G.kan.opt-aggregate-clear') },
   'updateView:group-by': { when: 'mainGroupByFieldMetadataId in the input (the groups are made again)', moves: moves('G.kan.groupby-owner', 'G.kan.to-board') },
   'updateViewField': { when: 'always', moves: moves('G.field.hide', 'G.field.aggregate-clear', 'G.field.move-drag') },
+  'updateViewField:relation-target': { when: 'the related field the column shows changes', moves: moves('N.field.lookup-target', 'N.field.lookup-target-null') },
+  'destroyViewField': { when: 'always', moves: moves('N.field.destroy-lookup', 'N.field.destroy-plain') },
   'createManyViewFields': { when: 'always (observed live in stage 2b-3: a plain one, five fields and one field, on a view that exists, and the lookup move the same four)', moves: moves('S.cmvf.plain', 'S.cmvf.one', 'G.field.create-lookup') },
   'updateViewSort': { when: 'always', moves: moves('G.sort.update-direction') },
+  'updateViewSort:relation-target': { when: 'the related field the sort goes by changes', moves: moves('N.sort.update-relation') },
   'createViewSort': { when: 'always', moves: moves('G.sort.create') },
   'destroyViewSort': { when: 'always', moves: moves('G.sort.destroy-two') },
   'updateViewFilter': { when: 'always', moves: moves('G.filter.update') },
+  'updateViewFilter:relation-target': { when: 'the related field the filter compares changes', moves: moves('N.flt.update-target') },
   'createViewFilter': { when: 'always', moves: moves('G.filter.create-date', 'G.dup.createViewFilter') },
   'destroyViewFilter': { when: 'always', moves: moves('G.filter.destroy') },
   'createViewFilterGroup': { when: 'always', moves: moves('G.group.create-child', 'G.dup.createViewFilterGroup') },

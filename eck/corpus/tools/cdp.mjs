@@ -10,6 +10,7 @@ import path from 'node:path';
 
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const ENTER = String.fromCharCode(13);
+const ANSWER_MS = 60000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) => {
@@ -19,7 +20,7 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
     `--window-size=${width},${height}`, '--lang=en-US', '--accept-lang=en-US', '--no-first-run', '--no-default-browser-check', 'about:blank',
   ], { stdio: 'ignore' });
   let target;
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
       target = list.find((t) => t.type === 'page');
@@ -31,15 +32,20 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const pending = new Map(); const events = [];
+  let crashed = false;
   ws.addEventListener('message', (m) => {
     const msg = JSON.parse(m.data);
+    if (msg.method === 'Inspector.targetCrashed') { crashed = true; for (const answer of pending.values()) answer({ error: 'the page crashed' }); pending.clear(); return; }
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } else events.push(msg);
   });
   const send = (method, params = {}) => new Promise((res, rej) => {
-    const i = ++id; pending.set(i, (m) => (m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result)));
+    if (crashed) { rej(new Error('the page crashed')); return; }
+    const i = ++id;
+    const late = setTimeout(() => { pending.delete(i); rej(new Error(`the browser did not answer ${method} in ${ANSWER_MS / 1000} s`)); }, ANSWER_MS);
+    pending.set(i, (m) => { clearTimeout(late); if (m.error) rej(new Error(JSON.stringify(m.error))); else res(m.result); });
     ws.send(JSON.stringify({ id: i, method, params }));
   });
-  await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
+  await send('Inspector.enable'); await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const evaluate = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });

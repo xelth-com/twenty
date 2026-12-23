@@ -1,11 +1,11 @@
 // WP-070 stage 3b item 2: what the browser run counts as a failed step. Kept apart from `groupby-browser.mjs` (which drives a real browser) so
 // that the rule is tested on made-up reports.
 //
-// The one exemption: a CHECK that needs a stored write (the write's answer, the figures after it, the stored stage, the second session's
-// view of the move: `needsWrite: true` on the check) does not fail its step - and only while the write the page sent was REFUSED BY NAME
-// (`UpdateOneOpportunity` answered `eck_unsupported`, outside group-by: the write path, WP-072). Every other check of the step - the card is
-// shown in its new column and is gone from the old one - must pass, whatever happened to the write; a step that threw is failed; a check
-// that needs a write fails when the write was answered in any other way (a wrong answer must never hide behind the exemption).
+// The one exemption: a CHECK that needs a stored write (the write's answer, the card in its new column - v2.74.0 puts it back when the write
+// is refused -, the figures after it, the stored stage, the second session's view of the move: `needsWrite: true` on the check) does not fail
+// its step - and only while the write the page sent was REFUSED BY NAME (`UpdateOneOpportunity` answered `eck_unsupported`, outside group-by:
+// the write path, WP-072). Every other check must pass, whatever happened to the write; a step that threw is failed; a check that needs a
+// write fails when the write was answered in any other way (a wrong answer must never hide behind the exemption).
 
 /** Whether a mutation line (`<op> <status> <outcome>`) is the refusal by name of the write of a dragged card. */
 export const isWriteRefusal = (line) => /^UpdateOneOpportunity 200 eck_unsupported/.test(String(line));

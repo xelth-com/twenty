@@ -49,7 +49,7 @@ for (const o of objects) {
   const index = allViews.find((v) => v.objectMetadataId === o.id && v.key === 'INDEX');
   meta.objects[o.id] = { nameSingular: o.nameSingular, labelIdentifierFieldMetadataId: o.labelIdentifierFieldMetadataId, indexViewId: index?.id ?? null };
   for (const f of o.fieldsList) {
-    meta.fields[f.id] = { objectMetadataId: o.id, name: f.name, type: f.type, universalIdentifier: f.universalIdentifier, options: (f.options ?? []).map((x) => x.value), relationType: f.relation?.type ?? null };
+    meta.fields[f.id] = { objectMetadataId: o.id, name: f.name, type: f.type, universalIdentifier: f.universalIdentifier, options: (f.options ?? []).map((x) => x.value), relationType: f.relation?.type ?? null, relationTargetObjectId: f.relation?.targetObjectMetadata?.id ?? null, isActive: f.isActive };
   }
 }
 // the workspace and the application of the rows the tool made
@@ -107,8 +107,8 @@ eventCases.forEach((c, i) => {
   events[c.case] = { label: marks[i].label, frames };
 });
 // the settle part (WP-064 stage 2b-3): the frames a second session received after each write, recorded with the write
-for (const c of all.filter((x) => x.part === 'settle' && isMutation(x.op))) {
-  const f = path.join(REC, 'settle', `${c.case}.frames.json`);
+for (const c of all.filter((x) => ['settle', 'frontend'].includes(x.part) && isMutation(x.op))) {
+  const f = path.join(REC, c.part, `${c.case}.frames.json`);
   if (fs.existsSync(f)) events[c.case] = { label: c.title, frames: readJson(f).frames };
 }
 // the second observation on the INDEX view (WP-064 stage 2b-3b, `index/I2.*`): the frames a second session received after each write

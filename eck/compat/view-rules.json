@@ -2069,14 +2069,20 @@
       "anyFieldFilterValue",
       "kanbanAggregateOperation",
       "kanbanAggregateOperationFieldMetadataId",
+      "kanbanColumnWidth",
       "key",
-      "mainGroupByFieldMetadataId"
+      "mainGroupByFieldMetadataId",
+      "presetFilter"
     ],
     "viewField": [
       "aggregateOperation",
+      "label",
+      "relationScope",
+      "relationTargetFieldMetadataId",
       "viewFieldGroupId"
     ],
     "viewSort": [
+      "relationTargetFieldMetadataId",
       "subFieldName"
     ],
     "viewFilter": [
@@ -2100,16 +2106,11 @@
     ],
     "viewField": [
       "conditionalAvailability",
-      "label",
       "relationScope"
     ],
-    "viewFilter": [
-      "relationTargetFieldMetadataId"
-    ],
+    "viewFilter": [],
     "viewFilterGroup": [],
-    "viewSort": [
-      "relationTargetFieldMetadataId"
-    ],
+    "viewSort": [],
     "viewGroup": []
   },
   "private_not_found_seen": [
@@ -2193,6 +2194,14 @@
         "IS_NOT",
         "IS_EMPTY",
         "IS_NOT_EMPTY"
+      ],
+      "NUMBER": [
+        "IS",
+        "IS_NOT",
+        "GREATER_THAN_OR_EQUAL",
+        "LESS_THAN_OR_EQUAL",
+        "IS_EMPTY",
+        "IS_NOT_EMPTY"
       ]
     },
     "default": {
@@ -2270,6 +2279,12 @@
         "refused": [
           "string"
         ]
+      },
+      "NUMBER/GREATER_THAN_OR_EQUAL": {
+        "accepted": [
+          "string"
+        ],
+        "refused": []
       }
     },
     "value_checks": {
@@ -2323,6 +2338,22 @@
         "viewField"
       ]
     },
+    "updateViewField:relation-target": {
+      "when": "the related field the column shows changes",
+      "moves": [
+        "fieldMetadata",
+        "viewField"
+      ]
+    },
+    "destroyViewField": {
+      "when": "always",
+      "moves": [
+        "fieldMetadata",
+        "view",
+        "viewField",
+        "viewFieldGroup"
+      ]
+    },
     "createManyViewFields": {
       "when": "always (observed live in stage 2b-3: a plain one, five fields and one field, on a view that exists, and the lookup move the same four)",
       "moves": [
@@ -2335,6 +2366,13 @@
     "updateViewSort": {
       "when": "always",
       "moves": [
+        "viewSort"
+      ]
+    },
+    "updateViewSort:relation-target": {
+      "when": "the related field the sort goes by changes",
+      "moves": [
+        "fieldMetadata",
         "viewSort"
       ]
     },
@@ -2357,6 +2395,13 @@
     "updateViewFilter": {
       "when": "always",
       "moves": [
+        "viewFilter"
+      ]
+    },
+    "updateViewFilter:relation-target": {
+      "when": "the related field the filter compares changes",
+      "moves": [
+        "fieldMetadata",
         "viewFilter"
       ]
     },
@@ -2778,6 +2823,63 @@
       "message": "A related record field can only be shown on a many-to-one relation field, or on a one-to-many relation field with a relation scope",
       "userFriendlyMessage": "Only a column linking to one record, or a filtered column of related records, can show a field of the related records"
     },
+    "view-field.label-too-long": {
+      "metadataName": "viewField",
+      "case": "N.field.label-long",
+      "code": "INVALID_VIEW_DATA",
+      "message": "A view field label cannot be longer than {max} characters",
+      "userFriendlyMessage": "This column name is too long",
+      "carriesValue": true
+    },
+    "view-field.label-deleted": {
+      "metadataName": "viewField",
+      "case": "N.field.destroy-first",
+      "code": "INVALID_VIEW_DATA",
+      "message": "Label identifier view field cannot be deleted",
+      "userFriendlyMessage": "Label identifier view field cannot be deleted"
+    },
+    "view-field.target-canonical": {
+      "metadataName": "viewField",
+      "case": "N.field.lookup-target-no-relation",
+      "code": "INVALID_VIEW_DATA",
+      "message": "Only non-canonical view fields can show a related record field",
+      "userFriendlyMessage": "Only added columns can show a field of the related record"
+    },
+    "view-field.target-other-object": {
+      "metadataName": "viewField",
+      "case": "N.field.lookup-target-other-object",
+      "code": "INVALID_VIEW_DATA",
+      "message": "The related record field must belong to the relation target object",
+      "userFriendlyMessage": "The field must belong to the related object"
+    },
+    "view-sort.target-other-object": {
+      "metadataName": "viewSort",
+      "case": "N.sort.target-other-object",
+      "code": "INVALID_VIEW_SORT_DATA",
+      "message": "The related record field must belong to the relation target object",
+      "userFriendlyMessage": "The field must belong to the related object"
+    },
+    "view-sort.target-not-many-to-one": {
+      "metadataName": "viewSort",
+      "case": "N.sort.target-no-relation",
+      "code": "INVALID_VIEW_SORT_DATA",
+      "message": "A sort can only use a related record field on a many-to-one relation field",
+      "userFriendlyMessage": "Only a field linking to one record can be sorted by a field of that record"
+    },
+    "view-filter.target-other-object": {
+      "metadataName": "viewFilter",
+      "case": "N.flt.target-other-object",
+      "code": "INVALID_VIEW_FILTER_DATA",
+      "message": "The related record field must belong to the relation target object",
+      "userFriendlyMessage": "The field must belong to the related object"
+    },
+    "view-filter.target-no-relation": {
+      "metadataName": "viewFilter",
+      "case": "N.flt.target-no-relation",
+      "code": "INVALID_VIEW_FILTER_DATA",
+      "message": "A filter can only use a related record field on a many-to-one or one-to-many relation field",
+      "userFriendlyMessage": "Only a relation field can be filtered by a field of the related records"
+    },
     "view-sort.exists": {
       "metadataName": "viewSort",
       "case": "M.probe.createViewSort.same-field-twice",
@@ -2834,7 +2936,8 @@
       "UpdateViewFilter": "Multiple validation errors occurred while updating view filter",
       "CreateViewFilterGroup": "Multiple validation errors occurred while creating view filter group",
       "UpdateViewFilterGroup": "Multiple validation errors occurred while updating view filter group",
-      "DestroyView": "Multiple validation errors occurred while destroying view"
+      "DestroyView": "Multiple validation errors occurred while destroying view",
+      "DestroyViewField": "Multiple validation errors occurred while deleting view field"
     },
     "flatEntityMinimalInformationKeys": {
       "view": [

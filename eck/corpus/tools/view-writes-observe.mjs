@@ -1360,6 +1360,114 @@ const partSettle = async () => {
   stream.close();
 };
 
+// ---- frontend (WP-071 stage 7): what the frontend of v2.74.0 sends and the plans above do not ---------------------------------------------------
+// `useCreateViewFromCurrentView`, `useSaveCurrentViewFields`, `mapViewSortToCreateViewSortMutationVariables`, `useSaveRecordSortsToViewSorts`,
+// `useDeleteRecordTableColumn`: the keys that are null, the label of a column, a sort by a field of a related record, a column destroyed. Each write
+// has its answer, the hashes that moved and the frames a second session received, as the settle part.
+/** The stream of a second session and `go`: one write, its checkpoint, and the frames that session received. */
+const frontendRun = async () => {
+  setPart('frontend');
+  await discover();
+  const A = 'admin';
+  const stream = await openStream('member');
+  await sleep(2500);
+  const framesSince = (n) => stream.frames.slice(n).filter((f) => f.event === 'next').map((f) => f.data?.data?.onEventSubscription?.metadataEvents ?? []).filter((e) => e.length);
+  const go = async (id, title, docName, variables, { full = false } = {}) => {
+    const n = stream.frames.length;
+    const x = await step(A, id, title, docName, variables, { full, tags: ['frontend'] });
+    await sleep(2200);
+    if (!x.err) saveJson(`frontend/${id}.frames.json`, { case: id, caller: 'member (Member, a second session)', note: 'the metadataEvents of every frame the second session received after this write (empty frames left out)', frames: framesSince(n) });
+    return x;
+  };
+  const viewInput = (id, tag, obj, type, extra = {}) => { viewNo += 1; return { input: { id, name: `${MARK}-${viewNo}-${tag}`, icon: 'IconTable', key: null, type, objectMetadataId: X.obj[obj].id, anyFieldFilterValue: '', presetFilter: null, isPrivate: false, ...extra } }; };
+  return { A, stream, go, viewInput };
+};
+const partFrontend = async () => {
+  const { A, stream, go, viewInput } = await frontendRun();
+  const fieldIn = (f, viewId, extra = {}) => ({ id: fresh(), fieldMetadataId: f.fieldMetadataId, position: f.position, isVisible: f.isVisible, isCanonical: f.isCanonical, size: f.size, aggregateOperation: f.aggregateOperation, viewFieldGroupId: f.viewFieldGroupId, relationTargetFieldMetadataId: null, relationScope: null, label: null, viewId, ...extra });
+  const [companyName, companyEmployees] = [F('company', 'name'), F('company', 'employees')];
+
+  const T = newViewId(A);
+  await go('N.tbl.createView', 'the picker makes a table: presetFilter null, no group-by', 'CreateView', viewInput(T, 'tbl', 'person', 'TABLE', { mainGroupByFieldMetadataId: null }), { full: true });
+  const src = sortedFields(X.src.person).slice(0, 5);
+  const made = arr((await go('N.tbl.createManyViewFields', 'the columns copied: relationTargetFieldMetadataId, relationScope and label null', 'CreateManyViewFields', { inputs: src.map((f) => fieldIn(f, T)) }, { full: true })).data);
+
+  const upd = (f, patch) => ({ input: { id: f.id, update: { aggregateOperation: f.aggregateOperation ?? null, isVisible: f.isVisible, position: f.position, size: f.size, ...patch } } });
+  const column = made[2] ?? made[0];
+  if (column) {
+    await go('N.field.label-set', 'a column gets a label of its own', 'UpdateViewField', upd(column, { label: 'Our label' }), { full: true });
+    await go('N.field.label-same', 'the same label again', 'UpdateViewField', upd(column, { label: 'Our label' }));
+    await go('N.field.label-spaces', 'a label with spaces around it', 'UpdateViewField', upd(column, { label: '  spaced  ' }));
+    await go('N.field.label-empty', 'an empty label', 'UpdateViewField', upd(column, { label: '' }));
+    await go('N.field.label-clear', 'the label taken away (null)', 'UpdateViewField', upd(column, { label: null }));
+    await go('N.field.label-long', 'a label of 300 characters', 'UpdateViewField', upd(column, { label: 'l'.repeat(300) }));
+  }
+  const look = arr((await go('N.field.create-lookup-label', 'a column with a field of the related record, labelled', 'CreateManyViewFields', { inputs: [{ id: fresh(), fieldMetadataId: F('person', 'company'), viewId: T, isVisible: true, isCanonical: false, size: 150, position: 20, relationTargetFieldMetadataId: companyName, relationScope: null, label: 'Firm' }] })).data)[0];
+  if (look) {
+    await go('N.field.lookup-target', 'the column shows another field of the related record', 'UpdateViewField', upd(look, { relationTargetFieldMetadataId: companyEmployees }), { full: true });
+    await go('N.field.lookup-target-other-object', 'a field of an object that is not the related one', 'UpdateViewField', upd(look, { relationTargetFieldMetadataId: F('opportunity', 'name') }));
+    await go('N.field.lookup-target-null', 'the column shows the related record itself', 'UpdateViewField', upd(look, { relationTargetFieldMetadataId: null }));
+    await go('N.field.destroy-lookup', 'the column deleted (useDeleteRecordTableColumn)', 'DestroyViewField', { input: { id: look.id } }, { full: true });
+  }
+  if (made[4]) {
+    await go('N.field.lookup-target-no-relation', 'a target on a column that is no relation', 'UpdateViewField', upd(made[4], { relationTargetFieldMetadataId: companyName }));
+    await go('N.field.destroy-plain', 'an ordinary column destroyed', 'DestroyViewField', { input: { id: made[4].id } });
+  }
+  if (made[0]) await go('N.field.destroy-first', 'the first column destroyed (the label field of the object, when the view has it there)', 'DestroyViewField', { input: { id: made[0].id } });
+
+  const sortIn = (field, extra = {}) => ({ input: { id: fresh(), fieldMetadataId: F('person', field), viewId: T, direction: 'ASC', subFieldName: null, relationTargetFieldMetadataId: null, ...extra } });
+  const s1 = await go('N.sort.create', 'a sort: relationTargetFieldMetadataId null', 'CreateViewSort', sortIn('jobTitle'), { full: true });
+  if (s1.data) await go('N.sort.update', 'its direction: relationTargetFieldMetadataId null', 'UpdateViewSort', { input: { id: s1.data.id, update: { direction: 'DESC', subFieldName: null, relationTargetFieldMetadataId: null } } });
+  const s2 = await go('N.sort.create-relation', 'a sort by a field of the related record', 'CreateViewSort', sortIn('company', { relationTargetFieldMetadataId: companyName }), { full: true });
+  if (s2.data) {
+    await go('N.sort.update-relation', 'by another field of the related record', 'UpdateViewSort', { input: { id: s2.data.id, update: { direction: 'DESC', subFieldName: null, relationTargetFieldMetadataId: companyEmployees } } });
+    await go('N.sort.destroy-relation', 'that sort removed', 'DestroyViewSort', { input: { id: s2.data.id } });
+  }
+  await go('N.sort.relation-without-target', 'a sort on a relation, no target', 'CreateViewSort', sortIn('company'));
+  await go('N.sort.target-other-object', 'a target of an object that is not the related one', 'CreateViewSort', sortIn('company', { relationTargetFieldMetadataId: F('opportunity', 'name') }));
+  await go('N.sort.target-no-relation', 'a target on a field that is no relation', 'CreateViewSort', sortIn('intro', { relationTargetFieldMetadataId: companyName }));
+  await go('N.filter.create-relation-target', 'a filter on a field of the related record', 'CreateViewFilter', { input: { id: fresh(), fieldMetadataId: F('person', 'company'), viewId: T, value: 'a', operand: 'CONTAINS', subFieldName: null, relationTargetFieldMetadataId: companyName } });
+
+  const Dup = newViewId(A);
+  await go('N.dup.createView', 'duplicate: the settings of the source copied, null where it has none', 'CreateView', viewInput(Dup, 'dup', 'person', 'TABLE', { kanbanAggregateOperation: null, kanbanAggregateOperationFieldMetadataId: null, kanbanColumnWidth: null, groupLoadLimit: 8, shouldDisplayGroupsAsTabs: false, mainGroupByFieldMetadataId: null }), { full: true });
+  await go('N.dup.preset-update', 'updateView with presetFilter null', 'UpdateView', { id: Dup, input: { presetFilter: null } });
+
+  const K = newViewId(A);
+  await go('N.kan.createView', 'the picker makes a board', 'CreateView', viewInput(K, 'kan', 'opportunity', 'KANBAN', { icon: 'IconLayoutKanban', mainGroupByFieldMetadataId: F('opportunity', 'stage') }), { full: true });
+  const K2 = newViewId(A);
+  await go('N.kan.duplicate', 'a board duplicated with its settings', 'CreateView', viewInput(K2, 'kan-dup', 'opportunity', 'KANBAN', { icon: 'IconLayoutKanban', kanbanAggregateOperation: 'SUM', kanbanAggregateOperationFieldMetadataId: F('opportunity', 'amount'), kanbanColumnWidth: 320, groupLoadLimit: 25, shouldDisplayGroupsAsTabs: true, mainGroupByFieldMetadataId: F('opportunity', 'stage') }), { full: true });
+  for (const [id, v] of [['N.kan.destroy-duplicate', K2], ['N.kan.destroy', K], ['N.dup.destroy', Dup], ['N.tbl.destroy', T]]) await go(id, 'the view destroyed', 'DestroyView', { id: v }, { full: id === 'N.tbl.destroy' });
+  await sleep(1500);
+  stream.close();
+};
+
+/** Filters as `useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters` writes them, with and without a field of the related record. */
+const partFrontendFilters = async () => {
+  const { A, stream, go, viewInput } = await frontendRun();
+  const [companyName, companyEmployees] = [F('company', 'name'), F('company', 'employees')];
+  const V = newViewId(A);
+  await go('N.flt.createView', 'a table for the filters', 'CreateView', viewInput(V, 'flt', 'person', 'TABLE', { mainGroupByFieldMetadataId: null }));
+  const filterIn = (field, operand, value, target = null) => ({ input: { id: fresh(), fieldMetadataId: F('person', field), viewId: V, value, operand, subFieldName: null, relationTargetFieldMetadataId: target } });
+  const filterUp = (f, operand, value, target = null) => ({ input: { id: f.id, update: { value, operand, positionInViewFilterGroup: null, viewFilterGroupId: null, subFieldName: null, relationTargetFieldMetadataId: target } } });
+  const plain = await go('N.flt.create', 'a filter: relationTargetFieldMetadataId null', 'CreateViewFilter', filterIn('jobTitle', 'CONTAINS', 'a'), { full: true });
+  if (plain.data) {
+    await go('N.flt.update', 'its value: every key the frontend sends', 'UpdateViewFilter', filterUp(plain.data, 'CONTAINS', 'b'));
+    await go('N.flt.update-same', 'the same again', 'UpdateViewFilter', filterUp(plain.data, 'CONTAINS', 'b'));
+  }
+  const rel = await go('N.flt.create-target-number', 'a filter on a number of the related record', 'CreateViewFilter', filterIn('company', 'GREATER_THAN_OR_EQUAL', '10', companyEmployees), { full: true });
+  if (rel.data) {
+    await go('N.flt.update-target-value', 'its value', 'UpdateViewFilter', filterUp(rel.data, 'GREATER_THAN_OR_EQUAL', '20', companyEmployees));
+    await go('N.flt.update-target', 'another field of the related record', 'UpdateViewFilter', filterUp(rel.data, 'CONTAINS', 'x', companyName));
+    await go('N.flt.destroy-target', 'that filter removed', 'DestroyViewFilter', { input: { id: rel.data.id } });
+  }
+  await go('N.flt.target-operand', 'an operand the related field does not take', 'CreateViewFilter', filterIn('company', 'CONTAINS', 'x', companyEmployees));
+  await go('N.flt.target-other-object', 'a target of an object that is not the related one', 'CreateViewFilter', filterIn('company', 'CONTAINS', 'x', F('opportunity', 'name')));
+  await go('N.flt.target-no-relation', 'a target on a field that is no relation', 'CreateViewFilter', filterIn('intro', 'CONTAINS', 'x', companyName));
+  await go('N.flt.destroy', 'the view destroyed', 'DestroyView', { id: V }, { full: true });
+  await sleep(1500);
+  stream.close();
+};
+
 // ---- index (WP-064 stage 2b-3, observed again in 2b-3b): the one sanctioned observation on an INDEX view ---------------------------------------------
 // The specification's paragraph (WP-064, stage 2b): on ONE view with key INDEX, each kind of updateView the frontend sends that the corpus does
 // not already show (rename, icon, compact, the board options that apply), each immediately written back to its recorded value; never
@@ -1477,9 +1585,9 @@ const partIndex = async () => {
   if (bad.length) throw new Error('a start-up read differs beyond updatedAt and hash tokens');
 };
 
-const PARTS = { settle: partSettle, index: partIndex, schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
-const WRITING = new Set(['settle', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
-const NEED = { settle: ['member', 'key'], index: ['key'], refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
+const PARTS = { frontend: partFrontend, 'frontend-filters': partFrontendFilters, settle: partSettle, index: partIndex, schema: partSchema, state: partState, cleanup: partCleanup, gestures: partGestures, mutations: partMutations, effects: partEffects, refine: partRefine, hashes: partHashes, events: partEvents, who: partWho, rest: partRest };
+const WRITING = new Set(['frontend', 'frontend-filters', 'settle', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest']);
+const NEED = { frontend: ['member', 'key'], 'frontend-filters': ['member', 'key'], settle: ['member', 'key'], index: ['key'], refine: ['key'], schema: ['key'], who: ['member', 'guest', 'demo', 'key'], events: ['member', 'demo'], cleanup: ['member', 'guest', 'demo', 'key'], rest: ['key'], state: ['key'], gestures: ['key'], mutations: ['key'], effects: ['key'], hashes: ['key'] };
 const ALL = ['schema', 'gestures', 'mutations', 'refine', 'effects', 'hashes', 'events', 'who', 'rest'];
 
 const main = async () => {

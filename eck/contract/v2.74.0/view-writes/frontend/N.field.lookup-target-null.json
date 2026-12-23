@@ -1,0 +1,54 @@
+{
+  "case": "N.field.lookup-target-null",
+  "caller": "admin (Admin)",
+  "title": "the column shows the related record itself",
+  "tags": [
+    "UpdateViewField",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateViewField",
+    "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) {\n  updateViewField(input: $input) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "21c2dbc4-3d6f-4893-8cf3-58f3bb7e38e9",
+        "update": {
+          "aggregateOperation": null,
+          "isVisible": true,
+          "position": 20,
+          "size": 150,
+          "relationTargetFieldMetadataId": null
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateViewField": {
+          "id": "21c2dbc4-3d6f-4893-8cf3-58f3bb7e38e9",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+          "isVisible": true,
+          "isCanonical": false,
+          "label": "Firm",
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "position": 20,
+          "size": 150,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "createdAt": "2026-12-23T14:46:10.148Z",
+          "updatedAt": "2026-12-23T14:46:45.605Z",
+          "__typename": "ViewField"
+        }
+      }
+    }
+  }
+}

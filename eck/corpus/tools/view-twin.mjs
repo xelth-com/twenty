@@ -339,7 +339,7 @@ const main = async () => {
   const byCase = new Map(TABLE.cases.map((c) => [c.case, c]));
   const order = [];
   const partItems = (part) => (CHAINS[part] ? CHAINS[part].map((i) => (i.write ? { c: byCase.get(i.write), part } : { checkpoint: i, part })) : TABLE.cases.filter((x) => x.file.startsWith(`${part}/`)).map((c) => ({ c, part })));
-  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'who']) order.push(...partItems(part));
+  for (const part of ['gestures', 'mutations', 'effects', 'hashes', 'events', 'frontend', 'who']) order.push(...partItems(part));
   // the corpus sessions last: the stock frontend's own mutations of the views it found (the default ones, which the tool never touches), so
   // they meet the state they read whatever the tool left, and the baselines of the checkpoints are the tool's own
   for (const c of TABLE.cases.filter((x) => x.file.startsWith('corpus/'))) order.push({ c, part: 'corpus' });

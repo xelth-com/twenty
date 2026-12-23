@@ -1,0 +1,60 @@
+{
+  "case": "N.field.create-lookup-label",
+  "caller": "admin (Admin)",
+  "title": "a column with a field of the related record, labelled",
+  "tags": [
+    "CreateManyViewFields",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateManyViewFields",
+    "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) {\n  createManyViewFields(inputs: $inputs) {\n    ...ViewFieldFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "inputs": [
+        {
+          "id": "21c2dbc4-3d6f-4893-8cf3-58f3bb7e38e9",
+          "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+          "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+          "isVisible": true,
+          "isCanonical": false,
+          "size": 150,
+          "position": 20,
+          "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "relationScope": null,
+          "label": "Firm"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createManyViewFields": [
+          {
+            "id": "21c2dbc4-3d6f-4893-8cf3-58f3bb7e38e9",
+            "fieldMetadataId": "d9cadeb9-6356-455d-ba0d-cc9c4f1d5d31",
+            "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+            "isVisible": true,
+            "isCanonical": false,
+            "label": "Firm",
+            "relationTargetFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+            "relationScope": null,
+            "position": 20,
+            "size": 150,
+            "aggregateOperation": null,
+            "viewFieldGroupId": null,
+            "conditionalAvailability": null,
+            "isActive": true,
+            "createdAt": "2026-12-23T14:46:10.148Z",
+            "updatedAt": "2026-12-23T14:46:10.148Z",
+            "__typename": "ViewField"
+          }
+        ]
+      }
+    }
+  }
+}

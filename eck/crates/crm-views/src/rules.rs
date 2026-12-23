@@ -210,9 +210,13 @@ impl Rules {
                 if first_friendly.is_none() {
                     first_friendly = friendly.clone();
                 }
-                inner.push(
-                    json!({"code": code, "message": message, "userFriendlyMessage": friendly}),
-                );
+                let mut item =
+                    json!({"code": code, "message": message, "userFriendlyMessage": friendly});
+                if i.get("carriesValue").and_then(Value::as_bool) == Some(true) {
+                    let value = params.iter().find(|(k, _)| *k == "value");
+                    item["value"] = json!(value.map(|(_, v)| v));
+                }
+                inner.push(item);
             }
             let mut fmi = Map::new();
             let keys = self
@@ -232,6 +236,10 @@ impl Rules {
             let item = if e.private {
                 json!({"type": e.verb, "metadataName": e.metadata_name, "errors": inner,
                     "flatEntityMinimalInformation": e.identifiers})
+            } else if e.verb == "delete" {
+                // the one refused delete that is recorded has no status (N.field.destroy-first)
+                json!({"errors": inner, "flatEntityMinimalInformation": Value::Object(fmi),
+                    "metadataName": e.metadata_name, "type": e.verb})
             } else {
                 json!({"status": "fail", "errors": inner, "flatEntityMinimalInformation": Value::Object(fmi),
                     "metadataName": e.metadata_name, "type": e.verb})

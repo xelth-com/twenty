@@ -1,0 +1,44 @@
+{
+  "case": "N.sort.create",
+  "caller": "admin (Admin)",
+  "title": "a sort: relationTargetFieldMetadataId null",
+  "tags": [
+    "CreateViewSort",
+    "frontend"
+  ],
+  "frontendDocument": true,
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateViewSort",
+    "query": "mutation CreateViewSort($input: CreateViewSortInput!) {\n  createViewSort(input: $input) {\n    ...ViewSortFragment\n    __typename\n  }\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "input": {
+        "id": "41bbbdab-ba21-4f78-af3f-dafc2640c65a",
+        "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+        "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+        "direction": "ASC",
+        "subFieldName": null,
+        "relationTargetFieldMetadataId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createViewSort": {
+          "id": "41bbbdab-ba21-4f78-af3f-dafc2640c65a",
+          "fieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+          "direction": "ASC",
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "viewId": "e6ce2dc8-5abc-4f8d-8bb1-6378a93cdb2e",
+          "createdAt": "2026-12-23T14:47:21.487Z",
+          "updatedAt": "2026-12-23T14:47:21.487Z",
+          "__typename": "ViewSort"
+        }
+      }
+    }
+  }
+}
