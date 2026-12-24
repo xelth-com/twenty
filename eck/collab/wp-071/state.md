@@ -115,6 +115,43 @@ MiniMax held for the claim that the engine of the round is the one of the branch
 
 **Found while measuring F18-1**: an `attachment` of a message has the same rule, no member may write it, and the API does not tell its `targetMessage`. The engine cannot know, so the importer refuses a store with an attachment that
 names no record (`target-not-told`). The seed has none.
+(**Wrong**, see round 4: the API does tell `targetMessage`, the guard caught nothing and is gone.)
 
 The round after these fixes: `docs/notes/v2.74.0-oracles.md` (commit `fc39f841ec`), 0 different. 45 more permission cases are refused by name than before, all writes of `callRecording`.
 One lane failed at first: a script took exit files of the round before for its own and killed its gateway. The script is fixed, the oracle was run again on the same binary.
+
+## Acceptance round 4 on v2.74.0 (2026-12-24, MiniMax alone: HOLD; reply `handoffs/21`)
+
+MiniMax held for F21-1. Each point was checked first; the first one turned out worse than it was told.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| An attachment that hangs on a message and on another record passes the import guard, and a member may then write it | F21-1 | **true, and the guard was void.** My claim of round 3 was wrong: the metadata API does tell `targetMessage`. It is a branch of a morph relation, which the page's `fieldsList` leaves out and `fields` has, so I looked in the wrong list. The guard is removed. The rule of `attachment` names its field again (`contract/v2.74.0/permissions/row-rule-fields.json`, recorded from the API), and a member's write of a record under a row rule is decided by the record: a row whose field is set is refused by name, the others go by the role; the key is not held to the rule, as on the reference. A write that sets the field itself stays refused by name for everybody |
+| Every write of `callRecording` is refused by name, also of a recording on no event, which was measured | F21-2 | **adopted**, by the same check: the role decides for a recording on no event. The 45 cases lost in round 3 are served again |
+| The manifest names basenames; the replay report of the state row is nowhere | F21-3 | **adopted**: `round-manifest.mjs --place` writes the path of each report in the repository and fails for one that is not tracked; the state row's report is `contract/v2.74.0/round/replay-report.json`; `tests.txt` carries the exits of clippy and fmt. The twin of the row rules is a report of the manifest too |
+| The second replay is not named in the table | noted in the reply | **adopted**: `state-replay-migrated.txt` is named in the row of the migrated store, with the reference it asked (3460, which has no edits) |
+
+Measured for it on the disposable stack (3540): `channel-visibility/writes-by-level.json` now asks the creates too (600 requests: nobody, the key neither, may create a recording on an event or an attachment on a message), and
+`corpus/round/row-rule.sh` asks 100 writes of records under the two rules of ours and of the reference: 61 equal, 39 by name, 0 different (`v2.74.0-permissions.md`). No member write of an attachment of a message and a task is done, here as there.
+
+**What the first round after these fixes found** (`8fe61627fc`), both before anything was pushed:
+
+1. My fix refused every member write of an attachment by name: the gateway's own stored `fieldsList` lacks the morph branch too, so the rule found no field. `served-cases` caught it (24 cases lost without a reason). `Intrinsics::with_fields` now resolves the
+   field of a rule from the definitions (`731d1250d1`).
+2. The browser run failed: a table view made in one session opened blank in the other. It is a race of the page of v2.74.0, which reads all views again when a view arrives by event and puts the answer over its columns; an answer made before the columns
+   and given after their events wipes them. The reference is exposed too (a clone: none of 6 turns undisturbed, 2 of 3 with that answer held for 3 s); its frames leave 0.1 to 0.3 s after the commit, ours left at once, and ours was blank in 3 turns of 17.
+   Two changes in the gateway (`b5ce0749bf`, `6b7b432b4e`): a state read overtaken by a view write is made again (after four in a row, the fifth with the view writes held back), and the frames of a view write leave 150 ms after its commit, in order. The change is
+   release-neutral in code; only the page of v2.74.0 needs it, so it lands with this branch. A reader with no context (an Opus worker) reviewed the first version and found six points, all adopted with a test each: the answer was copied after the look, frames
+   queued before a cut survived it, a dropped state counted as not newer, a reread skipped the stale refusal, and two tests could pass with the feature broken. The browser tool fails a blank table again and `view-browser --loop 20` is a lane of the round (`view-race`).
+
+**The round on `6b7b432b4e`** (binary `b977adc110c14f4e…`, sources `d391bf0f…`; `full-check.sh` and `round.sh` side by side, 2026-12-24 11:23 to 13:33 UTC; `docs/notes/v2.74.0-oracles.md`, `contract/v2.74.0/round.json` with the place of every report), 0 different anywhere:
+
+- 2,073 tests, 0 failed; clippy and fmt clean. State 92 of 92. Record reads 430 equal, 194 by name of 624. Writes 1,206 equal, 195 by name of 1,401. Group-by 555 and 258 of 813. Recorded view writes 428, 113 by name, 78 not compared of 619.
+  Live view twin, sign-in and the migrated store as in round 3.
+- Permission cases of the gateway: 2,529 equal, 1,513 by name, 126 not compared of 4,168. Against round 3 that is 50 more equal: the writes of a recording are answered again. The rule over its 5,558 cases: 0 different, 163 unsettled (214). Store-call net: 0 wrong of 4,503.
+- The two row rules, ours against the disposable stack: 100 writes, 61 equal, 39 by name, 0 different. Every member write of an attachment that hangs on a message and a task is refused by name (the reference refuses the four single writes and its update-many changes no row).
+- Served on v2.59.3: 144 lost (189 in round 3), each with a reason, none without.
+- Browser: first boot, 12 gestures, 7 steps, and the view made in one session and opened in the other 20 times: no table blank (3 of 17 before the two changes, on the same kind of build).
+- `refusals.sh` beside the round: the five stores the migration must refuse are refused, nothing left behind (not in the manifest).
+
+Not measured, and said in the notes: the many-forms of the parts of an event or a message on a channel.
