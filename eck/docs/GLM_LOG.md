@@ -9,7 +9,7 @@ directory (commit 9fab1ad1eb). The brief, the check script and the allowlist
 all define `eck/` as the tracked location, so commit bd5afca8ef restored the
 tree from c80317ba23 (byte-identical to `.eck/`, verified) and allow-listed
 the `.gitignore` ignore line the tooling appends. All work happens under
-`eck/`; `.eck/` (tool metadata) is left untouched.
+`eck/`; `.eck/` (tool metadata, since renamed `.c3/`) is left untouched.
 
 ## Q-001 port_errors
 status: done
