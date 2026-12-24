@@ -75,6 +75,14 @@ function commonCollections(slot, a, b, minSlot) {
   };
   return { a: cut(a, names[1]), b: cut(b, names[0]), listed: { onlyBefore: names[0].filter((n) => !names[1].includes(n)), onlyAfter: names[1].filter((n) => !names[0].includes(n)) } };
 }
+// The collections whose token changed since `last`, which keeps every token seen. A name the reference lists for the first time was not
+// written: its cache holds more now. It is named (`appeared`); one that comes back with another token has moved.
+function movedSince(last, now, cachedList) {
+  const appeared = cachedList ? Object.keys(now).filter((k) => !(k in last)).sort() : [];
+  const gone = cachedList ? [] : Object.keys(last).filter((k) => !(k in now));
+  const moved = [...Object.keys(now).filter((k) => last[k] !== now[k] && !appeared.includes(k)), ...gone].sort();
+  return { moved, appeared, last: cachedList ? { ...last, ...now } : now };
+}
 function finalGate(a, b, minSlot, cachedList = false) {
   const rows = [];
   for (const slot of Object.keys(b)) {
@@ -111,6 +119,17 @@ if (SELF_CHECK) {
     const ok = r.expected === want;
     if (!ok) wrong += 1;
     console.log(`${ok ? 'ok   ' : 'WRONG'} ${what}: expected=${r.expected}`);
+  }
+  for (const [what, last, now, cachedList, want] of [
+    ['a name the reference lists for the first time', { view: 'h1' }, { view: 'h2', webhook: 'h3' }, true, 'view'],
+    ['the same on our side', { view: 'h1' }, { view: 'h2', webhook: 'h3' }, false, 'view,webhook'],
+    ['a name the reference stops listing', { view: 'h1', webhook: 'h3' }, { view: 'h1' }, true, ''],
+    ['the same on our side', { view: 'h1', webhook: 'h3' }, { view: 'h1' }, false, 'webhook'],
+    ['a name the reference lists again with another token', movedSince({ view: 'h1', webhook: 'h3' }, { view: 'h1' }, true).last, { view: 'h1', webhook: 'h4' }, true, 'webhook'],
+  ]) {
+    const got = movedSince(last, now, cachedList).moved.join();
+    if (got !== want) wrong += 1;
+    console.log(`${got === want ? 'ok   ' : 'WRONG'} moved, ${what}: [${got}]`);
   }
   process.exit(wrong ? 1 : 0);
 }
@@ -462,8 +481,7 @@ const dual = async (id, title, docName, given, { full = false, read = false } = 
   if (wrote || full) {
     if (full) {
       const sr = await slotsOf(SIDES.ref, 'admin'); const so = await slotsOf(SIDES.ours, 'admin');
-      const moved = (side, s) => { const h = hashesOf(s[MINMETA.slot].body); const keys = new Set([...Object.keys(lastHashes[side]), ...Object.keys(h)]); const m = [...keys].filter((k) => lastHashes[side][k] !== h[k]).sort(); lastHashes[side] = h; return m; };
-      const mr = moved('ref', sr); const mo = moved('ours', so);
+      const mr = movedOn('ref', sr, step); const mo = movedOn('ours', so, step);
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.full.notCompared += 1; nc('19 reads', id, 'the state differs after a write ours refused by name'); } else {
         const bad = [];
@@ -477,8 +495,7 @@ const dual = async (id, title, docName, given, { full = false, read = false } = 
     } else {
       const rd = [MINMETA, ALLVIEWS];
       const sr = await slotsOf(SIDES.ref, 'admin', rd); const so = await slotsOf(SIDES.ours, 'admin', rd);
-      const moved = (side, s) => { const h = hashesOf(s[MINMETA.slot].body); const keys = new Set([...Object.keys(lastHashes[side]), ...Object.keys(h)]); const m = [...keys].filter((k) => lastHashes[side][k] !== h[k]).sort(); lastHashes[side] = h; return m; };
-      const mr = moved('ref', sr); const mo = moved('ours', so);
+      const mr = movedOn('ref', sr, step); const mo = movedOn('ours', so, step);
       checkHashes(c, id, step, mr, mo);
       if (window_) { c.reads.notCompared += 1; nc('FindAllViews / FindMinimalMetadata', id, 'the state differs after a write ours refused by name'); step.reads = 'not compared'; } else {
         const bad = [];
@@ -491,6 +508,12 @@ const dual = async (id, title, docName, given, { full = false, read = false } = 
   }
   ALL_STEPS.push(step);
   return { r, data: rootOf(r), err: r.body?.errors?.[0] ?? null };
+};
+const movedOn = (side, s, step) => {
+  const { moved, appeared, last: seen } = movedSince(lastHashes[side], hashesOf(s[MINMETA.slot].body), side === 'ref');
+  lastHashes[side] = seen;
+  if (appeared.length) step.hashesAppeared = appeared;
+  return moved;
 };
 const checkHashes = (c, id, step, mr, mo) => {
   if (window_) { step.hashes = 'not compared'; nc('hashes', id, 'the state differs after a write ours refused by name'); return; }
