@@ -31,6 +31,19 @@ export const refusalsOf = (rows) => {
   for (const r of rows) if (r.kind === 'refused-by-name') { const key = `${r.caller} ${r.name}: ${r.why}`; refusals.set(key, (refusals.get(key) ?? 0) + 1); }
   return refusals;
 };
+const requestsOf = (rows) => {
+  const all = new Map();
+  for (const r of rows) { const key = `${r.caller} ${r.name}`; all.set(key, (all.get(key) ?? 0) + 1); }
+  return all;
+};
+/** The refusals only the new release gives, and those that take a larger share of an operation's requests than before. */
+export const moreRefused = (before, after) => {
+  const [old, now, oldAll, nowAll] = [refusalsOf(before), refusalsOf(after), requestsOf(before), requestsOf(after)];
+  return [...now].map(([key, requests]) => {
+    const operation = key.slice(0, key.indexOf(':'));
+    return { key, requests, of: nowAll.get(operation), before: old.get(key) ?? 0, beforeOf: oldAll.get(operation) ?? 0 };
+  }).filter((r) => !r.before || r.requests / r.of > r.before / r.beforeOf);
+};
 const unsupported = (body) => body?.errors?.[0]?.extensions?.code === 'eck_unsupported';
 export const READERS = {
   'group-by': (file) => { const { results, equal } = read(file); return numbered(results ? results.map((r) => [r.case, r.outcome === 'equal']) : equal.map((id) => [id, true])); },
@@ -67,9 +80,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const c of unexplained) console.log(`  LOST ${c.id}`);
   for (const c of dropped) console.log(`  NOT ASKED ${c.id}`);
   if (opt('kind') === 'records') {
-    const [before, after] = [opt('old'), opt('new')].map((file) => refusalsOf(read(file).results));
-    result.newRefusals = [...after].filter(([key]) => !before.has(key)).map(([key, requests]) => ({ key, requests }));
-    for (const r of result.newRefusals) console.log(`  REFUSED ONLY NOW (${r.requests}) ${r.key}`);
+    result.newRefusals = moreRefused(read(opt('old')).results, read(opt('new')).results);
+    for (const r of result.newRefusals) console.log(`  REFUSED ${r.before ? 'MORE' : 'ONLY NOW'} (${r.requests} of ${r.of}, before ${r.before} of ${r.beforeOf}) ${r.key}`);
   }
   if (opt('report')) fs.writeFileSync(opt('report'), `${JSON.stringify(result, null, 1)}\n`);
   process.exit(unexplained.length || dropped.length ? 1 : 0);

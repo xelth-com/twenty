@@ -1366,6 +1366,58 @@ async fn a_type_the_upgrade_reshapes_with_native_rows_and_none_in_the_seed_refus
     }
 }
 
+/// The members of the seed: `u1`, and `u2`, which the upgraded seed lacks. A pet may name its owner.
+async fn world_with_a_deleted_member(owner_in_the_seeds: Option<u128>) -> World {
+    let (mut seed, mut upgraded) = (seed_side(), upgraded_side());
+    for side in [&mut seed, &mut upgraded] {
+        side.objects.extend([MEMBER, PET]);
+        side.records.push((MEMBER, 1, json!({"userId": "u1"})));
+        let owner = owner_in_the_seeds.map(object_id);
+        side.records
+            .push((PET, 1, json!({"name": "seed", "ownerId": owner})));
+    }
+    seed.records.push((MEMBER, 2, json!({"userId": "u2"})));
+    let w = world_with(seed, upgraded).await;
+    let path = w.upgraded.join("definitions.json");
+    let mut document: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    document["fields"].as_array_mut().unwrap().push(json!({
+        "id": "fld-owner", "objectMetadataId": object_id(PET), "name": "owner", "type": "RELATION",
+        "settings": {"relationType": "MANY_TO_ONE", "joinColumnName": "ownerId"},
+    }));
+    std::fs::write(&path, document.to_string()).unwrap();
+    w
+}
+
+async fn a_row_that_names_one_the_upgraded_seed_lacks_refuses_the_store() {
+    let hidden = world_with_a_deleted_member(Some(2)).await;
+    let message = refusal(hidden.migrate().await);
+    assert!(
+        message.starts_with("rows-hidden") && message.contains("ownerId"),
+        "{message}"
+    );
+    assert!(!hidden.out.exists());
+
+    for (owner, refused) in [(2, true), (1, false)] {
+        let w = world_with_a_deleted_member(None).await;
+        let create = Change::Create {
+            key: key(PET, 7),
+            data: map(json!({"name": "native", "ownerId": object_id(owner)})),
+        };
+        w.write("USER", vec![create]).await;
+        let outcome = w.migrate().await;
+        if refused {
+            let message = refusal(outcome);
+            assert!(
+                message.starts_with("native-record-names-deleted-row"),
+                "{message}"
+            );
+            assert!(!w.out.exists());
+        } else {
+            outcome.unwrap();
+        }
+    }
+}
+
 async fn a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store() {
     for (change, expect) in [
         (
@@ -1500,6 +1552,7 @@ tests!(
     a_store_an_engine_holds_is_refused_by_name_before_anything_is_copied,
     a_type_with_native_rows_and_none_in_the_seed_is_carried_and_named_as_unproven,
     a_type_the_upgrade_reshapes_with_native_rows_and_none_in_the_seed_refuses_the_store,
+    a_row_that_names_one_the_upgraded_seed_lacks_refuses_the_store,
     a_native_change_on_a_type_an_upgrade_command_reads_refuses_the_store,
     a_report_that_cannot_be_written_stops_the_run_before_it_starts_and_never_fails_a_finished_one,
 );

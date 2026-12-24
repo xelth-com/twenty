@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareServed, refusalsOf, servedShares } from './served-cases.mjs';
+import { compareServed, moreRefused, refusalsOf, servedShares } from './served-cases.mjs';
 
 const before = new Map([['a', true], ['b', true], ['c', false], ['d', true], ['e', false]]);
 
@@ -24,4 +24,11 @@ test('an operation counts as served in full and in part', () => {
 test('one more refused request of an operation shows by its reason', () => {
   const row = (why, kind = 'refused-by-name') => ({ caller: 'demo', name: 'A', kind, why });
   assert.deepEqual([...refusalsOf([row('x'), row('x'), row('y'), row('z', 'equal')])], [['demo A: x', 2], ['demo A: y', 1]]);
+});
+
+test('a refusal that existed before is listed when it takes a larger share', () => {
+  const rows = (refused, all) => Array.from({ length: all }, (_, i) => ({ caller: 'demo', name: 'A', kind: i < refused ? 'refused-by-name' : 'equal', why: 'x' }));
+  assert.deepEqual(moreRefused(rows(1, 4), rows(1, 2)), [{ key: 'demo A: x', requests: 1, of: 2, before: 1, beforeOf: 4 }]);
+  assert.deepEqual(moreRefused(rows(2, 4), rows(1, 2)), []);
+  assert.deepEqual(moreRefused(rows(0, 4), rows(1, 4)).length, 1);
 });

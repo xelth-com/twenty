@@ -78,6 +78,66 @@ fn first_live_change(
         .map(|id| format!("the row {id} was destroyed"))
 }
 
+/// A row and the record one of its columns names.
+struct Pointer {
+    object: String,
+    row: String,
+    column: String,
+    target: String,
+}
+
+fn pointers_of(
+    object: &str,
+    rows: &BTreeMap<String, RecordRow>,
+    columns: Option<&BTreeSet<String>>,
+) -> Vec<Pointer> {
+    let mut found = Vec::new();
+    for (row_id, row) in rows {
+        for column in columns.into_iter().flatten() {
+            if let Some(target) = row.data.get(column).and_then(|value| value.as_str()) {
+                found.push(Pointer {
+                    object: object.to_owned(),
+                    row: row_id.clone(),
+                    column: column.clone(),
+                    target: target.to_owned(),
+                });
+            }
+        }
+    }
+    found
+}
+
+/// The reference's foreign keys let no row name a record that is gone. So a row the upgraded seed lacks and still names was not shown to
+/// the importing key, and a native row that names a row the upgrade deleted is one the upgrade would have changed.
+fn check_deleted(
+    deleted: &BTreeMap<String, String>,
+    upgraded: &[Pointer],
+    carried: &[Pointer],
+) -> Result<(), Refusal> {
+    let names_deleted = |pointers: &[Pointer]| {
+        pointers.iter().find_map(|p| {
+            let target = deleted.get(&p.target)?;
+            Some(format!(
+                "{} of the {} {} names the {target} {}",
+                p.column, p.object, p.row, p.target
+            ))
+        })
+    };
+    if let Some(found) = names_deleted(upgraded) {
+        return Err(Refusal::new(
+            "rows-hidden",
+            format!("{found}, which the upgraded seed does not hold: the importing key was not shown every row"),
+        ));
+    }
+    if let Some(found) = names_deleted(carried) {
+        return Err(Refusal::new(
+            "native-record-names-deleted-row",
+            format!("{found}, which the upgrade deleted"),
+        ));
+    }
+    Ok(())
+}
+
 pub async fn plan_records(
     live: &Input,
     seed: &Input,
@@ -112,6 +172,8 @@ pub async fn plan_records(
     let mut objects: BTreeMap<String, String> = seed_definitions.objects.clone();
     objects.extend(upgraded_definitions.objects.clone());
     let mut plan = RecordsPlan::default();
+    let mut deleted: BTreeMap<String, String> = BTreeMap::new();
+    let (mut upgraded_pointers, mut carried_pointers) = (Vec::new(), Vec::new());
     for (id, name) in &objects {
         let table = record_table(id)?;
         let in_seed = seed_definitions.objects.contains_key(id);
@@ -181,7 +243,16 @@ pub async fn plan_records(
             }
             continue;
         }
+        let columns = upgraded_definitions.pointers.get(id);
+        upgraded_pointers.extend(pointers_of(name, &upgraded_rows, columns));
+        deleted.extend(
+            seed_rows
+                .keys()
+                .filter(|row_id| !upgraded_rows.contains_key(*row_id))
+                .map(|row_id| (row_id.clone(), name.clone())),
+        );
         if !touched {
+            carried_pointers.extend(pointers_of(name, &live_rows, columns));
             let rows_after = live_rows.len() as u64;
             if seed_rows.is_empty() && rows_after > 0 {
                 if seed_definitions.stored.get(id) != upgraded_definitions.stored.get(id) {
@@ -237,5 +308,6 @@ pub async fn plan_records(
             rows_after: upgraded_rows.len() as u64,
         });
     }
+    check_deleted(&deleted, &upgraded_pointers, &carried_pointers)?;
     Ok(plan)
 }

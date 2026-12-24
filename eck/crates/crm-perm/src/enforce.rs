@@ -1067,13 +1067,12 @@ pub fn enforce_as(
 
     // clause 9: the objects the write points at
     let mut unreadable_target: Option<&ObjectUse> = None;
-    if !(root_refused && kind == TableKind::Update) {
-        for o in &access.pointed_at {
-            match check_target(computed, table, caller, o) {
-                Target::Readable => {}
-                Target::Unreadable => unreadable_target = Some(o),
-                Target::Unsettled(why) => return Decision::Unsupported(why),
-            }
+    for o in &access.pointed_at {
+        match check_target(computed, table, caller, o) {
+            Target::Readable => {}
+            Target::Unreadable if root_refused && kind == TableKind::Update => {}
+            Target::Unreadable => unreadable_target = Some(o),
+            Target::Unsettled(why) => return Decision::Unsupported(why),
         }
     }
     if let Some(target) = unreadable_target {

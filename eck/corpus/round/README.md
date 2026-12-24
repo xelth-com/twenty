@@ -1,0 +1,12 @@
+# The round: every oracle on one build
+
+The scripts that ran the table of `docs/notes/v2.74.0-oracles.md` on the server, as they ran. They expect the layout of that machine: `~/eck-build` with
+`sync-src/eck` (the sources), `sync-target` (the build), `stores/`, `capture/`, `logs/` and `private/` (passwords and keys, never here), and the reference
+stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgraded).
+
+- `full-check.sh`: tests, clippy, fmt.
+- `round.sh <commit>`: builds, hashes the sources and the binary, imports the clone afresh (`implive.sh`), then runs three lanes.
+- `round-finish.sh`: which cases are served, and `round.json` (`corpus/tools/round-manifest.mjs`).
+- `refusals.sh`: five stores the migration must refuse.
+
+`sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.

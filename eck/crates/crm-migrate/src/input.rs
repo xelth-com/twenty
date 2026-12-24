@@ -120,6 +120,8 @@ pub struct Definitions {
     pub composites: BTreeMap<String, Vec<(String, String)>>,
     /// The fields a row of an object stores, by object id: id, name and type.
     pub stored: BTreeMap<String, BTreeSet<(String, String, String)>>,
+    /// The columns of an object that name a record, by object id.
+    pub pointers: BTreeMap<String, BTreeSet<String>>,
     pub workspace: String,
 }
 
@@ -142,6 +144,7 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
     let mut fields = BTreeSet::new();
     let mut composites: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     let mut stored: BTreeMap<String, BTreeSet<(String, String, String)>> = BTreeMap::new();
+    let mut pointers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for field in list("fields")? {
         let id = field
             .get("id")
@@ -158,6 +161,12 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
                     text("name").to_owned(),
                     text("type").to_owned(),
                 ));
+        }
+        if let Some(column) = field["settings"]["joinColumnName"].as_str() {
+            pointers
+                .entry(text("objectMetadataId").to_owned())
+                .or_default()
+                .insert(column.to_owned());
         }
         if new_part_of(text("type")).is_some() {
             composites
@@ -176,6 +185,7 @@ pub fn definitions_of(document: &Value) -> Result<Definitions> {
         fields,
         composites,
         stored,
+        pointers,
         workspace,
     })
 }

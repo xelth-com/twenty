@@ -14,7 +14,7 @@ use crm_core::metadata::{
 use crm_import::api::{ApiError, Endpoint, HttpApi, RetryPolicy, Secret, TwentyApi};
 use crm_import::empty_text::TextLeaf;
 use crm_import::fetch::fetch_definitions;
-use crm_import::hidden::{hidden_rows, refuse_hidden_rows};
+use crm_import::hidden::{hidden_rows, refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
 use crm_import::import::{ImportContext, Outcome, Rejects};
 use crm_import::mark::{describe_mark, write_mark, WITHHELD_MARKER};
 use crm_import::verify::Findings;
@@ -955,6 +955,44 @@ async fn a_row_that_names_one_the_key_was_not_shown_refuses_the_import() {
         .unwrap_err()
         .to_string();
     assert!(refusal.starts_with("rows-hidden"), "{refusal}");
+    // a row that names nothing: an attachment may belong to a message without the API saying so
+    let mut attachment = objects[0].clone();
+    attachment.fields.retain(|f| f.name != "company");
+    refuse_hidden_rows(&store, &[&attachment], &[])
+        .await
+        .unwrap();
+    attachment.name_singular = "attachment".into();
+    let refusal = refuse_hidden_rows(&store, &[&attachment], &[])
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(refusal.starts_with("target-not-told: 3 "), "{refusal}");
+    // a mark keeps the objects of an earlier run, so a later run of another object is checked against them too
+    let id = workspace.workspace_id();
+    let secret = workspace.object_by_id(SECRET.parse().unwrap()).unwrap();
+    let mut pointing = objects[0].clone();
+    for field in pointing.fields.iter_mut().filter(|f| f.name == "company") {
+        field
+            .relation
+            .as_mut()
+            .expect("a relation")
+            .target_object_id = Some(secret.id);
+    }
+    refuse_hidden_rows_of_the_mark(&store, &workspace, &[&pointing], None)
+        .await
+        .unwrap();
+    let at = "2026-12-24T10:00:00.000000Z";
+    write_mark(&store, id, "http://x", at, &[secret], true, None)
+        .await
+        .unwrap();
+    let refusal = refuse_hidden_rows_of_the_mark(&store, &workspace, &[&pointing], None)
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(
+        refusal.contains("of secret named by note.companyId"),
+        "{refusal}"
+    );
     // rows that depend on who asks, and a target that was not imported, prove nothing
     assert!(hidden_rows(&store, &[&note], &[note.id])
         .await

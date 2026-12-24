@@ -7,7 +7,7 @@ use std::time::Duration;
 use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
-use crm_import::hidden::refuse_hidden_rows;
+use crm_import::hidden::{refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
 use crm_import::identity::{
     identity_import_exit_code, identity_report, identity_verify_exit_code, identity_verify_report,
     import_identity, verify_identity,
@@ -236,7 +236,8 @@ async fn run(config: Config) -> Result<i32> {
         let code = verify_exit_code(&results);
         if code == 0 {
             let clean = verified_objects(&objects, &results);
-            refuse_hidden_rows(&store, &clean, viewer_scoped.as_deref().unwrap_or(&[])).await?;
+            refuse_hidden_rows_of_the_mark(&store, &workspace, &clean, viewer_scoped.as_deref())
+                .await?;
             let mark = write_mark(
                 &store,
                 workspace.workspace_id(),
@@ -264,7 +265,8 @@ async fn run(config: Config) -> Result<i32> {
         let code = import_exit_code(&reports);
         if code == 0 {
             let copied = imported_objects(&objects, &reports);
-            refuse_hidden_rows(&store, &copied, viewer_scoped.as_deref().unwrap_or(&[])).await?;
+            refuse_hidden_rows_of_the_mark(&store, &workspace, &copied, viewer_scoped.as_deref())
+                .await?;
             let mark = write_mark(
                 &store,
                 workspace.workspace_id(),

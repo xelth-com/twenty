@@ -4,7 +4,8 @@
 //!
 //! (a) every table touched by an answered request belongs to an object of that request's access (the engine's own event writes
 //!     happen inside `Store::apply` and are not tables of a change: the one exception);
-//! (b) a request that was refused, matched nothing or was unsupported touched no table at all.
+//! (b) a request that was refused, matched nothing or was unsupported touched no table at all. A create refused for the record it
+//!     points at is the exception: it reads its own table (positions, taken ids) first, so (a) covers it.
 //!
 //! The access is the one the executor built from the compiled form and handed back in `Executed::accesses`: the same value the rule
 //! decided on. Needs a copy of the store of an import (`ECK_WP067_NET_STORE`: a directory holding `store/` and `definitions.json`; the
