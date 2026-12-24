@@ -96,3 +96,25 @@ The round after these fixes: `docs/notes/v2.74.0-oracles.md` (commit `a3356e2093
 
 **Left open: F09-3.** Permissions are compared per caller and channel-dependent fields are refused by name, but the K5 rows of an upgrade (98 content items, 132 view rows, 14 roots) are counted and not paired.
 MiniMax called it open, Fable did not check it.
+
+## Acceptance round 3 on v2.74.0 (2026-12-24, panel 4b3211e6: MiniMax HOLD, Fable ACCEPT; replies `handoffs/18`, `19`)
+
+MiniMax held for the claim that the engine of the round is the one of the branch (RC1: `git diff a3356e2093 3bde197f2b -- eck/crates eck/compat` was empty) and for F18-1. Each point was checked in the code or on a stack first.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| Writes of the parts of an event by a role with the right, by what the caller sees of the channel | F18-1, F19-2 | **measured, 576 requests** (`channel-visibility/writes-by-level.json`). Participants and targets: the role decides, as the engine did. `callRecording` of an event: no member may create, delete, restore or destroy it and an update needs the whole event; the engine would have done all of it. Every write of it is refused by name now |
+| A row that names a row the upgrade deleted | F19-3 | **adopted**: `native-record-names-deleted-row`. Of the options and nullability of stored fields, one option goes on this hop, on a type that is an input |
+| The hidden-row check looks at one run, the mark covers several | F19-1 | **adopted**: a run is checked with the objects of the mark it extends, and `crm-migrate` checks the upgraded seed itself (`rows-hidden`) |
+| An update the role refuses skips the objects it points at | F18-4 | **adopted**: an unsettled target is a refusal by name; the recorded answer of a refused update stays |
+| `--mark-only` | F18-5 | **kept, stated**: it replaces the mark and checks the objects it is given; 48 objects of the real store, nothing refused |
+| The replay with exit 1; the summary of doc 21; the baseline of `connect` | F18-2, F19-5, F18-3, F19-8, F18-6 | **adopted**: the round compares that replay with the committed one, the texts are corrected |
+| The browser is not in the manifest; the manifest does not prove its build | F19-4, F19-6 | **adopted**: three browser reports in the round; `sources_sha256`, which anybody can make from the commit; the scripts are in `corpus/round` |
+| A refusal whose share rose is not listed | F19-7 | **adopted** in `served-cases.mjs`; a listed refusal still needs no reason |
+| Clause (b) of the store-call net says more than it checks | F19-9 | **adopted**: the header names the exception |
+
+**Found while measuring F18-1**: an `attachment` of a message has the same rule, no member may write it, and the API does not tell its `targetMessage`. The engine cannot know, so the importer refuses a store with an attachment that
+names no record (`target-not-told`). The seed has none.
+
+The round after these fixes: `docs/notes/v2.74.0-oracles.md` (commit `fc39f841ec`), 0 different. 45 more permission cases are refused by name than before, all writes of `callRecording`.
+One lane failed at first: a script took exit files of the round before for its own and killed its gateway. The script is fixed, the oracle was run again on the same binary.
