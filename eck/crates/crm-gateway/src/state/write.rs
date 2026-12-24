@@ -17,6 +17,7 @@
 //! * A store write that fails leaves the in-memory state as it was and sends no frame.
 
 use std::collections::{BTreeSet, HashMap};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -159,7 +160,7 @@ impl StateServing {
 
     /// The write, attempt by attempt. Each attempt takes the lock, then computes **who asks** (the caller's permissions are
     /// those of this moment, never of an earlier attempt: WP-064 stage 3, part E), reads the state and applies the rule; the
-    /// commit, the swap and the frames run in a task of their own that holds the lock to its end, so a client that goes away
+    /// commit, the swap and the queueing of the frames run in a task of their own that holds the lock to its end, so a client that goes away
     /// after the commit does not leave it unannounced, and before it leaves nothing behind.
     async fn run_view_write(
         self: &Arc<Self>,
@@ -310,6 +311,7 @@ impl StateServing {
                         // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
                         // read loads it from the store) and every stream of the workspace is closed (its client reads again)
                         *this.loaded.write().await = None;
+                        this.cuts.fetch_add(1, Ordering::SeqCst);
                         if let Some(s) = this.streams.get() {
                             s.close_workspace(&workspace);
                         }
@@ -373,7 +375,8 @@ impl StateServing {
         }
     }
 
-    /// The write's frames, in order, to every open stream of the workspace.
+    /// The write's frames, in order, to every open stream of the workspace, [`FRAME_DELAY`](super::FRAME_DELAY) after the
+    /// commit. One task hands them over: the frames of two writes keep the order of the writes.
     fn publish(&self, workspace: &str, effects: &Effects) {
         let Some(streams) = self.streams.get() else {
             return;
@@ -383,13 +386,32 @@ impl StateServing {
             .iter()
             .map(|events| Value::Array(events.iter().map(|e| e.to_value()).collect()))
             .collect();
-        let sent = streams.publish(workspace, &frames);
-        info!(
-            frames = frames.len(),
-            delivered = sent.delivered,
-            closed = sent.closed,
-            "the frames of a view write published"
-        );
+        let queue = self.frames.get_or_init(|| {
+            let (queue, mut queued) = tokio::sync::mpsc::unbounded_channel::<super::DueFrames>();
+            let (streams, cuts) = (streams.clone(), self.cuts.clone());
+            tokio::spawn(async move {
+                while let Some(next) = queued.recv().await {
+                    tokio::time::sleep_until(next.due).await;
+                    if next.cut != cuts.load(Ordering::SeqCst) {
+                        continue;
+                    }
+                    let sent = streams.publish(&next.workspace, &next.frames);
+                    info!(
+                        frames = next.frames.len(),
+                        delivered = sent.delivered,
+                        closed = sent.closed,
+                        "the frames of a view write published"
+                    );
+                }
+            });
+            queue
+        });
+        let _ = queue.send(super::DueFrames {
+            due: tokio::time::Instant::now() + super::FRAME_DELAY,
+            cut: self.cuts.load(Ordering::SeqCst),
+            workspace: workspace.to_owned(),
+            frames,
+        });
     }
 
     /// The selection of a field of type `ty` (`sels`, its selection sets) as GraphQL validation sees it: a composite type has a

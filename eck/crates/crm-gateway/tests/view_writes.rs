@@ -16,7 +16,9 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use crm_gateway::config::Unserved;
-use crm_gateway::state::{AfterProjection, Callers, StateServing, StateVerdict, ViewCaller};
+use crm_gateway::state::{
+    Callers, ReadHook, ReadStage, StateServing, StateVerdict, ViewCaller, FRAME_DELAY,
+};
 use crm_gateway::stream::{frame_text, Caps, Streams};
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::State;
@@ -306,7 +308,7 @@ async fn silent(
     body: &mut (impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin),
 ) -> bool {
     use futures_util::StreamExt;
-    tokio::time::timeout(Duration::from_millis(150), body.next())
+    tokio::time::timeout(FRAME_DELAY + Duration::from_millis(150), body.next())
         .await
         .is_err()
 }
@@ -1010,9 +1012,54 @@ fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
     });
 }
 
-/// A read whose answer was made before a view write committed is made again on the newer state: the frames of the write are
-/// out by then, and the page of v2.74.0 puts an answer over what the frames gave it. Overtaken every time, the read answers
-/// after three more tries with what it has.
+/// A rename by `serving`, as a session with the right.
+async fn renamed(serving: &Arc<StateServing>, name: &str) {
+    let who = caller(&["VIEWS"]);
+    let (status, body) = reply(serving.handle(&rename(name), None, Some(&who)).await);
+    assert_eq!(status, 200, "{body}");
+}
+
+/// What a state read does at `stage` (tests only).
+fn at_stage<F>(stage: ReadStage, what: impl Fn() -> F + Send + Sync + 'static) -> ReadHook
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    Arc::new(move |now| {
+        let then = (now == stage).then(&what);
+        Box::pin(async move {
+            if let Some(then) = then {
+                then.await;
+            }
+        })
+    })
+}
+
+/// The frames of two view writes reach a stream in the order of the writes.
+#[test]
+fn the_frames_of_two_writes_keep_the_order_of_the_writes() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let mut tokens = Vec::new();
+        for name in ["One", "Two"] {
+            renamed(&rig.serving, name).await;
+            let (_, rows) = read_state(rig.store.as_ref()).await.unwrap();
+            tokens.push(rows.hashes[0].1.clone());
+        }
+        assert_ne!(tokens[0], tokens[1]);
+        for token in &tokens {
+            assert_eq!(
+                next_events(&mut a).await[0]["updatedCollectionHash"],
+                *token
+            );
+        }
+    });
+}
+
+/// A read whose answer was made before a view write committed is made again on the newer state: the page of v2.74.0 puts
+/// an answer over what the frames of the write gave it.
 #[test]
 fn a_read_overtaken_by_a_view_write_answers_the_newer_state() {
     run(async {
@@ -1020,43 +1067,120 @@ fn a_read_overtaken_by_a_view_write_answers_the_newer_state() {
         let mut a = open_stream(&rig, "s-a");
         chunk(&mut a).await.unwrap();
         chunk(&mut a).await.unwrap();
-        // after an answer is made and before it is given, a rename: `limit` of them in all
-        let renames = Arc::new(AtomicUsize::new(0));
-        let overtaken = |limit: usize| -> AfterProjection {
-            let (serving, renames) = (rig.serving.clone(), renames.clone());
-            Arc::new(move || {
-                let (serving, renames) = (serving.clone(), renames.clone());
-                Box::pin(async move {
-                    if renames.load(Ordering::SeqCst) >= limit {
-                        return;
+        let (serving, once) = (rig.serving.clone(), Arc::new(AtomicUsize::new(0)));
+        rig.serving
+            .set_read_hook(Some(at_stage(ReadStage::Made, move || {
+                let (serving, once) = (serving.clone(), once.clone());
+                async move {
+                    if once.fetch_add(1, Ordering::SeqCst) == 0 {
+                        renamed(&serving, "Renamed").await;
                     }
-                    let n = renames.fetch_add(1, Ordering::SeqCst) + 1;
-                    let who = caller(&["VIEWS"]);
-                    let (status, body) = reply(
-                        serving
-                            .handle(&rename(&format!("Renamed {n}")), None, Some(&who))
-                            .await,
-                    );
-                    assert_eq!(status, 200, "{body}");
-                })
-            })
-        };
-        rig.serving.set_after_projection(Some(overtaken(1)));
+                }
+            })));
         assert_eq!(
             names(&rig).await,
-            json!([{"id": V1, "name": "Renamed 1"}]),
+            json!([{"id": V1, "name": "Renamed"}]),
             "the answer made from the state before the rename is not given"
         );
+        rig.serving.set_read_hook(None);
         let events = next_events(&mut a).await;
         assert_eq!(events[0]["type"], "UPDATED");
         assert_eq!(events[0]["recordId"], V1);
-        // overtaken every time: one answer and three more are made, and the fourth is given though a rename followed it
-        rig.serving
-            .set_after_projection(Some(overtaken(usize::MAX)));
+    });
+}
+
+/// A read overtaken every time makes its answer four times and drops it; the fifth is made with the view writes held back:
+/// a write sent meanwhile waits for it, and the answer is the newest state.
+#[test]
+fn a_read_overtaken_every_time_is_made_with_the_view_writes_held_back() {
+    run(async {
+        let rig = rig().await;
+        let renames = Arc::new(AtomicUsize::new(0));
+        let waited = Arc::new(Mutex::new(None));
+        let (serving, counted, late) = (rig.serving.clone(), renames.clone(), waited.clone());
+        rig.serving.set_read_hook(Some(Arc::new(move |stage| {
+            let (serving, counted, late) = (serving.clone(), counted.clone(), late.clone());
+            Box::pin(async move {
+                match stage {
+                    ReadStage::Made => {
+                        let n = counted.fetch_add(1, Ordering::SeqCst) + 1;
+                        renamed(&serving, &format!("Renamed {n}")).await;
+                    }
+                    ReadStage::HeldBack => {
+                        let write = tokio::spawn(async move { renamed(&serving, "Late").await });
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+                        *late.lock().unwrap() = Some((write.is_finished(), write));
+                    }
+                    ReadStage::Looked => panic!("overtaken every time, and yet nothing newer"),
+                }
+            })
+        })));
         assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Renamed 4"}]));
-        assert_eq!(renames.load(Ordering::SeqCst), 5);
-        rig.serving.set_after_projection(None);
-        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Renamed 5"}]));
+        assert_eq!(renames.load(Ordering::SeqCst), 4);
+        rig.serving.set_read_hook(None);
+        let (done_while_held, write) = waited.lock().unwrap().take().unwrap();
+        assert!(
+            !done_while_held,
+            "a view write went through while the answer was made"
+        );
+        write.await.unwrap();
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Late"}]));
+    });
+}
+
+/// A write committed after a read looked for a newer state: the answer, made before it, is out before its frames, which
+/// leave `FRAME_DELAY` after the commit. The page then has the frames last.
+#[test]
+fn the_frames_of_a_write_leave_after_an_answer_made_just_before_it() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        let serving = rig.serving.clone();
+        rig.serving
+            .set_read_hook(Some(at_stage(ReadStage::Looked, move || {
+                let serving = serving.clone();
+                async move { renamed(&serving, "After the look").await }
+            })));
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "All things"}]));
+        rig.serving.set_read_hook(None);
+        use futures_util::StreamExt;
+        assert!(
+            tokio::time::timeout(Duration::from_millis(1), a.next())
+                .await
+                .is_err(),
+            "the frame of the write was out before the answer"
+        );
+        assert_eq!(next_events(&mut a).await[0]["type"], "UPDATED");
+        assert_eq!(
+            names(&rig).await,
+            json!([{"id": V1, "name": "After the look"}])
+        );
+    });
+}
+
+/// Frames of a write still on their way when the streams are closed for a write of unknown outcome are not sent: a client
+/// that connects again has read the state, and they are older than it.
+#[test]
+fn frames_on_their_way_are_dropped_when_the_streams_are_closed() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        renamed(&rig.serving, "Sent").await;
+        *rig.store.unknown.lock().unwrap() = true;
+        let who = caller(&["VIEWS"]);
+        assert!(matches!(
+            rig.serving.handle(&rename("Maybe"), None, Some(&who)).await,
+            StateVerdict::Refused(_)
+        ));
+        assert_eq!(rig.streams.open_count(), 0);
+        let mut again = open_stream(&rig, "s-b");
+        chunk(&mut again).await.unwrap();
+        chunk(&mut again).await.unwrap();
+        assert!(silent(&mut again).await, "a frame of before the cut");
     });
 }
 

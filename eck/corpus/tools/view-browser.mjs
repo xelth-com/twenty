@@ -15,7 +15,7 @@
 // `--loop <n>`: only the third gesture, n times: session 1 makes a table view, session 2 opens it and must show its columns within 10 seconds.
 // The page of v2.74.0 reads all views again when a view arrives by event and puts the answer over its columns: an answer made before the columns
 // and given after their events leaves the table blank until a reload. The reference is exposed to it too (`--loop 3 --hold 3000` against a clone:
-// `--hold <ms>` gives the page each of those answers that much later); our gateway makes such an answer again (`StateServing::route`).
+// `--hold <ms>` gives the page each of those answers that much later); our gateway makes such an answer again and sends frames after it (`FRAME_DELAY`).
 // The report (`view-browser.json`: no screenshots, no secrets) goes to --out; screenshots of every step go to --shots (default <out>/shots).
 import fs from 'node:fs';
 import path from 'node:path';
