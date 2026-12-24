@@ -619,14 +619,9 @@ impl Startup {
             }
         }
         let feature_flags = flag_map(workspace.get("featureFlags"));
-        let computed = compute(
-            &self.intrinsics,
-            &role,
-            &objects,
-            &catalogue,
-            &feature_flags,
-        )
-        .map_err(|r| format!("GetCurrentUser is refused for this caller: {r}"))?;
+        let intrinsics = native.permission_table().unwrap_or(&self.intrinsics);
+        let computed = compute(intrinsics, &role, &objects, &catalogue, &feature_flags)
+            .map_err(|r| format!("GetCurrentUser is refused for this caller: {r}"))?;
         // what this server does not serve is answered off (WP-067 decision 6): named differences, data of the permission table
         self.intrinsics
             .not_served()

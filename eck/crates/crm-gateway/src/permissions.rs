@@ -35,7 +35,9 @@ pub struct Permissions {
 impl Permissions {
     /// The table the crate is built with and the identifiers of the definitions' objects.
     pub fn new(definitions: &Value) -> Result<Permissions, String> {
-        let intrinsics = Intrinsics::builtin().map_err(|e| e.to_string())?;
+        let intrinsics = Intrinsics::builtin()
+            .map_err(|e| e.to_string())?
+            .with_fields(definitions);
         let mut universal = HashMap::new();
         for object in definitions["objects"].as_array().into_iter().flatten() {
             let (Some(id), Some(uid)) = (

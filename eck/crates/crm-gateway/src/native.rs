@@ -349,6 +349,11 @@ impl Native {
     }
 
     /// The permission table from parts (tests; `open` sets it from the definitions).
+    /// The permission table with this store's fields.
+    pub fn permission_table(&self) -> Option<&crm_perm::Intrinsics> {
+        self.permissions.as_deref().map(|p| &p.intrinsics)
+    }
+
     pub fn set_permissions(&mut self, permissions: Permissions) {
         self.permissions = Some(Arc::new(permissions));
     }

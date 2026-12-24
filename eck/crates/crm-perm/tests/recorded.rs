@@ -127,8 +127,16 @@ fn role(f: &Fixtures, label: &str) -> RoleDef {
 }
 
 fn run(f: &Fixtures, role: &RoleDef) -> Result<Computed, Refusal> {
+    let rule_fields: Value = serde_json::from_str(
+        &std::fs::read_to_string(eck("contract/v2.74.0/permissions/row-rule-fields.json"))
+            .expect("the fields"),
+    )
+    .expect("json");
     compute(
-        &Intrinsics::builtin().expect("table").as_recorded(),
+        &Intrinsics::builtin()
+            .expect("table")
+            .with_fields(&rule_fields)
+            .as_recorded(),
         role,
         &f.objects,
         &f.catalogue,
@@ -266,10 +274,9 @@ fn the_five_recorded_answers_are_reproduced_exactly() {
                     ] {
                         assert_eq!(recorded[key], value, "{caller}: {uid} {key}");
                     }
-                    if let Some(field) = &rule.empty_field {
-                        assert_eq!(recorded["predicates"][0]["fieldMetadataId"], field.as_str());
-                        assert_eq!(recorded["predicates"][0]["operand"], "IS_EMPTY");
-                    }
+                    let field = rule.empty_field.as_ref().expect("the field of the rule");
+                    assert_eq!(recorded["predicates"][0]["fieldMetadataId"], field.as_str());
+                    assert_eq!(recorded["predicates"][0]["operand"], "IS_EMPTY");
                 }
             }
         }

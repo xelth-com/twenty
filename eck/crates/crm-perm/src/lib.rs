@@ -162,6 +162,8 @@ pub struct Intrinsics {
     refused_when_on: Vec<String>,
     enforcement: Enforcement,
     not_served: NotServed,
+    /// See `with_fields`.
+    fields: BTreeMap<String, String>,
 }
 
 impl Intrinsics {
@@ -293,7 +295,19 @@ impl Intrinsics {
             refused_when_on,
             enforcement,
             not_served,
+            fields: BTreeMap::new(),
         })
+    }
+
+    /// The definitions' fields, by `universalIdentifier`: the stored `fieldsList` leaves out the branches of a morph relation, and
+    /// the rule of an attachment names one (`targetMessage`).
+    pub fn with_fields(mut self, definitions: &Value) -> Intrinsics {
+        for f in definitions["fields"].as_array().into_iter().flatten() {
+            if let (Some(uid), Some(id)) = (f["universalIdentifier"].as_str(), f["id"].as_str()) {
+                self.fields.insert(uid.to_owned(), id.to_owned());
+            }
+        }
+        self
     }
 
     /// What this server does not serve and answers off (WP-067 decision 6).
@@ -907,6 +921,7 @@ pub fn compute(
                     .iter()
                     .find(|f| &f.universal_identifier == uid)
                     .map(|f| f.id.clone())
+                    .or_else(|| intrinsics.fields.get(uid).cloned())
             }),
         });
         let uneditable_rule = match entry {

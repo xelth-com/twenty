@@ -10,5 +10,7 @@ stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgra
   The scripts that wait for exit files remove those of an older round first. A report older than the start of the round fails the manifest.
   In the checkout, once the reports are taken in and staged, `round-manifest.mjs --place` writes where each one is and fails for one that is not tracked.
 - `refusals.sh`: five stores the migration must refuse.
+- `row-rule.sh`: writes of records that hang on an event or a message, ours over an import of the disposable stack (3540) against that stack.
+  It opens the hidden channels there first: an import refuses a reference that hides rows from the key.
 
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.
