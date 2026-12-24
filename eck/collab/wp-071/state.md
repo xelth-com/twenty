@@ -72,3 +72,27 @@ Grok failed (balance). Both reviewers: HOLD, no redesign. Each point was checked
 | 78 cases not compared, no list | F13-5 | **adopted**: listed, one reason |
 
 The 46 framing findings have their statuses now.
+
+## Acceptance round 2 on v2.74.0 (2026-12-23, panel 4cd1c5d1: MiniMax, Fable; replies `handoffs/15`, `16`)
+
+Both HOLD, no redesign. Each point was checked in the code or on a stack first.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| The store-call net never ran on v2.74.0 and passed silently without its store | F16-1, F02-3 | **adopted**: ported, part of the round; without the store it is `ignored`, asked for without one it fails |
+| A read of `message` and `calendarEvent` rests on a precondition nothing enforces | F15-1, F16-3, F04-3, F09-3 | **adopted, and worse than told**: measured with `SUBJECT`, `METADATA` and `NONE`, and with rules half made by a worker short of memory: the key is given 0 of 600 messages and no error. The import now refuses to mark a store when a shown row names one that was not (`rows-hidden`) |
+| Live view twin exits 1 | F15-2, F16-2 | **adopted**: run on a store imported from the clone it is compared with |
+| `connect` / `disconnect` refused | F15-3 | **nothing lost**: v2.59.3 refused them by name too; the module header said otherwise and is corrected |
+| `UPGRADE_INPUTS` is kept by hand | F15-4, F16-4 | **adopted**: every command of the hop was read (`docs/upstream/21`). The eight names were right; four types written only where a row holds a certain value are added, and a type without a seed row whose stored fields the upgrade changes is refused (`native-record-on-reshaped-type`) |
+| Reports name no build | F15-5, F16-5 | **adopted**: `round-manifest.mjs`, written by the script that runs the round |
+| Tools default to v2.59.3; a partial run of the permission twin passes | F16-6 | **adopted**: the default is `REFERENCE_VERSION`; a case not asked fails the run |
+| Served cases compared by operation | F16-7 | **adopted**: refusals only the new release gives are listed; a case not asked needs a reason |
+| Two refusals beyond the recorded combination | F16-8 | **measured**: the reference gives a missing target the answer of an existing one; ours does now for a create, an update stays by name |
+
+**Found while measuring F16-8**: Guest may change a `calendarEventParticipant` and a `calendarEventTarget` whose event hangs on a calendar channel Guest sees. Our engine answered "Record is not editable",
+which is recorded only for rows on no channel. Now refused by name for these two and `callRecording`.
+
+The round after these fixes: `docs/notes/v2.74.0-oracles.md` (commit `a3356e2093`). The live twin showed one more fault of its tool: a collection the reference listed for the first time was taken for a moved one. Fixed in the tool.
+
+**Left open: F09-3.** Permissions are compared per caller and channel-dependent fields are refused by name, but the K5 rows of an upgrade (98 content items, 132 view rows, 14 roots) are counted and not paired.
+MiniMax called it open, Fable did not check it.
