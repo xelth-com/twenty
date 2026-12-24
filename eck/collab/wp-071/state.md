@@ -155,3 +155,23 @@ Measured for it on the disposable stack (3540): `channel-visibility/writes-by-le
 - `refusals.sh` beside the round: the five stores the migration must refuse are refused, nothing left behind (not in the manifest).
 
 Not measured, and said in the notes: the many-forms of the parts of an event or a message on a channel.
+
+## Acceptance round 5 on v2.74.0 (2026-12-24, MiniMax alone: ACCEPT; reply `handoffs/23`)
+
+MiniMax accepted: F21-1 to F21-3 closed, no blocker. Three points, each checked against the code, each true.
+
+| Point | Raised by | Decision |
+|---|---|---|
+| "No answer is older than a view write committed before it was ready" says more than the code: the look compares the state in memory, which a write swaps after its commit in the store | F23-1 | **true, reworded** (`v2.74.0-browser.md`): no answer is older than a view write that was in place when the read looked, and the delay of the frames is counted from the swap. What the page needs holds: the frames are queued after the swap, so an answer whose look saw none is ready before that write's 150 ms begin. No engine change |
+| A read overtaken four times in a row waits for the lock of the view writes, which a write holds through its store write | F23-2 | **written down, not changed**: one write bounds the wait and both sides take the locks in the same order. A timed fallback would bring the blank table back in that very case. To look at again with WP-073 |
+| The reason of the lost case `S.callRecording.write.update.guest` names the channel rule, where the twin shows "Record is not editable" for a recording on no event | F23-3 | **true, amended**: the case has a reason of its own; `served-cases` made again: 144 lost, none without a reason, only that reason changed |
+
+Its requested checks. RC1, run here: `git diff 6b7b432b4e HEAD -- eck/crates eck/compat` is empty and the hash of the sources made from the commit is the manifest's. RC2 and RC3 are conceded by reading the code; no test was added. RC4: read, amended.
+RC5 (delete-many, restore-many and destroy-many of a hung record, asked of the reference) was not run: any write that reaches a hung row is refused by name here, so it bears on how much is refused, not on a wrong answer (`v2.74.0-permissions.md` says so).
+
+Its unproven list names two gateway processes on one store. A store is held by one engine (its lock, which `crm-migrate` also refuses by name), so there is one process.
+
+Found while checking, raised by nobody: `sources_sha256` covers `crates`, `compat` and the two Cargo files, but the build also embeds files of `contract/` (`js-golden`, and of the release `client-config.json`, `schema/metadata.json` and
+`schema/full-selection`). None of them changed since `6b7b432b4e` (`git diff` over those paths is empty). The recipe of the hash takes them in at the next round.
+
+**Decision**: accepted. `eck-sync/v2.74.0` goes into `eck` by fast-forward, the demonstration moves to v2.74.0, and the v2.59.3 reference stays until the first clean week. Open as before: WP-072, WP-073, F09-3.
