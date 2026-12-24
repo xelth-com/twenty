@@ -74,6 +74,14 @@ struct Loaded {
     state: Arc<State>,
 }
 
+/// How often a state read overtaken by a view write is made again; then it answers what it has.
+const MAX_REREADS: usize = 3;
+
+/// Tests only (`test-hooks`): what a state read awaits between making its answer and looking for a newer state.
+#[cfg(feature = "test-hooks")]
+pub type AfterProjection =
+    Arc<dyn Fn() -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>> + Send + Sync>;
+
 /// The stored state as `current_marked` gives it.
 pub(crate) struct Current {
     pub state: Arc<State>,
@@ -95,6 +103,8 @@ pub struct StateServing {
     /// The event streams of the signed-in sessions, once the start-up layer has made them (`attach_streams`): the frames
     /// of a committed write go to every stream of the workspace.
     streams: OnceLock<Arc<Streams>>,
+    #[cfg(feature = "test-hooks")]
+    after_projection: std::sync::Mutex<Option<AfterProjection>>,
 }
 
 impl StateServing {
@@ -114,6 +124,8 @@ impl StateServing {
             loaded: RwLock::new(None),
             writing: Arc::new(Mutex::new(())),
             streams: OnceLock::new(),
+            #[cfg(feature = "test-hooks")]
+            after_projection: std::sync::Mutex::new(None),
         };
         let Some(mark) = read_state_mark(serving.store.as_ref())
             .await
@@ -184,6 +196,33 @@ impl StateServing {
     /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
     pub fn attach_streams(&self, streams: Arc<Streams>) {
         let _ = self.streams.set(streams);
+    }
+
+    /// Tests only: see [`AfterProjection`].
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn set_after_projection(&self, hook: Option<AfterProjection>) {
+        *self.after_projection.lock().unwrap() = hook;
+    }
+
+    #[cfg(feature = "test-hooks")]
+    async fn after_projection(&self) {
+        let hook = self.after_projection.lock().unwrap().clone();
+        if let Some(hook) = hook {
+            hook().await;
+        }
+    }
+
+    /// The state in memory, when it is no longer the one `read` holds: a view write has swapped it, and its frames follow.
+    async fn newer_than(&self, read: &Current) -> Option<Current> {
+        let loaded = self.loaded.read().await;
+        let l = loaded.as_ref()?;
+        (l.generation != read.generation || l.revision != read.revision).then(|| Current {
+            state: l.state.clone(),
+            generation: l.generation.clone(),
+            revision: l.revision,
+            stale: None,
+        })
     }
 
     /// The stored state (loaded again when an import or a write of another process replaced it) and the stale flag.
@@ -462,22 +501,40 @@ impl StateServing {
                     ));
                 }
                 let started = std::time::Instant::now();
-                let (state, stale) = match self.current().await {
-                    Ok(s) => s,
+                let mut current = match self.current_marked().await {
+                    Ok(c) => c,
                     Err(e) => {
                         return self.unserved_verdict(format!(
                             "the stored workspace state cannot be read: {e}"
                         ))
                     }
                 };
-                if let Some(s) = stale {
+                if let Some(s) = &current.stale {
                     return self.unserved_verdict(format!(
                         "the stored workspace state is stale since {}: {}",
                         s.at, s.reason
                     ));
                 }
-                let reader = Reader::new(&self.schema, &self.config, &state);
-                match reader.read(query, operation_name, &variables) {
+                // A view write that commits while the answer is made sends its frames first, and the page of v2.74.0 puts
+                // an answer over what frames gave it (`docs/notes/v2.74.0-browser.md`): the answer is made again.
+                let mut rereads = 0;
+                let outcome = loop {
+                    let outcome = Reader::new(&self.schema, &self.config, &current.state).read(
+                        query,
+                        operation_name,
+                        &variables,
+                    );
+                    #[cfg(feature = "test-hooks")]
+                    self.after_projection().await;
+                    match self.newer_than(&current).await {
+                        Some(newer) if rereads < MAX_REREADS => {
+                            current = newer;
+                            rereads += 1;
+                        }
+                        _ => break outcome,
+                    }
+                };
+                match outcome {
                     Ok(Outcome::Answered(data)) => {
                         info!(
                             operation = operation_name.unwrap_or(""),

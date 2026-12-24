@@ -12,9 +12,10 @@
 //   * against what the gesture meant, and
 //   * against the order by `position` in the STATE (read through the session's own `FindAllViews`: the frontend orders by `position`).
 // No reload: each page carries a marker set after its first load; a reload would lose it, and the report says so.
-// `--loop <n>`: only the third gesture, n times: session 1 makes a table view, session 2 opens it and must show its columns within 10 seconds; the
-// report has the frames session 2 was sent and its reads of all views. `--hold <ms>` gives the page each of those answers that much later.
-// It also runs against the reference (`--base http://localhost:<port>`, a clone).
+// `--loop <n>`: only the third gesture, n times: session 1 makes a table view, session 2 opens it and must show its columns within 10 seconds.
+// The page of v2.74.0 reads all views again when a view arrives by event and puts the answer over its columns: an answer made before the columns
+// and given after their events leaves the table blank until a reload. The reference is exposed to it too (`--loop 3 --hold 3000` against a clone:
+// `--hold <ms>` gives the page each of those answers that much later); our gateway makes such an answer again (`StateServing::route`).
 // The report (`view-browser.json`: no screenshots, no secrets) goes to --out; screenshots of every step go to --shots (default <out>/shots).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,9 +47,9 @@ const OBJECTS = READS.list.find((x) => x.name === 'ObjectMetadataItems');
 const KEEP_FRAMES = `(() => { const real = window.fetch; window.__eckFrames = []; window.__eckReads = []; window.fetch = async (...a) => {
   const sent = Date.now(); const r = await real(...a);
   if (/"operationName":"FindManyViews"/.test(String(a[1]?.body ?? ''))) {
-    const answered = Date.now(); const views = (await r.clone().json()).data?.getViews ?? [];
-    await new Promise((ok) => setTimeout(ok, ${HOLD}));
-    window.__eckReads.push({ sent, answered, given: Date.now(), fields: Object.fromEntries(views.map((v) => [v.name, (v.viewFields ?? []).length])) });
+    const answered = Date.now(); const copy = r.clone();
+    const keep = (given) => copy.json().then((j) => window.__eckReads.push({ sent, answered, given, fields: Object.fromEntries((j.data?.getViews ?? []).map((v) => [v.name, (v.viewFields ?? []).length])) })).catch(() => {});
+    if (${HOLD}) { await new Promise((ok) => setTimeout(ok, ${HOLD})); keep(Date.now()); } else keep(answered);
   }
   if (!/event-stream/.test(r.headers.get('content-type') ?? '')) return r;
   const [mine, theirs] = r.body.tee();
@@ -227,14 +228,11 @@ const saveSort = async (b, field) => {
   await b.click('Update view', { minX: 1300, minY: 85, maxY: 110 }); await sleep(2500); await b.settle({ quiet: 1500, timeout: 30000 });
 };
 
-/** The page reads all views when a view arrives by event, and its answer replaces the columns: one that left the server before the columns were made
- * and reached the page after their events leaves the table blank until a reload. The stock frontend, seen on the reference too (`--loop 3 --hold 3000`).
- * True only when the page's own log shows it: every column event came, and after the last of them an answer with fewer columns. */
-const wipedByOldRead = async (s, name, wanted, t0) => {
-  const columns = (await s.b.evaluate('window.__eckFrames')).filter((x) => x.t >= t0 && x.what === 'CREATED viewField');
-  const reads = (await s.b.evaluate('window.__eckReads')).filter((x) => x.sent >= t0);
-  const last = Math.max(...columns.map((x) => x.t));
-  return columns.length >= wanted && reads.some((x) => x.fields[name] < wanted && x.given >= last) && { columnEvents: columns.length, lastColumnEvent: last - t0, reads: reads.map((x) => ({ sent: x.sent - t0, answered: x.answered - t0, given: x.given - t0, columns: x.fields[name] ?? null })) };
+/** What the page was sent while a view was made, for a table that stayed blank: the events of its columns and the page's own reads of all views. */
+const sentToThePage = async (s, name, t0) => {
+  const columns = (await s.b.evaluate('window.__eckFrames')).filter((x) => x.t >= t0 && x.what === 'CREATED viewField').map((x) => x.t - t0);
+  const reads = (await s.b.evaluate('window.__eckReads')).filter((x) => x.sent >= t0).map((x) => ({ sent: x.sent - t0, answered: x.answered - t0, given: x.given - t0, columns: x.fields[name] ?? null }));
+  return { columnEvents: columns.length, lastColumnEvent: columns.length ? Math.max(...columns) : null, reads };
 };
 
 // ---- the record of a gesture -------------------------------------------------------------------------------------------------------------------------------
@@ -278,9 +276,7 @@ try {
       await H.selectView(S2.b, name); const opened = Date.now() - t0;
       const c = await until(() => H.columns(S2.b), (x) => x.length > 0, 10000);
       const want = columnsByPosition(viewIn(await stateViews(S1), name));
-      const frames = {};
-      for (const f of (await S2.b.evaluate('window.__eckFrames')).filter((x) => x.t >= t0)) (frames[f.what ?? f.stream] ??= []).push(f.t - t0);
-      const turn = { made, listed: seen.arrived && listed, opened, columns: c.value, want, ok: same(c.value, want), frames: Object.fromEntries(Object.entries(frames).map(([k, v]) => [k, `${v.length} in ${Math.min(...v)}..${Math.max(...v)} ms`])), reads: (await S2.b.evaluate('window.__eckReads')).filter((x) => x.sent >= t0).map((x) => `sent ${x.sent - t0}, answered ${x.answered - t0}, given ${x.given - t0}, columns of the view in it: ${x.fields[name] ?? 'no view'}`) };
+      const turn = { made, listed: seen.arrived && listed, opened, columns: c.value.length, wanted: want.length, ok: same(c.value, want), ...(await sentToThePage(S2, name, t0)) };
       report.loop.push(turn); if (!turn.ok) await shot(S2, `loop-${i}`);
       console.log(`${turn.ok ? 'ok  ' : 'FAIL'} ${i} ${JSON.stringify(turn)}`);
       await deleteView(S1, name);
@@ -333,12 +329,8 @@ try {
     check(g, 'session 1: its columns = order by position', same(a1.columns, columnsByPosition(v)), { screen: a1.columns, state: columnsByPosition(v) });
     // session 2 opens it (a switch in the app, not a reload) and reads its columns
     await H.selectView(S2.b, NAME_T);
-    let c2 = await screen(S2, 'table');
-    g.wipedByOldRead = c2.columns.length === 0 && (await wipedByOldRead(S2, NAME_T, v.viewFields.length, g.t0));
-    if (g.wipedByOldRead) {
-      report.notes.push('make-table-view: session 2 was reloaded, its own older read of the views had wiped the columns (see `wipedByOldRead`)');
-      await goto(S2, await S2.b.path()); c2 = await screen(S2, 'table');
-    }
+    const c2 = await screen(S2, 'table');
+    if (c2.columns.length === 0) g.sentToThePage = await sentToThePage(S2, NAME_T, g.t0);
     g.screens.s2opened = c2;
     check(g, 'session 2: the view opened, its columns = order by position', c2.title === NAME_T && same(c2.columns, columnsByPosition(v)), { screen: c2.columns, state: columnsByPosition(v) });
   }
@@ -498,6 +490,7 @@ try {
     report.consoleErrors[s.name] = s.console;
     report.mutations[s.name] = s.mutations;
   }
+  if (report.loop) report.blank = report.loop.filter((x) => !x.ok).length;
   report.failed = [...report.gestures.filter((g) => g.failed).map((g) => g.id), ...(report.loop ?? []).flatMap((x, i) => (x.ok ? [] : [`loop ${i}`]))];
   fs.writeFileSync(path.join(OUT, 'view-browser.json'), `${JSON.stringify(report, null, 1)}\n`);
   for (const s of sessions) { try { await s.b.close(); } catch { /* closed */ } }

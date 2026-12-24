@@ -2,7 +2,8 @@
 // hangs on an event or a message (left by `channel-writes.mjs --hang make`) and a free one.
 //   --prepare --cases <file>   on the disposable reference: free records, one per caller; prints the SQL that gives the hung attachments a task too
 //   --ask --cases <file> --out <file>   asks every write; run it on ours first: the reference's answers change its records
-//   --compare <ours> <reference>   ours is the reference's answer, or a refusal by name where the reference refuses or skips; else exit 1
+//   --compare <ours> <reference>   ours is the reference's answer or a refusal by name (counted apart: what the reference did, and what it refused
+//     or found no row for); anything else is DIFFERENT and exit 1
 import fs from 'node:fs';
 import { CALLERS, gql, keyOf, setPerMinute, signIn } from './perm-lib.mjs';
 
@@ -17,7 +18,7 @@ if (args[0] === '--compare') {
   let different = 0; const tally = {};
   for (const [i, r] of reference.entries()) {
     const o = ours[i];
-    const verdict = o.told === r.told ? 'equal' : /^eck_unsupported/.test(o.told) && r.told !== 'done 1' ? 'by name, refused there' : /^eck_unsupported/.test(o.told) ? 'by name, done there' : 'DIFFERENT';
+    const verdict = o.told === r.told ? 'equal' : /^eck_unsupported/.test(o.told) ? (r.told === 'done 1' ? 'by name, done there' : 'by name, not done there') : 'DIFFERENT';
     tally[verdict] = (tally[verdict] ?? 0) + 1;
     if (verdict === 'DIFFERENT') different += 1;
     console.log(`${verdict}: ${r.case}: reference ${r.told}; ours ${o.told.slice(0, 150)}`);

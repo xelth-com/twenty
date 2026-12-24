@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # row-rule.sh: writes of records under a row rule, ours over an import of the disposable 3540 against 3540 itself (row-rule-twin.mjs); not part of the round
-#   row-rule.sh prepare | ask   (the second asks a store the first made, once: the answers change the records)
+#   row-rule.sh prepare | ask   (ask: ours over a fresh copy of the store `prepare` imported, any number of times; the reference once, its
+#   answers change its records and are kept in capture/rowrule/reference.json)
 W=$HOME/eck-build; L=$W/logs; O=$W/capture/rowrule; cd $W; B=$W/capture/writes/eck-crm-rowrule
 t(){ local port=$1 key=$2; shift 2; sudo -n docker run --rm --network host --user $(id -u):$(id -g) -e ECK_CONTRACT_VERSION=v2.74.0 -e ECK_REFERENCE=http://127.0.0.1:$port $LOCAL -v $W/sync-src:/w:ro -v $W/private:/k:ro -v $O:/out -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs "$@" --password-file /k/demo-pw.txt --key-file /k/$key --cases /out/cases.json; }
 if [ "$1" = prepare ]; then
@@ -15,9 +16,9 @@ c(){ for v in METADATA SHARE_EVERYTHING; do sudo -n docker run --rm --network ho
 i(){ capture/crm-import-rowrule "$@" --from http://127.0.0.1:3540 --key-file private/ref-api-key.txt --to stores/hung/store --rate 85 --release v2.74.0 --eck sync-src/eck > $L/rowrule-import$1.log 2>&1 || { echo "import $1 failed"; tail -3 $L/rowrule-import$1.log; exit 1; }; }
 i --viewer-scoped capture/viewer-scope.json; i --state-only; i --identity; echo prepared; exit 0
 fi
-rm -f $L/rowrule.exit; cp sync-target/debug/eck-crm $B
+rm -f $L/rowrule.exit $O/ours.json; cp sync-target/debug/eck-crm $B; sha256sum $B | cut -d" " -f1 > $O/binary.sha256
 BASE=$W/stores/hung ./gwup.sh rowrule 3494 $B & for i in $(seq 1 300); do (exec 3<>/dev/tcp/127.0.0.1/3494) 2>/dev/null && break; sleep 1; done
 LOCAL="-e ECK_PERM_LOCAL=1 -e ECK_PERM_HOST=127.0.0.1:3494" t 3494 w-rowrule.txt --ask --out /out/ours.json
-LOCAL="-e ECK_PERM_HOST=localhost:3540" t 3540 ref-api-key.txt --ask --out /out/reference.json
+[ -f $O/reference.json ] || LOCAL="-e ECK_PERM_HOST=localhost:3540" t 3540 ref-api-key.txt --ask --out /out/reference.json
 for p in $(pgrep -x eck-crm-rowrule); do kill $p; done; wait
 sudo -n docker run --rm --network none -v $W/sync-src:/w:ro -v $O:/out:ro -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs --compare /out/ours.json /out/reference.json > $L/rowrule.log 2>&1; echo $? > $L/rowrule.exit; tail -1 $L/rowrule.log

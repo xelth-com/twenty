@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use crm_gateway::config::Unserved;
-use crm_gateway::state::{Callers, StateServing, StateVerdict, ViewCaller};
+use crm_gateway::state::{AfterProjection, Callers, StateServing, StateVerdict, ViewCaller};
 use crm_gateway::stream::{frame_text, Caps, Streams};
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::State;
@@ -1007,6 +1007,56 @@ fn two_view_writes_at_once_land_in_turn_and_are_announced_in_commit_order() {
         // the import made V1 first; the two writes are the last two view events, one each
         let committed = committed[committed.len().saturating_sub(2)..].to_vec();
         assert_eq!(announced, committed, "the frames in commit order");
+    });
+}
+
+/// A read whose answer was made before a view write committed is made again on the newer state: the frames of the write are
+/// out by then, and the page of v2.74.0 puts an answer over what the frames gave it. Overtaken every time, the read answers
+/// after three more tries with what it has.
+#[test]
+fn a_read_overtaken_by_a_view_write_answers_the_newer_state() {
+    run(async {
+        let rig = rig().await;
+        let mut a = open_stream(&rig, "s-a");
+        chunk(&mut a).await.unwrap();
+        chunk(&mut a).await.unwrap();
+        // after an answer is made and before it is given, a rename: `limit` of them in all
+        let renames = Arc::new(AtomicUsize::new(0));
+        let overtaken = |limit: usize| -> AfterProjection {
+            let (serving, renames) = (rig.serving.clone(), renames.clone());
+            Arc::new(move || {
+                let (serving, renames) = (serving.clone(), renames.clone());
+                Box::pin(async move {
+                    if renames.load(Ordering::SeqCst) >= limit {
+                        return;
+                    }
+                    let n = renames.fetch_add(1, Ordering::SeqCst) + 1;
+                    let who = caller(&["VIEWS"]);
+                    let (status, body) = reply(
+                        serving
+                            .handle(&rename(&format!("Renamed {n}")), None, Some(&who))
+                            .await,
+                    );
+                    assert_eq!(status, 200, "{body}");
+                })
+            })
+        };
+        rig.serving.set_after_projection(Some(overtaken(1)));
+        assert_eq!(
+            names(&rig).await,
+            json!([{"id": V1, "name": "Renamed 1"}]),
+            "the answer made from the state before the rename is not given"
+        );
+        let events = next_events(&mut a).await;
+        assert_eq!(events[0]["type"], "UPDATED");
+        assert_eq!(events[0]["recordId"], V1);
+        // overtaken every time: one answer and three more are made, and the fourth is given though a rename followed it
+        rig.serving
+            .set_after_projection(Some(overtaken(usize::MAX)));
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Renamed 4"}]));
+        assert_eq!(renames.load(Ordering::SeqCst), 5);
+        rig.serving.set_after_projection(None);
+        assert_eq!(names(&rig).await, json!([{"id": V1, "name": "Renamed 5"}]));
     });
 }
 
