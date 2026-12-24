@@ -18,8 +18,14 @@ test('a report older than the round is named, a new one carries its hash and exi
   file('other.json', '[]', 200);
   assert.deepEqual(place(manifest, ['other.json'], dir), ['old', 'new']);
   assert.deepEqual(place(manifest, ['other.json', 'elsewhere.json'], dir), []);
-  fs.rmSync(dir, { recursive: true });
   assert.equal(manifest.reports.new.file, 'elsewhere.json');
+  // two files with the content: the one of the report's own name
+  manifest.reports.new.file = 'new.json';
+  fs.mkdirSync(path.join(dir, 'round'));
+  fs.writeFileSync(path.join(dir, 'round', 'new.json'), '{}');
+  assert.deepEqual(place(manifest, ['elsewhere.json', 'round/new.json'], dir), []);
+  fs.rmSync(dir, { recursive: true });
+  assert.equal(manifest.reports.new.file, 'round/new.json');
   assert.deepEqual(stale, ['old']);
   assert.deepEqual([manifest.engine.commit, manifest.engine.binary_sha256, manifest.engine.sources_sha256, at], ['abc123', 'ffee', 'c0de', 'new.json']);
   assert.equal(manifest.reports.new.exit, 1);

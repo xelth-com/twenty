@@ -15,11 +15,15 @@ import { fileURLToPath } from 'node:url';
 
 const sha256Of = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-/** Gives every report the first of `files` with its content; answers the names of those that have none. */
+/** Gives every report the one of `files` with its content: the one of its own name when several have it (two reports can be equal byte for byte),
+ * else the first. Answers the names of those that have none. */
 export const place = (manifest, files, root) => {
+  const sized = new Map();
+  for (const f of files) { const full = path.join(root, f); if (fs.existsSync(full)) { const n = fs.statSync(full).size; if (!sized.has(n)) sized.set(n, []); sized.get(n).push(f); } }
   const missing = [];
   for (const [name, r] of Object.entries(manifest.reports)) {
-    const at = files.find((f) => { const full = path.join(root, f); return fs.existsSync(full) && fs.statSync(full).size === r.bytes && sha256Of(full) === r.sha256; });
+    const same = (sized.get(r.bytes) ?? []).filter((f) => sha256Of(path.join(root, f)) === r.sha256);
+    const at = same.find((f) => path.basename(f) === path.basename(r.file)) ?? same[0];
     if (at) r.file = at; else missing.push(name);
   }
   return missing;

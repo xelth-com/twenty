@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# row-rule.sh: writes of records under a row rule, ours over an import of the disposable 3540 against 3540 itself (row-rule-twin.mjs); not part of the round
+# row-rule.sh: writes of records under a row rule, ours over an import of the disposable 3540 against 3540 itself (row-rule-twin.mjs); `ask` beside every round, its report is in the manifest
 #   row-rule.sh prepare | ask   (ask: ours over a fresh copy of the store `prepare` imported, any number of times; the reference once, its
 #   answers change its records and are kept in capture/rowrule/reference.json)
 W=$HOME/eck-build; L=$W/logs; O=$W/capture/rowrule; cd $W; B=$W/capture/writes/eck-crm-rowrule
@@ -21,4 +21,4 @@ BASE=$W/stores/hung ./gwup.sh rowrule 3494 $B & for i in $(seq 1 300); do (exec 
 LOCAL="-e ECK_PERM_LOCAL=1 -e ECK_PERM_HOST=127.0.0.1:3494" t 3494 w-rowrule.txt --ask --out /out/ours.json
 [ -f $O/reference.json ] || LOCAL="-e ECK_PERM_HOST=localhost:3540" t 3540 ref-api-key.txt --ask --out /out/reference.json
 for p in $(pgrep -x eck-crm-rowrule); do kill $p; done; wait
-sudo -n docker run --rm --network none -v $W/sync-src:/w:ro -v $O:/out:ro -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs --compare /out/ours.json /out/reference.json > $L/rowrule.log 2>&1; echo $? > $L/rowrule.exit; tail -1 $L/rowrule.log
+sudo -n docker run --rm --network none -v $W/sync-src:/w:ro -v $O:/out:ro -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs --compare /out/ours.json /out/reference.json > $O/report.txt 2>&1; echo $? > $L/rowrule.exit; tail -1 $O/report.txt
