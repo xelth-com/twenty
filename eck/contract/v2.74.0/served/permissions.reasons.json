@@ -1,5 +1,5 @@
 {
- "^S\\.(message|calendarEvent|callRecording)\\.(fixture|write\\.[a-z]+)\\.(admin|member|demo|guest|key)$": "v2.74.0 decides a write of a message, an event or a recording of a call by the channels: the recordings hold only rows without one, so the rule is not derived (docs/notes/v2.74.0-permissions.md)",
+ "^S\\.(message|calendarEvent)\\.(fixture|write\\.[a-z]+)\\.(admin|member|demo|guest|key)$": "v2.74.0 decides a write of a message or an event by its channels: the recordings hold only rows without one, so the rule is not derived (docs/notes/v2.74.0-permissions.md)",
  "^S\\.blocklist\\.write\\.(update|delete|restore|destroy)\\.(admin|member|demo|guest)$": "v2.74.0 looks at whose entry it is; only an absent entry is recorded",
  "^S\\.(calendarEventTarget|calendarEventParticipant|callRecording)\\.write\\.updatemany\\.(admin|member|demo|guest|key)$": "an update of one record is told \"Record is not editable\"; for many, only an absent record is recorded",
  "^S\\.messageThread\\.write\\.(update|delete|restore|destroy)(many)?\\.key$": "v2.74.0 answers a key otherwise than a session of the same role; the recordings do not say why",

@@ -5,10 +5,25 @@
 //   find crates compat Cargo.toml Cargo.lock -type f | LC_ALL=C sort | xargs sha256sum | sha256sum
 //
 //   node eck/corpus/tools/round-manifest.mjs --binary <file "commit binary-sha256 sources-sha256"> --started <file> --out <file> <name>=<report>[,<exit file>] ...
+//   node eck/corpus/tools/round-manifest.mjs --place <manifest>
+//     in a checkout, after the reports were taken into it and staged: writes the path of every report; one that is not tracked by git is an error
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+const sha256Of = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+
+/** Gives every report the first of `files` with its content; answers the names of those that have none. */
+export const place = (manifest, files, root) => {
+  const missing = [];
+  for (const [name, r] of Object.entries(manifest.reports)) {
+    const at = files.find((f) => { const full = path.join(root, f); return fs.existsSync(full) && fs.statSync(full).size === r.bytes && sha256Of(full) === r.sha256; });
+    if (at) r.file = at; else missing.push(name);
+  }
+  return missing;
+};
 
 export const manifestOf = ({ binary, started, entries }) => {
   const [commit, sha256, sources] = fs.readFileSync(binary, 'utf8').trim().split(/\s+/);
@@ -20,7 +35,8 @@ export const manifestOf = ({ binary, started, entries }) => {
     if (written < start) stale.push(name);
     reports[name] = {
       file: path.basename(report),
-      sha256: crypto.createHash('sha256').update(fs.readFileSync(report)).digest('hex'),
+      sha256: sha256Of(report),
+      bytes: fs.statSync(report).size,
       written: written.toISOString(),
       ...(exitFile ? { exit: Number(fs.readFileSync(exitFile, 'utf8').trim()) } : {}),
     };
@@ -30,6 +46,15 @@ export const manifestOf = ({ binary, started, entries }) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  if (args[0] === '--place') {
+    const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+    const files = execFileSync('git', ['ls-files', '-z', 'contract', 'docs'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean);
+    const manifest = JSON.parse(fs.readFileSync(args[1], 'utf8'));
+    const missing = place(manifest, files, root);
+    fs.writeFileSync(args[1], `${JSON.stringify(manifest, null, 1)}\n`);
+    for (const [name, r] of Object.entries(manifest.reports)) console.log(`${missing.includes(name) ? 'NOT TRACKED ' : ''}${name}: ${r.file}`);
+    process.exit(missing.length ? 1 : 0);
+  }
   const options = {};
   while (args[0]?.startsWith('--')) { options[args.shift().slice(2)] = args.shift(); }
   const entries = args.map((arg) => { const [name, files] = arg.split('='); return [name, ...files.split(',')]; });

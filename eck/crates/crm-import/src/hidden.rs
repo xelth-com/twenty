@@ -14,8 +14,6 @@ use crm_core::metadata::{join_column_name, ObjectMetadata, WorkspaceMetadata};
 use crm_store::{object_source, read_import_mark, Bindings, Store};
 
 const SCAN_PAGE: u64 = 1000;
-/// Its `targetMessage` is in no answer of the API, and the reference lets no member write a row that has one.
-const TARGET_NOT_TOLD: &str = "attachment";
 
 /// The rows of `target` that `object` names through `column` and the store does not hold.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,29 +57,6 @@ async fn columns(
                 .collect()
         }));
     }
-}
-
-/// The rows of `object` that name nothing the API tells: how many, and one of them.
-async fn without_a_target(
-    store: &dyn Store,
-    object: &ObjectMetadata,
-) -> Result<Option<(usize, String)>> {
-    let mut names = vec!["id".to_owned()];
-    names.extend(
-        object
-            .fields
-            .iter()
-            .filter(|f| f.field_type.is_relation() && !f.is_morph_head())
-            .map(|f| join_column_name(&f.name)),
-    );
-    let rows = columns(store, object, &names).await?;
-    let mut ids: Vec<String> = rows
-        .into_iter()
-        .filter(|row| row[1..].iter().all(Option::is_none))
-        .filter_map(|mut row| row.swap_remove(0))
-        .collect();
-    ids.sort();
-    Ok(ids.first().cloned().map(|example| (ids.len(), example)))
 }
 
 /// `objects` were imported in full; those of `viewer_scoped` are out of the comparison, their rows depend on who asks.
@@ -165,14 +140,6 @@ pub async fn refuse_hidden_rows(
     objects: &[&ObjectMetadata],
     viewer_scoped: &[Uuid],
 ) -> Result<()> {
-    for object in objects {
-        if object.name_singular != TARGET_NOT_TOLD {
-            continue;
-        }
-        if let Some((count, example)) = without_a_target(store, object).await? {
-            bail!("target-not-told: {count} {} name no record, e.g. {example}: the API does not say whether they belong to a message, and the reference lets no member change those that do, so this import is not marked", object.name_plural);
-        }
-    }
     let hidden = hidden_rows(store, objects, viewer_scoped).await?;
     if hidden.is_empty() {
         return Ok(());

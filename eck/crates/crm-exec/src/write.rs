@@ -1116,6 +1116,7 @@ impl Executor<'_> {
             None => None,
         };
 
+        let ruled = self.column_of_row_rule(object)?;
         for attempt in 0..MAX_ATTEMPTS {
             let rows = self
                 .read_rows(object, id.as_deref(), filter_value.as_ref(), kind)
@@ -1132,6 +1133,17 @@ impl Executor<'_> {
             }
             if rows.is_empty() {
                 return Ok(Vec::new());
+            }
+            if let Some(column) = &ruled {
+                if rows
+                    .iter()
+                    .any(|row| row.before.get(column).is_some_and(|v| !v.is_null()))
+                {
+                    return unsupported(format!(
+                        "permissions: a write of a record of {} whose `{column}` is set: what a member may do then does not follow from the role",
+                        object.name_singular
+                    ));
+                }
             }
             let mut changes = Vec::with_capacity(rows.len());
             let mut after: Vec<Data> = Vec::with_capacity(rows.len());

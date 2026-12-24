@@ -955,18 +955,6 @@ async fn a_row_that_names_one_the_key_was_not_shown_refuses_the_import() {
         .unwrap_err()
         .to_string();
     assert!(refusal.starts_with("rows-hidden"), "{refusal}");
-    // a row that names nothing: an attachment may belong to a message without the API saying so
-    let mut attachment = objects[0].clone();
-    attachment.fields.retain(|f| f.name != "company");
-    refuse_hidden_rows(&store, &[&attachment], &[])
-        .await
-        .unwrap();
-    attachment.name_singular = "attachment".into();
-    let refusal = refuse_hidden_rows(&store, &[&attachment], &[])
-        .await
-        .unwrap_err()
-        .to_string();
-    assert!(refusal.starts_with("target-not-told: 3 "), "{refusal}");
     // a mark keeps the objects of an earlier run, so a later run of another object is checked against them too
     let id = workspace.workspace_id();
     let secret = workspace.object_by_id(SECRET.parse().unwrap()).unwrap();

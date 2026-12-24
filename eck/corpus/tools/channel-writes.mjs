@@ -5,8 +5,8 @@
 //   ECK_CONTRACT_VERSION=v2.74.0 ECK_REFERENCE=http://127.0.0.1:<port> ECK_PERM_HOST=localhost:<port> ECK_DISPOSABLE=<port> \
 //     node eck/corpus/tools/channel-writes.mjs --password-file <file> --key-file <file> --out <file>
 //
-// Nobody may create a `callRecording` on an event, or an `attachment` on a message, through the API. `--hang make` makes free ones and prints
-// the SQL that hangs them there; after it was run, `--hang ask` asks the writes of them.
+// A member may not create a `callRecording` on an event or an `attachment` on a message. `--hang make` makes free ones and prints the SQL that
+// hangs them there; after it was run, `--hang ask` asks the writes of them, and a create there by every caller.
 import fs from 'node:fs';
 import { CALLERS, REFERENCE, gql, keyOf, setPerMinute, signIn, signOut } from './perm-lib.mjs';
 
@@ -85,13 +85,14 @@ if (hang) {
     fs.writeFileSync(file, JSON.stringify(rows));
   } else {
     for (const { name, who, on, id } of JSON.parse(fs.readFileSync(file, 'utf8'))) {
-      const [, plural, , set] = HUNG.find((h) => h[0] === name);
+      const [, plural, column, set] = HUNG.find((h) => h[0] === name);
       const level = levelOf(plural, on, who); const list = `${name[0].toLowerCase()}${name.slice(1)}s`;
       const note = (kind, body) => {
         const t = told(body); const value = Object.values(body.data ?? {})[0]; const rows = (value?.edges ?? (Array.isArray(value) ? value : [])).length;
         results.push({ object: name, kind, caller: who, level, ...t, ...(kind === 'read' || kind === 'updateMany' ? { rows } : {}) });
         console.log(`${name} ${kind} ${who} ${level}: ${t.done ? `done ${rows}` : `${t.subCode ?? t.code}: ${t.refused}`}`.slice(0, 220));
       };
+      note('create', await ask(who, `mutation { create${name}(data: { ${column}: "${on}" }) { id } }`));
       note('read', await ask(who, `{ ${list}(filter: { id: { eq: "${id}" } }) { edges { node { id } } } }`));
       await write(name, id, who, set, note);
       note('restore', await ask(who, `mutation { restore${name}(id: "${id}") { id } }`));

@@ -1416,11 +1416,21 @@ mod permission {
         }
 
         async fn write(&self, computed: &Computed, query: &str) -> Result<Executed, ExecError> {
+            self.write_as(crm_perm::CallerKind::Session, computed, query)
+                .await
+        }
+
+        async fn write_as(
+            &self,
+            caller: crm_perm::CallerKind,
+            computed: &Computed,
+            query: &str,
+        ) -> Result<Executed, ExecError> {
             let gate = Gate {
                 computed,
                 enforcement: self.intrinsics.enforcement(),
                 universal: &self.universal,
-                caller: crm_perm::CallerKind::Session,
+                caller,
                 audit: None,
             };
             let document = parse(query).unwrap();
@@ -1695,6 +1705,84 @@ mod permission {
                 assert_eq!(executed.errors.len(), 1, "{query}");
                 assert!(g.touched().is_empty(), "{query}: {:?}", g.touched());
             }
+        });
+    }
+
+    #[test]
+    fn a_row_rule_leaves_the_rows_whose_field_is_set_to_a_refusal_by_name() {
+        run(async {
+            let g = with_a_company().await;
+            let open = g.computed(&|_| (true, true), &[], &[]);
+            let (free, hung) = (
+                "40000000-0000-4000-8000-0000000000b1",
+                "40000000-0000-4000-8000-0000000000b2",
+            );
+            for (id, company) in [(free, "null".to_string()), (hung, format!("\"{ACME}\""))] {
+                let made = g
+                    .write(&open, &format!("mutation {{ createPerson(data: {{id: \"{id}\", companyId: {company}}}) {{ id }} }}"))
+                    .await
+                    .unwrap();
+                assert!(made.errors.is_empty(), "{:?}", made.errors);
+            }
+            let person = g.rig.workspace.object_by_name_singular("person").unwrap();
+            let ruled = |field: Option<String>| {
+                let mut computed = g.computed(&|_| (true, true), &[], &[]);
+                for o in &mut computed.objects {
+                    if o.object_id == person.id.to_string() {
+                        o.rule = Some(crm_perm::RowRule {
+                            can_create: true,
+                            can_update: true,
+                            can_soft_delete: true,
+                            can_destroy: true,
+                            empty_field: field.clone(),
+                        });
+                    }
+                }
+                computed
+            };
+            let company = person.field_by_name("company").unwrap().id.to_string();
+            let computed = ruled(Some(company));
+            let writes = |id: &str| {
+                [
+                    format!("mutation {{ updatePerson(id: \"{id}\", data: {{vip: true}}) {{ id }} }}"),
+                    format!("mutation {{ updatePeople(filter: {{id: {{eq: \"{id}\"}}}}, data: {{vip: true}}) {{ id }} }}"),
+                    format!("mutation {{ deletePerson(id: \"{id}\") {{ id }} }}"),
+                    format!("mutation {{ restorePerson(id: \"{id}\") {{ id }} }}"),
+                    format!("mutation {{ destroyPerson(id: \"{id}\") {{ id }} }}"),
+                ]
+            };
+            let before = g.rig.rows(PERSON).await;
+            let mut refused = writes(hung).to_vec();
+            refused.push(format!(
+                "mutation {{ updatePeople(filter: {{id: {{in: [\"{free}\", \"{hung}\"]}}}}, data: {{vip: true}}) {{ id }} }}"
+            ));
+            for query in &refused {
+                let result = g.write(&computed, query).await;
+                assert!(
+                    matches!(&result, Err(ExecError::Unsupported(why)) if why.to_string().contains("companyId")),
+                    "{query}: {result:?}"
+                );
+            }
+            // a rule whose field the definitions do not have refuses every row
+            let unknown = g.write(&ruled(None), &writes(free)[0]).await;
+            assert!(
+                matches!(unknown, Err(ExecError::Unsupported(_))),
+                "{unknown:?}"
+            );
+            assert_eq!(g.rig.rows(PERSON).await, before);
+            // the role decides on the free row, and a key is not held to the rule
+            for query in writes(free) {
+                let executed = g.write(&computed, &query).await.unwrap();
+                assert!(executed.errors.is_empty(), "{query}: {:?}", executed.errors);
+            }
+            for query in writes(hung) {
+                let executed = g
+                    .write_as(crm_perm::CallerKind::Key, &computed, &query)
+                    .await
+                    .unwrap();
+                assert!(executed.errors.is_empty(), "{query}: {:?}", executed.errors);
+            }
+            assert!(g.rig.rows(PERSON).await.is_empty());
         });
     }
 

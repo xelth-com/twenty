@@ -130,9 +130,15 @@ const rulesOf = (id, v) => {
       templates.add(p.fieldMetadataId);
     }
   }
-  return templates.size === 1 ? { rule: { empty_field: byId[id].fieldsList.find((f) => f.id === [...templates][0])?.universalIdentifier ?? null } } : null;
+  if (templates.size !== 1) return null;
+  const field = uidOfField.get([...templates][0]);
+  if (!field) throw new Error(`${byId[id].nameSingular}: the field of its row rule is in no recorded list`);
+  return { rule: { empty_field: field } };
 };
 const byId = Object.fromEntries(objects.map((o) => [o.id, o]));
+// the front end's `fieldsList` leaves out branches of a morph relation (`attachment.targetMessage`): recorded from the metadata API
+const RULE_FIELDS = `contract/${CONTRACT_VERSION}/permissions/row-rule-fields.json`;
+const uidOfField = new Map([...objects.flatMap((o) => o.fieldsList), ...(fs.existsSync(path.join(ECK, RULE_FIELDS)) ? JSON.parse(read(RULE_FIELDS)).fields : [])].map((f) => [f.id, f.universalIdentifier]));
 const table = [];
 const firstOther = order.findIndex((id) => byId[id].applicationId !== standardApplicationId);
 order.forEach((id, index) => {

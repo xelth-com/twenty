@@ -18,7 +18,7 @@
 use std::collections::HashMap;
 
 use crm_core::document::{key_entries, KeyEntry, KeyKind};
-use crm_core::metadata::ObjectMetadata;
+use crm_core::metadata::{join_column_name, ObjectMetadata};
 use crm_core::order::Term;
 use crm_core::select::{ConnectionPlan, NodeItem, NodePlan};
 use crm_perm::{
@@ -152,6 +152,38 @@ impl Executor<'_> {
             }
         }
         outcome
+    }
+
+    /// The column that must be empty for the role to decide a write of a record (`RowRule`). A key is not held to the rule: the
+    /// reference let it write such records at every visibility (`channel-visibility/writes-by-level.json`).
+    pub(crate) fn column_of_row_rule(
+        &self,
+        object: &ObjectMetadata,
+    ) -> Result<Option<String>, ExecError> {
+        let Some(gate) = self.gate.filter(|g| g.caller == CallerKind::Session) else {
+            return Ok(None);
+        };
+        let id = object.id.to_string();
+        let Some(rule) = gate
+            .computed
+            .objects
+            .iter()
+            .find(|o| o.object_id == id)
+            .and_then(|o| o.rule.as_ref())
+        else {
+            return Ok(None);
+        };
+        let field = rule
+            .empty_field
+            .as_ref()
+            .and_then(|field| object.fields.iter().find(|f| f.id.to_string() == *field));
+        match field {
+            Some(field) => Ok(Some(join_column_name(&field.name))),
+            None => unsupported(format!(
+                "permissions: the rule over the records of {} names a field the definitions do not have",
+                object.name_singular
+            )),
+        }
     }
 
     /// What the reference answers when the record a write names is not there: its standard entry, or - where the enforcement table

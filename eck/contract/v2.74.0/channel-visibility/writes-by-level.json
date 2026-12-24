@@ -1,7 +1,7 @@
 {
  "made_by": "corpus/tools/channel-writes.mjs, both runs, on a disposable v2.74.0",
  "levels": "what the caller sees of the event or message the row hangs on: whole, part (fields withheld), hidden, or none (it hangs on nothing)",
- "requests": 576,
+ "requests": 600,
  "answers": {
   "CalendarEventParticipant create": {
    "none": {
@@ -348,13 +348,23 @@
     "key": "done"
    },
    "part": {
-    "admin": "Record does not satisfy row-level security constraints of your current role"
-   },
-   "hidden": {
-    "admin": "Relation target record is not readable by your current role"
+    "admin": "Record does not satisfy row-level security constraints of your current role",
+    "member": "Record does not satisfy row-level security constraints of your current role",
+    "guest": "no permission",
+    "key": "Record does not satisfy row-level security constraints of your current role"
    },
    "whole": {
-    "admin": "Record does not satisfy row-level security constraints of your current role"
+    "demo": "Record does not satisfy row-level security constraints of your current role",
+    "member": "Record does not satisfy row-level security constraints of your current role",
+    "admin": "Record does not satisfy row-level security constraints of your current role",
+    "guest": "no permission",
+    "key": "Record does not satisfy row-level security constraints of your current role"
+   },
+   "hidden": {
+    "admin": "Relation target record is not readable by your current role",
+    "guest": "no permission",
+    "demo": "Relation target record is not readable by your current role",
+    "key": "Relation target record is not readable by your current role"
    }
   },
   "CallRecording update": {
@@ -495,17 +505,6 @@
     "guest": "not writable through the API",
     "demo": "Record is not editable",
     "key": "done"
-   }
-  },
-  "CallRecording fixture": {
-   "part": {
-    "demo": "Record does not satisfy row-level security constraints of your current role"
-   },
-   "hidden": {
-    "member": "Record does not satisfy row-level security constraints of your current role"
-   },
-   "whole": {
-    "admin": "Record does not satisfy row-level security constraints of your current role"
    }
   },
   "MessageParticipant create": {
@@ -695,6 +694,27 @@
     "guest": "done",
     "demo": "done",
     "key": "done"
+   }
+  },
+  "Attachment create": {
+   "whole": {
+    "admin": "Record does not satisfy row-level security constraints of your current role",
+    "member": "Record does not satisfy row-level security constraints of your current role",
+    "guest": "no permission",
+    "demo": "Record does not satisfy row-level security constraints of your current role",
+    "key": "Record does not satisfy row-level security constraints of your current role"
+   },
+   "part": {
+    "admin": "Record does not satisfy row-level security constraints of your current role",
+    "guest": "no permission",
+    "demo": "Record does not satisfy row-level security constraints of your current role",
+    "key": "Record does not satisfy row-level security constraints of your current role"
+   },
+   "hidden": {
+    "admin": "Relation target record is not readable by your current role",
+    "member": "Relation target record is not readable by your current role",
+    "guest": "no permission",
+    "key": "Relation target record is not readable by your current role"
    }
   },
   "Attachment read": {

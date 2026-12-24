@@ -1279,27 +1279,12 @@ fn an_objects_own_not_found_text_is_data_of_the_table() {
 
 #[test]
 fn a_write_that_fills_the_field_of_a_row_rule_is_unsupported() {
-    // `callRecording`: a role's rights hold on the rows with no `calendarEvent`. Its writes are unsettled in the
-    // table; with a table that let the role decide, naming the event would still be refused by name
+    // `callRecording`: a role's rights hold on the rows with no `calendarEvent`
     let w = world();
-    let (d, _, _) = decide(w, "A-system", "S.callRecording.write.create.member");
-    assert!(matches!(d, Decision::Unsupported(_)), "{d:?}");
-    let mut s = section();
-    let o = s["objects"]
-        .as_array_mut()
-        .expect("objects")
-        .iter_mut()
-        .find(|o| o["name"] == "callRecording")
-        .expect("callRecording");
-    o["create"] = Value::String("role".into());
-    o["unsettled"]
-        .as_object_mut()
-        .expect("kinds")
-        .remove("create");
-    let enf = &crm_perm::Enforcement::parse(&s).expect("the table");
-    let (_, _, access) = decide(w, "A-system", "S.callRecording.write.create.member");
+    let enf = w.table.enforcement();
+    let (d, _, access) = decide(w, "A-system", "S.callRecording.write.create.member");
+    assert_eq!(d, Decision::Allow);
     let computed = &w.computed["member"];
-    assert_eq!(enforce(computed, enf, &access), Decision::Allow);
     let root = access.root.clone().expect("a root");
     let id = computed
         .objects

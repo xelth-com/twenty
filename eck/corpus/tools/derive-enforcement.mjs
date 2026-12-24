@@ -130,9 +130,7 @@ for (const o of objectsOfTable) {
     continue;
   }
   if (PARTIAL && !cell.has(`${name}|rest.list|key`)) continue;
-  // `rule.empty_field`: the role decides only while the row hangs on no event; the recorded rows hang on none (channel-writes.mjs has the others)
-  const intrinsic = intr.objects.find((x) => x.universalIdentifier === uid);
-  const channelRules = intrinsic.rules_not_told || Boolean(intrinsic.rule?.empty_field);
+  const channelRules = intr.objects.find((x) => x.universalIdentifier === uid).rules_not_told;
   let recorded_ = 0;
   for (const [kind, ops] of Object.entries(KINDS)) {
     const vec = {};

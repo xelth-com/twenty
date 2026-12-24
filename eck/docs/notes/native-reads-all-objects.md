@@ -37,7 +37,7 @@ both have an empty table - so the objects are named; the command refuses to run 
 for this work:
 `39 objects, 40215 records; fields withheld from the key (calendarEvent: description, title)` (24 s). The 40,215 is the
 verified import's number.
-`--mark-only` makes the checks of an import (`rows-hidden`, `target-not-told`) over the objects it is given, not over an earlier mark: it replaces the mark, so name them all.
+`--mark-only` makes the check of an import (`rows-hidden`) over the objects it is given, not over an earlier mark: it replaces the mark, so name them all.
 On a copy of the v2.74.0 store it marked 48 objects and refused nothing.
 
 **Who checks it.** `StandaloneStore::open_existing` (the gateway's way in; the importer still uses `open`): the directory must

@@ -912,7 +912,7 @@ fn every_recorded_case_of_part_a_is_decided_as_recorded() {
     );
     assert_eq!(
         (t.search_by_name, t.merge_other_text, t.by_channel),
-        (35, 2, 2)
+        (35, 2, 3)
     );
     assert!(t.cases > 2000, "the recordings are all there ({})", t.cases);
 }
