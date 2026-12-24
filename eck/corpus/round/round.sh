@@ -7,5 +7,5 @@ cp sync-target/debug/eck-crm capture/writes/eck-crm-view
 [ "$(cat $L/implive-identity.exit)" = 0 ] || { echo "no fresh import" > $L/round.exit; exit 1; }
 (BASE=$W/stores/live-2740 ./vlive2.sh; ./writes.sh main 3496 --sets many,seeded --objects person,company,task,note; ./writes.sh recorded 3496 --sets recorded; ./signin.sh; echo 0 > $L/fr-a.exit) &
 (./laneB.sh; ./replay.sh; echo 0 > $L/fr-b.exit) &
-(./ptwin.sh; ./vrec2.sh; ./brall.sh; ./evidence.sh; ./net.sh; echo 0 > $L/fr-c.exit) &
+(./ptwin.sh; ./vrec2.sh; ./evidence.sh; ./brall.sh; ./net.sh; echo 0 > $L/fr-c.exit) &
 wait; echo 0 > $L/round.exit

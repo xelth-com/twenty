@@ -7,6 +7,7 @@ stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgra
 - `full-check.sh`: tests, clippy, fmt.
 - `round.sh <commit>`: builds, hashes the sources and the binary, imports the clone afresh (`implive.sh`), then runs three lanes.
 - `round-finish.sh`: which cases are served, and `round.json` (`corpus/tools/round-manifest.mjs`).
+  The scripts that wait for exit files remove those of an older round first. A report older than the start of the round fails the manifest.
 - `refusals.sh`: five stores the migration must refuse.
 
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.
