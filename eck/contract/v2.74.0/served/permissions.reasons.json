@@ -4,5 +4,6 @@
  "^S\\.(calendarEventTarget|calendarEventParticipant|callRecording)\\.write\\.updatemany\\.(admin|member|demo|guest|key)$": "an update of one record is told \"Record is not editable\"; for many, only an absent record is recorded",
  "^S\\.messageThread\\.write\\.(update|delete|restore|destroy)(many)?\\.key$": "v2.74.0 answers a key otherwise than a session of the same role; the recordings do not say why",
  "^S\\.(workflowVersion|agentChatThreadTarget)\\.": "v2.74.0 has no such object",
- "^S\\.(calendarEventTarget|calendarEventParticipant|callRecording)\\.write\\.update\\.guest$": "whoever sees the calendar channel may update it, whatever the role; only rows on no channel are recorded"
+ "^S\\.(calendarEventTarget|calendarEventParticipant)\\.write\\.update\\.guest$": "whoever sees the calendar channel may update it, whatever the role; only rows on no channel are recorded",
+ "^S\\.callRecording\\.write\\.update\\.guest$": "the reference refuses Guest's update of a recording on no event with \"Record is not editable\", which the role does not explain, and does the update of one on an event that is seen whole (permissions/row-rule-twin/report.txt); the engine refuses both by name"
 }
