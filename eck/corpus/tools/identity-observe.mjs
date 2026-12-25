@@ -89,7 +89,9 @@ class Run {
   }
   async fromHere() { if (await refreshRows()) await rowChanges(); newJournal(); }
   async read(reads) {
-    return Object.fromEntries(await Promise.all(reads.map(async ([label, client, operation, variables]) => [label, (await client.post(operation, variables ?? {})).body])));
+    const out = {};
+    for (const [label, client, operation, variables] of reads) out[label] = (await client.post(operation, variables ?? {})).body;
+    return out;
   }
 
   /** One request and everything it did. */
@@ -113,7 +115,7 @@ class Run {
     if (rows) c.rows = changed;
     if (reads.length) {
       const readAfter = await this.read(reads);
-      c.reads = Object.fromEntries(reads.map(([label]) => { const d = differences(readBefore[label], readAfter[label]).filter((x) => !UNSTEADY.test(x.at)).sort((x, y) => (clean(x.at) < clean(y.at) ? -1 : 1)).map(lessen); return [label, d.length > 40 ? { differences: d.length, first: d.slice(0, 10) } : d]; }));
+      c.reads = Object.fromEntries(reads.map(([label]) => { const d = differences(readBefore[label], readAfter[label]).filter((x) => !UNSTEADY.test(x.at)).sort((x, y) => (placeOf(x) < placeOf(y) ? -1 : 1)).map(lessen); return [label, d.length > 40 ? { differences: d.length, first: d.slice(0, 10) } : d]; }));
     }
     if (Object.keys(this.watchers).length) {
       const frames = Object.entries(this.watchers).map(([label, s]) => [label, s.take().filter(isTold).sort((a, b) => frameOrder(a).localeCompare(frameOrder(b)))]);
@@ -178,6 +180,8 @@ const trimmed = (v) => {
 };
 // A login token is new at every read; the other two follow the hidden role of the membership, which the worker writes whenever it comes to it.
 const UNSTEADY = /\.(loginToken|rowLevelRecordsPermissions|canReadSomeRecords)$/;
+// The many objects last: only the first differences of a long list are kept.
+const placeOf = (d) => `${/objectRecordsPermissions/.test(d.at) ? 1 : 0} ${clean(d.at)}`;
 const lessenValue = (v) => { const t = JSON.stringify(v); return t && t.length > 4000 ? `<${t.length > 20000 ? 'more than 20000' : 'more than 4000'} characters${Array.isArray(v) ? `, ${v.length} items` : ''}>` : v; };
 const lessen = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, k === 'at' ? v : lessenValue(v)]));
 // A record event carries the whole row with every relation: a relation is told by its size.
