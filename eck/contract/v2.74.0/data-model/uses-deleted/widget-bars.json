@@ -1,0 +1,158 @@
+{
+  "case": "widget-bars",
+  "caller": "admin (Admin)",
+  "title": "a chart grouped by the select",
+  "effect": {
+    "created": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"widget-bars\" GRAPH in tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD",
+        "row": {
+          "id": "01a2abd9-98a7-71da-80bb-5861b8406483",
+          "universalIdentifier": "01a2abd9-98a7-71da-80bb-5861b8406483",
+          "isSystemSideEffect": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "pageLayoutTabId": "01a2abd9-5f2d-741d-904a-50ba1e8041d7",
+          "title": "widget-bars",
+          "type": "GRAPH",
+          "objectMetadataId": "01a2abd7-a25a-778b-ba27-e4e086424f6f",
+          "gridPosition": {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          "position": {
+            "__typename": "PageLayoutWidgetGridPosition",
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          "configuration": {
+            "__typename": "BarChartConfiguration",
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "01a2abd7-a554-7538-afd8-8b6d9e30854f",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "01a2abd8-62d3-729b-8cda-566bffc1f581",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "splitMultiValueFields": true,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "description": null,
+            "color": "auto",
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 1
+          },
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "createdAt": "2026-12-25T06:18:14.055Z",
+          "updatedAt": "2026-12-25T06:18:14.055Z",
+          "isActive": true,
+          "deletedAt": null,
+          "isOverridden": false,
+          "applicationName": "Custom",
+          "applicationGrantedIframeMediaPermissions": []
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abd9-98a7-71da-80bb-5861b8406483",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 18
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "pageLayoutWidget": true
+    }
+  },
+  "names": {
+    "01a2abd9-5f2d-741d-904a-50ba1e8041d7": "tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD",
+    "01a2abd7-a25a-778b-ba27-e4e086424f6f": "eckDmParcel",
+    "01a2abd7-a554-7538-afd8-8b6d9e30854f": "eckDmParcel.id",
+    "01a2abd8-62d3-729b-8cda-566bffc1f581": "eckDmParcel.stage",
+    "01a2abd9-98a7-71da-80bb-5861b8406483": "widget \"widget-bars\" GRAPH in tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1574,
+    "lastEventAfterAnswerMs": 8,
+    "frames": [
+      "pageLayoutWidget: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreatePageLayoutWidget",
+    "query": "mutation CreatePageLayoutWidget($input: CreatePageLayoutWidgetInput!) { createPageLayoutWidget(input: $input) { id } }",
+    "variables": {
+      "input": {
+        "pageLayoutTabId": "01a2abd9-5f2d-741d-904a-50ba1e8041d7",
+        "title": "widget-bars",
+        "type": "GRAPH",
+        "objectMetadataId": "01a2abd7-a25a-778b-ba27-e4e086424f6f",
+        "position": {
+          "layoutMode": "GRID",
+          "row": 0,
+          "column": 0,
+          "rowSpan": 4,
+          "columnSpan": 4
+        },
+        "configuration": {
+          "configurationType": "BAR_CHART",
+          "aggregateFieldMetadataId": "01a2abd7-a554-7538-afd8-8b6d9e30854f",
+          "aggregateOperation": "COUNT",
+          "primaryAxisGroupByFieldMetadataId": "01a2abd8-62d3-729b-8cda-566bffc1f581",
+          "primaryAxisOrderBy": "FIELD_ASC",
+          "axisNameDisplay": "NONE",
+          "displayDataLabel": false,
+          "color": "auto",
+          "layout": "VERTICAL"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPageLayoutWidget": {
+          "id": "01a2abd9-98a7-71da-80bb-5861b8406483"
+        }
+      }
+    }
+  }
+}

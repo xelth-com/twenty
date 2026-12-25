@@ -1,0 +1,89 @@
+{
+  "case": "reads/seeded",
+  "title": "An attachment of the seed",
+  "steps": [
+    {
+      "step": "record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneAttachment",
+          "query": "query FindOneAttachment($objectRecordId: UUID!) { attachment(filter: {id: {eq: $objectRecordId}}) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "objectRecordId": "20202020-0001-4a7c-8001-123456789aba"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachment": {
+              "id": "20202020-0001-4a7c-8001-123456789aba",
+              "name": "NDA Document.pdf",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "NDA Document.pdf",
+                  "fileId": "f11e0000-0001-4a7c-8001-202020201c25",
+                  "extension": "pdf",
+                  "url": "http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "20202020-b305-41e7-8c72-ba44072a4c58"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "its bytes",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/f11e0000-0001-4a7c-8001-202020201c25?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/pdf",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 600,
+          "sha256": "8352902cb92cbd571eda8f8422a1fb44b71a5cde2e087bff3617e4127d9fba20",
+          "text": "%PDF-1.4\n1 0 obj\n<<\n/Type /Catalog\n/Pages 2 0 R\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Kids [3 0 R]\n/Count 1\n>>\nendobj\n3 0 obj\n<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 612 792]\n/Contents 4 0 R\n/Resources <<\n/Font <<\n/F1 5 0 R\n>>\n>>\n>>\nendobj\n4 0 obj\n<<\n/Length 44\n>>\nstream\nBT\n/F1 12 Tf\n100 700 Td\n(Sample Contract Document) Tj\nET\nendstream\nendobj\n5 0 obj\n<<\n/Type /Font\n/Subtype /Type1\n/BaseFont /Helvetica\n>>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000274 00000 n \n0000000367 00000 n \ntrailer\n<<\n/Size 6\n/Root 1 0 R\n>>\nstartxref\n445\n%%EOF\n"
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "f11e0000-0001-4a7c-8001-202020201c25",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple"
+  }
+}

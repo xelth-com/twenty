@@ -1,0 +1,113 @@
+{
+  "case": "profile-picture/set-foreign-address",
+  "title": "An address that is not a file of the server",
+  "steps": [
+    {
+      "step": "an address elsewhere",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspaceMemberSettings",
+          "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+          "variables": {
+            "input": {
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "update": {
+                "avatarUrl": "https://example.com/a.png"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspaceMemberSettings": true
+          }
+        }
+      }
+    },
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": ""
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": [
+        {
+          "id": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+          "path": "core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc.png"
+        }
+      ]
+    },
+    "storage": {
+      "added": [],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc.png (1693 bytes)"
+      ]
+    },
+    "stored": {
+      "workspaceMember": {
+        "before": [
+          {
+            "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+          }
+        ],
+        "after": [
+          {
+            "avatarUrl": "https://example.com/a.png"
+          }
+        ]
+      },
+      "userWorkspace": {
+        "unchanged": [
+          {
+            "defaultAvatarFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 8
+  },
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc": "the file picture"
+  }
+}

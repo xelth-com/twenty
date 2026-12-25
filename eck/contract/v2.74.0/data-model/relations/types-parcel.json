@@ -1,0 +1,394 @@
+{
+  "case": "types-parcel",
+  "caller": "admin (Admin)",
+  "title": "the types of the object",
+  "note": "The root fields are cut down to those that name the object.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Types($a: String!) { type: __type(name: $a) { name description fields { name description type { kind name ofType { kind name ofType { kind name } } } } } create: __type(name: \"Mutation\") { fields { name } } query: __type(name: \"Query\") { fields { name } } }",
+    "variables": {
+      "a": "EckDmParcel"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "type": {
+          "name": "EckDmParcel",
+          "description": null,
+          "fields": [
+            {
+              "name": "name",
+              "description": "Name",
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              }
+            },
+            {
+              "name": "id",
+              "description": "ID",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "UUID",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createdAt",
+              "description": "Creation date",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createdBy",
+              "description": "The creator of the record",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Actor",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deletedAt",
+              "description": "Deletion date",
+              "type": {
+                "kind": "SCALAR",
+                "name": "DateTime",
+                "ofType": null
+              }
+            },
+            {
+              "name": "position",
+              "description": "Position",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Position",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatedAt",
+              "description": "Last time the record was changed",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatedBy",
+              "description": "The workspace member who last updated the record",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Actor",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "searchVector",
+              "description": "Search vector",
+              "type": {
+                "kind": "SCALAR",
+                "name": "TSVector",
+                "ofType": null
+              }
+            },
+            {
+              "name": "carrierId",
+              "description": "EckDmParcels tied to the Eck Dm Carrier",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "senderId",
+              "description": "EckDmParcels tied to the Company",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "parentParcelId",
+              "description": "EckDmParcels tied to the Eck Dm Parcel",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "packerId",
+              "description": "EckDmParcels tied to the Workspace Member",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "momentId",
+              "description": "EckDmParcels tied to the Timeline Activity",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "ownerCarrierId",
+              "description": "EckDmParcels tied to the Eck Dm Carrier",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "payerCompanyId",
+              "description": "EckDmParcels tied to the Company",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "payerPersonId",
+              "description": "EckDmParcels tied to the Person",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "lonePersonId",
+              "description": "EckDmParcels tied to the Person",
+              "type": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            {
+              "name": "timelineActivities",
+              "description": "EckDmParcels tied to the Timeline Activity",
+              "type": {
+                "kind": "OBJECT",
+                "name": "TimelineActivityConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "attachments",
+              "description": "EckDmParcels tied to the Attachment",
+              "type": {
+                "kind": "OBJECT",
+                "name": "AttachmentConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "noteTargets",
+              "description": "EckDmParcels tied to the Note Target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "NoteTargetConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "taskTargets",
+              "description": "EckDmParcels tied to the Task Target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "TaskTargetConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "inboxThreadTargets",
+              "description": "EckDmParcels tied to the Agent chat thread target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "InboxThreadTargetConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "carrier",
+              "description": "EckDmParcels tied to the Eck Dm Carrier",
+              "type": {
+                "kind": "OBJECT",
+                "name": "EckDmCarrier",
+                "ofType": null
+              }
+            },
+            {
+              "name": "reserveCarriers",
+              "description": "EckDmParcels tied to the Eck Dm Carrier",
+              "type": {
+                "kind": "OBJECT",
+                "name": "EckDmCarrierConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "sender",
+              "description": "EckDmParcels tied to the Company",
+              "type": {
+                "kind": "OBJECT",
+                "name": "Company",
+                "ofType": null
+              }
+            },
+            {
+              "name": "parentParcel",
+              "description": "EckDmParcels tied to the Eck Dm Parcel",
+              "type": {
+                "kind": "OBJECT",
+                "name": "EckDmParcel",
+                "ofType": null
+              }
+            },
+            {
+              "name": "childParcels",
+              "description": "EckDmParcels Eck Dm Parcel",
+              "type": {
+                "kind": "OBJECT",
+                "name": "EckDmParcelConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "packer",
+              "description": "EckDmParcels tied to the Workspace Member",
+              "type": {
+                "kind": "OBJECT",
+                "name": "WorkspaceMember",
+                "ofType": null
+              }
+            },
+            {
+              "name": "moment",
+              "description": "EckDmParcels tied to the Timeline Activity",
+              "type": {
+                "kind": "OBJECT",
+                "name": "TimelineActivity",
+                "ofType": null
+              }
+            },
+            {
+              "name": "ownerCarrier",
+              "description": "EckDmParcels tied to the Eck Dm Carrier",
+              "type": {
+                "kind": "OBJECT",
+                "name": "EckDmCarrier",
+                "ofType": null
+              }
+            },
+            {
+              "name": "payerCompany",
+              "description": "EckDmParcels tied to the Company",
+              "type": {
+                "kind": "OBJECT",
+                "name": "Company",
+                "ofType": null
+              }
+            },
+            {
+              "name": "payerPerson",
+              "description": "EckDmParcels tied to the Person",
+              "type": {
+                "kind": "OBJECT",
+                "name": "Person",
+                "ofType": null
+              }
+            },
+            {
+              "name": "watchersCompanies",
+              "description": "EckDmParcels tied to the Company",
+              "type": {
+                "kind": "OBJECT",
+                "name": "CompanyConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "watchersPeople",
+              "description": "EckDmParcels tied to the Person",
+              "type": {
+                "kind": "OBJECT",
+                "name": "PersonConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "lonePerson",
+              "description": "EckDmParcels tied to the Person",
+              "type": {
+                "kind": "OBJECT",
+                "name": "Person",
+                "ofType": null
+              }
+            }
+          ]
+        },
+        "mutations": [
+          "createEckDmParcels",
+          "createEckDmParcel",
+          "updateEckDmParcel",
+          "deleteEckDmParcel",
+          "updateEckDmParcels",
+          "deleteEckDmParcels",
+          "destroyEckDmParcel",
+          "destroyEckDmParcels",
+          "restoreEckDmParcel",
+          "restoreEckDmParcels",
+          "mergeEckDmParcels"
+        ],
+        "queries": [
+          "eckDmParcels",
+          "eckDmParcel",
+          "eckDmParcelsGroupBy"
+        ]
+      }
+    }
+  }
+}

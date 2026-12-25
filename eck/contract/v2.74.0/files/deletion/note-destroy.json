@@ -1,0 +1,249 @@
+{
+  "case": "deletion/note-destroy",
+  "title": "A note with an image is destroyed",
+  "steps": [
+    {
+      "step": "image: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1692,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "8c3fc7d9-f85b-4bfb-8efa-dc1b4bc86f40"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+              "uploadUrl": "http://localhost:3700/file-upload/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:16:23.972Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "image: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "bcb2193fa919fd5decd5aa82ff6399493b07538c2bd17db4a6888947a0337573"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "image: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+              "path": "files-field/20202020-a7bb-4d94-be51-8f25181502c8/71b6f4f8-d036-44b0-980d-c507eb1816af.png",
+              "size": 1692,
+              "createdAt": "2026-12-25T08:01:23.936Z",
+              "url": "http://localhost:3700/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "note",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneNote",
+          "query": "mutation CreateOneNote($input: NoteCreateInput!) { createNote(data: $input) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "input": {
+              "title": "eck-files destroyed",
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": null,
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"71b6f4f8-d036-44b0-980d-c507eb1816af\",\"href\":\"\"}}]}",
+                "files": [
+                  {
+                    "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+                    "label": "a.png"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createNote": {
+              "id": "35bf77ef-b9bc-4f7a-a2d5-7d1524121ad1",
+              "title": "eck-files destroyed",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "![pasted.png](http://localhost:3700/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af)",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:444 characters>\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"71b6f4f8-d036-44b0-980d-c507eb1816af\",\"href\":\"\"}}]}",
+                "files": [
+                  {
+                    "label": "a.png",
+                    "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+                    "extension": ".png",
+                    "url": "http://localhost:3700/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:444 characters>"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "destroy",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "DestroyOneNote",
+          "query": "mutation DestroyOneNote($idToDestroy: UUID!) { destroyNote(id: $idToDestroy) { id } }",
+          "variables": {
+            "idToDestroy": "35bf77ef-b9bc-4f7a-a2d5-7d1524121ad1"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "destroyNote": {
+              "id": "35bf77ef-b9bc-4f7a-a2d5-7d1524121ad1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the image",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/71b6f4f8-d036-44b0-980d-c507eb1816af?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/71b6f4f8-d036-44b0-980d-c507eb1816af/20202020-a7bb-4d94-be51-8f25181502c8/ (empty folder)"
+      ],
+      "removed": []
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "71b6f4f8-d036-44b0-980d-c507eb1816af",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "8c3fc7d9-f85b-4bfb-8efa-dc1b4bc86f40": "the field note.bodyV2",
+    "20202020-a7bb-4d94-be51-8f25181502c8": "the universal identifier of the field note.bodyV2",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "71b6f4f8-d036-44b0-980d-c507eb1816af": "the file image",
+    "35bf77ef-b9bc-4f7a-a2d5-7d1524121ad1": "the note \"note\""
+  }
+}

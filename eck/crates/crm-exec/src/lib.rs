@@ -26,7 +26,7 @@ pub use access::{Gate, Gated};
 pub use group_by::GROUP_BY_BYTES_MAX;
 
 pub use phone::ProductionPhones;
-pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
+pub use write::{instant_now, instant_of_micros, performs, Caller, WriteSetup, MAX_ATTEMPTS};
 
 use std::collections::{HashMap, HashSet};
 

@@ -1,0 +1,124 @@
+{
+  "case": "default-currency",
+  "caller": "admin (Admin)",
+  "title": "another currency by default",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.price",
+        "id": "01a2abb0-9847-73fb-be24-96fc0816da40",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:33:26.484Z",
+            "after": "2026-12-25T05:35:02.549Z"
+          },
+          "defaultValue": {
+            "before": {
+              "amountMicros": null,
+              "currencyCode": "'USD'"
+            },
+            "after": {
+              "amountMicros": null,
+              "currencyCode": "'GBP'"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb0-9847-73fb-be24-96fc0816da40",
+        "updatedFields": [
+          "defaultValue"
+        ],
+        "diff": {
+          "defaultValue": {
+            "before": {
+              "amountMicros": null,
+              "currencyCode": "'USD'"
+            },
+            "after": {
+              "amountMicros": null,
+              "currencyCode": "'GBP'"
+            }
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb0-9847-73fb-be24-96fc0816da40": "eckDmParcel.price",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5323,
+    "lastEventAfterAnswerMs": 10,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-9847-73fb-be24-96fc0816da40",
+      "updatePayload": {
+        "defaultValue": {
+          "amountMicros": null,
+          "currencyCode": "'GBP'"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb0-9847-73fb-be24-96fc0816da40",
+          "type": "CURRENCY",
+          "name": "price",
+          "label": "Price",
+          "description": "",
+          "icon": "IconCurrencyDollar",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:33:26.484Z",
+          "updatedAt": "2026-12-25T05:35:02.549Z",
+          "settings": {
+            "format": "short",
+            "decimals": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1252 @@
+{
+  "case": "limits/names",
+  "title": "Names of files",
+  "note": "The path of each accepted file is in effect.fileRows.added.",
+  "steps": [
+    {
+      "step": "\"\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Filename must have an extension",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"no-extension\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "no-extension",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Filename must have an extension",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\".png\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": ".png",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "7fb026a8-6c78-4837-8062-403c99ac5e4c",
+              "uploadUrl": "http://localhost:3700/file-upload/7fb026a8-6c78-4837-8062-403c99ac5e4c?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:02.867Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a.\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Filename must have an extension",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"a.tar.gz\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.tar.gz",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "0b00b2be-4594-43df-ac70-357e7e28db43",
+              "uploadUrl": "http://localhost:3700/file-upload/0b00b2be-4594-43df-ac70-357e7e28db43?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.110Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"two words.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "two words.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "f1cd3db3-4074-4267-b9f5-e6cf7bc913a1",
+              "uploadUrl": "http://localhost:3700/file-upload/f1cd3db3-4074-4267-b9f5-e6cf7bc913a1?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.304Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"Übergröße – ß.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "Übergröße – ß.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "550e67d7-c5ff-445c-b31c-7c7ef3ce77cc",
+              "uploadUrl": "http://localhost:3700/file-upload/550e67d7-c5ff-445c-b31c-7c7ef3ce77cc?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.498Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"😀.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "😀.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "af19b577-22f0-4ad8-8215-d09f6ef57fdc",
+              "uploadUrl": "http://localhost:3700/file-upload/af19b577-22f0-4ad8-8215-d09f6ef57fdc?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.574Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"日本.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "日本.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "07de9a5e-c7ed-40f6-b1ce-5b24d184a881",
+              "uploadUrl": "http://localhost:3700/file-upload/07de9a5e-c7ed-40f6-b1ce-5b24d184a881?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.642Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a\\\"b'c.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a\"b'c.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "b2b39e83-2a6b-4ed9-adfa-d80225f52692",
+              "uploadUrl": "http://localhost:3700/file-upload/b2b39e83-2a6b-4ed9-adfa-d80225f52692?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.750Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a/b.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a/b.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "dbabc593-68e1-40b0-b12c-9cbcf36e66da",
+              "uploadUrl": "http://localhost:3700/file-upload/dbabc593-68e1-40b0-b12c-9cbcf36e66da?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.800Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"../../etc/passwd.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "../../etc/passwd.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "21d930df-b4eb-458b-829b-9879d35707c8",
+              "uploadUrl": "http://localhost:3700/file-upload/21d930df-b4eb-458b-829b-9879d35707c8?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.844Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"..\\\\..\\\\x.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "..\\..\\x.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "47439390-eee9-4f34-bce3-e7b13c37cad8",
+              "uploadUrl": "http://localhost:3700/file-upload/47439390-eee9-4f34-bce3-e7b13c37cad8?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.923Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"%2e%2e%2fx.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "%2e%2e%2fx.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "7376ec61-766b-4444-9a98-3368a4d20d86",
+              "uploadUrl": "http://localhost:3700/file-upload/7376ec61-766b-4444-9a98-3368a4d20d86?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:03.986Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a\\u0000b.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a\u0000b.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "355ccb65-4746-4a56-bfdf-30d6864f5823",
+              "uploadUrl": "http://localhost:3700/file-upload/355ccb65-4746-4a56-bfdf-30d6864f5823?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.026Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a\\nb.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a\nb.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "c158f62a-7f30-4709-80c2-344af358d663",
+              "uploadUrl": "http://localhost:3700/file-upload/c158f62a-7f30-4709-80c2-344af358d663?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.105Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a.t%t\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.t%t",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "A path segment contains invalid characters. Only alphanumeric, dots, dashes and underscores are allowed",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"a.t t\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.t t",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "A path segment contains invalid characters. Only alphanumeric, dots, dashes and underscores are allowed",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"a.../b\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.../b",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Filename must have an extension",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"a.ä\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.ä",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "A path segment contains invalid characters. Only alphanumeric, dots, dashes and underscores are allowed",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "782fa6a8-1d8d-40a1-af30-9712a0495353",
+              "uploadUrl": "http://localhost:3700/file-upload/782fa6a8-1d8d-40a1-af30-9712a0495353?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.419Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "A path segment exceeds the maximum length of 255 characters",
+              "extensions": {
+                "subCode": "INVALID_FILE_PATH",
+                "userFriendlyMessage": "Invalid file path.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "\"<script>.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "<script>.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "232d5b86-d073-4b6e-bbb6-88c8de52a63c",
+              "uploadUrl": "http://localhost:3700/file-upload/232d5b86-d073-4b6e-bbb6-88c8de52a63c?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.559Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"CON.txt\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "CON.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "e13a23ae-a3ee-4b1b-8f89-3ebff0fd30bd",
+              "uploadUrl": "http://localhost:3700/file-upload/e13a23ae-a3ee-4b1b-8f89-3ebff0fd30bd?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.618Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "\"a.TXT\": ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.TXT",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "30a2508c-69d6-4628-908e-1a77540fd588",
+              "uploadUrl": "http://localhost:3700/file-upload/30a2508c-69d6-4628-908e-1a77540fd588?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:04.701Z"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "7fb026a8-6c78-4837-8062-403c99ac5e4c",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/7fb026a8-6c78-4837-8062-403c99ac5e4c.png",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "0b00b2be-4594-43df-ac70-357e7e28db43",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/0b00b2be-4594-43df-ac70-357e7e28db43.gz",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "f1cd3db3-4074-4267-b9f5-e6cf7bc913a1",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/f1cd3db3-4074-4267-b9f5-e6cf7bc913a1.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "550e67d7-c5ff-445c-b31c-7c7ef3ce77cc",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/550e67d7-c5ff-445c-b31c-7c7ef3ce77cc.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "af19b577-22f0-4ad8-8215-d09f6ef57fdc",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/af19b577-22f0-4ad8-8215-d09f6ef57fdc.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "07de9a5e-c7ed-40f6-b1ce-5b24d184a881",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/07de9a5e-c7ed-40f6-b1ce-5b24d184a881.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "b2b39e83-2a6b-4ed9-adfa-d80225f52692",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/b2b39e83-2a6b-4ed9-adfa-d80225f52692.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "dbabc593-68e1-40b0-b12c-9cbcf36e66da",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/dbabc593-68e1-40b0-b12c-9cbcf36e66da.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "21d930df-b4eb-458b-829b-9879d35707c8",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/21d930df-b4eb-458b-829b-9879d35707c8.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "47439390-eee9-4f34-bce3-e7b13c37cad8",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/47439390-eee9-4f34-bce3-e7b13c37cad8.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "7376ec61-766b-4444-9a98-3368a4d20d86",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/7376ec61-766b-4444-9a98-3368a4d20d86.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "355ccb65-4746-4a56-bfdf-30d6864f5823",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/355ccb65-4746-4a56-bfdf-30d6864f5823.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "c158f62a-7f30-4709-80c2-344af358d663",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/c158f62a-7f30-4709-80c2-344af358d663.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "782fa6a8-1d8d-40a1-af30-9712a0495353",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/782fa6a8-1d8d-40a1-af30-9712a0495353.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "232d5b86-d073-4b6e-bbb6-88c8de52a63c",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/232d5b86-d073-4b6e-bbb6-88c8de52a63c.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "e13a23ae-a3ee-4b1b-8f89-3ebff0fd30bd",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/e13a23ae-a3ee-4b1b-8f89-3ebff0fd30bd.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "30a2508c-69d6-4628-908e-1a77540fd588",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/30a2508c-69d6-4628-908e-1a77540fd588.TXT",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "7fb026a8-6c78-4837-8062-403c99ac5e4c",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "0b00b2be-4594-43df-ac70-357e7e28db43",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "f1cd3db3-4074-4267-b9f5-e6cf7bc913a1",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "550e67d7-c5ff-445c-b31c-7c7ef3ce77cc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "af19b577-22f0-4ad8-8215-d09f6ef57fdc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "07de9a5e-c7ed-40f6-b1ce-5b24d184a881",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "b2b39e83-2a6b-4ed9-adfa-d80225f52692",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "dbabc593-68e1-40b0-b12c-9cbcf36e66da",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "21d930df-b4eb-458b-829b-9879d35707c8",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "47439390-eee9-4f34-bce3-e7b13c37cad8",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "7376ec61-766b-4444-9a98-3368a4d20d86",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "355ccb65-4746-4a56-bfdf-30d6864f5823",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "7fb026a8-6c78-4837-8062-403c99ac5e4c": "the file \".png\"",
+    "0b00b2be-4594-43df-ac70-357e7e28db43": "the file \"a.tar.gz\"",
+    "f1cd3db3-4074-4267-b9f5-e6cf7bc913a1": "the file \"two words.txt\"",
+    "550e67d7-c5ff-445c-b31c-7c7ef3ce77cc": "the file \"Übergröße – ß.txt\"",
+    "af19b577-22f0-4ad8-8215-d09f6ef57fdc": "the file \"😀.txt\"",
+    "07de9a5e-c7ed-40f6-b1ce-5b24d184a881": "the file \"日本.txt\"",
+    "b2b39e83-2a6b-4ed9-adfa-d80225f52692": "the file \"a\\\"b'c.txt\"",
+    "dbabc593-68e1-40b0-b12c-9cbcf36e66da": "the file \"a/b.txt\"",
+    "21d930df-b4eb-458b-829b-9879d35707c8": "the file \"../../etc/passwd.txt\"",
+    "47439390-eee9-4f34-bce3-e7b13c37cad8": "the file \"..\\\\..\\\\x.txt\"",
+    "7376ec61-766b-4444-9a98-3368a4d20d86": "the file \"%2e%2e%2fx.txt\"",
+    "355ccb65-4746-4a56-bfdf-30d6864f5823": "the file \"a\\u0000b.txt\"",
+    "c158f62a-7f30-4709-80c2-344af358d663": "the file \"a\\nb.txt\"",
+    "782fa6a8-1d8d-40a1-af30-9712a0495353": "the file \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+    "232d5b86-d073-4b6e-bbb6-88c8de52a63c": "the file \"<script>.txt\"",
+    "e13a23ae-a3ee-4b1b-8f89-3ebff0fd30bd": "the file \"CON.txt\"",
+    "30a2508c-69d6-4628-908e-1a77540fd588": "the file \"a.TXT\""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "case": "deactivated-records",
+  "caller": "admin (Admin)",
+  "title": "its records meanwhile",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Kept"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

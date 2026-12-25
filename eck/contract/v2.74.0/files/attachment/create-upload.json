@@ -1,0 +1,84 @@
+{
+  "case": "attachment/create-upload",
+  "title": "The first call: a file row that awaits its bytes",
+  "steps": [
+    {
+      "step": "one: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "eck picture (1).png",
+            "size": 1692,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+              "uploadUrl": "http://localhost:3700/file-upload/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T07:59:42.172Z"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png",
+          "size": 1692,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "5e631a03-a654-449f-9ee2-6a215db5ed3b": "the field attachment.file",
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f": "the file one"
+  }
+}

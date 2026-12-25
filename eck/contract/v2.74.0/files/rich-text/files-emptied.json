@@ -1,0 +1,164 @@
+{
+  "case": "rich-text/files-emptied",
+  "title": "An empty `files` with the text",
+  "steps": [
+    {
+      "step": "save",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneNote",
+          "query": "mutation UpdateOneNote($idToUpdate: UUID!, $input: NoteUpdateInput!) { updateNote(id: $idToUpdate, data: $input) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "idToUpdate": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+            "input": {
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": null,
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+                "files": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateNote": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "only text",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+                "files": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the image",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [
+        {
+          "id": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+          "path": "files-field/20202020-a7bb-4d94-be51-8f25181502c8/d85f8962-6d1c-40c3-818f-1deccd73ab1c.png",
+          "changes": {
+            "isDeleted": {
+              "before": false,
+              "after": true
+            }
+          }
+        },
+        {
+          "id": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+          "path": "files-field/20202020-a7bb-4d94-be51-8f25181502c8/b5b2bcd3-3891-43ed-b2ca-f14e52d6602c.txt",
+          "changes": {
+            "isDeleted": {
+              "before": false,
+              "after": true
+            }
+          }
+        }
+      ],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "note": {
+        "before": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+            "bodyV2Markdown": "only text",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [
+              {
+                "label": "pasted.png",
+                "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                "extension": ".png"
+              },
+              {
+                "label": "dropped.txt",
+                "fileId": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+            "bodyV2Markdown": "only text",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 12
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-a7bb-4d94-be51-8f25181502c8": "the universal identifier of the field note.bodyV2",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "1c0ba6aa-b69c-47c0-82df-01118ff15df7": "the note \"a note\"",
+    "d85f8962-6d1c-40c3-818f-1deccd73ab1c": "the file pasted",
+    "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c": "the file dropped"
+  }
+}

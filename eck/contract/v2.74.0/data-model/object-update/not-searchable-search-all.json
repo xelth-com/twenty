@@ -1,0 +1,23 @@
+{
+  "case": "not-searchable-search-all",
+  "caller": "admin (Admin)",
+  "title": "the search of everything after",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Search { search(searchInput: \"Kept\", limit: 60) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "case": "activate",
+  "caller": "admin (Admin)",
+  "title": "active again",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "commandMenuItem",
+        "name": "commandMenuItem NAVIGATION \"Eck Dm Parcels\" to eckDmParcel",
+        "id": "01a2abaa-f90e-71cc-80dd-006e41b9d9d8",
+        "changes": {
+          "isActive": {
+            "before": false,
+            "after": true
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:27:52.174Z",
+            "after": "2026-12-25T05:28:52.376Z"
+          }
+        }
+      },
+      {
+        "kind": "object",
+        "name": "eckDmParcel",
+        "id": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+        "changes": {
+          "isActive": {
+            "before": false,
+            "after": true
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:28:33.508Z",
+            "after": "2026-12-25T05:28:52.376Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "commandMenuItem",
+      "navigationMenuItem",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2abaa-f90e-71cc-80dd-006e41b9d9d8",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": false,
+            "after": true
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": false,
+            "after": true
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "commandMenuItem": true,
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2abaa-f6f2-720c-b298-e5550bdf0634": "eckDmParcel",
+    "01a2abaa-f8fe-75cb-8745-b86f70f25470": "eckDmParcel.name",
+    "01a2abaa-f90e-71cc-80dd-006e41b9d9d8": "commandMenuItem NAVIGATION \"Eck Dm Parcels\" to eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 11712,
+    "lastEventAfterAnswerMs": 18,
+    "frames": [
+      "objectMetadata: UPDATED",
+      "commandMenuItem: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+      "updatePayload": {
+        "isActive": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+          "nameSingular": "eckDmParcel",
+          "namePlural": "eckDmParcels",
+          "labelSingular": "Eck Dm Parcel",
+          "labelPlural": "Eck Dm Parcels",
+          "description": "Changed while off",
+          "icon": "IconListNumbers",
+          "color": "gray",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T05:27:18.002Z",
+          "updatedAt": "2026-12-25T05:28:52.376Z",
+          "labelIdentifierFieldMetadataId": "01a2abaa-f8fe-75cb-8745-b86f70f25470",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

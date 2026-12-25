@@ -1,0 +1,50 @@
+{
+  "case": "off-records",
+  "caller": "admin (Admin)",
+  "title": "the records meanwhile",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { companies(first: 3, orderBy: [{ name: AscNullsLast }]) { edges { node { name annualRevenue { amountMicros currencyCode } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "edges": [
+            {
+              "node": {
+                "name": "2020",
+                "annualRevenue": {
+                  "amountMicros": null,
+                  "currencyCode": null
+                }
+              }
+            },
+            {
+              "node": {
+                "name": "[24]7.ai",
+                "annualRevenue": {
+                  "amountMicros": null,
+                  "currencyCode": null
+                }
+              }
+            },
+            {
+              "node": {
+                "name": "3Pillar Global",
+                "annualRevenue": {
+                  "amountMicros": null,
+                  "currencyCode": null
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "case": "field-deleted",
+  "caller": "admin (Admin)",
+  "title": "an indexed field deleted",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.notice",
+        "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f"
+      },
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "id": "01a2abdd-d117-75bd-bbac-972f414ee244"
+      }
+    ],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayout",
+      "pageLayoutFilter",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+        "updatedFields": null,
+        "diff": null,
+        "before": 29,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abdd-d117-75bd-bbac-972f414ee244",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true
+    }
+  },
+  "names": {
+    "01a2abdc-68f7-75db-98f1-61c8f1370a5f": "eckDmParcel.notice",
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdd-d117-75bd-bbac-972f414ee244": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15028,
+    "lastEventAfterAnswerMs": 7,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "fieldMetadata: DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abdc-68f7-75db-98f1-61c8f1370a5f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteOneField": {
+          "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Notice",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:21:16.402Z",
+          "updatedAt": "2026-12-25T06:23:00.764Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

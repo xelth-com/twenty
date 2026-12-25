@@ -1,0 +1,45 @@
+{
+  "case": "label-identifier-missing",
+  "caller": "admin (Admin)",
+  "title": "a field that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2aba7-8dc2-7658-a09c-2306245fb829": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 32,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+      "updatePayload": {
+        "labelIdentifierFieldMetadataId": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Could not find flat entity in maps",
+          "extensions": {
+            "subCode": "ENTITY_NOT_FOUND",
+            "userFriendlyMessage": "An error occurred.",
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

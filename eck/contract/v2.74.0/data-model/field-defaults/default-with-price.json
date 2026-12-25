@@ -1,0 +1,130 @@
+{
+  "case": "default-with-price",
+  "caller": "admin (Admin)",
+  "title": "CURRENCY with the default {\"amountMicros\":\"1000000\",\"currencyCode\":\"'EUR'\"}",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab32-eff4-718c-b19e-7709fc00a0ba": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 8023,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconCurrencyDollar",
+          "label": "With price",
+          "name": "withPrice",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "type": "CURRENCY",
+          "defaultValue": {
+            "amountMicros": "1000000",
+            "currencyCode": "'EUR'"
+          },
+          "settings": {
+            "format": "short",
+            "decimals": 0
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: a3f0cb47-5f32-42a5-8b21-d803e5f78a41) failed: [workspaceSchema] Invalid string default value \"1000000\" should be single quoted",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconCurrencyDollar",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": true,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "With price",
+                  "name": "withPrice",
+                  "overrides": null,
+                  "type": "CURRENCY",
+                  "universalIdentifier": "a3f0cb47-5f32-42a5-8b21-d803e5f78a41",
+                  "options": null,
+                  "defaultValue": {
+                    "amountMicros": "1000000",
+                    "currencyCode": "'EUR'"
+                  },
+                  "createdAt": "2026-12-25T03:19:29.711Z",
+                  "updatedAt": "2026-12-25T03:19:29.711Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "782fc47c-eac9-4aba-a7c6-3d816a369610",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": {
+                    "format": "short",
+                    "decimals": 0
+                  },
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "a3f0cb47-5f32-42a5-8b21-d803e5f78a41": "01a2ab35-f696-75cd-9fdf-a21204f28ef7"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "Invalid string default value \"1000000\" should be single quoted",
+                "code": "INVALID_FIELD_INPUT"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "case": "turn-round-other-records",
+  "caller": "admin (Admin)",
+  "title": "the other object’s records after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmCarriers(first: 5) { edges { node { name secondParcels(first: 1) { edges { node { name } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmCarriers": null
+      },
+      "errors": [
+        {
+          "message": "Column \"secondCarrierId\" does not exist on \"eckDmParcel\"",
+          "extensions": {
+            "userFriendlyMessage": "An error occurred.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

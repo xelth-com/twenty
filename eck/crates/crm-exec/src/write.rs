@@ -239,6 +239,27 @@ impl From<Unsupported> for Fail {
     }
 }
 
+/// The arguments of a mutation the engine performs; `None` for a method it does not perform.
+fn arguments_of(method: ResolverMethod) -> Option<&'static [&'static str]> {
+    match method {
+        ResolverMethod::CreateOne | ResolverMethod::CreateMany => Some(&["data", "upsert"]),
+        ResolverMethod::UpdateOne => Some(&["id", "data"]),
+        ResolverMethod::UpdateMany => Some(&["filter", "data"]),
+        ResolverMethod::DeleteOne | ResolverMethod::RestoreOne | ResolverMethod::DestroyOne => {
+            Some(&["id"])
+        }
+        ResolverMethod::DeleteMany | ResolverMethod::RestoreMany | ResolverMethod::DestroyMany => {
+            Some(&["filter"])
+        }
+        _ => None,
+    }
+}
+
+/// Whether the engine performs a mutation of this method.
+pub fn performs(method: ResolverMethod) -> bool {
+    arguments_of(method).is_some()
+}
+
 fn unsupported<T>(message: impl Into<String>) -> Result<T, Fail> {
     Err(Fail::Unsupported(message.into()))
 }
@@ -722,22 +743,11 @@ impl Executor<'_> {
                 )));
             }
         }
-        let allowed: &[&str] = match operation.method {
-            ResolverMethod::CreateOne | ResolverMethod::CreateMany => &["data", "upsert"],
-            ResolverMethod::UpdateOne => &["id", "data"],
-            ResolverMethod::UpdateMany => &["filter", "data"],
-            ResolverMethod::DeleteOne | ResolverMethod::RestoreOne | ResolverMethod::DestroyOne => {
-                &["id"]
-            }
-            ResolverMethod::DeleteMany
-            | ResolverMethod::RestoreMany
-            | ResolverMethod::DestroyMany => &["filter"],
-            other => {
-                return unsupported(format!(
-                    "the {other:?} operation on `{}`",
-                    object.name_singular
-                ))
-            }
+        let Some(allowed) = arguments_of(operation.method) else {
+            return unsupported(format!(
+                "the {:?} operation on `{}`",
+                operation.method, object.name_singular
+            ));
         };
         for name in arguments.0.keys() {
             if !allowed.contains(&name.as_str()) {

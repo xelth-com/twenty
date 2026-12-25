@@ -1,0 +1,121 @@
+{
+  "case": "reads/filters",
+  "title": "A files field in a filter and in an order",
+  "steps": [
+    {
+      "step": "like",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "query ($filter: AttachmentFilterInput) { attachments(filter: $filter, first: 1) { totalCount edges { node { id name } } } }",
+          "variables": {
+            "filter": {
+              "and": [
+                {
+                  "targetPersonId": {
+                    "eq": "f01c034d-aed1-4777-9e94-5ae929e885f2"
+                  }
+                },
+                {
+                  "file": {
+                    "like": "%paper.pdf%"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachments": {
+              "totalCount": 1,
+              "edges": [
+                {
+                  "node": {
+                    "id": "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6",
+                    "name": "eck-files paper.pdf"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "is null",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "query ($filter: AttachmentFilterInput) { attachments(filter: $filter, first: 1) { totalCount edges { node { id name } } } }",
+          "variables": {
+            "filter": {
+              "and": [
+                {
+                  "targetPersonId": {
+                    "eq": "f01c034d-aed1-4777-9e94-5ae929e885f2"
+                  }
+                },
+                {
+                  "file": {
+                    "is": "NULL"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachments": {
+              "totalCount": 0,
+              "edges": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "order by the files field",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "query ($orderBy: [AttachmentOrderByInput]) { attachments(orderBy: $orderBy, first: 1) { totalCount } }",
+          "variables": {
+            "orderBy": [
+              {
+                "file": "AscNullsFirst"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachments": {
+              "totalCount": 401
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "f01c034d-aed1-4777-9e94-5ae929e885f2": "the person \"read by all\"",
+    "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6": "the attachment \"paper\""
+  }
+}

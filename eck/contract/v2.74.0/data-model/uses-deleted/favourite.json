@@ -1,0 +1,107 @@
+{
+  "case": "favourite",
+  "caller": "admin (Admin)",
+  "title": "a navigation menu item of a member to the object",
+  "effect": {
+    "created": [
+      {
+        "kind": "navigationMenuItem",
+        "name": "navigationMenuItem OBJECT eckDmParcel",
+        "row": {
+          "id": "01a2abda-c2ab-7457-a468-b6f4d97d828f",
+          "userWorkspaceId": null,
+          "targetRecordId": null,
+          "targetObjectMetadataId": "01a2abd7-a25a-778b-ba27-e4e086424f6f",
+          "viewId": null,
+          "type": "OBJECT",
+          "name": null,
+          "link": null,
+          "nativePageKey": null,
+          "builtInSectionKey": null,
+          "visibleItemLimit": null,
+          "conditionalAvailability": null,
+          "icon": null,
+          "color": null,
+          "parentId": null,
+          "folderId": null,
+          "pageLayoutId": null,
+          "inboxChannelId": null,
+          "agentChatChannelId": null,
+          "workflowId": null,
+          "agentId": null,
+          "position": 5,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2abda-c2ab-7457-a468-b6f4d97d828f",
+          "isActive": true,
+          "createdAt": "2026-12-25T06:19:30.347Z",
+          "updatedAt": "2026-12-25T06:19:30.347Z",
+          "targetRecordIdentifier": null
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "agent",
+      "agentChatChannel",
+      "navigationMenuItem",
+      "objectMetadata",
+      "pageLayout",
+      "view",
+      "workflow"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "navigationMenuItem",
+        "recordId": "01a2abda-c2ab-7457-a468-b6f4d97d828f",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 26
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "navigationMenuItem": true
+    }
+  },
+  "names": {
+    "01a2abd7-a25a-778b-ba27-e4e086424f6f": "eckDmParcel",
+    "01a2abda-c2ab-7457-a468-b6f4d97d828f": "navigationMenuItem OBJECT eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 550,
+    "lastEventAfterAnswerMs": 5,
+    "frames": [
+      "navigationMenuItem: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateNavigationMenuItem",
+    "query": "mutation CreateNavigationMenuItem($input: CreateNavigationMenuItemInput!) { createNavigationMenuItem(input: $input) { id type position } }",
+    "variables": {
+      "input": {
+        "type": "OBJECT",
+        "targetObjectMetadataId": "01a2abd7-a25a-778b-ba27-e4e086424f6f",
+        "position": 5,
+        "userWorkspaceId": null
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createNavigationMenuItem": {
+          "id": "01a2abda-c2ab-7457-a468-b6f4d97d828f",
+          "type": "OBJECT",
+          "position": 5
+        }
+      }
+    }
+  }
+}

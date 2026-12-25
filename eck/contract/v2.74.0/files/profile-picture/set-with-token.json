@@ -1,0 +1,114 @@
+{
+  "case": "profile-picture/set-with-token",
+  "title": "The address with its token",
+  "steps": [
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "set",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspaceMemberSettings",
+          "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+          "variables": {
+            "input": {
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "update": {
+                "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspaceMemberSettings": true
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "workspaceMember": {
+        "before": [
+          {
+            "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc"
+          }
+        ],
+        "after": [
+          {
+            "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+          }
+        ]
+      },
+      "userWorkspace": {
+        "unchanged": [
+          {
+            "defaultAvatarFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc": "the file picture"
+  }
+}

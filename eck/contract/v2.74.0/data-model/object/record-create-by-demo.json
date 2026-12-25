@@ -1,0 +1,23 @@
+{
+  "case": "record-create-by-demo",
+  "caller": "demo (Object-restricted)",
+  "title": "a new record by this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"By demo\" }) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "6dcb1963-8ccc-43ac-88af-810b2dcd13f8",
+          "name": "By demo"
+        }
+      }
+    }
+  }
+}

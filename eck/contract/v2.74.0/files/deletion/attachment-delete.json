@@ -1,0 +1,121 @@
+{
+  "case": "deletion/attachment-delete",
+  "title": "The attachment is deleted (soft)",
+  "steps": [
+    {
+      "step": "delete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "DeleteOneAttachment",
+          "query": "mutation DeleteOneAttachment($idToDelete: UUID!) { deleteAttachment(id: $idToDelete) { __typename deletedAt id } }",
+          "variables": {
+            "idToDelete": "6055fe5f-8c30-4375-a5f4-5a172aecf192"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "deleteAttachment": {
+              "__typename": "Attachment",
+              "deletedAt": "2026-12-25T07:56:39.070Z",
+              "id": "6055fe5f-8c30-4375-a5f4-5a172aecf192"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "its file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "text/plain",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "01ac518de09333ee98cef35c9c77db57b62026df580e1abb19da6192d9c56ba9"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "attachment": {
+        "before": [
+          {
+            "file": [
+              {
+                "label": "a.txt",
+                "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "file": [
+              {
+                "label": "a.txt",
+                "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": true
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "4a381688-8cf1-432e-832d-96167681981e": "the file first",
+    "6055fe5f-8c30-4375-a5f4-5a172aecf192": "the attachment \"first\""
+  }
+}

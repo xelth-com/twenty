@@ -1,0 +1,803 @@
+# What is decided about every root field the gateway does not serve (WP-085). The gateway embeds this file: its generic refusal names the
+# class, the package and the reason written here, and `eck-crm surface` prints them. Tests hold it to the router: a field without an entry,
+# and an entry for a field the gateway serves, both fail (crates/crm-gateway/tests/surface.rs).
+#
+# Classes:
+#   enterprise       upstream implements it in files marked `@license Enterprise`: never read, never served
+#   billing          the billing of the vendor's cloud
+#   cloud            the vendor's cloud only: its domains, its marketplace registry, its telemetry
+#   outside-service  needs a service a deployment of ours does not have
+#   node-admin       administration of the Node deployment itself: its queues, its configuration variables, its health
+#   not-sent         the stock frontend never sends it, and serving it was decided against: `reason` cites the decision
+#   planned          a package of the roadmap will serve it (`package`)
+#   undecided        nobody has decided; `reason` ends with the question
+#
+# `/metadata`: every field of the released schema. `/graphql` and `/admin-panel` are not introspected in the contract: their fields are those
+# of upstream's resolvers of v2.74.0 and of the frontend's operations. A field served in part has no entry: what it refuses, it names itself.
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "the enterprise licence and its portal"
+queries = [
+    "enterprisePortalSession", "enterpriseCheckoutSession", "enterpriseSubscriptionStatus",
+]
+mutations = [
+    "refreshEnterpriseValidityToken", "releaseEnterpriseServerBinding", "setEnterpriseKey",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "single sign-on through an identity provider of the workspace (SAML, OIDC)"
+queries = [
+    "getSSOIdentityProviders",
+]
+mutations = [
+    "createOIDCIdentityProvider", "createSAMLIdentityProvider", "deleteSSOIdentityProvider", "editSSOIdentityProvider",
+    "getAuthorizationUrlForSSO",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "the audit log of events"
+queries = [
+    "eventLogs",
+]
+subscriptions = [
+    "eventLogsLive",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "the analytics of usage"
+queries = [
+    "getUsageAnalytics",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "validation rules on records"
+queries = [
+    "validationRules", "validationRulesReadingField",
+]
+mutations = [
+    "createValidationRule", "updateValidationRule", "deleteValidationRule",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "paths to related records"
+queries = [
+    "relatedRecordPaths",
+]
+mutations = [
+    "createRelatedRecordPath", "updateRelatedRecordPath", "deleteRelatedRecordPath",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/metadata"
+reason = "sharing of single records and of metadata; row-level rule conditions"
+queries = [
+    "metadataSharing", "recordSharing",
+]
+mutations = [
+    "setMetadataShare", "removeMetadataShare", "setRecordPrivate", "setRecordShare", "removeRecordShare", "upsertRowLevelPermissionRules",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/admin-panel"
+reason = "AI providers of the deployment's own"
+queries = [
+    "getAiProviders", "getCustomAiProviderAccess", "getModelsDevProviders", "getModelsDevSuggestions",
+]
+mutations = [
+    "addAiProvider", "addModelToProvider", "removeAiProvider", "removeModelFromProvider",
+]
+
+[[decision]]
+class = "billing"
+endpoint = "/metadata"
+reason = "subscriptions, plans, credits and payment"
+queries = [
+    "billingPortalSession", "billingPartnerCode", "billingPlans", "listPlans", "billingApplicationConnectedAccountOwners",
+    "getResourceCreditUsage",
+]
+mutations = [
+    "setBillingPartnerCode", "checkoutSession", "createSubscriptionPaymentIntent", "createBillingPaymentMethodSetupIntent",
+    "switchSubscriptionInterval", "switchBillingPlan", "cancelSwitchBillingPlan", "cancelSwitchBillingInterval",
+    "setResourceCreditSubscriptionPrice", "updateUserCreditsFallback", "endSubscriptionTrialPeriod", "cancelSwitchResourceCreditPrice",
+    "purchaseCreditOneTimeTopUp",
+]
+
+[[decision]]
+class = "billing"
+endpoint = "/admin-panel"
+reason = "billing arrangements and granted credits of a workspace"
+queries = [
+    "workspaceBillingArrangements", "workspaceBillingAdminPanel",
+]
+mutations = [
+    "createWorkspaceBillingArrangement", "endWorkspaceBillingArrangement", "grantWorkspaceCredits", "revokeWorkspaceCreditGrant",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/metadata"
+reason = "custom, public and sub-domains are the vendor's cloud's"
+queries = [
+    "checkWorkspaceSubdomainAvailability",
+]
+mutations = [
+    "createPublicDomain", "setApplicationPrimaryPublicDomain", "deletePublicDomain", "checkPublicDomainValidRecords",
+    "checkCustomDomainValidRecords",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/metadata"
+reason = "the marketplace's catalogue is the vendor's registry"
+queries = [
+    "findMarketplaceAppDetail", "publicMarketplaceAppDetail",
+]
+mutations = [
+    "syncMarketplaceCatalog",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/admin-panel"
+reason = "the marketplace's catalogue is the vendor's registry"
+mutations = [
+    "syncMarketplaceCatalog",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "domains that send mail are verified by an outside mail service (Amazon SES)"
+mutations = [
+    "createEmailingDomain", "deleteEmailingDomain", "verifyEmailingDomain",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "addresses are completed by an outside map service"
+queries = [
+    "getAutoCompleteAddress", "getAddressDetails",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "a company's data is completed by an outside enrichment service"
+mutations = [
+    "enrichWorkspaceCompany",
+]
+
+[[decision]]
+class = "node-admin"
+endpoint = "/admin-panel"
+reason = "the queues of the Node worker"
+queries = [
+    "getQueueJobs", "getQueueMetrics",
+]
+mutations = [
+    "deleteJobs", "retryJobs",
+]
+
+[[decision]]
+class = "node-admin"
+endpoint = "/admin-panel"
+reason = "the configuration variables of the Node server"
+queries = [
+    "getConfigVariablesGrouped", "getDatabaseConfigVariable",
+]
+mutations = [
+    "createDatabaseConfigVariable", "deleteDatabaseConfigVariable", "updateDatabaseConfigVariable",
+]
+
+[[decision]]
+class = "node-admin"
+endpoint = "/admin-panel"
+reason = "the health, the version upgrades and the signing keys of the Node server"
+queries = [
+    "getIndicatorHealthStatus", "getSystemHealthStatus", "getUpgradeStatus", "getInstanceAndAllWorkspacesUpgradeStatus", "getSigningKeys",
+    "versionInfo",
+]
+mutations = [
+    "refreshUpgradeStatus", "revokeSigningKey",
+]
+
+[[decision]]
+class = "enterprise"
+endpoint = "/admin-panel"
+reason = "limits on the use of AI and workflow credits, set by the administrator over a workspace"
+queries = [
+    "workspaceUsageLimits",
+]
+mutations = [
+    "createWorkspaceUsageLimit", "deleteWorkspaceUsageLimit",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-074"
+endpoint = "/graphql"
+reason = "search in the records"
+queries = [
+    "search",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-075"
+endpoint = "/metadata"
+reason = "navigation menu items (favorites) are read, not written"
+mutations = [
+    "createManyNavigationMenuItems", "createNavigationMenuItem", "updateManyNavigationMenuItems", "updateNavigationMenuItem",
+    "deleteManyNavigationMenuItems", "deleteNavigationMenuItem", "resetNavigationMenuHomeToDefault",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-075"
+endpoint = "/metadata"
+reason = "page layouts, their tabs and widgets are read, not written"
+mutations = [
+    "createPageLayout", "updatePageLayout", "destroyPageLayout", "updatePageLayoutWithTabsAndWidgets", "resetPageLayoutToDefault",
+    "resetPageLayoutWidgetToDefault", "resetPageLayoutTabToDefault", "createPageLayoutTab", "updatePageLayoutTab", "destroyPageLayoutTab",
+    "createPageLayoutWidget", "updatePageLayoutWidget", "destroyPageLayoutWidget", "upsertFieldsWidget", "upsertViewWidget",
+    "duplicateDashboard",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-076"
+endpoint = "/metadata"
+reason = "objects, fields and indexes are read, not written"
+queries = [
+    "field", "object", "objectRecordCounts", "mostlyEmptyFieldMetadataIds",
+]
+mutations = [
+    "createOneField", "updateOneField", "deleteOneField", "createOneIndex", "deleteOneIndex", "createOneObject", "deleteOneObject",
+    "updateOneObject", "updateManyObjects",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-077"
+endpoint = "/metadata"
+reason = "API keys and webhooks are read, not written"
+queries = [
+    "apiKey", "webhook",
+]
+mutations = [
+    "createApiKey", "updateApiKey", "revokeApiKey", "assignRoleToApiKey", "generateApiKeyToken", "generatePlaygroundToken", "createWebhook",
+    "updateWebhook", "deleteWebhook",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-077"
+endpoint = "/metadata"
+reason = "invitations and joining a workspace"
+queries = [
+    "checkWorkspaceInviteHashIsValid", "findWorkspaceFromInviteHash", "getPublicWorkspaceDataById",
+]
+mutations = [
+    "sendInvitations", "deleteWorkspaceInvitation", "resendWorkspaceInvitation", "signUpInWorkspace", "createApprovedAccessDomain",
+    "deleteApprovedAccessDomain", "validateApprovedAccessDomain",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-077"
+endpoint = "/metadata"
+reason = "a forgotten password and the verification of an address"
+queries = [
+    "validatePasswordResetToken",
+]
+mutations = [
+    "emailPasswordResetLink", "updatePasswordViaResetToken", "resendEmailVerificationToken", "verifyEmailAndGetLoginToken",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-077"
+endpoint = "/metadata"
+reason = "the user, its sessions and the workspace are read, not written"
+mutations = [
+    "deleteUser", "deleteUserFromWorkspace", "updateWorkspaceMemberSettings", "updateUserEmail", "revokeUserSession",
+    "revokeAllOtherUserSessions", "updateWorkspace", "updateWorkspaceAllowedEmbeddingOrigins", "updateWorkspaceIframeMediaPermissions",
+    "deleteCurrentWorkspace", "updateLabPublicFeatureFlag",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-077"
+endpoint = "/metadata"
+reason = "roles and their permissions are read, not written"
+mutations = [
+    "updateWorkspaceMemberRole", "createOneRole", "updateOneRole", "deleteOneRole", "upsertObjectPermissions", "upsertPermissionFlags",
+    "upsertFieldPermissions",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-078"
+endpoint = "/metadata"
+reason = "uploads of files, logos and pictures"
+mutations = [
+    "createFileUpload", "completeFileUpload", "uploadWorkspaceLogo", "uploadWorkspaceMemberProfilePicture", "completeWorkspaceLogoUpload",
+    "completeWorkspaceMemberProfilePictureUpload", "uploadFilesFieldFileByUniversalIdentifier",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-082"
+endpoint = "/metadata"
+reason = "a workspace made from nothing, its sign-up and onboarding"
+queries = [
+    "getWorkspaceCreationDefaults", "getInviteSuggestions", "gettingStartedProgress", "gettingStartedWorkflowPreviews",
+]
+mutations = [
+    "signUp", "signUpInNewWorkspace", "activateWorkspace", "uploadNewWorkspaceLogo", "createNewWorkspaceLogoUpload",
+    "completeNewWorkspaceLogoUpload", "skipSyncEmailOnboardingStep", "goBackToPreviousOnboardingStep", "prepareGettingStartedWorkflow",
+    "updateGettingStarted",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-083"
+endpoint = "/metadata"
+reason = "translations for every locale"
+queries = [
+    "metadataTranslations",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-091"
+endpoint = "/graphql"
+reason = "workflows, their versions, runs and steps"
+queries = [
+    "coreWorkflows", "coreWorkflow", "coreWorkflowById", "coreWorkflowRunInsights", "coreWorkflowsWithCurrentVersions",
+    "coreWorkflowVersionById", "coreWorkflowVersions", "coreWorkflowVersionsByCoreWorkflowId", "workflowStepConnectedAccountHandle",
+]
+mutations = [
+    "createCoreWorkflow", "deleteCoreWorkflows", "discardCoreWorkflowDraft", "duplicateCoreWorkflow", "updateCoreWorkflow",
+    "runCoreWorkflowVersion", "activateCoreWorkflowVersion", "createCoreWorkflowVersionEdge", "createCoreWorkflowVersionStep",
+    "createDraftFromCoreWorkflowVersion", "deactivateCoreWorkflowVersion", "deleteCoreWorkflowVersionEdge", "deleteCoreWorkflowVersionStep",
+    "duplicateCoreWorkflowVersionStep", "updateCoreWorkflowVersionPositions", "updateCoreWorkflowVersionStep",
+    "updateCoreWorkflowVersionTrigger", "computeStepOutputSchema", "stopWorkflowRun", "retryWorkflowRun", "updateWorkflowRunStep",
+    "submitFormStep", "testHttpRequest", "testMcpToolStep",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-092"
+endpoint = "/metadata"
+reason = "mail and calendar accounts, their channels and folders"
+queries = [
+    "myConnectedAccounts", "myMessageChannels", "myCalendarChannels", "myMessageFolders", "calendarChannels",
+    "getConnectedImapSmtpCaldavAccount", "rolesBypassingChannelVisibility",
+]
+mutations = [
+    "saveImapSmtpCaldavAccount", "updateCalendarChannel", "updateMessageChannel", "createEmailGroupChannel", "updateEmailGroupChannel",
+    "deleteEmailGroupChannel", "updateMessageFolder", "updateMessageFolders", "deleteConnectedAccount", "disconnectConnectedAccount",
+    "startChannelSync",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-092"
+endpoint = "/metadata"
+reason = "sending mail, calendar events and campaigns"
+queries = [
+    "compileEmailDocumentHtml", "previewMessageCampaignAudience", "previewMessageCampaignSend", "messageSuppressions",
+]
+mutations = [
+    "sendEmail", "createCalendarEvent", "sendMessageCampaign", "cancelMessageCampaign", "sendMessageCampaignTest", "duplicateMessageList",
+    "triggerAddPeopleToMessageListJob", "createMessageSuppression", "deleteMessageSuppression", "createUnsubscribeTopic",
+    "updateUnsubscribeTopic", "deleteUnsubscribeTopic",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-092"
+endpoint = "/graphql"
+reason = "the messages and calendar events of a record, by who may see them"
+queries = [
+    "getTimelineThreadsFromObjectRecord", "getTimelineThreadChannelsFromObjectRecord", "getTimelineThreadsFromPersonId",
+    "getTimelineThreadsFromCompanyId", "getTimelineThreadsFromOpportunityId", "getMessageThreadChannel", "searchTimelineThreads",
+    "getTimelineCalendarEventsFromObjectRecord", "getTimelineCalendarEventsFromPersonId", "getTimelineCalendarEventsFromCompanyId",
+    "getTimelineCalendarEventsFromOpportunityId", "searchTimelineCalendarEvents",
+]
+mutations = [
+    "dismissReconnectAccountBanner",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-093"
+endpoint = "/metadata"
+reason = "AI chat, its channels and threads"
+queries = [
+    "agentChatChannels", "agentChatChannelSummaries", "agentChatChannelThreadIds", "agentChatChannelRoles", "inboxAttention",
+    "chatMessages", "chatStreamCatchupChunks", "chatThread", "getAiSystemPromptPreview",
+]
+mutations = [
+    "assignAgentChatThread", "attachRecordToInboxThread", "detachRecordFromInboxThread", "sendInboxMessage", "archiveInboxThread",
+    "setInboxAttentionPreferences", "createAgentChatChannel", "updateAgentChatChannel", "deleteAgentChatChannel",
+    "moveAgentChatThreadToChannel", "markAgentChatThreadAsDoneInChannel", "snoozeAgentChatThreadInChannel",
+    "reopenAgentChatThreadInChannel", "updateAgentChatThreadChannelInboxState", "addAgentChatMessageReaction",
+    "removeAgentChatMessageReaction", "updateAgentChatThreadInboxState", "addAgentChatThreadParticipants", "openDirectMessage",
+    "createChatThread", "sendChatMessage", "retryChatMessage", "stopAgentChatStream", "deleteQueuedChatMessage", "startWorkspaceSetupChat",
+    "resetAiChatAssistantProfile",
+]
+subscriptions = [
+    "onAgentChatEvent",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-093"
+endpoint = "/metadata"
+reason = "agents, skills, tools and MCP servers"
+queries = [
+    "agentRuns", "agentRunInsights", "findOneAgent", "findWorkspaceAiStats", "getToolIndex", "getToolInputSchema", "mcpServer",
+]
+mutations = [
+    "runAgent", "generate", "stopGenerate", "createOneAgent", "updateOneAgent", "deleteOneAgent", "assignRoleToAgent",
+    "removeRoleFromAgent", "runSettingsFormAi", "createSkill", "updateSkill", "deleteSkill", "activateSkill", "deactivateSkill",
+    "createMcpServer", "updateMcpServer", "syncMcpServerTools", "deleteMcpServer",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-093"
+endpoint = "/graphql"
+reason = "the answer to a tool call of the AI chat"
+mutations = [
+    "answerToolCall",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-093"
+endpoint = "/admin-panel"
+reason = "AI models and chats, for the administrator"
+queries = [
+    "getAdminAiModels", "getAdminAiUsageByWorkspace", "getAdminChatThreadMessages", "getAdminWorkspaceChatThreads",
+]
+mutations = [
+    "setAdminAiModelEnabled", "setAdminAiModelsEnabled", "setAdminDefaultAiModel",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "installed applications, their settings and authorisations"
+queries = [
+    "findOneApplication", "findInstallApplicationJobStatus", "findUninstallApplicationJobStatus", "findUpgradeApplicationJobStatus",
+    "findApplicationPendingDeferredOperationCount", "workspaceApplicationAuthorizations", "workspaceApplicationConnectedMemberCounts",
+    "myApplicationPreferences", "myUserApplicationVariables", "isApplicationStopped", "connectionChecks", "appConnections", "appConnection",
+    "appKeyValue", "getJobs",
+]
+mutations = [
+    "revokeApplicationAuthorization", "revokeWorkspaceApplicationAuthorization", "approveApplicationPendingPermissions",
+    "runApplicationHealthCheck", "runMyApplicationHealthCheck", "grantApplicationCapabilities", "approveApplicationIframeMediaPermissions",
+    "installApplication", "triggerInstallApplication", "triggerUninstallApplication", "triggerInstallApplicationJob",
+    "triggerUninstallApplicationJob", "triggerUpgradeApplication", "updateApplication", "uninstallApplication", "enqueueJob", "enqueueJobs",
+    "setAppKeyValue", "deleteAppKeyValue", "renewApplicationToken", "authorizeApp", "updateOneApplicationVariable",
+    "updateMyUserApplicationVariable", "connectApplicationWithApiKey", "reportAppConnectionAuthFailure", "emitAppEvent",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "applications registered and developed in the workspace"
+queries = [
+    "findApplicationFiles", "exportApplication", "applicationCoreGraphqlSchema", "findApplicationRegistrationMonitoring",
+    "findApplicationRegistrationByClientId", "findApplicationRegistrationByUniversalIdentifier", "findApplicationRegistrationStats",
+    "findApplicationRegistrationVariables", "applicationRegistrationTarballUrl", "findClaimableApplicationRegistration",
+]
+mutations = [
+    "createDevelopmentApplication", "syncApplication", "uploadApplicationFile", "createApplicationFileUploads",
+    "completeApplicationFileUploads", "createApplicationRegistration", "updateApplicationRegistration", "deleteApplicationRegistration",
+    "rotateApplicationRegistrationClientSecret", "updateApplicationRegistrationVariable", "completeAppTarballUpload", "uploadAppTarball",
+    "claimApplicationRegistrationOwnership", "transferApplicationRegistrationOwnership",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "front components and logic functions"
+queries = [
+    "frontComponent", "findOneLogicFunction", "getAvailablePackages", "getLogicFunctionSourceCode",
+]
+mutations = [
+    "generateFrontComponentApplicationTokenPair", "createFrontComponent", "updateFrontComponent", "deleteFrontComponent",
+    "createOneLogicFunction", "updateOneLogicFunction", "deleteOneLogicFunction", "executeOneLogicFunction",
+]
+subscriptions = [
+    "logicFunctionLogs",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/admin-panel"
+reason = "application registrations, for the administrator"
+queries = [
+    "findAdminApplicationRegistrationClaims", "findAdminApplicationRegistrationInstalledWorkspaces",
+    "findAdminApplicationRegistrationStats", "findAdminApplicationRegistrationVariables", "findAllApplicationRegistrations",
+    "findOneAdminApplicationRegistration", "findAdminApplicationRegistrationMonitoring",
+]
+mutations = [
+    "updateAdminApplicationRegistration", "updateAdminApplicationRegistrationVariable",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-095"
+endpoint = "/metadata"
+reason = "two-factor sign-in"
+queries = [
+    "twoFactorAuthenticationBackupCodeStatus", "twoFactorAuthenticationRecoveryStatus",
+]
+mutations = [
+    "getAuthTokensFromOTP", "getAuthTokensFromTwoFactorAuthenticationRecoveryCode", "initiateOTPProvisioning",
+    "initiateOTPProvisioningForAuthenticatedUser", "deleteTwoFactorAuthenticationMethod",
+    "verifyTwoFactorAuthenticationMethodForAuthenticatedUser", "generateTwoFactorAuthenticationBackupCodes",
+    "generateTwoFactorAuthenticationRecoveryCode", "revokeTwoFactorAuthenticationRecoveryCode",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-095"
+endpoint = "/metadata"
+reason = "an administrator signed in as another user"
+mutations = [
+    "impersonate", "stopImpersonation",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-095"
+endpoint = "/metadata"
+reason = "the export of records"
+subscriptions = [
+    "exportRecords", "exportQueryResults",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-095"
+endpoint = "/graphql"
+reason = "the banner of the maintenance mode, which the admin panel sets"
+queries = [
+    "isMaintenanceModeBannerDismissed",
+]
+mutations = [
+    "dismissMaintenanceModeBanner",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-095"
+endpoint = "/admin-panel"
+reason = "users, workspaces, administrators and the maintenance mode"
+queries = [
+    "adminPanelRecentUsers", "adminPanelTopWorkspaces", "getMaintenanceMode", "getServerAdmins", "userLookupAdminPanel",
+    "workspaceLookupAdminPanel", "workspaceDataExports",
+]
+mutations = [
+    "clearMaintenanceMode", "setMaintenanceMode", "generateTwoFactorAuthenticationRecoveryCodeAsServerAdmin", "updateServerAdminAccess",
+    "updateWorkspaceFeatureFlag", "createWorkspaceDataExport",
+]
+
+[[decision]]
+class = "not-sent"
+endpoint = "/metadata"
+reason = "the stock frontend never sends it, and serving it was decided against (WP-064, decision 1)"
+mutations = [
+    "deleteView", "createViewField", "deleteViewField", "updateViewFieldGroup", "createViewFieldGroup", "createManyViewFieldGroups",
+    "deleteViewFieldGroup", "destroyViewFieldGroup", "deleteViewFilterGroup", "deleteViewFilter", "createViewGroup", "updateViewGroup",
+    "deleteViewGroup", "destroyViewGroup", "deleteViewSort",
+]
+
+[[decision]]
+class = "not-sent"
+endpoint = "/metadata"
+reason = "the stock frontend never sends it, and serving it was decided against (WP-065, decision 3)"
+mutations = [
+    "renewToken",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-079"
+endpoint = "/metadata"
+reason = "who is online, kept by this server with the live updates"
+queries = [
+    "onlineWorkspaceMemberIds",
+]
+mutations = [
+    "updateTabPresence",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-084"
+endpoint = "/metadata"
+reason = "the caller's permission on a single record, answered from what the reference is observed to say"
+queries = [
+    "recordPermissions",
+]
+
+[[decision]]
+class = "billing"
+endpoint = "/metadata"
+reason = "limits on the use of AI and workflow credits: a limit that is stored and not enforced would mislead"
+queries = [
+    "usageQuotaScopeConsumption",
+]
+mutations = [
+    "createUsageLimit", "updateUsageLimit", "deleteUsageLimit",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-082"
+endpoint = "/metadata"
+reason = "sign-in to no workspace yet: one address for many workspaces"
+mutations = [
+    "signIn", "verifyEmailAndGetWorkspaceAgnosticToken", "generateTransientToken",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "an application's own message channels, for example a chat service"
+queries = [
+    "appMessageChannels", "appMessageFolders", "applicationConnectedAccounts",
+]
+mutations = [
+    "createAppMessageChannel", "updateAppMessageChannel", "deleteAppMessageChannel", "syncAppMessageFolders", "ingestAppMessages",
+    "markAppChannelThreadAsRead", "sendAppChannelMessage", "startAppChannelConversation",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "an application claimed by its author through GitHub: needs a GitHub OAuth application"
+queries = [
+    "githubClaimAuthorizationUrl",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-098"
+endpoint = "/metadata"
+reason = "command menu items written"
+mutations = [
+    "createCommandMenuItem", "updateCommandMenuItem", "resetCommandMenuItem", "deleteCommandMenuItem",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-099"
+endpoint = "/metadata"
+reason = "the data of a dashboard's chart, computed over records by the group-by engine"
+queries = [
+    "barChartData", "lineChartData", "pieChartData",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "types of timeline activity switched on and off, on the settings page of an application"
+mutations = [
+    "updateTimelineActivityType", "resetTimelineActivityType",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "notifications pushed to a browser go through the browser vendor's service"
+mutations = [
+    "upsertWebPushSubscription",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-093"
+endpoint = "/metadata"
+reason = "which notifications of the inbox a member wants"
+mutations = [
+    "updateInboxNotificationSettings",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-092"
+endpoint = "/metadata"
+reason = "the recording of a call or a calendar event, looked up"
+queries = [
+    "callRecordingIdForCalendarEvent", "callRecordingIdForCall",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/graphql"
+reason = "a workflow's code step tried out, and the packages it may use"
+queries = [
+    "workflowCodeStepAvailablePackages",
+]
+mutations = [
+    "testWorkflowCodeStep",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/graphql"
+reason = "the data processing agreement with the vendor is signed for its cloud only: upstream refuses it on a self-hosted server"
+mutations = [
+    "generateSignedDpa",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/graphql"
+reason = "the data processing agreement with the vendor, to which a deployment of ours is no party; upstream answers this on a self-hosted server too, so its page must be hidden or answered (WP-089)"
+queries = [
+    "dpaAgreements", "dpaPreview",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "the deprecated name of installApplication, which installs the same way"
+mutations = [
+    "installMarketplaceApp",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "sign-in through Google or Microsoft: needs their OAuth application"
+mutations = [
+    "getAuthTokensFromSSOExchangeToken",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "an event an application reports into the event log (only the reading of the log is Enterprise)"
+mutations = [
+    "createObjectEvent",
+]
+
+# The record operations every object has (`/graphql`), by method: those the engine does not perform.
+[[record]]
+class = "planned"
+package = "WP-080"
+methods = ["FindDuplicates", "MergeMany"]
+reason = "duplicates of a record and their merge"

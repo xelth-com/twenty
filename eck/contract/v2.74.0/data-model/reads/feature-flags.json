@@ -1,0 +1,55 @@
+{
+  "case": "feature-flags",
+  "caller": "admin (Admin)",
+  "title": "the flags of the workspace",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "query": "query Flags { currentWorkspace { featureFlags { key value } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "currentWorkspace": {
+          "featureFlags": [
+            {
+              "key": "IS_RECORD_LEVEL_SHARING_ENABLED",
+              "value": false
+            },
+            {
+              "key": "IS_AI_CHAT_INBOX_ENABLED",
+              "value": true
+            },
+            {
+              "key": "IS_MCP_SERVERS_ENABLED",
+              "value": true
+            },
+            {
+              "key": "IS_AI_DATA_POLICY_ENABLED",
+              "value": true
+            },
+            {
+              "key": "IS_PRIVATE_RECORDS_ENABLED",
+              "value": false
+            },
+            {
+              "key": "IS_RECORD_GROUP_TABS_ENABLED",
+              "value": true
+            },
+            {
+              "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+              "value": true
+            },
+            {
+              "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+              "value": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}
