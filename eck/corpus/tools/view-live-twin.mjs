@@ -270,8 +270,16 @@ const setOfFrames = (p) => (FRAME.test(p) ? FRAME_SET : null);
 // per write by `checkHashes`. A read that already differs before the first write says nothing about the writes: it is named and left out,
 // unless it is one of the two reads of the views.
 const startDrift = new Map(); // slot -> why
+// `--aside <view id>`: a standard view whose position was changed is listed by the reference at its old place (the change is an override);
+// put last on both sides, it does not hide what else may differ in the list
+const ASIDE = opt('aside', '');
+const aside = (body) => {
+  const views = ASIDE && body?.data?.getViews;
+  if (!Array.isArray(views)) return body;
+  return { ...body, data: { ...body.data, getViews: [...views.filter((v) => v.id !== ASIDE), ...views.filter((v) => v.id === ASIDE)] } };
+};
 const cmpRead = (rd, a, b) => {
-  const [x, y] = [a, b].map((body) => withCollectionHashesByDesign(body));
+  const [x, y] = [a, b].map((body) => withCollectionHashesByDesign(aside(body)));
   const shape = [...x.problems, ...y.problems][0];
   return shape ?? cmp(x.json, y.json, '', readSets(rd));
 };

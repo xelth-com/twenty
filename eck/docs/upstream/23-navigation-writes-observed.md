@@ -41,8 +41,8 @@ request per kind: deletes, creates, updates. The cases `G.*` hold each gesture w
 2. Per input, in order: the right to make it (section 2). An empty list is answered `[]`.
 3. The inputs are sorted TAB, SECTION, FOLDER, the rest (stable). Per input in that order: `inboxChannelId` and `agentChatChannelId` must be
    equal when both are given; a missing or null position is the largest position (0 at least) of the items with the same owner and the same
-   parent, plus 1, and the items of the same request count; the ids it names must exist, asked in the order targetObjectMetadataId, viewId,
-   parentId, pageLayoutId, channel, workflowId, agentId ("Could not find view for given viewId"); its own id must be free.
+   parent, plus 1, and the items of the same request count; the ids it names must exist, asked in the order targetObjectMetadataId, parentId,
+   viewId, pageLayoutId, channel, workflowId, agentId ("Could not find view for given viewId"); its own id must be free.
 4. Validation of all (section 5), then the write. The answer is in the order of the request.
 
 `universalIdentifier` is the id, `applicationId` the custom application, `isActive` true, everything not given null. Properties of another

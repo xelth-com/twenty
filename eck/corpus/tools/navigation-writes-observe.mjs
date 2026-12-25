@@ -1,6 +1,10 @@
 // WP-075, part 1: what the reference does when a navigation menu item is written (favorites and the left menu).
 //
 //   node eck/corpus/tools/navigation-writes-observe.mjs --key-file <the reference's api key> [--part all|<part,part>] [--run <id>] [--per-minute 1500]
+//        [--ours] [--lists]
+//
+// `--ours`: the same plan against our gateway (`ECK_PERM_LOCAL=1`, `ECK_REFERENCE` its address), for `navigation-twin.mjs` to compare; `--lists`
+// keeps what each reader's list held, in order, in every case.
 //
 // Every case is one mutation by one caller. Around it the tool reads the menu as the key, Admin, the Member, the Guest and the demo user
 // (`FindManyNavigationMenuItems`) and the collection hashes, and keeps the event streams of the four users open. A case file holds the
@@ -19,7 +23,8 @@ import { diffPaths } from './view-writes-lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : dflt; };
-if (L.LOCAL_TARGET) throw new Error('this tool observes a reference');
+if (L.LOCAL_TARGET !== args.includes('--ours')) throw new Error('a reference is observed without --ours, our gateway with it and with ECK_PERM_LOCAL=1');
+const LISTS = args.includes('--lists');
 const KEY_FILE = opt('key-file', '');
 const OUT = path.resolve(opt('out', path.join(CONTRACT_DIR, 'navigation-writes')));
 const RUN = opt('run', Math.random().toString(36).slice(2, 7));
@@ -88,7 +93,7 @@ const run = async (id, title, who, operation, variables, note) => {
   const frames = Object.fromEntries(USERS.map((u) => [u, navigationFrames(streams[u], from[u])]).filter(([, f]) => f.length));
   L.record(id, who, title, { operationName: operation, variables }, r, note, {
     run: RUN, before: versus(baseline.rows, before.rows), change: versus(before.rows, state.rows), hashes: movedHashes(before.hashes, state.hashes),
-    identifiers: Object.fromEntries(Object.entries(state.identifiers).filter(([x]) => JSON.stringify(variables).includes(x))), frames });
+    identifiers: Object.fromEntries(Object.entries(state.identifiers).filter(([x]) => JSON.stringify(variables).includes(x))), frames, ...(LISTS ? { lists: state.seen } : {}) });
   cases.push({ id, who, operation, ...(({ status, code, sub, message, data: d }) => ({ status, code, sub, message, data: d }))(L.digest(r)), frames: Object.fromEntries(Object.entries(frames).map(([u, f]) => [u, f.map((e) => `${e.length} ${e[0].type}`)])), hashes: movedHashes(before.hashes, state.hashes) });
   return answer;
 };
@@ -408,13 +413,18 @@ const parts = {
   // `targetRecordIdentifier`: one record of every object, read by every caller; then records made for it
   async identifiers() {
     const made = [];
-    for (const [name, ids] of Object.entries(world.records)) {
+    // the two whose identifier depends on the reader come last: ours refuses them by name, and the cases after would stand on other rows
+    const late = ['calendarEvent', 'inboxThread'];
+    const names = Object.keys(world.records);
+    for (const name of [...names.filter((n) => !late.includes(n)), ...late.filter((n) => names.includes(n))]) {
+      const ids = world.records[name];
       if (!ids.length) continue;
+      if (name === late[0]) await remove('I.object.delete', 'all of them away', 'admin', made.splice(0).filter((x) => state.rows.has(x)));
       const id = uuid();
       await create(`I.object.${name}`, `a record of ${name}`, 'admin', [{ id, type: 'RECORD', targetRecordId: ids[0], targetObjectMetadataId: objectId(name), position: 70000 + made.length }]);
       made.push(id);
     }
-    await remove('I.object.delete', 'all of them away', 'admin', made.filter((id) => state.rows.has(id)));
+    await remove('I.object.delete-late', 'the last ones away', 'admin', made.filter((id) => state.rows.has(id)));
     const make = async (object, input, name) => {
       const field = `create${object[0].toUpperCase()}${object.slice(1)}`;
       const row = must(await data('admin', `mutation M($d: ${object[0].toUpperCase()}${object.slice(1)}CreateInput!) { ${field}(data: $d) { id } }`, { d: input }), field);
@@ -452,7 +462,7 @@ const parts = {
       for (let i = 0; i < 40; i++) { state = await readState(); if (first === null && !isSame([...before.rows], [...state.rows])) first = Date.now() - t; if (first !== null) break; await sleep(200); }
       await sleep(1500); state = await readState();
       const frames = Object.fromEntries(USERS.map((u) => [u, navigationFrames(streams[u], from[u])]).filter(([, f]) => f.length));
-      L.record(id, 'admin', title, r.asked, r, undefined, { run: RUN, before: versus(baseline.rows, before.rows), change: versus(before.rows, state.rows), firstSeenAfterMs: first, hashes: movedHashes(before.hashes, state.hashes), identifiers: state.identifiers, frames });
+      L.record(id, 'admin', title, r.asked, r, undefined, { run: RUN, before: versus(baseline.rows, before.rows), change: versus(before.rows, state.rows), firstSeenAfterMs: first, hashes: movedHashes(before.hashes, state.hashes), identifiers: state.identifiers, frames, ...(LISTS ? { lists: state.seen } : {}) });
       cases.push({ id, gone: versus(before.rows, state.rows).gone.length, changed: versus(before.rows, state.rows).rows.length, firstSeenAfterMs: first, frames: Object.fromEntries(Object.entries(frames).map(([u, f]) => [u, f.map((e) => `${e.length} ${e[0].type}`)])) });
     };
     const send = (field, variables, token_ = data, query = null) => async () => { const q = query ?? doc(field, 'M'); const r = await token_('admin', q, variables); return { ...r, asked: { query: q, variables } }; };
