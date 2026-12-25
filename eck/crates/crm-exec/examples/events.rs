@@ -1,5 +1,5 @@
 //! Reads the event log of a store directory and checks it (WP-037): `cargo run -p crm-exec --example events -- <store dir>
-//! [--since <seq>]`. Stop the gateway first: the store is opened by one process at a time.
+//! [--since <seq>] [--dump <file>]` (`--dump`: every event as a line of JSON). Stop the gateway first: the store is opened by one process at a time.
 //!
 //! Checks: `seq` rises by one; every event of a batch has the batch's `at` and `actor`; a record's events follow the
 //! life of a record (a `created` event gives it a `before` of nothing and an `after`; `destroyed` an `after` of nothing;
@@ -7,6 +7,7 @@
 //! Prints the number of events per kind and the number of batches, and exits 1 when anything is wrong.
 
 use std::collections::HashMap;
+use std::io::{BufWriter, Write};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -19,6 +20,7 @@ fn main() {
             .expect("usage: events <store dir> [--since <seq>]"),
     );
     let mut since = 0u64;
+    let mut dump = None;
     while let Some(arg) = args.next() {
         if arg == "--since" {
             since = args
@@ -26,17 +28,23 @@ fn main() {
                 .and_then(|s| s.parse().ok())
                 .expect("--since needs a number");
         }
+        if arg == "--dump" {
+            let file = args.next().expect("--dump needs a file");
+            dump = Some(BufWriter::new(
+                std::fs::File::create(file).expect("the dump opens"),
+            ));
+        }
     }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .thread_stack_size(10 * 1024 * 1024)
         .enable_all()
         .build()
         .unwrap();
-    let ok = runtime.block_on(async move { tokio::spawn(check(dir, since)).await.unwrap() });
+    let ok = runtime.block_on(async move { tokio::spawn(check(dir, since, dump)).await.unwrap() });
     std::process::exit(if ok { 0 } else { 1 });
 }
 
-async fn check(dir: PathBuf, since: u64) -> bool {
+async fn check(dir: PathBuf, since: u64, mut dump: Option<BufWriter<std::fs::File>>) -> bool {
     let store = StandaloneStore::open_existing(
         &dir,
         Options {
@@ -57,6 +65,13 @@ async fn check(dir: PathBuf, since: u64) -> bool {
             break;
         }
         for event in events {
+            if let Some(dump) = &mut dump {
+                let line = serde_json::json!({
+                    "seq": event.seq, "batch": event.batch, "at": event.at, "object": event.key.object, "id": event.key.id,
+                    "kind": event.kind.as_str(), "before": event.before, "after": event.after, "actor": event.actor,
+                });
+                writeln!(dump, "{line}").expect("the dump is written");
+            }
             if event.seq != after + 1 && after != since {
                 problems.push(format!("seq {} follows {after}", event.seq));
             }

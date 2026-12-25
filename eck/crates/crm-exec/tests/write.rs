@@ -14,6 +14,7 @@ use crm_core::classify::{
 };
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
+use crm_exec::effects::EffectRules;
 use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
 use crm_store::{
     Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
@@ -22,6 +23,7 @@ use crm_store::{
 use serde_json::{json, Value};
 use uuid::Uuid;
 
+const KEY: &str = "50000000-0000-4000-8000-000000000001";
 const WORKSPACE: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
 const PERSON: &str = "10000000-0000-4000-8000-000000000001";
 const COMPANY: &str = "10000000-0000-4000-8000-000000000002";
@@ -209,6 +211,22 @@ fn definitions() -> Value {
     })
 }
 
+/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
+fn effect_state(definitions: &Value) -> Value {
+    let node = |object: &Value| {
+        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
+                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
+                        "fieldsList": [], "indexMetadataList": []}})
+    };
+    let edges: Vec<Value> = definitions["objects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(node)
+        .collect();
+    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
+}
+
 struct Rig {
     store: Arc<dyn Store>,
     workspace: crm_core::metadata::WorkspaceMetadata,
@@ -245,7 +263,8 @@ async fn rig_with_definitions(
             .await
             .unwrap();
     }
-    let setup = WriteSetup::from_definitions(&defs, ProductionPhones::new()).unwrap();
+    let mut setup = WriteSetup::from_definitions(&defs, ProductionPhones::new()).unwrap();
+    setup.set_effects(EffectRules::new(&workspace, &effect_state(&defs)).unwrap());
     Rig {
         store,
         workspace,
@@ -261,7 +280,7 @@ async fn rig() -> Rig {
 impl Rig {
     /// Runs one request as the API key `twin-key`; the body as the gateway would answer it, or the refusal.
     async fn run(&self, query: &str, variables: Value) -> Result<Value, String> {
-        self.run_as(query, variables, &Caller::api_key("twin-key"))
+        self.run_as(query, variables, &Caller::api_key(KEY, "twin-key"))
             .await
     }
 
@@ -1551,7 +1570,7 @@ mod permission {
                     &request,
                     &document,
                     &serde_json::Map::new(),
-                    &Caller::api_key("perm-test"),
+                    &Caller::api_key(KEY, "perm-test"),
                 )
                 .await
         }

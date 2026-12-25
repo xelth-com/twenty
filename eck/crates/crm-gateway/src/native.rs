@@ -22,6 +22,7 @@ use crm_core::metadata::{
     workspace_from_api_json, OperationLookup, ResolverMethod, WorkspaceMetadata,
 };
 use crm_core::order::TextOrder;
+use crm_exec::effects::{EffectRules, EFFECT_STATE_QUERY};
 use crm_exec::{ExecError, Executor, Options, ProductionPhones, SearchDefinitions, WriteSetup};
 use crm_store::{
     read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store,
@@ -562,8 +563,8 @@ impl Native {
         let resolver = if self.identity.is_some() {
             warn!(
                 "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
-                 and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
-                 webhooks); nothing here does yet. Who is calling is the member (or key) native identity authenticated."
+                 and are never forwarded, with the cascades and timeline activities the reference makes. Its other reactions to a \
+                 change (search column, webhooks, workflows) are not here yet. Who is calling is the member (or key) native identity authenticated."
             );
             None
         } else {
@@ -576,12 +577,43 @@ impl Native {
             }
             warn!(
                 "ECK_CRM_NATIVE_WRITES=on: mutations of imported objects are performed by this store, each with its event, \
-                 and are never forwarded. The reference reacts to a change after the fact (timeline entry, search column, \
-                 webhooks); nothing here does yet. Who is calling is asked of the reference (development mode)."
+                 and are never forwarded, with the cascades and timeline activities the reference makes. Its other reactions to a \
+                 change (search column, webhooks, workflows) are not here yet. Who is calling is asked of the reference (development mode)."
             );
             Some(resolver)
         };
         self.writes = Some(Writes { setup, resolver });
+        match &self.state {
+            Some(state) => {
+                let state = state
+                    .ask(EFFECT_STATE_QUERY)
+                    .await
+                    .map_err(|e| anyhow::anyhow!("native writes: what a write leaves behind: {e}"))?;
+                self.set_effects(&state)?;
+                let effects = self.writes.as_ref().and_then(|w| w.setup.effects());
+                if let Some((timeline, index)) = effects.and_then(|rules| rules.index()) {
+                    self.store
+                        .ensure_index(timeline, &index)
+                        .await
+                        .context("native writes: the index of the timeline")?;
+                }
+            }
+            None => warn!(
+                "ECK_CRM_NATIVE_STATE is off: what a write leaves behind (cascades, timeline activities) follows from the workspace \
+                 state, so every record write is refused by name"
+            ),
+        }
+        Ok(())
+    }
+
+    /// Makes the rule of what a write leaves behind (WP-073) from the answer of [`EFFECT_STATE_QUERY`]. After `enable_writes`,
+    /// which does it itself where the workspace state is stored.
+    pub fn set_effects(&mut self, state: &Value) -> anyhow::Result<()> {
+        let rules = EffectRules::new(&self.workspace, state)
+            .map_err(|e| anyhow::anyhow!("native writes: what a write leaves behind: {e}"))?;
+        if let Some(writes) = &mut self.writes {
+            writes.setup.set_effects(rules);
+        }
         Ok(())
     }
 
@@ -1109,7 +1141,7 @@ impl Native {
                 ),
             },
             CallerSource::Authenticated(Authenticated::ApiKey { key }) => {
-                Ok(Caller::api_key(&key.name))
+                Ok(Caller::api_key(key.id.as_str(), &key.name))
             }
             CallerSource::Authenticated(Authenticated::Session { session, .. }) => {
                 let (member_id, row) = self.member_row(session).await?;

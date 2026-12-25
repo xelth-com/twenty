@@ -22,6 +22,7 @@ use crm_core::classify::{
 };
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
+use crm_exec::effects::EffectRules;
 use crm_exec::{
     Caller, ExecError, Executed, Executor, Gate, Options, ProductionPhones, WriteSetup,
 };
@@ -49,6 +50,52 @@ fn json_file(path: &str) -> Value {
         &std::fs::read_to_string(eck(path)).unwrap_or_else(|e| panic!("{path}: {e}")),
     )
     .unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The relations of the definitions: which object names which.
+struct Around {
+    names: Vec<(Uuid, Uuid)>,
+    timeline: String,
+}
+
+impl Around {
+    fn new(workspace: &crm_core::metadata::WorkspaceMetadata) -> Around {
+        let mut names = Vec::new();
+        for object in workspace.objects() {
+            for field in &object.fields {
+                let many_to_one = field
+                    .settings
+                    .as_ref()
+                    .is_some_and(|settings| settings["relationType"] == "MANY_TO_ONE");
+                let target = field.relation.as_ref().and_then(|r| r.target_object_id);
+                if let (true, Some(target)) = (many_to_one, target) {
+                    names.push((object.id, target));
+                }
+            }
+        }
+        let timeline = workspace.object_by_name_singular("timelineActivity");
+        Around {
+            names,
+            timeline: crm_store::table_of(timeline.expect("a timeline").id),
+        }
+    }
+
+    fn of(&self, object: Uuid) -> Vec<String> {
+        let mut reached = vec![object];
+        let mut next = 0;
+        while next < reached.len() {
+            for (from, to) in &self.names {
+                if *to == reached[next] && !reached.contains(from) {
+                    reached.push(*from);
+                }
+            }
+            next += 1;
+        }
+        let named = self.names.iter().filter(|(from, _)| *from == object);
+        reached.extend(named.map(|(_, to)| *to));
+        let tables = reached.into_iter().map(crm_store::table_of);
+        tables.chain([self.timeline.clone()]).collect()
+    }
 }
 
 struct Touching {
@@ -314,8 +361,13 @@ async fn net(dir: PathBuf) {
     )
     .expect("json");
     let workspace = workspace_from_api_json(&definitions).expect("the definitions load");
-    let setup =
+    let mut setup =
         WriteSetup::from_definitions(&definitions, ProductionPhones::new()).expect("write setup");
+    let state = json_file("contract/v2.74.0/write-effects/state.json");
+    setup.set_effects(
+        EffectRules::new(&workspace, &state).expect("the rule of what a write leaves behind"),
+    );
+    let around = Around::new(&workspace);
     let inner = StandaloneStore::open_existing(
         &dir.join("store"),
         StoreOptions {
@@ -407,7 +459,7 @@ async fn net(dir: PathBuf) {
                     &request,
                     &document,
                     &case.variables,
-                    &Caller::api_key("store-calls"),
+                    &Caller::api_key("50000000-0000-4000-8000-000000000001", "store-calls"),
                 )
                 .await
         } else {
@@ -475,6 +527,18 @@ async fn net(dir: PathBuf) {
             for o in objects {
                 allowed.insert(crm_store::table_of(o.id.parse().expect("an object id")));
             }
+        }
+        // what follows a write the caller was allowed to make is not asked of the rule (WP-073): the rows that name the record, however
+        // far, the records it names, the timeline; and what an activity shows is read with the caller's rights over its source
+        let root = audited.iter().find_map(|(a, _)| a.root.as_ref());
+        if let Some(root) = root.filter(|_| request.kind == OperationKind::Mutation) {
+            allowed.extend(around.of(root.id.parse().expect("an object id")));
+        }
+        if allowed.contains(&around.timeline) {
+            let readable = computed[case.caller].objects.iter().filter(|o| o.can_read);
+            allowed.extend(
+                readable.map(|o| crm_store::table_of(o.object_id.parse().expect("an object id"))),
+            );
         }
         for table in &touched {
             if !allowed.contains(table) {
