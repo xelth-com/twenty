@@ -27,6 +27,7 @@ field's decision. A served field with a decision, or a field without either, fai
 | `cloud` | the vendor's cloud only: its domains, its marketplace registry, its telemetry |
 | `outside-service` | needs a mail, map, enrichment, AI or code-running service a deployment of ours does not have |
 | `node-admin` | administration of the Node deployment: its queues, configuration variables, health |
+| `not-sent` | the stock frontend never sends it, and serving it was decided against; the reason cites the decision, and a test holds the class to `operations.json` |
 | `planned` | the package named will serve it |
 | `undecided` | nobody has decided: the question is in the reason |
 
@@ -53,11 +54,21 @@ One field of each class, as a gateway of before and one of WP-085 answered it ov
 | node-admin | `/admin-panel` `getConfigVariablesGrouped` | HTTP 404 `Cannot POST /admin-panel` | Q and `` ; `getConfigVariablesGrouped`: node-admin: the configuration variables of the Node server `` |
 | planned | `/metadata` `createFileUpload` | M | M and `` ; `createFileUpload`: planned (WP-078): uploads of files, logos and pictures `` |
 | planned | `/graphql` `coreWorkflows` | Q | Q and `` ; `coreWorkflows`: planned (WP-091): workflows, their versions, runs and steps `` |
-| undecided | `/metadata` `barChartData` | Q | Q and `` ; `barChartData`: undecided: the data of a dashboard's chart, computed over records. WP-075 (page layouts), or a package of its own on the group-by engine? `` |
 
-Refusals with a sentence of their own (`search`, `myConnectedAccounts`, `renewToken` were asked) are the same bytes as before.
+Refusals with a sentence of their own (`search`, `myConnectedAccounts`, `renewToken` were asked) are the same bytes as before. A `not-sent` field
+always has such a sentence, and no field is `undecided`.
 
 `/admin-panel` was answered by the file server; it is one of the server's paths now and refused like the other two endpoints.
+
+## When a package serves a field
+
+1. Remove the field from `compat/surface-decisions.toml`: a served field with a decision fails a test.
+2. A field served in part names what it leaves out: where the package lifts a partial condition, or serves a new field in part, change the
+   condition where the router's table for it is (`served_in_part` in `startup.rs`, `VIEW_WRITE_CONDITION` in `state/write.rs`; of a state
+   read it follows from `compat/workspace-state.json`).
+3. Build, run `surface.sh write`, fetch this note back and commit it with the change.
+
+When two branches both changed these files: take both removals, regenerate the tables with `surface.sh write`, never merge the tables by hand.
 
 ## Against the count by hand
 
@@ -80,42 +91,42 @@ Release v2.74.0. The gateway as the product runs it: native records, state, iden
 
 **Operations of the frontend, by area** (500; 2 more are placeholders that are never answered). An operation counts where its least served root field stands.
 
-| area | operations | native | partial | enterprise | billing | cloud | outside-service | node-admin | planned | undecided | unknown |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| admin panel | 64 |  |  | 11 | 6 | 1 |  | 17 | 29 |  |  |
-| live updates (event stream) | 3 | 2 | 1 |  |  |  |  |  |  |  |  |
-| billing and enterprise licence | 31 | 2 |  | 7 | 18 |  |  |  |  | 4 |  |
-| current user, start-up and workspace settings | 15 |  | 2 |  |  | 1 | 1 |  | 8 | 3 |  |
-| SSO and security | 32 | 2 | 1 | 8 |  |  |  |  | 17 | 4 |  |
-| sign-in and sign-up | 19 | 4 |  |  |  |  |  |  | 11 | 4 |  |
-| applications and logic functions | 72 | 6 | 7 |  |  | 4 |  |  | 53 | 2 |  |
-| API keys and webhooks | 15 |  | 3 |  |  |  |  |  | 12 |  |  |
-| AI and agents | 54 | 7 |  |  |  |  |  |  | 47 |  |  |
-| email campaigns and messaging channels out | 15 | 1 |  |  |  |  |  |  | 11 | 3 |  |
-| accounts: mail and calendar | 28 |  |  |  |  |  |  |  | 25 | 3 |  |
-| roles, permissions and record sharing | 16 | 1 | 2 | 5 |  |  |  |  | 7 | 1 |  |
-| geo map | 2 |  |  |  |  |  | 2 |  |  |  |  |
-| domains (custom, public, emailing) | 9 | 3 |  |  |  | 5 | 1 |  |  |  |  |
-| workflows | 36 |  |  |  |  |  |  |  | 34 | 2 |  |
-| members and invitations | 13 | 1 |  |  |  |  |  |  | 11 | 1 |  |
-| onboarding and workspace creation | 7 |  |  |  |  |  |  |  | 7 |  |  |
-| page layouts and dashboards | 16 | 2 | 3 |  |  |  |  |  | 8 | 3 |  |
-| views, filters and sorts | 18 |  | 18 |  |  |  |  |  |  |  |  |
-| favorites and navigation | 5 |  | 1 |  |  |  |  |  | 4 |  |  |
-| data model settings (objects, fields, indexes, validation) | 21 | 2 |  | 8 |  |  |  |  | 11 |  |  |
-| files, attachments, import and export | 3 |  |  |  |  |  |  |  | 3 |  |  |
-| search, timeline and activities | 4 | 1 |  |  |  |  |  |  | 1 | 2 |  |
-| lab, feature flags and analytics | 2 | 1 |  |  |  |  |  |  | 1 |  |  |
-| **total** | 500 | 35 | 38 | 39 | 24 | 11 | 4 | 17 | 300 | 32 |  |
+| area | operations | native | partial | enterprise | billing | cloud | outside-service | node-admin | not-sent | planned | undecided | unknown |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| admin panel | 64 |  |  | 11 | 6 | 1 |  | 17 |  | 29 |  |  |
+| live updates (event stream) | 3 | 2 | 1 |  |  |  |  |  |  |  |  |  |
+| billing and enterprise licence | 31 | 2 |  | 7 | 22 |  |  |  |  |  |  |  |
+| current user, start-up and workspace settings | 15 |  | 2 |  |  | 1 | 2 |  |  | 10 |  |  |
+| SSO and security | 32 | 2 | 1 | 8 |  | 3 | 1 |  |  | 17 |  |  |
+| sign-in and sign-up | 19 | 4 |  |  |  |  | 1 |  |  | 14 |  |  |
+| applications and logic functions | 72 | 6 | 7 |  |  | 4 |  |  |  | 55 |  |  |
+| API keys and webhooks | 15 |  | 3 |  |  |  |  |  |  | 12 |  |  |
+| AI and agents | 54 | 7 |  |  |  |  |  |  |  | 47 |  |  |
+| email campaigns and messaging channels out | 15 | 1 |  |  |  |  |  |  |  | 14 |  |  |
+| accounts: mail and calendar | 28 |  |  |  |  |  |  |  |  | 28 |  |  |
+| roles, permissions and record sharing | 16 | 1 | 2 | 5 |  |  |  |  |  | 8 |  |  |
+| geo map | 2 |  |  |  |  |  | 2 |  |  |  |  |  |
+| domains (custom, public, emailing) | 9 | 3 |  |  |  | 5 | 1 |  |  |  |  |  |
+| workflows | 36 |  |  |  |  |  |  |  |  | 36 |  |  |
+| members and invitations | 13 | 1 |  |  |  |  |  |  |  | 12 |  |  |
+| onboarding and workspace creation | 7 |  |  |  |  |  |  |  |  | 7 |  |  |
+| page layouts and dashboards | 16 | 2 | 3 |  |  |  |  |  |  | 11 |  |  |
+| views, filters and sorts | 18 |  | 18 |  |  |  |  |  |  |  |  |  |
+| favorites and navigation | 5 |  | 1 |  |  |  |  |  |  | 4 |  |  |
+| data model settings (objects, fields, indexes, validation) | 21 | 2 |  | 8 |  |  |  |  |  | 11 |  |  |
+| files, attachments, import and export | 3 |  |  |  |  |  |  |  |  | 3 |  |  |
+| search, timeline and activities | 4 | 1 |  |  |  |  |  |  |  | 3 |  |  |
+| lab, feature flags and analytics | 2 | 1 |  |  |  |  |  |  |  | 1 |  |  |
+| **total** | 500 | 35 | 38 | 39 | 28 | 14 | 7 | 17 |  | 322 |  |  |
 
 **Root fields, by endpoint** (`/metadata`: all of the released schema; the other two: upstream's resolvers and the frontend's operations).
 
-| endpoint | fields | native | partial | enterprise | billing | cloud | outside-service | node-admin | planned | undecided | unknown |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `/metadata` | 500 | 49 | 41 | 32 | 19 | 9 | 6 |  | 290 | 54 |  |
-| `/graphql` | 55 |  |  |  |  |  |  |  | 50 | 5 |  |
-| `/admin-panel` | 64 |  |  | 11 | 6 | 1 |  | 17 | 29 |  |  |
-| **total** | 619 | 49 | 41 | 43 | 25 | 10 | 6 | 17 | 369 | 59 |  |
+| endpoint | fields | native | partial | enterprise | billing | cloud | outside-service | node-admin | not-sent | planned | undecided | unknown |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `/metadata` | 500 | 49 | 41 | 32 | 23 | 9 | 9 |  | 16 | 321 |  |  |
+| `/graphql` | 55 |  |  |  |  | 3 |  |  |  | 52 |  |  |
+| `/admin-panel` | 64 |  |  | 11 | 6 | 1 |  | 17 |  | 29 |  |  |
+| **total** | 619 | 49 | 41 | 43 | 29 | 13 | 9 | 17 | 16 | 402 |  |  |
 
 Of the 529 fields that are not served, 29 are refused by a sentence of their own, the others by the general one with the decision.
 
@@ -128,14 +139,18 @@ Of the 529 fields that are not served, 29 are refused by a sentence of their own
 | WP-076 | 10 | 13 |
 | WP-077 | 43 | 44 |
 | WP-078 | 4 | 7 |
+| WP-079 | 2 | 2 |
 | WP-080 |  | records: FindDuplicates, records: MergeMany |
-| WP-082 | 13 | 14 |
+| WP-082 | 16 | 17 |
 | WP-083 | 1 | 1 |
+| WP-084 | 1 | 1 |
 | WP-091 | 32 | 33 |
-| WP-092 | 36 | 47 |
-| WP-093 | 56 | 69 |
-| WP-094 | 63 | 87 |
+| WP-092 | 38 | 49 |
+| WP-093 | 57 | 70 |
+| WP-094 | 71 | 104 |
 | WP-095 | 29 | 30 |
+| WP-098 | 2 | 4 |
+| WP-099 | 3 | 3 |
 
 **Record operations** (`/graphql`, every object; the frontend makes 20 documents of them at run time, which are not counted above).
 
@@ -178,20 +193,5 @@ Of the 529 fields that are not served, 29 are refused by a sentence of their own
 
 **Undecided: the questions.**
 
-- `testWorkflowCodeStep`, `workflowCodeStepAvailablePackages` (2 fields, 2 operations): runs code a user wrote. An outside service, or the runtime of WP-094?
-- `generateSignedDpa`, `dpaAgreements`, `dpaPreview` (3 fields, 3 operations): the data processing agreement with the vendor. Cloud (refused), or an answer that there is none?
-- `githubClaimAuthorizationUrl`, `installMarketplaceApp` (2 fields, 1 operation): an application installed from the vendor's marketplace, or claimed through GitHub. Cloud (the vendor's registry), or WP-094?
-- `applicationConnectedAccounts`, `appMessageChannels`, `appMessageFolders`, `createAppMessageChannel`, `updateAppMessageChannel`, `deleteAppMessageChannel`, `syncAppMessageFolders`, `ingestAppMessages`, `markAppChannelThreadAsRead`, `sendAppChannelMessage`, `startAppChannelConversation` (11 fields, 4 operations): an application's own message channels, for example a chat service. WP-092 (channels) or WP-094 (applications)?
-- `createObjectEvent` (1 field, 0 operations): an event an application or a page reports into the event log, whose reading is an Enterprise file. Enterprise, or WP-094?
-- `createCommandMenuItem`, `updateCommandMenuItem`, `resetCommandMenuItem`, `deleteCommandMenuItem` (4 fields, 2 operations): command menu items are read, not written. WP-075 (with navigation), or WP-094 (applications bring them)?
-- `usageQuotaScopeConsumption`, `createUsageLimit`, `updateUsageLimit`, `deleteUsageLimit` (4 fields, 4 operations): limits on the use of AI and workflow credits: their settings are not Enterprise files upstream, their enforcement is. Written with WP-093, or refused as billing?
-- `upsertWebPushSubscription`, `updateInboxNotificationSettings` (2 fields, 2 operations): notifications pushed to a browser go through the browser vendor's service. An outside service, or WP-093 (the inbox)?
-- `deleteView`, `createViewField`, `deleteViewField`, `updateViewFieldGroup`, `createViewFieldGroup`, `createManyViewFieldGroups`, `deleteViewFieldGroup`, `destroyViewFieldGroup`, `deleteViewSort`, `deleteViewFilterGroup`, `deleteViewFilter`, `createViewGroup`, `updateViewGroup`, `deleteViewGroup`, `destroyViewGroup` (15 fields, 0 operations): refused by name since WP-064 (decision 1): a soft delete that the API can never finish, a view field group, or a mutation the stock frontend does not send. Is that decision a class of its own, or does WP-075 serve them?
-- `renewToken` (1 field, 0 operations): refused by name since WP-065 (decision 3): the stock frontend never sends it. Is that decision a class of its own?
-- `signIn`, `verifyEmailAndGetWorkspaceAgnosticToken`, `generateTransientToken`, `getAuthTokensFromSSOExchangeToken` (4 fields, 4 operations): sign-in to no workspace yet (one address for many workspaces, or an outside identity provider). Cloud only, or WP-082?
-- `updateTimelineActivityType`, `resetTimelineActivityType` (2 fields, 2 operations): switching a type of timeline activity on and off. WP-073 (timeline activities), or WP-076 (the settings of the data model)?
-- `recordPermissions` (1 field, 1 operation): the caller's permission on a single record: the service behind it is an Enterprise file upstream, yet the frontend asks it in every workspace. Refused as enterprise, or answered from what the reference is observed to say (WP-084)?
-- `pieChartData`, `lineChartData`, `barChartData` (3 fields, 3 operations): the data of a dashboard's chart, computed over records. WP-075 (page layouts), or a package of its own on the group-by engine?
-- `callRecordingIdForCalendarEvent`, `callRecordingIdForCall` (2 fields, 2 operations): the recording of a call or a calendar event: the look-up is a record read, making recordings needs an outside service. WP-092?
-- `onlineWorkspaceMemberIds`, `updateTabPresence` (2 fields, 2 operations): who is online needs presence kept by this server, which no package has. WP-079 (live updates), or refused?
+None.
 <!-- surface-map: end -->

@@ -8,6 +8,7 @@
 #   cloud            the vendor's cloud only: its domains, its marketplace registry, its telemetry
 #   outside-service  needs a service a deployment of ours does not have
 #   node-admin       administration of the Node deployment itself: its queues, its configuration variables, its health
+#   not-sent         the stock frontend never sends it, and serving it was decided against: `reason` cites the decision
 #   planned          a package of the roadmap will serve it (`package`)
 #   undecided        nobody has decided; `reason` ends with the question
 #
@@ -608,9 +609,9 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "not-sent"
 endpoint = "/metadata"
-reason = "refused by name since WP-064 (decision 1): a soft delete that the API can never finish, a view field group, or a mutation the stock frontend does not send. Is that decision a class of its own, or does WP-075 serve them?"
+reason = "the stock frontend never sends it, and serving it was decided against (WP-064, decision 1)"
 mutations = [
     "deleteView", "createViewField", "deleteViewField", "updateViewFieldGroup", "createViewFieldGroup", "createManyViewFieldGroups",
     "deleteViewFieldGroup", "destroyViewFieldGroup", "deleteViewFilterGroup", "deleteViewFilter", "createViewGroup", "updateViewGroup",
@@ -618,17 +619,18 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "not-sent"
 endpoint = "/metadata"
-reason = "refused by name since WP-065 (decision 3): the stock frontend never sends it. Is that decision a class of its own?"
+reason = "the stock frontend never sends it, and serving it was decided against (WP-065, decision 3)"
 mutations = [
     "renewToken",
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-079"
 endpoint = "/metadata"
-reason = "who is online needs presence kept by this server, which no package has. WP-079 (live updates), or refused?"
+reason = "who is online, kept by this server with the live updates"
 queries = [
     "onlineWorkspaceMemberIds",
 ]
@@ -637,17 +639,18 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-084"
 endpoint = "/metadata"
-reason = "the caller's permission on a single record: the service behind it is an Enterprise file upstream, yet the frontend asks it in every workspace. Refused as enterprise, or answered from what the reference is observed to say (WP-084)?"
+reason = "the caller's permission on a single record, answered from what the reference is observed to say"
 queries = [
     "recordPermissions",
 ]
 
 [[decision]]
-class = "undecided"
+class = "billing"
 endpoint = "/metadata"
-reason = "limits on the use of AI and workflow credits: their settings are not Enterprise files upstream, their enforcement is. Written with WP-093, or refused as billing?"
+reason = "limits on the use of AI and workflow credits: a limit that is stored and not enforced would mislead"
 queries = [
     "usageQuotaScopeConsumption",
 ]
@@ -656,17 +659,19 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-082"
 endpoint = "/metadata"
-reason = "sign-in to no workspace yet (one address for many workspaces, or an outside identity provider). Cloud only, or WP-082?"
+reason = "sign-in to no workspace yet: one address for many workspaces"
 mutations = [
-    "signIn", "verifyEmailAndGetWorkspaceAgnosticToken", "getAuthTokensFromSSOExchangeToken", "generateTransientToken",
+    "signIn", "verifyEmailAndGetWorkspaceAgnosticToken", "generateTransientToken",
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-094"
 endpoint = "/metadata"
-reason = "an application's own message channels, for example a chat service. WP-092 (channels) or WP-094 (applications)?"
+reason = "an application's own message channels, for example a chat service"
 queries = [
     "appMessageChannels", "appMessageFolders", "applicationConnectedAccounts",
 ]
@@ -676,68 +681,71 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "outside-service"
 endpoint = "/metadata"
-reason = "an application installed from the vendor's marketplace, or claimed through GitHub. Cloud (the vendor's registry), or WP-094?"
+reason = "an application claimed by its author through GitHub: needs a GitHub OAuth application"
 queries = [
     "githubClaimAuthorizationUrl",
 ]
-mutations = [
-    "installMarketplaceApp",
-]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-098"
 endpoint = "/metadata"
-reason = "command menu items are read, not written. WP-075 (with navigation), or WP-094 (applications bring them)?"
+reason = "command menu items written"
 mutations = [
     "createCommandMenuItem", "updateCommandMenuItem", "resetCommandMenuItem", "deleteCommandMenuItem",
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-099"
 endpoint = "/metadata"
-reason = "the data of a dashboard's chart, computed over records. WP-075 (page layouts), or a package of its own on the group-by engine?"
+reason = "the data of a dashboard's chart, computed over records by the group-by engine"
 queries = [
     "barChartData", "lineChartData", "pieChartData",
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-094"
 endpoint = "/metadata"
-reason = "switching a type of timeline activity on and off. WP-073 (timeline activities), or WP-076 (the settings of the data model)?"
+reason = "types of timeline activity switched on and off, on the settings page of an application"
 mutations = [
     "updateTimelineActivityType", "resetTimelineActivityType",
 ]
 
 [[decision]]
-class = "undecided"
+class = "outside-service"
 endpoint = "/metadata"
-reason = "notifications pushed to a browser go through the browser vendor's service. An outside service, or WP-093 (the inbox)?"
+reason = "notifications pushed to a browser go through the browser vendor's service"
 mutations = [
-    "upsertWebPushSubscription", "updateInboxNotificationSettings",
+    "upsertWebPushSubscription",
 ]
 
 [[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-093"
 endpoint = "/metadata"
-reason = "the recording of a call or a calendar event: the look-up is a record read, making recordings needs an outside service. WP-092?"
+reason = "which notifications of the inbox a member wants"
+mutations = [
+    "updateInboxNotificationSettings",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-092"
+endpoint = "/metadata"
+reason = "the recording of a call or a calendar event, looked up"
 queries = [
     "callRecordingIdForCalendarEvent", "callRecordingIdForCall",
 ]
 
 [[decision]]
-class = "undecided"
-endpoint = "/metadata"
-reason = "an event an application or a page reports into the event log, whose reading is an Enterprise file. Enterprise, or WP-094?"
-mutations = [
-    "createObjectEvent",
-]
-
-[[decision]]
-class = "undecided"
+class = "planned"
+package = "WP-094"
 endpoint = "/graphql"
-reason = "runs code a user wrote. An outside service, or the runtime of WP-094?"
+reason = "a workflow's code step tried out, and the packages it may use"
 queries = [
     "workflowCodeStepAvailablePackages",
 ]
@@ -746,14 +754,45 @@ mutations = [
 ]
 
 [[decision]]
-class = "undecided"
+class = "cloud"
 endpoint = "/graphql"
-reason = "the data processing agreement with the vendor. Cloud (refused), or an answer that there is none?"
+reason = "the data processing agreement with the vendor is signed for its cloud only: upstream refuses it on a self-hosted server"
+mutations = [
+    "generateSignedDpa",
+]
+
+[[decision]]
+class = "cloud"
+endpoint = "/graphql"
+reason = "the data processing agreement with the vendor, to which a deployment of ours is no party; upstream answers this on a self-hosted server too, so its page must be hidden or answered (WP-089)"
 queries = [
     "dpaAgreements", "dpaPreview",
 ]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "the deprecated name of installApplication, which installs the same way"
 mutations = [
-    "generateSignedDpa",
+    "installMarketplaceApp",
+]
+
+[[decision]]
+class = "outside-service"
+endpoint = "/metadata"
+reason = "sign-in through Google or Microsoft: needs their OAuth application"
+mutations = [
+    "getAuthTokensFromSSOExchangeToken",
+]
+
+[[decision]]
+class = "planned"
+package = "WP-094"
+endpoint = "/metadata"
+reason = "an event an application reports into the event log (only the reading of the log is Enterprise)"
+mutations = [
+    "createObjectEvent",
 ]
 
 # The record operations every object has (`/graphql`), by method: those the engine does not perform.

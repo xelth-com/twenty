@@ -22,7 +22,7 @@ const fields = new Map();
 for (const [endpoint, lines] of Object.entries(surface.endpoints)) for (const l of lines) fields.set(`${endpoint} ${l.kind} ${l.field}`, l);
 if (!fields.size) throw new Error('the surface lists nothing');
 
-const CLASSES = ['enterprise', 'billing', 'cloud', 'outside-service', 'node-admin'];
+const CLASSES = ['enterprise', 'billing', 'cloud', 'outside-service', 'node-admin', 'not-sent'];
 const COLUMNS = ['native', 'partial', ...CLASSES, 'planned', 'undecided', 'unknown'];
 // an operation is answered as far as its least served root field is
 const RANK = ['unknown', 'undecided', ...CLASSES, 'planned', 'partial', 'native'];
@@ -78,6 +78,7 @@ const out = [
   '',
   '**Undecided: the questions.**',
   '',
+  ...(all.some((f) => f.line.class === 'undecided') ? [] : ['None.']),
   ...count(all.filter((f) => f.line.class === 'undecided'), (f) => `${f.endpoint} ${f.line.reason}`).map(([key, n]) => {
     const list = all.filter((f) => f.line.class === 'undecided' && `${f.endpoint} ${f.line.reason}` === key);
     const operationsOf = asked.filter((o) => o.bucket === 'undecided' && list.some((f) => f.line === o.line)).length;

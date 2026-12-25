@@ -35,6 +35,7 @@ pub enum Class {
     Cloud,
     OutsideService,
     NodeAdmin,
+    NotSent,
     Planned,
     Undecided,
 }
@@ -47,6 +48,7 @@ impl Class {
             Class::Cloud => "cloud",
             Class::OutsideService => "outside-service",
             Class::NodeAdmin => "node-admin",
+            Class::NotSent => "not-sent",
             Class::Planned => "planned",
             Class::Undecided => "undecided",
         }

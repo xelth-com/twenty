@@ -18,7 +18,7 @@ use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_gateway::permissions::Permissions;
 use crm_gateway::startup::{Startup, StartupConfig};
-use crm_gateway::surface::{record_answer, root_fields, Answer, Decisions, ENDPOINTS};
+use crm_gateway::surface::{record_answer, root_fields, Answer, Class, Decisions, ENDPOINTS};
 use crm_state::norm::Normaliser;
 use crm_state::query::OpKind;
 use crm_state::schema::{Kind, Schema, TypeRef};
@@ -624,6 +624,29 @@ fn every_operation_of_the_frontend_asks_only_for_listed_fields() {
                 field.as_str().unwrap().to_owned(),
             );
             assert!(listed.contains(&key), "{}: {key:?}", text("name"));
+        }
+    }
+}
+
+#[test]
+fn no_operation_of_the_frontend_asks_a_field_decided_as_not_sent() {
+    let text = read(&format!("contract/{RELEASE}/frontend/operations.json"));
+    let operations: Value = serde_json::from_str(&text).unwrap();
+    let not_sent = |endpoint: &str, kind: &str, field: &str| {
+        Decisions::embedded()
+            .field(endpoint, op_kind(kind), field)
+            .is_some_and(|d| d.class == Class::NotSent)
+    };
+    assert!(not_sent("/metadata", "mutation", "renewToken"));
+    for op in operations["operations"].as_array().unwrap() {
+        let text = |key: &str| op[key].as_str().unwrap();
+        for field in op["rootFields"].as_array().unwrap() {
+            let field = field.as_str().unwrap();
+            assert!(
+                !not_sent(text("endpoint"), text("kind"), field),
+                "{} asks {field}, which is decided as never sent",
+                text("name")
+            );
         }
     }
 }
