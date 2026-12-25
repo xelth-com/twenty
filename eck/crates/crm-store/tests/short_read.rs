@@ -10,8 +10,8 @@ use surrealdb::Surreal;
 
 const ROWS: usize = 4000;
 
-/// The engine reads ahead while at most half as many scans are open as there are cores (counted as it counts them): this many
-/// small readers, which open and close all the time, cross that line again and again.
+/// The engine reads ahead while at most half as many scans are open as there are cores: these open and close all the time and
+/// cross that line. The fault shows itself with 3 cores; with 8 the published engine passes too, so give the test 3 (`taskset`).
 fn small_readers() -> usize {
     std::thread::available_parallelism().map_or(1, |cores| cores.get()) + 3
 }

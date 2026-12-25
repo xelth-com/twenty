@@ -287,7 +287,8 @@ Release build, on disk (SurrealDB 4.0.1, surrealkv 1.3.0); the probe and its num
 
 A read of a whole range on SurrealKV, without `LIMIT`, sometimes returned only the first rows, with no error, when other reads were open in the
 same process: 256 of 4,061 state entities in a test under load. Known upstream as surrealdb#7765 (open; 4.0.1, 4.0.2, 4.1.x and the main branch). Cause, numbers and this mend
-were reported there on 2026-12-25: <https://github.com/surrealdb/surrealdb/issues/7765#issuecomment-8075568498>.
+were reported there on 2026-12-25: <https://github.com/surrealdb/surrealdb/issues/7765#issuecomment-8075568498>. The fewer cores the engine sees, the likelier it is: 17 of 166 whole
+reads with 3 (our quota on the server), 0 of 434 with 8 and up to 32 small readers. A green `tests/short_read.rs` says something with 2 to 4 cores only.
 
 **Cause** (`surrealdb-core/src/exec/vm/read_ahead.rs`). After its first chunk a scan may leave the reading to a task of its own while at most half
 as many scans are open as there are cores. That task asks again before each page and, when no core is spare any more, hands the page it holds back
